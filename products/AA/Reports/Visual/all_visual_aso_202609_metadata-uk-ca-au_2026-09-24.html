@@ -1,0 +1,680 @@
+﻿<title>Metadata UK · CA · AU</title>
+<meta name="report-register" content="nghiep-vu">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0C0C0D; --surface:#141416; --surface-2:#1A1A1D; --hairline:#27272A; --hairline-soft:#1D1D20;
+    --text:#EDEDED; --text-dim:#A3A3A8; --text-faint:#6B6B70;
+    --accent:#F2B84B; --accent-soft:rgba(242,184,75,.14); --on-accent:#0C0C0D;
+    --neg:#F2665C; --neg-soft:rgba(242,102,92,.12); --pos:#5FD98A; --pos-soft:rgba(95,217,138,.11); --warn:#E8A23A; --warn-soft:rgba(232,162,58,.12);
+    --bar-a:#F2B84B; --bar-p:#8E8CF0; --bar-l:#5BB8D9;
+    --radius:6px;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      color-scheme: light;
+      --bg:#FAFAF8; --surface:#FFFFFF; --surface-2:#F3F2EE; --hairline:#E4E1D9; --hairline-soft:#EEECE5;
+      --text:#161513; --text-dim:#5C5A54; --text-faint:#8B887F;
+      --accent:#B8791E; --accent-soft:rgba(184,121,30,.11); --on-accent:#FFFFFF;
+      --neg:#C4392E; --neg-soft:rgba(196,57,46,.09); --pos:#2F8F5B; --pos-soft:rgba(47,143,91,.1); --warn:#A96A12; --warn-soft:rgba(169,106,18,.1);
+      --bar-a:#B8791E; --bar-p:#5B58C9; --bar-l:#2E86A8;
+    }
+  }
+  :root[data-theme="light"]{
+    color-scheme: light;
+    --bg:#FAFAF8; --surface:#FFFFFF; --surface-2:#F3F2EE; --hairline:#E4E1D9; --hairline-soft:#EEECE5;
+    --text:#161513; --text-dim:#5C5A54; --text-faint:#8B887F;
+    --accent:#B8791E; --accent-soft:rgba(184,121,30,.11); --on-accent:#FFFFFF;
+    --neg:#C4392E; --neg-soft:rgba(196,57,46,.09); --pos:#2F8F5B; --pos-soft:rgba(47,143,91,.1); --warn:#A96A12; --warn-soft:rgba(169,106,18,.1);
+    --bar-a:#B8791E; --bar-p:#5B58C9; --bar-l:#2E86A8;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:'Instrument Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; -webkit-font-smoothing:antialiased; padding-inline:20px; font-size:15px; line-height:1.55; }
+  .mono,.num{ font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums; }
+  a{ color:var(--accent); }
+  ::selection{ background:var(--accent-soft); }
+  .page{ max-width:1120px; margin:0 auto; }
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); margin:56px 0 18px; }
+  h1{ font-size:clamp(26px,3.6vw,40px); font-weight:700; line-height:1.18; letter-spacing:-0.02em; max-width:900px; margin:0 0 16px; text-wrap:balance; }
+  .lead{ font-size:17px; line-height:1.6; color:var(--text-dim); max-width:700px; margin:0 0 32px; }
+  .kpi-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); margin-bottom:28px; }
+  .kpi{ padding:22px 20px; }
+  .kpi + .kpi{ border-left:1px solid var(--hairline-soft); }
+  @media (max-width:560px){ .kpi + .kpi{ border-left:0; border-top:1px solid var(--hairline-soft);} }
+  .kpi-label{ font-size:12.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; }
+  .kpi-trio{ display:flex; gap:14px; flex-wrap:wrap; align-items:baseline; }
+  .kpi-trio span{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:22px; }
+  .kpi-trio small{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-faint); font-weight:500; margin-right:3px; }
+  .kpi-note{ font-size:12.5px; color:var(--text-dim); margin-top:8px; }
+
+  .filter-bar{ position:sticky; top:env(safe-area-inset-top,0px); z-index:15; background:var(--bg); border-bottom:1px solid var(--hairline); padding:12px 0; margin-bottom:48px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .filter-label{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.06em; margin-right:4px; }
+  .pill{ font-family:'IBM Plex Mono',monospace; font-size:13px; padding:6px 14px; border-radius:20px; border:1px solid var(--hairline); background:var(--surface); color:var(--text-dim); cursor:pointer; touch-action:manipulation; }
+  .pill[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600; }
+  .pill:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .filter-hint{ font-size:12px; color:var(--text-faint); margin-left:auto; }
+  @media (max-width:640px){ .filter-hint{ display:none; } }
+
+  section{ margin-bottom:88px; scroll-margin-top:70px; }
+  .sec-kicker{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--accent); text-transform:uppercase; letter-spacing:.07em; margin-bottom:8px; }
+  h2{ font-size:clamp(21px,2.4vw,27px); font-weight:600; letter-spacing:-0.01em; margin:0 0 10px; text-wrap:balance; max-width:860px; }
+  .sec-lead{ color:var(--text-dim); max-width:720px; margin:0 0 26px; }
+  h3{ font-size:16px; font-weight:600; margin:28px 0 8px; }
+  .foot{ font-size:12px; color:var(--text-faint); margin:10px 0 0; max-width:820px; }
+
+  .sf-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .sf{ border:1px solid var(--hairline); border-radius:var(--radius); padding:14px 16px; background:var(--surface); }
+  .sf-name{ font-weight:600; margin-bottom:10px; display:flex; justify-content:space-between; gap:8px; }
+  .sf-name .mono{ font-size:12px; color:var(--text-faint); font-weight:500; }
+  .loc{ display:flex; align-items:center; gap:8px; font-size:13.5px; margin:6px 0; }
+  .loc code{ font-family:'IBM Plex Mono',monospace; font-size:12.5px; padding:2px 7px; border-radius:4px; background:var(--surface-2); border:1px solid var(--hairline-soft); }
+  .loc .role{ color:var(--text-faint); font-size:12px; }
+  .loc code.primary{ border-color:var(--accent); color:var(--accent); }
+
+  .callout{ border-left:3px solid var(--accent); padding:12px 16px; background:var(--accent-soft); border-radius:0 var(--radius) var(--radius) 0; color:var(--text-dim); max-width:820px; margin:20px 0; font-size:14.5px; }
+  .callout b{ color:var(--text); }
+  .callout.neg{ border-color:var(--neg); background:var(--neg-soft); }
+
+  .table-scroll{ overflow-x:auto; border:1px solid var(--hairline); border-radius:var(--radius); background:var(--surface); }
+  .table-scroll.tall{ max-height:560px; overflow-y:auto; }
+  .table-scroll.tall th{ position:sticky; top:0; z-index:1; }
+  table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+  th{ text-align:left; font-weight:500; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--text-faint); padding:11px 12px; border-bottom:1px solid var(--hairline); white-space:nowrap; background:var(--surface); }
+  td{ padding:10px 12px; border-bottom:1px solid var(--hairline-soft); vertical-align:top; }
+  tr:last-child td{ border-bottom:0; }
+  td.num, th.num{ text-align:right; font-family:'IBM Plex Mono',monospace; white-space:nowrap; }
+  td.field{ font-weight:600; white-space:nowrap; }
+  .chip{ display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; padding:2px 8px; border-radius:3px; margin-bottom:4px; white-space:nowrap; }
+  .chip.ok{ color:var(--pos); background:var(--pos-soft); }
+  .chip.fix{ color:var(--warn); background:var(--warn-soft); }
+  .chip.bad{ color:var(--neg); background:var(--neg-soft); }
+  .cell-note{ display:block; font-size:12.5px; color:var(--text-dim); line-height:1.45; min-width:180px; }
+  .hidden-mk{ display:none; }
+
+  .bars{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; }
+  .bar-card{ border:1px solid var(--hairline); border-radius:var(--radius); padding:16px; background:var(--surface); }
+  .bar-card h4{ margin:0 0 12px; font-size:14px; display:flex; justify-content:space-between; }
+  .bar-card h4 .mono{ font-size:11.5px; color:var(--text-faint); font-weight:500; }
+  .brow{ display:grid; grid-template-columns:62px 1fr 34px; gap:10px; align-items:center; margin:7px 0; font-size:12.5px; }
+  .btrack{ height:14px; background:var(--hairline-soft); border-radius:3px; overflow:hidden; position:relative; }
+  .bfill{ height:100%; border-radius:3px; }
+  .bval{ font-family:'IBM Plex Mono',monospace; text-align:right; color:var(--text-dim); }
+  .blabel{ color:var(--text-dim); }
+  .bgroup{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:.05em; margin-top:10px; }
+  .legend{ display:flex; gap:16px; font-size:12.5px; color:var(--text-dim); margin:0 0 12px; flex-wrap:wrap; }
+  .legend i{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+
+  .two{ display:grid; grid-template-columns:1fr; gap:28px; }
+  @media (min-width:920px){ .two{ grid-template-columns:1fr 1fr; } }
+  ul.plain{ list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:10px; }
+  ul.plain li{ padding-left:18px; position:relative; color:var(--text-dim); font-size:14.5px; }
+  ul.plain li::before{ content:'—'; position:absolute; left:0; color:var(--text-faint); }
+  ul.plain b{ color:var(--text); font-weight:600; }
+
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+  .tab{ font-family:'IBM Plex Mono',monospace; font-size:13px; padding:8px 14px; border-radius:var(--radius); border:1px solid var(--hairline); background:var(--surface); color:var(--text-dim); cursor:pointer; }
+  .tab[aria-selected="true"]{ border-color:var(--accent); color:var(--text); background:var(--accent-soft); font-weight:600; }
+  .loc-head{ display:flex; flex-wrap:wrap; gap:8px 18px; align-items:baseline; margin-bottom:14px; font-size:13.5px; color:var(--text-dim); }
+  .loc-head b{ color:var(--text); font-family:'IBM Plex Mono',monospace; }
+  .fcard{ border:1px solid var(--hairline); border-radius:var(--radius); background:var(--surface); padding:16px 18px; margin-bottom:12px; }
+  .fcard-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .fname{ font-weight:600; font-size:14px; }
+  .fstate{ font-family:'IBM Plex Mono',monospace; font-size:11px; padding:2px 8px; border-radius:3px; }
+  .fstate.changed{ color:var(--accent); background:var(--accent-soft); }
+  .fstate.kept{ color:var(--text-faint); background:var(--hairline-soft); }
+  .cmp{ display:grid; grid-template-columns:1fr; gap:8px; }
+  @media (min-width:760px){ .cmp{ grid-template-columns:1fr 1fr; } }
+  .cmp-box{ border-radius:4px; padding:10px 12px; font-family:'IBM Plex Mono',monospace; font-size:13px; line-height:1.5; word-break:break-word; white-space:pre-wrap; }
+  .cmp-box.cur{ background:var(--surface-2); color:var(--text-dim); }
+  .cmp-box.new{ background:var(--accent-soft); color:var(--text); border:1px solid var(--accent); }
+  .cmp-lbl{ display:flex; justify-content:space-between; font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint); margin-bottom:4px; }
+  .cmp-lbl .cnt.over{ color:var(--neg); }
+  .why{ font-size:13.5px; color:var(--text-dim); margin-top:10px; max-width:900px; }
+  .why b{ color:var(--text); }
+  .tok{ font-family:'IBM Plex Mono',monospace; font-size:12px; margin-top:8px; display:flex; flex-wrap:wrap; gap:5px; }
+  .tok span{ padding:1px 7px; border-radius:3px; }
+  .tok .add{ color:var(--pos); background:var(--pos-soft); }
+  .tok .rem{ color:var(--neg); background:var(--neg-soft); text-decoration:line-through; }
+  .copy{ font-family:'IBM Plex Mono',monospace; font-size:12px; padding:5px 11px; border-radius:4px; border:1px solid var(--hairline); background:var(--surface-2); color:var(--text-dim); cursor:pointer; }
+  .copy.done{ color:var(--pos); border-color:var(--pos); }
+  details.desc{ margin-top:10px; }
+  details.desc summary{ cursor:pointer; font-size:13px; color:var(--accent); }
+  details.desc .cmp-box{ max-height:420px; overflow:auto; font-size:12.5px; }
+
+  .ctl{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 12px; font-size:13px; color:var(--text-dim); }
+  .ctl label{ display:flex; gap:6px; align-items:center; cursor:pointer; }
+  .cov-sum{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:18px; }
+  .cov-card{ border:1px solid var(--hairline); border-radius:var(--radius); padding:14px 16px; background:var(--surface); }
+  .cov-card .big{ font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; }
+  .cov-card .big em{ font-style:normal; color:var(--accent); }
+  .cov-card .sub{ font-size:12.5px; color:var(--text-faint); }
+  .yes{ color:var(--pos); font-family:'IBM Plex Mono',monospace; }
+  .no{ color:var(--text-faint); font-family:'IBM Plex Mono',monospace; }
+  .lost td{ background:var(--neg-soft); }
+  .gain td{ background:var(--pos-soft); }
+  .rk{ font-family:'IBM Plex Mono',monospace; }
+  .rk.t10{ color:var(--pos); font-weight:600; }
+  .rk.none{ color:var(--text-faint); }
+
+  .dec{ border:1px solid var(--hairline); border-radius:var(--radius); padding:16px 18px; background:var(--surface); margin-bottom:12px; }
+  .dec h3{ margin:0 0 8px; }
+  .dec .opts{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:10px; }
+  @media (min-width:760px){ .dec .opts{ grid-template-columns:1fr 1fr; } }
+  .opt{ border-radius:4px; padding:10px 12px; background:var(--surface-2); font-size:13.5px; color:var(--text-dim); }
+  .opt.pick{ border:1px solid var(--accent); background:var(--accent-soft); }
+  .opt b{ color:var(--text); display:block; margin-bottom:4px; }
+
+  .acts{ display:flex; flex-direction:column; gap:10px; }
+  .act{ display:grid; grid-template-columns:52px 1fr; gap:12px; border-bottom:1px solid var(--hairline-soft); padding:10px 0; }
+  .prio{ font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; padding:3px 0; border-radius:3px; text-align:center; height:fit-content; }
+  .prio.p0{ color:var(--neg); background:var(--neg-soft); }
+  .prio.p1{ color:var(--warn); background:var(--warn-soft); }
+  .prio.p2{ color:var(--text-dim); background:var(--hairline-soft); }
+  .act b{ color:var(--text); }
+  .act p{ margin:3px 0 0; font-size:13.5px; color:var(--text-dim); }
+
+  .steps{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+  .step{ border:1px solid var(--hairline); border-radius:var(--radius); padding:14px 16px; background:var(--surface); }
+  .step .when{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--accent); text-transform:uppercase; letter-spacing:.05em; }
+  .step h4{ margin:6px 0 8px; font-size:15px; }
+  .step p{ margin:0; font-size:13.5px; color:var(--text-dim); }
+
+  footer{ border-top:1px solid var(--hairline); padding:28px 0 72px; font-size:13px; color:var(--text-dim); }
+  footer dl{ display:grid; grid-template-columns:1fr; gap:6px 28px; margin:0; }
+  @media (min-width:720px){ footer dl{ grid-template-columns:1fr 1fr; } }
+  footer dt{ display:inline; color:var(--text-faint); }
+  footer dd{ display:inline; margin:0 0 0 6px; }
+  .theme-toggle{ position:fixed; top:calc(env(safe-area-inset-top,0px) + 14px); right:14px; z-index:20; background:var(--surface); border:1px solid var(--hairline); color:var(--text-dim); font-family:'IBM Plex Mono',monospace; font-size:12px; padding:6px 11px; border-radius:20px; cursor:pointer; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối">◐ Giao diện</button>
+
+<div class="page">
+  <div class="eyebrow">ASO · Artasy (AA) · iOS · UK · CA · AU · đo ngày 24/09/2026</div>
+  <h1>Metadata UK, CA, AU có 5 lỗi dễ sửa, nhưng câu chữ không giải thích hết vì sao Artasy yếu ở từ khoá đầu ngành</h1>
+  <p class="lead">Ba bản tiếng Anh đang là một bộ chữ chép lại: 28/100 byte ô từ khoá là tên đối thủ, ô en-AU trùng cả 15 token với en-GB, mô tả sai chính tả thị trường và lộ thẻ nội bộ, promotional text bỏ trống. Sửa được hết trong một bản. Nhưng cùng bộ chữ en-GB và cùng một phép đo, Singapore xếp 'adult colouring book' #10 còn UK #155, nên một phần lớn khoảng cách ở cụm đầu ngành nằm ngoài câu chữ. Trang này chấm hiện trạng, đưa bộ metadata mới cho en-GB, en-AU, en-CA, fr-CA đã chấm theo lượt tìm AppTweak đo ngày 24/09, và cách đo để biết nó có tác dụng hay không.</p>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Top 10 / 73 từ khoá, không kể tên thương hiệu</div><div class="kpi-trio"><span><small>UK</small>4</span><span><small>CA</small>2</span><span><small>AU</small>4</span></div><div class="kpi-note">Kể cả artasy, artsy, coco wyo: 7 / 4 / 7 · Pigment 33 / 31 / 29</div></div>
+    <div class="kpi"><div class="kpi-label">Cài đặt App Store 20–22/09</div><div class="kpi-trio"><span><small>UK</small>27</span><span><small>CA</small>5</span><span><small>AU</small>&lt;5</span></div><div class="kpi-note">Search + App Referrer, có thể gồm quảng cáo. UK: 19 từ Search. CA, AU: Search dưới ngưỡng hiển thị</div></div>
+    <div class="kpi"><div class="kpi-label">Điểm đánh giá (số lượt)</div><div class="kpi-trio"><span><small>UK</small>3,5</span><span><small>CA</small>4,4</span><span><small>AU</small>4,2</span></div><div class="kpi-note">11 / 9 / 6 lượt · US 4,7 (340) · Pigment UK 4,5 (18.113)</div></div>
+    <div class="kpi"><div class="kpi-label">Chỉ số lượt tìm được phủ (AppTweak)</div><div class="kpi-trio"><span><small>UK</small>945→1.538</span><span><small>CA</small>866→1.478</span><span><small>AU</small>796→1.500</span></div><div class="kpi-note">Hiện tại → đề xuất, kịch bản chỉ đọc locale bản địa. Cộng chỉ số độ phổ biến, không phải số lượt tìm</div></div>
+  </div>
+
+  <div class="filter-bar" role="toolbar" aria-label="Lọc theo thị trường">
+    <span class="filter-label">Thị trường</span>
+    <button class="pill" data-mk="ALL" aria-pressed="true" type="button">Tất cả</button>
+    <button class="pill" data-mk="UK" aria-pressed="false" type="button">UK</button>
+    <button class="pill" data-mk="CA" aria-pressed="false" type="button">CA</button>
+    <button class="pill" data-mk="AU" aria-pressed="false" type="button">AU</button>
+    <span class="filter-hint">Lọc bảng chấm điểm, thứ hạng, độ phủ và thẻ locale</span>
+  </div>
+
+  <section id="locales">
+    <div class="sec-kicker">Cửa hàng đọc bản nào</div>
+    <h2>Mỗi thay đổi ở en-GB lan sang SG, IE, NZ và phần phụ của Úc; Canada đọc en-CA cùng fr-CA</h2>
+    <p class="sec-lead">Theo bảng locale chính thức của Apple, App Store tìm theo mọi locale có trong cửa hàng. Vì vậy token trùng giữa hai locale cùng được đọc ở một cửa hàng là byte bỏ phí, và en-GB là bản hiển thị cho nhiều cửa hàng hơn chỉ riêng UK.</p>
+    <div class="sf-grid">
+      <div class="sf" data-mkc="UK"><div class="sf-name">United Kingdom <span class="mono">GB</span></div><div class="loc"><code class="primary">en-GB</code><span class="role">hiển thị, duy nhất</span></div><div class="loc"><code>en-AU</code><span class="role">vài công cụ ASO cho là có đọc; chưa thống nhất</span></div></div>
+      <div class="sf" data-mkc="AU"><div class="sf-name">Australia <span class="mono">AU</span></div><div class="loc"><code class="primary">en-AU</code><span class="role">hiển thị</span></div><div class="loc"><code>en-GB</code><span class="role">phụ, vẫn được tìm</span></div></div>
+      <div class="sf" data-mkc="CA"><div class="sf-name">Canada <span class="mono">CA</span></div><div class="loc"><code class="primary">en-CA</code><span class="role">hiển thị</span></div><div class="loc"><code>fr-CA</code><span class="role">phụ, hiển thị cho máy đặt tiếng Pháp</span></div></div>
+      <div class="sf" data-mkc="OTHER"><div class="sf-name">Singapore <span class="mono">SG</span></div><div class="loc"><code class="primary">en-GB</code><span class="role">hiển thị</span></div><div class="loc"><code>zh-Hans</code><span class="role">phụ (Artasy chưa có)</span></div></div>
+      <div class="sf" data-mkc="OTHER"><div class="sf-name">New Zealand · Ireland <span class="mono">NZ · IE</span></div><div class="loc"><code class="primary">en-AU</code><span class="role">NZ hiển thị, en-GB phụ</span></div><div class="loc"><code class="primary">en-GB</code><span class="role">IE hiển thị, duy nhất</span></div></div>
+    </div>
+    <div class="callout"><b>Hệ quả cho Artasy hôm nay.</b> Ô từ khoá en-AU chứa đúng 15 token của en-GB, chỉ khác thứ tự, nên ở Úc 100 byte của en-AU không thêm được token tìm kiếm nào. Ô en-CA giống hệt en-GB nhưng Canada không đọc en-GB, nên không lãng phí chéo. Ô fr-CA là bản chép của fr-FR.</div>
+    <div class="callout neg"><b>Bản en-US có vẻ cũng được đọc ở UK, CA, AU.</b> Bảng của Apple không liệt kê en-US cho 3 cửa hàng này, nhưng 'comfy' chỉ có trong ô từ khoá en-US mà Artasy vẫn đứng #48 ở UK, #73 ở CA, #59 ở AU khi tìm đúng chữ 'comfy' (đo 24/09). 'cottage colouring' UK #7 và 'comfy colouring' UK #9 cũng gợi ý như vậy. Vẫn còn cách giải thích khác: App Store khớp rộng hơn token chính xác ('cosy colouring book' #5 dù không locale nào có chữ 'cosy'), mô tả en-GB có chữ 'cottages', và việc Apple đọc chữ trên ảnh chụp màn hình còn tranh cãi. Nguồn ASO chưa thống nhất (aso.dev: bản ngôn ngữ chính được đọc ở mọi cửa hàng; AppTweak: Canada là ngoại lệ). Vì vậy bộ đề xuất <b>không đổi en-US trong cùng đợt</b>, và giữ lại vài token của en-US trong locale bản địa làm bảo hiểm.</div>
+    <p class="foot">Nguồn: bảng "App Store localizations" của Apple (developer.apple.com); việc lập chỉ mục locale phụ được AppTweak và Phiture thử nghiệm, MobileAction, aso.dev, AppFollow đồng thuận. Việc token chỉ ghép trong cùng một locale là đồng thuận của ngành, Apple không công bố. Phép thử 'comfy' dùng iTunes Search API, là chỉ báo, chưa phải hạng trên máy. Đã loại trừ: không tên gói mua trong app (9 IAP, 17 gói thuê bao) hay in-app event nào chứa cottage, comfy.</p>
+  </section>
+
+  <section id="score">
+    <div class="sec-kicker">Chấm hiện trạng</div>
+    <h2>Tên đạt ở cả 3 nơi; ô từ khoá, mô tả và promotional text lỗi ở cả 3 nơi</h2>
+    <p class="sec-lead">Chấm trên bản đang bán 2.1.5, kéo trực tiếp từ App Store Connect ngày 24/09. <span class="chip ok">Đạt</span> không cần sửa · <span class="chip fix">Cần sửa</span> chạy được nhưng mất cơ hội · <span class="chip bad">Lỗi</span> sai luật, sai chính tả thị trường hoặc bỏ trống.</p>
+    <div class="table-scroll">
+      <table id="scoreTable">
+        <thead><tr><th>Trường</th><th data-mk="UK">UK · en-GB</th><th data-mk="CA">CA · en-CA + fr-CA</th><th data-mk="AU">AU · en-AU + en-GB</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ranks">
+    <div class="sec-kicker">Thứ hạng 24/09</div>
+    <h2>Artasy mạnh ở cụm cosy, calm, cottage, yếu ở mọi cụm đầu ngành</h2>
+    <p class="sec-lead">Đo 219 ô (73 từ khoá × 3 cửa hàng) bằng iTunes Search API, top 200. Đây là thứ tự kết quả công khai, dùng làm chỉ báo, không phải hạng trên từng máy.</p>
+    <div class="legend"><span><i style="background:var(--bar-a)"></i>Artasy</span><span><i style="background:var(--bar-p)"></i>Pigment</span><span><i style="background:var(--bar-l)"></i>Lake</span></div>
+    <div class="bars" id="bars"></div>
+    <div class="two" style="margin-top:28px">
+      <div>
+        <h3>Vị trí đang có, cần giữ</h3>
+        <ul class="plain">
+          <li><b>cosy colouring book</b>: UK #5 · CA #4 · AU #3</li>
+          <li><b>calm colouring</b>: UK #10 · CA #7 · AU #6</li>
+          <li><b>cottage colouring</b>: UK #7 · CA #19 · AU #10 (token 'cottage' chỉ có ở ô en-US)</li>
+          <li><b>comfy colouring</b>: UK #9 · CA #12 · AU #14 (token 'comfy' chỉ có ở ô en-US)</li>
+          <li><b>cozy colouring</b>: UK #12 · CA #19 · AU #16</li>
+          <li>Trong gợi ý tìm kiếm của App Store: 'cozy coloring' có ở cả 3 nước, 'cosy colouring' có ở UK và AU (ở CA chỉ có 'cosy colouring book for adults'), 'cozy colouring book' có ở UK; còn calm, cottage, comfy colouring không xuất hiện ở nước nào. Ba cụm sau là cụm ít người gõ (cottage, comfy còn ít app cạnh tranh: 159–169 kết quả so với 179–199 ở cụm đầu ngành), nên giữ được hạng không có nghĩa là mang nhiều lượt cài. 'artsy' (#6 · #3 · #3) không tính là thế mạnh: kết quả #1 là app Artsy: Buy &amp; Sell Fine Art.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Cụm đầu ngành đang yếu</h3>
+        <ul class="plain">
+          <li><b>colouring book</b>: UK ngoài 200 · CA #25 · AU #71</li>
+          <li><b>adult colouring book</b>: UK #155 · CA #148 · AU #61, dù tên khớp nguyên cụm</li>
+          <li><b>coloring book</b> (chính tả Mỹ): ngoài 200 ở cả 3</li>
+          <li><b>colouring games</b>, <b>coloring games</b>, <b>cozy games</b>: ngoài 200 ở cả 3, dù ô từ khoá có 'game'</li>
+          <li>Theo AppTweak (hạng theo dõi hằng ngày, gần với trên máy hơn): colouring book UK #96, CA #15, AU #27; adult colouring book UK #54, AU #52; coloring book UK #44. Thấp hơn nhiều so với top 10 nhưng tốt hơn số iTunes API.</li>
+          <li>Tên đã khớp đủ token của 'adult colouring book' mà hạng vẫn #61 đến #155 theo iTunes API, nên thêm chữ không tự đưa cụm đầu ngành lên. Phần còn lại thường do lượt tải và điểm đánh giá quyết định; báo cáo này chưa đo được lượt tải theo từ khoá.</li>
+        </ul>
+      </div>
+    </div>
+    <h3>Cùng bộ chữ en-GB, hạng khác nhau giữa các cửa hàng</h3>
+    <p class="sec-lead" style="margin-bottom:14px">UK, IE và SG cùng hiển thị đúng một bộ tên, subtitle, ô từ khoá en-GB (AU hiển thị en-AU nhưng tên giống hệt). Nếu câu chữ là nút thắt chính, hạng cụm đầu ngành phải gần nhau. Số đo cùng ngày 24/09 cho thấy không phải vậy.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Từ khoá</th><th class="num">UK</th><th class="num">IE</th><th class="num">SG</th><th class="num">AU</th><th class="num">CA</th></tr></thead>
+        <tbody><tr><td class="field">adult colouring book</td><td class="num"><span class="rk">155</span></td><td class="num"><span class="rk">67</span></td><td class="num"><span class="rk t10">10</span></td><td class="num"><span class="rk">61</span></td><td class="num"><span class="rk">148</span></td></tr><tr><td class="field">colouring book</td><td class="num"><span class="rk none">—</span></td><td class="num"><span class="rk">41</span></td><td class="num"><span class="rk">30</span></td><td class="num"><span class="rk">71</span></td><td class="num"><span class="rk">25</span></td></tr><tr><td class="field">adult coloring book</td><td class="num"><span class="rk none">—</span></td><td class="num"><span class="rk">125</span></td><td class="num"><span class="rk">40</span></td><td class="num"><span class="rk">95</span></td><td class="num"><span class="rk none">—</span></td></tr><tr><td class="field">coloring book</td><td class="num"><span class="rk none">—</span></td><td class="num"><span class="rk">110</span></td><td class="num"><span class="rk">64</span></td><td class="num"><span class="rk none">—</span></td><td class="num"><span class="rk none">—</span></td></tr><tr><td class="field">colour therapy</td><td class="num"><span class="rk">68</span></td><td class="num"><span class="rk">35</span></td><td class="num"><span class="rk t10">10</span></td><td class="num"><span class="rk">65</span></td><td class="num"><span class="rk">66</span></td></tr><tr><td class="field">color therapy</td><td class="num"><span class="rk">159</span></td><td class="num"><span class="rk">63</span></td><td class="num"><span class="rk">11</span></td><td class="num"><span class="rk">79</span></td><td class="num"><span class="rk">108</span></td></tr><tr><td class="field">art therapy</td><td class="num"><span class="rk">66</span></td><td class="num"><span class="rk">32</span></td><td class="num"><span class="rk">26</span></td><td class="num"><span class="rk">61</span></td><td class="num"><span class="rk">104</span></td></tr><tr><td class="field">cozy coloring</td><td class="num"><span class="rk">28</span></td><td class="num"><span class="rk">14</span></td><td class="num"><span class="rk t10">9</span></td><td class="num"><span class="rk">16</span></td><td class="num"><span class="rk">24</span></td></tr><tr><td class="field">calm colouring</td><td class="num"><span class="rk t10">10</span></td><td class="num"><span class="rk t10">6</span></td><td class="num"><span class="rk t10">1</span></td><td class="num"><span class="rk t10">6</span></td><td class="num"><span class="rk t10">7</span></td></tr><tr><td class="field">cosy colouring book</td><td class="num"><span class="rk t10">5</span></td><td class="num"><span class="rk t10">4</span></td><td class="num"><span class="rk t10">3</span></td><td class="num"><span class="rk t10">3</span></td><td class="num"><span class="rk t10">4</span></td></tr><tr><td class="field">relaxing colouring</td><td class="num"><span class="rk">66</span></td><td class="num"><span class="rk">56</span></td><td class="num"><span class="rk">33</span></td><td class="num"><span class="rk">71</span></td><td class="num"><span class="rk">86</span></td></tr></tbody>
+      </table>
+    </div>
+    <p class="foot">Top 10 / top 50 không kể tên thương hiệu, cùng 73 từ khoá: UK 4 / 9 · IE 5 / 14 · SG 11 / 32. Cùng câu chữ mà hạng khác nhau, nên phần chênh lệch không nằm ở câu chữ mà ở yếu tố riêng của từng cửa hàng, như mật độ app cạnh tranh, lượt tải, điểm đánh giá; báo cáo này chưa đo trực tiếp các yếu tố đó theo từ khoá. Nguồn: iTunes Search API, 24/09/2026.</p>
+    <h3>Phễu App Store theo nguồn, 20–22/09</h3>
+    <div class="table-scroll">
+      <table id="funnelTable">
+        <thead><tr><th>Thị trường</th><th class="num">Impression Search</th><th class="num">Install Search</th><th class="num">Install App Referrer</th><th class="num">Tổng install</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr data-mkr="UK"><td class="field">UK</td><td class="num">293</td><td class="num">19</td><td class="num">8</td><td class="num">27</td><td class="cell-note">Search chiếm 70,4% install. 21 lượt chạm, 19 install, lượt xem trang từ Search dưới ngưỡng hiển thị: nhiều khả năng người cài bấm thẳng trong kết quả tìm kiếm, nên phần họ thấy là tên, subtitle và ảnh đầu. Lượt xem trang UK chủ yếu không xác định được nguồn (346), 31 từ App Referrer.</td></tr>
+          <tr data-mkr="CA"><td class="field">CA</td><td class="num">318</td><td class="num">&lt;5</td><td class="num">5</td><td class="num">≥5</td><td class="cell-note">Apple ẩn ô dưới 5; chưa kết luận được tỷ lệ chuyển đổi.</td></tr>
+          <tr data-mkr="AU"><td class="field">AU</td><td class="num">107</td><td class="num">&lt;5</td><td class="num">&lt;5</td><td class="num">&lt;5</td><td class="cell-note">Nhu cầu nhỏ nhất trong 3 nước.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="foot">Nguồn: App Store Connect Analytics (báo cáo ONGOING). Install chỉ có 20–22/09; báo cáo lịch sử một lần vẫn đang được Apple sinh. Tham chiếu US cùng kỳ: 6.856 impression Search, 207 install Search, 346 tổng.</p>
+  </section>
+
+  <section id="volume">
+    <div class="sec-kicker">Lượt tìm AppTweak 24/09</div>
+    <h2>Lượt tìm dồn vào vài từ ngắn và nhóm "… games"; các cụm đuôi dài Artasy đang có hạng gần như đều ở mức sàn</h2>
+    <p class="sec-lead">AppTweak trả chỉ số độ phổ biến tìm kiếm 5–100 do Apple báo, trong đó 5 là mức sàn (quá ít để Apple chấm), kèm ước tính riêng của AppTweak cho một số cụm ở mức sàn. Ở UK chỉ 23/139 cụm vượt mức sàn. Các cụm Artasy đang mạnh (calm, cottage, comfy colouring, cosy colouring book) đều ở mức sàn; cụm đuôi dài duy nhất vượt sàn là cozy cottage coloring (17, Artasy #7).</p>
+    <div class="callout"><b>Hệ quả cho bộ đề xuất.</b> Bản trước bỏ 'game', 'color', 'paint' vì Artasy chưa có hạng ở các cụm đó, nhưng đây lại là nhóm có lượt tìm cao (UK: colouring games 52, color 46, paint 52). Bản này thêm lại 'games' và chính tả Mỹ, và bỏ các token ở mức sàn khỏi en-GB: cat, stress, relief, cute, cottage, comfy. Chỉ số lượt tìm được phủ tăng 44–88% tuỳ thị trường và kịch bản; bản trước khi có lượt tìm còn thấp hơn ô hiện tại ở UK và AU (UK 795 so với 945).</div>
+    <div class="table-scroll tall">
+      <table id="volTable">
+        <thead><tr><th>Thị trường</th><th>Cụm</th><th class="num">Lượt tìm</th><th class="num">Độ khó</th><th class="num">Hạng Artasy</th><th>Phủ hiện tại (A · B)</th><th>Phủ đề xuất (A · B)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="foot">Chỉ hiện cụm có lượt tìm từ 30. Lượt tìm = ước tính AppTweak nếu có, không thì độ phổ biến Apple. Độ khó "—" là AppTweak không tính. Hạng là hạng tìm kiếm AppTweak theo dõi, ngày gần nhất trong 19–25/09. A: chỉ locale trong bảng Apple; B: thêm bản en-US. 'colour by number(s)' và 'paint by number' có lượt tìm cao nhưng app không có tính năng tô theo số nên không nhắm; 'anxiety relief' là lời hứa sức khoẻ nên không dùng. Nguồn: AppTweak, đo 24/09/2026, kéo 25/09/2026.</p>
+  </section>
+
+  <section id="proposal">
+    <div class="sec-kicker">Bộ metadata đề xuất</div>
+    <h2>Giữ nguyên tên tiếng Anh và bản en-US, sửa subtitle, chuyển byte ô từ khoá từ tên đối thủ sang token có trong gợi ý tìm kiếm và danh mục tranh có thật</h2>
+    <p class="sec-lead">Mọi độ dài đếm bằng code (ô từ khoá tính theo byte). Đã kiểm: không token nào lặp giữa tên, subtitle và ô từ khoá trong cùng locale; ô từ khoá en-AU không trùng en-GB (cùng được đọc ở Úc; riêng 'cute' của ô en-GB trùng subtitle hiển thị của en-AU, có chủ ý), en-CA không trùng fr-CA (cùng được đọc ở Canada); không tên đối thủ; không từ chỉ giá trong tên, subtitle, ô từ khoá; không claim tính năng chưa xác nhận. Ô từ khoá được chọn theo giá trị lượt tìm trên mỗi byte, lấy trung bình 2 kịch bản có hoặc không đọc en-US. Một số token trùng với en-US được giữ có chủ ý làm bảo hiểm, ghi rõ ở từng ô.</p>
+    <div class="tabs" role="tablist" id="locTabs"></div>
+    <div id="locPanel"></div>
+  </section>
+
+  <section id="coverage">
+    <div class="sec-kicker">Byte ô từ khoá đi đâu</div>
+    <h2>Ô từ khoá mới chuyển byte từ tên đối thủ và token ở mức sàn sang các từ có lượt tìm</h2>
+    <p class="sec-lead">Chỉ số lượt tìm được phủ là tổng chỉ số của các cụm có đủ token trong cùng một locale được cửa hàng đọc. Đây là điều kiện để có cơ hội xếp hạng, không phải dự báo lượt cài. Kết quả cần đọc là hạng các cụm được phủ mới sau khi nộp, so với dải dao động trước khi nộp.</p>
+    <div class="cov-sum">
+      <div class="cov-card" data-mkc="UK"><div class="sub">UK · tổng 3.568 trên 255 cụm</div><div class="big">A <em>945 → 1.538</em></div><div class="sub">B 1.217 → 1.756. Giá trị lớn nhất: games, coloring, drawing, cosy, asmr</div></div>
+      <div class="cov-card" data-mkc="CA"><div class="sub">CA · tổng 3.156 trên 253 cụm</div><div class="big">A <em>866 → 1.478</em></div><div class="sub">B 1.141 → 1.671. Giá trị lớn nhất: games, drawing, coloring, asmr</div></div>
+      <div class="cov-card" data-mkc="AU"><div class="sub">AU · tổng 2.908 trên 226 cụm</div><div class="big">A <em>796 → 1.500</em></div><div class="sub">B 1.035 → 1.592. Phần lớn nhờ ô en-GB mà Úc cũng đọc</div></div>
+    </div>
+    <h3>Cụm được phủ mới nhờ bộ đề xuất: mốc gốc AppTweak 24/09</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Thị trường</th><th>Cụm</th><th class="num">Lượt tìm</th><th class="num">Độ khó</th><th class="num">Hạng Artasy</th><th>Ghi chú</th></tr></thead>
+        <tbody><tr data-mkr="AU"><td class="field">AU</td><td>drawing</td><td class="num">60</td><td class="num">24</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>drawing</td><td class="num">58</td><td class="num">23</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>drawing</td><td class="num">58</td><td class="num">22</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>colour</td><td class="num">56</td><td class="num">35</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="AU"><td class="field">AU</td><td>colour</td><td class="num">52</td><td class="num">36</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>coloring</td><td class="num">49</td><td class="num">30</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">cũng phủ qua en-US</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>colour</td><td class="num">49</td><td class="num">44</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="AU"><td class="field">AU</td><td>relaxing games</td><td class="num">47</td><td class="num">38</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>coloring</td><td class="num">46</td><td class="num">19</td><td class="num"><span class="rk">66</span></td><td class="cell-note">cũng phủ qua en-US</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>coloring games</td><td class="num">46</td><td class="num">22</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>relaxing games</td><td class="num">45</td><td class="num">31</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>coloring games</td><td class="num">44</td><td class="num">30</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>coloring book</td><td class="num">43</td><td class="num">—</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">cũng phủ qua en-US</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>relaxing games</td><td class="num">43</td><td class="num">29</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>cosy games</td><td class="num">43</td><td class="num">20</td><td class="num"><span class="rk">75</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="AU"><td class="field">AU</td><td>mindfulness</td><td class="num">42</td><td class="num">11</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">cũng phủ qua en-US</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>self care</td><td class="num">41</td><td class="num">17</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="AU"><td class="field">AU</td><td>coloring games</td><td class="num">40</td><td class="num">20</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="AU"><td class="field">AU</td><td>coloring</td><td class="num">39</td><td class="num">25</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">cũng phủ qua en-US</td></tr><tr data-mkr="AU"><td class="field">AU</td><td>self care</td><td class="num">39</td><td class="num">18</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="AU"><td class="field">AU</td><td>painting games</td><td class="num">37</td><td class="num">31</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>calming games</td><td class="num">36</td><td class="num">12</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>coloring book</td><td class="num">36</td><td class="num">—</td><td class="num"><span class="rk">44</span></td><td class="cell-note">cũng phủ qua en-US</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>kawaii</td><td class="num">35</td><td class="num">2</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>cosy</td><td class="num">35</td><td class="num">7</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="CA"><td class="field">CA</td><td>adult coloring book</td><td class="num">34</td><td class="num">3</td><td class="num"><span class="rk">98</span></td><td class="cell-note">cũng phủ qua en-US</td></tr><tr data-mkr="AU"><td class="field">AU</td><td>kawaii</td><td class="num">33</td><td class="num">—</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>painting games</td><td class="num">32</td><td class="num">21</td><td class="num"><span class="rk">211</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr><tr data-mkr="UK"><td class="field">UK</td><td>kawaii</td><td class="num">32</td><td class="num">—</td><td class="num"><span class="rk none">—</span></td><td class="cell-note">chỉ phủ nhờ bộ mới</td></tr></tbody>
+      </table>
+    </div>
+    <p class="foot">Kịch bản A, chỉ cụm có lượt tìm từ 30. Hạng trống: Artasy không có hạng AppTweak nào trong 19–25/09. Đo lại ở D+7, D+14, D+28.</p>
+    <h3>Lưới 73 từ khoá: độ phủ token trước và sau, theo 2 kịch bản</h3>
+    <p class="sec-lead" style="margin-bottom:12px">A: chỉ các locale có trong bảng của Apple. B: thêm bản en-US (không đổi). "Có" nghĩa là mọi chữ của cụm có mặt trong cùng một locale được cửa hàng đó đọc. Điều kiện để có cơ hội xếp hạng, không phải dự báo hạng.</p>
+    <div class="cov-sum" id="covSum"></div>
+    <div class="ctl">
+      <label><input type="checkbox" id="onlyChanged" checked> Chỉ hiện cụm có hạng hoặc có thay đổi độ phủ</label>
+      <span id="covCount" class="mono"></span>
+    </div>
+    <div class="table-scroll tall">
+      <table id="covTable">
+        <thead><tr><th>Thị trường</th><th>Từ khoá</th><th class="num">Artasy</th><th class="num">Pigment</th><th class="num">Lake</th><th>A: trước → sau</th><th>B: trước → sau</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="foot">Dòng đỏ: mất độ phủ ở kịch bản B. Phần mất là tên thương hiệu bên khác (coco wyo, lake colouring, bobbie goods), 'artsy', các cụm "... games" và 'anime colouring'. Nguồn: lưới đo 24/09 (products/AA/Raw Data/UA/ASO/Keyword Rank/KeywordRank_iOS_grid_*_uk-ca-au-*-2026-09-24.csv).</p>
+  </section>
+
+  <section id="decisions">
+    <div class="sec-kicker">Năm quyết định có đánh đổi</div>
+    <h2>Những chỗ bộ đề xuất cố ý chọn một bên, kèm phương án không chọn</h2>
+    <div class="dec" data-mkc="UK">
+      <h3>UK: subtitle viết "cozy" hay "cosy"</h3>
+      <p class="why">Người Anh viết "cosy" và Google Trends web ở UK nghiêng về "cosy" (44,62 so với 25,5), nhưng lượt tìm trong App Store UK theo AppTweak nghiêng về "cozy" (43 so với 36). Nhưng Trends web gồm cả ngữ cảnh ngoài app, còn trong App Store UK: gợi ý tìm kiếm chứa "cozy" 40 lần so với "cosy" 14 lần, 6 app đối thủ dùng "cozy" so với 1 app dùng "cosy", Hạng của Artasy thì lẫn lộn (cozy colouring #12, cosy colouring #20, cosy colouring book #5, cozy coloring #28), nên không nghiêng bên nào. Chuẩn chung của bộ đề xuất: tín hiệu trong cửa hàng trước, Trends web sau, trừ khi phải đổi một vị trí đang có (trường hợp tên en-CA bên dưới).</p>
+      <div class="opts">
+        <div class="opt pick"><b>Chọn: giữ "cozy" ở subtitle, thêm "cosy" vào ô từ khoá</b>Không rút token đang đỡ cozy colouring #12 ở UK và cozy coloring #9 ở SG (đo 24/09); "cosy" vẫn được đọc.</div>
+        <div class="opt"><b>Không chọn: đổi subtitle sang "cosy"</b>Khớp chính tả tên "Colouring", nhưng rút "cozy" khỏi trường mạnh ở mọi cửa hàng dùng en-GB.</div>
+      </div>
+    </div>
+    <div class="dec" data-mkc="CA">
+      <h3>Canada: giữ "Colouring" ở tên hay đổi sang "Coloring"</h3>
+      <p class="why">Tín hiệu tìm kiếm ở Canada nghiêng về chính tả Mỹ: Trends CA coloring 73,12 so với colouring 45,6; coloring book 41,38 so với colouring book 22,35; gợi ý CA chứa "coloring" 98 lần so với "colouring" 73 lần; 23 app đối thủ dùng coloring, 9 app dùng colouring. Nhưng lượt tìm trong App Store Canada theo AppTweak gần như ngang: colouring 51, coloring 49; coloring book 44, colouring book ước tính 40. Và hạng đầu ngành tốt nhất của Artasy ở cả 3 nước lại là colouring book CA (#15 theo AppTweak, #25 theo iTunes API).</p>
+      <div class="opts">
+        <div class="opt pick"><b>Chọn cho bản này: giữ "Colouring", đưa coloring/color vào ô từ khoá en-CA</b>Giữ 2 vị trí đang có và chỉ đổi một biến mỗi đợt. Nếu tới D+28 các cụm "coloring" ở CA không vào top 100, bản kế tiếp đổi tên sang "Coloring" và đưa "colouring" xuống ô từ khoá.</div>
+        <div class="opt"><b>Không chọn lúc này: đổi tên en-CA sang "Coloring"</b>Tên mang đúng chính tả được tìm nhiều hơn (khoảng 1,6–1,9 lần theo Trends), nhưng đặt cược colouring book #25 và cosy colouring book #4 để đổi lấy cụm mà Pigment đang #3, Lake #9.</div>
+      </div>
+    </div>
+    <div class="dec" data-mkc="AU">
+      <h3>Úc: subtitle en-AU dùng để hiển thị hay để thêm token</h3>
+      <p class="why">Mọi token trong subtitle mới của en-AU đã có ở en-GB hoặc en-US, nên subtitle này không thêm độ phủ cho Úc. Độ phủ riêng của Úc do ô từ khoá en-AU gánh.</p>
+      <div class="opts">
+        <div class="opt pick"><b>Chọn: "Art therapy &amp; cute, cozy pages"</b>Sửa "Artsy therapy" đang đọc như gõ nhầm, giữ cụm "Art therapy" đã được duyệt, nhất quán với tên.</div>
+        <div class="opt"><b>Phương án thay: "Cute animal &amp; fairy pages" (25)</b>Đưa 2 danh mục có thật lên trường mạnh hơn và lấy 13 byte ô từ khoá cho token khác. Hợp khi ưu tiên độ phủ hơn nhất quán; 'animal' có tín hiệu yếu (1 gợi ý ở AU), 'fairy' chưa có.</div>
+      </div>
+    </div>
+    <div class="dec">
+      <h3>Thêm lại "games" dù Artasy chưa có hạng ở cụm nào trong nhóm này</h3>
+      <p class="why">Nhóm "… games" có lượt tìm lớn nhất bảng ở cả 3 nước (UK: colouring games 52, asmr games 49, satisfying games 49, cozy games 47, coloring games 46, relaxing games 45, art games 38), độ khó 12–31. Ô cũ đã có "game" mà Artasy chỉ đứng #224 cho cozy games ở UK, #109 ở AU.</p>
+      <div class="opts">
+        <div class="opt pick"><b>Chọn: có "games" ở en-GB và en-CA (6 byte mỗi ô)</b>Token có giá trị lượt tìm lớn nhất (UK 479, CA 413 điểm cộng dồn). Nếu lên hạng, một phần người tìm muốn game thật, nên theo dõi tỷ lệ cài trên lượt hiển thị Search.</div>
+        <div class="opt"><b>Không chọn: bỏ như bản trước</b>Tiết kiệm 6 byte cho token ở mức sàn, nhưng bỏ nhóm có lượt tìm lớn nhất.</div>
+      </div>
+    </div>
+    <div class="dec">
+      <h3>Bỏ tên đối thủ và "artsy" khỏi ô từ khoá dù đang có hạng</h3>
+      <p class="why">'coco wyo' đang #7 ở UK và AU, #11 ở CA; 'lake colouring' #19 đến #42; 'bobbie goods' UK #29. Cả ba đến từ tên thương hiệu bên khác trong ô từ khoá, điều Apple cấm (Guideline 2.3.7), và người tìm các cụm này đang tìm đúng app đó. Cùng luật áp cho 'artsy': kết quả #1 là app Artsy: Buy &amp; Sell Fine Art. Ở US, Artasy vẫn đứng #5 cho 'artsy' (đo 24/09) dù không trường nào của en-US chứa chữ này, nên hạng nhiều khả năng đến từ tên gần giống, không từ token.</p>
+      <div class="opts">
+        <div class="opt pick"><b>Chọn: bỏ cả bốn, lấy lại 34 byte</b>Dùng cho token có lượt tìm (games, coloring, drawing, colour…).</div>
+        <div class="opt"><b>Không chọn: giữ</b>Rủi ro bị từ chối khi duyệt bản mới, và một phần ba ô từ khoá tiếp tục phục vụ truy vấn của app khác.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="actions">
+    <div class="sec-kicker">Ngoài metadata</div>
+    <h2>Số lượt đánh giá quá ít là rủi ro chuyển đổi cần xử lý ngoài câu chữ</h2>
+    <p class="sec-lead">3 trong 4 review có chữ ở UK là 1 sao nói ít trang miễn phí; CA 1/1, AU 2/2 nhắc nội dung bị khoá. Nhưng US cũng có kiểu than phiền này (12/25 review có chữ) mà vẫn 4,7 từ 340 lượt. Vậy paywall chưa chắc là điều làm UK khác US; khác biệt rõ nhất là UK chỉ có 11 lượt đánh giá. Metadata mới nói rõ mô hình Premium để đặt đúng kỳ vọng, còn điểm số cần xử lý bằng các việc dưới đây.</p>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <section id="rollout">
+    <div class="sec-kicker">Triển khai, đo và hoàn tác</div>
+    <h2>Đo dải dao động trước khi nộp, tách từng thay đổi, đặt trước ngưỡng thành công</h2>
+    <p class="sec-lead">Hai lần đo 14/09 và 24/09 trên cùng bản 2.1.5 đã lệch tới 79 bậc ở vài cụm (AU art therapy #140 → #61, AU colouring book #145 → #71, CA adult colouring book #77 → #148). Không có dải dao động nền thì mọi thay đổi sau khi nộp đều không đọc được.</p>
+    <div class="steps">
+      <div class="step"><div class="when">Ngay · không cần duyệt</div><h4>Promotional text en-GB, en-AU, en-CA</h4><p>Câu mới không dùng nhãn giao diện hay lời hứa chưa xác nhận, nên đẩy được lên bản 2.1.5 ngay. fr-CA chờ người bản ngữ duyệt. Theo dõi từng review mới ở GBR, CAN, AUS có chữ "free", "locked", "misleading"; không dùng tỷ lệ 1 sao vì mỗi nước chỉ có 6–11 lượt đánh giá.</p></div>
+      <div class="step"><div class="when">Trước khi nộp</div><h4>Lấy dải nền từ lịch sử hạng</h4><p>AppTweak lưu hạng theo ngày, nên lấy ngay được dải min–max 14 ngày cho UK, CA, AU; SG và IE chụp lưới iTunes mỗi ngày trong 5–7 ngày. Nhóm đối chứng: cụm hạng #50–#150 có độ phủ token không đổi ở cả 2 kịch bản (UK: art therapy, antistress colouring, mindful colouring; CA: art therapy, color therapy, colouring books, adult colouring; AU: colouring books, adult colouring book, colouring book for adults, colouring asmr). Ghi lại ngân sách quảng cáo theo thị trường trong suốt cửa sổ đo.</p></div>
+      <div class="step"><div class="when">Nộp cùng 2.1.6</div><h4>Subtitle, ô từ khoá, mô tả, What's New cho 4 locale</h4><p>Không đổi en-US trong cùng đợt. Nếu đợt đó còn gỡ 12 locale app-info, nên tách sang bản sau, cách ít nhất 14 ngày. Mỗi locale một bản brief và một lượt đẩy, chạy thử trước; công cụ đẩy hiện đọc một ô từ khoá và một mô tả cho mỗi lượt. Kèm bộ ảnh iPhone riêng cho en-CA.</p></div>
+      <div class="step"><div class="when">D+7 · D+14 · D+28</div><h4>Đo lại cùng lưới, so với dải nền</h4><p>Chỉ coi là thay đổi thật khi hạng ra ngoài dải nền ở 2 lần đo liên tiếp cùng hướng, và nhóm đối chứng không cùng dịch chuyển. Lượt cài Search theo tuần từng thị trường, ghi rõ là "có thể gồm Apple Ads"; CA và AU đọc theo tổng tuần vì ô dưới 5 bị ẩn.</p></div>
+    </div>
+    <h3>Ngưỡng thành công đặt trước (D+28)</h3>
+    <ul class="plain">
+      <li><b>Ít nhất 3 cụm có lượt tìm từ 40</b> được phủ mới và hiện ngoài top 100 (ví dụ coloring games, relaxing games, drawing, colour, cosy games) vào top 100 theo AppTweak ở một thị trường, ra ngoài dải nền.</li>
+      <li><b>Không cụm nào trong danh sách canh</b> tụt ra ngoài dải nền ở 2 lần đo liên tiếp.</li>
+      <li><b>Lượt cài Search UK theo tuần</b> không thấp hơn trung bình các tuần có dữ liệu trước khi nộp (báo cáo ONGOING mới có từ 19/09; nếu bản lịch sử một lần của Apple về kịp thì dùng 3 tháng).</li>
+    </ul>
+    <h3>Danh sách canh và điều kiện hoàn tác</h3>
+    <ul class="plain">
+      <li><b>Canh:</b> cosy colouring book (kể cả CA #4, nơi en-CA bỏ 'cosy'), calm colouring, cottage colouring và comfy colouring (UK chỉ còn qua en-US), cozy colouring, cute colouring (UK #20, CA #17, chỉ còn qua en-US), colouring book (CA #25), color therapy (AU #79, mất độ phủ nếu en-US không được đọc), artsy (bị rút token, hạng có thể vẫn giữ nhờ tên), cùng các cụm tương ứng ở SG và IE.</li>
+      <li><b>Hoàn tác subtitle</b> của một locale khi một cụm canh có token trong subtitle tụt ra ngoài dải nền ở 2 lần đo liên tiếp, và đối chứng không tụt cùng.</li>
+      <li><b>App Review phản hồi về ô từ khoá:</b> gỡ token bị nêu tên trước, không gỡ cả ô.</li>
+      <li><b>Mùa vụ:</b> nếu 2.1.6 lên store sau giữa tháng 10, cửa sổ D+28 rơi vào mùa Halloween và Giáng sinh, lúc đối thủ đổi metadata theo mùa; kết quả khi đó chỉ mang tính định hướng.</li>
+    </ul>
+  </section>
+
+  <section id="limits">
+    <div class="sec-kicker">Giới hạn và đính chính</div>
+    <h2>Lượt tìm đã có nhưng phần lớn ở mức sàn; ba kết luận ở báo cáo trước cần sửa</h2>
+    <div class="two">
+      <div>
+        <h3>Giới hạn dữ liệu</h3>
+        <ul class="plain">
+          <li><b>Lượt tìm UK/CA/AU:</b> AppTweak, đo 24/09. Thang 5–100 là độ phổ biến Apple báo, phần lớn cụm đuôi dài ở mức sàn 5; ước tính riêng của AppTweak chỉ có cho một phần. Cộng chỉ số chỉ để so tương đối giữa các bộ chữ, không phải số lượt tìm. Tiếng Pháp ở Canada: chỉ 'dessin' (51) và 'coloriage' (39) vượt mức sàn.</li>
+          <li><b>Hạng:</b> iTunes Search API, không cá nhân hoá. "Ngoài top 200" nghĩa là không có trong danh sách API trả về (thường 150–199 app). Mới có 2 lần đo (14/09 và 24/09), chưa tách được dao động thường ngày.</li>
+          <li><b>en-US có được đọc ở UK, CA, AU hay không:</b> phép thử 'comfy' gợi ý là có, bảng của Apple không liệt kê, nguồn ASO chưa thống nhất. Bộ đề xuất chỉ bảo hiểm một phần: nếu en-US không được đọc, 'color' (UK #144, AU #159) và 'color therapy' (UK #159, AU #79) mất độ phủ.</li>
+          <li><b>SG, IE:</b> số lượt đánh giá rất ít (SG 4,8 từ 4 lượt, IE 4,5 từ 2 lượt), nên chưa so được điểm đánh giá giữa các cửa hàng.</li>
+          <li><b>Cài đặt theo nguồn:</b> chỉ 20–22/09; Apple ẩn ô dưới 5, nên CA và AU chưa đọc được tỷ lệ chuyển đổi.</li>
+          <li><b>UK có đọc en-AU hay không:</b> nguồn ASO chưa thống nhất. Bộ đề xuất không dựa vào điều này.</li>
+          <li><b>fr-CA:</b> không có dữ liệu nhu cầu tiếng Pháp ở Canada; token tiếng Pháp mới là giả thuyết, cần người bản ngữ Québec duyệt.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Đính chính báo cáo 24/09 về localize</h3>
+        <ul class="plain">
+          <li><b>Canada không bị trống ảnh iPhone.</b> Trang CA đang hiện bộ ảnh iPhone của en-GB (trùng 8/8 ảnh). Thiếu sót thật: en-CA chưa có bộ ảnh riêng.</li>
+          <li><b>Singapore hiển thị en-GB, không phải en-US.</b> Bảng của Apple ghi SG = English (U.K.) + Chinese (Simplified).</li>
+          <li><b>Video xem trước:</b> en-GB, en-CA, en-AU không có video riêng, nhưng cả 3 cửa hàng đang hiện video của en-US.</li>
+        </ul>
+        <h3>Đã sửa sau phản biện</h3>
+        <ul class="plain">
+          <li>Bỏ giả định chỉ locale trong bảng Apple được đọc; thêm kịch bản en-US được đọc và không đổi en-US cùng đợt.</li>
+          <li>Thước đo thành công chuyển từ độ phủ token sang hạng của các cụm có token mới so với dải dao động nền.</li>
+          <li>Giữ "cozy" ở subtitle theo tín hiệu trong cửa hàng, thay vì đổi sang "cosy" theo Trends web.</li>
+          <li>Bỏ "artsy" theo cùng luật với tên đối thủ; bỏ lời hứa "mỗi ngày" và nhãn "Daily Fresh" khỏi promotional text.</li>
+          <li>Hạ luận điểm "paywall gây điểm thấp" xuống giả thuyết; thêm SG, IE vào mốc gốc và danh sách canh.</li>
+          <li>Bổ sung lượt tìm AppTweak 24/09: thêm lại 'games', 'coloring', 'color', 'paint'; bỏ các token ở mức sàn (cat, stress, relief, cute, cottage, comfy khỏi en-GB; creature, magic, landscape, pastel khỏi en-AU).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <dl>
+      <div><dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd></div>
+      <div><dt>Ngày lập</dt><dd>24/09/2026</dd></div>
+      <div><dt>Phạm vi</dt><dd>Artasy iOS · UK, CA, AU · bản 2.1.5 đang bán, 2.1.6 đang soạn</dd></div>
+      <div><dt>Metadata hiện tại</dt><dd>App Store Connect API, kéo 24/09/2026</dd></div>
+      <div><dt>Thứ hạng</dt><dd>iTunes Search API, 219 ô, 24/09/2026 · so với 14/09/2026</dd></div>
+      <div><dt>Nhu cầu</dt><dd>Lượt tìm AppTweak (đo 24/09) · gợi ý tìm kiếm App Store theo cửa hàng · Google Trends · hạng đối thủ</dd></div>
+      <div><dt>Cài đặt</dt><dd>App Store Connect Analytics, 20–22/09/2026</dd></div>
+      <div><dt>Cách ra bộ đề xuất</dt><dd>3 hướng độc lập (phủ tìm kiếm · giữ hạng và chuyển đổi · bản địa theo thị trường), chấm 5 tiêu chí, ghép theo từng trường; 3 lượt kiểm (luật và độ dài · số liệu · tính năng thật) sửa 42 điểm; phản biện The Evil mức Sharp (8 nghiêm trọng, 3 lớn, 1 nhỏ), đã xử lý trong bản này</dd></div>
+    </dl>
+  </footer>
+</div>
+
+<script id="pageData" type="application/json">{"rows": [["UK", "colouring book", null, 3, 15, 1, 1, 1, 1], ["UK", "coloring book", null, 3, 15, 0, 1, 1, 1], ["UK", "adult colouring book", 155, 1, 11, 1, 1, 1, 1], ["UK", "adult coloring book", null, 1, 8, 0, 1, 1, 1], ["UK", "colouring book for adults", 155, 2, 7, 1, 1, 1, 1], ["UK", "coloring book for adults", null, 7, 5, 0, 1, 1, 1], ["UK", "colouring", null, 4, 18, 1, 1, 1, 1], ["UK", "coloring", 102, 4, 26, 0, 1, 1, 1], ["UK", "colouring app", null, 1, 15, 0, 0, 0, 0], ["UK", "coloring app", null, 5, 17, 0, 0, 0, 0], ["UK", "colouring games", null, 9, 31, 1, 1, 1, 1], ["UK", "coloring games", null, 17, 128, 0, 1, 0, 1], ["UK", "colouring pages", null, 4, 12, 1, 1, 1, 1], ["UK", "coloring pages", null, 7, 22, 0, 1, 1, 1], ["UK", "colouring for adults", null, 2, 14, 1, 1, 1, 1], ["UK", "adult colouring", null, 3, 9, 1, 1, 1, 1], ["UK", "adult coloring", null, 1, 10, 0, 1, 1, 1], ["UK", "colour", 143, 4, 20, 0, 1, 0, 1], ["UK", "color", 144, 6, 75, 1, 1, 1, 1], ["UK", "colour book", null, 4, 19, 0, 1, 0, 1], ["UK", "colouring books", null, 5, 13, 1, 1, 1, 1], ["UK", "colouring apps for adults", null, 26, 2, 0, 0, 0, 0], ["UK", "free colouring apps", null, 1, 14, 0, 0, 0, 0], ["UK", "cosy colouring", 20, 8, 14, 0, 1, 0, 1], ["UK", "cozy colouring", 12, 15, 19, 1, 1, 1, 1], ["UK", "cozy coloring", 28, 9, 22, 0, 1, 1, 1], ["UK", "cosy games", null, null, 102, 0, 1, 0, 1], ["UK", "cozy games", null, null, 168, 1, 1, 1, 1], ["UK", "cosy colouring book", 5, 10, 4, 0, 1, 0, 1], ["UK", "cottage colouring", 7, null, null, 0, 0, 1, 1], ["UK", "cozy cottage coloring", 24, 8, 14, 0, 0, 1, 1], ["UK", "cozy home", null, null, null, 0, 0, 0, 0], ["UK", "comfy colouring", 9, null, null, 0, 0, 1, 1], ["UK", "colour therapy", 68, 2, 3, 0, 1, 0, 1], ["UK", "color therapy", 159, 2, 12, 1, 1, 1, 1], ["UK", "art therapy", 66, 8, 4, 1, 1, 1, 1], ["UK", "calm colouring", 10, 58, 2, 1, 1, 1, 1], ["UK", "relaxing colouring", 66, 69, 21, 0, 1, 1, 1], ["UK", "relaxing games", null, null, null, 0, 1, 0, 1], ["UK", "relaxing colouring games", 164, null, 53, 0, 1, 0, 1], ["UK", "stress relief games", null, null, null, 0, 0, 0, 0], ["UK", "anti stress", null, null, 68, 0, 0, 0, 0], ["UK", "antistress colouring", 68, 8, 10, 0, 1, 0, 1], ["UK", "mindfulness", null, null, null, 0, 0, 1, 1], ["UK", "mindful colouring", 116, 3, 5, 0, 0, 0, 0], ["UK", "zen colouring", 141, 7, 16, 0, 0, 1, 1], ["UK", "zen games", null, null, null, 0, 0, 0, 0], ["UK", "calming games", null, null, 112, 0, 0, 0, 0], ["UK", "painting games", null, 34, null, 0, 1, 0, 1], ["UK", "paint", null, 166, 107, 1, 0, 1, 1], ["UK", "drawing", null, null, 156, 0, 1, 0, 1], ["UK", "art games", null, 1, null, 1, 1, 1, 1], ["UK", "digital art", null, null, null, 0, 0, 0, 0], ["UK", "colouring asmr", null, null, 5, 1, 1, 1, 1], ["UK", "asmr", null, null, null, 1, 1, 1, 1], ["UK", "asmr games", null, null, null, 1, 1, 1, 1], ["UK", "satisfying games", null, null, null, 1, 1, 1, 1], ["UK", "satisfying", null, null, null, 1, 1, 1, 1], ["UK", "artsy", 6, null, null, 1, 0, 1, 0], ["UK", "aesthetic", null, null, null, 0, 0, 0, 0], ["UK", "cute colouring", 20, null, null, 1, 0, 1, 1], ["UK", "kawaii colouring", null, null, null, 0, 1, 0, 1], ["UK", "anime colouring", null, 44, null, 1, 0, 1, 0], ["UK", "mandala colouring", null, 84, 72, 0, 0, 0, 0], ["UK", "flower colouring", null, null, null, 0, 0, 0, 0], ["UK", "apple pencil colouring", null, 4, 1, 0, 0, 0, 0], ["UK", "ipad colouring", null, 12, 8, 0, 0, 1, 1], ["UK", "colour by number", null, null, null, 0, 0, 0, 0], ["UK", "paint by number", null, null, null, 0, 0, 0, 0], ["UK", "bobbie goods", 29, null, null, 1, 0, 1, 0], ["UK", "coco wyo", 7, null, null, 1, 0, 1, 0], ["UK", "lake colouring", 35, null, 1, 1, 0, 1, 0], ["UK", "artasy", 1, null, null, 1, 1, 1, 1], ["AU", "colouring book", 71, 4, 10, 1, 1, 1, 1], ["AU", "coloring book", null, 5, 18, 0, 1, 1, 1], ["AU", "adult colouring book", 61, 1, 15, 1, 1, 1, 1], ["AU", "adult coloring book", 95, 1, 7, 0, 1, 1, 1], ["AU", "colouring book for adults", 70, 5, 2, 1, 1, 1, 1], ["AU", "coloring book for adults", null, 6, 5, 0, 1, 1, 1], ["AU", "colouring", 122, 4, 23, 1, 1, 1, 1], ["AU", "coloring", null, 5, 18, 0, 1, 1, 1], ["AU", "colouring app", 136, 1, 12, 0, 0, 0, 0], ["AU", "coloring app", null, 2, 12, 0, 0, 0, 0], ["AU", "colouring games", null, 5, 41, 1, 1, 1, 1], ["AU", "coloring games", null, 13, 39, 0, 1, 0, 1], ["AU", "colouring pages", 49, 5, 15, 1, 1, 1, 1], ["AU", "coloring pages", null, 13, 18, 0, 1, 1, 1], ["AU", "colouring for adults", null, 2, 27, 1, 1, 1, 1], ["AU", "adult colouring", 113, 4, 15, 1, 1, 1, 1], ["AU", "adult coloring", 96, 2, 6, 0, 1, 1, 1], ["AU", "colour", 146, 3, 28, 0, 1, 0, 1], ["AU", "color", 159, 9, 74, 1, 1, 1, 1], ["AU", "colour book", 85, 7, 19, 0, 1, 0, 1], ["AU", "colouring books", 59, 2, 8, 1, 1, 1, 1], ["AU", "colouring apps for adults", 132, 23, 3, 0, 0, 0, 0], ["AU", "free colouring apps", 89, 11, 7, 0, 0, 0, 0], ["AU", "cosy colouring", 10, 16, 13, 0, 1, 0, 1], ["AU", "cozy colouring", 16, 11, 13, 1, 1, 1, 1], ["AU", "cozy coloring", 16, 8, 25, 0, 1, 1, 1], ["AU", "cosy games", null, null, 188, 0, 1, 0, 1], ["AU", "cozy games", null, null, null, 1, 1, 1, 1], ["AU", "cosy colouring book", 3, 10, 5, 0, 1, 0, 1], ["AU", "cottage colouring", 10, null, null, 0, 1, 1, 1], ["AU", "cozy cottage coloring", 16, 8, 19, 0, 0, 1, 1], ["AU", "cozy home", null, null, null, 0, 0, 0, 0], ["AU", "comfy colouring", 14, null, null, 0, 1, 1, 1], ["AU", "colour therapy", 65, 4, 7, 0, 1, 0, 1], ["AU", "color therapy", 79, 5, 9, 1, 1, 1, 1], ["AU", "art therapy", 61, 15, 9, 1, 1, 1, 1], ["AU", "calm colouring", 6, 57, 2, 1, 1, 1, 1], ["AU", "relaxing colouring", 71, 98, 5, 0, 1, 1, 1], ["AU", "relaxing games", null, null, null, 0, 1, 0, 1], ["AU", "relaxing colouring games", null, null, 9, 0, 1, 0, 1], ["AU", "stress relief games", null, null, null, 0, 0, 0, 0], ["AU", "anti stress", null, null, 178, 0, 0, 0, 0], ["AU", "antistress colouring", 50, 19, 24, 0, 1, 0, 1], ["AU", "mindfulness", null, null, null, 0, 1, 1, 1], ["AU", "mindful colouring", 20, 7, 4, 0, 0, 0, 0], ["AU", "zen colouring", 176, 28, 26, 0, 1, 1, 1], ["AU", "zen games", null, null, null, 0, 0, 0, 0], ["AU", "calming games", null, null, 75, 0, 0, 0, 0], ["AU", "painting games", null, 73, null, 0, 1, 0, 1], ["AU", "paint", null, 73, 164, 1, 1, 1, 1], ["AU", "drawing", null, 110, null, 0, 1, 0, 1], ["AU", "art games", null, 9, null, 1, 1, 1, 1], ["AU", "digital art", null, null, null, 0, 1, 0, 1], ["AU", "colouring asmr", 87, null, 3, 1, 1, 1, 1], ["AU", "asmr", null, null, null, 1, 1, 1, 1], ["AU", "asmr games", null, null, null, 1, 1, 1, 1], ["AU", "satisfying games", null, null, null, 1, 1, 1, 1], ["AU", "satisfying", null, null, null, 1, 1, 1, 1], ["AU", "artsy", 3, null, null, 1, 0, 1, 0], ["AU", "aesthetic", null, null, null, 0, 0, 0, 0], ["AU", "cute colouring", 13, null, null, 1, 1, 1, 1], ["AU", "kawaii colouring", null, null, null, 0, 1, 0, 1], ["AU", "anime colouring", 99, 33, null, 1, 0, 1, 0], ["AU", "mandala colouring", null, 97, 101, 0, 0, 0, 0], ["AU", "flower colouring", null, null, null, 0, 0, 0, 0], ["AU", "apple pencil colouring", null, 3, 1, 0, 0, 0, 0], ["AU", "ipad colouring", 94, 3, 9, 0, 1, 1, 1], ["AU", "colour by number", null, 138, null, 0, 0, 0, 0], ["AU", "paint by number", null, 148, null, 0, 0, 0, 0], ["AU", "bobbie goods", 113, 10, 27, 1, 0, 1, 0], ["AU", "coco wyo", 7, null, null, 1, 0, 1, 0], ["AU", "lake colouring", 19, null, 1, 1, 0, 1, 0], ["AU", "artasy", 1, null, null, 1, 1, 1, 1], ["CA", "colouring book", 25, 1, 10, 1, 1, 1, 1], ["CA", "coloring book", null, 3, 9, 0, 1, 1, 1], ["CA", "adult colouring book", 148, 1, 17, 1, 1, 1, 1], ["CA", "adult coloring book", null, 3, 18, 0, 1, 1, 1], ["CA", "colouring book for adults", null, 3, 11, 1, 1, 1, 1], ["CA", "coloring book for adults", null, 8, 9, 0, 1, 1, 1], ["CA", "colouring", 180, 3, 16, 1, 1, 1, 1], ["CA", "coloring", null, 5, 23, 0, 1, 1, 1], ["CA", "colouring app", null, 1, 19, 0, 0, 0, 0], ["CA", "coloring app", null, 1, 33, 0, 0, 0, 0], ["CA", "colouring games", null, 11, 60, 1, 1, 1, 1], ["CA", "coloring games", null, 4, 76, 0, 1, 0, 1], ["CA", "colouring pages", null, 4, 32, 1, 1, 1, 1], ["CA", "coloring pages", null, 2, 11, 0, 1, 1, 1], ["CA", "colouring for adults", null, 1, 7, 1, 1, 1, 1], ["CA", "adult colouring", 129, 5, 16, 1, 1, 1, 1], ["CA", "adult coloring", null, 6, 24, 0, 1, 1, 1], ["CA", "colour", null, 4, 54, 0, 1, 0, 1], ["CA", "color", null, 7, 33, 1, 1, 1, 1], ["CA", "colour book", null, 2, 23, 0, 1, 0, 1], ["CA", "colouring books", 125, 3, 12, 1, 1, 1, 1], ["CA", "colouring apps for adults", null, 18, 4, 0, 0, 0, 0], ["CA", "free colouring apps", null, 3, 16, 0, 0, 0, 0], ["CA", "cosy colouring", 16, 13, 17, 0, 0, 0, 0], ["CA", "cozy colouring", 19, 13, 14, 1, 1, 1, 1], ["CA", "cozy coloring", 24, 7, 17, 0, 1, 1, 1], ["CA", "cosy games", null, null, null, 0, 0, 0, 0], ["CA", "cozy games", null, null, 162, 1, 1, 1, 1], ["CA", "cosy colouring book", 4, 8, 3, 0, 0, 0, 0], ["CA", "cottage colouring", 19, null, null, 0, 0, 1, 1], ["CA", "cozy cottage coloring", 21, 7, 11, 0, 0, 1, 1], ["CA", "cozy home", null, null, null, 0, 0, 0, 0], ["CA", "comfy colouring", 12, null, null, 0, 0, 1, 1], ["CA", "colour therapy", 66, 3, 2, 0, 1, 0, 1], ["CA", "color therapy", 108, 3, 18, 1, 1, 1, 1], ["CA", "art therapy", 104, 14, 7, 1, 1, 1, 1], ["CA", "calm colouring", 7, 1, 8, 1, 1, 1, 1], ["CA", "relaxing colouring", 86, 89, 15, 0, 1, 1, 1], ["CA", "relaxing games", null, null, null, 0, 1, 0, 1], ["CA", "relaxing colouring games", null, null, 41, 0, 1, 0, 1], ["CA", "stress relief games", null, null, null, 0, 0, 0, 0], ["CA", "anti stress", null, null, 146, 0, 0, 0, 0], ["CA", "antistress colouring", 106, 11, 52, 0, 0, 0, 0], ["CA", "mindfulness", null, null, null, 0, 0, 1, 1], ["CA", "mindful colouring", 65, 2, 10, 0, 0, 0, 0], ["CA", "zen colouring", 172, 33, 19, 0, 0, 1, 1], ["CA", "zen games", null, null, null, 1, 0, 1, 0], ["CA", "calming games", null, null, 160, 0, 1, 0, 1], ["CA", "painting games", null, 70, null, 0, 1, 0, 1], ["CA", "paint", null, null, null, 1, 0, 1, 1], ["CA", "drawing", null, 142, null, 0, 1, 0, 1], ["CA", "art games", null, 2, null, 1, 1, 1, 1], ["CA", "digital art", null, null, null, 0, 0, 0, 0], ["CA", "colouring asmr", 175, null, 7, 1, 1, 1, 1], ["CA", "asmr", null, null, null, 1, 1, 1, 1], ["CA", "asmr games", null, null, null, 1, 1, 1, 1], ["CA", "satisfying games", null, null, null, 1, 1, 1, 1], ["CA", "satisfying", null, null, null, 1, 1, 1, 1], ["CA", "artsy", 3, null, null, 1, 0, 1, 0], ["CA", "aesthetic", null, null, null, 0, 0, 0, 0], ["CA", "cute colouring", 17, null, null, 1, 0, 1, 1], ["CA", "kawaii colouring", null, null, null, 0, 1, 0, 1], ["CA", "anime colouring", null, 29, null, 1, 0, 1, 0], ["CA", "mandala colouring", null, 101, 119, 0, 0, 0, 0], ["CA", "flower colouring", null, null, null, 0, 0, 0, 0], ["CA", "apple pencil colouring", null, 2, 1, 0, 0, 0, 0], ["CA", "ipad colouring", null, 3, 8, 0, 0, 1, 1], ["CA", "colour by number", null, null, null, 0, 0, 0, 0], ["CA", "paint by number", null, 163, null, 0, 0, 0, 0], ["CA", "bobbie goods", 92, 13, 27, 1, 0, 1, 0], ["CA", "coco wyo", 11, null, null, 1, 0, 1, 0], ["CA", "lake colouring", 42, null, 1, 1, 0, 1, 0], ["CA", "artasy", 1, null, null, 1, 1, 1, 1]], "buckets": {"UK": {"Artasy": {"top10": 7, "top50": 14}, "Pigment": {"top10": 33, "top50": 39}, "Lake": {"top10": 16, "top50": 38}}, "CA": {"Artasy": {"top10": 4, "top50": 14}, "Pigment": {"top10": 31, "top50": 40}, "Lake": {"top10": 14, "top50": 38}}, "AU": {"Artasy": {"top10": 7, "top50": 16}, "Pigment": {"top10": 29, "top50": 39}, "Lake": {"top10": 20, "top50": 41}}}, "coverage": {"UK": {"A_now": 29, "A_after": 43, "B_now": 43, "B_after": 51, "total": 73, "top10_all": 7, "top50_all": 14, "top10_excl_nav": 4, "top50_excl_nav": 9}, "AU": {"A_now": 29, "A_after": 51, "B_now": 43, "B_after": 52, "total": 73, "top10_all": 7, "top50_all": 16, "top10_excl_nav": 4, "top50_excl_nav": 12}, "CA": {"A_now": 30, "A_after": 40, "B_now": 44, "B_after": 48, "total": 73, "top10_all": 4, "top50_all": 14, "top10_excl_nav": 2, "top50_excl_nav": 10}}, "locales": {"en-GB": {"storefronts": "GB (duy nhất) · IE (duy nhất) · SG (mặc định, cùng zh-Hans) · AU và NZ (locale phụ) · phần lớn cửa hàng khác dùng English (U.K.)", "cur": {"name": "Artasy - Adult Colouring Book", "subtitle": "Art therapy & cozy pages", "keywords": "artsy,draw,color,paint,game,lake,asmr,anime,satisfying,coco wyo,cute,bobbies goods,relax,calm,stress", "promotional_text": "", "whats_new": "Fixed some bugs, stared into the abyss, came back, fixed a few more", "description": "What if a few quiet minutes could change how your day feels?\n\nArtasy is your cozy space to slow down, breathe, and create, without pressure, rules, or expectations. Open the app, pick a page, and let colors guide you into a calmer state of mind. From warm interiors and peaceful cottages to soft, comforting scenes, every illustration is designed to help you unwind and reconnect with yourself.\n\nNo rush. No noise. Just you and color.\n\nWHY PEOPLE KEEP COMING BACK TO ARTASY\n• New illustrations added regularly, so there’s always something fresh to discover\n• Full Apple Pencil support for precise, natural, pressure-responsive strokes\n• Soft, cozy brushes and color palettes made for relaxing, not overthinking\n• Calming scenes that help ease stress and quiet your mind\n• Total creative freedom: color your way, at your own pace\n• A gentle creative ritual that fits into even the busiest days\n\nWHAT YOU CAN DO WITH ARTASY\n• Explore 2,000+ hand-crafted artworks inspired by cozy spaces, everyday moments, and peaceful scenes\n• Use a variety of brushes designed for smooth, satisfying coloring\n• Enjoy carefully curated palettes that make every page feel harmonious\n• Discover new themed collections with regular content updates\n• Add frames and personal touches to make each artwork truly yours\n\nYou don’t need more screen time.\nYou need better moments with it.\nOpen Artasy, start coloring, and turn ordinary breaks into something calm, creative, and quietly satisfying.\n\nWe are constantly working to make Artasy better. Please share your feedback at: artasyteam@gmail.com\nTerms of Use: https://artasy.net/terms.html\nPrivacy Policy: https://artasy.net/privacy.html\n\n[:mav: 2.1.5]"}, "new": {"name": "Artasy - Adult Colouring Book", "subtitle": "Art therapy & calm, cozy pages", "keywords": "games,asmr,drawing,cosy,coloring,colour,painting,color,relaxing,satisfying,relax,kawaii,antistress", "promotional_text": "Start colouring for free, then unlock most pages, collections and brushes with optional Premium. Cozy cottages, cute creatures and calm scenes, at your own pace.", "whats_new": "Fixed some bugs, stared into the abyss, came back, fixed a few more.\n\nNew pages, including free ones, are added regularly.", "description": "What if a few quiet minutes could change how your day feels?\n\nArtasy is your cozy space to slow down, breathe and create, without pressure, rules or expectations. Pick a page and let colour guide you into a calmer state of mind. From warm interiors and peaceful cottages to soft, comforting scenes, every illustration is made to help you unwind and reconnect with yourself.\n\nNo rush. No noise. Just you and colour.\n\nWHY PEOPLE KEEP COMING BACK TO ARTASY\n• New pages added regularly, including free ones\n• Artist Collections drawn by independent artists\n• Soft, cozy brushes, from watercolour to pastel, made for relaxing, not overthinking\n• Curated palettes, plus custom palettes with your own Hex colour codes\n• Color Peek: find colour ideas in reference artworks, then colour your way\n• Calm background music and ambient sounds to colour along to\n• Apple Pencil support for precise, natural strokes, with tablet gestures and 360° canvas rotation\n\nWHAT YOU CAN DO WITH ARTASY\n• Explore a growing library of illustrations: cozy cottages, warm interiors, cute creatures, fairies, magic and peaceful landscapes\n• Start from a Blank Canvas when you want zero lines and zero rules\n• Share finished pages with the Artasy community and see how others coloured the same scene\n• Pick up tips with Color Notes, a pocket art handbook\n• Keep Artasy close with customisable home screen widgets\n\nFREE TO DOWNLOAD, WITH OPTIONAL PREMIUM\nArtasy is free to download. The free version includes free pages and shows ads. An optional Premium subscription (weekly, monthly or yearly) unlocks most pages and collections, plus advanced brushes, unlimited palettes and offline colouring. It renews automatically until you cancel it in your Apple Account settings.\n\nYou don’t need more screen time.\nYou need better moments with it.\nOpen Artasy, start colouring and turn ordinary breaks into something calm, creative and quietly satisfying.\n\nWe’re always working to make Artasy better. Please share your feedback at artasyteam@gmail.com\nTerms of Use: https://artasy.net/terms.html\nPrivacy Policy: https://artasy.net/privacy.html"}, "len": {"name": 29, "subtitle": 30, "keywords": 98, "promotional_text": 161, "description": 2103, "whats_new": 122}, "cur_len": {"name": 29, "subtitle": 24, "keywords": 100, "promotional_text": 0, "description": 1678, "whats_new": 67}}, "en-AU": {"storefronts": "AU (mặc định, cùng en-GB) · NZ (mặc định, cùng en-GB)", "cur": {"name": "Artasy - Adult Colouring Book", "subtitle": "Artsy therapy & cozy pages", "keywords": "draw,color,paint,game,lake,asmr,anime,satisfying,coco wyo,cute,bobbies goods,relax,calm,stress,artsy", "promotional_text": "", "whats_new": "Fixed some bugs, stared into the abyss, came back, fixed a few more", "description": "What if a few quiet minutes could change how your day feels?\n\nArtasy is your cozy space to slow down, breathe, and create, without pressure, rules, or expectations. Open the app, pick a page, and let colors guide you into a calmer state of mind. From warm interiors and peaceful cottages to soft, comforting scenes, every illustration is designed to help you unwind and reconnect with yourself.\n\nNo rush. No noise. Just you and color.\n\nWHY PEOPLE KEEP COMING BACK TO ARTASY\n• New illustrations added regularly, so there’s always something fresh to discover\n• Full Apple Pencil support for precise, natural, pressure-responsive strokes\n• Soft, cozy brushes and color palettes made for relaxing, not overthinking\n• Calming scenes that help ease stress and quiet your mind\n• Total creative freedom: color your way, at your own pace\n• A gentle creative ritual that fits into even the busiest days\n\nWHAT YOU CAN DO WITH ARTASY\n• Explore 2,000+ hand-crafted artworks inspired by cozy spaces, everyday moments, and peaceful scenes\n• Use a variety of brushes designed for smooth, satisfying coloring\n• Enjoy carefully curated palettes that make every page feel harmonious\n• Discover new themed collections with regular content updates\n• Add frames and personal touches to make each artwork truly yours\n\nYou don’t need more screen time.\nYou need better moments with it.\nOpen Artasy, start coloring, and turn ordinary breaks into something calm, creative, and quietly satisfying.\n\nWe are constantly working to make Artasy better. Please share your feedback at: artasyteam@gmail.com\nTerms of Use: https://artasy.net/terms.html\nPrivacy Policy: https://artasy.net/privacy.html\n\n[:mav: 2.1.5]"}, "new": {"name": "Artasy - Adult Colouring Book", "subtitle": "Art therapy & cute, cozy pages", "keywords": "paint,mindfulness,fairy,zen,animal,digital,calming,ipad,watercolour,comfy,cottage,self,care", "promotional_text": "Start colouring for free, then unlock most pages, collections and brushes with optional Premium. Cozy cottages, cute creatures and calm scenes, at your own pace.", "whats_new": "Fixed some bugs, stared into the abyss, came back, fixed a few more.\n\nNew pages, including free ones, are added regularly.", "description": "What if a few quiet minutes could change how your day feels?\n\nArtasy is your cozy space to slow down, breathe and create, without pressure, rules or expectations. Pick a page and let colour guide you into a calmer state of mind. From warm interiors and peaceful cottages to soft, comforting scenes, every illustration is made to help you unwind and reconnect with yourself.\n\nNo rush. No noise. Just you and colour.\n\nWHY PEOPLE KEEP COMING BACK TO ARTASY\n• New pages added regularly, including free ones\n• Artist Collections drawn by independent artists\n• Soft, cozy brushes, from watercolour to pastel, made for relaxing, not overthinking\n• Curated palettes, plus custom palettes with your own Hex colour codes\n• Color Peek: find colour ideas in reference artworks, then colour your way\n• Calm background music and ambient sounds to colour along to\n• Apple Pencil support for precise, natural strokes, with tablet gestures and 360° canvas rotation\n\nWHAT YOU CAN DO WITH ARTASY\n• Explore a growing library of illustrations: cozy cottages, warm interiors, cute creatures, fairies, magic and peaceful landscapes\n• Start from a Blank Canvas when you want zero lines and zero rules\n• Share finished pages with the Artasy community and see how others coloured the same scene\n• Pick up tips with Color Notes, a pocket art handbook\n• Keep Artasy close with customisable home screen widgets\n\nFREE TO DOWNLOAD, WITH OPTIONAL PREMIUM\nArtasy is free to download. The free version includes free pages and shows ads. An optional Premium subscription (weekly, monthly or yearly) unlocks most pages and collections, plus advanced brushes, unlimited palettes and offline colouring. It renews automatically until you cancel it in your Apple Account settings.\n\nYou don’t need more screen time.\nYou need better moments with it.\nOpen Artasy, start colouring in and turn ordinary breaks into something calm, creative and quietly satisfying.\n\nWe’re always working to make Artasy better. Please share your feedback at artasyteam@gmail.com\nTerms of Use: https://artasy.net/terms.html\nPrivacy Policy: https://artasy.net/privacy.html"}, "len": {"name": 29, "subtitle": 30, "keywords": 91, "promotional_text": 161, "description": 2106, "whats_new": 122}, "cur_len": {"name": 29, "subtitle": 26, "keywords": 100, "promotional_text": 0, "description": 1678, "whats_new": 67}}, "en-CA": {"storefronts": "CA (mặc định, cùng fr-CA)", "cur": {"name": "Artasy - Adult Colouring Book", "subtitle": "Art therapy & cozy pages", "keywords": "artsy,draw,color,paint,game,lake,asmr,anime,satisfying,coco wyo,cute,bobbies goods,relax,calm,stress", "promotional_text": "", "whats_new": "Fixed some bugs, stared into the abyss, came back, fixed a few more", "description": "What if a few quiet minutes could change how your day feels?\n\nArtasy is your cozy space to slow down, breathe, and create, without pressure, rules, or expectations. Open the app, pick a page, and let colors guide you into a calmer state of mind. From warm interiors and peaceful cottages to soft, comforting scenes, every illustration is designed to help you unwind and reconnect with yourself.\n\nNo rush. No noise. Just you and color.\n\nWHY PEOPLE KEEP COMING BACK TO ARTASY\n• New illustrations added regularly, so there’s always something fresh to discover\n• Full Apple Pencil support for precise, natural, pressure-responsive strokes\n• Soft, cozy brushes and color palettes made for relaxing, not overthinking\n• Calming scenes that help ease stress and quiet your mind\n• Total creative freedom: color your way, at your own pace\n• A gentle creative ritual that fits into even the busiest days\n\nWHAT YOU CAN DO WITH ARTASY\n• Explore 2,000+ hand-crafted artworks inspired by cozy spaces, everyday moments, and peaceful scenes\n• Use a variety of brushes designed for smooth, satisfying coloring\n• Enjoy carefully curated palettes that make every page feel harmonious\n• Discover new themed collections with regular content updates\n• Add frames and personal touches to make each artwork truly yours\n\nYou don’t need more screen time.\nYou need better moments with it.\nOpen Artasy, start coloring, and turn ordinary breaks into something calm, creative, and quietly satisfying.\n\nWe are constantly working to make Artasy better. Please share your feedback at: artasyteam@gmail.com\nTerms of Use: https://artasy.net/terms.html\nPrivacy Policy: https://artasy.net/privacy.html\n\n[:mav: 2.1.5]"}, "new": {"name": "Artasy - Adult Colouring Book", "subtitle": "Art therapy & calm, cozy pages", "keywords": "games,drawing,coloring,asmr,colour,color,relax,kawaii,satisfying,relaxing,painting,calming,self,care", "promotional_text": "Start colouring for free, then unlock most pages, collections and brushes with optional Premium. Cozy cottages, cute creatures and calm scenes, at your own pace.", "whats_new": "Fixed some bugs, stared into the abyss, came back, fixed a few more.\n\nNew pages, including free ones, are added regularly.", "description": "What if a few quiet minutes could change how your day feels?\n\nArtasy is your cozy space to slow down, breathe and create, without pressure, rules or expectations. Pick a page and let colour guide you into a calmer state of mind. From warm interiors and peaceful cottages to soft, comforting scenes, every illustration is made to help you unwind and reconnect with yourself.\n\nNo rush. No noise. Just you and colour.\n\nWHY PEOPLE KEEP COMING BACK TO ARTASY\n• New pages added regularly, including free ones\n• Artist Collections drawn by independent artists\n• Soft, cozy brushes, from watercolour to pastel, made for relaxing, not overthinking\n• Curated palettes, plus custom palettes with your own Hex colour codes\n• Color Peek: find colour ideas in reference artworks, then colour your way\n• Calm background music and ambient sounds to colour along to\n• Apple Pencil support for precise, natural strokes, with tablet gestures and 360° canvas rotation\n\nWHAT YOU CAN DO WITH ARTASY\n• Explore a growing library of illustrations: cozy cottages, warm interiors, cute creatures, fairies, magic and peaceful landscapes\n• Start from a Blank Canvas when you want zero lines and zero rules\n• Share finished pages with the Artasy community and see how others coloured the same scene\n• Pick up tips with Color Notes, a pocket art handbook\n• Keep Artasy close with customizable home screen widgets\n\nFREE TO DOWNLOAD, WITH OPTIONAL PREMIUM\nArtasy is free to download. The free version includes free pages and shows ads. An optional Premium subscription (weekly, monthly or yearly) unlocks most pages and collections, plus advanced brushes, unlimited palettes and offline colouring. It renews automatically until you cancel it in your Apple Account settings.\n\nYou don’t need more screen time.\nYou need better moments with it.\nOpen Artasy, start colouring and turn ordinary breaks into something calm, creative and quietly satisfying.\n\nWe’re always working to make Artasy better. Please share your feedback at artasyteam@gmail.com\nTerms of Use: https://artasy.net/terms.html\nPrivacy Policy: https://artasy.net/privacy.html"}, "len": {"name": 29, "subtitle": 30, "keywords": 100, "promotional_text": 161, "description": 2103, "whats_new": 122}, "cur_len": {"name": 29, "subtitle": 24, "keywords": 100, "promotional_text": 0, "description": 1678, "whats_new": 67}}, "fr-CA": {"storefronts": "CA (locale phụ, hiển thị cho máy đặt tiếng Pháp)", "cur": {"name": "Artasy: Coloriage Pour Adultes", "subtitle": "Dessin relaxant et créatif", "keywords": "art,zen,calme,livre,jeux,couleur,loisir,bienetre,color,colorful,game,pop,colordor,couleur,peinture", "promotional_text": "", "whats_new": "On a corrigé des bogues, contemplé l'abîme, on est revenus, on en a corrigé d'autres", "description": "Et si quelques minutes de calme pouvaient changer la façon dont votre journée se déroule ?\n\nArtasy est votre espace chaleureux pour ralentir, respirer et créer, sans pression, sans règles, sans attentes. Ouvrez l’application, choisissez une illustration et laissez les couleurs vous guider vers un esprit plus apaisé.\nDes intérieurs douillets aux cottages paisibles, en passant par des scènes douces et réconfortantes, chaque création est pensée pour vous aider à vous détendre et à vous reconnecter à vous-même.\n\nPas de précipitation.\nPas de bruit.\nJuste vous et la couleur.\n\nPOURQUOI LES UTILISATEURS REVIENNENT SUR ARTASY\n\n• De nouvelles illustrations ajoutées régulièrement pour toujours avoir quelque chose à découvrir\n• Compatibilité totale avec l’Apple Pencil pour des traits précis, naturels et sensibles à la pression\n• Des pinceaux doux et des palettes de couleurs conçus pour se détendre, sans réfléchir\n• Des scènes apaisantes qui aident à réduire le stress et à calmer l’esprit\n• Une liberté créative totale : coloriez à votre façon, à votre rythme\n• Un rituel créatif doux qui s’intègre facilement même dans les journées les plus chargées\n\nCE QUE VOUS POUVEZ FAIRE AVEC ARTASY\n\n• Explorer plus de 2 000 illustrations soigneusement créées, inspirées d’espaces cosy, de moments du quotidien et de scènes paisibles\n• Utiliser une grande variété de pinceaux pour un coloriage fluide et agréable\n• Profiter de palettes de couleurs harmonieuses, pensées pour sublimer chaque création\n• Découvrir régulièrement de nouvelles collections thématiques\n• Ajouter des cadres et des touches personnelles pour rendre chaque œuvre unique\n\nVous n’avez pas besoin de plus de temps d’écran.\nVous avez besoin de meilleurs moments avec lui.\n\nOuvrez Artasy, commencez à colorier et transformez vos pauses ordinaires en instants calmes, créatifs et profondément satisfaisants.\n\nNous travaillons constamment à améliorer Artasy.\nN’hésitez pas à nous faire part de vos retours : artasyteam@gmail.com\n\nConditions d’utilisation : https://artasy.net/terms.html\nPolitique de confidentialité : https://artasy.net/privacy.html\n\n[:mav: 2.1.5]"}, "new": {"name": "Artasy: Coloriage pour adultes", "subtitle": "Dessin relaxant et créatif", "keywords": "livre,colorier,couleur,peinture,calme,antistress,détente,jeux,loisir,bienetre,aquarelle,cahier,zen", "promotional_text": "Coloriez gratuitement, puis débloquez la plupart des pages, collections et pinceaux avec le Premium facultatif. Intérieurs douillets et scènes apaisantes, à votre rythme.", "whats_new": "On a corrigé des bogues, contemplé l'abîme, on est revenus, on en a corrigé d'autres.\n\nDe nouvelles pages, dont des pages gratuites, sont ajoutées régulièrement.", "description": "Et si quelques minutes de calme pouvaient changer la façon dont votre journée se déroule ?\n\nArtasy est votre espace chaleureux pour ralentir, respirer et créer, sans pression, sans règles, sans attentes. Ouvrez l’application, choisissez une illustration et laissez les couleurs vous guider vers un esprit plus apaisé.\nDes intérieurs douillets aux cottages paisibles, en passant par des scènes douces et réconfortantes, chaque création est pensée pour vous aider à vous détendre et à vous reconnecter à vous-même.\n\nPas de précipitation.\nPas de bruit.\nJuste vous et la couleur.\n\nPOURQUOI LES UTILISATEURS REVIENNENT SUR ARTASY\n\n• De nouvelles illustrations ajoutées régulièrement pour toujours avoir quelque chose à découvrir\n• Compatibilité totale avec l’Apple Pencil pour des traits précis et naturels\n• Des pinceaux doux et des palettes de couleurs conçus pour se détendre, sans réfléchir\n• Une liberté créative totale : coloriez à votre façon, à votre rythme\n• Un rituel créatif doux qui s’intègre facilement même dans les journées les plus chargées\n\nCE QUE VOUS POUVEZ FAIRE AVEC ARTASY\n\n• Explorer une vaste collection d’illustrations soigneusement créées, inspirées d’espaces douillets, de moments du quotidien et de scènes paisibles\n• Utiliser une grande variété de pinceaux pour un coloriage fluide et agréable\n• Profiter de palettes de couleurs harmonieuses, pensées pour sublimer chaque création\n• Découvrir régulièrement de nouvelles collections thématiques\n\nGRATUIT À TÉLÉCHARGER, AVEC UN PREMIUM FACULTATIF\nArtasy est gratuit à télécharger. La version gratuite comprend des pages gratuites et affiche des publicités. Un abonnement Premium facultatif (hebdomadaire, mensuel ou annuel) débloque la plupart des pages et des collections, des pinceaux avancés, des palettes illimitées et le coloriage hors ligne. Il se renouvelle automatiquement jusqu’à ce que vous l’annuliez dans les réglages de votre compte Apple.\n\nVous n’avez pas besoin de plus de temps d’écran.\nVous avez besoin de meilleurs moments avec lui.\n\nOuvrez Artasy, commencez à colorier et transformez vos pauses ordinaires en instants calmes, créatifs et profondément satisfaisants.\n\nNous travaillons constamment à améliorer Artasy.\nN’hésitez pas à nous faire part de vos retours : artasyteam@gmail.com\n\nConditions d’utilisation : https://artasy.net/terms.html\nPolitique de confidentialité : https://artasy.net/privacy.html"}, "len": {"name": 30, "subtitle": 26, "keywords": 99, "promotional_text": 170, "description": 2397, "whats_new": 161}, "cur_len": {"name": 30, "subtitle": 26, "keywords": 98, "promotional_text": 0, "description": 2123, "whats_new": 84}}}, "vol": [["AU", "colour by number", 63, 63, 33, null, 0, 0, 0, 0], ["AU", "drawing", 60, 62, 24, null, 0, 0, 1, 1], ["AU", "colouring games", 52, 53, 26, null, 1, 1, 1, 1], ["AU", "colour", 52, 52, 36, null, 0, 0, 1, 1], ["AU", "colouring", 51, 51, 14, 184, 1, 1, 1, 1], ["AU", "paint", 50, 50, 35, null, 1, 1, 1, 1], ["AU", "asmr", 48, 50, 19, null, 1, 1, 1, 1], ["AU", "asmr games", 48, 48, 33, null, 1, 1, 1, 1], ["AU", "paint by number", 48, 48, 31, null, 0, 0, 0, 0], ["AU", "relaxing games", 47, 48, 38, null, 0, 0, 1, 1], ["AU", "satisfying games", 46, 46, 26, null, 1, 1, 1, 1], ["AU", "drawing app", 45, 45, 31, null, 0, 0, 0, 0], ["AU", "colouring in", 44, 5, 9, null, 1, 1, 1, 1], ["AU", "cozy games", 43, 44, 21, 109, 1, 1, 1, 1], ["AU", "color", 42, 43, 48, null, 1, 1, 1, 1], ["AU", "mindfulness", 42, 42, 11, null, 0, 1, 1, 1], ["AU", "coloring games", 40, 44, 20, null, 0, 0, 1, 1], ["AU", "cozy", 40, 41, 33, null, 1, 1, 1, 1], ["AU", "coloring", 39, 39, 25, null, 0, 1, 1, 1], ["AU", "self care", 39, 5, 18, null, 0, 0, 1, 1], ["AU", "aesthetic games", 39, 5, 14, null, 0, 0, 0, 0], ["AU", "adult colouring book", 38, 5, 11, 52, 1, 1, 1, 1], ["AU", "anxiety relief", 38, 5, 8, null, 0, 0, 0, 0], ["AU", "painting games", 37, 5, 31, null, 0, 0, 1, 1], ["AU", "aesthetic", 37, 5, 16, null, 0, 0, 0, 0], ["AU", "colouring book", 34, 5, 0, 27, 1, 1, 1, 1], ["AU", "calming games", 34, 5, 16, 105, 0, 0, 0, 0], ["AU", "satisfying", 34, 5, 14, 83, 1, 1, 1, 1], ["AU", "kawaii", 33, 33, 0, null, 0, 0, 1, 1], ["AU", "anti stress", 32, 5, 2, null, 0, 0, 0, 0], ["AU", "art games", 32, 36, 22, null, 1, 1, 1, 1], ["AU", "relax", 31, 5, 12, null, 1, 1, 1, 1], ["CA", "drawing", 58, 58, 23, null, 0, 0, 1, 1], ["CA", "colour by number", 57, 55, 33, null, 0, 0, 0, 0], ["CA", "color", 53, 52, 33, null, 1, 1, 1, 1], ["CA", "paint", 50, 50, 24, null, 1, 1, 0, 1], ["CA", "colouring", 49, 51, 25, null, 1, 1, 1, 1], ["CA", "coloring", 49, 49, 30, null, 0, 1, 1, 1], ["CA", "colour", 49, 49, 44, null, 0, 0, 1, 1], ["CA", "asmr", 49, 48, 18, null, 1, 1, 1, 1], ["CA", "cozy games", 48, 48, 22, null, 1, 1, 1, 1], ["CA", "asmr games", 48, 48, 26, null, 1, 1, 1, 1], ["CA", "satisfying games", 45, 45, 12, 248, 1, 1, 1, 1], ["CA", "colouring games", 44, 44, 26, null, 1, 1, 1, 1], ["CA", "coloring games", 44, 45, 30, null, 0, 0, 1, 1], ["CA", "coloring book", 43, 44, 0, null, 0, 1, 1, 1], ["CA", "relaxing games", 43, 44, 29, null, 0, 0, 1, 1], ["CA", "cozy", 43, 42, 29, null, 1, 1, 1, 1], ["CA", "drawing app", 42, 42, 21, null, 0, 0, 0, 0], ["CA", "self care", 41, 5, 17, null, 0, 0, 1, 1], ["CA", "colouring book", 40, 5, 0, 15, 1, 1, 1, 1], ["CA", "mindfulness", 39, 39, 5, null, 0, 1, 0, 1], ["CA", "anxiety relief", 37, 5, 5, null, 0, 0, 0, 0], ["CA", "calming games", 36, 5, 12, null, 0, 0, 1, 1], ["CA", "art games", 36, 34, 25, null, 1, 1, 1, 1], ["CA", "aesthetic", 36, 5, 24, null, 0, 0, 0, 0], ["CA", "kawaii", 35, 35, 2, null, 0, 0, 1, 1], ["CA", "adult coloring book", 34, 5, 3, 98, 0, 1, 1, 1], ["CA", "aesthetic games", 34, 5, 10, null, 0, 0, 0, 0], ["CA", "relax", 31, 5, 18, null, 1, 1, 1, 1], ["CA", "anti stress", 30, 5, 2, null, 0, 0, 0, 0], ["CA", "satisfying", 30, 5, 11, 39, 1, 1, 1, 1], ["CA", "paint by number", 30, 31, 31, null, 0, 0, 0, 0], ["UK", "colour by numbers", 65, 64, 35, null, 0, 0, 0, 0], ["UK", "drawing app", 63, 64, 22, null, 0, 0, 0, 0], ["UK", "drawing", 58, 58, 22, null, 0, 0, 1, 1], ["UK", "colouring", 57, 57, 22, null, 1, 1, 1, 1], ["UK", "colour", 56, 56, 35, null, 0, 0, 1, 1], ["UK", "colouring games", 52, 54, 29, null, 1, 1, 1, 1], ["UK", "paint", 52, 52, 31, null, 1, 1, 0, 1], ["UK", "asmr", 52, 51, 18, null, 1, 1, 1, 1], ["UK", "colour by number", 50, 48, 30, null, 0, 0, 0, 0], ["UK", "colouring for adults", 49, 49, 14, 229, 1, 1, 1, 1], ["UK", "asmr games", 49, 51, 24, null, 1, 1, 1, 1], ["UK", "satisfying games", 49, 49, 12, null, 1, 1, 1, 1], ["UK", "cozy games", 47, 47, 19, 224, 1, 1, 1, 1], ["UK", "coloring", 46, 46, 19, 66, 0, 1, 1, 1], ["UK", "coloring games", 46, 47, 22, null, 0, 0, 1, 1], ["UK", "color", 46, 46, 35, null, 1, 1, 1, 1], ["UK", "relaxing games", 45, 46, 31, null, 0, 0, 1, 1], ["UK", "anxiety relief", 45, 5, 7, null, 0, 0, 0, 0], ["UK", "colouring book", 44, 5, 0, 96, 1, 1, 1, 1], ["UK", "cosy games", 43, 5, 20, 75, 0, 0, 1, 1], ["UK", "mindfulness", 43, 45, 4, null, 0, 1, 0, 1], ["UK", "adult colouring", 42, 5, 14, 184, 1, 1, 1, 1], ["UK", "aesthetic games", 42, 5, 18, null, 0, 0, 0, 0], ["UK", "cozy", 42, 43, 19, null, 1, 1, 1, 1], ["UK", "self care", 40, 5, 10, null, 0, 0, 0, 0], ["UK", "colouring app", 39, 5, 10, 33, 0, 0, 0, 0], ["UK", "anti stress", 39, 5, 3, null, 0, 0, 0, 0], ["UK", "calming games", 39, 5, 12, null, 0, 0, 0, 0], ["UK", "stress relief games", 38, 5, 14, null, 0, 0, 0, 0], ["UK", "art games", 38, 39, 13, null, 1, 1, 1, 1], ["UK", "aesthetic", 38, 5, 14, null, 0, 0, 0, 0], ["UK", "colouring in", 37, 5, 17, 30, 1, 1, 1, 1], ["UK", "coloring book", 36, 37, 0, 44, 0, 1, 1, 1], ["UK", "adult colouring book", 35, 5, 5, 54, 1, 1, 1, 1], ["UK", "digital art", 35, 5, 2, null, 0, 0, 0, 0], ["UK", "cosy", 35, 36, 7, null, 0, 0, 1, 1], ["UK", "satisfying", 34, 5, 13, 69, 1, 1, 1, 1], ["UK", "relax", 34, 5, 5, null, 1, 1, 1, 1], ["UK", "colouring apps", 33, 5, 22, 136, 0, 0, 0, 0], ["UK", "art app", 33, 5, 8, null, 0, 0, 0, 0], ["UK", "cozy home", 32, 5, 0, null, 0, 0, 0, 0], ["UK", "painting games", 32, 5, 21, 211, 0, 0, 1, 1], ["UK", "kawaii", 32, 5, 0, null, 0, 0, 1, 1], ["UK", "paint by number", 31, 5, 21, null, 0, 0, 0, 0]], "volsum": {"UK": {"total": 3568, "n": 255, "cur_A": 945, "cur_B": 1217, "v3_A": 795, "v3_B": 1221, "v4_A": 1538, "v4_B": 1756}, "AU": {"total": 2908, "n": 226, "cur_A": 796, "cur_B": 1035, "v3_A": 720, "v3_B": 1104, "v4_A": 1500, "v4_B": 1592}, "CA": {"total": 3156, "n": 253, "cur_A": 866, "cur_B": 1141, "v3_A": 1014, "v3_B": 1217, "v4_A": 1478, "v4_B": 1671}}}</script>
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('pageData').textContent);
+  var MK = 'ALL';
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  // theme
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('aa-meta-theme'); if (saved) root.setAttribute('data-theme', saved); } catch(e){}
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme');
+    var dark = cur ? cur === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches || !window.matchMedia('(prefers-color-scheme: light)').matches;
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('aa-meta-theme', next); } catch(e){}
+  });
+
+  // scorecard
+  var S = [
+    ['Tên', ['ok','"Artasy - Adult Colouring Book" 29/30: thương hiệu + adult, colouring, book đúng chính tả Anh.'], ['ok','Cùng tên en-GB. Chính tả "colour" khớp cách người Canada viết.'], ['ok','Cùng tên en-GB, đúng chính tả Úc.']],
+    ['Subtitle', ['fix','"Art therapy & cozy pages": chưa có "calm" dù calm colouring UK #10. "cozy" khớp cách viết phổ biến trong cửa hàng UK (6 app đối thủ dùng cozy, 1 app dùng cosy).'], ['fix','"Art therapy & cozy pages": "cozy" đúng cách viết Canada. Chưa có "calm" dù calm colouring CA #7.'], ['bad','"Artsy therapy & cozy pages" đọc như gõ nhầm, và "artsy" còn lặp trong ô từ khoá (6 byte bỏ phí).']],
+    ['Ô từ khoá', ['bad','100/100 byte, 28 byte là tên đối thủ (lake, coco wyo, bobbies goods). "draw", "paint", "game", "anime" không tạo hạng ở UK. Thiếu các từ có lượt tìm cao như drawing (58), colour (56), coloring (46), cosy (36).'], ['bad','Giống hệt en-GB, cùng 28 byte tên đối thủ. Có "color" nhưng thiếu "coloring", chữ người Canada gõ nhiều hơn; "coloring" chỉ có ở bản en-US, bản chưa chắc được đọc ở Canada.'], ['bad','15/15 token trùng ô en-GB, mà Úc đọc cả hai: 0 token mới cho Úc. Cùng 28 byte tên đối thủ.']],
+    ['Ô từ khoá fr-CA', ['na',''], ['fix','Chép nguyên fr-FR, lặp "couleur", chứa "color, colorful, game, pop" ("color" + "pop" ghép ra tên Color Pop) và "art" trùng subtitle en-CA.'], ['na','']],
+    ['Mô tả', ['bad','Giống hệt 3 bản, 1.678/4.000 ký tự, chính tả Mỹ toàn bộ, không nhắc thuê bao, cuối trang lộ thẻ nội bộ "[:mav: 2.1.5]".'], ['bad','Như UK.'], ['bad','Như UK.']],
+    ['Promotional text', ['bad','Trống. Đây là dòng duy nhất sửa được bất cứ lúc nào mà không cần duyệt.'], ['bad','Trống.'], ['bad','Trống.']],
+    ["What's New", ['fix','"Fixed some bugs, stared into the abyss, came back, fixed a few more": không có thông tin cho người dùng.'], ['fix','Như UK.'], ['fix','Như UK.']],
+    ['Ảnh iPhone', ['ok','Bộ riêng 8 ảnh iPhone + 8 ảnh iPad.'], ['fix','Chỉ có bộ iPad. Trang CA đang hiện bộ iPhone của en-GB (8/8 ảnh trùng).'], ['ok','Bộ iPhone + iPad, cùng nội dung ảnh với en-GB.']],
+    ['Video xem trước', ['fix','Không có video riêng; đang hiện video của en-US.'], ['fix','Như UK.'], ['fix','Như UK.']],
+    ['Điểm đánh giá', ['bad','3,5 từ 11 lượt; 3/4 review có chữ là 1 sao nói ít trang miễn phí (viết 22/01–14/05/2026). Pigment 4,5 từ 18.113.'], ['fix','4,4 từ 9 lượt; review có chữ duy nhất là 1 sao vì paywall.'], ['fix','4,2 từ 6 lượt; 2/2 review có chữ nhắc nội dung bị khoá.']]
+  ];
+  var LBL = {ok:'Đạt', fix:'Cần sửa', bad:'Lỗi'};
+  var tb = document.querySelector('#scoreTable tbody');
+  tb.innerHTML = S.map(function(r){
+    return '<tr><td class="field">' + esc(r[0]) + '</td>' + ['UK','CA','AU'].map(function(m, i){
+      var c = r[i+1];
+      if (c[0] === 'na') return '<td data-mk="' + m + '"><span class="cell-note" style="color:var(--text-faint)">Không áp dụng</span></td>';
+      return '<td data-mk="' + m + '"><span class="chip ' + c[0] + '">' + LBL[c[0]] + '</span><span class="cell-note">' + esc(c[1]) + '</span></td>';
+    }).join('') + '</tr>';
+  }).join('');
+
+  // bars
+  var barsEl = document.getElementById('bars');
+  var maxV = 73;
+  barsEl.innerHTML = ['UK','CA','AU'].map(function(m){
+    var b = D.buckets[m];
+    function grp(key, label){
+      return '<div class="bgroup">' + label + '</div>' + [['Artasy','var(--bar-a)'],['Pigment','var(--bar-p)'],['Lake','var(--bar-l)']].map(function(a){
+        var v = b[a[0]][key];
+        return '<div class="brow"><span class="blabel">' + a[0] + '</span><div class="btrack"><div class="bfill" style="width:' + (v/maxV*100).toFixed(1) + '%;background:' + a[1] + '"></div></div><span class="bval">' + v + '</span></div>';
+      }).join('');
+    }
+    return '<div class="bar-card" data-mkc="' + m + '"><h4>' + m + ' <span class="mono">số từ khoá / 73</span></h4>' + grp('top10','Trong top 10') + grp('top50','Trong top 50') + '</div>';
+  }).join('');
+
+  // locale panel
+  var FIELDS = [['name','Tên (30)',30],['subtitle','Subtitle (30)',30],['keywords','Ô từ khoá (100 byte)',100],['promotional_text','Promotional text (170)',170],['whats_new',"What's New (4.000)",4000],['description','Mô tả (4.000)',4000]];
+  var WHY = {
+    'en-GB': {
+      name: 'Giữ. Tên khớp nguyên cụm "adult colouring book" và chứa "colouring" + "book", nền của mọi cụm top 20 ở UK. en-GB còn là bản hiển thị ở SG, IE và bản phụ ở AU, NZ, nên đổi tên là thay đổi có phạm vi lớn nhất mà chưa có bằng chứng cần đổi.',
+      subtitle: 'Thêm "calm" (calm colouring UK #10). Giữ "cozy" theo tín hiệu trong cửa hàng: lượt tìm AppTweak UK cozy 43 so với cosy 36, gợi ý tìm kiếm UK chứa "cozy" 40 lần so với "cosy" 14 lần, 6 app đối thủ ở UK dùng "cozy" so với 1 app dùng "cosy", hạng của Artasy lẫn lộn (cozy colouring #12, cosy colouring #20, cosy colouring book #5). "cosy" vào ô từ khoá làm bảo hiểm. Tính từ bổ nghĩa cho "pages", cụm "Art therapy" giữ nguyên như bản đã được duyệt.',
+      keywords: 'Chọn theo giá trị lượt tìm trên mỗi byte, trung bình 2 kịch bản. Giá trị biên ở UK / AU (cộng chỉ số các cụm chỉ phủ được nhờ token đó): games 479 / 425 (colouring games 52, asmr games 49, satisfying games 49, cozy games 47, coloring games 46, relaxing games 45), coloring 150 / 127 (coloring 46, coloring book 36), drawing 131 / 135 (drawing 58), cosy 93 / 44, asmr 90 / 82, painting 82 / 92, colour 71 / 67, satisfying 69 / 63, antistress 59 / 50, relaxing 58 / 52, color 41 / 41, relax 39 / 31, kawaii 37 / 38. Bỏ 3 tên đối thủ, artsy (kết quả #1 là app Artsy: Buy & Sell Fine Art; ở US Artasy vẫn đứng #5 cho chữ này dù en-US không có nó), draw, anime, calm (đã lên subtitle), và các token ở mức sàn: cute, stress, relief, cat, cottage, comfy (ba token cuối vẫn còn ở en-US hoặc en-AU). games là token có rủi ro chuyển đổi: một phần người tìm muốn game thật.',
+      promotional_text: 'Dòng dễ thấy nhất trên trang sản phẩm, sửa được bất cứ lúc nào. Nói rõ ngay: bắt đầu miễn phí, phần lớn trang mở bằng Premium. Không dùng nhãn giao diện hay nhịp "mỗi ngày" vì chưa được đội sản phẩm xác nhận. Ở UK, lượt xem trang từ Search dưới ngưỡng hiển thị trong khi có 19 lượt cài, nên nhiều khả năng dòng này ít chạm tới người cài từ Search; nó chủ yếu tới người mở trang sản phẩm từ các nguồn khác.',
+      whats_new: 'Giữ giọng hài hước đang dùng đều từ bản 2.0.2 (chưa có hướng dẫn giọng thương hiệu nào khác), chỉ thêm 1 dòng thông tin. Trường này không được lập chỉ mục tìm kiếm.',
+      description: 'Mô tả không được lập chỉ mục tìm kiếm, nên viết cho người đọc: "colour" theo chính tả UK, "cozy" khớp subtitle, bỏ thẻ nội bộ "[:mav: 2.1.5]", bỏ "2,000+" và "frames" tới khi đội sản phẩm xác nhận, mục Premium đặt sau danh sách tính năng và nói rõ bản miễn phí có quảng cáo (Guideline 2.3.2 yêu cầu nói rõ phần cần trả tiền).'
+    },
+    'en-AU': {
+      name: 'Giữ. "colouring" trong chính en-AU giúp token riêng của en-AU ghép thành cụm (antistress colouring, fairy colouring, animal colouring), vì token chỉ ghép trong cùng một locale.',
+      subtitle: 'Sửa "Artsy therapy" đang đọc như gõ nhầm. Mọi token đã có ở en-GB hoặc en-US nên subtitle này không thêm độ phủ cho Úc; đây là lựa chọn hiển thị. "cozy" theo tín hiệu trong cửa hàng Úc (8 app đối thủ dùng cozy, 1 app dùng cosy).',
+      keywords: 'Úc đọc cả en-GB nên ô en-AU chỉ chứa token không có ở ô en-GB; phần lớn giá trị lượt tìm của Úc đến từ en-GB (games, drawing, coloring…). Giá trị biên ở AU, trung bình 2 kịch bản: self care 39 (self care 39), paint 25 (paint 50 nếu en-US không được đọc), mindfulness 21 (mindfulness 42), fairy 10, zen, animal, digital, calming, watercolour 5 mỗi token, ipad, comfy, cottage 2,5 (giữ cho cottage colouring AU #10, comfy colouring #14). Bỏ creature, magic, landscape, pastel vì ở mức sàn và không có hạng. Còn 9 byte.',
+      promotional_text: 'Dùng chung câu với en-GB.',
+      whats_new: 'Như en-GB.',
+      description: 'Như en-GB, câu kết dùng cách nói của Úc "start colouring in" (gợi ý App Store AU cho "colouring" có "colouring in").'
+    },
+    'en-CA': {
+      name: 'Giữ "Colouring" ở bản này (xem mục đánh đổi): bảo vệ colouring book CA #25, hạng đầu ngành tốt nhất trong 3 nước, và cosy colouring book CA #4; chỉ đổi một biến mỗi đợt để đo được.',
+      subtitle: 'Như en-GB: thêm "calm" (calm colouring CA #7), giữ "cozy" (Trends CA cozy 57,71 so với cosy 7,0).',
+      keywords: 'Canada không đọc en-GB nên en-CA tự mang phần tiếng Anh. Giá trị biên ở CA, trung bình 2 kịch bản: games 413, drawing 171, coloring 157 (coloring 49, coloring book 44), asmr 88, colour 64, satisfying 63, relaxing 51, painting 47, self care 46, color 42, calming 41, kawaii 40, relax 36. Bỏ 3 tên đối thủ, artsy, draw, paint (hết chỗ; en-US có paint), anime, cute, calm (đã lên subtitle), stress, và cosy (ở Canada gần như không ai gõ: Trends 7,0 so với 57,71 cho cozy).',
+      promotional_text: 'Dùng chung câu với en-GB ("colour" đúng cách viết Canada).',
+      whats_new: 'Như en-GB.',
+      description: 'Như en-GB, đổi customisable thành customizable theo chính tả Canada; giữ "colour".'
+    },
+    'fr-CA': {
+      name: 'Chỉ đổi chữ hoa theo quy ước viết của Québec ("pour adultes"); token giữ nguyên nên không ảnh hưởng tìm kiếm.',
+      subtitle: 'Giữ: đúng sản phẩm, không trùng token nào với en-CA.',
+      keywords: 'Bỏ "couleur" lặp, bỏ "color, colorful, game, pop" (tiếng Anh; "color" + "pop" ghép ra tên Color Pop), bỏ "art" (trùng subtitle en-CA) và "colordor" (không rõ nghĩa). Thêm colorier, antistress, détente, aquarelle (cọ màu nước có thật), cahier (cahier à colorier). Giữ zen (coloriage zen), jeux (jeux de coloriage). Không có dữ liệu nhu cầu tiếng Pháp ở Canada nên đây là giả thuyết; cần người bản ngữ Québec duyệt. Lượt tìm tiếng Pháp ở Canada theo AppTweak: chỉ dessin (51) và coloriage (39) vượt mức sàn, cả hai đã nằm ở tên và subtitle; mọi token trong ô đều ở mức sàn. Phương án khác là dùng ô này cho token tiếng Anh, nhưng en-CA đã dùng 100/100 byte và fr-CA chủ yếu phục vụ máy đặt tiếng Pháp.',
+      promotional_text: 'Bản nháp, chưa đẩy: chờ người bản ngữ Québec duyệt.',
+      whats_new: 'Giữ câu hài hước đang chạy, thêm 1 dòng thông tin.',
+      description: 'Giữ bản đang chạy, chỉ sửa chỗ sai: bỏ thẻ nội bộ, bỏ "sensibles à la pression" và câu "aident à réduire le stress" (claim chưa xác minh), bỏ "plus de 2 000" và dòng "cadres", đổi "cosy" thành "douillets", thêm đoạn thuê bao tiếng Pháp. Cần người bản ngữ duyệt trước khi nộp.'
+    }
+  };
+  var LOCMK = {'en-GB':'UK','en-AU':'AU','en-CA':'CA','fr-CA':'CA'};
+  var order = ['en-GB','en-AU','en-CA','fr-CA'];
+  var cur = 'en-GB';
+  function tokDiff(a, b){
+    var A = a.split(',').filter(Boolean), B = b.split(',').filter(Boolean);
+    var add = B.filter(function(t){ return A.indexOf(t) < 0; }), rem = A.filter(function(t){ return B.indexOf(t) < 0; });
+    return '<div class="tok">' + add.map(function(t){ return '<span class="add">+ ' + esc(t) + '</span>'; }).join('') + rem.map(function(t){ return '<span class="rem">' + esc(t) + '</span>'; }).join('') + '</div>';
+  }
+  function renderTabs(){
+    var vis = order.filter(function(l){ return MK === 'ALL' || LOCMK[l] === MK || (MK === 'AU' && l === 'en-GB'); });
+    if (vis.indexOf(cur) < 0) cur = vis[0];
+    document.getElementById('locTabs').innerHTML = vis.map(function(l){
+      return '<button class="tab" role="tab" type="button" data-loc="' + l + '" aria-selected="' + (l === cur) + '">' + l + '</button>';
+    }).join('');
+    renderPanel();
+  }
+  function renderPanel(){
+    var L = D.locales[cur];
+    var h = '<div class="loc-head"><span>Locale <b>' + cur + '</b></span><span>Cửa hàng chịu ảnh hưởng: ' + esc(L.storefronts) + '</span></div>';
+    FIELDS.forEach(function(f){
+      var k = f[0], a = L.cur[k] || '', b = L.new[k] || '', changed = a !== b;
+      var n = L.len[k], cn = L.cur_len[k];
+      var boxes;
+      if (k === 'description') {
+        boxes = '<details class="desc"><summary>Xem toàn văn hiện tại và đề xuất</summary><div class="cmp" style="margin-top:8px"><div><div class="cmp-lbl"><span>Hiện tại</span><span class="cnt">' + cn + '</span></div><div class="cmp-box cur">' + esc(a) + '</div></div><div><div class="cmp-lbl"><span>Đề xuất</span><span class="cnt' + (n > f[2] ? ' over' : '') + '">' + n + ' / ' + f[2] + '</span></div><div class="cmp-box new">' + esc(b) + '</div></div></div></details>';
+      } else {
+        boxes = '<div class="cmp"><div><div class="cmp-lbl"><span>Hiện tại</span><span class="cnt">' + cn + '</span></div><div class="cmp-box cur">' + (a ? esc(a) : '<em style="color:var(--text-faint)">(trống)</em>') + '</div></div><div><div class="cmp-lbl"><span>Đề xuất</span><span class="cnt' + (n > f[2] ? ' over' : '') + '">' + n + ' / ' + f[2] + '</span></div><div class="cmp-box new">' + esc(b) + '</div></div></div>';
+      }
+      h += '<div class="fcard"><div class="fcard-top"><span class="fname">' + f[1] + '</span><span style="display:flex;gap:8px;align-items:center"><span class="fstate ' + (changed ? 'changed' : 'kept') + '">' + (changed ? 'Thay đổi' : 'Giữ nguyên') + '</span><button class="copy" type="button" data-copy="' + k + '">Chép</button></span></div>' + boxes + (k === 'keywords' ? tokDiff(a, b) : '') + '<div class="why">' + esc((WHY[cur] || {})[k] || '') + '</div></div>';
+    });
+    document.getElementById('locPanel').innerHTML = h;
+  }
+  document.getElementById('locTabs').addEventListener('click', function(e){
+    var t = e.target.closest('.tab'); if (!t) return; cur = t.getAttribute('data-loc'); renderTabs();
+  });
+  document.getElementById('locPanel').addEventListener('click', function(e){
+    var btn = e.target.closest('.copy'); if (!btn) return;
+    var text = D.locales[cur].new[btn.getAttribute('data-copy')] || '';
+    function ok(){ btn.textContent = 'Đã chép'; btn.classList.add('done'); setTimeout(function(){ btn.textContent = 'Chép'; btn.classList.remove('done'); }, 1600); }
+    function fallback(){
+      var box = btn.closest('.fcard').querySelector('.cmp-box.new');
+      if (box) { var r = document.createRange(); r.selectNodeContents(box); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = 'Đã chọn, bấm Ctrl+C'; }
+    }
+    try { navigator.clipboard.writeText(text).then(ok, fallback); } catch(err){ fallback(); }
+  });
+
+  // coverage
+  function rk(v){ if (v == null) return '<span class="rk none">—</span>'; return '<span class="rk' + (v <= 10 ? ' t10' : '') + '">' + v + '</span>'; }
+  function yn(v){ return v ? '<span class="yes">có</span>' : '<span class="no">không</span>'; }
+  function renderCov(){
+    var only = document.getElementById('onlyChanged').checked;
+    var rows = D.rows.filter(function(r){ return (MK === 'ALL' || r[0] === MK) && (!only || r[2] != null || r[5] !== r[6] || r[7] !== r[8]); });
+    rows.sort(function(a, b){ var x = a[2] == null ? 999 : a[2], y = b[2] == null ? 999 : b[2]; return x - y || a[0].localeCompare(b[0]); });
+    document.querySelector('#covTable tbody').innerHTML = rows.map(function(r){
+      var cls = r[7] && !r[8] ? 'lost' : (!r[7] && r[8] ? 'gain' : '');
+      return '<tr class="' + cls + '"><td class="field">' + r[0] + '</td><td>' + esc(r[1]) + '</td><td class="num">' + rk(r[2]) + '</td><td class="num">' + rk(r[3]) + '</td><td class="num">' + rk(r[4]) + '</td><td>' + yn(r[5]) + ' → ' + yn(r[6]) + '</td><td>' + yn(r[7]) + ' → ' + yn(r[8]) + '</td></tr>';
+    }).join('');
+    document.getElementById('covCount').textContent = rows.length + ' dòng';
+    document.getElementById('covSum').innerHTML = ['UK','CA','AU'].filter(function(m){ return MK === 'ALL' || MK === m; }).map(function(m){
+      var c = D.coverage[m];
+      return '<div class="cov-card"><div class="sub">' + m + ' · cụm phủ đủ token / ' + c.total + '</div><div class="big">A ' + c.A_now + ' → <em>' + c.A_after + '</em> · B ' + c.B_now + ' → <em>' + c.B_after + '</em></div></div>';
+    }).join('');
+  }
+  document.getElementById('onlyChanged').addEventListener('change', renderCov);
+  function ab(a, b){ return yn(a) + ' · ' + yn(b); }
+  function renderVol(){
+    var rows = D.vol.filter(function(r){ return MK === 'ALL' || r[0] === MK; });
+    document.querySelector('#volTable tbody').innerHTML = rows.map(function(r){
+      var cls = (!r[6] && r[8]) ? 'gain' : ((r[6] && !r[8]) ? 'lost' : '');
+      return '<tr class="' + cls + '"><td class="field">' + r[0] + '</td><td>' + esc(r[1]) + '</td><td class="num">' + r[2] + '</td><td class="num">' + (r[4] ? r[4] : '—') + '</td><td class="num">' + rk(r[5]) + '</td><td>' + ab(r[6], r[7]) + '</td><td>' + ab(r[8], r[9]) + '</td></tr>';
+    }).join('');
+  }
+
+  // actions
+  var ACTS = [
+    ['p0','Trả lời toàn bộ review có chữ ở GBR, CAN, AUS','7 bài, 6 bài nhắc paywall hoặc nội dung bị khoá. Trả lời bằng thông tin cụ thể về trang miễn phí và phần mở bằng Premium.','ALL'],
+    ['p0','Đội sản phẩm xác nhận 4 điểm trước khi nộp 2.1.6','Premium có gỡ quảng cáo hay không; số tranh thật và việc toàn bộ thư viện là tranh vẽ tay (để quyết có đưa lại "2,000+ hand-crafted"); "frames" còn trong app không; nhịp thêm trang miễn phí (để quyết có dùng "every day" và nhãn "Daily Fresh").','ALL'],
+    ['p1','Nhắc đánh giá trong app sau khoảnh khắc hoàn thành tranh','UK 3,5 từ 11 lượt, CA 9, AU 6, SG 4, trong khi Pigment UK có 18.113 lượt. Với mẫu nhỏ như vậy, vài đánh giá 1 sao đủ kéo điểm xuống dưới 3,0. Tác động lên chuyển đổi chưa đo được: tỷ lệ cài từ Search ở UK (6,5%) còn cao hơn US (3,0%) dù điểm thấp hơn.','ALL'],
+    ['p1','So giá thuê bao UK, CA, AU với US','Giá công khai 24/09: weekly GB £4.99–6.49, CA C$6.99–9.99, AU A$7.99–9.99, US $6.99–8.99. Chưa có lịch sử giá theo lãnh thổ để biết giá có phải lý do các review than phiền.','ALL'],
+    ['p1','Người bản ngữ Québec duyệt toàn bộ phần fr-CA','Ô từ khoá, promotional text, đoạn thuê bao trong mô tả và What\'s New tiếng Pháp.','CA'],
+    ['p1','Bộ ảnh iPhone riêng cho en-CA','Hiện dùng bộ của en-GB. Có bộ riêng thì kiểm soát được chú thích và đo riêng Canada.','CA'],
+    ['p1','Sửa Support URL của en-GB, en-CA, en-AU','Đang trỏ tới trang chính sách quyền riêng tư; cần trang hỗ trợ có thông tin liên hệ.','ALL'],
+    ['p2','Tách việc gỡ 12 locale app-info khỏi đợt đổi metadata','Bản nháp 2.1.6 đang gỡ 12 locale mang subtitle mùa vụ cũ "Cozy Christmas Coloring Book". Sau khi gỡ, các cửa hàng đó hiển thị bản tiếng Anh; gộp cùng đợt sẽ lẫn tác động.','ALL'],
+    ['p2','In-app event: thêm bản en-GB cho event kế tiếp','Event "Cozy Pals & Petals" (17–24/09) hiện chính tả Mỹ ở mọi cửa hàng.','ALL'],
+    ['p2','Bổ sung nguồn dữ liệu còn thiếu','Khai số vendor App Store Connect để kéo Sales theo thị trường nhiều tháng; kéo lịch sử hạng AppTweak theo ngày cho cả 3 nước làm dải nền.','ALL']
+  ];  document.getElementById('acts').innerHTML = ACTS.map(function(a){
+    return '<div class="act" data-mkc="' + a[3] + '"><span class="prio ' + a[0] + '">' + a[0].toUpperCase() + '</span><div><b>' + esc(a[1]) + '</b><p>' + esc(a[2]) + '</p></div></div>';
+  }).join('');
+
+  // market filter
+  function applyMk(){
+    document.querySelectorAll('.pill').forEach(function(p){ p.setAttribute('aria-pressed', p.getAttribute('data-mk') === MK); });
+    document.querySelectorAll('#scoreTable [data-mk]').forEach(function(c){ c.classList.toggle('hidden-mk', MK !== 'ALL' && c.getAttribute('data-mk') !== MK); });
+    document.querySelectorAll('[data-mkc]').forEach(function(el){ var m = el.getAttribute('data-mkc'); el.hidden = MK !== 'ALL' && m !== MK && m !== 'ALL' && !(MK === 'AU' && m === 'UK' && el.classList.contains('sf')); });
+    document.querySelectorAll('[data-mkr]').forEach(function(el){ el.hidden = MK !== 'ALL' && el.getAttribute('data-mkr') !== MK; });
+    renderTabs(); renderCov(); renderVol();
+  }
+  document.querySelector('.filter-bar').addEventListener('click', function(e){
+    var p = e.target.closest('.pill'); if (!p) return; MK = p.getAttribute('data-mk'); applyMk();
+  });
+  applyMk();
+})();
+</script>
+
+
+
+
+
+
+

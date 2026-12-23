@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F3EE">
+<meta name="report-register" content="nghiep-vu">
+<title>Artasy — Tiền quảng cáo nên đi đâu ngoài Mỹ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  /* Accent tím lấy từ màu icon app Artasy (violet #A236D7 đo trên icon), hạ sáng cho đủ tương phản trên nền giấy */
+  --bg:#F5F3EE; --bg2:#FBFAF7; --ink:#17131C; --acc:#7A3FA8;
+  --pos:#1F6F4A; --neg:#B3352F;
+  --n700:color-mix(in srgb, var(--ink) 72%, var(--bg));
+  --n500:color-mix(in srgb, var(--ink) 52%, var(--bg));
+  --n400:color-mix(in srgb, var(--ink) 38%, var(--bg));
+  --n200:color-mix(in srgb, var(--ink) 16%, var(--bg));
+  --hair:color-mix(in srgb, var(--ink) 16%, var(--bg));
+  --hair2:color-mix(in srgb, var(--ink) 8%, var(--bg));
+  --d:0.8;
+  --s-xs:calc(6px*var(--d)); --s-sm:calc(12px*var(--d)); --s-md:calc(24px*var(--d));
+  --s-lg:calc(48px*var(--d)); --s-xl:calc(72px*var(--d)); --s-2xl:calc(96px*var(--d));
+  --serif:"Newsreader", ui-serif, Georgia, "Times New Roman", serif;
+  --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+html[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#16121C; --bg2:#1E1826; --ink:#EDE9F2; --acc:#B98BE0;
+  --pos:#4FA87C; --neg:#E0736D;
+  --n700:color-mix(in srgb, var(--ink) 68%, var(--bg));
+  --n500:color-mix(in srgb, var(--ink) 48%, var(--bg));
+  --n400:color-mix(in srgb, var(--ink) 34%, var(--bg));
+  --n200:color-mix(in srgb, var(--ink) 18%, var(--bg));
+  --hair:color-mix(in srgb, var(--ink) 20%, var(--bg));
+  --hair2:color-mix(in srgb, var(--ink) 10%, var(--bg));
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--serif);
+  font-size:17px; line-height:1.6; font-variant-numeric:tabular-nums;
+  font-optical-sizing:auto; -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:-0.02em; line-height:1.14}
+p{margin:0 0 var(--s-md)}
+a{color:var(--acc); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--acc) 34%, transparent)}
+a{transition:border-color .15s ease}
+a:hover{border-bottom-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc); outline-offset:3px; border-radius:4px}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:0.93em}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .acc{color:var(--acc)} .dim{color:var(--n500)}
+strong{font-weight:700}
+
+/* ---- thanh tab ---- */
+.tabbar{position:sticky; top:0; z-index:50; background:color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--hair)}
+.tabbar-inner{max-width:1440px; margin:0 auto; padding:0 22px; display:flex; align-items:center;
+  gap:var(--s-md); overflow-x:auto; scrollbar-width:none}
+.tabbar-inner::-webkit-scrollbar{display:none}
+.tabmark{font-family:var(--mono); font-size:11px; letter-spacing:.11em; text-transform:uppercase;
+  color:var(--n500); padding:14px 0; white-space:nowrap; flex:0 0 auto}
+.tabs{display:flex; gap:2px; flex:1 1 auto}
+.tab{appearance:none; background:none; border:0; border-bottom:2px solid transparent;
+  font-family:var(--serif); font-size:15.5px; color:var(--n500); padding:14px 12px 12px;
+  cursor:pointer; white-space:nowrap; min-height:44px; touch-action:manipulation}
+.tab{transition:color .15s ease, border-color .15s ease}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--acc); font-weight:600}
+.util{display:flex; gap:6px; flex:0 0 auto}
+.util button{font-family:var(--mono); font-size:11px; letter-spacing:.04em; background:var(--bg2);
+  color:var(--n700); border:1px solid var(--hair); border-radius:5px; padding:7px 10px;
+  min-height:30px; min-width:30px; cursor:pointer; touch-action:manipulation}
+.util button{transition:color .15s ease, border-color .15s ease}
+.util button:hover{color:var(--ink); border-color:var(--n400)}
+
+/* ---- khung trang ---- */
+.page-grid{display:grid; grid-template-columns:1fr; max-width:1440px; margin:0 auto; padding:0 22px}
+.toc-col{display:none}
+@media (min-width:1200px){
+  .page-grid{grid-template-columns:206px 1fr; gap:var(--s-lg); padding:0 40px}
+  .toc-col{display:block}
+  .toc{position:sticky; top:96px; padding-top:var(--s-xl)}
+}
+.main{min-width:0}
+.toc ol{list-style:none; margin:0; padding:0; border-top:1px solid var(--hair)}
+.toc li{border-bottom:1px solid var(--hair2)}
+.toc a{display:flex; gap:9px; align-items:flex-start; padding:9px 0; font-size:13px;
+  color:var(--n700); border:0; line-height:1.34; font-family:var(--serif)}
+.toc a:hover,.toc a[aria-current="true"]{color:var(--ink)}
+.toc-num{font-family:var(--mono); font-size:11px; color:var(--acc); flex:0 0 18px; padding-top:2px}
+
+/* ---- hero ---- */
+.hero{padding:var(--s-2xl) 0 var(--s-xl)}
+.eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.11em; text-transform:uppercase;
+  color:var(--n500); margin-bottom:var(--s-lg)}
+.display{font-size:clamp(36px,6vw,80px); line-height:1.0; letter-spacing:-0.035em;
+  font-weight:700; max-width:19ch}
+.hero-lead{margin-top:var(--s-md); font-size:clamp(17.5px,1.5vw,20px); line-height:1.62;
+  color:var(--n700); max-width:640px}
+.hero-fig{margin-top:var(--s-xl); display:flex; align-items:flex-end; gap:var(--s-lg); flex-wrap:wrap}
+.hero-num{font-family:var(--mono); font-size:clamp(42px,6.6vw,84px); line-height:.9; font-weight:700;
+  color:var(--acc); letter-spacing:-0.045em}
+.hero-side{padding-bottom:9px}
+.hero-side .v{font-family:var(--mono); font-size:clamp(19px,2.2vw,28px); font-weight:500; color:var(--n700); line-height:1}
+.hero-side .l{font-size:12.5px; color:var(--n500); margin-top:6px; max-width:32ch; line-height:1.4}
+.hero-cap{margin-top:var(--s-md); font-family:var(--mono); font-size:12px; color:var(--n500);
+  max-width:660px; line-height:1.6}
+.chips{display:flex; gap:var(--s-xs); flex-wrap:wrap; margin-top:var(--s-md)}
+.chip{font-family:var(--mono); font-size:11px; letter-spacing:.03em; color:var(--n700);
+  border:1px solid var(--hair); border-radius:4px; padding:4px 9px}
+
+/* ---- chương ---- */
+.chapter{padding:var(--s-xl) 0; border-top:1px solid var(--hair)}
+.chapter-anchor{display:flex; align-items:baseline; gap:13px; margin-bottom:var(--s-md); scroll-margin-top:92px}
+.chapter-number{font-family:var(--mono); font-size:13px; color:var(--acc); font-weight:700}
+.chapter-em-dash{color:var(--n400)}
+.chapter-title{font-size:clamp(25px,3vw,38px); line-height:1.1; letter-spacing:-0.028em; max-width:26ch}
+.chapter-lead{font-size:clamp(16.5px,1.35vw,19px); line-height:1.62; color:var(--n700);
+  max-width:660px; margin-bottom:var(--s-lg)}
+h3.sub{font-size:clamp(18px,1.6vw,22px); margin:var(--s-xl) 0 var(--s-sm);
+  letter-spacing:-0.015em; max-width:36ch; scroll-margin-top:92px}
+.prose{max-width:660px}
+.prose p{max-width:660px}
+
+/* ---- dải số chốt ---- */
+.zone-title{font-family:var(--mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--n500); margin:var(--s-lg) 0 0}
+.kpi-row{display:flex; flex-wrap:wrap; align-items:stretch; gap:0;
+  border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); margin:var(--s-lg) 0}
+.kpi-item{flex:1 1 172px; padding:var(--s-md) var(--s-md) var(--s-md) 0; min-width:0}
+.kpi-value{display:block; font-family:var(--mono); font-size:clamp(23px,2.5vw,32px);
+  font-weight:700; line-height:1.04; letter-spacing:-0.025em}
+.kpi-label{display:block; font-size:12.5px; color:var(--n500); margin-top:7px; line-height:1.4}
+.kpi-compare{display:block; font-family:var(--mono); font-size:11.5px; margin-top:5px; color:var(--n700)}
+
+/* ---- bảng ---- */
+table{border-collapse:collapse; width:100%; font-size:14px; margin:var(--s-md) 0 var(--s-lg)}
+caption{text-align:left; font-size:12.5px; color:var(--n500); padding-bottom:8px; line-height:1.5}
+th,td{text-align:left; padding:8px 12px 8px 0; border-bottom:1px solid var(--hair2); vertical-align:top}
+thead th{border-bottom:1px solid var(--hair); font-size:12px; color:var(--n500); font-weight:500;
+  letter-spacing:.02em}
+td.num,th.num{text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; padding-right:14px}
+tbody tr:last-child td{border-bottom:1px solid var(--hair)}
+
+/* ---- hình ---- */
+.figure{margin:var(--s-lg) 0 var(--s-xl)}
+.figure.wide{max-width:1120px}
+.chart-title{font-size:clamp(17px,1.5vw,21px); line-height:1.25; letter-spacing:-0.015em; max-width:40ch}
+.chart-sub{font-size:12.5px; color:var(--n500); margin:7px 0 var(--s-md); max-width:660px; line-height:1.55}
+.chart-note{font-size:12px; color:var(--n500); margin-top:var(--s-sm); max-width:900px; line-height:1.6}
+.scroller{overflow-x:auto; scrollbar-width:thin}
+svg.chart{display:block; width:100%; height:auto; min-width:560px}
+.gl{stroke:var(--hair2); stroke-width:1}
+.axis{stroke:var(--hair); stroke-width:1}
+.tick{font-family:var(--mono); font-size:11px; fill:var(--n500)}
+.lab{font-family:var(--serif); font-size:12.5px; fill:var(--n700)}
+.val{font-family:var(--mono); font-size:11.5px; fill:var(--ink); font-weight:500}
+.bar{fill:color-mix(in srgb, var(--acc) 22%, var(--bg2))}
+.bar.on{fill:var(--acc)}
+.bar.mute{fill:color-mix(in srgb, var(--ink) 13%, var(--bg))}
+.ref{stroke:var(--ink); stroke-width:1; stroke-dasharray:3 3; opacity:.5}
+.refl{font-family:var(--mono); font-size:11px; fill:var(--n700)}
+.quad{font-family:var(--mono); font-size:10.5px; fill:var(--n400); letter-spacing:.04em}
+.pt{fill:color-mix(in srgb, var(--acc) 30%, var(--bg2)); stroke:var(--acc); stroke-width:1}
+.pt.on{fill:var(--acc)}
+.ptlab{font-family:var(--serif); font-size:12px; fill:var(--ink)}
+
+/* ---- chữ ký riêng: thanh 6 ô từ khoá ---- */
+.kwstrip{display:flex; gap:4px; align-items:center; margin:var(--s-sm) 0}
+.kwcell{width:26px; height:14px; border-radius:4px; border:1px solid var(--n400)}
+.kwcell.on{background:var(--acc); border-color:var(--acc)}
+.kwtext{font-family:var(--mono); font-size:11.5px; color:var(--n700); margin-left:8px}
+
+/* ---- thẻ thị trường ---- */
+.mkt{border-top:1px solid var(--hair); padding:var(--s-xl) 0}
+.mkt-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; scroll-margin-top:92px}
+.mkt-rank{font-family:var(--mono); font-size:13px; color:var(--acc); font-weight:700}
+.mkt-name{font-size:clamp(24px,2.8vw,34px); letter-spacing:-0.025em}
+.mkt-tag{font-family:var(--mono); font-size:11px; color:var(--n700); border:1px solid var(--hair);
+  border-radius:4px; padding:3px 8px}
+.labelled{list-style:none; margin:var(--s-md) 0; padding:0}
+.labelled li{border-top:1px solid var(--hair2); padding:var(--s-sm) 0; max-width:900px}
+.labelled li:last-child{border-bottom:1px solid var(--hair2)}
+.labelled > li > b{display:block; font-size:14.5px; margin-bottom:4px}
+.labelled > li > span{display:block; font-size:13.5px; color:var(--n700); line-height:1.6}
+.labelled span span, .labelled b span{display:inline}
+.decide{display:grid; grid-template-columns:1fr; gap:0; margin:var(--s-md) 0;
+  border-top:1px solid var(--hair); border-bottom:1px solid var(--hair)}
+@media (min-width:860px){ .decide{grid-template-columns:repeat(2,1fr); column-gap:var(--s-lg)} }
+.decide > div{padding:var(--s-sm) 0; border-bottom:1px solid var(--hair2)}
+.decide .lb{font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--n500); margin-bottom:5px}
+.decide .bd{font-size:13.5px; line-height:1.6; color:var(--n700)}
+.quote{border-top:1px solid var(--hair2); border-bottom:1px solid var(--hair2);
+  padding:var(--s-sm) 0; margin:var(--s-md) 0; max-width:660px}
+.quote q{font-size:16px; line-height:1.55; quotes:"“" "”"}
+.quote .src{display:block; font-family:var(--mono); font-size:11px; color:var(--n500); margin-top:7px}
+.hook{list-style:none; margin:var(--s-sm) 0; padding:0}
+.hook li{padding:5px 0 5px 14px; position:relative; font-size:14px; line-height:1.55; max-width:760px}
+.hook li::before{content:"›"; position:absolute; left:0; color:var(--acc); font-family:var(--mono)}
+.hook em{color:var(--n500); font-style:normal; font-size:13px}
+
+/* ---- panel tab ---- */
+.panel{display:none}
+.panel.on{display:block}
+
+/* ---- footer ---- */
+.foot{border-top:1px solid var(--hair); margin-top:var(--s-lg); padding:var(--s-lg) 0 var(--s-xl)}
+dl.meta{display:grid; grid-template-columns:1fr; gap:0; margin:0; max-width:1000px}
+@media (min-width:760px){ dl.meta{grid-template-columns:200px 1fr} }
+dl.meta dt{font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+  color:var(--n500); padding:9px 0; border-top:1px solid var(--hair2)}
+dl.meta dd{margin:0; padding:9px 0; font-size:13.5px; color:var(--n700); border-top:1px solid var(--hair2); line-height:1.6}
+@media (max-width:759px){ dl.meta dd{border-top:0; padding-top:0} }
+
+.reveal{opacity:0; transform:translateY(12px)}
+.reveal.in{opacity:1; transform:none; transition:opacity .4s ease, transform .4s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important}
+  .reveal{opacity:1; transform:none}
+}
+@media print{
+  .tabbar,.util,.toc-col{display:none}
+  .panel{display:block !important}
+  body{background:#fff; color:#000}
+  .figure,table,.mkt{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<nav class="tabbar" aria-label="Chương của báo cáo">
+  <div class="tabbar-inner">
+    <span class="tabmark">Artasy · AA</span>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" aria-controls="p1" id="t1">Bức tranh</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p2" id="t2">Năm thị trường</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p3" id="t3">Hai thị trường chờ</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p4" id="t4">Điều kiện nền</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p5" id="t5">Việc phải làm</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p6" id="t6">Methods</button>
+    </div>
+    <div class="util"><button id="themeBtn" type="button" aria-label="Đổi nền sáng tối">SÁNG</button></div>
+  </div>
+</nav>
+
+<div class="page-grid">
+<aside class="toc-col"><div class="toc"><ol id="tocList"></ol></div></aside>
+<main class="main">
+
+
+<!-- ═══════════════ TAB 1 ═══════════════ -->
+<section class="panel on" id="p1" role="tabpanel" aria-labelledby="t1">
+
+<header class="hero">
+  <p class="eyebrow">Nghiên cứu thị trường · Artasy (AA) · 22/09/2026</p>
+  <h1 class="display">Google UAC vượt điểm hoà vốn ở 5 nước ngoài Mỹ, và không vượt ở Mỹ.</h1>
+  <p class="hero-lead">Ghép đúng nền tảng — doanh thu Play chia lượt cài Android, trừ phí cửa hàng 15% đã đo được trên 464 dòng giao dịch — thì tỉ số hoàn vốn của Google UAC là: Canada 4,07 · Anh 1,60 · Đức 1,21 · Indonesia 1,06 · Philippines 1,03 · Mỹ 0,60. Meta không vượt 1 ở bất kỳ nước nào đo được, kể cả Mỹ.</p>
+  <div class="hero-fig">
+    <div><span class="hero-num">0,60</span><div class="hero-side"><div class="l">tỉ số hoàn vốn của ô Google UAC ở Mỹ — ô lớn nhất danh mục, 95,6 triệu VND một năm</div></div></div>
+    <div class="hero-side">
+      <div class="v">1,03 – 4,07</div>
+      <div class="l">cùng phép tính, cùng công thức, ở 5 nước ngoài Mỹ</div>
+    </div>
+    <div class="hero-side">
+      <div class="v">15,00%</div>
+      <div class="l">phí cửa hàng Android đo được, không còn là giả định</div>
+    </div>
+  </div>
+  <div class="chips"><span class="chip">220 quốc gia quét</span><span class="chip">01/10/2025 – 20/09/2026</span><span class="chip">25.233 đánh giá ngành</span><span class="chip">VND</span></div>
+  <p class="hero-cap">Số đến ngày 20/09/2026. Đơn vị tiền là VND, quy đổi USD theo tỷ giá bình quân kỳ 26.254,97 VND/USD. Chuỗi doanh thu dừng ở 20/09/2026 nên tháng 09 chỉ có 20 ngày; chuỗi doanh thu Play dừng ở 31/08/2026; chuỗi giữ chân dừng ở 16/09/2026. Bản này đã qua vòng phản biện the-evil và sửa 9 chỗ — danh sách ở tab Methods.</p>
+</header>
+
+<section class="chapter reveal" id="ch-1-1">
+  <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Một công thức hoà vốn, áp cho tất cả</h2></div>
+  <p class="chapter-lead">Bản nháp đầu dùng 5 công thức khác nhau cho 5 nước, và mỗi lần đổi đều rơi về phía giữ được đề xuất. Công thức thống nhất: doanh thu trên mỗi lượt cài của chính nền tảng sẽ mua, nhân với phần còn lại sau phí cửa hàng.</p>
+
+  <figure class="figure wide reveal">
+    <h3 class="chart-title">Tỉ số hoàn vốn Google UAC: 5 nước ngoài Mỹ trên mốc 1,00, Mỹ dưới mốc</h3>
+    <p class="chart-sub">Tỉ số = (doanh thu Play chia lượt cài Android × 0,85) chia CPI Google đã đo. Kỳ 11/2025–08/2026 cho cả tử số và mẫu số. Số trong ngoặc là mẫu lượt cài của ô Google ở nước đó. Mốc 1,00 là điểm hoà vốn: dưới mốc nghĩa là mỗi lượt cài mua về tốn hơn số tiền nó sinh ra.</p>
+    <div class="scroller"><svg class="chart" viewBox="0 0 1060 360" role="img" aria-label="Tỉ số hoàn vốn của kênh Google UAC ở sáu thị trường, so mốc hoà vốn 1,00">
+      <line class="axis" x1="200" y1="310" x2="1020" y2="310"/>
+      <text class="tick" x="200" y="330" text-anchor="middle">0</text>
+      <text class="tick" x="400" y="330" text-anchor="middle">1,0</text>
+      <text class="tick" x="600" y="330" text-anchor="middle">2,0</text>
+      <text class="tick" x="800" y="330" text-anchor="middle">3,0</text>
+      <text class="tick" x="1000" y="330" text-anchor="middle">4,0</text>
+      <line class="gl" x1="600" y1="20" x2="600" y2="310"/><line class="gl" x1="800" y1="20" x2="800" y2="310"/>
+      <line class="gl" x1="1000" y1="20" x2="1000" y2="310"/>
+      <line class="ref" x1="400" y1="14" x2="400" y2="310"/>
+      <text class="refl" x="406" y="26">hoà vốn = 1,00</text>
+
+      <text class="lab" x="192" y="54" text-anchor="end">Canada</text>
+      <rect class="bar on" x="200" y="42" width="814" height="17" rx="3"/>
+      <text class="val" x="1014" y="55" text-anchor="end" fill="var(--bg)">4,07</text>
+      <text class="tick" x="192" y="70" text-anchor="end">Google n=47</text>
+
+      <text class="lab" x="192" y="112" text-anchor="end">Anh</text>
+      <rect class="bar on" x="200" y="100" width="320" height="17" rx="3"/>
+      <text class="val" x="530" y="113">1,60</text>
+      <text class="tick" x="192" y="128" text-anchor="end">Google n=75</text>
+
+      <text class="lab" x="192" y="170" text-anchor="end">Đức</text>
+      <rect class="bar on" x="200" y="158" width="242" height="17" rx="3"/>
+      <text class="val" x="452" y="171">1,21</text>
+      <text class="tick" x="192" y="186" text-anchor="end">Google n=114</text>
+
+      <text class="lab" x="192" y="228" text-anchor="end">Indonesia</text>
+      <rect class="bar on" x="200" y="216" width="212" height="17" rx="3"/>
+      <text class="val" x="422" y="229">1,06</text>
+      <text class="tick" x="192" y="244" text-anchor="end">Google n=255</text>
+
+      <text class="lab" x="192" y="286" text-anchor="end">Philippines</text>
+      <rect class="bar on" x="200" y="274" width="206" height="17" rx="3"/>
+      <text class="val" x="416" y="287">1,03</text>
+      <text class="tick" x="192" y="302" text-anchor="end">Google n=246</text>
+    </svg></div>
+    <figcaption class="chart-note">Mỹ nằm ở <span class="mono">0,60</span> — vẽ riêng ở biểu đồ dưới để không bị đọc như một thị trường ứng viên. Mẫu đơn hàng Android đứng sau tử số rất nhỏ: Philippines 54 đơn, Anh 30, Canada 21, Đức 19, Indonesia 15. Chỉ Philippines và Anh đạt sàn 30 đơn. Nguồn: <a class="source-link" href="../../Raw%20Data/Business%20Metrics/Play%20Earnings/">Play Earnings</a> và file chi quảng cáo đã gộp.</figcaption>
+  </figure>
+
+  <div class="kpi-row reveal">
+    <div class="kpi-item"><span class="kpi-value">15,00%</span><span class="kpi-label">phí cửa hàng Android, đo trên 464 dòng thu</span><span class="kpi-compare dim">so giả định 30% của bản nháp đầu</span></div>
+    <div class="kpi-item"><span class="kpi-value acc">0,60</span><span class="kpi-label">tỉ số hoàn vốn ô Google ở Mỹ</span><span class="kpi-compare dim">so 1,03–4,07 của 5 nước ngoài Mỹ</span></div>
+    <div class="kpi-item"><span class="kpi-value">14.318</span><span class="kpi-label">CPI Google ở Mỹ (VND), mẫu 6.679 lượt cài</span><span class="kpi-compare dim">so trần hoà vốn Android Mỹ 8.542</span></div>
+    <div class="kpi-item"><span class="kpi-value neg">38,6 tr</span><span class="kpi-label">chênh lệch một năm ở riêng ô Google Mỹ (VND)</span><span class="kpi-compare dim">so 11,0 triệu của cả gói đề xuất</span></div>
+  </div>
+
+  <div class="prose">
+    <p><strong>Hai thứ bị bỏ khỏi công thức.</strong> Hệ số 0,4455 — tỉ lệ User Ads trên User tổng ở Mỹ — bị bỏ vì đó là tỉ trọng đầu người, còn ARPU vốn đã là số bình quân trên mỗi người: nhân tiếp là chiết khấu hai lần. Bằng chứng thực nghiệm duy nhất về khoảng cách giữa hai tệp đi ngược chiều, D1 nhóm quảng cáo ở Mỹ 27,43% cao hơn nhóm tự đến 23,58%. Phí cửa hàng đoán bị thay bằng phí đo được.</p>
+    <p><strong>Phí iOS chưa tra, và nó là việc chặn.</strong> Ở kịch bản 30%, Indonesia rơi từ 1,06 xuống 0,87 và Philippines từ 1,03 xuống 0,85; Anh, Đức, Canada vẫn đứng. Đây là một lần tra vài phút trong App Store Connect, không phải một hạng mục nghiên cứu.</p>
+  </div>
+</section>
+
+<section class="chapter reveal" id="ch-1-2">
+  <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Hai sổ chi quảng cáo lệch 2,81 lần</h2></div>
+  <p class="chapter-lead">Cùng một nước Mỹ, cùng một kỳ: sổ nền tảng cho ROAS gộp 2,88, sổ kinh doanh cho 0,98. Chọn sổ nào là một quyết định phải chốt trước khi duyệt, không phải một chi tiết kỹ thuật.</p>
+
+  <figure class="figure wide reveal">
+    <h3 class="chart-title">Sổ kinh doanh ghi 623,3 triệu VND chi quảng cáo; sổ nền tảng ghi 222,2 triệu</h3>
+    <p class="chart-sub">Tổng chi quảng cáo 12 tháng theo hai nguồn, và tỉ trọng của Mỹ trong mỗi nguồn. Sổ kinh doanh là cột <span class="mono">me_ads_vnd</span> của Power BI; sổ nền tảng là file chi đã gộp ba kênh Google, Meta, TikTok.</p>
+    <div class="scroller"><svg class="chart" viewBox="0 0 1060 230" role="img" aria-label="So tổng chi quảng cáo giữa sổ kinh doanh và sổ nền tảng">
+      <line class="axis" x1="240" y1="180" x2="1020" y2="180"/>
+      <text class="tick" x="240" y="200" text-anchor="middle">0</text>
+      <text class="tick" x="463" y="200" text-anchor="middle">200 tr</text>
+      <text class="tick" x="686" y="200" text-anchor="middle">400 tr</text>
+      <text class="tick" x="909" y="200" text-anchor="middle">600 tr</text>
+      <line class="gl" x1="463" y1="24" x2="463" y2="180"/><line class="gl" x1="686" y1="24" x2="686" y2="180"/>
+      <line class="gl" x1="909" y1="24" x2="909" y2="180"/>
+
+      <text class="lab" x="232" y="58" text-anchor="end">Sổ kinh doanh</text>
+      <rect class="bar on" x="240" y="44" width="694" height="19" rx="3"/>
+      <text class="val" x="944" y="58">623.283.637</text>
+      <text class="tick" x="232" y="76" text-anchor="end">Power BI · Mỹ 99,21%</text>
+
+      <text class="lab" x="232" y="132" text-anchor="end">Sổ nền tảng</text>
+      <rect class="bar mute" x="240" y="118" width="248" height="19" rx="3"/>
+      <text class="val" x="498" y="132">222.171.880</text>
+      <text class="tick" x="232" y="150" text-anchor="end">Google + Meta + TikTok · Mỹ 95,0%</text>
+    </svg></div>
+    <figcaption class="chart-note">Chỉ sổ nền tảng có lượt cài theo kênh, nên báo cáo này lấy nó cho giá mua người; sổ kinh doanh là tiền thật đã ra khỏi tài khoản nên lấy nó cho tổng chi. Đối soát hai sổ là cổng chặn ở Lớp 0 — xem tab Việc phải làm.</figcaption>
+  </figure>
+
+  <ul class="labelled reveal">
+    <li><b>Ở cấp quốc gia, chênh lệch còn lớn hơn</b><span>Sổ Power BI ghi Anh có 4 User Ads trong 12 tháng; sổ nền tảng ghi 107 lượt cài trả tiền với 3.514.223 VND đã chi — lệch 26,8 lần. Canada 0 so 133, Đức 0 so 128, Malaysia 0 so 5.</span></li>
+    <li><b>Hệ quả: không được dùng trường User Ads làm bằng chứng</b><span>Bản nháp đầu viết năm thị trường đạt doanh thu đó "với gần như 0 đồng quảng cáo", dựa trên chính trường bị lệch. Phát biểu đúng phải dựa trên mức chi đo được: Anh nhận 1,58% tổng chi, Canada 0,80%, Đức 0,38%.</span></li>
+    <li><b>Hệ quả: cổng scale phải đổi phép đo</b><span>Bản nháp đầu đặt cổng scale bằng D1 của đoàn hệ quảng cáo, nhưng trường <span class="mono">ga4_uac_cohort</span> chỉ khác 0 ở đúng Mỹ. Cổng mới đọc bằng lượt cài tổng so mốc nền — phép đo có thật ở nơi sẽ chạy.</span></li>
+  </ul>
+</section>
+
+<section class="chapter reveal" id="ch-1-3">
+  <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Đà tăng của 4 nước đổi dấu khi bỏ 3 tháng đầu kỳ</h2></div>
+  <p class="chapter-lead">Số nước có doanh thu trong sổ nhảy từ 31 lên 123 vào tháng 01/2026. Đó là lúc đường đọc dữ liệu mở ra, không phải lúc thị trường mở ra — và mọi phép so nửa-kỳ đều dính hiện vật này.</p>
+
+  <figure class="figure wide reveal">
+    <h3 class="chart-title">Số nước ghi nhận doanh thu: 31 ở tháng 12, rồi 123 ở tháng 01</h3>
+    <p class="chart-sub">Số quốc gia có ít nhất một đồng doanh thu trong sổ Power BI, theo tháng. Ba tháng đầu kỳ cộng lại 24,6 triệu VND = 2,6% doanh thu năm, nhưng nằm trọn trong mẫu số "nửa đầu" của mọi cột xu hướng.</p>
+    <div class="scroller"><svg class="chart" viewBox="0 0 1060 300" role="img" aria-label="Số quốc gia ghi nhận doanh thu theo từng tháng trong kỳ">
+      <line class="axis" x1="70" y1="240" x2="1030" y2="240"/>
+      <line class="gl" x1="70" y1="180" x2="1030" y2="180"/><text class="tick" x="60" y="184" text-anchor="end">50</text>
+      <line class="gl" x1="70" y1="120" x2="1030" y2="120"/><text class="tick" x="60" y="124" text-anchor="end">100</text>
+      <line class="gl" x1="70" y1="60" x2="1030" y2="60"/><text class="tick" x="60" y="64" text-anchor="end">150</text>
+      <rect class="bar mute" x="80" y="215" width="58" height="25" rx="3"/><text class="tick" x="109" y="258" text-anchor="middle">10/25</text><text class="val" x="109" y="209" text-anchor="middle">21</text>
+      <rect class="bar mute" x="160" y="218" width="58" height="22" rx="3"/><text class="tick" x="189" y="258" text-anchor="middle">11/25</text><text class="val" x="189" y="212" text-anchor="middle">18</text>
+      <rect class="bar mute" x="240" y="203" width="58" height="37" rx="3"/><text class="tick" x="269" y="258" text-anchor="middle">12/25</text><text class="val" x="269" y="197" text-anchor="middle">31</text>
+      <rect class="bar on" x="320" y="92" width="58" height="148" rx="3"/><text class="tick" x="349" y="258" text-anchor="middle">01/26</text><text class="val" x="349" y="86" text-anchor="middle">123</text>
+      <rect class="bar" x="400" y="53" width="58" height="187" rx="3"/><text class="tick" x="429" y="258" text-anchor="middle">02/26</text><text class="val" x="429" y="47" text-anchor="middle">156</text>
+      <rect class="bar" x="480" y="74" width="58" height="166" rx="3"/><text class="tick" x="509" y="258" text-anchor="middle">03/26</text><text class="val" x="509" y="68" text-anchor="middle">138</text>
+      <rect class="bar" x="560" y="89" width="58" height="151" rx="3"/><text class="tick" x="589" y="258" text-anchor="middle">04/26</text><text class="val" x="589" y="83" text-anchor="middle">126</text>
+      <rect class="bar mute" x="640" y="70" width="58" height="170" rx="3"/><text class="tick" x="669" y="258" text-anchor="middle">05/26</text><text class="val" x="669" y="64" text-anchor="middle">142</text>
+      <rect class="bar" x="720" y="59" width="58" height="181" rx="3"/><text class="tick" x="749" y="258" text-anchor="middle">06/26</text><text class="val" x="749" y="53" text-anchor="middle">151</text>
+      <rect class="bar" x="800" y="52" width="58" height="188" rx="3"/><text class="tick" x="829" y="258" text-anchor="middle">07/26</text><text class="val" x="829" y="46" text-anchor="middle">157</text>
+      <rect class="bar" x="880" y="64" width="58" height="176" rx="3"/><text class="tick" x="909" y="258" text-anchor="middle">08/26</text><text class="val" x="909" y="58" text-anchor="middle">147</text>
+      <rect class="bar mute" x="960" y="100" width="58" height="140" rx="3"/><text class="tick" x="989" y="258" text-anchor="middle">09/26</text><text class="val" x="989" y="94" text-anchor="middle">117</text>
+      <line class="ref" x1="349" y1="266" x2="349" y2="276"/>
+      <text class="quad" x="349" y="290" text-anchor="middle">đường đọc dữ liệu mở</text>
+    </svg></div>
+    <figcaption class="chart-note">Cửa sổ xu hướng dùng trong bản này là 02–04/2026 so 06–08/2026 — sáu cột tô màu nhạt. Cột 05/2026 và 09/2026 tô xám vì nằm ngoài hai cụm so sánh; ba cột đầu kỳ tô xám vì độ phủ ghi nhận chưa ổn định. Tháng 09/2026 chỉ có 20 ngày.</figcaption>
+  </figure>
+
+  <figure class="figure wide reveal">
+    <h3 class="chart-title">Canada đi từ −0,08 lên +1,39; Úc đi từ +0,69 xuống −0,36</h3>
+    <p class="chart-sub">Thay đổi tỉ trọng doanh thu toàn cầu, tính theo hai cách cắt kỳ. Chấm rỗng là cách cắt cũ (nửa đầu 12 tháng so nửa sau); chấm đặc là cửa sổ ổn định 02–04/2026 so 06–08/2026. Đơn vị: điểm phần trăm.</p>
+    <div class="scroller"><svg class="chart" viewBox="0 0 1060 380" role="img" aria-label="So thay đổi tỉ trọng doanh thu giữa hai cách cắt kỳ ở tám thị trường">
+      <line class="axis" x1="300" y1="340" x2="1020" y2="340"/>
+      <text class="tick" x="400" y="360" text-anchor="middle">−1,5</text>
+      <text class="tick" x="500" y="360" text-anchor="middle">−1,0</text>
+      <text class="tick" x="600" y="360" text-anchor="middle">−0,5</text>
+      <text class="tick" x="700" y="360" text-anchor="middle">0</text>
+      <text class="tick" x="800" y="360" text-anchor="middle">+0,5</text>
+      <text class="tick" x="900" y="360" text-anchor="middle">+1,0</text>
+      <text class="tick" x="1000" y="360" text-anchor="middle">+1,5</text>
+      <line class="ref" x1="700" y1="14" x2="700" y2="340"/>
+      <text class="refl" x="706" y="26">không đổi tỉ trọng</text>
+      <line class="gl" x1="500" y1="34" x2="500" y2="340"/><line class="gl" x1="600" y1="34" x2="600" y2="340"/>
+      <line class="gl" x1="800" y1="34" x2="800" y2="340"/><line class="gl" x1="900" y1="34" x2="900" y2="340"/>
+
+      <text class="lab" x="292" y="62" text-anchor="end">Canada</text>
+      <line x1="684" y1="57" x2="978" y2="57" stroke="var(--acc)" stroke-width="2" opacity=".5"/>
+      <circle class="pt" cx="684" cy="57" r="5"/><circle class="pt on" cx="978" cy="57" r="6"/>
+      <text class="val" x="1001" y="61">+1,39</text>
+
+      <text class="lab" x="292" y="102" text-anchor="end">Philippines</text>
+      <circle class="pt" cx="866" cy="97" r="5"/><circle class="pt on" cx="862" cy="97" r="6"/>
+      <text class="val" x="889" y="101">+0,81</text>
+
+      <text class="lab" x="292" y="142" text-anchor="end">Malaysia</text>
+      <line x1="782" y1="137" x2="812" y2="137" stroke="var(--acc)" stroke-width="2" opacity=".5"/>
+      <circle class="pt" cx="782" cy="137" r="5"/><circle class="pt on" cx="812" cy="137" r="6"/>
+      <text class="val" x="835" y="141">+0,56</text>
+
+      <text class="lab" x="292" y="182" text-anchor="end">Indonesia</text>
+      <line x1="774" y1="177" x2="780" y2="177" stroke="var(--acc)" stroke-width="2" opacity=".5"/>
+      <circle class="pt" cx="774" cy="177" r="5"/><circle class="pt on" cx="780" cy="177" r="6"/>
+      <text class="val" x="803" y="181">+0,40</text>
+
+      <text class="lab" x="292" y="222" text-anchor="end">Anh</text>
+      <line x1="690" y1="217" x2="744" y2="217" stroke="var(--acc)" stroke-width="2" opacity=".5"/>
+      <circle class="pt" cx="690" cy="217" r="5"/><circle class="pt on" cx="744" cy="217" r="6"/>
+      <text class="val" x="767" y="221">+0,22</text>
+
+      <text class="lab" x="292" y="262" text-anchor="end">Đức</text>
+      <line x1="734" y1="257" x2="678" y2="257" stroke="var(--acc)" stroke-width="2" opacity=".5"/>
+      <circle class="pt" cx="734" cy="257" r="5"/><circle class="pt on" cx="678" cy="257" r="6"/>
+      <text class="val" x="655" y="261" text-anchor="end">−0,11</text>
+
+      <text class="lab" x="292" y="302" text-anchor="end">Úc</text>
+      <line x1="838" y1="297" x2="628" y2="297" stroke="var(--neg)" stroke-width="2" opacity=".55"/>
+      <circle class="pt" cx="838" cy="297" r="5"/><circle cx="628" cy="297" r="6" fill="var(--neg)"/>
+      <text class="val" x="605" y="301" text-anchor="end" fill="var(--neg)">−0,36</text>
+      <text class="tick" x="861" y="301">+0,69 ở cách cắt cũ</text>
+
+      <text class="lab" x="292" y="334" text-anchor="end">Mỹ</text>
+      <circle class="pt on" cx="336" cy="329" r="6"/>
+      <text class="val" x="359" y="333">−1,82</text>
+      <text class="tick" x="416" y="333" fill="var(--n500)">cách cắt cũ −4,15, nằm ngoài khung</text>
+    </svg></div>
+    <figcaption class="chart-note">Bốn nước đổi dấu: Canada, Úc, Anh, Đức. Ba nước giữ dấu ở cả hai cách cắt: Philippines, Indonesia, Malaysia — đó là phần tín hiệu không phụ thuộc điểm cắt kỳ. Philippines gần như không nhúc nhích giữa hai cách cắt (+0,83 so +0,81) nên hai chấm chồng lên nhau.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <p><strong>Vì sao điều này đổi một quyết định.</strong> Bản nháp đầu cấp cho Úc 9,0 triệu VND — phần lớn nhất của cả gói — và lý do số một là "tỉ trọng doanh thu tăng +0,69 điểm phần trăm, mức tăng lớn thứ ba bảng". Trên cửa sổ ổn định, Úc ra −0,36. Doanh thu Úc theo tháng sau khi thị trường đã mở: 237 → 223 → 256 → 256 → 210 → 212 nghìn VND. Úc đã ra khỏi danh sách cấp tiền.</p>
+  </div>
+</section>
+
+<section class="chapter reveal" id="ch-1-4">
+  <div class="chapter-anchor"><span class="chapter-number">04</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Giá rẻ là giá của một kênh, không phải của một nước</h2></div>
+  <p class="chapter-lead">CPI Google ở Anh là 4.402 VND. CPI gộp cả nước của Anh là 19.571 — chỉ rẻ hơn Mỹ 4%. Chênh lệch nằm ở ô Meta: 1,76 triệu VND đổi 32 lượt cài.</p>
+
+  <table>
+    <caption>Giá mua người theo từng kênh và gộp cả nước, đơn vị VND mỗi lượt cài. Số trong ngoặc là mẫu lượt cài; ô dưới 50 lượt không đủ tư cách làm giá tham chiếu.</caption>
+    <thead><tr><th>Thị trường</th><th class="num">Google</th><th class="num">Meta</th><th>TikTok</th><th class="num">Gộp cả nước</th></tr></thead>
+    <tbody>
+      <tr><td>Mỹ</td><td class="num">14.318 <span class="dim">(6.679)</span></td><td class="num">33.373 <span class="dim">(2.426)</span></td><td>70.604 <span class="dim">(189)</span></td><td class="num"><strong>20.437</strong></td></tr>
+      <tr><td>Anh</td><td class="num"><strong>4.402</strong> <span class="dim">(75)</span></td><td class="num dim">55.120 (32, dưới sàn)</td><td><span class="dim">chưa chạy mục tiêu cài</span></td><td class="num">19.571</td></tr>
+      <tr><td>Canada</td><td class="num">3.705 <span class="dim">(47, dưới sàn)</span></td><td class="num">18.656 <span class="dim">(86)</span></td><td><span class="dim">—</span></td><td class="num">13.366</td></tr>
+      <tr><td>Đức</td><td class="num"><strong>4.003</strong> <span class="dim">(114)</span></td><td class="num dim">27.123 (14, dưới sàn)</td><td><span class="dim">—</span></td><td class="num">6.545</td></tr>
+      <tr><td>Philippines</td><td class="num"><strong>930</strong> <span class="dim">(246)</span></td><td class="num">7.862 <span class="dim">(110)</span></td><td><span class="dim">—</span></td><td class="num">3.073</td></tr>
+      <tr><td>Indonesia</td><td class="num"><strong>1.179</strong> <span class="dim">(255)</span></td><td class="num dim">—</td><td><span class="dim">—</span></td><td class="num">1.178</td></tr>
+      <tr><td>Úc</td><td class="num dim">chưa đo</td><td class="num dim">51.894 (7, dưới sàn)</td><td><span class="dim">chưa chạy mục tiêu cài</span></td><td class="num">51.894</td></tr>
+    </tbody>
+  </table>
+
+  <ul class="labelled reveal">
+    <li><b>Luật giá tham chiếu cũ áp không đều, và chênh lệch là 12,5 lần</b><span>Bản nháp đầu khai luật "lấy ô chi nhiều tiền hơn". Luật đó giết Philippines (lấy Meta 7.862 thay vì Google 930) nhưng không áp cho Anh (lấy Google 4.402 chứ không lấy Meta 55.120). Luật mới: in mọi ô đạt sàn, quyết định bằng ô của kênh sẽ thật sự mua, in kèm CPI gộp cả nước.</span></li>
+    <li><b>So cùng kênh thì khoảng cách là 3,2–3,6 lần, không phải 3–4 lần trên mọi thước</b><span>Google Mỹ 14.318 so Google Anh 4.402 là 3,25 lần; so Google Đức 4.003 là 3,58 lần. Gộp cả nước thì Anh 19.571 so Mỹ 20.437 — rẻ hơn 4%.</span></li>
+    <li><b>TikTok ở Anh và Úc là "chưa đo", không phải "đã trượt"</b><span>Cột <span class="mono">spend_install_vnd</span> tách riêng cho thấy Anh chi 1.420.138 VND trên TikTok với 0 đồng chạy mục tiêu lượt cài; Úc 1.304.531 VND cũng 0 đồng. Không có lượt cài vì không mua lượt cài. Bản nháp đầu đọc đó là bằng chứng chống lại kênh.</span></li>
+  </ul>
+</section>
+
+</section>
+
+<!-- ═══════════════ TAB 2 ═══════════════ -->
+<section class="panel" id="p2" role="tabpanel" aria-labelledby="t2">
+
+<header class="hero">
+  <p class="eyebrow">5 phép đo · cùng một kênh · 11,0 triệu VND</p>
+  <h2 class="display">5 phép đo trên Google UAC, giảm từ 25,7 xuống 11,0 triệu VND.</h2>
+  <p class="hero-lead">Hai thay đổi so bản nháp đầu: Úc bị rút vì 3 lý do độc lập, Philippines được đưa vào vì luật giá tham chiếu cũ đã loại nhầm. Mọi ô còn lại chuyển sang Google UAC — kênh duy nhất vượt hoà vốn ở bất kỳ nước nào đo được.</p>
+  <div class="hero-fig">
+    <div><span class="hero-num">11,0 tr</span><div class="hero-side"><div class="l">tổng trần cứng, 5 phép đo, VND — tiền media thuần, chưa gồm sản xuất</div></div></div>
+    <div class="hero-side"><div class="v">14,7 tr</div><div class="l">phần bị cắt so bản nháp đầu, chủ yếu từ ô Úc 9,0 triệu và ô Meta Canada 6,5 triệu</div></div>
+  </div>
+</header>
+
+<section class="chapter reveal" id="ch-2-0">
+  <div class="chapter-anchor"><span class="chapter-number">00</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Từ bảng điểm ra danh sách: 3 cổng, viết ra trước</h2></div>
+  <p class="chapter-lead">Bảng chấm cho một thứ tự, thứ tự đó không phải danh sách cấp tiền. Đây là bước bản nháp đầu không viết ra, và là chỗ toàn bộ quyết định ngân sách nằm.</p>
+
+  <ul class="labelled reveal">
+    <li><b>Cổng 1 — kinh tế đơn vị</b><span>Tỉ số hoà vốn ghép đúng nền tảng phải đạt 1,00 trở lên trên kênh định mua, ở mức phí cửa hàng đã đo. Không đạt thì ra, dù điểm cao.</span></li>
+    <li><b>Cổng 2 — mẫu</b><span>Kênh định mua phải đã có 50 lượt cài trở lên đo được ở chính nước đó. Không đạt thì vào danh sách chờ đo, không vào danh sách cấp tiền.</span></li>
+    <li><b>Cổng 3 — ngân sách đọc được</b><span>Trần tiền phải đủ mua sàn mẫu của chính cổng scale mà thẻ đó đặt, ngay cả ở mức CPI xấu nhất mà luật dừng còn cho chạy.</span></li>
+  </ul>
+
+  <table>
+    <caption>Bảng đối chiếu điểm → quyết định cho cả 12 cụm đã chấm, cộng Úc. Cột "Cổng 1" là tỉ số hoà vốn ghép nền tảng ở mức phí 15%.</caption>
+    <thead><tr><th class="num">Hạng</th><th>Nước</th><th class="num">Điểm</th><th>Hạng DL</th><th class="num">Cổng 1</th><th>Cổng 2</th><th>Quyết định</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Philippines</td><td class="num">3,25</td><td>A</td><td class="num pos">1,03</td><td>Google n=246</td><td><strong>Cấp tiền</strong></td></tr>
+      <tr><td class="num">2</td><td>Anh</td><td class="num">3,15</td><td>A</td><td class="num pos">1,60</td><td>Google n=75</td><td><strong>Cấp tiền</strong></td></tr>
+      <tr><td class="num">3</td><td>Malaysia</td><td class="num">3,00</td><td>B</td><td class="num dim">chưa đo</td><td class="dim">5 lượt</td><td>Chờ đo</td></tr>
+      <tr><td class="num">4</td><td>Indonesia</td><td class="num">2,75</td><td>A</td><td class="num pos">1,06</td><td>Google n=255</td><td><strong>Cấp tiền</strong></td></tr>
+      <tr><td class="num">5</td><td>Ả Rập Xê Út</td><td class="num">2,55</td><td>B</td><td class="num dim">chưa đo</td><td class="dim">0</td><td>Chờ đo</td></tr>
+      <tr><td class="num">6</td><td>Mexico</td><td class="num">2,45</td><td>A</td><td class="num dim">chưa đo</td><td class="dim">0</td><td>Chờ đo</td></tr>
+      <tr><td class="num">7</td><td>Brazil</td><td class="num">2,45</td><td>B</td><td class="num dim">chưa đo</td><td class="dim">0</td><td>Chờ đo</td></tr>
+      <tr><td class="num">8</td><td>Canada</td><td class="num">1,70</td><td>B</td><td class="num pos">4,07</td><td class="dim">Google n=47</td><td><strong>Cấp tiền, mức nhỏ</strong></td></tr>
+      <tr><td class="num">9</td><td>Pháp</td><td class="num">1,30</td><td>A</td><td class="num dim">chưa đo</td><td class="dim">0</td><td>Chờ đo</td></tr>
+      <tr><td class="num">10</td><td>Việt Nam</td><td class="num">0,75</td><td>A</td><td class="num dim">—</td><td class="dim">—</td><td>Loại</td></tr>
+      <tr><td class="num">11</td><td>Ý</td><td class="num">0,65</td><td>B</td><td class="num dim">chưa đo</td><td class="dim">0</td><td>Chờ đo</td></tr>
+      <tr><td class="dim">—</td><td>Đức</td><td class="dim">cờ (b)</td><td>A</td><td class="num pos">1,21</td><td>Google n=114</td><td><strong>Cấp tiền, mức nhỏ</strong></td></tr>
+      <tr><td class="dim">—</td><td>Úc</td><td class="dim">không chấm</td><td>C</td><td class="num dim">chưa đo</td><td class="dim">7 lượt</td><td class="neg">Rút khỏi danh sách</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose">
+    <p><strong>Canada đứng hạng 8 mà vẫn được cấp tiền</strong> — đây là chỗ thứ tự bảng điểm và quyết định tách nhau. Điểm 1,70 bị kéo xuống bởi chiều giữ chân và bởi chiều cầu tính trên cửa sổ cũ. Trên cửa sổ ổn định, Canada là nước tăng tỉ trọng lớn nhất trong 220 nước, và tỉ số hoà vốn của Canada cao nhất bảng. Trọng số của bảng chấm là quy ước của báo cáo này; khi nó mâu thuẫn với một phép đo ghép đúng nền tảng thì phép đo thắng.</p>
+  </div>
+</section>
+
+<section class="mkt reveal" id="mkt-gb">
+  <div class="mkt-head"><span class="mkt-rank">01</span><h3 class="mkt-name">Anh</h3><span class="mkt-tag">Google UAC · 2,0 triệu · 28 ngày</span><span class="mkt-tag">tỉ số 1,60</span></div>
+  <p class="chapter-lead">Bằng chứng dày nhất trong cả nhóm: 1.389 đánh giá ngành, ô Google đo thật trên 75 lượt cài, và mẫu đơn hàng Android 30 đơn — một trong hai nước đạt sàn.</p>
+
+  <p class="zone-title">Anh — tiền trên đầu người và giá mua người</p>
+  <div class="kpi-row">
+    <div class="kpi-item"><span class="kpi-value">49,3 tr</span><span class="kpi-label">doanh thu 12 tháng (VND) — lớn nhất ngoài Mỹ</span><span class="kpi-compare dim">so Canada 33,4 · Úc 21,2 · Đức 18,6</span></div>
+    <div class="kpi-item"><span class="kpi-value acc">4.402</span><span class="kpi-label">CPI Google đã đo (VND), mẫu 75 lượt cài</span><span class="kpi-compare dim">so trần hoà vốn Android 7.048</span></div>
+    <div class="kpi-item"><span class="kpi-value">25,43%</span><span class="kpi-label">D1 nhóm tự đến, đoàn hệ 2.072</span><span class="kpi-compare dim">so Mỹ 23,58% — cao nhất nhóm phát triển</span></div>
+    <div class="kpi-item"><span class="kpi-value">16,7 : 1</span><span class="kpi-label">tỉ lệ người Anh viết <span class="mono">colouring</span> so <span class="mono">coloring</span></span><span class="kpi-compare dim">250 so 15 lượt trong 1.389 đánh giá</span></div>
+  </div>
+
+  <div class="prose"><p><strong>Người dùng.</strong> Việc họ thuê app làm là hạ nhịp sau một ngày căng — 151 trong 583 đánh giá 5★ chứa relax, calm, unwind hoặc de-stress — trong những khoảng ngắn và lặp. Từ vựng marketing hiện tại không nằm trong ngôn ngữ của họ: <span class="mono">cozy</span> xuất hiện 1 lần trong 1.389 đánh giá, <span class="mono">art therapy</span> 0 lần. Chỉ 9 đánh giá nhắc buổi tối, nên khung "một buổi tối được dàn dựng" không có chỗ dựa.</p></div>
+
+  <div class="quote"><q>5 minutes colouring during a stressful day</q><span class="src">đánh giá 5★, cửa hàng Anh · EV-VOICE</span></div>
+
+  <div class="decide">
+    <div><div class="lb">Kênh và nền tảng</div><div class="bd">Google Ads UAC, cả iOS và Android, tách báo cáo theo nền tảng ngay từ ngày 0. Meta ở Anh tiêu 1,76 triệu đổi 32 lượt nên không mở đợt này.</div></div>
+    <div><div class="lb">Trần và thời hạn</div><div class="bd">2.000.000 VND trong 28 ngày. Ở mức dừng xấu nhất 6.000 VND vẫn mua được 333 lượt cài — trên sàn 300.</div></div>
+    <div><div class="lb">CPI mục tiêu và trần cứng</div><div class="bd">Mục tiêu 5.000 VND, trần cứng 6.000, trần hoà vốn Android 7.048.</div></div>
+    <div><div class="lb">Cửa hàng phải sửa trước</div><div class="bd">Ô keyword iOS <span class="mono">en-GB</span> thiếu đúng chữ <span class="mono">colouring</span>. Chụp lưu thứ hạng 6 ô từ khoá và CVR trang trước khi đổi.</div></div>
+    <div><div class="lb">Dừng khi</div><div class="bd">Ngày 7 CPI trên 6.000 mà ngày 10 chưa hạ · chi chạm trần mà chưa đủ 300 lượt cài · ngày 28 chốt theo lịch.</div></div>
+    <div><div class="lb">Scale khi</div><div class="bd">Từ 300 lượt cài · CPI từ 5.000 trở xuống · lượt cài tổng vượt mốc nền 28 ngày liền trước từ 1,5 lần.</div></div>
+  </div>
+
+  <p class="zone-title">3 góc content</p>
+  <ul class="hook">
+    <li><strong>Viết đúng chữ người Anh dùng</strong> <em>· EV-VOICE: 250 so 15 lượt dùng colouring</em><br>“POV: you found the BEST colouring app for your iPad” · “Colour with me — one page, start to finish”</li>
+    <li><strong>Động tác tô thật, không phải nút đổ màu</strong> <em>· EV-VOICE: 52/1.389 đánh giá nhắc iPad hoặc Apple Pencil</em><br>“The only colouring app that feels like actually colouring” · “No fill button. Just you, the pencil and the page.”</li>
+    <li><strong>Một bức, từ nét trắng đến xong</strong> <em>· EV-CREATIVE: khuôn bàn tay 5,9–7,2 lượt cài trên 1.000 lượt xem</em><br>“Let’s colour one page, start to finish.” Quay liền mạch, không cắt cảnh.</li>
+  </ul>
+
+  <ul class="labelled reveal">
+    <li><b>Góc "không quảng cáo" bị rút khỏi Anh</b><span>Bản nháp đầu cho phép câu đó ở Anh vì Admob chỉ chiếm 0,34% doanh thu Anh, đồng thời cấm tuyệt đối ở Úc. Biến phân biệt là tỉ trọng doanh thu, trong khi thứ người dùng phản ứng là sự có mặt của quảng cáo. Luật thống nhất: không hứa "không quảng cáo" chừng nào Admob còn bật ở nước đó. Nền bằng chứng cũng mỏng hơn vẻ ngoài — 70/402 đánh giá 1–2★ ở Anh nhắc quảng cáo nhưng 64 cái dồn vào riêng Color Pop.</span></li>
+    <li><b>Rủi ro lớn nhất: hai sổ lệch 26,8 lần ở chính nước này</b><span>Power BI ghi 4 User Ads, nền tảng ghi 107 lượt cài trả tiền. Đây là lý do cổng scale đọc bằng lượt cài tổng, không bằng trường User Ads.</span></li>
+  </ul>
+</section>
+
+<section class="mkt reveal" id="mkt-de">
+  <div class="mkt-head"><span class="mkt-rank">02</span><h3 class="mkt-name">Đức</h3><span class="mkt-tag">Google UAC Android · 1,5 triệu · 14 ngày</span><span class="mkt-tag">tỉ số 1,21</span></div>
+  <p class="chapter-lead">Ô Google lớn thứ hai thế giới sau Mỹ, và cửa hàng đã dựng xong. Nhưng đà tăng thì không có: Δ tỉ trọng ổn định là −0,11.</p>
+
+  <p class="zone-title">Đức — giá mua người và chỗ hụt</p>
+  <div class="kpi-row">
+    <div class="kpi-item"><span class="kpi-value acc">4.003</span><span class="kpi-label">CPI Google (VND), mẫu 114 lượt cài</span><span class="kpi-compare dim">so trần hoà vốn Android 4.861 — biên 21%</span></div>
+    <div class="kpi-item"><span class="kpi-value">6,10%</span><span class="kpi-label">CTR của ô Google Đức</span><span class="kpi-compare dim">gấp 3,31 lần mức Mỹ</span></div>
+    <div class="kpi-item"><span class="kpi-value neg">1,75%</span><span class="kpi-label">tỉ lệ đơn trên user</span><span class="kpi-compare dim">bằng 31,8% mức Mỹ — chỗ hụt nằm sau cú bấm</span></div>
+    <div class="kpi-item"><span class="kpi-value pos">74,8%</span><span class="kpi-label">tỉ lệ gỡ trên cài, Android</span><span class="kpi-compare dim">thấp nhất nhóm phát triển; Mỹ 109,8%</span></div>
+  </div>
+
+  <div class="prose"><p><strong>Người dùng.</strong> 68 trong 347 đánh giá 5★ ở cửa hàng Đức dùng thẳng <span class="mono">entspannen</span>, <span class="mono">abschalten</span> hoặc <span class="mono">runterkommen</span> — tắt đầu, hạ nhịp. Mốc thời gian họ tự khai là sau giờ văn phòng. Họ so trực tiếp với quyển Malbuch giấy.</p></div>
+
+  <div class="quote"><q>ein Malbuch kostet auch Geld und ist bald ausgemalt</q><span class="src">đánh giá 5★, cửa hàng Đức — sách giấy cũng tốn tiền mà rồi cũng tô hết · EV-VOICE</span></div>
+
+  <div class="decide">
+    <div><div class="lb">Đổi so bản nháp đầu</div><div class="bd">Bỏ ô Meta iOS 1,7 triệu. Ở CPI mục tiêu 22.000 nó mua tối đa 77 lượt cài — dưới sàn mẫu 300 và dưới ngưỡng thoát giai đoạn học của Meta, nên con số thu về là giá giai đoạn học.</div></div>
+    <div><div class="lb">Trần và thời hạn</div><div class="bd">1.500.000 VND trong 14 ngày. Ở mức dừng xấu nhất 4.861 vẫn mua được 308 lượt.</div></div>
+    <div><div class="lb">CPI mục tiêu và trần cứng</div><div class="bd">Mục tiêu 4.400 VND (đệm 9,9%), trần cứng 4.861 — đúng bằng trần hoà vốn.</div></div>
+    <div><div class="lb">Cửa hàng phải sửa trước</div><div class="bd">Phụ đề iOS <span class="mono">de-DE</span> đang là “Malen &amp; ausmalbilder” — dùng 20 trên 30 ký tự.</div></div>
+    <div><div class="lb">Dừng khi</div><div class="bd">Ngày 4 CPI trên 7.000 · ngày 7 trên 4.861 mà ngày 10 chưa hạ · chi chạm trần · ngày 14 chốt.</div></div>
+    <div><div class="lb">Rủi ro lớn nhất</div><div class="bd">D7 Đức chỉ 4,87% trên đoàn hệ 1.526, dưới trung vị 6,68%. Nếu mua được 300 lượt mà tổng lượt cài không nhích tương ứng thì nút thắt nằm ở độ sâu kho tranh.</div></div>
+  </div>
+
+  <p class="zone-title">3 góc content</p>
+  <ul class="hook">
+    <li><strong>Nach dem Büro</strong> <em>· EV-VOICE</em><br>“Nach dem Büro: ein Bild, dann ist der Kopf leer.” · “20 Minuten ausmalen statt 20 Minuten scrollen.”</li>
+    <li><strong>Tô theo số — nhưng cho người lớn</strong> <em>· EV-RIVAL: kệ cụm malbuch bị Happy Color và app trẻ em chiếm</em><br>“Malen nach Zahlen – aber für Erwachsene.” · “Kein Kinder-Malbuch.”</li>
+    <li><strong>Ở đây không thể làm sai</strong> <em>· EV-RIVAL: đánh giá 5★ của Lake nêu rõ cơ chế không lem ra ngoài</em><br>“Hier kannst du nichts falsch machen.” Hình: ngón tay cố tình chạm lệch ra ngoài nét, màu vẫn nằm trong ô.</li>
+  </ul>
+</section>
+
+<section class="mkt reveal" id="mkt-ca">
+  <div class="mkt-head"><span class="mkt-rank">03</span><h3 class="mkt-name">Canada</h3><span class="mkt-tag">Google UAC Android · 2,5 triệu · 21 ngày</span><span class="mkt-tag">tỉ số 4,07</span></div>
+  <p class="chapter-lead">Tỉ số hoà vốn cao nhất bảng, đà tăng lớn nhất trong 220 nước — và một ô Google thiếu đúng 3 lượt cài là chạm sàn mẫu. Phép đo này để lấp mẫu đó.</p>
+
+  <p class="zone-title">Canada — giá trị mỗi lượt cài Android, và đà tăng</p>
+  <div class="kpi-row">
+    <div class="kpi-item"><span class="kpi-value acc">17.733</span><span class="kpi-label">doanh thu Play mỗi lượt cài Android (VND)</span><span class="kpi-compare dim">cao nhất 16 nước đo được; Mỹ 10.050</span></div>
+    <div class="kpi-item"><span class="kpi-value pos">+1,39</span><span class="kpi-label">Δ tỉ trọng doanh thu, cửa sổ ổn định (điểm %)</span><span class="kpi-compare dim">lớn nhất trong 220 nước; cách cắt cũ ra −0,08</span></div>
+    <div class="kpi-item"><span class="kpi-value">348.353</span><span class="kpi-label">doanh thu mỗi đơn (VND)</span><span class="kpi-compare dim">cao nhất toàn bảng; Mỹ 240.416</span></div>
+    <div class="kpi-item"><span class="kpi-value neg">21</span><span class="kpi-label">số đơn Android đứng sau tỉ số 4,07</span><span class="kpi-compare dim">dưới sàn 30 đơn — một đơn đổi chỗ là đổi con số</span></div>
+  </div>
+
+  <div class="prose"><p><strong>Đổi kênh so bản nháp đầu.</strong> Bản nháp đề xuất 6,5 triệu VND cho Meta iOS ở tỉ số 0,53 — tức mua một khoản lỗ đã biết trước. Thay bằng Google UAC Android ở tỉ số 4,07, trên ô đang thiếu đúng 3 lượt cài là đạt sàn 50.</p></div>
+
+  <div class="decide">
+    <div><div class="lb">Kênh và vùng</div><div class="bd">Google Ads UAC, Android, Canada trừ Québec. Không tách chiến dịch tiếng Pháp ở đợt này — tiếng Pháp chỉ chiếm 2,9–4,5% đánh giá, cắt 300 lượt theo tỉ lệ đó cho ô tiếng Pháp 15 lượt, dưới sàn 50.</div></div>
+    <div><div class="lb">Trần và thời hạn</div><div class="bd">2.500.000 VND trong 21 ngày. Ở mức dừng xấu nhất 8.000 vẫn mua được 312 lượt.</div></div>
+    <div><div class="lb">CPI mục tiêu và trần cứng</div><div class="bd">Mục tiêu 5.500 VND — đệm 48% trên mức đo 3.705 vì mẫu 47 lượt dưới sàn. Trần cứng 8.000, trần hoà vốn 15.073.</div></div>
+    <div><div class="lb">Cửa hàng phải sửa trước — và đây là can thiệp lớn nhất của cả gói</div><div class="bd">Play <span class="mono">en-CA</span> đang để tiêu đề chính tả Mỹ và 0 icon, 0 feature graphic, 0 ảnh. Nó đụng đúng phễu đang tạo 33,4 triệu VND một năm: chụp lưu thứ hạng, CVR trang và lượt cài 14 ngày trước khi đổi; ngưỡng quay lui là CVR trang giảm quá 20% so nền trong 14 ngày sau đổi.</div></div>
+    <div><div class="lb">Dừng khi</div><div class="bd">Ngày 4 CPI trên 12.000 · ngày 7 trên 8.000 mà ngày 10 chưa hạ · chi chạm trần · ngày 21 chốt.</div></div>
+    <div><div class="lb">Giới hạn về quy mô, phải nói thẳng</div><div class="bd">Ở trần tỉ lệ trả tiền 40%, ngân sách quảng cáo tối đa Canada chịu được là khoảng 3,0 triệu VND một tháng, tức 35,9 triệu một năm — xấp xỉ đúng doanh thu Canada cả năm. Canada đáng đo, nhưng không phải nơi đổ tiền mở rộng ở mặt bằng giá hiện tại.</div></div>
+  </div>
+
+  <p class="zone-title">3 góc content</p>
+  <ul class="hook">
+    <li><strong>Một bức, từ nét trắng đến xong</strong> <em>· EV-CREATIVE</em><br>“Let’s colour one page, start to finish.” · «&nbsp;Colorie avec moi — rien à sortir, rien à ranger.&nbsp;» cho vòng 2</li>
+    <li><strong>Tô thật, không phải điền theo số</strong> <em>· EV-RIVAL: cả 20 dòng top-10 hai cụm coloriage và adult coloring đều tự khai tô-theo-số</em><br>“Not colour-by-number. Actual colouring.”</li>
+    <li><strong>Một năm, tính bằng đô-la Canada</strong> <em>· EV-VOICE: 32/473 đánh giá 1–2★ phản ứng đích danh giá theo tuần</em><br>“One year. One price. Nothing weekly.” Ưu đãi phải là lý do mở app ngay, không phải mã phải nhập: cùng tài khoản, ưu đãi hiện sẵn cho CVR 58,6% còn mã phải nhập cho 5,2%.</li>
+  </ul>
+
+  <div class="quote"><q>I am not paying $6.99 a week to colour… if it was $6.99 for a month I may consider</q><span class="src">đánh giá 1★ của Pigment, cửa hàng Canada · EV-VOICE</span></div>
+</section>
+
+<section class="mkt reveal" id="mkt-id">
+  <div class="mkt-head"><span class="mkt-rank">04</span><h3 class="mkt-name">Indonesia</h3><span class="mkt-tag">Google UAC Android · 3,0 triệu · 30 ngày</span><span class="mkt-tag">tỉ số 1,06</span></div>
+  <p class="chapter-lead">Mẫu CPI lớn nhất ngoài Mỹ, chỗ trống trên kệ lớn nhất nhóm — và biên hoà vốn mỏng nhất trong 5 phép đo.</p>
+
+  <p class="zone-title">Indonesia — chi phí và chỗ trống</p>
+  <div class="kpi-row">
+    <div class="kpi-item"><span class="kpi-value acc">1.179</span><span class="kpi-label">CPI Google (VND), mẫu 255 lượt cài — lớn nhất ngoài Mỹ</span><span class="kpi-compare dim">so trần hoà vốn Android 1.249 — biên 6%</span></div>
+    <div class="kpi-item"><span class="kpi-value">33,69%</span><span class="kpi-label">D1 nhóm tự đến, đoàn hệ 2.265</span><span class="kpi-compare dim">cao nhất nhóm có đoàn hệ đủ lớn; Mỹ 23,58%</span></div>
+    <div class="kpi-item"><span class="kpi-value">24,2</span><span class="kpi-label">hạng từ khoá trung vị</span><span class="kpi-compare dim">tốt nhất trong 49 nước đo được</span></div>
+    <div class="kpi-item"><span class="kpi-value neg">15</span><span class="kpi-label">số đơn Android đứng sau tỉ số</span><span class="kpi-compare dim">dưới sàn 30 — phép đo dễ trả về "không kết luận được" nhất</span></div>
+  </div>
+
+  <div class="prose"><p><strong>Người dùng.</strong> 111 đánh giá có chữ ở cửa hàng Indonesia. Họ so app với tiền vật tư, không so với app khác.</p></div>
+
+  <div class="quote"><q>Ga perlu beli colouring book dan pensil warnanya</q><span class="src">đánh giá cửa hàng Indonesia — không cần mua sách tô màu và bút chì màu · EV-VOICE</span></div>
+
+  <div class="decide">
+    <div><div class="lb">Cổng "đạt" phải nằm DƯỚI trần hoà vốn</div><div class="bd">Bản nháp đầu đặt cổng ở 1.500 VND, cao hơn trần 1.249 — tức sẽ chứng nhận một khoản lỗ là thành công. Cổng mới: 1.150 VND.</div></div>
+    <div><div class="lb">Trần và thời hạn</div><div class="bd">3.000.000 VND trong 30 ngày, giảm từ 5,0 triệu. Ở mức dừng xấu nhất 2.400 vẫn mua được 1.250 lượt.</div></div>
+    <div><div class="lb">Sàn mẫu cổng scale</div><div class="bd">1.000 lượt cài, giảm từ 3.000 của bản nháp đầu — vì trần 3,0 triệu ở CPI 2.400 chỉ mua nổi 1.250, nên cổng 3.000 sẽ trượt vì cạn tiền chứ không vì thị trường.</div></div>
+    <div><div class="lb">Cửa hàng phải sửa trước</div><div class="bd">Play không có locale <span class="mono">id</span> — chỉ 7 locale. Phụ đề iOS locale <span class="mono">id</span> vẫn là bản mặc định “Cozy Christmas Coloring Book”, sai mùa quanh năm.</div></div>
+    <div><div class="lb">Dừng khi</div><div class="bd">Ngày 7 CPI trên 2.400 · ngày 14 trên 1.500 mà ngày 21 chưa hạ · chi chạm trần · ngày 30 chốt.</div></div>
+    <div><div class="lb">Rủi ro lớn nhất</div><div class="bd">Ở kịch bản phí iOS 30% thì tỉ số rơi xuống 0,87. Biên 6% không chịu được một cú lệch giá đấu giá.</div></div>
+  </div>
+
+  <p class="zone-title">4 góc content</p>
+  <ul class="hook">
+    <li><strong>Thay bộ tô màu giấy</strong> <em>· EV-VOICE</em><br>“Mewarnai di HP, ga perlu beli pensil warna” — hình: đặt sách tô giấy và hộp bút chì xuống bàn, đẩy sang mép khung, rồi mở app.</li>
+    <li><strong>Đổi 20 phút lướt vô định lấy một việc làm được bằng tay</strong> <em>· EV-VOICE</em><br>“Daripada scroll terus, mending mewarnai”</li>
+    <li><strong>Nói giá bằng rupiah ngay giây đầu</strong> <em>· EV-BEHAV: gói tháng 90.000 IDR = 5,96 USD so 9,35 USD ở Mỹ, đo trên 10 giao dịch thật</em><br>“Harga lokal, bukan harga dollar”</li>
+    <li><strong>Dạy một kỹ thuật kể lại được</strong> <em>· EV-VOICE: đánh giá 5★ của Pigment nói học được cách chuyển sắc</em><br>“Bikin gradasi warna cuma pakai jari”</li>
+  </ul>
+</section>
+
+<section class="mkt reveal" id="mkt-ph">
+  <div class="mkt-head"><span class="mkt-rank">05</span><h3 class="mkt-name">Philippines</h3><span class="mkt-tag">Google UAC Android · 2,0 triệu · 30 ngày</span><span class="mkt-tag">tỉ số 1,03</span></div>
+  <p class="chapter-lead">Hạng 1 bảng chấm, mẫu lớn nhất ngoài Mỹ ở cả ba phép đo — và là nước bản nháp đầu loại bằng một luật giá tham chiếu áp không đều.</p>
+
+  <p class="zone-title">Philippines — mẫu, giá mua người, và bảng giá thật</p>
+  <div class="kpi-row">
+    <div class="kpi-item"><span class="kpi-value acc">930</span><span class="kpi-label">CPI Google (VND), mẫu 246 lượt cài</span><span class="kpi-compare dim">so ô Meta 7.862 mà bản nháp đầu đã dùng</span></div>
+    <div class="kpi-item"><span class="kpi-value pos">54</span><span class="kpi-label">số đơn Android — lớn nhất cả nhóm</span><span class="kpi-compare dim">vượt sàn 30; Anh 30, Canada 21, Indonesia 15</span></div>
+    <div class="kpi-item"><span class="kpi-value">11.214</span><span class="kpi-label">người tự đến — lớn nhất ngoài Mỹ</span><span class="kpi-compare dim">so Indonesia 5.097 · Anh 5.172</span></div>
+    <div class="kpi-item"><span class="kpi-value">26,3%</span><span class="kpi-label">giá gói tháng ở Philippines so giá Mỹ</span><span class="kpi-compare dim">₱177,68 = 2,46 USD so 9,35 USD — đã nội địa hoá</span></div>
+  </div>
+
+  <ul class="labelled reveal">
+    <li><b>Vì sao bản nháp đầu loại Philippines, và vì sao đó là sai — lỗi thứ nhất</b><span>Bản nháp lấy ô Meta 7.862 VND làm "giá làm việc thật của Philippines" theo luật "lấy ô chi nhiều tiền hơn", cho tỉ số 0,18. Cùng luật đó, Anh phải lấy Meta 55.120 chứ không phải Google 4.402 — nhưng Anh được lấy Google. Tiền sẽ mua Google UAC, nên ô Google là ô đúng.</span></li>
+    <li><b>Vì sao bản nháp đầu loại Philippines — lỗi thứ hai: "sửa giá" bị chính bảng giá bác bỏ</b><span>Bản nháp kết luận "việc đúng ở Philippines không phải mua người, mà là sửa giá". Bảng giá Play đọc trực tiếp ngày 22/09/2026 và 54 giao dịch thật cho thấy giá đã nội địa hoá sâu: gói tháng ₱177,68 = 2,46 USD, gói tuần ₱88,39 = 1,53 USD, gói năm ₱240,80 = 8,45 USD. Doanh thu mỗi đơn thấp ở Philippines là hệ quả của việc giá đã hạ đúng theo sức mua, không phải dấu hiệu giá chưa hạ.</span></li>
+  </ul>
+
+  <div class="decide">
+    <div><div class="lb">Kênh và nền tảng</div><div class="bd">Google Ads UAC, Android — 94% cầu Philippines nằm trên Android.</div></div>
+    <div><div class="lb">Trần và thời hạn</div><div class="bd">2.000.000 VND trong 30 ngày. Ở mức dừng xấu nhất 1.900 vẫn mua được 1.052 lượt.</div></div>
+    <div><div class="lb">CPI mục tiêu và trần cứng</div><div class="bd">Mục tiêu 900 VND — dưới trần hoà vốn 962. Trần cứng 1.900.</div></div>
+    <div><div class="lb">Cửa hàng phải sửa trước</div><div class="bd">Play không có locale <span class="mono">fil</span>; listing đang dùng <span class="mono">en-US</span>. Ở thị trường nói tiếng Anh việc này ít cấp bách hơn Indonesia — chỉ đổi ảnh chụp màn hình để nói giá bằng peso.</div></div>
+    <div><div class="lb">Dừng khi</div><div class="bd">Ngày 7 CPI trên 1.900 · ngày 14 trên 1.200 mà ngày 21 chưa hạ · chi chạm trần · ngày 30 chốt.</div></div>
+    <div><div class="lb">Rủi ro lớn nhất</div><div class="bd">ARPU 1.394 VND là mức thấp: kể cả phép đo đạt, quy mô tiền tuyệt đối Philippines đỡ được vẫn nhỏ. Giá trị chính của phép đo này là mẫu — 54 đơn sẵn có cộng 800 lượt cài mới cho con số chắc tay nhất cả gói.</div></div>
+  </div>
+
+  <p class="zone-title">3 góc content</p>
+  <ul class="hook">
+    <li><strong>Nói giá bằng peso ngay giây đầu</strong> <em>· EV-BEHAV: ₱177 là 26,3% giá Mỹ, không app nào trên kệ đặt con số đó lên creative</em><br>“₱177 a month. Not $12.”</li>
+    <li><strong>Thay bộ tô màu giấy</strong> <em>· EV-VOICE, cùng nền bằng chứng với Indonesia</em><br>“Colouring without buying a single pencil.”</li>
+    <li><strong>Một bức, từ nét trắng đến xong</strong> <em>· EV-CREATIVE, khuôn bàn tay</em><br>“Colour with me — one page, start to finish.”</li>
+  </ul>
+</section>
+
+</section>
+
+<!-- ═══════════════ TAB 3 ═══════════════ -->
+<section class="panel" id="p3" role="tabpanel" aria-labelledby="t3">
+
+<header class="hero">
+  <p class="eyebrow">2 thị trường rút khỏi danh sách cấp tiền</p>
+  <h2 class="display">Úc từng nhận 35% ngân sách. Bản này rút Úc, vì 3 lý do độc lập.</h2>
+  <p class="hero-lead">Mỗi lý do đủ để rút một mình: đà tăng là hiện vật của độ phủ ghi nhận, D1 của Úc thấp hơn Đức là nước bị cờ đỏ loại, và giá mua người ở Úc chưa đo được trong khi hai quan sát tại chỗ đều ngược hướng.</p>
+</header>
+
+<section class="chapter reveal" id="ch-3-au">
+  <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Úc — 3 lý do rút, và 1 sửa chữa phải nói rõ</h2></div>
+  <p class="chapter-lead">Bản nháp đầu cấp cho Úc 9,0 triệu VND, phần lớn nhất của cả gói, gấp 4,5 lần Anh là nước có bằng chứng dày nhất.</p>
+
+  <ul class="labelled reveal">
+    <li><b>Lý do 1 — đà tăng của Úc là hiện vật của độ phủ ghi nhận</b><span>Trên cách cắt nửa-kỳ cũ, Úc ra +0,69 điểm phần trăm và bản nháp gọi đó là "mức tăng lớn thứ ba bảng". Trên cửa sổ ổn định 02–04/2026 so 06–08/2026, Úc ra −0,36. Doanh thu Úc theo tháng sau khi thị trường đã mở: 237 → 223 → 256 → 256 → 210 → 212 nghìn VND, đi ngang rồi xuống.</span></li>
+    <li><b>Lý do 2 — Úc dính đúng cờ đỏ đã loại Đức, và bản nháp không nhắc</b><span>Cờ (b) đặt ngưỡng D1 nhóm tự đến 24,04%; Đức 22,87% bị loại thẳng. Úc 22,85% — thấp hơn Đức. Bản nháp viết Úc "bị loại vì chưa đo đủ, không phải vì kém"; điều đó không đúng ở chiều D1, vì đoàn hệ Úc 639 vượt sàn D1 300, tức số đã đọc được và nó nằm dưới ngưỡng.</span></li>
+    <li><b>Lý do 3 — giá mua người chưa đo được</b><span>Bản nháp dựng CPI Úc bằng trung bình trọng số mượn của Anh, Đức, Canada = 4.070 VND, trong đó ô Canada n=47 dưới sàn của chính báo cáo.</span></li>
+    <li><b>Lý do 3, tiếp — 2 quan sát thật ở Úc đều ngược hướng</b><span>TikTok 1.304.531 VND chưa từng chạy mục tiêu lượt cài. Meta 363.256 VND đổi 7 lượt = 51.894 VND mỗi lượt, gấp 12,8 lần mức mượn.</span></li>
+    <li><b>Lý do 3, tiếp — và giá trị mỗi lượt cài Android ở Úc thấp nhất nhóm</b><span>Doanh thu Play mỗi lượt cài Android ở Úc là 1.672 VND, nên trần hoà vốn Android của Úc là 1.421 VND — thấp hơn cả Indonesia.</span></li>
+  </ul>
+
+  <p class="zone-title">Úc — cờ đỏ đang phân loại dưới mức nhiễu của chính nó</p>
+  <figure class="figure wide reveal">
+    <h3 class="chart-title">Cả trường quanh ngưỡng nằm trong 1,4 điểm, còn sai số của phép đo là ±4,9 điểm</h3>
+    <p class="chart-sub">D1 của nhóm tự đến, kỳ 14/05–16/09/2026. Đường đứt là ngưỡng cờ đỏ 24,04%. Thanh dưới cùng là bề rộng sai số của chính phép đo — nửa khoảng tin cậy 95% ở cỡ đoàn hệ 300, mức sàn báo cáo tự đặt. Cả bốn nước nằm gọn bên trong nó.</p>
+    <div class="scroller"><svg class="chart" viewBox="0 0 1060 300" role="img" aria-label="D1 của bốn thị trường so ngưỡng cờ đỏ, đặt cạnh bề rộng sai số của phép đo">
+      <line class="axis" x1="150" y1="240" x2="1020" y2="240"/>
+      <text class="tick" x="212" y="260" text-anchor="middle">18%</text>
+      <text class="tick" x="336" y="260" text-anchor="middle">20%</text>
+      <text class="tick" x="460" y="260" text-anchor="middle">22%</text>
+      <text class="tick" x="585" y="260" text-anchor="middle">24%</text>
+      <text class="tick" x="709" y="260" text-anchor="middle">26%</text>
+      <text class="tick" x="833" y="260" text-anchor="middle">28%</text>
+      <text class="tick" x="957" y="260" text-anchor="middle">30%</text>
+      <line class="gl" x1="336" y1="26" x2="336" y2="240"/><line class="gl" x1="709" y1="26" x2="709" y2="240"/>
+      <line class="gl" x1="833" y1="26" x2="833" y2="240"/><line class="gl" x1="957" y1="26" x2="957" y2="240"/>
+      <line class="ref" x1="587" y1="20" x2="587" y2="240"/>
+      <text class="refl" x="593" y="32">ngưỡng cờ đỏ 24,04%</text>
+
+      <circle class="pt on" cx="513" cy="70" r="6"/>
+      <text class="lab" x="142" y="74" text-anchor="end">Úc</text><text class="val" x="536" y="74">22,85%</text>
+
+      <circle class="pt on" cx="514" cy="110" r="6"/>
+      <text class="lab" x="142" y="114" text-anchor="end">Đức</text><text class="val" x="537" y="114" fill="var(--neg)">22,87% — bị loại thẳng</text>
+
+      <circle class="pt on" cx="598" cy="150" r="6"/>
+      <text class="lab" x="142" y="154" text-anchor="end">Canada</text><text class="val" x="621" y="154">24,21%</text>
+
+      <circle class="pt on" cx="673" cy="190" r="6"/>
+      <text class="lab" x="142" y="194" text-anchor="end">Anh</text><text class="val" x="696" y="194">25,43%</text>
+
+      <rect x="289" y="214" width="608" height="14" rx="7" fill="var(--acc)" opacity=".14"/>
+      <line x1="289" y1="214" x2="289" y2="228" stroke="var(--acc)" stroke-width="2"/>
+      <line x1="897" y1="214" x2="897" y2="228" stroke="var(--acc)" stroke-width="2"/>
+      <text class="lab" x="142" y="226" text-anchor="end">Sai số của phép đo</text>
+      <text class="quad" x="593" y="225" text-anchor="middle">±4,9 điểm ở đoàn hệ 300 — cả 4 nước nằm gọn bên trong</text>
+    </svg></div>
+    <figcaption class="chart-note">Xử lý trong bản này: cờ (b) hạ xuống mức cảnh báo, không còn loại thẳng, và áp đều cho cả 12 nước. Đức được cấp tiền theo luật mới; Úc không được cứu bằng luật mới vì Úc trượt hai cổng khác.</figcaption>
+  </figure>
+
+  <ul class="labelled reveal">
+    <li><b>Úc vẫn giữ một việc không tốn tiền media</b><span>Đo ngày 14/09/2026 trên lưới 6 cụm từ khoá ở cửa hàng Úc: <span class="mono">adult colouring book</span> hạng 62 · <span class="mono">adult coloring book</span> 74 · <span class="mono">art therapy</span> 140 · <span class="mono">colouring book</span> 145 · <span class="mono">coloring book</span> và <span class="mono">coloring</span> vắng mặt hoàn toàn. Sửa ô keyword <span class="mono">en-AU</span> và bật lời mời đánh giá trong app — listing Úc có 6 lượt đánh giá so 52.717 của đối thủ — nằm ở Lớp 0.</span></li>
+    <li><b>Nhưng đừng coi lỗi chính tả là hàng rào chính</b><span>Artasy đã đứng hạng 62 ở đúng cụm chính tả Anh, và trên 30 cửa hàng chỉ lọt top-10 đúng 1 trong 388 dòng kể cả ở những ô đã đủ từ. Nguyên nhân cấu trúc — khối lượng đánh giá, tốc độ cài, tuổi listing — vẫn nguyên sau khi sửa metadata.</span></li>
+    <li><b>Nếu Leader MKT vẫn muốn đo Úc</b><span>Mức đủ mua câu trả lời đầu tiên là 1,5 triệu VND trong 14 ngày trên Google UAC iOS, chạy SAU khi Anh đã cho một con số — vì Anh và Úc dùng chung chính tả, chung khuôn creative, và Anh là nơi hệ đo đang chắc tay nhất.</span></li>
+  </ul>
+</section>
+
+<section class="chapter reveal" id="ch-3-my">
+  <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Malaysia — tín hiệu cầu bền nhất, và 2 ô trống</h2></div>
+  <p class="chapter-lead">Nước duy nhất giữ Δ tỉ trọng dương ở cả hai cách cắt kỳ và ở 13/13 cửa sổ thử nghiệm. Nhưng cả chiều kiếm tiền lẫn chiều chi phí đều chưa đo được.</p>
+
+  <div class="kpi-row">
+    <div class="kpi-item"><span class="kpi-value pos">+0,56</span><span class="kpi-label">Δ tỉ trọng, cửa sổ ổn định (điểm %)</span><span class="kpi-compare dim">dương ở cả 2 cách cắt và 13/13 cửa sổ</span></div>
+    <div class="kpi-item"><span class="kpi-value">17,37%</span><span class="kpi-label">D7 Android — sâu nhất toàn bộ dữ liệu</span><span class="kpi-compare dim">so Mỹ 8,38%</span></div>
+    <div class="kpi-item"><span class="kpi-value neg">2.380</span><span class="kpi-label">tổng chi quảng cáo cả kỳ (VND), 5 lượt cài</span><span class="kpi-compare dim">so sàn 50 lượt của cổng mẫu</span></div>
+    <div class="kpi-item"><span class="kpi-value neg">23</span><span class="kpi-label">số đơn cả kỳ</span><span class="kpi-compare dim">dưới sàn 30 — doanh thu chưa xác nhận được</span></div>
+  </div>
+
+  <div class="prose">
+    <p><strong>Giá Malaysia đã nội địa hoá</strong> — gói tháng RM24,44 = 7,12 USD, đo trên 6 giao dịch thật — nên nút thắt không phải giá danh nghĩa. Tỉ lệ đơn trên user 0,53%, bằng 9,6% mức Mỹ: người Malaysia nào mua thì trả gần đúng giá, nhưng gần như không ai mua. Đây là bài toán paywall, không phải bài toán quảng cáo, và nó thuộc về tab Điều kiện nền nơi nó áp cho mọi thị trường.</p>
+  </div>
+</section>
+
+</section>
+
+<!-- ═══════════════ TAB 4 ═══════════════ -->
+<section class="panel" id="p4" role="tabpanel" aria-labelledby="t4">
+
+<header class="hero">
+  <p class="eyebrow">Điều kiện nền · áp như nhau lên mọi thị trường</p>
+  <h2 class="display">3 nút thắt là đặc tính toàn cầu của sản phẩm, không nước nào được tính đó là cơ hội riêng.</h2>
+  <p class="hero-lead">Mỗi nút có một ngưỡng mở khoá viết bằng số. Và một con số mới: tỉ lệ gỡ cài đặt — thứ bản nháp đầu khai là không lấy được, trong khi nó nằm ở cột bên cạnh cùng file.</p>
+</header>
+
+<section class="chapter reveal" id="ch-4-1">
+  <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Tỉ lệ gỡ cài đặt: 196 nước có số, và nền Android ở Mỹ đang co</h2></div>
+  <p class="chapter-lead">Bản nháp đầu ghi "nguồn Play không phát tỉ lệ gỡ cài đặt cho sản phẩm". Cột <span class="mono">Daily Device Uninstalls</span> đúng là toàn 0 — nhưng <span class="mono">Daily User Uninstalls</span> và <span class="mono">Uninstall events</span> có số thật, cùng file, cùng dòng.</p>
+
+  <figure class="figure wide reveal">
+    <h3 class="chart-title">Mỹ gỡ 109,8% số lượt cài; Hà Lan 60,3%, thấp nhất nhóm đo được</h3>
+    <p class="chart-sub">Tổng <span class="mono">Daily User Uninstalls</span> chia tổng <span class="mono">Daily User Installs</span>, cộng 12 file tháng trong kỳ. Tỉ lệ trên 100% không đọc thành "ai cũng gỡ" — lượt gỡ đến từ cả nền tích luỹ, nên trên 100% nghĩa là nền cài đặt đang co. Đường đứt là mức toàn cầu 84,3%.</p>
+    <div class="scroller"><svg class="chart" viewBox="0 0 1060 400" role="img" aria-label="Tỉ lệ lượt gỡ trên lượt cài Android ở mười một thị trường">
+      <line class="axis" x1="150" y1="360" x2="1020" y2="360"/>
+      <text class="tick" x="150" y="380" text-anchor="middle">0%</text>
+      <text class="tick" x="368" y="380" text-anchor="middle">30%</text>
+      <text class="tick" x="585" y="380" text-anchor="middle">60%</text>
+      <text class="tick" x="803" y="380" text-anchor="middle">90%</text>
+      <text class="tick" x="1020" y="380" text-anchor="middle">120%</text>
+      <line class="gl" x1="368" y1="16" x2="368" y2="360"/><line class="gl" x1="585" y1="16" x2="585" y2="360"/>
+      <line class="gl" x1="803" y1="16" x2="803" y2="360"/>
+      <line class="ref" x1="761" y1="10" x2="761" y2="360"/>
+      <text class="refl" x="767" y="22">toàn cầu 84,3%</text>
+
+      <text class="lab" x="142" y="42" text-anchor="end">Mỹ</text><rect class="bar" x="150" y="31" width="795" height="14" rx="3" style="fill:var(--neg); opacity:.85"/><text class="val" x="960" y="43">109,8%</text>
+      <text class="lab" x="142" y="72" text-anchor="end">Brazil</text><rect class="bar" x="150" y="61" width="768" height="14" rx="3" style="fill:var(--neg); opacity:.85"/><text class="val" x="960" y="73">106,0%</text>
+      <text class="lab" x="142" y="102" text-anchor="end">Việt Nam</text><rect class="bar mute" x="150" y="91" width="672" height="14" rx="3"/><text class="val" x="960" y="103">92,8%</text>
+      <text class="lab" x="142" y="132" text-anchor="end">Anh</text><rect class="bar on" x="150" y="121" width="604" height="14" rx="3"/><text class="val" x="960" y="133">83,4%</text>
+      <text class="lab" x="142" y="162" text-anchor="end">Philippines</text><rect class="bar on" x="150" y="151" width="601" height="14" rx="3"/><text class="val" x="960" y="163">83,0%</text>
+      <text class="lab" x="142" y="192" text-anchor="end">Mexico</text><rect class="bar mute" x="150" y="181" width="594" height="14" rx="3"/><text class="val" x="960" y="193">82,0%</text>
+      <text class="lab" x="142" y="222" text-anchor="end">Indonesia</text><rect class="bar on" x="150" y="211" width="584" height="14" rx="3"/><text class="val" x="960" y="223">80,6%</text>
+      <text class="lab" x="142" y="252" text-anchor="end">Canada</text><rect class="bar on" x="150" y="241" width="571" height="14" rx="3"/><text class="val" x="960" y="253">78,9%</text>
+      <text class="lab" x="142" y="282" text-anchor="end">Úc</text><rect class="bar mute" x="150" y="271" width="563" height="14" rx="3"/><text class="val" x="960" y="283">77,8%</text>
+      <text class="lab" x="142" y="312" text-anchor="end">Đức</text><rect class="bar on" x="150" y="301" width="542" height="14" rx="3"/><text class="val" x="960" y="313">74,8%</text>
+      <text class="lab" x="142" y="342" text-anchor="end">Malaysia</text><rect class="bar mute" x="150" y="331" width="532" height="14" rx="3"/><text class="val" x="960" y="343">73,5%</text>
+    </svg></div>
+    <figcaption class="chart-note">196 trên 206 nước có số gỡ lớn hơn 0. Toàn cầu 32.976 lượt gỡ trên 39.131 lượt cài. Hà Lan 60,3% là thấp nhất trong nhóm có từ 200 lượt cài trở lên. Thanh tô đậm là 5 thị trường đề xuất.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter reveal" id="ch-4-2">
+  <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">3 nút thắt và ngưỡng mở khoá của từng nút</h2></div>
+
+  <table>
+    <caption>Ba điều kiện nền, số đo, và ngưỡng mở khoá viết bằng số.</caption>
+    <thead><tr><th>Nút thắt</th><th>Số đo</th><th>Mở khoá khi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Không lọt tìm kiếm cửa hàng</strong></td><td>Artasy xuất hiện 1 lần trong 388 dòng top-10 trên 30 cửa hàng</td><td>Có mặt từ 3 trong 6 ô từ khoá với hạng trung vị 60 trở xuống ở nước định mở — <strong>đây là cổng mở Lớp 2, không phải Lớp 1</strong></td></tr>
+      <tr><td><strong>Phễu Android</strong></td><td>Tỉ lệ mua Android bằng 31,9% iOS. Doanh thu Play mỗi lượt cài (VND): Canada 17.733 · Mỹ 10.050 · Anh 8.292 · Đức 5.718 · Úc 1.672 · Indonesia 1.470 · Philippines 1.131 · Malaysia 938</td><td>Nước dưới 2.000 VND mỗi lượt cài thì mọi tỉ số hoà vốn phải tính riêng trên Android, không tính trên ARPU gộp</td></tr>
+      <tr><td><strong>Tường phí</strong></td><td>55,2% nhóm 1–2★ ở Anh (222/402) và 72,2% ở Đức (127/176) nói về giá và thuê bao. Riêng Artasy: 11/15 đánh giá 1–2★ trên iOS</td><td><strong>Không đổi tỉ lệ tranh mở khoá hay bậc giá trong cửa sổ đo của Lớp 1</strong> — hai thay đổi đó hạ ARPU, mà ARPU là tử số của cả 5 trần hoà vốn. Làm sau, rồi in lại bảng hoà vốn</td></tr>
+    </tbody>
+  </table>
+
+  <ul class="labelled reveal">
+    <li><b>3 giới hạn của nền bằng chứng tường phí, phải đọc kèm</b><span>Mẫu số là nhóm 1–2★, không phải toàn bộ người dùng. Corpus là đánh giá của 10 app đang còn trên kệ và của người chịu bỏ công viết. Và rủi ro tập trung chưa được kiểm cho chủ đề này: với chủ đề quảng cáo, 64 trong 70 lời than ở Anh dồn vào riêng một app. Nếu chủ đề tường phí cũng dồn kiểu đó thì con số 55,2% đang nói về một đối thủ chứ không về thị trường. Phép kiểm tập trung nằm ở Lớp 0.</span></li>
+    <li><b>Đội hình chiếm kệ không trùng danh sách đối thủ đã khai</b><span>Happy Color (X-Flow) lọt top-10 ở cả 30 trên 30 cửa hàng đo được, 4,8★ và 419.647 lượt đánh giá; Zen Color 19/30; Colouring Book for Me 11/30; Recolor 8/30 — cả bốn chưa có tên trong danh sách 5 đối thủ team chốt. Trong 5 đối thủ đã khai, chỉ Pigment thật sự trên kệ (13/30).</span></li>
+    <li><b>Một cách đọc đối lập phải để ngỏ</b><span>Kệ bị một mô hình — tô theo số — chiếm 30 trên 30 cửa hàng cũng là bằng chứng mô hình đó đang thắng. Báo cáo này chưa kiểm được có app tô tự do nào đã thử đúng định vị của Artasy rồi rời kệ hay không.</span></li>
+  </ul>
+</section>
+
+</section>
+
+<!-- ═══════════════ TAB 5 ═══════════════ -->
+<section class="panel" id="p5" role="tabpanel" aria-labelledby="t5">
+
+<header class="hero">
+  <p class="eyebrow">Việc phải làm · xếp theo thứ tự</p>
+  <h2 class="display">3 cổng chặn không tốn tiền media, rồi mới đến 11,0 triệu VND.</h2>
+  <p class="hero-lead">Hai trong ba cổng chặn là những việc vài phút: đối soát hai sổ chi, và tra mức phí cửa hàng iOS. Cả hai đều có thể lật ngược một phần kết luận trước khi tiêu đồng đầu tiên.</p>
+</header>
+
+<section class="chapter reveal" id="ch-5-0">
+  <div class="chapter-anchor"><span class="chapter-number">00</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Lớp 0 — không tốn tiền media</h2></div>
+
+  <table>
+    <caption>Sáu việc của Lớp 0. Ba việc đầu là cổng chặn: chưa xong thì không mở ngân sách.</caption>
+    <thead><tr><th>Việc</th><th>Ai</th><th>Xong là thế nào</th><th>Chặn?</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Đối soát 2 sổ chi quảng cáo.</strong> Sổ nền tảng 222.171.880 VND so sổ Power BI 623.283.637 VND, lệch 2,81 lần. Ở cấp nước: Anh 4 User Ads so 107 lượt cài nền tảng</td><td>Data / Leader MKT</td><td>Giải thích được chênh lệch, hoặc chốt một sổ làm chuẩn bằng văn bản</td><td><strong class="neg">CHẶN</strong></td></tr>
+      <tr><td><strong>Tra mức phí cửa hàng iOS</strong> trong App Store Connect (Android đã đo: 15,00%)</td><td>Leader MKT</td><td>Có con số. Nếu là 30% thì in lại bảng hoà vốn trước khi duyệt</td><td><strong class="neg">CHẶN</strong></td></tr>
+      <tr><td><strong>Phép kiểm tập trung cho chủ đề tường phí</strong> — bao nhiêu phần trăm lời than dồn vào 1–2 app</td><td>Claude</td><td>Có bảng phân bố theo app cho Anh và Đức</td><td><strong class="neg">CHẶN</strong> góc content số 3</td></tr>
+      <tr><td>Chụp lưu nền trước mọi thay đổi cửa hàng: thứ hạng 6 ô từ khoá, CVR trang, lượt cài 14–30 ngày</td><td>Claude</td><td>Có file ảnh chụp ngày 0</td><td class="dim">không</td></tr>
+      <tr><td>Ghi <span class="mono">colouring</span> vào ô keyword iOS <span class="mono">en-GB</span> và <span class="mono">en-AU</span>; sửa phụ đề <span class="mono">de-DE</span>; đổi phụ đề mặc định “Cozy Christmas Coloring Book” ở 12 locale còn lại</td><td>Đội sản phẩm, qua App Review</td><td>Bản mới đã duyệt</td><td class="dim">không</td></tr>
+      <tr><td>Dựng listing Play <span class="mono">en-CA</span> (đang 0 icon, 0 feature graphic, 0 ảnh) và locale <span class="mono">id-ID</span></td><td>Thiết kế + Bản địa hoá</td><td>Listing đủ asset</td><td class="dim">không</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose">
+    <p><strong>Hai việc cuối đi qua App Review và đội thiết kế, không nằm trong tay Marketing.</strong> Lớp 1 không chờ chúng — trừ Canada, nơi listing <span class="mono">en-CA</span> là điều kiện của chính phép đo. Nếu Lớp 0 bắt đầu tuần này thì cửa sổ đo của Lớp 1 rơi vào cuối 10/2026, là mùa đấu giá đắt nhất năm, trong khi mọi CPI mục tiêu rút từ bình quân 12 tháng có cả mùa thấp. Hoặc nới CPI mục tiêu theo hệ số mùa, hoặc dời cửa sổ — đây là một quyết định cần chốt, không phải một cảnh báo để ghi nhận.</p>
+  </div>
+</section>
+
+<section class="chapter reveal" id="ch-5-1">
+  <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Lớp 1 — 5 phép đo Google UAC, tổng 11,0 triệu VND</h2></div>
+
+  <table>
+    <caption>Năm ô đo. Cột cuối kiểm chéo cổng 3: trần tiền có mua đủ sàn mẫu ở mức CPI xấu nhất mà luật dừng còn cho chạy hay không.</caption>
+    <thead><tr><th>Thị trường</th><th>Kênh · nền tảng</th><th class="num">Trần</th><th>Thời hạn</th><th class="num">CPI mục tiêu</th><th class="num">Trần cứng</th><th class="num">Hoà vốn</th><th class="num">Sàn mẫu</th><th>Đủ mẫu?</th></tr></thead>
+    <tbody>
+      <tr><td>Anh</td><td>Google UAC, cả hai</td><td class="num">2.000.000</td><td>28 ngày</td><td class="num">5.000</td><td class="num">6.000</td><td class="num">7.048</td><td class="num">300</td><td class="pos">333 ✓</td></tr>
+      <tr><td>Đức</td><td>Google UAC, Android</td><td class="num">1.500.000</td><td>14 ngày</td><td class="num">4.400</td><td class="num">4.861</td><td class="num">4.861</td><td class="num">300</td><td class="pos">308 ✓</td></tr>
+      <tr><td>Canada</td><td>Google UAC, Android</td><td class="num">2.500.000</td><td>21 ngày</td><td class="num">5.500</td><td class="num">8.000</td><td class="num">15.073</td><td class="num">300</td><td class="pos">312 ✓</td></tr>
+      <tr><td>Indonesia</td><td>Google UAC, Android</td><td class="num">3.000.000</td><td>30 ngày</td><td class="num">1.150</td><td class="num">2.400</td><td class="num">1.249</td><td class="num">1.000</td><td class="pos">1.250 ✓</td></tr>
+      <tr><td>Philippines</td><td>Google UAC, Android</td><td class="num">2.000.000</td><td>30 ngày</td><td class="num">900</td><td class="num">1.900</td><td class="num">962</td><td class="num">800</td><td class="pos">1.052 ✓</td></tr>
+    </tbody>
+  </table>
+
+  <ul class="labelled reveal">
+    <li><b>Cổng scale đọc bằng lượt cài tổng, không bằng D1 đoàn hệ quảng cáo</b><span>Bản nháp đầu đặt cổng D1 cho cả 5 nước, nhưng trường <span class="mono">ga4_uac_cohort</span> chỉ khác 0 ở đúng Mỹ với 1.225 người — nghĩa là cả 5 cổng đứng trên một phép đo không đọc được ở nơi sẽ chạy. Cổng thay thế: lượt cài tổng của nước đó trong cửa sổ vượt mốc nền cùng độ dài liền trước từ 1,5 lần. Mốc nền phải ghi vào ngày 0.</span></li>
+    <li><b>Luật khi phép đo trượt</b><span>Trượt cổng CPI thì dừng, ghi giá đã đo, không kết luận về thị trường. Trượt cổng lượt cài mà CPI đạt thì nghi ngờ hệ đo trước khi nghi ngờ thị trường, đối chiếu với Lớp 0 việc 1. Không đọc được cả hai thì ghi "không kết luận được" — đó là một kết quả hợp lệ.</span></li>
+    <li><b>Người trực và nhịp kiểm, phải có trước khi mở ngân sách</b><span>Năm chiến dịch với mốc kiểm ngày 4, 7, 10, 14 là nhịp vận hành hằng ngày. Cần: một người trực được chỉ định, một nơi ghi kết quả, và script kéo số theo ngày chạy theo lịch cho 5 nước này. Không có ba thứ đó thì luật dừng là lời hứa, và "tiền học" thành "tiền tiêu hết rồi mới biết".</span></li>
+    <li><b>Chi phí sản xuất chưa nằm trong 11,0 triệu</b><span>15 góc content ở 4 ngôn ngữ, 2–3 biến thể mỗi góc là 30–45 asset, nhiều góc cần dàn cảnh quay thật. 11,0 triệu là tiền media thuần.</span></li>
+  </ul>
+</section>
+
+<section class="chapter reveal" id="ch-5-2">
+  <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">3 đường đi, trên cùng một thước</h2></div>
+  <p class="chapter-lead">Cả gói 11,0 triệu là tiền cộng thêm, không cắt từ đâu. Hai đường khác không cần mở thị trường nào, và cả hai đều đụng vào phần lớn hơn.</p>
+
+  <table>
+    <caption>So ba đường trên cùng một thước: bao nhiêu tiền phải bỏ, số nào làm bằng chứng, phần nào đổi được.</caption>
+    <thead><tr><th>Đường</th><th class="num">Tiền phải bỏ</th><th>Số đã đo được làm bằng chứng</th><th>Phần đổi được</th><th>Mức chắc chắn</th></tr></thead>
+    <tbody>
+      <tr><td><strong>A. Mở 5 nước</strong> — báo cáo này đề xuất</td><td class="num">11,0 tr + sản xuất</td><td>Google UAC vượt hoà vốn ở 5 nước, 0,60 ở Mỹ</td><td>124,9 triệu VND một năm đang có ở 5 nước; chưa biết mua thêm được bao nhiêu</td><td class="neg">Thấp — mọi CPI đo ở khoảng 1% khối lượng</td></tr>
+      <tr><td><strong>B. Sửa ô Mỹ</strong></td><td class="num">0 đồng thêm</td><td>Ô Google Mỹ chi 95,6 triệu một năm mua 6.679 lượt ở 14.318 VND, so trần hoà vốn Android 8.542. Chênh 5.776 VND mỗi lượt, tức <strong>38,6 triệu VND một năm</strong></td><td>Chính ô lớn nhất danh mục</td><td>Trung bình — CPI Mỹ là số duy nhất đo ở khối lượng thật, nhưng chưa tách được theo nền tảng</td></tr>
+      <tr><td><strong>C. Sửa tường phí và phễu Android</strong></td><td class="num">0 đồng media</td><td>13 trên 213 trang mở khoá; tỉ lệ mua Android bằng 31,9% iOS; tỉ lệ đơn trên user toàn cầu 2,82% trên 150.330 người</td><td>Toàn bộ nền người dùng hiện có, không cần mua thêm ai</td><td class="dim">Chưa đo — chưa có vòng thử paywall nào</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose">
+    <p><strong>Khuyến nghị về thứ tự.</strong> B và C không tốn tiền media và đụng vào phần lớn hơn, nên không nên chờ A xong mới làm. Ba đường chạy song song được: A do Marketing, B là một quyết định về ô Mỹ, C thuộc đội sản phẩm. Nếu chỉ chọn được một thì B là đường có bằng chứng chắc nhất trên mỗi đồng. Báo cáo này đề xuất A vì đó là câu hỏi đã được đặt ra, và nêu B, C ở đây để phép so không bị giấu đi.</p>
+  </div>
+</section>
+
+<section class="chapter reveal" id="ch-5-3">
+  <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Báo cáo này sai ở đâu</h2></div>
+
+  <ul class="labelled reveal">
+    <li><b>Mẫu đơn hàng Android ở 5 nước là 15–54 đơn</b><span>Chỉ Anh (30) và Philippines (54) đạt sàn 30. Cả bảng hoà vốn — phần trụ cột của mọi khuyến nghị — đứng trên mẫu này. Hướng nhất quán ở 5 nước, độ lớn từng ô thì không.</span></li>
+    <li><b>Mọi CPI ngoài Mỹ đo ở khoảng 1% khối lượng cần để triển khai</b><span>Anh 75 lượt, Đức 114, Indonesia 255, Philippines 246. Không có cơ chế nào bảo đảm giá đấu giá giữ nguyên khi nhân khối lượng 4–26 lần. Các trần cứng là cách sống chung với điều đó, không phải cách giải quyết nó.</span></li>
+    <li><b>2 sổ chi chưa khớp</b><span>Đây là cổng chặn, không phải một dòng cảnh báo.</span></li>
+    <li><b>Phí cửa hàng iOS chưa tra</b><span>Ở 30% thì Indonesia rơi xuống 0,87 và Philippines 0,85.</span></li>
+    <li><b>Không tách được người tự đến khỏi người mua về ở 219 trên 220 nước</b><span>Ở cả 5 nước, chưa biết người mua về có phải cùng loại người không. Riêng ở Mỹ chiều lệch ngược giả thuyết thận trọng: nhóm quảng cáo D1 27,43% cao hơn nhóm tự đến 23,58%.</span></li>
+    <li><b>3 kỳ dữ liệu bị ghép cạnh nhau</b><span>Doanh thu và chi phí phủ 12 tháng; giữ chân phủ 14/05–16/09/2026; cỡ ngành AppTweak chỉ tháng 08/2026; doanh thu Play 11/2025–08/2026.</span></li>
+    <li><b>206 nước ngoài 14 cụm cộng lại 13,22% doanh thu — không phải 5,9% như bản nháp đầu ghi</b><span>Trong đó Hà Lan 10,2 triệu VND trên 34 đơn lớn hơn Indonesia (7,8 triệu, 43 đơn) và ARPU 6.247 xấp xỉ mốc toàn cầu; kế đó Israel 7,0/29 · Singapore 6,9/25 · UAE 6,1/22 · Nam Phi 4,4/29 · Romania 4,3/26. Hà Lan chưa được cân bằng đúng bộ tiêu chí đã dùng cho 12 cụm — đó là một lỗ hổng của bản này, không phải một quyết định.</span></li>
+    <li><b>Cửa sổ ổn định vẫn chưa đối chiếu lịch mùa vụ hay lịch feature của cửa hàng</b><span>Một đợt theo mùa cũng đẩy được cột Δ.</span></li>
+    <li><b>Phần iOS theo territory vẫn chưa đọc được</b><span>Yêu cầu báo cáo tải theo lãnh thổ đặt ngày 21/09/2026, Apple còn đang sinh dữ liệu. Số iOS theo nước suy từ Power BI trừ phần Play.</span></li>
+    <li><b>Chưa có luật brand thành văn về lời hứa "không quảng cáo"</b><span>Bản này đề xuất một luật; nó chưa được ai chốt.</span></li>
+  </ul>
+</section>
+
+</section>
+
+<!-- ═══════════════ TAB 6 ═══════════════ -->
+<section class="panel" id="p6" role="tabpanel" aria-labelledby="t6">
+
+<header class="hero">
+  <p class="eyebrow">Methods · cách làm</p>
+  <h2 class="display">Cách làm — viết ra để người khác chạy lại được, hoặc bác bỏ được.</h2>
+  <p class="hero-lead">Mục này nói từng hạng mục đã phân tích thế nào, tiêu chí đặt ra sao, và vì sao đúng con số đó. Kèm cả 9 chỗ bản nháp đầu đã sai và 4 chỗ vòng phản biện nói sai mà bản này bác lại.</p>
+  <div class="hero-fig">
+    <div><span class="hero-num">220</span><div class="hero-side"><div class="l">quốc gia được tính đủ 6 chiều tín hiệu, không chỉ 12 mã thị trường đã khai</div></div></div>
+    <div class="hero-side"><div class="v">4</div><div class="l">vòng phản biện độc lập; vòng thứ tư chấm 2/10 và đổi 9 chỗ</div></div>
+    <div class="hero-side"><div class="v">7</div><div class="l">nguồn dữ liệu, 3 cách gọi tên nước phải chuẩn hoá</div></div>
+  </div>
+</header>
+
+<section class="chapter reveal" id="ch-6-1">
+  <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Nguyên liệu: 7 nguồn, 3 cách gọi tên nước</h2></div>
+
+  <table>
+    <caption>Bảy nguồn dữ liệu, hạt dữ liệu, độ phủ và chiều nào dùng đến.</caption>
+    <thead><tr><th>Nguồn</th><th>Hạt dữ liệu</th><th>Độ phủ</th><th>Kỳ</th><th>Dùng cho</th></tr></thead>
+    <tbody>
+      <tr><td>Power BI theo quốc gia</td><td>ngày × quốc gia, không tách nền tảng</td><td>182–210 nước mỗi tháng</td><td>01/10/2025–20/09/2026</td><td>Cầu · Kiếm tiền</td></tr>
+      <tr><td>Play Console bulk export</td><td>ngày × quốc gia, chỉ Android</td><td>206 nước</td><td>01/08/2025–08/09/2026</td><td>Cầu · Gỡ cài đặt</td></tr>
+      <tr><td>Báo cáo tài chính Play</td><td>từng giao dịch, có Buyer Country và Service Fee %</td><td>37 nước có đơn từ 10 USD</td><td>11/2025–08/2026</td><td>Kiếm tiền Android · <strong>Phí cửa hàng</strong> · <strong>Giá thực trả</strong></td></tr>
+      <tr><td>Bảng giá Play</td><td>gói × vùng</td><td>19 gói × 173 vùng</td><td>ảnh chụp 22/09/2026</td><td>Kiểm giả thuyết về giá</td></tr>
+      <tr><td>File chi quảng cáo đã gộp</td><td>ngày × nước × kênh × loại, tách spend_install</td><td>162 nước</td><td>06/05/2025–13/09/2026</td><td>Chi phí</td></tr>
+      <tr><td>GA4 giữ chân</td><td>nước × nền tảng × thiết bị × nhóm UAC</td><td>108 nước</td><td>14/05–16/09/2026</td><td>Giữ chân</td></tr>
+      <tr><td>Lưới thứ hạng + kệ hàng + đánh giá</td><td>nước × từ khoá; nước × cửa hàng</td><td>49 · 30 · 40 cửa hàng</td><td>14/09 và 21/09/2026</td><td>Khe hở · Người dùng</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose"><p><strong>Tên nước là vấn đề đầu tiên phải giải.</strong> Power BI trả tên đầy đủ, Play trả mã hoa, cửa hàng trả mã thường, và file chi quảng cáo có cả <span class="mono">GB</span> lẫn <span class="mono">UK</span> cho cùng một nước. Không chuẩn hoá thì Anh bị chia đôi. Bộ dựng quy tất cả về mã ISO-2, có bảng sửa tay cho tên mà thư viện không tra được, và loại các nhãn không phải nước.</p></div>
+</section>
+
+<section class="chapter reveal" id="ch-6-2">
+  <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">4 luật đặt trước khi nhìn kết quả</h2></div>
+
+  <ul class="labelled reveal">
+    <li><b>1 — Xu hướng đọc trên tỉ trọng, không trên số tuyệt đối</b><span>Lượt cài Android toàn cầu đi 827 (08/2025) → 2.673 (01/2026) → 7.256 (06/2026) → 3.255 (08/2026). Trong một nhịp chung như thế, đọc số tuyệt đối thì mọi nước đều "đang xuống" và bảng xếp hạng chỉ đo nhiễu.</span></li>
+    <li><b>2 — Cửa sổ xu hướng phải nằm sau khi độ phủ ghi nhận ổn định</b><span>Luật này THÊM VÀO bản này, sau khi phát hiện bước nhảy 31 → 123 nước ở tháng 01/2026. Mọi cột Δ đọc trên 02–04/2026 so 06–08/2026; cột cũ in kèm để thấy chênh lệch.</span></li>
+    <li><b>3 — Tách User Ads khỏi User Organic trước mọi phát biểu về cầu</b><span>Và khi hai sổ mâu thuẫn thì nói rõ là mâu thuẫn, không chọn im lặng con số thuận chiều.</span></li>
+    <li><b>4 — Ghi mẫu số cho mọi tỉ lệ, và không thay số chưa đo được bằng 0</b><span>Nước dưới sàn bị đánh dấu, không bị xoá — xoá đi thì người đọc tưởng nước đó không tồn tại.</span></li>
+  </ul>
+</section>
+
+<section class="chapter reveal" id="ch-6-3">
+  <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Sàn mẫu số — đặt bằng công suất thống kê</h2></div>
+
+  <table>
+    <caption>Sàn mẫu cho từng chỉ số, và vì sao đúng con số đó.</caption>
+    <thead><tr><th>Chỉ số</th><th class="num">Sàn</th><th>Vì sao đúng con số đó</th></tr></thead>
+    <tbody>
+      <tr><td>D1</td><td class="num">đoàn hệ 300</td><td>Ở D1 quanh 25%, n=300 cho nửa khoảng tin cậy 95% là ±4,9 điểm</td></tr>
+      <tr><td>D7</td><td class="num">đoàn hệ 800</td><td>D7 quanh 6% nên cần mẫu lớn hơn để có cùng độ hẹp</td></tr>
+      <tr><td>CPI</td><td class="num">50 lượt cài</td><td>Dưới mức này một ngày đấu giá lệch là đổi hẳn con số</td></tr>
+      <tr><td>Tỉ lệ đơn · doanh thu mỗi đơn</td><td class="num">30 đơn</td><td>Một đơn đổi chỗ ở mẫu 20 làm tỉ lệ nhích 5%</td></tr>
+      <tr><td>Khe hở từ khoá</td><td class="num">6 ô đo được</td><td>Cấm kết luận khe hở từ một từ khoá lẻ</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose">
+    <p><strong>Sàn thứ hai cho chiều chi phí:</strong> một ô giá chỉ được coi là "giá đã chứng minh" khi mức chi của ô đó đạt ít nhất 10% mức chi định dùng để triển khai. Trong cả 220 nước chỉ ba ô đạt, cả ba đều là Mỹ. Vì vậy mọi CPI ngoài Mỹ là chỉ dấu, không phải giá đã chứng minh — và đó là lý do cả 5 đề xuất ở dạng phép đo có trần cứng.</p>
+    <p><strong>Sàn này bị vi phạm có ý thức ở đúng một chỗ:</strong> ô Google Canada, 47 lượt cài, thiếu 3 lượt là chạm sàn. Trần Canada đặt ở 2,5 triệu và CPI mục tiêu đệm 48% chính vì lý do đó.</p>
+  </div>
+</section>
+
+<section class="chapter reveal" id="ch-6-4">
+  <div class="chapter-anchor"><span class="chapter-number">04</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Phép thử đối chứng — loại tín hiệu nghe hay mà vô dụng</h2></div>
+  <p class="chapter-lead">Với mỗi tín hiệu định dùng, tính đúng công thức đó cho cả 220 nước. Nếu quá 60% số nước cũng đạt thì tín hiệu không phân biệt được gì và bị loại. Ngưỡng 60% là quy ước của báo cáo này, đặt trước khi chạy.</p>
+
+  <table>
+    <caption>Sáu trong mười một tín hiệu bị loại, kèm tỉ lệ nước cũng đạt.</caption>
+    <thead><tr><th>Tín hiệu nghe hợp lý</th><th class="num">Tỉ lệ nước cũng đạt</th><th>Vì sao loại</th></tr></thead>
+    <tbody>
+      <tr><td>“CPI rẻ hơn mức gộp toàn cầu 16.674 VND”</td><td class="num">92,7%</td><td>Giá rẻ một mình không tiến cử được nước nào → chiều chi phí chấm bằng tỉ số hoàn vốn</td></tr>
+      <tr><td>“User Organic chiếm 99–100% User tổng”</td><td class="num">gần như mọi nước</td><td>Hệ quả định nghĩa: 95% chi quảng cáo nằm ở Mỹ</td></tr>
+      <tr><td>“D1 hoặc D7 cao hơn Mỹ”</td><td class="num">83,2%</td><td>Mỹ nằm gần đáy bảng giữ chân → mốc so đổi sang bình quân gia quyền toàn cầu</td></tr>
+      <tr><td>“Android giữ chân sâu hơn iOS”</td><td class="num">100%</td><td>Đặc tính toàn cầu của sản phẩm, không phải khe hở của nước nào</td></tr>
+      <tr><td>“Có mặt ở 66,7% ô từ khoá trở lên”</td><td class="num">73,5%</td><td>Chỉ dùng được khi ghép với hạng trung vị 60 trở xuống</td></tr>
+      <tr><td>“Chi quảng cáo dưới 1% tổng chi”</td><td class="num">99,1%</td><td>Là chốt an toàn, không phải lợi thế</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose"><p><strong>Chỉ số vượt ngành hạ xuống mức tham khảo.</strong> Bản nháp đầu dùng nó để đẩy Philippines và Malaysia ra khỏi nhóm chi tiền, với lập luận "vượt 1 nghĩa là phần cầu rẻ đã được User Organic hái xong". Cách đọc đối lập — thâm nhập thấp nghĩa là sản phẩm chưa hợp thị trường — khớp cùng bộ dữ liệu, và chưa có phép đo nào phân biệt được hai cách đọc. Chỉ số này không còn được dùng để loại nước nào.</p></div>
+</section>
+
+<section class="chapter reveal" id="ch-6-5">
+  <div class="chapter-anchor"><span class="chapter-number">05</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">5 chiều chấm, thang điểm, và cách đặt mốc so</h2></div>
+
+  <p class="zone-title">Thang điểm — mọi chiều đều là so sánh tương đối</p>
+  <div class="kwstrip" aria-hidden="true"><span class="kwcell on"></span><span class="kwcell on"></span><span class="kwcell on"></span><span class="kwcell"></span><span class="kwcell"></span><span class="kwcell"></span><span class="kwtext">5 = tốt hơn mốc rõ ràng · 3 = tốt hơn nhưng mẫu nhỏ · 2 = bằng mốc · 1 = kém hơn · 0 = chưa đo được · −2 = kém hơn rõ</span></div>
+
+  <ul class="labelled reveal">
+    <li><b>Cầu — mốc là 0</b><span>Vì tổng thay đổi tỉ trọng của 220 nước bằng 0 theo định nghĩa.</span></li>
+    <li><b>Kiếm tiền — mốc ARPU toàn cầu 6.264 VND và mốc ngoài Mỹ 3.195 VND</b><span>Không lấy Mỹ làm mốc vì Mỹ là ngoại lệ ở cả hai đầu.</span></li>
+    <li><b>Giữ chân — mốc bình quân gia quyền toàn cầu 27,94% (D1) và 6,64% (D7)</b><span>Không lấy Mỹ vì Mỹ nằm gần đáy bảng giữ chân, nên "cao hơn Mỹ" đúng ở 83,2% số nước và trượt phép thử đối chứng.</span></li>
+    <li><b>Chi phí — chấm bằng tỉ số hoàn vốn, không bằng CPI</b><span>Theo luật giá tham chiếu: in mọi ô đạt sàn, quyết định bằng ô của kênh sẽ thật sự mua, in kèm CPI gộp cả nước.</span></li>
+    <li><b>Khe hở — phân phối thứ hạng qua từ 6 ô từ khoá</b><span>Tỉ lệ có mặt, hạng tốt nhất, hạng trung vị, tỉ lệ slot top-10 mà đối thủ giữ, so trung vị của chính chỉ số đó.</span></li>
+  </ul>
+
+  <div class="prose">
+    <p><strong>Trọng số khởi điểm:</strong> Cầu 25 · Kiếm tiền 25 · Giữ chân 20 · Chi phí 15 · Khe hở 15. Đây là quy ước của báo cáo này, không đến từ chuẩn ngành nào và không hiệu chỉnh bằng dữ liệu lịch sử.</p>
+    <p><strong>Hạng dữ liệu, gán trước khi chấm:</strong> A = đủ ba (đoàn hệ GA4 từ 1.000, lượt cài Android từ 500, doanh thu xác nhận được) · B = thiếu đúng một · C = thiếu từ hai.</p>
+    <p><strong>Bốn cờ đỏ:</strong> đoàn hệ GA4 dưới 300 · D1 nhóm tự đến thấp hơn trung vị toàn cầu quá 5 điểm · doanh thu 12 tháng bằng 0 · đối thủ nội địa giữ từ 7 trên 10 slot top-10 trên từ bản ngữ đồng thời Artasy vắng mặt cả 6 ô tiếng Anh. Cờ (b) đã hạ xuống mức cảnh báo vì nó phân loại dưới mức nhiễu của số đo; đổi luật này được viết ra và áp cho cả 12 nước, không áp riêng cho nước nào. Cờ thứ tư loại 0 trên 220 nước vì ngưỡng của nó nằm ngoài dải dữ liệu.</p>
+    <p><strong>Từ bảng điểm ra danh sách cấp tiền:</strong> ba cổng ở tab Năm thị trường, kèm bảng đối chiếu cho cả 12 cụm và Úc. Đây là bước bản nháp đầu không viết ra, và là chỗ toàn bộ quyết định ngân sách nằm.</p>
+  </div>
+</section>
+
+<section class="chapter reveal" id="ch-6-6">
+  <div class="chapter-anchor"><span class="chapter-number">06</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Kiểm độ bền — và lần này phép kiểm được hành động theo</h2></div>
+
+  <ul class="labelled reveal">
+    <li><b>Đổi trọng số — chạy lại toàn bộ điểm dưới 5 bộ</b><span>Cơ sở · chỉ Cầu · chỉ Kiếm tiền · đều nhau · nghiêng Chi phí và Khe hở. Nước giữ top-5 ở từ 4 trên 5 bộ được gắn nhãn bền. Cặp dẫn đầu đảo chỗ chỉ với 0,8 điểm trọng số — hạng 1 và hạng 2 không tách được bằng dữ liệu hiện có.</span></li>
+    <li><b>Đổi cách cắt kỳ — 13 cửa sổ. Phép kiểm này đã báo trượt ở bản nháp đầu</b><span>Bản nháp ghi "hai nước đứng đầu bảng cơ sở chỉ đúng ở 5/13 và 6/13" rồi không hành động, không nêu tên hai nước đó. Bản này đi tìm nguyên nhân thay vì bỏ qua: nguyên nhân là độ phủ ghi nhận nhảy ở tháng 01/2026.</span></li>
+    <li><b>Ngưỡng bền cho cắt kỳ, đặt từ bản này</b><span>Nước đổi dấu giữa hai cách cắt phải có một lý do độc lập với cột Δ mới được cấp tiền. Canada có — tỉ số hoà vốn 4,07. Anh có — mẫu và doanh thu. Đức có — mẫu ô Google. Úc không có, nên Úc ra.</span></li>
+  </ul>
+</section>
+
+<section class="chapter reveal" id="ch-6-7">
+  <div class="chapter-anchor"><span class="chapter-number">07</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">4 vòng phản biện, và 9 sửa chữa đã nhận</h2></div>
+
+  <table>
+    <caption>Bốn vòng phản biện độc lập, mỗi vòng một lăng kính, mỗi vòng được lệnh bác bỏ chứ không xác nhận.</caption>
+    <thead><tr><th>Lăng kính</th><th>Soi cái gì</th><th class="num">Chấm</th></tr></thead>
+    <tbody>
+      <tr><td>Dữ liệu</td><td>Mẫu số, kỳ bị trộn, tỉ lệ tính trên mẫu nhỏ, tính thời sự của CPI, độ bền khi đổi điểm cắt kỳ</td><td class="num">4,5/10</td></tr>
+      <tr><td>Toàn cầu hay riêng nước</td><td>Từng luận điểm tính lại trên cả 220 nước; luận điểm nào quá 60% nước cũng đạt thì bị loại</td><td class="num">6/10</td></tr>
+      <tr><td>Thực thi</td><td>Ô giá đã chi bao nhiêu so khối lượng cần, cửa hàng đã có bản ngữ chưa, doanh thu Android mỗi lượt cài</td><td class="num">5/10</td></tr>
+      <tr><td><strong>the-evil trên bản đầy đủ</strong></td><td>7 tác nhân, 3 góc, cộng thang chống hợp lý hoá</td><td class="num neg"><strong>2/10 — 19 Critical</strong></td></tr>
+    </tbody>
+  </table>
+
+  <p class="zone-title">9 sửa chữa đã nhận từ vòng the-evil — mỗi cái đổi một con số hoặc một quyết định</p>
+  <ol class="labelled" style="counter-reset:none">
+    <li><b>1 — Một công thức hoà vốn duy nhất, thay cho 5 công thức</b><span>Hệ số 0,4455 bị bỏ vì nó chiết khấu hai lần.</span></li>
+    <li><b>2 — Phí cửa hàng tra thật: Android 15,00% đo trên 464 dòng</b><span>iOS thành việc chặn.</span></li>
+    <li><b>3 — Cửa sổ xu hướng chuyển sang 02–08/2026</b><span>Đổi dấu bốn nước.</span></li>
+    <li><b>4 — Úc rút khỏi danh sách; D1 Úc 22,85% thấp hơn Đức 22,87% được nói rõ</b><span>Bản nháp viết Úc bị loại "vì chưa đo đủ" — sai, vì đoàn hệ 639 vượt sàn D1 300.</span></li>
+    <li><b>5 — Philippines vào danh sách; khuyến nghị "sửa giá" bị chính bảng giá bác bỏ</b><span>Gói tháng ₱177,68 = 26,3% giá Mỹ.</span></li>
+    <li><b>6 — Luật giá tham chiếu viết lại và áp đều</b><span>In CPI gộp cả nước bên cạnh CPI từng kênh.</span></li>
+    <li><b>7 — Luật "từ bảng điểm ra danh sách" viết ra, kèm bảng cho cả 12 cụm</b><span>Đây là chỗ user xin tab Methods để soi được.</span></li>
+    <li><b>8 — Tỉ lệ gỡ cài đặt gỡ khỏi mục Data Gap</b><span>Số có sẵn ở cột khác cùng file, 196 trên 206 nước.</span></li>
+    <li><b>9 — Cổng scale đổi từ D1 đoàn hệ quảng cáo sang lượt cài tổng so nền</b><span>Trường cũ chỉ khác 0 ở Mỹ.</span></li>
+  </ol>
+
+  <p class="zone-title">4 phát hiện của the-evil bị bác lại, kèm lý do</p>
+  <ul class="labelled reveal">
+    <li><b>“Không đề xuất nào còn sống sau khi áp một công thức”</b><span>Không đúng. Phép tính đó áp CẢ phí cửa hàng LẪN hệ số 0,4455; hệ số đó bị bỏ vì nó chiết khấu hai lần. Ghép đúng nền tảng, 5 nước ở mức 1,03–4,07.</span></li>
+    <li><b>“Anh phải dùng Meta 55.120 theo đúng luật đã khai”</b><span>Luật cũ sai, không phải việc áp luật cũ sai. Meta Anh n=32 dưới sàn 50 nên ô đó không đủ tư cách làm giá tham chiếu dù chi nhiều hơn. Luật mới giải quyết cả hai chiều.</span></li>
+    <li><b>“Trên sổ nền tảng thì Mỹ lãi 2,88 nên không có lý do rút tiền”</b><span>ROAS gộp của Mỹ không phải thước để so với các nước khác, vì nó gộp cả doanh thu từ người tự đến. Thước dùng trong bản này là tỉ số hoà vốn ghép nền tảng, và ở đó Mỹ là 0,60 còn 5 nước kia trên 1.</span></li>
+    <li><b>“187 nước ngoài cụm chiếm 15,47%”</b><span>Số của báo cáo cũng sai (5,9%) nhưng con số đúng là 206 nước = 13,22%. Kết luận của the-evil đứng: phần bị bỏ lớn hơn nhiều so với bản nháp khai, và Hà Lan đáng được cân.</span></li>
+  </ul>
+</section>
+
+<section class="chapter reveal" id="ch-6-8">
+  <div class="chapter-anchor"><span class="chapter-number">08</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Cách dựng chân dung người dùng và phương án ads</h2></div>
+  <p class="chapter-lead">Bốn chặng, chặng sau chỉ được đọc kết quả của chặng trước: chân dung → chỉ số → phương án ads → phản biện.</p>
+
+  <table>
+    <caption>Bốn loại mã bằng chứng. Một góc content không gắn được mã thì không lên thẻ.</caption>
+    <thead><tr><th>Mã</th><th>Nghĩa</th><th>Lấy từ đâu</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">EV-VOICE</td><td>Có người ở chính nước đó nói ra điều này</td><td>Đánh giá có chữ ở cửa hàng nước đó, trích nguyên văn</td></tr>
+      <tr><td class="mono">EV-BEHAV</td><td>Hành vi hoặc số đo của chính nước đó</td><td>Ma trận tín hiệu · bảng giá · báo cáo tài chính Play</td></tr>
+      <tr><td class="mono">EV-RIVAL</td><td>Đối thủ đã bản địa hoá định vị theo hướng này ở chính nước đó</td><td>Phụ đề và mô tả trong bảng kệ hàng</td></tr>
+      <tr><td class="mono">EV-CREATIVE</td><td>Định dạng đã thắng hoặc thua bằng số</td><td><strong>Một nguồn duy nhất:</strong> báo cáo hiệu quả creative Meta 14/09/2026</td></tr>
+    </tbody>
+  </table>
+
+  <div class="prose">
+    <p><strong>EV-CREATIVE đến từ đúng một báo cáo, và báo cáo đó đo trên Meta ở Mỹ.</strong> Mọi kết luận về định dạng trong bản này — khuôn bàn tay, độ sáng khung mở, CTA kết bằng thẻ logo — là suy rộng từ một nguồn sang bốn nước khác và sang kênh Google UAC. Đây là suy rộng, không phải quan sát.</p>
+    <p><strong>Ba tầng bằng chứng, dán nhãn từng ý:</strong> L1 lời người thật ở đúng nước đó · L2 hành vi đo được của người dùng ở nước đó · L3 nghiên cứu ngoài hoặc suy từ nước tương đồng. L3 không bao giờ được chấm là đã xác minh.</p>
+    <p><strong>Brand safety</strong> áp cho mọi thị trường: không đưa tôn giáo, LGBTQ+, hôn nhân vào chân dung, pain point hay góc nội dung.</p>
+  </div>
+</section>
+
+<section class="chapter reveal" id="ch-6-9">
+  <div class="chapter-anchor"><span class="chapter-number">09</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Những gì cố tình không làm</h2></div>
+
+  <ul class="labelled reveal">
+    <li><b>Không xếp hạng 220 nước</b><span>12 cụm vào bảng chấm. 206 nước ngoài cụm cộng lại 13,22% doanh thu — trong đó Hà Lan (10,2 triệu VND, 34 đơn) vượt sàn 30 đơn và lớn hơn Indonesia, nhưng chưa được cân bằng đúng bộ tiêu chí. Đây là việc còn nợ.</span></li>
+    <li><b>Không dự báo doanh thu</b><span>Báo cáo cho ngưỡng hoà vốn và điều kiện scale, không cho con số doanh thu kỳ vọng — vì chưa có quan sát nào về người mua bằng tiền ở bất kỳ nước nào ngoài Mỹ.</span></li>
+    <li><b>Không chấm mức độ đe doạ của đối thủ</b><span>Bảng kệ hàng là số đo hiện diện, không phải đánh giá năng lực.</span></li>
+    <li><b>Không đụng sổ khai thị trường</b><span>Bật mã thị trường cho Anh, Canada, Úc là quyết định cấp danh mục vì nó đổi cột của mọi báo cáo so kỳ. Nhưng nếu duyệt Lớp 1 thì phải bật — không có mã thì Anh và Canada nằm trong rổ "Other" của mọi báo cáo so kỳ, và không ai theo dõi được luật dừng theo ngày.</span></li>
+  </ul>
+</section>
+
+</section>
+
+
+<footer class="foot">
+  <dl class="meta">
+    <dt>Ngày báo cáo</dt><dd>22/09/2026</dd>
+    <dt>Kỳ dữ liệu</dt><dd>01/10/2025 – 20/09/2026 · cửa sổ đọc xu hướng 02–04/2026 so 06–08/2026 · tháng 09/2026 chỉ có 20 ngày</dd>
+    <dt>Sản phẩm</dt><dd>Artasy, mã AA — app tô màu cho người lớn, iOS và Android</dd>
+    <dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd>
+    <dt>Phân tích bởi</dt><dd>Claude — 6 chiều tín hiệu quét song song, 1 vòng chấm điểm, 4 vòng phản biện độc lập (vòng cuối the-evil chấm 2/10 và đổi 9 chỗ), 8 vòng đào sâu theo thị trường</dd>
+    <dt>Báo cáo chữ</dt><dd><a class="source-link" href="../Research/global/2026/09/global_research_all_20260922_market-expansion_2025-10_2026-09.md">global_research_all_20260922_market-expansion_2025-10_2026-09.md</a></dd>
+    <dt>Ma trận tín hiệu</dt><dd><a class="source-link" href="../../Audited/research/">products/AA/Audited/research/</a> — signal_matrix (220 nước × 52 cột) · signal_channels · monthly_by_country · shelf_by_country · market_scorecard · sổ nguồn signal_sources</dd>
+    <dt>Nguồn tiền</dt><dd><a class="source-link" href="../../Raw%20Data/Business%20Metrics/By%20Country/">Raw Data/Business Metrics/By Country/</a> — Power BI, hạt ngày × quốc gia, 12 file · <a class="source-link" href="../../Raw%20Data/Business%20Metrics/Play%20Earnings/">Play Earnings</a> — báo cáo tài chính Play, có Buyer Country</dd>
+    <dt>Nguồn cửa hàng</dt><dd>Play Console bulk export 206 nước · lưới thứ hạng 6 từ khoá × 49 nước · 25.233 đánh giá có chữ của 10 app trên 40 cửa hàng</dd>
+    <dt>Nguồn ngành</dt><dd><a class="source-link" href="../../../../Raw%20Data/Market%20Metrics/art/2026/AppTweak/">Raw Data/Market Metrics/art/2026/AppTweak/</a> — AppTweak Market Intelligence, tháng 08/2026, 27 nước</dd>
+    <dt>Danh sách đối thủ</dt><dd><a class="source-link" href="../../../../knowledge-base/vertical/art/competitors.md">knowledge-base/vertical/art/competitors.md</a></dd>
+    <dt>Phí cửa hàng</dt><dd>Android 15,00% — đo trên cột <span class="mono">Service Fee %</span> của báo cáo tài chính Play, 464/464 dòng thu, và trên tổng 4.024,44 USD thu so −603,90 USD phí. iOS chưa tra, là việc chặn ở Lớp 0</dd>
+    <dt>Bảng giá</dt><dd>Play Console, 19 gói × 173 vùng, đọc trực tiếp 22/09/2026 · giá thực trả đo trên 464 giao dịch Charge</dd>
+    <dt>Tỷ giá</dt><dd>1 USD = 26.254,97 VND — bình quân kỳ, n=355 ngày, <a class="source-link" href="../../../../Raw%20Data/FX/usdvnd_daily.csv">Raw Data/FX/usdvnd_daily.csv</a></dd>
+    <dt>Bản liên quan</dt><dd><a class="source-link" href="all_visual_competitors_202609_market-attack-map_2025-10_2026-09.html">Bản đồ thị trường &amp; đối thủ, 14/09/2026</a> — bản này làm mới hoàn toàn, không kế thừa xếp hạng cũ</dd>
+  </dl>
+</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('.panel'));
+  var tocList = document.getElementById('tocList');
+
+  function buildToc(panel){
+    tocList.innerHTML = '';
+    var heads = panel.querySelectorAll('.chapter-anchor, .mkt-head');
+    Array.prototype.forEach.call(heads, function(h){
+      var t = h.querySelector('.chapter-title, .mkt-name');
+      var n = h.querySelector('.chapter-number, .mkt-rank');
+      if(!t) return;
+      if(!h.id){ h.id = 'anchor-' + Math.abs(t.textContent.length * 97 + t.textContent.charCodeAt(0)); }
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.innerHTML = '<span class="toc-num">' + (n ? n.textContent : '') + '</span><span>' + t.textContent + '</span>';
+      li.appendChild(a); tocList.appendChild(li);
+    });
+  }
+
+  function select(i){
+    tabs.forEach(function(t,j){ t.setAttribute('aria-selected', j===i ? 'true':'false'); });
+    panels.forEach(function(p,j){ p.classList.toggle('on', j===i); });
+    buildToc(panels[i]);
+    window.scrollTo({top:0, behavior:'auto'});
+    try{ localStorage.setItem('aa-mkt-tab', String(i)); }catch(e){}
+    reveal(panels[i]);
+  }
+  tabs.forEach(function(t,i){ t.addEventListener('click', function(){ select(i); }); });
+  tabs.forEach(function(t,i){ t.addEventListener('keydown', function(e){
+    if(e.key==='ArrowRight'){ tabs[(i+1)%tabs.length].focus(); select((i+1)%tabs.length); }
+    if(e.key==='ArrowLeft'){ var k=(i-1+tabs.length)%tabs.length; tabs[k].focus(); select(k); }
+  }); });
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function reveal(scope){
+    var els = scope.querySelectorAll('.reveal');
+    if(reduce || !('IntersectionObserver' in window)){
+      Array.prototype.forEach.call(els, function(el){ el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, {rootMargin:'0px 0px -8% 0px'});
+    Array.prototype.forEach.call(els, function(el){ io.observe(el); });
+  }
+
+  var btn = document.getElementById('themeBtn');
+  var meta = document.querySelector('meta[name="theme-color"]');
+  function applyTheme(mode){
+    document.documentElement.setAttribute('data-theme', mode);
+    btn.textContent = mode === 'dark' ? 'TỐI' : 'SÁNG';
+    if(meta) meta.setAttribute('content', mode === 'dark' ? '#16121C' : '#F5F3EE');
+    try{ localStorage.setItem('aa-mkt-theme', mode); }catch(e){}
+  }
+  btn.addEventListener('click', function(){
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  try{
+    var savedTheme = localStorage.getItem('aa-mkt-theme');
+    if(savedTheme) applyTheme(savedTheme);
+    var savedTab = parseInt(localStorage.getItem('aa-mkt-tab'), 10);
+    if(!isNaN(savedTab) && savedTab >= 0 && savedTab < tabs.length){ select(savedTab); } else { select(0); }
+  }catch(e){ select(0); }
+})();
+</script>
+</body>
+</html>

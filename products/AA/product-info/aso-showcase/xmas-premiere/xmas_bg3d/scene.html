@@ -1,0 +1,196 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {BokehPass} from 'three/addons/postprocessing/BokehPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const q = new URLSearchParams(location.search);
+const TONE = q.get('tone') || 'night';
+const PORT = (q.get('mode') || 'port') === 'port';
+const W = PORT ? 1080 : 1920, H = PORT ? 1920 : 1080;
+
+const PAL = {
+  night: {skyTop:'#0b0838', skyMid:'#2a2078', skyLow:'#6a52c4', fog:0x2b2478, hemiSky:0x8f86ff, hemiGround:0xb9a8ff, moon:0xcfd8ff, tree:0x4aa6a8, treeDark:0x1f5f78, far:0x1e1a66, snow:0xe3dcff,
+          bulbs:[0xffa23a,0xff5fa8,0xc964ff,0x4fe3d4,0xffd36b,0x6fa8ff], bauble:[0xe5384a,0xf2b544,0x38bdb5,0xe5384a,0xc964ff], leaf:[0x1f6a55,0x174c48,0x2f8a66],
+          gifts:[[0xd6404f,0xffd36b],[0x2fb5b0,0xfff2d0],[0xe85ba3,0xffffff],[0xf0a23c,0xd6404f],[0x7b5be0,0xffd36b]], glow:[0xff9ad0,0xffb347,0x6fe7ff]},
+  classic: {skyTop:'#06301f', skyMid:'#0c4a36', skyLow:'#2a9468', fog:0x0e4934, hemiSky:0x9fe0b8, hemiGround:0xfff0cf, moon:0xfff0c8, tree:0x2a8a55, treeDark:0x0f4a2f, far:0x0a3a28, snow:0xfff6e6,
+          bulbs:[0xe8343f,0xf7c948,0xffffff,0xe8343f,0xf7c948,0x3fbf7a], bauble:[0xd92b3a,0xf7c948,0xd92b3a,0xffffff], leaf:[0x1f6f46,0x0f4a33,0x3fa26b],
+          gifts:[[0xd92b3a,0xfce7c0],[0xf2c341,0xb3262f],[0x1f8a55,0xfce7c0],[0xb3262f,0xf7d774],[0xf7f1e3,0xd92b3a]], glow:[0xffc15a,0xff6a5a,0xffe9a0]},
+}[TONE];
+
+let seed = 12345; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const rr = (a,b)=>a+(b-a)*rnd();
+
+const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.85;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const g = document.createElement('canvas'); g.width = 4; g.height = 512; const gc = g.getContext('2d');
+const gr = gc.createLinearGradient(0,0,0,512); gr.addColorStop(0,PAL.skyTop); gr.addColorStop(.55,PAL.skyMid); gr.addColorStop(1,PAL.skyLow);
+gc.fillStyle = gr; gc.fillRect(0,0,4,512);
+const bgTex = new THREE.CanvasTexture(g); bgTex.colorSpace = THREE.SRGBColorSpace; scene.background = bgTex;
+scene.fog = new THREE.FogExp2(PAL.fog, PORT ? 0.021 : 0.018);
+
+const FULL = 1.6, HORIZON = PORT ? 0.66 : 0.62;
+const vFov = PORT ? 52 : 40;
+const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2*Math.atan(FULL*Math.tan(THREE.MathUtils.degToRad(vFov/2)))), W/(H*FULL), 0.5, 160);
+camera.position.set(0, 1.9, 15); camera.lookAt(0, 1.9, -6);
+camera.setViewOffset(W, H*FULL, 0, H*FULL/2 - HORIZON*H, W, H);
+scene.add(camera);
+
+// ánh sáng
+scene.add(new THREE.HemisphereLight(PAL.hemiSky, PAL.hemiGround, 0.5));
+const moon = new THREE.DirectionalLight(PAL.moon, 1.0); moon.position.set(-10, 24, 8); moon.castShadow = true;
+moon.shadow.mapSize.set(2048,2048); Object.assign(moon.shadow.camera,{left:-26,right:26,top:26,bottom:-26,near:1,far:80}); moon.shadow.bias = -0.0006; moon.shadow.radius = 5;
+scene.add(moon);
+
+// mặt đất tuyết gợn
+const gg = new THREE.PlaneGeometry(140,140,220,220); gg.rotateX(-Math.PI/2);
+const gp = gg.attributes.position;
+for (let i=0;i<gp.count;i++){ const x=gp.getX(i), z=gp.getZ(i); gp.setY(i, Math.sin(x*.18+1)*.35 + Math.sin(z*.13)*.4 + Math.sin(x*.5+z*.3)*.08 - Math.max(0,(z+6))*0.0); }
+gg.computeVertexNormals();
+const ground = new THREE.Mesh(gg, new THREE.MeshStandardMaterial({color:new THREE.Color(PAL.snow).multiplyScalar(.62), roughness:.95, metalness:0}));
+ground.receiveShadow = true; scene.add(ground);
+
+// cây thông
+function pine(h, rad, {tint=PAL.tree, snow=true, baubles=0, lights=0}={}){
+  const grp = new THREE.Group(); const N = 6;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(rad*.07, rad*.1, h*.14, 10), new THREE.MeshStandardMaterial({color:0x4a3026, roughness:1}));
+  trunk.position.y = h*.07; trunk.castShadow = true; grp.add(trunk);
+  for (let i=0;i<N;i++){
+    const t = i/N; const r = rad*(1 - t*.82)*1.0 + rad*.08, th = h*.34;
+    const y = h*.12 + t*h*.78;
+    const geo = new THREE.ConeGeometry(r, th, 36, 3, false);
+    const pos = geo.attributes.position;
+    for (let k=0;k<pos.count;k++){ const x=pos.getX(k), yy=pos.getY(k), z=pos.getZ(k); const a=Math.atan2(z,x); const rad0=Math.hypot(x,z);
+      if (rad0>0.001){ const j=1 + .09*Math.sin(a*7+i)+.06*Math.sin(a*13+i*2) + (yy<-th*.4 ? .05*Math.sin(a*19) : 0); pos.setX(k,x*j); pos.setZ(k,z*j); pos.setY(k, yy + (yy<-th*.4 ? -.07*th*Math.abs(Math.sin(a*6+i)) : 0)); } }
+    geo.computeVertexNormals();
+    const col = new THREE.Color(tint).lerp(new THREE.Color(PAL.treeDark), t*.55);
+    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:col, roughness:.85, flatShading:false}));
+    m.position.y = y + th*.5; m.castShadow = true; m.receiveShadow = true; grp.add(m);
+    if (snow){ const sg = new THREE.ConeGeometry(r*.98, th*.9, 36, 1, true); const sp = sg.attributes.position;
+      for (let k=0;k<sp.count;k++){ const x=sp.getX(k), yy=sp.getY(k), z=sp.getZ(k); const a=Math.atan2(z,x); const wob = 1 + .10*Math.sin(a*5+i*1.7) + .06*Math.sin(a*11+i); sp.setX(k,x*wob*(yy<0?1.02:1)); sp.setZ(k,z*wob*(yy<0?1.02:1)); sp.setY(k, yy + (yy<0? .05*th*Math.sin(a*9+i):0)); }
+      sg.computeVertexNormals();
+      const s = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({color:0xffffff, roughness:.9, transparent:true, opacity:.0}));
+      // mũ tuyết: nón trắng ngắn ở đỉnh tầng
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(r*.62, th*.42, 28), new THREE.MeshStandardMaterial({color:PAL.snow, roughness:.95}));
+      cap.position.set(0, y + th*.5 + th*.33, 0); cap.rotation.y = i; cap.castShadow = true; grp.add(cap);
+    }
+  }
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(h*.045,0), new THREE.MeshBasicMaterial({color:0xffe08a}));
+  star.scale.set(1,1.25,.45); star.position.y = h*1.0; star.userData.bloom = true; grp.add(star);
+  const sl = new THREE.PointLight(0xffd878, 6, h*.9, 1.6); sl.position.y = h*.98; grp.add(sl);
+  for (let b=0;b<baubles;b++){ const t = rnd()*.92, a = rnd()*6.28; const r = rad*(1-t*.82)*.92 + rad*.06; const y = h*.18 + t*h*.76;
+    const c = PAL.bauble[b % PAL.bauble.length]; const br = rad*rr(.045,.075);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(br, 20, 16), new THREE.MeshStandardMaterial({color:c, roughness:.18, metalness:.55, emissive:c, emissiveIntensity:.25}));
+    m.position.set(Math.cos(a)*r, y, Math.sin(a)*r); m.castShadow = true; grp.add(m); }
+  for (let b=0;b<lights;b++){ const t = b/lights; const a = t*Math.PI*2*5.2; const r = rad*(1-t*.84)*.97 + rad*.04; const y = h*.17 + t*h*.78;
+    const c = PAL.bulbs[b % PAL.bulbs.length]; const m = new THREE.Mesh(new THREE.SphereGeometry(rad*.03, 10, 8), new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(2.2)}));
+    m.position.set(Math.cos(a)*r, y, Math.sin(a)*r); grp.add(m); }
+  return grp;
+}
+
+const sp = PORT ? 1 : 1.9;   // độ dạt ngang
+// cây tiền cảnh trái/phải
+const tl = pine(PORT?13:12, PORT?4.3:4.6, {baubles:34, lights:150}); tl.position.set(-5.6*sp - (PORT?0:.2), 0, 3.2); tl.rotation.y = .4; scene.add(tl);
+const tr = pine(PORT?15:13.5, PORT?4.9:5.0, {baubles:40, lights:170}); tr.position.set(5.9*sp, 0, 1.0); tr.rotation.y = 2.2; scene.add(tr);
+// rừng xa (nhiều lớp, tan trong sương)
+for (let layer=0; layer<5; layer++){
+  const z = -10 - layer*7.5, n = PORT ? 7 : 12;
+  for (let i=0;i<n;i++){ const x = (i/(n-1)-.5)*(PORT?34:62) + rr(-2,2); const h = rr(9,15)*(1+layer*.08);
+    if (Math.abs(x) < (PORT?3.2:6.5) && layer<2) continue;
+    const p = pine(h, h*.36, {tint:layer<2?PAL.tree:PAL.far, snow:layer<2}); p.position.set(x, -.2, z + rr(-2,2)); scene.add(p); }
+}
+// quà tiền cảnh
+function gift(w,h,d,c,rc){
+  const grp = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({color:c, roughness:.45, metalness:.08, emissive:c, emissiveIntensity:.22}));
+  body.position.y = h/2; body.castShadow = body.receiveShadow = true; grp.add(body);
+  const rm = new THREE.MeshStandardMaterial({color:rc, roughness:.35, emissive:rc, emissiveIntensity:.18});
+  const b1 = new THREE.Mesh(new THREE.BoxGeometry(w*.16,h*1.01,d*1.02), rm); b1.position.y = h/2; grp.add(b1);
+  const b2 = new THREE.Mesh(new THREE.BoxGeometry(w*1.02,h*1.01,d*.16), rm); b2.position.y = h/2; grp.add(b2);
+  for (const sg of [-1,1]){ const loop = new THREE.Mesh(new THREE.SphereGeometry(1,14,10), rm); loop.scale.set(w*.16, w*.085, w*.05); loop.position.set(sg*w*.14, h+w*.06, 0); loop.rotation.z = sg*.5; grp.add(loop); }
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(w*.055, 12, 10), rm); knot.position.y = h+w*.03; grp.add(knot);
+  return grp;
+}
+const gifts = PORT
+  ? [[-1.5,0,7.4,1.6,1.2,1.4,0,.4],[-.2,0,8.4,1.1,.9,1.0,1,-.3],[-1.9,0,6.4,1.1,1.0,1.0,2,.2],[1.4,0,7.6,1.5,1.1,1.4,3,-.5],[.2,0,9.0,1.0,.8,.9,4,.6],[1.9,0,6.6,1.0,1.0,1.0,0,.3]]
+  : [[-3.9,0,8.4,1.5,1.2,1.4,0,.4],[-2.6,0,9.6,1.1,.9,1.0,1,-.3],[-4.5,0,7.2,1.4,1.3,1.3,2,.2],[3.8,0,8.6,1.5,1.1,1.4,3,-.5],[4.5,0,7.2,1.4,1.4,1.4,4,.6],[2.5,0,9.8,1.0,.8,.9,0,.2]];
+for (const [x,y,z,w,h,d,ci,ry] of gifts){ const [c,rc] = PAL.gifts[ci]; const g0 = gift(w,h,d,c,rc); g0.position.set(x,y-.05,z); g0.rotation.y = ry; scene.add(g0); }
+
+// view-space: dây đèn + cành lá khung trên
+const view = new THREE.Group(); camera.add(view); view.position.y = (HORIZON-.5)*(2*15*Math.tan(THREE.MathUtils.degToRad(vFov/2)))*0 ;
+function viewSize(d){ const hh = 2*d*Math.tan(THREE.MathUtils.degToRad(vFov/2)); return [hh*(W/H), hh]; }
+function strand(d, yTop, sag, arcs, bulbR, tilt=0){
+  const [vw, vh] = viewSize(d); const pts = []; const bulbs = [];
+  for (let i=0;i<arcs;i++){ const x0=-vw/2*1.1+ (vw*1.1)*i/arcs, x1=-vw/2*1.1+(vw*1.1)*(i+1)/arcs;
+    for (let s=0;s<=24;s++){ const t=s/24; const x=x0+(x1-x0)*t; const y=(yTop+(HORIZON-.5))*vh + tilt*vh*((x/vw)) - Math.sin(Math.PI*t)*sag*vh; pts.push(new THREE.Vector3(x,y,-d));
+      if (s>2 && s<22 && s%4===0) bulbs.push(new THREE.Vector3(x,y,-d)); } }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 300, vh*.0016, 6), new THREE.MeshStandardMaterial({color:0x2a2350, roughness:.6}));
+  view.add(wire);
+  bulbs.forEach((p,i)=>{ const c = PAL.bulbs[(i+Math.floor(d))%PAL.bulbs.length];
+    const m = new THREE.Mesh(new THREE.SphereGeometry(bulbR*vh,16,12), new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(2.6)}));
+    m.scale.set(.8,1.2,.8); m.position.set(p.x,p.y-bulbR*vh*1.1,p.z); view.add(m); });
+}
+strand(7.5, .44, .035, PORT?4:6, .011, .02);
+strand(12, .40, .04, PORT?3:5, .009, -.03);
+
+
+// cành lá khung 2 góc trên (cận cảnh → mờ nhoè)
+function branch(d, cx, cy, count, spread, dir){
+  const [vw, vh] = viewSize(d);
+  for (let i=0;i<count;i++){
+    const L = rr(.12,.26)*vh, w = L*rr(.22,.34);
+    const geo = new THREE.SphereGeometry(1,12,8); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color:PAL.leaf[Math.floor(rnd()*3)], roughness:.7, side:THREE.DoubleSide}));
+    m.scale.set(w*.55, L*.5, .01*vh);
+    const ang = dir*rr(.2,1.4) + (dir>0? -.2:.2);
+    m.position.set(cx*vw + rr(-.05,.1)*vw*dir*-1 + rnd()*spread*vw*dir*-1, (cy+(HORIZON-.5))*vh + rr(-.03,.05)*vh, -d + rr(-.4,.4));
+    m.rotation.z = ang + (dir>0?0:0); view.add(m);
+  }
+}
+branch(4.2, -.5, .50, PORT?26:40, .30, 1); branch(4.2, .5, .50, PORT?26:40, .30, -1);
+branch(6.0, -.5, .45, PORT?18:26, .30, 1); branch(6.0, .5, .45, PORT?18:26, .30, -1);
+// ánh sáng từ dây đèn lên cảnh
+for (const c of PAL.glow){ const pl = new THREE.PointLight(c, 22, 30, 1.6); pl.position.set(rr(-5,5), 7, rr(4,8)); scene.add(pl); }
+
+// sao + trăng
+const starGeo = new THREE.BufferGeometry(); const sp3 = [];
+for (let i=0;i<520;i++){ const a=rnd()*6.28, e=rr(.12,1.05); const R=110; sp3.push(Math.cos(a)*Math.cos(e)*R, Math.sin(e)*R*.9+10, -Math.sin(a)*Math.cos(e)*R - 20); }
+starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp3,3));
+const dot = (()=>{ const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d'); const gg2=x.createRadialGradient(32,32,0,32,32,32); gg2.addColorStop(0,'rgba(255,255,255,1)'); gg2.addColorStop(.35,'rgba(255,255,255,.55)'); gg2.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=gg2; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({size:1.1, map:dot, transparent:true, depthWrite:false, fog:false, color:0xfff2d0, opacity:.9})));
+const moonS = new THREE.Sprite(new THREE.SpriteMaterial({map:dot, color:PAL.moon, transparent:true, fog:false, depthWrite:false, opacity:.95}));
+moonS.scale.set(PORT?22:26, PORT?22:26, 1); moonS.position.set(PORT?16:-34, PORT?44:30, -90); scene.add(moonS);
+const moonCore = new THREE.Mesh(new THREE.SphereGeometry(PORT?3.6:4.2, 32, 24), new THREE.MeshBasicMaterial({color:new THREE.Color(PAL.moon).multiplyScalar(1.6), fog:false}));
+moonCore.position.copy(moonS.position); scene.add(moonCore);
+
+// tuyết rơi (cảnh riêng, vẽ sau lớp DOF → cho bokeh mềm bằng kích thước/độ mờ)
+const snowScene = new THREE.Scene();
+const sg3 = []; const sizes = [];
+for (let i=0;i<1700;i++){ sg3.push(rr(-14,14), rr(-1,16), rr(-24,12)); sizes.push(rr(.1,.5)); }
+const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.Float32BufferAttribute(sg3,3)); snowGeo.setAttribute('size', new THREE.Float32BufferAttribute(sizes,1));
+const snowMat = new THREE.ShaderMaterial({transparent:true, depthWrite:false, uniforms:{map:{value:dot}, scale:{value:H*.5}}, vertexShader:`uniform float scale; attribute float size; varying float vA; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*mv; float s = size*scale/(-mv.z); gl_PointSize = s*1.6; vA = clamp(.35+size*1.4,0.,1.)*clamp(1.-(-mv.z)/60.,.2,1.); }`, fragmentShader:`uniform sampler2D map; varying float vA; void main(){ vec4 t = texture2D(map, gl_PointCoord); gl_FragColor = vec4(1.,1.,1.,t.a*vA*.9); }`});
+snowScene.add(new THREE.Points(snowGeo, snowMat));
+
+// hậu kỳ
+const rt = new THREE.WebGLRenderTarget(W,H,{type:THREE.HalfFloatType, samples:4});
+const composer = new EffectComposer(renderer, rt); composer.setSize(W,H);
+composer.addPass(new RenderPass(scene, camera));
+const focusD = 17;
+const bokeh = new BokehPass(scene, camera, {focus:focusD, aperture:PORT?0.0016:0.0016, maxblur:PORT?0.008:0.007}); composer.addPass(bokeh);
+const sp2 = new RenderPass(snowScene, camera); sp2.clear = false; composer.addPass(sp2);
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W,H), .5, .5, .9));
+composer.addPass(new OutputPass());
+composer.render();
+// vignette nhẹ bằng DOM overlay không cần: để pipeline sạch
+window.__done = true;
+</script></body></html>

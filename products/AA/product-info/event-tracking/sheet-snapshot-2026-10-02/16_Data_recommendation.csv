@@ -1,0 +1,67 @@
+Loại dữ liệu,Mô tả,Trigger,Event name,Note
+"User ID
+(ID của Firebase gắn cho mỗi user)",ID của người dùng có tương tác,,,Mọi event đều có thể thu thập User ID do firebase gán mặc định
+Painting ID,ID của tranh mà người dùng có hành động tương tác,"ID của tranh có thể thu thập trong những event có liên quan đến tranh
+- Click chọn tranh trong mọi màn (đuôi pic_click)
+- Tô dở tranh
+- Hoàn thành tranh
+- Lưu, chia sẻ","gallery_lk_foryou_pic_click
+gallery_lk_new_pic_click
+gallery_lk_creatures_pic_click
+gallery_lk_fairy_pic_click
+gallery_lk_fusion_pic_click
+gallery_lk_landscapes_pic_click
+gallery_lk_magic_pic_click
+gallery_lk_myth_pic_click
+
+gallery_gr_foryou_pic_click
+gallery_gr_new_pic_click
+gallery_gr_creatures_pic_click
+gallery_gr_fairy_pic_click
+gallery_gr_fusion_pic_click
+gallery_gr_landscapes_pic_click
+gallery_gr_magic_pic_click
+gallery_gr_myth_pic_click
+
+search_pic_click
+search_result_pic_click
+myzone_all_pic_click
+myzone_inpr_pic_click
+myzone_comp_pic_click
+myzone_comp_dl_click
+myzone_saved_pic_click
+
+color_appearance_scr_view 
+color_appearance_click (nhấn vào continue)
+color_appearance_cancel
+color_scr_view (nếu tính color_appearance_click rồi thì không cần đếm cái này nữa - vì cùng 1 mục đích là đi vào màn tô màu nên khi đếm theo image_ID thì 2 event này sẽ bằng nhau)
+color_exit_click
+color_number_complete
+color_hint_click
+color_quickfill_click
+finish_scr_view
+finish_share_click
+finsh_save_click","Xét những event có tương tác với tranh, còn những event liên quan đến chức năng saved, tuy nhiên event save của mình đang chưa phân biệt được bookmark và bỏ bookmark tranh (cùng ghi nhận là bookmark) nên nếu đếm chưa thể chính xác.
+
+
+Nhiều event hiện tại chưa ghi nhận trên hệ thống"
+Lượt tô,Người dùng đã tô tranh nào (chưa hoàn thành),,"Hiện tại đang hơi khó phân biệt nếu chỉ dựa thuần trên đếm event (vì người dùng có thể thoát tranh đó ra nhưng lần sau họ vẫn vào và hoàn thành tiếp ở những session sau)
+-> phương án: với mỗi user, xét color_number_complete ĐẦU TIÊN của ID tranh (vì event này phát sinh nhiều lần nên mình chỉ count event đầu tiên để đánh dấu cho việc họ ĐÃ TÔ tranh này ít nhất 1 ô) và trừ đi số event finish_scr_view (source: color)",
+Lượt hoàn thành tô,Người dùng đã tô xong tranh nào,,finish_scr_view,"Lưu ý: phải phân biệt nguồn của event này (source) - vì hiện tại màn hình finish đang được trigger từ 2 nguồn:
+- Tô xong tranh (source: color) -> đếm event có param này
+- Trang trí lại tranh trong mục Completed thuộc My Zone (source: re_decor)"
+Thoát tranh,Người dùng đã bấm xem 1 tranh của color_appearance_scr_view nhưng thoát ra,,color_appearance_cancel,
+Chia sẻ tranh,Người dùng chia sẻ tranh,,"finish_share_click
+myzone_comp_share_click",Có thể tính thêm những event về download (họ down về và chia sẻ sau)
+Timestamp,Dấu thời gian cho mỗi hành động tương tác của người dùng,,"color_scr_view (bắt đầu khi nào)
+color_exit_click (thoát ra khi nào)
+finish_scr_view (thường có xu hướng hoàn thành tranh vào đầu tuần/giữa tuần hay cuối tuần)
+Các event liên quan đến pic_click (như liệt kê ở trên - biết được xu hướng tô tranh theo chủ đề, sự kiện)",Nên thêm timestamp chính xác đến từng phút để đo lường cả thời gian hoàn thành bức tranh hoặc biết chính xác thời gian dùng app của user
+Cấu trúc dữ liệu đề xuất: là 1 file csv có các trường:,,,,
+"user_id, painting_id, interaction_type, timestamp",,,,
+"Trong đó, interaction_type là label cho mỗi tương tác, chẳng hạn 1 cho tương tác tô tranh, 2 cho tương tác hoàn thành tranh, 3 là thoát tranh, 4 là chia sẻ tranh",,,,
+Ví dụ:,,,,
+"user_id, painting_id, interaction_type, timestamp",,,,
+"001 , 123456 , 1  , 04 14 2025",,,,
+"001 , 001002 , 3  , 04 15 2025",,,,
+"002 , 567890 , 2  , 04 14 2025",,,,

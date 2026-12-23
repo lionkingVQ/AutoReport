@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0C0C0D">
+<title>Artasy · Meta Ads · 6 tháng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0C0C0D; --surface:#131315; --hairline:#27272A; --hairline-soft:#1C1C1F;
+  --n100:#EDEDED; --n300:#A1A1AA; --n500:#71717A; --n700:#52525B;
+  --accent:#FF5FC4; --accent-dim:rgba(255,95,196,.16); --accent-ghost:rgba(255,95,196,.07);
+  --pos:#4ADE80; --neg:#FF6B6B;
+  --d:.8;
+  --space-xs:calc(6px*var(--d)); --space-sm:calc(12px*var(--d)); --space-md:calc(24px*var(--d));
+  --space-lg:calc(48px*var(--d)); --space-xl:calc(72px*var(--d)); --space-2xl:calc(96px*var(--d));
+  --sans:'Sora',system-ui,-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#FAFAF7; --surface:#FFFFFF; --hairline:#E3DFD6; --hairline-soft:rgba(10,10,10,.055);
+  --n100:#0A0A0A; --n300:#52525B; --n500:#71717A; --n700:#A1A1AA;
+  --accent:#C2158A; --accent-dim:rgba(194,21,138,.12); --accent-ghost:rgba(194,21,138,.05);
+  --pos:#15803D; --neg:#DC2626;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--n100);font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;font-size:17px;line-height:1.55}
+h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.02em}
+p{margin:0 0 var(--space-md)}
+a{color:inherit}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+[data-num]{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+h2,h3,section{scroll-margin-top:96px}
+
+.page-grid{display:grid;grid-template-columns:1fr;max-width:1440px;margin:0 auto;padding:0 24px}
+.toc-col{display:none}
+@media(min-width:1200px){
+  .page-grid{grid-template-columns:210px 1fr;gap:56px;padding:0 40px}
+  .toc-col{display:block}
+  .toc{position:sticky;top:104px}
+}
+.main{min-width:0}
+.prose{max-width:660px}
+.wide{max-width:1120px}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--hairline-soft)}
+.topbar-in{max-width:1440px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:16px;
+  font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500)}
+.topbar .spacer{flex:1}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);width:0}
+.tbtn{background:none;border:1px solid var(--hairline);color:var(--n300);font:inherit;font-size:11px;
+  letter-spacing:.06em;padding:6px 11px;border-radius:5px;cursor:pointer;touch-action:manipulation;min-height:26px;
+  transition:color .18s ease,border-color .18s ease}
+.tbtn:hover{color:var(--n100);border-color:var(--n700)}
+
+/* ---------- toc ---------- */
+.toc ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--hairline)}
+.toc li{margin:0}
+.toc a{display:block;padding:7px 0 7px 14px;margin-left:-1px;border-left:1px solid transparent;
+  text-decoration:none;color:var(--n500);font-size:13px;line-height:1.35;
+  transition:color .18s ease,border-color .18s ease}
+.toc a:hover{color:var(--n100)}
+.toc a.on{color:var(--n100);border-left-color:var(--accent)}
+.toc .num{font-family:var(--mono);font-size:11px;color:var(--n700);margin-right:7px}
+
+/* ---------- hero ---------- */
+.hero{padding:calc(var(--space-2xl)*1.25) 0 var(--space-2xl)}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--n500);
+  font-weight:500;margin-bottom:var(--space-lg)}
+.hero h1{font-size:clamp(40px,6.4vw,92px);font-weight:800;line-height:1.0;letter-spacing:-.042em;
+  max-width:15ch;margin-bottom:var(--space-md)}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero-lead{font-size:19px;color:var(--n300);max-width:56ch;margin-bottom:var(--space-xl)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:var(--space-xl)}
+.chip{border:1px solid var(--hairline);padding:5px 11px;border-radius:5px;font-size:12px;
+  color:var(--n300);font-family:var(--mono)}
+.herofig{display:flex;flex-wrap:wrap;gap:var(--space-xl);align-items:flex-end;
+  border-top:1px solid var(--hairline);padding-top:var(--space-lg)}
+.herofig .big{font-family:var(--mono);font-size:clamp(52px,8vw,104px);font-weight:700;
+  line-height:.92;letter-spacing:-.04em;color:var(--accent)}
+.herofig .unit{font-size:.35em;color:var(--n500);letter-spacing:0}
+.herofig .cap{font-size:13px;color:var(--n500);margin-top:10px;max-width:30ch}
+.delta{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:13px;
+  padding:4px 9px;border:1px solid var(--hairline);border-radius:5px;color:var(--neg)}
+.delta.pos{color:var(--pos)}
+
+/* ---------- chapters ---------- */
+.chapter{padding:var(--space-2xl) 0;border-top:1px solid var(--hairline-soft)}
+.chapter-anchor{display:flex;align-items:baseline;gap:12px;margin-bottom:var(--space-md);flex-wrap:wrap}
+.chapter-number{font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:700}
+.chapter-em-dash{color:var(--n700)}
+.chapter-title{font-size:clamp(27px,3.4vw,42px);font-weight:700;letter-spacing:-.03em;line-height:1.1;max-width:20ch}
+.chapter-lead{font-size:19px;color:var(--n300);max-width:60ch;margin-bottom:var(--space-lg)}
+
+/* ---------- chart ---------- */
+.figure{margin:var(--space-lg) 0}
+.chart-title{font-size:clamp(19px,1.8vw,23px);font-weight:600;letter-spacing:-.012em;
+  line-height:1.3;margin:0 0 6px;max-width:46ch}
+.chart-sub{font-size:13px;color:var(--n500);margin:0 0 var(--space-md);max-width:66ch;line-height:1.45}
+.chart-box{position:relative;height:340px}
+.chart-box.tall{height:440px}
+.chart-note{font-size:12px;color:var(--n500);margin-top:10px;font-family:var(--mono)}
+.source-link{color:var(--n500);text-decoration:none;border-bottom:1px dotted var(--n700);
+  transition:color .18s ease}
+.source-link:hover{color:var(--n300)}
+
+/* ---------- stat strip ---------- */
+.statstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);margin:var(--space-lg) 0}
+.stat{padding:var(--space-md) var(--space-md) var(--space-md) 0;border-right:1px solid var(--hairline-soft)}
+.stat:last-child{border-right:0}
+.stat .v{font-family:var(--mono);font-size:clamp(26px,3vw,36px);font-weight:600;
+  line-height:1;letter-spacing:-.02em;display:block}
+.stat .v.acc{color:var(--accent)}
+.stat .l{font-size:12.5px;color:var(--n500);margin-top:9px;display:block;line-height:1.35}
+.stat .c{font-size:12px;color:var(--n300);margin-top:5px;display:block;font-family:var(--mono)}
+
+/* ---------- feed strip (SIGNATURE) ---------- */
+.feedstrip{margin:var(--space-lg) 0 var(--space-md);overflow-x:auto;padding-bottom:14px;
+  scrollbar-width:thin}
+.feedrail{display:flex;gap:18px;min-width:min-content}
+.feedcard{flex:0 0 194px;display:flex;flex-direction:column}
+.feedframe{position:relative;width:194px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;
+  background:var(--bg);border:1px solid var(--hairline)}
+.feedframe img{width:100%;height:100%;object-fit:cover;display:block;
+  transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.spark{display:block;width:100%;height:auto}
+.feedcard.win .feedframe{border-color:var(--accent)}
+.feedbadge{position:absolute;left:8px;top:8px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.05em;padding:3px 7px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff}
+.feedcard.win .feedbadge{background:var(--accent);color:var(--bg)}
+.feedmeta{margin-top:11px}
+.feedname{font-size:14px;font-weight:600;line-height:1.25}
+.feedcpi{font-family:var(--mono);font-size:19px;font-weight:600;margin-top:5px;letter-spacing:-.02em}
+.feedcard.win .feedcpi{color:var(--accent)}
+.feedplay{font-size:11.5px;color:var(--n500);margin-top:5px;font-family:var(--mono)}
+.sparkwrap{margin-top:9px;height:44px;position:relative}
+.scroll-hint{font-size:11.5px;color:var(--n700);font-family:var(--mono);margin-top:2px}
+
+/* ---------- teardown table ---------- */
+.tear{border-top:1px solid var(--hairline);margin-top:var(--space-lg)}
+.tearrow{display:grid;grid-template-columns:1fr;gap:var(--space-sm);
+  padding:var(--space-md) 0;border-bottom:1px solid var(--hairline-soft)}
+@media(min-width:860px){.tearrow{grid-template-columns:168px 1fr 150px;gap:var(--space-md);align-items:start}}
+.tearname{font-weight:600;font-size:15px;line-height:1.3}
+.tearname .tag{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  text-transform:uppercase;margin-top:6px;color:var(--n500)}
+.tearname .tag.win{color:var(--accent)}
+.tearwhat{font-size:14.5px;color:var(--n300);line-height:1.55}
+.tearwhat b{color:var(--n100);font-weight:600}
+.tearnum{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:-.02em;text-align:left}
+@media(min-width:860px){.tearnum{text-align:right}}
+.tearnum small{display:block;font-size:11px;color:var(--n500);font-weight:400;margin-top:5px;letter-spacing:0}
+
+/* ---------- decision blocks ---------- */
+.decks{display:grid;gap:var(--space-md);margin-top:var(--space-lg)}
+@media(min-width:900px){.decks{grid-template-columns:1fr 1fr}}
+.deck{border:1px solid var(--hairline);border-radius:6px;padding:var(--space-md);background:var(--surface)}
+.deck h4{font-size:16px;margin-bottom:var(--space-sm);line-height:1.3}
+.deck dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:13.5px}
+.deck dt{color:var(--n500);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  padding-top:3px;white-space:nowrap}
+.deck dd{margin:0;color:var(--n300);line-height:1.5}
+.deck dd b{color:var(--n100);font-weight:600}
+.deck .money{font-family:var(--mono);color:var(--accent)}
+
+/* ---------- callout ---------- */
+.callout{border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);
+  padding:var(--space-md) 0;margin:var(--space-lg) 0 0}
+.callout .lbl{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);
+  font-weight:600;margin-bottom:9px;display:block}
+.callout p{margin:0;font-size:17px;color:var(--n100);max-width:62ch}
+
+/* ---------- mini table ---------- */
+table.mini{width:100%;border-collapse:collapse;font-size:14px;margin:var(--space-md) 0}
+table.mini th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--n500);font-weight:500;padding:0 14px 9px 0;border-bottom:1px solid var(--hairline)}
+table.mini td{padding:11px 14px 11px 0;border-bottom:1px solid var(--hairline-soft);color:var(--n300)}
+table.mini td:first-child{color:var(--n100)}
+table.mini td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;padding-right:0}
+table.mini th.n{text-align:right;padding-right:0}
+table.mini tr.hi td{color:var(--n100)}
+table.mini tr.hi td.n{color:var(--accent)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--hairline);padding:var(--space-xl) 0 var(--space-2xl);
+  margin-top:var(--space-2xl)}
+footer dl{display:grid;grid-template-columns:auto 1fr;gap:10px 22px;font-size:13px;max-width:760px}
+footer dt{color:var(--n500);font-size:11px;letter-spacing:.07em;text-transform:uppercase;padding-top:2px}
+footer dd{margin:0;color:var(--n300);line-height:1.55}
+footer .caveats{margin-top:var(--space-lg);max-width:70ch}
+footer .caveats li{font-size:13px;color:var(--n500);margin-bottom:9px;line-height:1.5}
+footer .caveats b{color:var(--n300);font-weight:600;display:block;margin-bottom:2px}
+
+.reveal{opacity:0;transform:translateY(12px)}
+.reveal.in{opacity:1;transform:none;transition:opacity .4s ease,transform .4s cubic-bezier(.22,1,.36,1)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+@media print{
+  body{background:white;color:black}
+  .topbar,.toc-col,.scroll-hint{display:none}
+  .chapter,.figure,table.mini,.deck,.feedcard{break-inside:avoid}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <span>Artasy · Meta Ads</span>
+    <span class="spacer"></span>
+    <span class="mono" style="text-transform:none;letter-spacing:0">13/03 – 12/09/2026</span>
+    <button class="tbtn" id="themeBtn" type="button">Sáng</button>
+  </div>
+  <div class="progress" id="prog"></div>
+</div>
+
+<div class="page-grid">
+  <nav class="toc-col" aria-label="Mục lục">
+    <div class="toc">
+      <ol>
+        <li><a href="#ch-01"><span class="num">01</span>Tiền đi đâu</a></li>
+        <li><a href="#ch-01b"><span class="num">01b</span>Meta lớn cỡ nào</a></li>
+        <li><a href="#ch-02"><span class="num">02</span>Tiền chảy vào bản chưa kiểm chứng</a></li>
+        <li><a href="#ch-03"><span class="num">03</span>Hai bản trúng, ba mươi bảy bản trượt</a></li>
+        <li><a href="#ch-04"><span class="num">04</span>Giây đầu tiên</a></li>
+        <li><a href="#ch-05"><span class="num">05</span>Sáu creative, sáu chẩn đoán</a></li>
+        <li><a href="#ch-06"><span class="num">06</span>Vị trí hiển thị</a></li>
+        <li><a href="#ch-07"><span class="num">07</span>Việc cần quyết</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ══════════ HERO ══════════ -->
+    <section class="hero">
+      <div class="eyebrow">Báo cáo UA · Artasy · Hoa Kỳ · 6 tháng</div>
+      <h1>Meta là <em>0,34%</em> lượt cài của Artasy. Đây là báo cáo về đúng 0,34% đó.</h1>
+      <p class="hero-lead">Trong 30 ngày đã đo bằng GA4, app nhận 15.197 lượt cài còn Meta đem về 52. Sáu tháng, 57,28 triệu đồng, ba mươi chín video — và đúng hai video đạt mức giá mục tiêu. Một quyết định đúng ở đây không đổi đường tăng trưởng của sản phẩm; nhưng tiền thì vẫn là tiền thật.</p>
+      <div class="chips">
+        <span class="chip">US × iOS</span>
+        <span class="chip">39 creative</span>
+        <span class="chip">13/03 – 12/09/2026</span>
+      </div>
+      <div class="herofig">
+        <div>
+          <div class="big" data-count="40224">0<span class="unit"> ₫</span></div>
+          <div class="cap">Giá trung bình mỗi lượt cài Meta, US × iOS, cả kỳ</div>
+        </div>
+        <div>
+          <div class="big" style="font-size:clamp(34px,4.6vw,56px);color:var(--n100)" data-count="1424">0</div>
+          <div class="cap">Lượt cài Meta khai báo, cả kỳ — so với ~15.200 lượt cài app mỗi 30 ngày</div>
+        </div>
+        <div style="padding-bottom:12px">
+          <span class="delta">▲ 25,1% nửa sau so nửa đầu</span>
+          <div class="cap">Giá hiển thị gần như đứng yên (+1,1%)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ 01 ══════════ -->
+    <section class="chapter" id="ch-01">
+      <div class="chapter-anchor">
+        <span class="chapter-number">01</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Tiền đi đâu</h2>
+      </div>
+      <p class="chapter-lead prose">Trước khi bàn creative nào thắng, phải chốt đang nói về ô nào. Sáu mươi mốt triệu đồng của tài khoản không rải đều — nó dồn vào đúng một lát.</p>
+
+      <div class="figure wide reveal">
+        <h3 class="chart-title">94% tiền Meta của Artasy nằm ở đúng một ô: US × iOS</h3>
+        <p class="chart-sub">Chi tiêu theo thị trường và nền tảng, chiến dịch mục tiêu cài đặt, kỳ 13/03 – 12/09/2026. Đơn vị: triệu đồng. Bốn lát còn lại cộng lại chưa tới 6% — số của chúng không đủ để kết luận, và trộn chúng vào bảng US làm lệch mọi mốc so sánh.</p>
+        <div class="chart-box"><canvas id="cScope"></canvas></div>
+        <p class="chart-note">Nguồn: <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/Cleaned/paid_ads_AA_fb_cleaned.csv">paid_ads_AA_fb_cleaned.csv</a> · số đến ngày 12/09/2026</p>
+      </div>
+
+      <div class="statstrip reveal">
+        <div class="stat"><span class="v acc" data-num>57,28tr</span><span class="l">US × iOS — trục phân tích</span><span class="c">1.424 lượt cài · CPI 40.224</span></div>
+        <div class="stat"><span class="v" data-num>835k</span><span class="l">US × Android — chỉ chạy 7 ngày</span><span class="c">54 lượt cài · CPI 15.466</span></div>
+        <div class="stat"><span class="v" data-num>2,77tr</span><span class="l">GB · PH · VN cộng lại</span><span class="c">180 lượt cài · mỗi nơi 5–7 ngày</span></div>
+        <div class="stat"><span class="v" data-num>0 ₫</span><span class="l">Đức và Pháp — hai thị trường đã khai</span><span class="c">Không có đồng nào suốt 6 tháng</span></div>
+      </div>
+
+      <div class="prose">
+        <p>Kênh Android chỉ sống bảy ngày hồi tháng 3 rồi tắt, không ai xem lại — trong khi nó cho giá rẻ nhất tài khoản. Bảy ngày và 54 lượt cài là mẫu nhỏ, chưa đủ để tin, nhưng đủ để đáng chạy lại.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 01b ══════════ -->
+    <section class="chapter" id="ch-01b">
+      <div class="chapter-anchor">
+        <span class="chapter-number">01b</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Meta lớn cỡ nào trong bức tranh chung</h2>
+      </div>
+      <p class="chapter-lead prose">Trước khi tranh luận creative nào thắng, phải biết cả kênh này nặng bao nhiêu. GA4 của Artasy đã nối ngày 10/09 và có một cửa sổ 30 ngày đã đo.</p>
+
+      <div class="statstrip reveal">
+        <div class="stat"><span class="v" data-num>15.197</span><span class="l">Lượt cài app, mọi nguồn</span><span class="c">GA4 · 10/08–08/09, 30 ngày</span></div>
+        <div class="stat"><span class="v acc" data-num>52</span><span class="l">Trong đó đến từ Meta</span><span class="c">0,34% lượt cài</span></div>
+        <div class="stat"><span class="v" data-num>255–281</span><span class="l">Lượt mua trong app, cùng 30 ngày</span><span class="c">Meta ghi nhận: 0</span></div>
+        <div class="stat"><span class="v" data-num>3.995</span><span class="l">Lượt gỡ app</span><span class="c">GA4 · cùng cửa sổ</span></div>
+      </div>
+
+      <div class="prose">
+        <p><b>Hai điều đổi cách đọc cả báo cáo này.</b> Thứ nhất, Meta là 0,34% lượt cài của Artasy trong cửa sổ đã đo — mọi kết luận phía dưới là về lát đó, không phải về tăng trưởng của sản phẩm. Tắt hẳn Meta cũng không làm sập lượt cài; ngược lại, sửa Meta cho tốt cũng không kéo được đường tăng trưởng.</p>
+        <p>Thứ hai, <b>app có tín hiệu giá trị đo được — chỉ Meta không nhận được nó.</b> 255 đến 281 lượt mua mỗi 30 ngày nằm trong GA4, trong khi Meta ghi 0 lượt mua suốt sáu tháng. Câu đúng không phải "không đo được giá trị" mà là "Meta đang mù giá trị", và đó là thứ sửa được.</p>
+        <p class="chart-note" style="font-family:var(--sans);font-size:13.5px;color:var(--n500);max-width:66ch">Giới hạn: đây là một cửa sổ 30 ngày, không ngoại suy ra cả kỳ. Tỉ trọng Meta ở những tháng chi mạnh (tháng 5 đến tháng 7) có thể cao hơn 0,34% — chưa kéo GA4 theo ngày để dựng chuỗi. Nguồn: <a class="source-link" href="../../knowledge-base/product/event-tracking.md">event-tracking.md</a>, đối chiếu với <code>artasy-68fd4.analytics_479360879</code> ngày 10/09/2026.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 02 ══════════ -->
+    <section class="chapter" id="ch-02">
+      <div class="chapter-anchor">
+        <span class="chapter-number">02</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Tiền chảy vào bản chưa ai kiểm chứng</h2>
+      </div>
+      <p class="chapter-lead prose">Giả thuyết dễ nghĩ nhất là "đội đã chuyển tiền sang tuyến creative kém hơn". Dữ liệu bác điều đó — nhưng câu trả lời đúng không phải "giá tự đắt lên". Video đã chạy qua thì giá gần như đứng yên; mức tăng nằm ở một nửa ngân sách đổ vào bản chưa từng chạy ngày nào.</p>
+
+      <div class="figure wide reveal">
+        <h3 class="chart-title">Video đã chạy qua chỉ đắt thêm 5%; nửa ngân sách còn lại vào bản chưa từng chạy</h3>
+        <p class="chart-sub">Giá mỗi lượt cài, US × iOS, nửa đầu (13/03 – 12/06) so nửa sau (13/06 – 12/09). Chia theo tiêu chí "video này đã có lịch sử ở nửa đầu chưa" — ba video đã chạy qua (<b>Chó sofa</b>, <b>Nấm 2</b>, <b>Bé bán diêm</b>) so với mười video tung mới tháng 8–9. Đơn vị: đồng.</p>
+        <div class="chart-box"><canvas id="cSlope"></canvas></div>
+        <p class="chart-note">Nguồn: <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/Cleaned/paid_ads_AA_fb_cleaned.csv">paid_ads_AA_fb_cleaned.csv</a> · trục cắt tại 25.000 để thấy độ dốc; nhóm chưa từng chạy không có điểm ở nửa đầu vì chưa tồn tại</p>
+      </div>
+
+      <div class="statstrip reveal">
+        <div class="stat"><span class="v acc" data-num>+5,1%</span><span class="l">Video đã chạy qua</span><span class="c">30.699 → 32.257 ₫</span></div>
+        <div class="stat"><span class="v" data-num>51,2%</span><span class="l">Ngân sách nửa sau vào bản chưa từng chạy</span><span class="c">16,54 triệu ₫ · 10 video</span></div>
+        <div class="stat"><span class="v" style="color:var(--neg)" data-num>70.379 ₫</span><span class="l">Giá của nhóm chưa từng chạy</span><span class="c">gấp 2,2 lần nhóm đã chín</span></div>
+        <div class="stat"><span class="v" data-num>3 / 13</span><span class="l">Video nửa sau có lịch sử từ nửa đầu</span><span class="c">23 video nửa đầu đã ngừng</span></div>
+      </div>
+
+      <div class="prose">
+        <p><b>Đính chính so với bản đầu.</b> Bản đầu chia hai rổ "Chó sofa" và "phần còn lại", rồi gọi mức tăng bên trong rổ thứ hai là hiệu ứng <i>giá</i>. Sai nhãn: rổ đó đổi gần hết thành phần giữa hai nửa — 99,1% tiền của nó ở nửa sau chảy vào video không tồn tại ở nửa đầu. Đó là cơ cấu, không phải giá.</p>
+      </div>
+
+      <div class="callout reveal">
+        <span class="lbl">Hệ quả cho việc ra quyết định</span>
+        <p>Đừng đổi tuyến nội dung, và cũng đừng đổ lỗi cho giá thị trường. Việc cần siết là kỷ luật cấp tiền: đặt trần cho bản chưa kiểm chứng, thay vì để một nửa ngân sách chảy vào mười video cùng lúc.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 03 ══════════ -->
+    <section class="chapter" id="ch-03">
+      <div class="chapter-anchor">
+        <span class="chapter-number">03</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Hai bản trúng, ba mươi bảy bản trượt</h2>
+      </div>
+      <p class="chapter-lead prose">Nhìn từng video một thay vì nhìn trung bình. Phân bố cho thấy điều mà con số trung bình 40.224 giấu đi: đây không phải một tuyến nội dung tốt, đây là hai video may.</p>
+
+      <div class="figure wide reveal">
+        <h3 class="chart-title">Chỉ 2 trên 39 video đạt ngưỡng mục tiêu; 10 video vượt ngưỡng cắt lỗ</h3>
+        <p class="chart-sub">Mỗi chấm là một video. Trục ngang: giá mỗi lượt cài (đồng, thang log). Kích thước chấm theo chi tiêu. Bảy video không có lượt cài nào nên không nằm trên trục — chúng nằm ở dải dưới cùng.</p>
+        <div class="chart-box tall"><canvas id="cStrip"></canvas></div>
+        <p class="chart-note">n = 39 video US × iOS · Nguồn: <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/meta_creative_snapshot_AA_2026-03-13_2026-09-12.csv">meta_creative_snapshot_AA_2026-03-13_2026-09-12.csv</a></p>
+      </div>
+
+      <div class="prose">
+        <p>Tuyến "cozy — nhân vật dễ thương" nhìn tổng thể cho giá 32.971 đồng, đẹp hơn mức chung. Nhưng bỏ đúng hai video thắng ra, hai mươi video cozy còn lại tiêu 9,63 triệu đổi 190 lượt cài — giá 50.682 đồng, tệ hơn mức chung. Tỉ lệ trúng của chính tuyến đó là 2 trên 22.</p>
+        <p>Nói cách khác: thứ thắng là hai video cụ thể, không phải tuyến nội dung. Giao đội sản xuất "làm thêm bốn bản cùng tuyến" là giao một chỉ tiêu mà lịch sử của chính tuyến đó chưa từng đạt ngoài hai lần.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 04 — SIGNATURE ══════════ -->
+    <section class="chapter" id="ch-04">
+      <div class="chapter-anchor">
+        <span class="chapter-number">04</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Giây đầu tiên</h2>
+      </div>
+      <p class="chapter-lead prose">Đây là đúng thứ người Mỹ nhìn thấy khi cuộn feed lúc nửa đêm. Xếp cạnh nhau, khác biệt không cần giải thích: hai video thắng sáng, có bàn tay, có chuyển động. Video đắt nhất kỳ là một căn phòng tối và một dòng chữ mảnh.</p>
+
+      <div class="figure wide" style="margin-bottom:0">
+        <h3 class="chart-title">Đường cong giữ chân của sáu video, vẽ chung một thang</h3>
+        <p class="chart-sub">Dưới mỗi khung hình là tỉ lệ người còn xem theo từng giây; năm video còn lại vẽ mờ phía sau làm nền so sánh. Trục dọc 0–100% dùng chung cho cả sáu ô. Mẫu số là lượt phát, không phải lượt hiển thị.</p>
+      </div>
+      <div class="feedstrip reveal wide">
+        <div class="feedrail">
+          <figure class="feedcard win" style="margin:0">
+            <div class="feedframe"><span class="feedbadge">Thắng</span><img src="assets/creative/cz2-f1.jpg" width="194" height="345" loading="lazy" decoding="async" alt="Khung hình đầu video CZ2: bàn làm việc hồng sáng, tay mở bao iPad, chữ đậm 'Let's color a late night page'"></div>
+            <figcaption class="feedmeta">
+              <div class="feedname">CZ2</div>
+              <div class="feedcpi" data-num>21.775 ₫</div>
+              <div class="feedplay">94,7% hiển thị thành lượt xem</div>
+              <div class="sparkwrap"><svg class="spark" viewBox="0 0 194 46" width="194" height="46" role="img" aria-label="Đường cong giữ chân của CZ2, năm video còn lại vẽ mờ làm nền, chung thang 0–100%"><polyline points="0.0,3.0 9.2,14.2 18.5,26.2 27.7,29.4 37.0,32.2 46.2,34.2 55.4,35.4 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,39.0 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,42.2 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,12.2 18.5,28.6 27.7,33.0 37.0,36.2 46.2,38.2 55.4,39.0 64.7,39.4 73.9,39.8 83.1,40.6 92.4,41.0 101.6,41.4 110.9,41.4 120.1,41.8 129.3,41.8 138.6,43.0 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,8.6 18.5,22.6 27.7,28.6 37.0,33.0 46.2,37.0 55.4,37.8 64.7,38.6 73.9,39.4 83.1,39.8 92.4,40.6 101.6,40.6 110.9,41.0 120.1,41.4 129.3,41.4 138.6,41.8 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,13.4 18.5,24.6 27.7,29.4 37.0,31.4 46.2,32.6 55.4,33.8 64.7,35.0 73.9,35.8 83.1,36.6 92.4,37.0 101.6,37.4 110.9,37.8 120.1,38.2 129.3,38.2 138.6,38.2 147.8,39.4 157.0,40.6 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,7.8 18.5,15.8 27.7,21.4 37.0,23.8 46.2,25.4 55.4,27.4 64.7,30.6 73.9,31.4 83.1,32.6 92.4,33.8 101.6,34.2 110.9,34.6 120.1,34.6 129.3,35.0 138.6,35.4 147.8,36.6 157.0,37.0 166.3,37.4 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polygon points="0.0,3.0 9.2,12.2 18.5,27.0 27.7,31.0 37.0,33.4 46.2,34.6 55.4,35.8 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,38.6 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,41.4 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0 194,43 0,43" fill="rgba(255,95,196,.11)"/><polyline points="0.0,3.0 9.2,12.2 18.5,27.0 27.7,31.0 37.0,33.4 46.2,34.6 55.4,35.8 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,38.6 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,41.4 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+            </figcaption>
+          </figure>
+          <figure class="feedcard win" style="margin:0">
+            <div class="feedframe"><span class="feedbadge">Thắng</span><img src="assets/creative/cho-sofa-f1.jpg" width="194" height="345" loading="lazy" decoding="async" alt="Khung hình đầu video Chó sofa: bàn hồng sáng có hoa tulip, tay cầm bao iPad, chữ 'Late night cozy coloring on my iPad'"></div>
+            <figcaption class="feedmeta">
+              <div class="feedname">Chó sofa</div>
+              <div class="feedcpi" data-num>31.035 ₫</div>
+              <div class="feedplay">93,1% hiển thị thành lượt xem</div>
+              <div class="sparkwrap"><svg class="spark" viewBox="0 0 194 46" width="194" height="46" role="img" aria-label="Đường cong giữ chân của Chó sofa, năm video còn lại vẽ mờ làm nền, chung thang 0–100%"><polyline points="0.0,3.0 9.2,12.2 18.5,27.0 27.7,31.0 37.0,33.4 46.2,34.6 55.4,35.8 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,38.6 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,41.4 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,12.2 18.5,28.6 27.7,33.0 37.0,36.2 46.2,38.2 55.4,39.0 64.7,39.4 73.9,39.8 83.1,40.6 92.4,41.0 101.6,41.4 110.9,41.4 120.1,41.8 129.3,41.8 138.6,43.0 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,8.6 18.5,22.6 27.7,28.6 37.0,33.0 46.2,37.0 55.4,37.8 64.7,38.6 73.9,39.4 83.1,39.8 92.4,40.6 101.6,40.6 110.9,41.0 120.1,41.4 129.3,41.4 138.6,41.8 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,13.4 18.5,24.6 27.7,29.4 37.0,31.4 46.2,32.6 55.4,33.8 64.7,35.0 73.9,35.8 83.1,36.6 92.4,37.0 101.6,37.4 110.9,37.8 120.1,38.2 129.3,38.2 138.6,38.2 147.8,39.4 157.0,40.6 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,7.8 18.5,15.8 27.7,21.4 37.0,23.8 46.2,25.4 55.4,27.4 64.7,30.6 73.9,31.4 83.1,32.6 92.4,33.8 101.6,34.2 110.9,34.6 120.1,34.6 129.3,35.0 138.6,35.4 147.8,36.6 157.0,37.0 166.3,37.4 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polygon points="0.0,3.0 9.2,14.2 18.5,26.2 27.7,29.4 37.0,32.2 46.2,34.2 55.4,35.4 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,39.0 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,42.2 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0 194,43 0,43" fill="rgba(255,95,196,.11)"/><polyline points="0.0,3.0 9.2,14.2 18.5,26.2 27.7,29.4 37.0,32.2 46.2,34.2 55.4,35.4 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,39.0 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,42.2 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+            </figcaption>
+          </figure>
+          <figure class="feedcard" style="margin:0">
+            <div class="feedframe"><span class="feedbadge">Giữa</span><img src="assets/creative/romanticize-f1.jpg" width="194" height="345" loading="lazy" decoding="async" alt="Khung hình đầu video Romanticize resting: iPad màn hồng rực trong phòng tối, chữ đậm lớn"></div>
+            <figcaption class="feedmeta">
+              <div class="feedname">Romanticize resting</div>
+              <div class="feedcpi" data-num>54.209 ₫</div>
+              <div class="feedplay">96,7% hiển thị thành lượt xem</div>
+              <div class="sparkwrap"><svg class="spark" viewBox="0 0 194 46" width="194" height="46" role="img" aria-label="Đường cong giữ chân của Romanticize resting, năm video còn lại vẽ mờ làm nền, chung thang 0–100%"><polyline points="0.0,3.0 9.2,12.2 18.5,27.0 27.7,31.0 37.0,33.4 46.2,34.6 55.4,35.8 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,38.6 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,41.4 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,14.2 18.5,26.2 27.7,29.4 37.0,32.2 46.2,34.2 55.4,35.4 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,39.0 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,42.2 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,8.6 18.5,22.6 27.7,28.6 37.0,33.0 46.2,37.0 55.4,37.8 64.7,38.6 73.9,39.4 83.1,39.8 92.4,40.6 101.6,40.6 110.9,41.0 120.1,41.4 129.3,41.4 138.6,41.8 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,13.4 18.5,24.6 27.7,29.4 37.0,31.4 46.2,32.6 55.4,33.8 64.7,35.0 73.9,35.8 83.1,36.6 92.4,37.0 101.6,37.4 110.9,37.8 120.1,38.2 129.3,38.2 138.6,38.2 147.8,39.4 157.0,40.6 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,7.8 18.5,15.8 27.7,21.4 37.0,23.8 46.2,25.4 55.4,27.4 64.7,30.6 73.9,31.4 83.1,32.6 92.4,33.8 101.6,34.2 110.9,34.6 120.1,34.6 129.3,35.0 138.6,35.4 147.8,36.6 157.0,37.0 166.3,37.4 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polygon points="0.0,3.0 9.2,12.2 18.5,28.6 27.7,33.0 37.0,36.2 46.2,38.2 55.4,39.0 64.7,39.4 73.9,39.8 83.1,40.6 92.4,41.0 101.6,41.4 110.9,41.4 120.1,41.8 129.3,41.8 138.6,43.0 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0 194,43 0,43" fill="rgba(160,160,170,.08)"/><polyline points="0.0,3.0 9.2,12.2 18.5,28.6 27.7,33.0 37.0,36.2 46.2,38.2 55.4,39.0 64.7,39.4 73.9,39.8 83.1,40.6 92.4,41.0 101.6,41.4 110.9,41.4 120.1,41.8 129.3,41.8 138.6,43.0 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="var(--n100)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+            </figcaption>
+          </figure>
+          <figure class="feedcard" style="margin:0">
+            <div class="feedframe"><span class="feedbadge">Thua</span><img src="assets/creative/healthy-hobby-f1.jpg" width="194" height="345" loading="lazy" decoding="async" alt="Khung hình đầu video Healthy hobby: rất tối, bao iPad xám chiếm phần lớn khung, không thấy sản phẩm"></div>
+            <figcaption class="feedmeta">
+              <div class="feedname">Healthy hobby</div>
+              <div class="feedcpi" data-num>81.333 ₫</div>
+              <div class="feedplay">97,5% hiển thị thành lượt xem</div>
+              <div class="sparkwrap"><svg class="spark" viewBox="0 0 194 46" width="194" height="46" role="img" aria-label="Đường cong giữ chân của Healthy hobby, năm video còn lại vẽ mờ làm nền, chung thang 0–100%"><polyline points="0.0,3.0 9.2,12.2 18.5,27.0 27.7,31.0 37.0,33.4 46.2,34.6 55.4,35.8 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,38.6 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,41.4 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,14.2 18.5,26.2 27.7,29.4 37.0,32.2 46.2,34.2 55.4,35.4 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,39.0 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,42.2 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,12.2 18.5,28.6 27.7,33.0 37.0,36.2 46.2,38.2 55.4,39.0 64.7,39.4 73.9,39.8 83.1,40.6 92.4,41.0 101.6,41.4 110.9,41.4 120.1,41.8 129.3,41.8 138.6,43.0 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,13.4 18.5,24.6 27.7,29.4 37.0,31.4 46.2,32.6 55.4,33.8 64.7,35.0 73.9,35.8 83.1,36.6 92.4,37.0 101.6,37.4 110.9,37.8 120.1,38.2 129.3,38.2 138.6,38.2 147.8,39.4 157.0,40.6 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,7.8 18.5,15.8 27.7,21.4 37.0,23.8 46.2,25.4 55.4,27.4 64.7,30.6 73.9,31.4 83.1,32.6 92.4,33.8 101.6,34.2 110.9,34.6 120.1,34.6 129.3,35.0 138.6,35.4 147.8,36.6 157.0,37.0 166.3,37.4 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polygon points="0.0,3.0 9.2,8.6 18.5,22.6 27.7,28.6 37.0,33.0 46.2,37.0 55.4,37.8 64.7,38.6 73.9,39.4 83.1,39.8 92.4,40.6 101.6,40.6 110.9,41.0 120.1,41.4 129.3,41.4 138.6,41.8 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0 194,43 0,43" fill="rgba(160,160,170,.08)"/><polyline points="0.0,3.0 9.2,8.6 18.5,22.6 27.7,28.6 37.0,33.0 46.2,37.0 55.4,37.8 64.7,38.6 73.9,39.4 83.1,39.8 92.4,40.6 101.6,40.6 110.9,41.0 120.1,41.4 129.3,41.4 138.6,41.8 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="var(--n100)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+            </figcaption>
+          </figure>
+          <figure class="feedcard" style="margin:0">
+            <div class="feedframe"><span class="feedbadge">Thua</span><img src="assets/creative/slay-girl-f1.jpg" width="194" height="345" loading="lazy" decoding="async" alt="Khung hình đầu video Slay girl: phòng hồng, hai màn hình, tay với lấy bao iPad"></div>
+            <figcaption class="feedmeta">
+              <div class="feedname">Slay girl</div>
+              <div class="feedcpi" data-num>95.673 ₫</div>
+              <div class="feedplay">71,8% hiển thị thành lượt xem</div>
+              <div class="sparkwrap"><svg class="spark" viewBox="0 0 194 46" width="194" height="46" role="img" aria-label="Đường cong giữ chân của Slay girl, năm video còn lại vẽ mờ làm nền, chung thang 0–100%"><polyline points="0.0,3.0 9.2,12.2 18.5,27.0 27.7,31.0 37.0,33.4 46.2,34.6 55.4,35.8 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,38.6 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,41.4 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,14.2 18.5,26.2 27.7,29.4 37.0,32.2 46.2,34.2 55.4,35.4 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,39.0 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,42.2 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,12.2 18.5,28.6 27.7,33.0 37.0,36.2 46.2,38.2 55.4,39.0 64.7,39.4 73.9,39.8 83.1,40.6 92.4,41.0 101.6,41.4 110.9,41.4 120.1,41.8 129.3,41.8 138.6,43.0 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,8.6 18.5,22.6 27.7,28.6 37.0,33.0 46.2,37.0 55.4,37.8 64.7,38.6 73.9,39.4 83.1,39.8 92.4,40.6 101.6,40.6 110.9,41.0 120.1,41.4 129.3,41.4 138.6,41.8 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,7.8 18.5,15.8 27.7,21.4 37.0,23.8 46.2,25.4 55.4,27.4 64.7,30.6 73.9,31.4 83.1,32.6 92.4,33.8 101.6,34.2 110.9,34.6 120.1,34.6 129.3,35.0 138.6,35.4 147.8,36.6 157.0,37.0 166.3,37.4 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polygon points="0.0,3.0 9.2,13.4 18.5,24.6 27.7,29.4 37.0,31.4 46.2,32.6 55.4,33.8 64.7,35.0 73.9,35.8 83.1,36.6 92.4,37.0 101.6,37.4 110.9,37.8 120.1,38.2 129.3,38.2 138.6,38.2 147.8,39.4 157.0,40.6 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0 194,43 0,43" fill="rgba(160,160,170,.08)"/><polyline points="0.0,3.0 9.2,13.4 18.5,24.6 27.7,29.4 37.0,31.4 46.2,32.6 55.4,33.8 64.7,35.0 73.9,35.8 83.1,36.6 92.4,37.0 101.6,37.4 110.9,37.8 120.1,38.2 129.3,38.2 138.6,38.2 147.8,39.4 157.0,40.6 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="var(--n100)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+            </figcaption>
+          </figure>
+          <figure class="feedcard" style="margin:0">
+            <div class="feedframe"><span class="feedbadge">Thua</span><img src="assets/creative/artist-sound-f1.jpg" width="194" height="345" loading="lazy" decoding="async" alt="Khung hình đầu video Artist Sound: căn phòng tối không có người, chữ serif mảnh 'Summer Night coloring hobby'"></div>
+            <figcaption class="feedmeta">
+              <div class="feedname">Artist Sound</div>
+              <div class="feedcpi" data-num>143.348 ₫</div>
+              <div class="feedplay" style="color:var(--neg)">27,9% hiển thị thành lượt xem</div>
+              <div class="sparkwrap"><svg class="spark" viewBox="0 0 194 46" width="194" height="46" role="img" aria-label="Đường cong giữ chân của Artist Sound, năm video còn lại vẽ mờ làm nền, chung thang 0–100%"><polyline points="0.0,3.0 9.2,12.2 18.5,27.0 27.7,31.0 37.0,33.4 46.2,34.6 55.4,35.8 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,38.6 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,41.4 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,14.2 18.5,26.2 27.7,29.4 37.0,32.2 46.2,34.2 55.4,35.4 64.7,36.6 73.9,37.4 83.1,38.2 92.4,38.6 101.6,39.0 110.9,39.0 120.1,39.4 129.3,39.8 138.6,39.8 147.8,40.6 157.0,42.2 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,12.2 18.5,28.6 27.7,33.0 37.0,36.2 46.2,38.2 55.4,39.0 64.7,39.4 73.9,39.8 83.1,40.6 92.4,41.0 101.6,41.4 110.9,41.4 120.1,41.8 129.3,41.8 138.6,43.0 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,8.6 18.5,22.6 27.7,28.6 37.0,33.0 46.2,37.0 55.4,37.8 64.7,38.6 73.9,39.4 83.1,39.8 92.4,40.6 101.6,40.6 110.9,41.0 120.1,41.4 129.3,41.4 138.6,41.8 147.8,43.0 157.0,43.0 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polyline points="0.0,3.0 9.2,13.4 18.5,24.6 27.7,29.4 37.0,31.4 46.2,32.6 55.4,33.8 64.7,35.0 73.9,35.8 83.1,36.6 92.4,37.0 101.6,37.4 110.9,37.8 120.1,38.2 129.3,38.2 138.6,38.2 147.8,39.4 157.0,40.6 166.3,43.0 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="rgba(120,120,130,.22)" stroke-width="1"/><polygon points="0.0,3.0 9.2,7.8 18.5,15.8 27.7,21.4 37.0,23.8 46.2,25.4 55.4,27.4 64.7,30.6 73.9,31.4 83.1,32.6 92.4,33.8 101.6,34.2 110.9,34.6 120.1,34.6 129.3,35.0 138.6,35.4 147.8,36.6 157.0,37.0 166.3,37.4 175.5,43.0 184.8,43.0 194.0,43.0 194,43 0,43" fill="rgba(160,160,170,.08)"/><polyline points="0.0,3.0 9.2,7.8 18.5,15.8 27.7,21.4 37.0,23.8 46.2,25.4 55.4,27.4 64.7,30.6 73.9,31.4 83.1,32.6 92.4,33.8 101.6,34.2 110.9,34.6 120.1,34.6 129.3,35.0 138.6,35.4 147.8,36.6 157.0,37.0 166.3,37.4 175.5,43.0 184.8,43.0 194.0,43.0" fill="none" stroke="var(--n100)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+      <p class="scroll-hint">← cuộn ngang để xem hết 6 video · đường cong dưới mỗi khung là tỉ lệ người còn xem theo từng giây</p>
+
+      <div class="figure wide reveal" style="margin-top:var(--space-xl)">
+        <h3 class="chart-title">Khung hình đầu quyết định 72% hiển thị có thành lượt xem hay không</h3>
+        <p class="chart-sub">Tỉ lệ hiển thị chuyển thành một lượt phát video. Năm video có khung đầu sáng và có chuyển động đều ở 72–98%. Video <b>Artist Sound</b> — phòng tối, tĩnh, chữ serif mảnh — chỉ 27,9%: gần ba phần tư số người được phục vụ quảng cáo chưa từng xem lấy một giây.</p>
+        <div class="chart-box"><canvas id="cPlay"></canvas></div>
+        <p class="chart-note">Nguồn: <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/meta_creative_snapshot_AA_2026-03-13_2026-09-12.csv">meta_creative_snapshot_AA_2026-03-13_2026-09-12.csv</a> · khung hình trích bằng <code>scripts/meta_ads_creative_extract.py</code></p>
+      </div>
+
+      <div class="callout reveal">
+        <span class="lbl">Vì sao đường cong giữ chân của Artist Sound gây hiểu nhầm</span>
+        <p>Đường cong của Artist Sound trông tốt nhất kỳ — sau ba giây vẫn còn 54% người xem, trong khi hai video thắng chỉ còn 30–34%. Nhưng mẫu số của đường cong là <em>lượt phát</em>, mà chỉ 27,9% hiển thị của nó thành lượt phát. Nó đang mô tả 28% người nhiệt tình nhất đã tự chọn ở lại. Vấn đề nằm ở khung hình đầu, không nằm ở đoạn giữa.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 05 ══════════ -->
+    <section class="chapter" id="ch-05">
+      <div class="chapter-anchor">
+        <span class="chapter-number">05</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Sáu creative, sáu chẩn đoán</h2>
+      </div>
+      <p class="chapter-lead prose">Bóc từng video: khung hình đầu, thời điểm sản phẩm xuất hiện, độ dài, lời mời cuối. Mỗi dòng là một thứ có thể sửa được ở bản sản xuất tiếp theo.</p>
+
+      <div class="tear reveal">
+
+        <div class="tearrow">
+          <div class="tearname">CZ2<span class="tag win">Thắng · 25 giây</span></div>
+          <div class="tearwhat"><b>Khung đầu:</b> bàn hồng sáng, tay đang mở bao iPad, chữ đậm có viền <i>"Let's color a late night page"</i> — giữ nguyên trên màn suốt 15 giây đầu. <b>Sản phẩm xuất hiện giây 3.</b> Không lời thoại, chỉ nhạc. Câu mở nói đúng việc người xem sắp thấy, và nói đủ lâu để người vào muộn vẫn đọc kịp.</div>
+          <div class="tearnum">21.775 ₫<small>189 lượt cài · CVR 70,3%</small></div>
+        </div>
+
+        <div class="tearrow">
+          <div class="tearname">Chó sofa<span class="tag win">Thắng · 25 giây</span></div>
+          <div class="tearwhat"><b>Khung đầu:</b> cùng bối cảnh, thêm bình tulip và đèn ngủ. <b>Giây 2 quay thẳng vào màn hình iPad và bấm icon Artasy</b> — người xem biết ngay đang bán app gì. Phần sau là 20 giây tô màu liền mạch. <b>Điểm trừ:</b> câu kết là <i>"See full artwork in comments"</i> — lời mời của bài đăng thường, không phải lời mời cài app.</div>
+          <div class="tearnum">31.035 ₫<small>645 lượt cài · CVR 55,5%</small></div>
+        </div>
+
+        <div class="tearrow">
+          <div class="tearname">Romanticize resting<span class="tag">Giữa · 14,5 giây</span></div>
+          <div class="tearwhat"><b>Khung đầu:</b> chữ đậm rất lớn <i>"FINALLY an app for girls who romanticize resting"</i>, icon Artasy hiện ngay trên màn iPad. Đọc được ở khổ nhỏ, nói thẳng là một app. Nhưng rơi 75% trong 3 giây đầu và chỉ còn 3% ở giây 14 — <b>câu mở hứa một cảm giác, phần sau không chứng minh bằng sản phẩm.</b> <b>Cảnh báo:</b> có bao thuốc lá Marlboro trong khung.</div>
+          <div class="tearnum">54.209 ₫<small>117 lượt cài · CVR 21,5%</small></div>
+        </div>
+
+        <div class="tearrow">
+          <div class="tearname">Healthy hobby<span class="tag">Thua · 15 giây</span></div>
+          <div class="tearwhat"><b>Khung đầu tối và rối:</b> bao iPad màu xám chiếm 70% khung, không thấy sản phẩm, không thấy màu. Chữ <i>"pov: you finally stick with one healthy hobby"</i> đè lên vùng tối nhất. <b>Cảnh báo:</b> lại có bao thuốc Marlboro trong khung — ngay dưới dòng chữ nói về thói quen lành mạnh.</div>
+          <div class="tearnum">81.333 ₫<small>15 lượt cài · CVR 17,4%</small></div>
+        </div>
+
+        <div class="tearrow">
+          <div class="tearname">Slay girl<span class="tag">Thua · 26 giây</span></div>
+          <div class="tearwhat"><b>Lỗi không nằm ở hình, nằm ở lời mời.</b> Giữa video hiện mã giảm giá <i>NAOMII30Y — giảm giá gói năm</i>. Đây là video quảng bá khuyến mãi cho người đã dùng app, nhưng được chạy như quảng cáo cài mới. Kết quả đúng như dự đoán: tỉ lệ bấm 5,29% (cao gấp 4 lần video thắng) nhưng chỉ 5,2% người bấm cài app. <b>Người xem bấm vì mã giảm giá, không vì muốn tải app.</b></div>
+          <div class="tearnum">95.673 ₫<small>25 lượt cài · CVR 5,2%</small></div>
+        </div>
+
+        <div class="tearrow">
+          <div class="tearname">Artist Sound<span class="tag">Thua · 36 giây</span></div>
+          <div class="tearwhat"><b>Khung đầu:</b> căn phòng tối, không người, không chuyển động, chữ serif mảnh nhạt <i>"Summer Night — coloring hobby"</i>. <b>Sản phẩm chỉ xuất hiện quanh giây 20.</b> Dài 36 giây trong khi hai video thắng chỉ 25 giây. Nội dung là một bài tự sự năm bước (<i>browsing artist book → expose myself to styles → get inspired → start experimenting</i>) — hay để xem, không nói cho người xem biết có thứ gì để tải.</div>
+          <div class="tearnum">143.348 ₫<small>13 lượt cài · CVR 2,3%</small></div>
+        </div>
+
+      </div>
+
+      <div class="figure wide reveal" style="margin-top:var(--space-xl)">
+        <h3 class="chart-title">Bấm nhiều mà không cài là dấu hiệu nhận ra video hỏng từ ngày thứ hai</h3>
+        <p class="chart-sub">Trục ngang: tỉ lệ bấm vào liên kết. Trục dọc: trong 100 người bấm, bao nhiêu người cài app. Hai nhóm tách hẳn nhau — không cần đợi đủ lượt cài mới biết.</p>
+        <div class="chart-box"><canvas id="cScatter"></canvas></div>
+        <p class="chart-note">22 video có chi ≥ 250.000 đồng · Nguồn: <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/meta_creative_snapshot_AA_2026-03-13_2026-09-12.csv">meta_creative_snapshot_AA_2026-03-13_2026-09-12.csv</a></p>
+      </div>
+    </section>
+
+    <!-- ══════════ 06 ══════════ -->
+    <section class="chapter" id="ch-06">
+      <div class="chapter-anchor">
+        <span class="chapter-number">06</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Vị trí hiển thị</h2>
+      </div>
+      <p class="chapter-lead prose">Adset để Meta tự phân bổ vị trí. Ba mươi sáu phần trăm ngân sách chảy vào những nơi đắt gấp đôi ngưỡng cắt lỗ mà không ai chặn.</p>
+
+      <div class="figure wide reveal">
+        <h3 class="chart-title">Facebook Reels đắt gấp 3,6 lần Instagram Reels ở cùng thị trường</h3>
+        <p class="chart-sub">Giá mỗi lượt cài theo vị trí, US × iOS, kỳ 13/03 – 12/09/2026. Dải màu phía sau là hai vùng ngưỡng đã đặt tên trong báo cáo gốc. Đơn vị: nghìn đồng. Cột gạch chéo gộp 13 vị trí nhỏ (45 lượt cài) để không ai tưởng có thứ bị giấu — trong đó Facebook Stories một mình tiêu 384.938 ₫ đổi đúng 1 lượt cài, Instream Video 520.815 ₫ đổi 4 lượt, số quá nhỏ để vẽ riêng.</p>
+        <div class="chart-box tall"><canvas id="cPlace"></canvas></div>
+        <p class="chart-note">Nguồn: <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/Meta/meta_placement_daily_AA_2026-03-01_2026-09-12.csv">meta_placement_daily_AA_2026-03-01_2026-09-12.csv</a></p>
+      </div>
+
+      <div class="prose">
+        <p><b>Giới hạn của biểu đồ này:</b> đây là kết quả phân bổ tự động của Meta, không phải thí nghiệm có đối chứng. Instagram Reels nhận 55% ngân sách nên giá của nó gần với giá phần rẻ nhất. Vì vậy khuyến nghị đi kèm một adset đối chứng vẫn để vị trí tự động — nếu adset khoá Reels lại đắt hơn, bảng này chỉ đang phản ánh cách Meta chia tiền chứ không phản ánh chất lượng vị trí.</p>
+      </div>
+    </section>
+
+    <!-- ══════════ 07 ══════════ -->
+    <section class="chapter" id="ch-07">
+      <div class="chapter-anchor">
+        <span class="chapter-number">07</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Việc cần quyết</h2>
+      </div>
+      <p class="chapter-lead prose">Bốn việc, mỗi việc kèm điều kiện để biết mình sai. Tài khoản đang tắt hoàn toàn từ 11/09 nên chưa có gì phải dừng gấp.</p>
+      <div class="callout reveal" style="margin-top:0">
+        <span class="lbl">Cổng chặn — đọc trước bốn ô dưới</span>
+        <p>Hai trong bốn việc (khoá vị trí, bật lại video thắng) đổi nội dung tuỳ câu trả lời cho bốn câu hỏi ở cuối chương. <b>Chưa có câu trả lời thì chưa cấp ngân sách.</b> Hai việc còn lại — đặt trần cho video mới và gắn lại sự kiện vào SDK — chạy được ngay.</p>
+      </div>
+
+      <div class="decks reveal">
+
+        <div class="deck">
+          <h4>Khoá vị trí cho ngân sách thăm dò</h4>
+          <dl>
+            <dt>Đã đo</dt><dd>5 vị trí ăn <span class="money">20,94 triệu ₫</span> đổi 284 lượt cài, giá 73.735 ₫. Facebook Reels riêng: 115.136 ₫.</dd>
+            <dt>Phải quyết</dt><dd>Adset thăm dò chỉ chạy Instagram Reels, giữ 1 adset đối chứng tự động.</dd>
+            <dt>Đúng khi</dt><dd><b>Giá adset thăm dò ≤ 30.000 ₫ và thấp hơn adset đối chứng</b> sau 14 ngày. (Instagram Reels cả kỳ đã là 31.765 ₫ — mốc phải chặt hơn hiện trạng mới có nghĩa.)</dd>
+            <dt>Sai khi</dt><dd>Adset khoá Reels lại đắt hơn adset tự động — lúc đó bảng vị trí chỉ phản ánh phân bổ của Meta.</dd>
+          </dl>
+        </div>
+
+        <div class="deck">
+          <h4>Đặt trần cho video mới</h4>
+          <dl>
+            <dt>Đã đo</dt><dd>Tỉ lệ trúng 2/39. Nửa sau <span class="money">16,54 triệu ₫</span> (51,2% chi) vào 10 video chưa từng chạy, giá 70.379 ₫. Riêng tháng 8 tung 7 bản cùng lúc, chiếm 85% chi tháng.</dd>
+            <dt>Phải quyết</dt><dd>Trần 500.000 ₫/bản mới, tối đa 2 bản mỗi đợt, luôn giữ 1 bản đã chín trong adset.</dd>
+            <dt>Đúng khi</dt><dd><b>Chi vào video chưa từng chạy giảm còn ≤ 25%</b> (hiện 51,2%).</dd>
+            <dt>Sai khi</dt><dd>Lô nhỏ vẫn cho tỉ lệ trúng ≤ 5% qua 10 bản — lúc đó vấn đề ở nguồn ý tưởng, không ở cách tung.</dd>
+          </dl>
+        </div>
+
+        <div class="deck">
+          <h4>Gắn lại sự kiện mua hàng vào SDK</h4>
+          <dl>
+            <dt>Đã đo</dt><dd>Meta ghi <b>0 lượt mua</b> và 80 lượt mở app trên 1.658 lượt cài suốt 6 tháng — trong khi GA4 ghi 255–281 lượt mua mỗi 30 ngày. Tín hiệu tồn tại, chỉ không về tới Meta.</dd>
+            <dt>Phải quyết</dt><dd>Gắn lại hai sự kiện để <b>đo</b> được ROAS. Trong lúc chờ, dùng <code>in_app_purchase</code> của GA4 làm thước giá trị tạm.</dd>
+            <dt>Đúng khi</dt><dd><b>≥70% lượt cài có sự kiện mở app</b> trong 3 tuần.</dd>
+            <dt>Sai khi</dt><dd>Gắn xong vẫn dưới 2 lượt mua mỗi tuần — mức chi hiện tại không đủ nuôi tối ưu theo giá trị.</dd>
+          </dl>
+        </div>
+
+        <div class="deck">
+          <h4>Bật lại hai video thắng</h4>
+          <dl>
+            <dt>Đã đo</dt><dd>Hai video duy nhất đạt ngưỡng. Nhưng quan sát gần nhất của Chó sofa là <b>40.618 ₫</b> ở tháng 8, không phải 31.035 ₫ bình quân cả vòng đời.</dd>
+            <dt>Phải quyết</dt><dd>400.000 ₫/ngày, 14 ngày, mốc neo vào quan sát gần nhất.</dd>
+            <dt>Đúng khi</dt><dd><b>Giá cả đợt ≤ 40.000 ₫.</b></dd>
+            <dt>Sai khi</dt><dd>Giá luỹ kế ngày 7 vượt 45.000 ₫ — tệp Mỹ đã bão hoà, phải mở tệp mới chứ không đổi video. <b>Không dùng tần suất làm ngưỡng cắt:</b> Chó sofa từng chạy ở tần suất 1,43 trong tháng 6 với giá 30.369 ₫, cắt theo tần suất là giết đúng tháng tốt nhất.</dd>
+          </dl>
+        </div>
+
+      </div>
+
+      <p class="chart-note" style="font-family:var(--sans);font-size:13.5px;color:var(--n500);max-width:70ch;margin-top:var(--space-md)">Không cộng bốn khoản tiền trên lại: ô thứ nhất và ô thứ hai chồng nhau 12,81 triệu ₫ (phần chi của video mới rơi vào đúng năm vị trí đề xuất cắt). Tổng tiền thực sự nằm trong vùng đắt là <b>24,83 triệu ₫</b>, không phải 37,64 triệu.</p>
+      <h3 style="font-size:19px;margin:var(--space-xl) 0 var(--space-sm)">Bốn câu phải hỏi người chạy tài khoản trước</h3>
+      <p class="chart-sub" style="max-width:64ch">Nhật ký thay đổi của Meta ghi ai làm gì lúc nào, nhưng không ghi vì sao. Bốn dữ kiện dưới đây đổi hẳn nội dung khuyến nghị nếu có lời giải.</p>
+      <table class="mini wide">
+        <thead><tr><th>Dữ kiện đã đo</th><th>Câu hỏi</th><th>Nếu câu trả lời là…</th></tr></thead>
+        <tbody>
+          <tr><td>Không chi đồng nào 30/04 – 05/05 và 26/08 – 07/09</td><td>Vì sao dừng?</td><td>Hết ngân sách tháng hoặc lỗi thanh toán → luật "chạy tối thiểu 7 ngày" đang kê ngược một ràng buộc có thật</td></tr>
+          <tr><td>Tắt campaign tháng 9 ở ngày thứ 4, lúc giá đang giảm 162.944 → 46.592 ₫</td><td>Vì sao tắt sớm?</td><td>Quyết định ngân sách → đó là lựa chọn đúng, không phải lỗi vận hành</td></tr>
+          <tr><td>Tháng 3 đến tháng 8 nhắm gần như chỉ iPad, tháng 9 mới mở sang iPhone</td><td>Vì sao chỉ iPad?</td><td>Có lý do sản phẩm → mọi so sánh giữa hai giai đoạn phải tách theo thiết bị</td></tr>
+          <tr><td>Loại đối tượng đã cài app khỏi tệp từ 05/08</td><td>Vì sao thu hẹp tệp đúng lúc đó?</td><td>Việc này trùng thời điểm giá vọt lên và chưa tách được khỏi ảnh hưởng của video mới</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <dl>
+        <dt>Sản phẩm</dt><dd>Artasy (AA)</dd>
+        <dt>Kỳ</dt><dd>13/03 – 12/09/2026 (6 tháng), số đến ngày 12/09/2026</dd>
+        <dt>Ngày báo cáo</dt><dd>13/09/2026</dd>
+        <dt>Phân tích</dt><dd>ua-paid-ads-specialist</dd>
+        <dt>Yêu cầu bởi</dt><dd>Leader MKT – LuongTD</dd>
+        <dt>Báo cáo gốc</dt><dd><a class="source-link" href="../all_ua_facebook_20260913_meta-ads-creative-analysis_2026-03_2026-09.md">all_ua_facebook_20260913_meta-ads-creative-analysis_2026-03_2026-09.md</a></dd>
+        <dt>Nguồn số</dt><dd>
+          <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/Cleaned/paid_ads_AA_fb_cleaned.csv">paid_ads_AA_fb_cleaned.csv</a> ·
+          <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/meta_creative_snapshot_AA_2026-03-13_2026-09-12.csv">meta_creative_snapshot_AA_2026-03-13_2026-09-12.csv</a> ·
+          <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/meta_creative_diag_AA_2026-03-13_2026-09-12.csv">meta_creative_diag_AA_2026-03-13_2026-09-12.csv</a> ·
+          <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/Meta/meta_placement_daily_AA_2026-03-01_2026-09-12.csv">meta_placement_daily_AA_2026-03-01_2026-09-12.csv</a>
+        </dd>
+        <dt>Khung hình</dt><dd>Trích từ video quảng cáo thật bằng <code>scripts/meta_ads_creative_extract.py</code>, khung đầu tiên của mỗi video</dd>
+      </dl>
+
+      <ul class="caveats">
+        <li><b>Mọi phán định thắng/thua ở đây là giá mỗi lượt cài, không phải giá trị.</b> Meta ghi 0 lượt mua trong 6 tháng nên Meta không phân biệt được video đem người trả tiền với video đem người rời app — dù bản thân app có 255–281 lượt mua mỗi 30 ngày đo được trong GA4.</li>
+        <li><b>"Bấm nhiều mà không cài" không phải một phát hiện độc lập.</b> Giá mỗi lượt cài bằng đúng giá hiển thị chia cho tích của tỉ lệ bấm và tỉ lệ cài, nên nói hai thành phần đó là nói lại chính con số giá. Giá trị nằm ở thời điểm: hai thành phần đọc được từ ngày thứ hai, còn giá phải đợi lượt cài tích đủ.</li>
+        <li><b>Số lượt cài là số Meta khai báo.</b> Chưa có số phía cửa hàng (Artasy chưa có chìa App Store Connect riêng, chưa khai kho báo cáo Play của nhà phát hành), nhưng GA4 đã nối ngày 10/09 và được dùng làm neo độc lập ở chương 01b. Bản đầu của báo cáo này khai nhầm là không có nguồn nào để đối chiếu.</li>
+        <li><b>Bộ kéo dữ liệu vừa được sửa lỗi nhân đôi lượt cài (13/09/2026).</b> Mọi số trên trang này là số sau sửa. Báo cáo Meta dựng trước ngày đó có thể mang lỗi cũ.</li>
+        <li><b>Ngưỡng phân loại:</b> thắng ≤ 32.179 ₫ (0,8× mức chung US iOS), thua ≥ 60.336 ₫ (1,5× mức chung); chỉ xét video chi ≥ 250.000 ₫.</li>
+        <li><b>Đường cong giữ chân lấy lượt phát làm mẫu số, không phải lượt hiển thị</b> — không so ngang giữa các video có tỉ lệ phát khác nhau (xem chương 04).</li>
+        <li><b>Chưa loại hết biến ngoại sinh.</b> Đã loại được giả thuyết "đấu giá chung đắt lên" cho tháng 8 (campaign chạy video cũ giữ nguyên giá hiển thị trong cùng tháng), nhưng chưa đối chiếu với ngưỡng ngành hay với tài khoản sản phẩm khác cùng kỳ.</li>
+        <li><b>Chuỗi giá theo ngày của tháng 9 chưa ổn định</b> — ngày 12/09 vẫn có lượt cài về với 0 đồng chi, nên giá ngày đầu bị thổi lên và giá ngày 4 sẽ còn giảm.</li>
+      </ul>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+const CURVES = {
+  "CZ2":[100,77,40,30,24,21,18,16,14,12,11,11,10,9,8,8,6,4,0,0,0,0],
+  "Chó sofa":[100,72,42,34,27,22,19,16,14,12,11,10,10,9,8,8,6,2,0,0,0,0],
+  "Romanticize resting":[100,77,36,25,17,12,10,9,8,6,5,4,4,3,3,0,0,0,0,0,0,0],
+  "Healthy hobby":[100,86,51,36,25,15,13,11,9,8,6,6,5,4,4,3,0,0,0,0,0,0],
+  "Slay girl":[100,74,46,34,29,26,23,20,18,16,15,14,13,12,12,12,9,6,0,0,0,0],
+  "Artist Sound":[100,88,68,54,48,44,39,31,29,26,23,22,21,21,20,19,16,15,14,0,0,0]
+};
+const WINNERS = new Set(["CZ2","Chó sofa"]);
+
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+const fmt = n => new Intl.NumberFormat('vi-VN').format(Math.round(n));
+
+function baseOpts(extra){
+  const hair = css('--hairline'), n500 = css('--n500');
+  return Object.assign({
+    responsive:true, maintainAspectRatio:false,
+    animation:{duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 800},
+    plugins:{
+      legend:{display:false},
+      tooltip:{backgroundColor:css('--bg'),borderColor:hair,borderWidth:1,
+        titleFont:{family:"'JetBrains Mono'",size:12},bodyFont:{family:"'JetBrains Mono'",size:12.5},
+        padding:11,cornerRadius:4,displayColors:false}
+    },
+    scales:{
+      x:{grid:{display:false},border:{color:hair},
+         ticks:{font:{family:"'JetBrains Mono'",size:11,weight:500},color:n500}},
+      y:{grid:{display:false},border:{display:false},
+         ticks:{font:{family:"'JetBrains Mono'",size:11,weight:500},color:n500}}
+    }
+  }, extra||{});
+}
+
+const charts = [];
+function build(){
+  charts.forEach(c=>c.destroy()); charts.length=0;
+  const A=css('--accent'), N7=css('--n700'), N5=css('--n500'), N1=css('--n100'),
+        NEG=css('--neg'), HAIR=css('--hairline'), GHOST=css('--accent-ghost');
+  const NARROW = innerWidth < 720;
+
+  /* 01 — phạm vi: Show the focus */
+  charts.push(new Chart(document.getElementById('cScope'),{
+    type:'bar',
+    data:{labels:['US × iOS','GB × iOS','PH × iOS','US × Android','VN × iOS'],
+      datasets:[{data:[57.28,1.13,0.86,0.84,0.78],
+        backgroundColor:[A,N7,N7,N7,N7],borderWidth:0,barThickness:26}]},
+    options:baseOpts({indexAxis:'y',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x+' triệu ₫'}}},
+      layout:{padding:{right:24}},
+      scales:{x:{beginAtZero:true,grid:{display:false},border:{color:HAIR},
+        ticks:{font:{family:"'JetBrains Mono'",size:11},color:N5,callback:v=>v+'tr'}},
+        y:{grid:{display:false},border:{display:false},afterFit:sc=>{sc.width=134},
+          ticks:{font:{family:"'JetBrains Mono'",size:12},color:N1,crossAlign:'far'}}}})
+  }));
+
+  /* 02 — slope */
+  charts.push(new Chart(document.getElementById('cSlope'),{
+    type:'line',
+    data:{labels:['Nửa đầu','Nửa sau'],
+      datasets:[
+        {label:'Chưa từng chạy — 10 bản mới',data:[null,70379],borderColor:NEG,backgroundColor:NEG,
+          borderWidth:2.5,pointRadius:6,pointHoverRadius:8,tension:0,spanGaps:false},
+        {label:'Đã chạy qua — 3 bản',data:[30699,32257],borderColor:A,backgroundColor:A,
+          borderWidth:2.5,pointRadius:5,pointHoverRadius:7,tension:0},
+        {label:'Tổng US × iOS',data:[35683,44631],borderColor:N7,backgroundColor:N7,
+          borderWidth:1.5,borderDash:[4,4],pointRadius:3,tension:0}
+      ]},
+    options:baseOpts({
+      layout:{padding:{right:196,top:14}},
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)+' ₫'}}},
+      scales:{y:{min:25000,max:78000,grid:{display:false},border:{display:false},
+        ticks:{font:{family:"'JetBrains Mono'",size:11},color:N5,stepSize:10000,
+          callback:v=>fmt(v/1000)+'k'}},
+        x:{grid:{display:false},border:{color:HAIR},
+          ticks:{font:{family:"'JetBrains Mono'",size:12},color:N1}}}}),
+    plugins:[{id:'endlabels',afterDatasetsDraw(ch){
+      const ctx=ch.ctx; ctx.save(); ctx.font="500 11.5px 'Sora'"; ctx.textBaseline='middle';
+      ch.data.datasets.forEach((ds,i)=>{
+        const m=ch.getDatasetMeta(i).data; if(!m||!m.length) return;
+        const p=m[m.length-1];
+        ctx.fillStyle=ds.borderColor;
+        ctx.fillText(ds.label, p.x+11, p.y-9);
+        ctx.font="600 13px 'JetBrains Mono'";
+        ctx.fillText(fmt(ds.data[1])+' ₫', p.x+11, p.y+8);
+        ctx.font="500 11.5px 'Sora'";
+      });
+      ctx.restore();
+    }}]
+  }));
+
+  /* 03 — strip plot */
+  const CR = window.__CREATIVES__;
+  const withCpi = CR.filter(c=>c.cpi);
+  const pts = withCpi.map((c,i)=>({x:c.cpi, y:(i%7)*0.5 - 1.5, r:Math.max(4,Math.min(22,Math.sqrt(c.spend/1e6)*7)), _n:c.name, _s:c.spend, _i:c.inst}));
+  charts.push(new Chart(document.getElementById('cStrip'),{
+    type:'bubble',
+    data:{datasets:[{data:pts,
+      backgroundColor:pts.map(p=>p.x<=32179?'rgba(255,95,196,.78)':(p.x>=60336?'rgba(255,107,107,.5)':'rgba(113,113,122,.42)')),
+      borderColor:pts.map(p=>p.x<=32179?css('--accent'):(p.x>=60336?css('--neg'):css('--n700'))),
+      borderWidth:1}]},
+    options:baseOpts({
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        label:c=>[c.raw._n, fmt(c.raw.x)+' ₫ / lượt cài', fmt(c.raw._s)+' ₫ chi · '+c.raw._i+' lượt cài']}}},
+      scales:{
+        x:{type:'logarithmic',min:12000,max:300000,grid:{display:false},border:{color:HAIR},
+          ticks:{font:{family:"'JetBrains Mono'",size:11},color:N5,
+            callback:v=>[15000,30000,60000,120000,240000].includes(v)?fmt(v/1000)+'k':''}},
+        y:{min:-2.6,max:1.6,display:false,grid:{display:false},border:{display:false}}}}),
+    plugins:[{id:'zones',beforeDatasetsDraw(ch){
+      const {ctx,chartArea:ca,scales:{x}}=ch; if(!ca)return; ctx.save();
+      ctx.fillStyle=GHOST; ctx.fillRect(ca.left,ca.top,x.getPixelForValue(32179)-ca.left,ca.bottom-ca.top);
+      ctx.fillStyle='rgba(255,107,107,.06)'; ctx.fillRect(x.getPixelForValue(60336),ca.top,ca.right-x.getPixelForValue(60336),ca.bottom-ca.top);
+      [[32179,'ĐẠT  ≤32.179 ₫',css('--accent'),'right',-7,13],
+       [60336,'CẮT LỖ  ≥60.336 ₫',css('--neg'),'left',7,30]].forEach(([v,t,col,al,dx,dy])=>{
+        const px=x.getPixelForValue(v);
+        ctx.strokeStyle=col; ctx.setLineDash([3,3]); ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(px,ca.top); ctx.lineTo(px,ca.bottom); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle=col; ctx.font="500 10.5px 'JetBrains Mono'";
+        ctx.textAlign=al;
+        ctx.fillText(t, px+dx, ca.top+dy);
+      });
+      ctx.restore();
+    }},{id:'annot',afterDatasetsDraw(ch){
+      if(NARROW) return;
+      const {ctx,scales:{x,y}}=ch; ctx.save();
+      const mark=(name,dx,dy,txt)=>{
+        const p=ch.getDatasetMeta(0).data.find((_,i)=>pts[i]._n===name); if(!p)return;
+        ctx.strokeStyle=css('--n700'); ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+dx,p.y+dy); ctx.stroke();
+        ctx.fillStyle=css('--n300'); ctx.font="500 11.5px 'Sora'";
+        ctx.textAlign = dx<0?'right':'left';
+        ctx.fillText(txt, p.x+dx+(dx<0?-4:4), p.y+dy+4);
+      };
+      mark('Chó sofa',-18,-40,'Chó sofa — 20,0 triệu ₫, 645 lượt cài');
+      mark('Artist Sound',-20,34,'Artist Sound — đắt nhất kỳ');
+      ctx.restore();
+    }}]
+  }));
+
+  /* 04 — play rate */
+  const prNames=['Healthy hobby','Romanticize resting','CZ2','Chó sofa','Slay girl','Artist Sound'];
+  const prVals=[97.5,96.7,94.7,93.1,71.8,27.9];
+  charts.push(new Chart(document.getElementById('cPlay'),{
+    type:'bar',
+    data:{labels:prNames,datasets:[{data:prVals,
+      backgroundColor:prVals.map(v=>v<50?NEG:(v<80?'rgba(255,107,107,.4)':N7)),
+      borderWidth:0,barThickness:24}]},
+    options:baseOpts({indexAxis:'y',
+      layout:{padding:{right:60}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x+'% hiển thị thành lượt phát'}}},
+      scales:{x:{beginAtZero:true,max:100,grid:{display:false},border:{color:HAIR},
+        ticks:{font:{family:"'JetBrains Mono'",size:11},color:N5,callback:v=>v+'%'}},
+        y:{grid:{display:false},border:{display:false},afterFit:sc=>{sc.width=158},
+          ticks:{font:{family:"'Sora'",size:12.5},color:N1,crossAlign:'far'}}}}),
+    plugins:[{id:'plabels',afterDatasetsDraw(ch){
+      const ctx=ch.ctx; ctx.save(); ctx.font="600 12px 'JetBrains Mono'"; ctx.textBaseline='middle';
+      ch.getDatasetMeta(0).data.forEach((b,i)=>{
+        ctx.fillStyle = prVals[i]<50?NEG:N5;
+        ctx.fillText(prVals[i].toString().replace('.',',')+'%', b.x+8, b.y);
+      });
+      ctx.restore();
+    }}]
+  }));
+
+  /* 05 — scatter CTR vs CVR */
+  const big = CR.filter(c=>c.spend>=250000);
+  const sp = big.map(c=>({x:c.ctr_link*100, y:c.cvr*100, _n:c.name, _c:c.cpi}));
+  charts.push(new Chart(document.getElementById('cScatter'),{
+    type:'scatter',
+    data:{datasets:[{data:sp,pointRadius:6,pointHoverRadius:9,
+      backgroundColor:sp.map(p=>p._c&&p._c<=32179?css('--accent'):(p._c&&p._c>=60336?NEG:'rgba(113,113,122,.55)')),
+      borderWidth:0}]},
+    options:baseOpts({
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        label:c=>[c.raw._n,'bấm '+c.raw.x.toFixed(2).replace('.',',')+'% · cài '+c.raw.y.toFixed(1).replace('.',',')+'%',
+          c.raw._c?fmt(c.raw._c)+' ₫ / lượt cài':'không có lượt cài']}}},
+      scales:{
+        x:{min:0,max:9.5,grid:{color:'rgba(120,120,130,.08)'},border:{color:HAIR},
+          ticks:{font:{family:"'JetBrains Mono'",size:11},color:N5,callback:v=>v+'%'},
+          title:{display:true,text:'Tỉ lệ bấm vào liên kết →',color:N5,font:{family:"'Sora'",size:11.5}}},
+        y:{min:0,max:80,grid:{color:'rgba(120,120,130,.08)'},border:{display:false},
+          ticks:{font:{family:"'JetBrains Mono'",size:11},color:N5,callback:v=>v+'%'},
+          title:{display:true,text:'↑ Trong 100 người bấm, bao nhiêu người cài',color:N5,font:{family:"'Sora'",size:11.5}}}}}),
+    plugins:[{id:'sannot',afterDatasetsDraw(ch){
+      const {ctx,chartArea:ca}=ch; if(!ca||NARROW)return; ctx.save();
+      ctx.fillStyle=css('--n300'); ctx.font="500 11.5px 'Sora'";
+      ctx.textAlign='right';
+      ctx.fillText('Bấm ít, cài nhiều — video thắng', ca.left+ (ca.right-ca.left)*0.30, ca.top+22);
+      ctx.textAlign='left';
+      ctx.fillStyle=NEG;
+      ctx.fillText('Bấm nhiều, không cài — tuyến âm thanh và mã giảm giá', ca.left+(ca.right-ca.left)*0.40, ca.bottom-104);
+      ctx.strokeStyle='rgba(255,107,107,.45)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+      ctx.beginPath();
+      ctx.moveTo(ca.left+(ca.right-ca.left)*0.40, ca.bottom-98);
+      ctx.lineTo(ca.left+(ca.right-ca.left)*0.995, ca.bottom-98);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+    }}]
+  }));
+
+  /* 06 — placement */
+  const plN=['Instagram Reels','Instagram Stories','Facebook Feed','Instagram Feed','Facebook Reels','Còn lại — 13 vị trí'];
+  const plV=[31.8,50.8,62.5,62.7,115.1,37.5];
+  const plS=['32,37tr ₫ · 1.019 lượt cài','4,32tr ₫ · 85 lượt cài','7,25tr ₫ · 116 lượt cài',
+             '7,15tr ₫ · 114 lượt cài','5,64tr ₫ · 49 lượt cài','1,69tr ₫ · 45 lượt cài (gộp)'];
+  charts.push(new Chart(document.getElementById('cPlace'),{
+    type:'bar',
+    data:{labels:plN,datasets:[{data:plV,
+      backgroundColor:plV.map((v,i)=>i===5?'rgba(113,113,122,.30)':(v<=32.2?A:(v>=60.3?NEG:N7))),
+      borderColor:plV.map((v,i)=>i===5?N7:'transparent'),
+      borderWidth:plV.map((v,i)=>i===5?1:0),
+      borderDash:[3,3],barThickness:24}]},
+    options:baseOpts({indexAxis:'y',
+      layout:{padding:{right:96,top:18}},
+      plugins:{legend:{display:false},tooltip:{callbacks:{
+        label:(c)=>[fmt(c.parsed.x*1000)+' ₫ mỗi lượt cài', 'chi '+plS[c.dataIndex]]}}},
+      scales:{x:{beginAtZero:true,grid:{display:false},border:{color:HAIR},
+        ticks:{font:{family:"'JetBrains Mono'",size:11},color:N5,callback:v=>v+'k'}},
+        y:{grid:{display:false},border:{display:false},afterFit:sc=>{sc.width=158},
+          ticks:{font:{family:"'Sora'",size:12.5},color:N1,crossAlign:'far'}}}}),
+    plugins:[{id:'plzone',beforeDatasetsDraw(ch){
+      const {ctx,chartArea:ca,scales:{x}}=ch; if(!ca)return; ctx.save();
+      ctx.fillStyle=GHOST; ctx.fillRect(ca.left,ca.top,x.getPixelForValue(32.2)-ca.left,ca.bottom-ca.top);
+      ctx.fillStyle='rgba(255,107,107,.06)';
+      ctx.fillRect(x.getPixelForValue(60.3),ca.top,ca.right-x.getPixelForValue(60.3),ca.bottom-ca.top);
+      ctx.font="500 10.5px 'JetBrains Mono'";
+      ctx.fillStyle=css('--accent'); ctx.textAlign='left';
+      ctx.fillText('ĐẠT ≤32.179 ₫', ca.left+6, ca.top-9);
+      ctx.fillStyle=css('--neg');
+      ctx.fillText('CẮT LỖ ≥60.336 ₫', x.getPixelForValue(60.3)+6, ca.top-9);
+      ctx.restore();
+    }},{id:'pllabels',afterDatasetsDraw(ch){
+      const ctx=ch.ctx; ctx.save(); ctx.font="600 12px 'JetBrains Mono'"; ctx.textBaseline='middle';
+      ch.getDatasetMeta(0).data.forEach((b,i)=>{
+        ctx.fillStyle = plV[i]>=60.3?NEG:(plV[i]<=32.2?A:N5);
+        ctx.fillText(fmt(plV[i]*1000)+' ₫', b.x+8, b.y);
+      });
+      ctx.restore();
+    }}]
+  }));
+
+}
+
+/* ---- data bundle ---- */
+window.__CREATIVES__ = [{"name": "Chó sofa", "spend": 20017292, "inst": 645, "cpi": 31035, "ctr_link": 0.01259, "cvr": 0.5551}, {"name": "Romanticize resting", "spend": 6342458, "inst": 117, "cpi": 54209, "ctr_link": 0.01447, "cvr": 0.2147}, {"name": "Multi test", "spend": 5349254, "inst": 132, "cpi": 40525, "ctr_link": 0.01034, "cvr": 0.5593}, {"name": "CZ2", "spend": 4115473, "inst": 189, "cpi": 21775, "ctr_link": 0.01131, "cvr": 0.7026}, {"name": "Gấu đỏ", "spend": 3571631, "inst": 87, "cpi": 41053, "ctr_link": 0.00951, "cvr": 0.521}, {"name": "Slay girl", "spend": 2391836, "inst": 25, "cpi": 95673, "ctr_link": 0.05291, "cvr": 0.0519}, {"name": "Create more than consume", "spend": 2207497, "inst": 37, "cpi": 59662, "ctr_link": 0.01939, "cvr": 0.1689}, {"name": "Artist Sound", "spend": 1863530, "inst": 13, "cpi": 143348, "ctr_link": 0.08783, "cvr": 0.0234}, {"name": "Healthy hobby", "spend": 1219991, "inst": 15, "cpi": 81333, "ctr_link": 0.01257, "cvr": 0.1744}, {"name": "Nấm 2", "spend": 1195013, "inst": 27, "cpi": 44260, "ctr_link": 0.01182, "cvr": 0.4286}, {"name": "Voice", "spend": 1002379, "inst": 10, "cpi": 100238, "ctr_link": 0.02354, "cvr": 0.119}, {"name": "Naomii 1", "spend": 892159, "inst": 25, "cpi": 35686, "ctr_link": 0.00757, "cvr": 0.6944}, {"name": "CZ3", "spend": 888761, "inst": 21, "cpi": 42322, "ctr_link": 0.01175, "cvr": 0.4773}, {"name": "Sound", "spend": 871062, "inst": 9, "cpi": 96785, "ctr_link": 0.01481, "cvr": 0.2045}, {"name": "Cozy Moji", "spend": 572000, "inst": 7, "cpi": 81714, "ctr_link": 0.02075, "cvr": 0.1111}, {"name": "Gấu tím", "spend": 542978, "inst": 13, "cpi": 41768, "ctr_link": 0.0109, "cvr": 0.5}, {"name": "Vịt Artist", "spend": 526445, "inst": 8, "cpi": 65806, "ctr_link": 0.00952, "cvr": 0.3636}, {"name": "Bé bán diêm", "spend": 455631, "inst": 9, "cpi": 50626, "ctr_link": 0.01371, "cvr": 0.36}, {"name": "Gấu tím", "spend": 427274, "inst": 4, "cpi": 106818, "ctr_link": 0.00611, "cvr": 0.3333}, {"name": "Mèo tím", "spend": 322542, "inst": 2, "cpi": 161271, "ctr_link": 0.0138, "cvr": 0.1111}, {"name": "Nail 30Y", "spend": 295951, "inst": 6, "cpi": 49325, "ctr_link": 0.01378, "cvr": 0.3}, {"name": "Thỏ ban công", "spend": 272491, "inst": 3, "cpi": 90830, "ctr_link": 0.00876, "cvr": 0.3}, {"name": "Night sky", "spend": 242408, "inst": 5, "cpi": 48482, "ctr_link": 0.01548, "cvr": 0.3333}, {"name": "Nấm", "spend": 241124, "inst": 1, "cpi": 241124, "ctr_link": 0.01163, "cvr": 0.0833}, {"name": "Vịt vàng", "spend": 195606, "inst": 4, "cpi": 48902, "ctr_link": 0.00345, "cvr": 1.3333}, {"name": "Gấu nghe nhạc", "spend": 169223, "inst": 2, "cpi": 84612, "ctr_link": 0.00542, "cvr": 0.5}, {"name": "Gấu tím", "spend": 159007, "inst": 2, "cpi": 79504, "ctr_link": 0.00852, "cvr": 0.3333}, {"name": "Sound", "spend": 147658, "inst": 1, "cpi": 147658, "ctr_link": 0.05489, "cvr": 0.0435}, {"name": "Naomii 2", "spend": 140841, "inst": 2, "cpi": 70420, "ctr_link": 0.0082, "cvr": 0.3333}, {"name": "Mèo ngủ", "spend": 137763, "inst": 0, "cpi": null, "ctr_link": 0.00459, "cvr": 0.0}, {"name": "Mèo cửa sổ", "spend": 122780, "inst": 1, "cpi": 122780, "ctr_link": 0.01648, "cvr": 0.1111}, {"name": "Scrolling", "spend": 121704, "inst": 0, "cpi": null, "ctr_link": 0.00266, "cvr": 0.0}, {"name": "BGM sound", "spend": 73963, "inst": 1, "cpi": 73963, "ctr_link": 0.0181, "cvr": 0.25}, {"name": "Vịt vàng", "spend": 72519, "inst": 0, "cpi": null, "ctr_link": 0.00535, "cvr": 0.0}, {"name": "Chăn tulip", "spend": 37731, "inst": 0, "cpi": null, "ctr_link": 0.00565, "cvr": 0.0}, {"name": "Vịt vàng", "spend": 36117, "inst": 1, "cpi": 36117, "ctr_link": 0.00606, "cvr": 1.0}, {"name": "Scrolling", "spend": 20720, "inst": 0, "cpi": null, "ctr_link": 0.00952, "cvr": 0.0}, {"name": "CZ1", "spend": 12539, "inst": 0, "cpi": null, "ctr_link": 0.02778, "cvr": 0.0}, {"name": "No disturb", "spend": 3784, "inst": 0, "cpi": null, "ctr_link": 0.0, "cvr": 0}];
+
+build();
+let rzT; addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(build,220)});
+
+/* theme */
+const btn=document.getElementById('themeBtn');
+function applyTheme(t){
+  if(t==='light'){document.documentElement.setAttribute('data-theme','light');btn.textContent='Tối';
+    document.querySelector('meta[name=theme-color]').content='#FAFAF7';}
+  else{document.documentElement.removeAttribute('data-theme');btn.textContent='Sáng';
+    document.querySelector('meta[name=theme-color]').content='#0C0C0D';}
+  build();
+}
+try{ const saved=localStorage.getItem('aa-meta-theme'); if(saved) applyTheme(saved); }catch(e){}
+btn.addEventListener('click',()=>{
+  const next=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';
+  try{localStorage.setItem('aa-meta-theme',next);}catch(e){}
+  applyTheme(next);
+});
+
+/* reveal + count-up + progress + toc */
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce){
+  const io=new IntersectionObserver((es)=>{
+    es.forEach((e,i)=>{ if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('in'), i*80); io.unobserve(e.target);} });
+  },{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  const cio=new IntersectionObserver((es)=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const el=e.target, target=parseFloat(el.getAttribute('data-count')), unit=el.querySelector('.unit');
+      const t0=performance.now(), dur=1200;
+      const step=(t)=>{
+        const p=Math.min(1,(t-t0)/dur), k=1-Math.pow(1-p,3);
+        el.firstChild.nodeValue = fmt(target*k);
+        if(p<1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step); cio.unobserve(el);
+    });
+  },{threshold:.4});
+  document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+}else{
+  document.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+  document.querySelectorAll('[data-count]').forEach(el=>{el.firstChild.nodeValue=fmt(parseFloat(el.getAttribute('data-count')));});
+}
+
+const prog=document.getElementById('prog');
+const tocLinks=[...document.querySelectorAll('.toc a')];
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+},{passive:true});
+const sio=new IntersectionObserver((es)=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    tocLinks.forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id)); } });
+},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('.chapter').forEach(s=>sio.observe(s));
+</script>
+</body>
+</html>

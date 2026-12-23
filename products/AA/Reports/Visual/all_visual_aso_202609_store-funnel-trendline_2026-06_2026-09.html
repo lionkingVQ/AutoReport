@@ -1,0 +1,374 @@
+<title>Phễu cửa hàng Artasy</title>
+<meta name="report-register" content="nghiep-vu">
+<meta name="theme-color" content="#0C0C0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0C0C0D; --surface:#141416; --hairline:#27272A; --hairline-soft:#1D1D20;
+    --text:#EDEDED; --text-dim:#A3A3A8; --text-faint:#6B6B70;
+    --accent:#F2B84B; --accent-soft:rgba(242,184,75,.16);
+    --neg:#F2665C; --pos:#5FD98A;
+    --series-2:#8A8A90; --series-3:#54545A;
+    --radius:6px;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      color-scheme: light;
+      --bg:#FAFAF8; --surface:#FFFFFF; --hairline:#E4E1D9; --hairline-soft:#EEECE5;
+      --text:#161513; --text-dim:#5C5A54; --text-faint:#8B887F;
+      --accent:#B8791E; --accent-soft:rgba(184,121,30,.12);
+      --neg:#C4392E; --pos:#2F8F5B;
+      --series-2:#9A9890; --series-3:#C7C4BB;
+    }
+  }
+  :root[data-theme="light"]{
+    color-scheme: light;
+    --bg:#FAFAF8; --surface:#FFFFFF; --hairline:#E4E1D9; --hairline-soft:#EEECE5;
+    --text:#161513; --text-dim:#5C5A54; --text-faint:#8B887F;
+    --accent:#B8791E; --accent-soft:rgba(184,121,30,.12);
+    --neg:#C4392E; --pos:#2F8F5B;
+    --series-2:#9A9890; --series-3:#C7C4BB;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing:antialiased; padding-inline:24px;
+  }
+  .mono, .num{ font-family:'IBM Plex Mono', ui-monospace, Menlo, monospace; font-variant-numeric:tabular-nums; }
+  a{color:var(--accent);}
+  ::selection{ background:var(--accent-soft); }
+
+  .page-grid{ display:grid; grid-template-columns:1fr; max-width:1120px; margin:0 auto; }
+
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); margin:64px 0 20px; }
+  h1.hero{ font-size:clamp(30px,4vw,44px); font-weight:700; line-height:1.15; letter-spacing:-0.02em; max-width:820px; margin:0 0 16px; text-wrap:balance; }
+  .hero-lead{ font-size:18px; line-height:1.6; color:var(--text-dim); max-width:600px; margin:0 0 40px; }
+  .hero-figure-row{ display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; margin-bottom:8px; }
+  .hero-figure{ font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:clamp(40px,6vw,64px); color:var(--accent); letter-spacing:-0.01em; }
+  .delta-chip{ font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:500; padding:4px 10px; border-radius:4px; background:var(--surface); border:1px solid var(--hairline); }
+  .delta-chip.neg{ color:var(--neg); }
+  .hero-figure-caption{ font-size:13px; color:var(--text-faint); margin-bottom:80px; }
+
+  .kpi-row{ display:flex; gap:0; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); padding:28px 0; margin-bottom:96px; flex-wrap:wrap; }
+  .kpi-item{ flex:1 1 200px; padding:0 24px; text-align:left; }
+  .kpi-item + .kpi-item{ border-left:1px solid var(--hairline-soft); }
+  .kpi-value{ display:block; font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:clamp(26px,3vw,34px); }
+  .kpi-label{ display:block; font-size:13px; color:var(--text-dim); margin-top:6px; }
+  .kpi-delta{ display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:12.5px; margin-top:8px; padding:2px 8px; border-radius:3px; }
+  .kpi-delta.neg{ color:var(--neg); background:rgba(242,102,92,.1); }
+  .kpi-delta.pos{ color:var(--pos); background:rgba(95,217,138,.1); }
+  .kpi-delta.flat{ color:var(--text-dim); background:var(--hairline-soft); }
+
+  section.chapter{ margin-bottom:96px; scroll-margin-top:24px; }
+  .chapter-anchor{ display:flex; align-items:baseline; gap:14px; margin-bottom:14px; }
+  .chapter-number{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--text-faint); }
+  .chapter-em-dash{ color:var(--text-faint); }
+  .chapter-title{ font-size:clamp(22px,2.6vw,28px); font-weight:600; letter-spacing:-0.01em; margin:0; }
+  .chapter-lead{ font-size:16px; line-height:1.6; color:var(--text-dim); max-width:640px; margin:0 0 40px; }
+  .chapter-note{ font-size:13.5px; line-height:1.6; color:var(--text-faint); max-width:640px; margin:12px 0 40px; padding:12px 16px; border:1px solid var(--hairline); border-radius:var(--radius); background:var(--surface); }
+  .chapter-note b{ color:var(--text-dim); font-weight:600; }
+
+  .chart-block{ max-width:1120px; margin-bottom:24px; }
+  .chart-title{ font-size:18px; font-weight:600; margin:0 0 4px; letter-spacing:-0.01em; }
+  .chart-sub{ font-size:13.5px; color:var(--text-faint); margin:0 0 20px; }
+  .chart-canvas-wrap{ position:relative; height:340px; margin-bottom:8px; }
+  .chart-footnote{ font-size:12px; color:var(--text-faint); margin:8px 0 0; }
+  .chart-footnote a{ text-decoration:underline; }
+  .legend-inline{ display:flex; gap:20px; font-size:12.5px; color:var(--text-dim); margin-bottom:16px; flex-wrap:wrap; }
+  .legend-inline span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend-dot{ width:8px; height:8px; border-radius:50%; display:inline-block; }
+
+  table.data-table{ width:100%; border-collapse:collapse; font-size:14px; margin-bottom:12px; }
+  table.data-table th{ text-align:left; font-weight:500; font-size:12px; letter-spacing:.03em; text-transform:uppercase; color:var(--text-faint); padding:0 12px 10px; border-bottom:1px solid var(--hairline); }
+  table.data-table td{ padding:14px 12px; border-bottom:1px solid var(--hairline-soft); vertical-align:middle; }
+  table.data-table td.num, table.data-table th.num{ text-align:right; font-family:'IBM Plex Mono',monospace; }
+  table.data-table tr:last-child td{ border-bottom:1px solid var(--hairline); }
+  .spark-cell{ width:120px; }
+  .row-label{ font-weight:600; }
+
+  .bar-list{ display:flex; flex-direction:column; gap:14px; max-width:720px; }
+  .bar-row{ display:grid; grid-template-columns:56px 1fr 96px; align-items:center; gap:12px; }
+  .bar-row .bar-label{ font-size:13.5px; color:var(--text-dim); font-weight:500; }
+  .bar-track{ height:22px; background:var(--hairline-soft); border-radius:3px; overflow:hidden; position:relative; }
+  .bar-fill{ height:100%; background:var(--accent); border-radius:3px 0 0 3px; }
+  .bar-value{ font-family:'IBM Plex Mono',monospace; font-size:13px; text-align:right; color:var(--text-dim); }
+  .bar-value b{ color:var(--text); font-weight:600; }
+
+  .two-col{ display:grid; grid-template-columns:1fr; gap:48px; }
+  @media (min-width:840px){ .two-col{ grid-template-columns:1fr 1fr; } }
+
+  footer.report-footer{ border-top:1px solid var(--hairline); margin-top:64px; padding:32px 0 80px; }
+  .footer-dl{ display:grid; grid-template-columns:1fr; gap:8px 32px; font-size:13px; color:var(--text-dim); }
+  @media (min-width:640px){ .footer-dl{ grid-template-columns:1fr 1fr; } }
+  .footer-dl dt{ display:inline; color:var(--text-faint); }
+  .footer-dl dd{ display:inline; margin:0 0 0 6px; }
+  .footer-row{ margin-bottom:2px; }
+
+  .theme-toggle{ position:fixed; top:20px; right:20px; z-index:20; background:var(--surface); border:1px solid var(--hairline); color:var(--text-dim); font-family:'IBM Plex Mono',monospace; font-size:12px; padding:7px 12px; border-radius:20px; cursor:pointer; touch-action:manipulation; }
+  .theme-toggle:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+  .reveal{ opacity:0; transform:translateY(10px); transition:opacity .5s ease, transform .5s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media print{
+    body{ background:#fff; color:#000; }
+    .theme-toggle{ display:none; }
+    section.chapter{ break-inside:avoid; }
+  }
+</style>
+
+<button class="theme-toggle" id="themeToggle" aria-label="Đổi giao diện sáng/tối">◐ Giao diện</button>
+
+<div class="page-grid">
+
+  <div class="eyebrow">ASO · ARTASY (AA) · ANDROID + iOS</div>
+  <h1 class="hero">Explore trên Google Play: CR cài đặt giảm 35% trong 10 tuần, Search không đổi</h1>
+  <p class="hero-lead">Phễu cửa hàng theo quốc gia và loại nguồn truy cập, dữ liệu 3 tháng gần đây (22/06 – 31/08/2026, Android) và snapshot 3 ngày mới nhất cho iOS.</p>
+  <div class="hero-figure-row">
+    <span class="hero-figure">20,2%</span>
+    <span class="delta-chip neg">▼ 10,9 điểm % so với tuần 22/06</span>
+  </div>
+  <p class="hero-figure-caption">CR cài đặt · nguồn Google Play explore · tuần 31/08/2026 · <a href="products/AA/Audited/aso/android_funnel_by_source_weekly_2026-06-23_latest.csv">android_funnel_by_source_weekly.csv</a></p>
+
+  <div class="kpi-row reveal" id="kpiRow">
+    <div class="kpi-item">
+      <span class="kpi-value">66,5%</span>
+      <span class="kpi-label">CR cài đặt · Google Play search</span>
+      <span class="kpi-delta neg">▼5,3đ% so 22/06</span>
+    </div>
+    <div class="kpi-item">
+      <span class="kpi-value">20,2%</span>
+      <span class="kpi-label">CR cài đặt · Google Play explore</span>
+      <span class="kpi-delta neg">▼10,9đ% so 22/06</span>
+    </div>
+    <div class="kpi-item">
+      <span class="kpi-value">9.358</span>
+      <span class="kpi-label">Impression iOS · 19–21/09 (3 ngày)</span>
+      <span class="kpi-delta flat">snapshot, chưa đủ dữ liệu xu hướng</span>
+    </div>
+    <div class="kpi-item">
+      <span class="kpi-value">3,63%</span>
+      <span class="kpi-label">CR cài đặt iOS · 3 ngày gần nhất</span>
+      <span class="kpi-delta flat">n=340 lượt cài, mẫu nhỏ</span>
+    </div>
+  </div>
+
+  <section class="chapter reveal" id="ch-01">
+    <div class="chapter-anchor">
+      <span class="chapter-number mono">01</span>
+      <span class="chapter-em-dash">—</span>
+      <h2 class="chapter-title">Android — nguồn truy cập cửa hàng, 10 tuần</h2>
+    </div>
+    <p class="chapter-lead">Google Play chỉ báo cáo 3 nhóm nguồn: tìm kiếm (search), duyệt/khám phá (explore) và phần còn lại (other). Explore là nguồn có mức giảm CR mạnh và liên tục nhất trong giai đoạn.</p>
+
+    <div class="chart-block">
+      <h3 class="chart-title">CR cài đặt của Explore giảm liên tục, Search giữ vùng ổn định 64–74%</h3>
+      <p class="chart-sub">Store listing acquisitions ÷ Store listing visitors, theo tuần · nguồn: Google Play GCS export</p>
+      <div class="legend-inline">
+        <span><span class="legend-dot" style="background:var(--accent)"></span>Google Play explore</span>
+        <span><span class="legend-dot" style="background:var(--series-2)"></span>Google Play search</span>
+        <span><span class="legend-dot" style="background:var(--series-3)"></span>Other</span>
+      </div>
+      <div class="chart-canvas-wrap"><canvas id="chartSourceCR"></canvas></div>
+      <p class="chart-footnote">Tuần 07/09/2026 bị loại khỏi biểu đồ — Android GCS trễ ~2 tuần nên tuần đó mới có 3/7 ngày, số sẽ trông như tụt giả nếu vẽ tiếp. Nguồn: <a href="products/AA/Audited/aso/android_funnel_by_source_weekly_2026-06-23_latest.csv">android_funnel_by_source_weekly.csv</a></p>
+    </div>
+
+    <div class="chart-block">
+      <h3 class="chart-title">US và phần còn lại đều giảm CR song song, không thị trường nào ngược chiều</h3>
+      <p class="chart-sub">Google Play chỉ tách riêng US (và rải rác PH/MM, đã gộp vào "Other") — VN/DE/FR của AA nằm trong "Other" vì chưa vượt ngưỡng Google tách quốc gia riêng.</p>
+      <table class="data-table">
+        <thead>
+          <tr><th>Quốc gia</th><th class="num">Visitors (tuần 31/08)</th><th class="num">Install (tuần 31/08)</th><th>Xu hướng CR (22/06→31/08)</th><th class="num">CR 31/08</th><th class="num">Đổi so 22/06</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="row-label">US</td>
+            <td class="num">744</td>
+            <td class="num">122</td>
+            <td class="spark-cell"><svg id="sparkUS" width="110" height="30" viewBox="0 0 110 30"></svg></td>
+            <td class="num">16,4%</td>
+            <td class="num neg">▼5,6đ%</td>
+          </tr>
+          <tr>
+            <td class="row-label">Other (gồm VN/DE/FR + phần dư)</td>
+            <td class="num">2.646</td>
+            <td class="num">828</td>
+            <td class="spark-cell"><svg id="sparkOther" width="110" height="30" viewBox="0 0 110 30"></svg></td>
+            <td class="num">31,3%</td>
+            <td class="num neg">▼12,1đ%</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="chart-footnote">Nguồn: <a href="products/AA/Audited/aso/android_funnel_by_country_weekly_2026-06-23_latest.csv">android_funnel_by_country_weekly.csv</a> — PH xuất hiện 3/11 tuần, MM 1/11 tuần, lượng nhỏ (&lt;70 visitors/tuần), đã cộng vào "Other" cho nhất quán.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal" id="ch-02">
+    <div class="chapter-anchor">
+      <span class="chapter-number mono">02</span>
+      <span class="chapter-em-dash">—</span>
+      <h2 class="chapter-title">iOS — snapshot 3 ngày gần nhất, chưa đủ dữ liệu xu hướng</h2>
+    </div>
+    <p class="chapter-lead">Nhà Apple quản lý app Artasy mới nối vào hệ thống ngày 18/09/2026. Yêu cầu lấy lịch sử (ONE_TIME_SNAPSHOT) đã gửi Apple nhưng còn đang được sinh — thường mất vài giờ đến vài ngày. Phần dưới chỉ có 3 ngày dữ liệu thật (19–21/09/2026), không phải app không có traffic trước đó.</p>
+    <div class="chapter-note"><b>Sẽ tự bổ sung:</b> khi Apple sinh xong snapshot lịch sử, phần này dựng lại được thành trendline 3 tháng như Android, không cần đổi cấu trúc trang.</div>
+
+    <div class="two-col">
+      <div class="chart-block">
+        <h3 class="chart-title">Mỹ chiếm 82% impression 3 ngày, đúng thị trường AA đang chạy quảng cáo</h3>
+        <p class="chart-sub">App Store Impression, tổng 19–21/09/2026, xếp theo mức giảm dần · số cuối thanh = lượt cài</p>
+        <div class="bar-list" id="iosCountryBars"></div>
+        <p class="chart-footnote">Nguồn: <a href="products/AA/Audited/aso/ios_funnel_by_country_snapshot_2026-09-19_2026-09-21.csv">ios_funnel_by_country_snapshot.csv</a></p>
+      </div>
+
+      <div class="chart-block">
+        <h3 class="chart-title">App referrer chỉ sinh lượt cài, không có số impression để đối chiếu</h3>
+        <p class="chart-sub">App Store Impression & Install theo loại nguồn, tổng 19–21/09/2026</p>
+        <table class="data-table">
+          <thead><tr><th>Nguồn</th><th class="num">Impression</th><th class="num">Install</th><th class="num">CR</th></tr></thead>
+          <tbody>
+            <tr><td class="row-label">StoreSearch</td><td class="num">9.061</td><td class="num">201</td><td class="num">2,22%</td></tr>
+            <tr><td class="row-label">Browse</td><td class="num">297</td><td class="num">0</td><td class="num">0,00%</td></tr>
+            <tr><td class="row-label">AppReferrer</td><td class="num">—</td><td class="num">139</td><td class="num">—</td></tr>
+          </tbody>
+        </table>
+        <p class="chart-footnote">AppReferrer không có ô Impression — Apple không đo lượt hiển thị cho nguồn giới thiệu qua link ngoài, chỉ đếm được install quy về nguồn này. Đây là đặc tính của nguồn, không phải thiếu dữ liệu. Nguồn: <a href="products/AA/Audited/aso/ios_funnel_by_source_snapshot_2026-09-19_2026-09-21.csv">ios_funnel_by_source_snapshot.csv</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="report-footer">
+    <dl class="footer-dl">
+      <div class="footer-row"><dt>Report date</dt><dd>23/09/2026</dd></div>
+      <div class="footer-row"><dt>Period</dt><dd>Android 2026-06-22 → 2026-08-31 · iOS 2026-09-19 → 2026-09-21</dd></div>
+      <div class="footer-row"><dt>Product</dt><dd>Artasy (AA)</dd></div>
+      <div class="footer-row"><dt>Nguồn</dt><dd>Play Console GCS export · App Store Connect Analytics API</dd></div>
+      <div class="footer-row"><dt>Yêu cầu bởi</dt><dd>Leader MKT — LuongTD</dd></div>
+      <div class="footer-row"><dt>Dựng bởi</dt><dd>visualizer</dd></div>
+    </dl>
+  </footer>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('aa-aso-theme');
+    if (saved) document.documentElement.setAttribute('data-theme', saved);
+  } catch(e){}
+  var btn = document.getElementById('themeToggle');
+  btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme');
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('aa-aso-theme', next); } catch(e){}
+  });
+})();
+
+// Reveal on load (single pass, page-at-rest compliant: content visible even if this never fires)
+window.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.reveal').forEach(function(el, i){
+    setTimeout(function(){ el.classList.add('in'); }, 60 * i);
+  });
+});
+setTimeout(function(){
+  document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+}, 700);
+
+// ---- Data ----
+var weeks = ['22/06','29/06','06/07','13/07','20/07','27/07','03/08','10/08','17/08','24/08','31/08'];
+var searchCR   = [71.75,70.47,73.91,70.31,64.16,68.39,68.62,66.67,67.32,71.69,66.45];
+var exploreCR  = [31.10,25.37,29.67,25.59,19.50,14.88,15.13,17.62,18.47,20.32,20.17];
+var otherCR    = [26.53,28.56,27.60,28.70,28.96,27.81,27.75,25.36,25.21,26.17,23.31];
+
+var rootStyles = getComputedStyle(document.documentElement);
+function cssv(name){ return rootStyles.getPropertyValue(name).trim(); }
+
+var ctx = document.getElementById('chartSourceCR').getContext('2d');
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: weeks,
+    datasets: [
+      { label:'Explore', data: exploreCR, borderColor:'#F2B84B', backgroundColor:'rgba(242,184,75,.08)', fill:true, borderWidth:2.5, pointRadius:0, pointHoverRadius:5, pointHoverBorderWidth:2, tension:.25 },
+      { label:'Search',  data: searchCR,  borderColor:'#8A8A90', backgroundColor:'transparent', fill:false, borderWidth:1.75, pointRadius:0, pointHoverRadius:4, tension:.25 },
+      { label:'Other',   data: otherCR,   borderColor:'#54545A', backgroundColor:'transparent', fill:false, borderWidth:1.75, pointRadius:0, pointHoverRadius:4, tension:.25 }
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    interaction:{ mode:'index', intersect:false },
+    plugins:{
+      legend:{ display:false },
+      tooltip:{
+        backgroundColor:'#0A0A0A', titleFont:{family:'IBM Plex Mono',size:12}, bodyFont:{family:'IBM Plex Mono',size:13},
+        padding:12, cornerRadius:4, displayColors:false,
+        callbacks:{ label:function(c){ return c.dataset.label+': '+c.parsed.y.toFixed(1)+'%'; } }
+      }
+    },
+    scales:{
+      x:{ grid:{display:false}, border:{color:'#27272A'}, ticks:{font:{family:'IBM Plex Mono',size:10.5,weight:500}, color:'#6B6B70', maxRotation:0, autoSkip:true, maxTicksLimit:7} },
+      y:{ min:0, max:80, grid:{display:false}, border:{display:false}, ticks:{font:{family:'IBM Plex Mono',size:10.5,weight:500}, color:'#6B6B70', callback:function(v){return v+'%';}} }
+    }
+  }
+});
+
+// ---- Sparklines (country CR trend) ----
+function drawSpark(svgId, values, color){
+  var svg = document.getElementById(svgId);
+  var w = 110, h = 30, pad = 3;
+  var min = Math.min.apply(null, values), max = Math.max.apply(null, values);
+  var range = (max - min) || 1;
+  var pts = values.map(function(v,i){
+    var x = pad + (i/(values.length-1)) * (w - pad*2);
+    var y = h - pad - ((v - min)/range) * (h - pad*2);
+    return x.toFixed(1)+','+y.toFixed(1);
+  });
+  var path = document.createElementNS('http://www.w3.org/2000/svg','polyline');
+  path.setAttribute('points', pts.join(' '));
+  path.setAttribute('fill','none');
+  path.setAttribute('stroke', color);
+  path.setAttribute('stroke-width','1.75');
+  path.setAttribute('stroke-linecap','round');
+  path.setAttribute('stroke-linejoin','round');
+  svg.appendChild(path);
+  var lastXY = pts[pts.length-1].split(',');
+  var dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  dot.setAttribute('cx', lastXY[0]); dot.setAttribute('cy', lastXY[1]); dot.setAttribute('r','2.5');
+  dot.setAttribute('fill', color);
+  svg.appendChild(dot);
+}
+drawSpark('sparkUS', [21.98,15.42,19.77,17.75,15.08,15.60,15.71,12.86,11.55,13.55,16.40], '#8A8A90');
+drawSpark('sparkOther', [43.42,41.26,42.77,40.13,34.86,32.90,31.53,30.46,33.19,35.37,31.29], '#8A8A90');
+
+// ---- iOS country bars ----
+var iosCountry = [
+  {c:'US', imp:7665, ins:304},
+  {c:'VN', imp:616,  ins:5},
+  {c:'DE', imp:390,  ins:20},
+  {c:'FR', imp:309,  ins:11},
+  {c:'ID', imp:258,  ins:0},
+  {c:'TH', imp:89,   ins:0},
+  {c:'Khác (JP+KR+CN)', imp:31, ins:0}
+];
+var maxImp = Math.max.apply(null, iosCountry.map(function(d){return d.imp;}));
+var barsEl = document.getElementById('iosCountryBars');
+iosCountry.forEach(function(d){
+  var pct = (d.imp / maxImp * 100).toFixed(1);
+  var row = document.createElement('div');
+  row.className = 'bar-row';
+  row.innerHTML =
+    '<span class="bar-label">'+d.c+'</span>' +
+    '<span class="bar-track"><span class="bar-fill" style="width:'+pct+'%"></span></span>' +
+    '<span class="bar-value">'+d.imp.toLocaleString('vi-VN')+' <b>· '+d.ins+' cài</b></span>';
+  barsEl.appendChild(row);
+});
+</script>

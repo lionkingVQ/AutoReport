@@ -1,0 +1,28 @@
+[
+  {
+    "id": "change--google-ads--all",
+    "family": "change",
+    "channel": "google-ads",
+    "stage": "all",
+    "verifier": "delta",
+    "adapter": "google_ads_changes",
+    "project": "HA",
+    "gate_level": "yellow",
+    "status": "active",
+    "playbook_scope": "product",
+    "note": "Thay đổi cấu hình Google Ads (ngân sách · CPA mục tiêu · creative · quốc gia/ngôn ngữ) → kết quả cấp campaign sau thay đổi, bóc đối chứng cùng thị trường. Nguồn = bản xuất 'Báo cáo lịch sử thay đổi' đã tách theo sản phẩm (scripts/gads_change_history_ingest.py) + google_ads_campaign_daily. Verifier delta-v0 CHỜ DUYỆT; gate yellow: thu thập+chấm OK, quy tắc rút ra phải người gác tới khi duyệt. Tương quan có hướng, không phải nhân quả."
+  },
+  {
+    "id": "change--asa--all",
+    "family": "change",
+    "channel": "asa",
+    "stage": "all",
+    "verifier": "delta",
+    "adapter": "asa_changes",
+    "project": "HA",
+    "gate_level": "yellow",
+    "status": "active",
+    "playbook_scope": "product",
+    "note": "Thay đổi cấu hình Apple Search Ads (bid từ khoá · bid mặc định nhóm · CPA goal · ngân sách campaign · thêm từ khoá/từ khoá phủ định) → CPI và lượt cài cấp ad group/campaign sau thay đổi, bóc đối chứng cùng thị trường + loại campaign. Nguồn = nhật ký thay đổi Apple Ads (scripts/asa_change_history_pull.py, Apple chỉ cho lùi 183 ngày nên lịch sử bắt đầu từ lúc kéo đầu) + asa_adgroup_daily_usd cùng sản phẩm. Verifier delta-v0 CHỜ DUYỆT; gate yellow: thu thập+chấm OK, quy tắc rút ra phải người gác tới khi duyệt. Tương quan có hướng, không phải nhân quả: bid thường được chỉnh SAU khi CPI xấu đi."
+  }
+]

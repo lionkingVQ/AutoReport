@@ -1,0 +1,432 @@
+<!doctype html>
+<!-- visualizer: dashboard nghiep-vu, family Ink, mức Overview. Dữ liệu nhúng ở #data; dựng bằng scripts/funnel_revenue_dashboard_data.py --html-out -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AA Phễu và Doanh thu</title>
+<meta name="report-register" content="nghiep-vu">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0C0C0D">
+<meta name="description" content="Phễu first_open đến thanh toán của Artasy nối với User, Số đơn, Doanh thu, ARPPU; lọc theo market, platform, device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0C0C0D; --text: #EDEDED; --text-2: #A8A8B0; --text-3: #7C7C86;
+  --hairline: #27272A;
+  --accent: #7E97FF; --accent-ink: #0C0C0D; --pos: #46C28A; --neg: #F0736B;
+  --bench: var(--text);
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --space-xs: 6px; --space-sm: 10px; --space-md: 20px; --space-lg: 38px; --space-xl: 58px; --space-2xl: 76px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F3EE; --text: #0A0A0A; --text-2: #4A4A52; --text-3: #6A6A74;
+  --hairline: #E3DFD6;
+  --accent: #2F4DD0; --accent-ink: #FFFFFF; --pos: #1C8A5A; --neg: #C2413A;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #F5F3EE; --text: #0A0A0A; --text-2: #4A4A52; --text-3: #6A6A74;
+    --hairline: #E3DFD6;
+    --accent: #2F4DD0; --accent-ink: #FFFFFF; --pos: #1C8A5A; --neg: #C2413A;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.55;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration-color: var(--text-3); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+
+/* Thanh lọc */
+.filterbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--hairline); }
+.filterbar .wrap { display: flex; flex-wrap: wrap; gap: 14px 34px; align-items: center; padding-top: 12px; padding-bottom: 12px; }
+.fgroup { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.flabel { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip { font: 500 14px/1 var(--font); color: var(--text-2); background: transparent; border: 1px solid var(--hairline); border-radius: 4px;
+  min-height: 34px; padding: 0 12px; cursor: pointer; touch-action: manipulation; transition: color .15s, border-color .15s, background-color .15s; }
+.chip:hover { border-color: var(--text-3); color: var(--text); }
+.chip[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+.fspacer { flex: 1; }
+.themebtn { font: 500 13px/1 var(--font); color: var(--text-2); background: transparent; border: 1px solid var(--hairline); border-radius: 4px; min-height: 34px; padding: 0 12px; cursor: pointer; touch-action: manipulation; }
+.devnote { display: none; width: 100%; font-size: 13px; color: var(--text-2); }
+.devnote.on { display: block; }
+
+/* Hero */
+.hero { padding: var(--space-xl) 0 var(--space-lg); }
+.eyebrow { font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin: 0 0 var(--space-md); }
+.hero-statement { font-size: clamp(34px, 4.6vw, 62px); line-height: 1.04; letter-spacing: -.03em; font-weight: 700; margin: 0; max-width: 980px; }
+.hero-statement .hl { color: var(--accent); }
+.hero-lead { font-size: 19px; line-height: 1.55; color: var(--text-2); max-width: 640px; margin: var(--space-md) 0 0; }
+.hero-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: var(--space-md); }
+.tag { font: 500 13px/1 var(--mono); border: 1px solid var(--hairline); border-radius: 4px; padding: 6px 9px; color: var(--text-2); }
+
+/* Chapter */
+.js-reveal .reveal { opacity: 0; transform: translateY(12px); transition: opacity .4s ease-out, transform .4s ease-out; }
+.js-reveal .reveal.in { opacity: 1; transform: none; }
+.chapter { padding: var(--space-lg) 0 var(--space-xl); border-top: 1px solid var(--hairline); scroll-margin-top: 110px; }
+.chapter-anchor { display: flex; align-items: baseline; gap: 12px; margin-bottom: var(--space-sm); }
+.chapter-number { font: 500 15px/1 var(--mono); color: var(--accent); }
+.chapter-em-dash { color: var(--text-3); }
+.chapter-title { font-size: clamp(24px, 2.6vw, 34px); line-height: 1.12; letter-spacing: -.02em; font-weight: 700; margin: 0; }
+.chapter-lead { font-size: 17px; color: var(--text-2); max-width: 680px; margin: 0 0 var(--space-md); }
+.chart-title { font-size: 20px; line-height: 1.3; letter-spacing: -.01em; font-weight: 700; margin: var(--space-md) 0 4px; max-width: 880px; }
+.chart-sub { font-size: 14px; color: var(--text-3); margin: 0 0 var(--space-md); max-width: 880px; }
+
+/* Phương trình */
+.eq { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.eq-item { position: relative; padding: 18px 16px 16px 0; min-width: 0; }
+.eq-item + .eq-item { padding-left: 22px; border-left: 1px solid var(--hairline); }
+.eq-op { position: absolute; left: -11px; top: 16px; width: 22px; height: 22px; background: var(--bg); color: var(--text-3); font: 500 15px/22px var(--mono); text-align: left; padding-left: 6px; }
+.eq-label { font-size: 13px; color: var(--text-3); font-weight: 500; }
+.eq-value { font: 700 clamp(22px, 2.3vw, 32px)/1.1 var(--mono); letter-spacing: -.02em; margin: 6px 0 4px; word-break: break-word; }
+.eq-item.hero-tile .eq-value { color: var(--accent); }
+.eq-delta { font: 500 13px/1.3 var(--mono); color: var(--text-3); }
+.eq-delta.pos { color: var(--pos); } .eq-delta.neg { color: var(--neg); }
+.eq-basis { font-size: 12px; color: var(--text-3); margin-top: 6px; }
+.eq-item[data-link] { cursor: default; transition: background-color .15s; }
+.linked { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.gap { margin-top: var(--space-md); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 880px; }
+.gap-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 150px; align-items: center; gap: 14px; font-size: 14px; }
+.gap-track { position: relative; height: 10px; background: var(--hairline); border-radius: 2px; }
+.gap-mid { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 1px; background: var(--text-3); }
+.gap-fill { position: absolute; top: 0; bottom: 0; width: 50%; transition: transform .35s ease-out; }
+.gap-fill.up { left: 50%; transform-origin: left center; }
+.gap-fill.down { right: 50%; transform-origin: right center; }
+.gap-val { font: 500 13px/1.2 var(--mono); color: var(--text-2); }
+
+/* Phễu */
+.funnel { border-top: 1px solid var(--hairline); }
+.frow { display: grid; grid-template-columns: 250px minmax(0, 1fr) 280px; gap: 18px; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--hairline); }
+.frow[data-link] { transition: background-color .15s; }
+.fstep { font-size: 15px; font-weight: 500; }
+.fstep small { display: block; font: 400 12px/1.3 var(--mono); color: var(--text-3); }
+.fbar { position: relative; height: 26px; background: var(--hairline); border-radius: 2px; overflow: visible; }
+.fbar-fill { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--accent); transform-origin: left center; transform: scaleX(0); transition: transform .4s ease-out; border-radius: 2px; }
+.fbar-fill.dim { opacity: .55; }
+.fbench { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--bench); }
+.fbench::after { content: "US"; position: absolute; top: -17px; left: -8px; font: 500 10px/1 var(--mono); color: var(--text-3); }
+.fnum { font: 500 14px/1.35 var(--mono); }
+.fnum b { font-weight: 700; }
+.fnum .sub { display: block; color: var(--text-3); font-size: 12px; }
+.fnum .pos { color: var(--pos); } .fnum .neg { color: var(--neg); }
+.lown { color: var(--text-2); font-size: 12px; }
+.bridge { margin-top: var(--space-md); display: grid; grid-template-columns: minmax(0, 1fr) 54px minmax(0, 1fr); align-items: stretch; gap: 0; max-width: 880px; border: 1px solid var(--hairline); border-radius: 4px; }
+.bridge-side { padding: 14px 16px; }
+.bridge-mid { display: flex; align-items: center; justify-content: flex-start; color: var(--accent); font: 500 20px/1 var(--mono); border-left: 1px solid var(--hairline); border-right: 1px solid var(--hairline); padding-left: 16px; }
+.bridge-k { font-size: 12px; color: var(--text-3); }
+.bridge-v { font: 700 26px/1.15 var(--mono); margin: 4px 0; letter-spacing: -.02em; }
+.bridge-b { font-size: 12px; color: var(--text-3); }
+
+.note { font-size: 14px; color: var(--text-2); max-width: 880px; margin: var(--space-md) 0 0; }
+.note-list { list-style: none; margin: var(--space-md) 0 0; padding: 0; max-width: 880px; }
+.note-list li { padding: 10px 0; border-top: 1px solid var(--hairline); font-size: 14px; color: var(--text-2); }
+.note-list b { color: var(--text); }
+.source-link { font: 400 13px/1.4 var(--mono); color: var(--text-3); }
+.footer { padding: var(--space-lg) 0 var(--space-2xl); border-top: 1px solid var(--hairline); }
+.deflist { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 14px; max-width: 880px; }
+.deflist dt { color: var(--text-3); } .deflist dd { margin: 0; color: var(--text-2); }
+
+@media (max-width: 960px) {
+  .eq { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eq-item, .eq-item + .eq-item { border-left: 0; padding-left: 0; border-bottom: 1px solid var(--hairline); }
+  .eq-op { display: none; }
+  .filterbar { position: static; }
+  .frow { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fbar { margin-top: 18px; }
+  .gap-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .bridge { grid-template-columns: minmax(0, 1fr); }
+  .bridge-mid { border: 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); padding: 6px 16px; }
+  .chip, .themebtn { min-height: 44px; }
+  .deflist { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+  :root, :root[data-theme="light"] { --bg: #FFFFFF; --text: #0A0A0A; --text-2: #4A4A52; --text-3: #6A6A74; --hairline: #E3DFD6; --accent: #2F4DD0; }
+  .filterbar { position: static; }
+  .fbar-fill, .gap-fill { transition: none; }
+  .chapter, .frow, .bridge, .eq { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="filterbar" role="region" aria-label="Bộ lọc">
+  <div class="wrap">
+    <div class="fgroup"><span class="flabel" id="lb-market">Market</span><div class="chips" id="f-market" role="group" aria-labelledby="lb-market"></div></div>
+    <div class="fgroup"><span class="flabel" id="lb-platform">Platform</span><div class="chips" id="f-platform" role="group" aria-labelledby="lb-platform"></div></div>
+    <div class="fgroup"><span class="flabel" id="lb-device">Device</span><div class="chips" id="f-device" role="group" aria-labelledby="lb-device"></div></div>
+    <span class="fspacer"></span>
+    <button class="themebtn" id="themebtn" type="button" aria-label="Đổi giao diện sáng hoặc tối">Sáng / Tối</button>
+    <div class="devnote" id="devnote">User tổng (BM), Số đơn, Doanh thu, ARPPU không tách theo device: khi chọn Phone hoặc Tablet chỉ phễu GA4 đổi, chuỗi tiền giữ theo market và platform đang chọn.</div>
+  </div>
+</div>
+
+<main class="wrap">
+  <header class="hero">
+    <p class="eyebrow">Artasy (AA) · Phễu và Doanh thu · cohort cài 22/09–28/09/2026</p>
+    <h1 class="hero-statement" id="hero-statement">Mọi market: <span class="hl">1,0%</span> user mới thanh toán trong 5.747 user mở app lần đầu</h1>
+    <p class="hero-lead" id="hero-lead">Doanh thu IAP 37.244.970 VND từ 139 đơn; ARPPU 267.949 VND; tỷ lệ ra đơn 4,13% trên User tổng (BM).</p>
+    <div class="hero-tags"><span class="tag" id="tag-filter">Mọi market · iOS + Android · Phone + Tablet</span><span class="tag">Phễu: GA4, user mới</span><span class="tag">Tiền: BM, mọi đơn trong kỳ</span></div>
+  </header>
+
+  <section class="chapter reveal" id="ch-01">
+    <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Doanh thu = User × tỷ lệ ra đơn × ARPPU</h2></div>
+    <p class="chapter-lead">Mỗi ô là một thừa số của doanh thu IAP, đổi theo bộ lọc và so với US cùng platform. Rê chuột vào một ô để thấy bước phễu liên quan ở chương 02.</p>
+    <h3 class="chart-title" id="t-eq">Mọi market: 37.244.970 VND doanh thu IAP từ 139 đơn, ARPPU 267.949 VND</h3>
+    <p class="chart-sub" id="s-eq">Doanh thu IAP = Re − Admob. Số đơn = đơn trả phí trong kỳ, gồm cả gia hạn. ARPPU = (Re − Admob) / Số đơn, tính lại từ tổng. VND. Kỳ 22/09–28/09/2026; số đến ngày 28/09/2026.</p>
+    <div class="eq" id="eq" role="list"></div>
+    <div class="gap" id="gap"></div>
+    <p class="note" id="eq-note"></p>
+  </section>
+
+  <section class="chapter reveal" id="ch-02">
+    <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Phễu chặt từ first_open đến thanh toán</h2></div>
+    <p class="chapter-lead">Mỗi bước chỉ tính user đã đi qua đủ và đúng thứ tự các bước trước. Vạch trắng là mức của US cùng bộ lọc platform và device.</p>
+    <h3 class="chart-title" id="t-funnel">Mọi market · iOS + Android · Phone + Tablet: 17,3% user mới bấm nâng cấp, 1,0% thanh toán thành công (n=5.747)</h3>
+    <p class="chart-sub" id="s-funnel">Đo trên user mới có first_open ngày 22/09–28/09/2026, theo dõi đến hết 29/09/2026; số đến ngày 29/09/2026. Tỷ lệ bước = user bước này / user bước trước; tỷ lệ gốc = so với first_open. Nguồn GA4.</p>
+    <div class="funnel" id="funnel"></div>
+    <div class="bridge" id="bridge"></div>
+    <p class="note" id="funnel-note"></p>
+  </section>
+
+  <section class="chapter reveal" id="ch-03">
+    <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Nhánh tô màu và thư viện tranh</h2></div>
+    <p class="chapter-lead">Nhánh song song với phễu chính: user mới vào màn tô màu, rồi mở thư viện tranh sau đó.</p>
+    <h3 class="chart-title" id="t-side">Mọi market · iOS + Android · Phone + Tablet: 77,8% user mới vào màn tô màu, 16,9% mở thư viện tranh sau đó</h3>
+    <p class="chart-sub" id="s-side">Cùng cohort và cùng bộ lọc với phễu chính. Gallery chỉ tính khi mở sau khi đã vào màn tô màu. Số đến ngày 29/09/2026. Nguồn GA4.</p>
+    <div class="funnel" id="side"></div>
+    <ul class="note-list">
+      <li><b>Hai cơ sở đo không cộng chéo.</b> Phễu là user mới cài trong kỳ (GA4); Số đơn và Doanh thu là mọi đơn trong kỳ, gồm gia hạn (BM). User tổng (BM) là User Ads + User Organic, hệ đếm riêng của BM, không trùng với số user mới của GA4. Hai số cạnh nhau ở cầu nối không chia được cho nhau.</li>
+      <li><b>ARPPU không so giữa các market.</b> Mẫu số là Số đơn, không phải số người trả duy nhất; chỉ so cùng market theo thời gian.</li>
+      <li><b>Ngày chưa đủ số đã bị cắt.</b> Tiền kết thúc ở 28/09/2026 vì ngày sau chưa có đủ giao dịch; cohort cài sau ngày đó không đưa vào.</li>
+      <li><b>Mẫu nhỏ.</b> Bước có dưới 30 user được gắn nhãn n&lt;30; tỷ lệ ở đó chỉ để tham khảo.</li>
+    </ul>
+  </section>
+
+  <footer class="footer">
+    <dl class="deflist">
+      <dt>Ngày dựng</dt><dd id="gen-at">01/10/2026 00:14</dd>
+      <dt>Kỳ</dt><dd>Cohort cài 22/09–28/09/2026; tiền 22/09–28/09/2026; theo dõi phễu đến hết 29/09/2026</dd>
+      <dt>Nguồn phễu</dt><dd><a class="source-link" href="../../Raw%20Data/GA4/_cache/">Raw Data/GA4/_cache (slim_*.csv.gz)</a></dd>
+      <dt>Nguồn tiền</dt><dd><a class="source-link" href="../../Raw%20Data/Business%20Metrics/By%20Country/">Business Metrics/By Country (byCountryPlatform)</a></dd>
+      <dt>Định nghĩa</dt><dd>ARPPU = (Re − Admob) / Số đơn · Tỷ lệ ra đơn = Số đơn / User tổng (BM = User Ads + User Organic, cộng theo ngày)</dd>
+      <dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd>
+    </dl>
+  </footer>
+</main>
+
+<script id="data" type="application/json">{"product":"AA","cohort":{"start":"2026-09-22","end":"2026-09-28","follow_until":"2026-09-29"},"generated_at":"2026-09-30T17:14:43+00:00","markets":[{"code":"SG","name":"singapore"},{"code":"GB","name":"united kingdom"},{"code":"CA","name":"canada"},{"code":"US","name":"united states"},{"code":"AU","name":"australia"}],"main_steps":["first_open","obd_scr_view","obd_complete_click","paywall_scr_view","paywall_upgrade_click","paywall_payment_complete"],"side_steps":["first_open","color_fm_scr_view","gallery_scr_view"],"funnel":{"OTHER|android|tablet":{"active":1594,"new":1061,"main":[1061,1038,1003,1000,251,4],"side":[1061,858,163]},"OTHER|ios|tablet":{"active":2600,"new":1189,"main":[1189,1178,1164,1163,139,8],"side":[1189,1021,256]},"US|ios|tablet":{"active":1362,"new":595,"main":[595,589,576,575,78,30],"side":[595,485,125]},"OTHER|android|phone":{"active":2485,"new":1934,"main":[1934,1865,1756,1746,424,1],"side":[1934,1423,275]},"OTHER|ios|phone":{"active":342,"new":252,"main":[252,240,227,223,26,1],"side":[252,181,39]},"US|android|tablet":{"active":60,"new":28,"main":[28,26,23,23,4,0],"side":[28,16,4]},"GB|ios|tablet":{"active":175,"new":90,"main":[90,89,88,88,12,5],"side":[90,76,23]},"US|ios|phone":{"active":351,"new":154,"main":[154,148,141,140,18,2],"side":[154,112,20]},"SG|ios|phone":{"active":40,"new":33,"main":[33,32,28,28,3,0],"side":[33,15,0]},"US|android|phone":{"active":142,"new":93,"main":[93,86,72,72,10,0],"side":[93,40,11]},"GB|android|tablet":{"active":20,"new":11,"main":[11,11,11,11,0,0],"side":[11,7,0]},"SG|ios|tablet":{"active":84,"new":62,"main":[62,62,61,61,9,1],"side":[62,56,7]},"AU|ios|tablet":{"active":53,"new":29,"main":[29,29,29,29,4,2],"side":[29,25,11]},"CA|ios|tablet":{"active":123,"new":68,"main":[68,67,65,65,4,1],"side":[68,54,21]},"CA|android|phone":{"active":12,"new":9,"main":[9,9,7,7,0,0],"side":[9,3,0]},"GB|android|phone":{"active":23,"new":10,"main":[10,10,9,9,1,0],"side":[10,7,2]},"AU|android|phone":{"active":8,"new":5,"main":[5,5,5,5,2,0],"side":[5,4,0]},"GB|ios|phone":{"active":68,"new":56,"main":[56,56,53,53,3,0],"side":[56,37,7]},"CA|android|tablet":{"active":9,"new":6,"main":[6,6,6,6,1,0],"side":[6,6,1]},"CA|ios|phone":{"active":50,"new":38,"main":[38,37,37,37,1,0],"side":[38,27,6]},"AU|ios|phone":{"active":13,"new":13,"main":[13,13,13,13,1,0],"side":[13,10,0]},"SG|android|phone":{"active":2,"new":2,"main":[2,2,2,2,0,0],"side":[2,1,0]},"SG|android|tablet":{"active":9,"new":7,"main":[7,7,7,7,3,1],"side":[7,5,3]},"AU|android|tablet":{"active":3,"new":2,"main":[2,2,1,1,0,0],"side":[2,0,0]}},"money":{"cells":{"OTHER|android":{"users":875.0,"orders":11.0,"re":2783801.1894999985,"admob":8942.964699999995,"iap":2774858.2249000003},"OTHER|ios":{"users":1298.0,"orders":25.0,"re":5429942.778900001,"admob":5288.547500000002,"iap":5424654.231400002},"AU|android":{"users":2.0,"orders":0.0,"re":0.0,"admob":0.0,"iap":0.0},"AU|ios":{"users":45.0,"orders":6.0,"re":1331760.9622,"admob":88.6227,"iap":1331672.3394},"CA|android":{"users":7.0,"orders":0.0,"re":499.9528,"admob":499.9528,"iap":0.0},"CA|ios":{"users":107.0,"orders":2.0,"re":746926.4953999999,"admob":2023.8243000000002,"iap":744902.6710999999},"SG|android":{"users":2.0,"orders":0.0,"re":0.0,"admob":0.0,"iap":0.0},"SG|ios":{"users":102.0,"orders":2.0,"re":535503.7862,"admob":987.7946999999999,"iap":534515.9916000001},"GB|android":{"users":5.0,"orders":1.0,"re":232315.59360000002,"admob":1164.5529999999999,"iap":231151.0406},"GB|ios":{"users":158.0,"orders":13.0,"re":3249081.8384999996,"admob":164.2864,"iap":3248917.5522},"US|android":{"users":42.0,"orders":0.0,"re":9689.317899999998,"admob":9689.317899999998,"iap":0.0},"US|ios":{"users":726.0,"orders":79.0,"re":23013580.3492,"admob":59282.359200000006,"iap":22954297.99}},"days":["2026-09-22","2026-09-23","2026-09-24","2026-09-25","2026-09-26","2026-09-27","2026-09-28"]}}</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var MARKETS = [{ code: "ALL", name: "Tất cả" }].concat(D.markets.map(function (m) { return { code: m.code, name: m.code }; }));
+  var PLATFORMS = [{ code: "ALL", name: "Tất cả" }, { code: "ios", name: "iOS" }, { code: "android", name: "Android" }];
+  var DEVICES = [{ code: "ALL", name: "Tất cả" }, { code: "phone", name: "Phone" }, { code: "tablet", name: "Tablet" }];
+  var MAIN_LABEL = [
+    ["Mở app lần đầu", "first_open"], ["Xem onboarding", "obd_scr_view"], ["Hoàn tất onboarding", "obd_complete_click"],
+    ["Xem paywall", "paywall_scr_view"], ["Bấm nâng cấp", "paywall_upgrade_click"], ["Thanh toán thành công", "paywall_payment_complete"]];
+  var SIDE_LABEL = [["Mở app lần đầu", "first_open"], ["Vào màn tô màu", "color_fm_scr_view"], ["Mở thư viện tranh sau đó", "gallery_scr_view"]];
+  // Bước phễu liên quan tới từng thừa số của phương trình (để làm sáng chéo hai chương)
+  var LINKS = { users: [0], cr: [3, 4, 5], orders: [5], arppu: [5], rev: [5] };
+  var state = { market: "ALL", platform: "ALL", device: "ALL" };
+  try { var saved = JSON.parse(localStorage.getItem("aa-funnel-filter") || "null"); if (saved) { state = Object.assign(state, saved); } } catch (e) { /* storage bị chặn: dùng mặc định */ }
+
+  function $(id) { return document.getElementById(id); }
+  function nf(v, d) { return v == null || !isFinite(v) ? "—" : v.toLocaleString("vi-VN", { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: d == null ? 0 : d }); }
+  function pc(v, d) { return v == null || !isFinite(v) ? "—" : nf(v * 100, d == null ? 1 : d) + "%"; }
+  function vnd(v) { return v == null || !isFinite(v) ? "—" : nf(v, 0); }
+  function match(filterVal, cellVal) { return filterVal === "ALL" || filterVal === cellVal; }
+
+  function funnelOf(market, platform, device) {
+    var out = { active: 0, n: 0, main: [0, 0, 0, 0, 0, 0], side: [0, 0, 0] };
+    Object.keys(D.funnel).forEach(function (k) {
+      var p = k.split("|");
+      if (!match(market, p[0]) || !match(platform, p[1]) || !match(device, p[2])) { return; }
+      var c = D.funnel[k];
+      out.active += c.active; out.n += c.new;
+      c.main.forEach(function (v, i) { out.main[i] += v; });
+      c.side.forEach(function (v, i) { out.side[i] += v; });
+    });
+    return out;
+  }
+  function moneyOf(market, platform) {
+    var out = { users: 0, orders: 0, re: 0, admob: 0 };
+    Object.keys(D.money.cells).forEach(function (k) {
+      var p = k.split("|");
+      if (!match(market, p[0]) || !match(platform, p[1])) { return; }
+      var c = D.money.cells[k];
+      out.users += c.users; out.orders += c.orders; out.re += c.re; out.admob += c.admob;
+    });
+    out.iap = out.re - out.admob;
+    out.cr = out.users > 0 ? out.orders / out.users : null;
+    out.arppu = out.orders > 0 ? out.iap / out.orders : null;
+    out.revPerUser = out.users > 0 ? out.iap / out.users : null;
+    return out;
+  }
+  function delta(cur, ref) { return (cur == null || ref == null || ref === 0 || !isFinite(cur) || !isFinite(ref)) ? null : cur / ref - 1; }
+  function dtxt(d, isUS) {
+    if (isUS) { return { t: "mốc so sánh", c: "" }; }
+    if (d == null) { return { t: "không có mốc US", c: "" }; }
+    return { t: (d >= 0 ? "+" : "−") + nf(Math.abs(d) * 100, 0) + "% so với US", c: d >= 0 ? "pos" : "neg" };
+  }
+  function label() {
+    var m = MARKETS.filter(function (x) { return x.code === state.market; })[0].name;
+    var p = PLATFORMS.filter(function (x) { return x.code === state.platform; })[0].name;
+    var d = DEVICES.filter(function (x) { return x.code === state.device; })[0].name;
+    return { m: m, p: p, d: d, text: (state.market === "ALL" ? "Mọi market" : state.market) + " · " + (state.platform === "ALL" ? "iOS + Android" : p) + " · " + (state.device === "ALL" ? "Phone + Tablet" : d) };
+  }
+
+  function chips(id, list, key) {
+    var box = $(id); box.textContent = "";
+    list.forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = o.name; b.setAttribute("aria-pressed", String(state[key] === o.code));
+      b.addEventListener("click", function () { state[key] = o.code; try { localStorage.setItem("aa-funnel-filter", JSON.stringify(state)); } catch (e) { /* bỏ qua */ } render(); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderEq(m, bm) {
+    var isUS = state.market === "US";
+    var items = [
+      { k: "users", label: "User tổng (BM)", val: nf(m.users), d: null, basis: "User Ads + User Organic, cộng theo ngày", op: "" },
+      { k: "cr", label: "Tỷ lệ ra đơn", val: pc(m.cr, 2), d: delta(m.cr, bm.cr), basis: "Số đơn / User tổng", op: "×" },
+      { k: "orders", label: "Số đơn", val: nf(m.orders), d: null, basis: "đơn trả phí, gồm gia hạn", op: "=" },
+      { k: "arppu", label: "ARPPU", val: vnd(m.arppu), d: delta(m.arppu, bm.arppu), basis: "VND / đơn", op: "×" },
+      { k: "rev", label: "Doanh thu IAP", val: vnd(m.iap), d: delta(m.revPerUser, bm.revPerUser), basis: "VND; Admob " + vnd(m.admob) + " tách riêng", op: "=", hero: true }
+    ];
+    var box = $("eq"); box.textContent = "";
+    items.forEach(function (it) {
+      var el = document.createElement("div");
+      el.className = "eq-item" + (it.hero ? " hero-tile" : ""); el.setAttribute("role", "listitem"); el.setAttribute("data-link", it.k);
+      var dt = it.k === "rev" ? (function () { var x = dtxt(it.d, isUS); return { t: isUS ? x.t : (it.d == null ? x.t : (it.d >= 0 ? "+" : "−") + nf(Math.abs(it.d) * 100, 0) + "% doanh thu/user so với US"), c: x.c }; })() : (it.d === null && it.k !== "cr" && it.k !== "arppu" ? { t: "", c: "" } : dtxt(it.d, isUS));
+      el.innerHTML = (it.op ? '<span class="eq-op" aria-hidden="true">' + it.op + "</span>" : "") +
+        '<div class="eq-label">' + it.label + '</div><div class="eq-value">' + it.val + "</div>" +
+        '<div class="eq-delta ' + dt.c + '">' + dt.t + '</div><div class="eq-basis">' + it.basis + "</div>";
+      el.addEventListener("mouseenter", function () { setLink(it.k, true); });
+      el.addEventListener("mouseleave", function () { setLink(it.k, false); });
+      box.appendChild(el);
+    });
+  }
+  function renderGap(m, bm) {
+    var box = $("gap"); box.textContent = "";
+    if (state.market === "US") { $("eq-note").textContent = "Đang xem US: không có mức chênh so với chính nó."; return; }
+    var r1 = m.cr && bm.cr ? m.cr / bm.cr : null, r2 = m.arppu && bm.arppu ? m.arppu / bm.arppu : null;
+    if (r1 == null || r2 == null) { $("eq-note").textContent = "Chưa đủ đơn để tách phần chênh doanh thu/user giữa tỷ lệ ra đơn và ARPPU (cần ≥1 đơn ở cả hai market)."; return; }
+    var l1 = Math.log(r1), l2 = Math.log(r2), tot = l1 + l2, scale = Math.max(Math.abs(l1), Math.abs(l2), Math.abs(tot), 0.01);
+    function row(name, l, ratio) {
+      var w = Math.min(Math.abs(l) / scale, 1);
+      var cls = l >= 0 ? "up" : "down";
+      var col = l >= 0 ? "var(--pos)" : "var(--neg)";
+      var r = document.createElement("div"); r.className = "gap-row";
+      r.innerHTML = "<span>" + name + '</span><div class="gap-track"><span class="gap-mid"></span><span class="gap-fill ' + cls + '" style="transform:scaleX(' + w + ");background:" + col + '"></span></div><span class="gap-val">' + nf(ratio, 2) + "× so với US</span>";
+      box.appendChild(r);
+    }
+    row("Tỷ lệ ra đơn", l1, r1); row("ARPPU", l2, r2); row("Doanh thu/user", tot, r1 * r2);
+    var share = Math.abs(tot) > 0.001 ? Math.round(Math.abs(l1) / (Math.abs(l1) + Math.abs(l2)) * 100) : null;
+    $("eq-note").textContent = "Doanh thu/user = tỷ lệ ra đơn × ARPPU. Chênh so với US do tỷ lệ ra đơn chiếm " + (share == null ? "—" : share + "%") + " độ lớn thay đổi, ARPPU chiếm " + (share == null ? "—" : (100 - share) + "%") + ". Số đơn trong kỳ nhỏ nên ARPPU dao động mạnh.";
+  }
+
+  function renderFunnel(boxId, labels, cur, bench, isUS, linkBase) {
+    var box = $(boxId); box.textContent = "";
+    labels.forEach(function (lb, i) {
+      var c = cur[i], prev = i ? cur[i - 1] : null, top = cur[0];
+      var anchor = top > 0 ? c / top : null, step = prev > 0 ? c / prev : null;
+      var b = bench[i], bAnchor = bench[0] > 0 ? b / bench[0] : null;
+      var dpts = (anchor != null && bAnchor != null && !isUS) ? (anchor - bAnchor) * 100 : null;
+      var row = document.createElement("div"); row.className = "frow"; row.setAttribute("data-step", String(i)); row.setAttribute("data-base", linkBase);
+      row.innerHTML = '<div class="fstep">' + lb[0] + "<small>" + lb[1] + '</small></div>' +
+        '<div class="fbar"><span class="fbar-fill' + (c < 30 && i > 0 ? " dim" : "") + '" style="transform:scaleX(0)"></span>' +
+        (!isUS && bAnchor != null ? '<span class="fbench" style="left:' + Math.min(bAnchor, 1) * 100 + '%"></span>' : "") + "</div>" +
+        '<div class="fnum"><b>' + nf(c) + "</b> user" + (c < 30 && i > 0 ? ' <span class="lown">n&lt;30</span>' : "") +
+        '<span class="sub">' + (i ? "bước: " + pc(step, 1) + " · " : "") + "gốc: " + pc(anchor, 1) +
+        (dpts != null && i > 0 ? ' · <span class="' + (Math.abs(dpts) < 0.05 ? "" : dpts >= 0 ? "pos" : "neg") + '">' + (Math.abs(dpts) < 0.05 ? "±" : dpts >= 0 ? "+" : "−") + nf(Math.abs(dpts), 1) + " điểm so với US</span>" : "") + "</span></div>";
+      box.appendChild(row);
+      var fill = row.querySelector(".fbar-fill"), v = anchor == null ? 0 : Math.max(Math.min(anchor, 1), c > 0 ? 0.004 : 0);
+      requestAnimationFrame(function () { fill.style.transform = "scaleX(" + v + ")"; });
+      if (linkBase === "main") {
+        row.setAttribute("data-link", "step" + i);
+      }
+    });
+  }
+
+  function setLink(key, on) {
+    (LINKS[key] || []).forEach(function (i) {
+      var row = document.querySelector('.frow[data-base="main"][data-step="' + i + '"]');
+      if (row) { row.classList.toggle("linked", on); }
+    });
+    var eqi = document.querySelector('.eq-item[data-link="' + key + '"]');
+    if (eqi) { eqi.classList.toggle("linked", on); }
+  }
+  function bindFunnelHover() {
+    var map = {}; Object.keys(LINKS).forEach(function (k) { LINKS[k].forEach(function (i) { (map[i] = map[i] || []).push(k); }); });
+    document.querySelectorAll('.frow[data-base="main"]').forEach(function (row) {
+      var i = Number(row.getAttribute("data-step"));
+      row.addEventListener("mouseenter", function () { (map[i] || []).forEach(function (k) { var e = document.querySelector('.eq-item[data-link="' + k + '"]'); if (e) { e.classList.add("linked"); } }); });
+      row.addEventListener("mouseleave", function () { document.querySelectorAll(".eq-item.linked").forEach(function (e) { e.classList.remove("linked"); }); });
+    });
+  }
+
+  function render() {
+    chips("f-market", MARKETS, "market"); chips("f-platform", PLATFORMS, "platform"); chips("f-device", DEVICES, "device");
+    $("devnote").classList.toggle("on", state.device !== "ALL");
+    var lb = label(), isUS = state.market === "US";
+    var f = funnelOf(state.market, state.platform, state.device), fb = funnelOf("US", state.platform, state.device);
+    var m = moneyOf(state.market, state.platform), bm = moneyOf("US", state.platform);
+
+    renderEq(m, bm); renderGap(m, bm);
+    renderFunnel("funnel", MAIN_LABEL, f.main, fb.main, isUS, "main"); bindFunnelHover();
+    renderFunnel("side", SIDE_LABEL, f.side, fb.side, isUS, "side");
+
+    var payRate = f.main[0] > 0 ? f.main[5] / f.main[0] : null, upRate = f.main[0] > 0 ? f.main[4] / f.main[0] : null;
+    var payUS = fb.main[0] > 0 ? fb.main[5] / fb.main[0] : null;
+    $("tag-filter").textContent = lb.text;
+    $("hero-statement").innerHTML = lb.text.split(" · ")[0] + ": <span class=\"hl\">" + pc(payRate, 1) + "</span> user mới thanh toán trong " + nf(f.n) + " user mở app lần đầu";
+    $("hero-lead").textContent = "Doanh thu IAP " + vnd(m.iap) + " VND từ " + nf(m.orders) + " đơn; ARPPU " + vnd(m.arppu) + " VND; tỷ lệ ra đơn " + pc(m.cr, 2) + " trên User tổng (BM)." +
+      (isUS || payUS == null ? "" : " Tỷ lệ thanh toán của US cùng platform và device: " + pc(payUS, 1) + ".");
+    $("t-eq").textContent = lb.m + (state.platform === "ALL" ? "" : " " + lb.p) + ": " + vnd(m.iap) + " VND doanh thu IAP từ " + nf(m.orders) + " đơn, ARPPU " + vnd(m.arppu) + " VND";
+    $("t-funnel").textContent = lb.text + ": " + pc(upRate, 1) + " user mới bấm nâng cấp, " + pc(payRate, 1) + " thanh toán thành công (n=" + nf(f.n) + ")";
+    var sideRate = f.side[0] > 0 ? f.side[2] / f.side[0] : null;
+    $("t-side").textContent = lb.text + ": " + pc(f.side[0] > 0 ? f.side[1] / f.side[0] : null, 1) + " user mới vào màn tô màu, " + pc(sideRate, 1) + " mở thư viện tranh sau đó";
+
+    $("bridge").innerHTML = '<div class="bridge-side"><div class="bridge-k">Thanh toán thành công · GA4 · user mới cài trong kỳ</div><div class="bridge-v">' + nf(f.main[5]) + '</div><div class="bridge-b">' + pc(payRate, 2) + " của " + nf(f.n) + " user mới</div></div>" +
+      '<div class="bridge-mid" aria-hidden="true">→</div>' +
+      '<div class="bridge-side"><div class="bridge-k">Số đơn · BM · mọi đơn trong kỳ, gồm gia hạn</div><div class="bridge-v">' + nf(m.orders) + '</div><div class="bridge-b">Doanh thu IAP ' + vnd(m.iap) + " VND · không chia chéo hai số này</div></div>";
+    $("funnel-note").textContent = state.device === "ALL" ? "" : "Phễu đang lọc " + lb.d + "; ô Số đơn ở cầu nối và chương 01 giữ theo market và platform vì BM không tách device.";
+    document.title = "AA Phễu và Doanh thu · " + lb.text;
+  }
+
+  var tb = $("themebtn"), root = document.documentElement, themeMeta = document.querySelector('meta[name="theme-color"]');
+  function applyTheme(t) { root.setAttribute("data-theme", t); themeMeta.setAttribute("content", t === "light" ? "#F5F3EE" : "#0C0C0D"); }
+  try { var th = localStorage.getItem("aa-theme"); if (th) { applyTheme(th); } } catch (e) { /* storage bị chặn */ }
+  tb.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "light" ? "dark" : "light"; applyTheme(next);
+    try { localStorage.setItem("aa-theme", next); } catch (e) { /* bỏ qua */ }
+  });
+  if ("IntersectionObserver" in window) {
+    root.classList.add("js-reveal");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll(".reveal").forEach(function (el) { io.observe(el); });
+  }
+  render();
+})();
+</script>
+</body>
+</html>

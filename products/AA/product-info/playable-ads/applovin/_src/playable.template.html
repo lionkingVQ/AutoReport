@@ -1,0 +1,1193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Artasy — Color your calm (AppLovin playable, 9:16, store style v1.3)</title>
+<!--
+  Artasy (AA) · AppLovin HTML playable · khung 9:16 · tông tím theo trang store, phần tử (màu/phông/nút) theo brand-guideline Figma · v1.3 · 19/10/2026
+  Nguyên tắc: playable = QUẢNG CÁO gọn (logo, tiêu đề, tranh, bảng màu, 1 nút tải) — KHÔNG dựng lại giao diện app (không nút điều hướng/cài đặt/lịch sử).
+  Single file, no external resource, no audio, MRAID 2.0 (mraid.open for the CTA).
+  Khung 9:16: sân khấu cố định 1080×1920 co theo cửa sổ; màn ngang → cột 9:16 ở giữa (spec AppLovin: playable phải chạy cả dọc lẫn ngang).
+  Brand pack: products/AA/product-info/brand-pack-extracted/brand-pack.extracted.md (số đo từ ảnh store, CHƯA phải bản Design duyệt).
+  Tranh: __ART_NAME__ (kho tranh Artasy, SVG nét đen) — vùng tô TÁCH LÚC CHẠY: raster hoá nét rồi gắn nhãn từng vùng trắng kín.
+  Dựng bằng: python products/AA/product-info/playable-ads/applovin/_src/build.py
+  Spec: support.applovin.com → Creatives → Best practices & guidelines (HTML playable).
+  Nghiệm thu cuối: upload lên AppLovin Playable Preview (p.applov.in/playablePreview?create=1).
+-->
+<style>
+@font-face{font-family:"Manrope";font-weight:500 700;font-style:normal;src:url(data:font/woff;base64,__FONT_MANROPE_B64__) format("woff")}
+@font-face{font-family:"Petrona";font-weight:700;font-style:normal;src:url(data:font/woff;base64,__FONT_PETRONA_B64__) format("woff")}
+:root{
+  --ink:#3e3b47;--ink2:#65636d;--sec:#8e8c99;--primary:#ae61e5;
+  --head:"Petrona",Georgia,"Times New Roman",serif;
+  --body:"Manrope",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#aa66ee}
+body{
+  font-family:var(--body);color:var(--ink);touch-action:none;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
+}
+/* nền store: lavender sáng (trên) → violet (dưới) + hạt noise mịn (6 mốc đo từ iPhone 01) */
+#vp{
+  position:fixed;inset:0;overflow:hidden;
+  background:linear-gradient(180deg,#e1ccf6 0%,#dcc2f4 20%,#cca7f3 40%,#bd8cf0 60%,#b67ef0 80%,#aa66ee 100%);
+}
+#vp::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.32;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .2 0 0 0 0 .85 0 0 0 1.1 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* lớp tối dần khi hiện endcard — phủ cả cửa sổ (không chỉ cột 9:16) để màn ngang không lộ mép cột */
+#dim{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;background:linear-gradient(180deg,rgba(40,12,100,0) 40%,rgba(40,12,100,.5) 100%)}
+#vp.ended #dim{opacity:1}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;transform:translate(-50%,-50%);visibility:hidden}
+body.on #stage{visibility:visible}
+#scrib{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;overflow:visible}
+#scrib path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+#top{position:absolute;left:60px;top:60px;width:820px;height:120px;display:flex;align-items:center;gap:24px}
+#icon{width:112px;height:112px;border-radius:25px;display:block;box-shadow:0 10px 24px rgba(80,30,160,.34)}
+#names b{display:block;font:700 56px/1 var(--head);color:var(--ink)}
+#names span{display:block;margin-top:8px;font:500 28px/1 var(--body);color:rgba(62,59,71,.68)}
+#get{
+  margin-left:auto;border:0;border-radius:999px;cursor:pointer;color:#fff;font:600 34px/1 var(--body);letter-spacing:.04em;
+  padding:22px 46px;background:var(--primary);box-shadow:0 10px 22px rgba(174,97,229,.42);
+  opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .3s,transform .3s;
+}
+#get.on{opacity:1;pointer-events:auto;transform:none}
+
+#title{position:absolute;left:0;top:210px;width:1080px;text-align:center;font:700 118px/1 var(--head);color:var(--ink)}
+#sub{position:absolute;left:60px;top:350px;width:960px;text-align:center;font:500 42px/1.2 var(--body);color:var(--ink2);transition:opacity .18s}
+#sub em{font-style:normal;font-weight:700;color:var(--primary)}
+
+#device{
+  position:absolute;left:70px;top:448px;width:940px;height:930px;border-radius:78px;
+  background:rgba(255,255,255,.34);border:2px solid rgba(255,255,255,.66);box-shadow:0 34px 70px rgba(70,20,150,.32);
+}
+#screen{
+  position:absolute;left:26px;top:26px;right:26px;bottom:26px;border-radius:56px;overflow:hidden;
+  background-color:#f2eff3;background-image:radial-gradient(#e3dfe6 2px,transparent 2.6px);background-size:34px 34px;
+}
+#board{
+  position:absolute;left:14px;top:9px;width:860px;height:860px;border-radius:32px;background:#fffdfb;
+  box-shadow:0 10px 26px rgba(70,40,120,.16);overflow:hidden;touch-action:none;cursor:pointer;
+}
+#col,#lines{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#col{touch-action:none}
+#lines{pointer-events:none}
+#hint{
+  position:absolute;width:11%;height:11%;margin:-5.5% 0 0 -5.5%;border-radius:50%;pointer-events:none;
+  border:5px solid var(--primary);background:rgba(174,97,229,.2);left:50%;top:50%;
+  animation:hint 1.3s ease-in-out infinite;
+}
+#hint.off{display:none}
+@keyframes hint{0%{transform:scale(.6);opacity:.95}70%{transform:scale(1.25);opacity:.25}100%{transform:scale(.6);opacity:.95}}
+.spark{
+  position:absolute;width:6%;height:6%;margin:-3% 0 0 -3%;border-radius:50%;pointer-events:none;
+  background:#fff;border:3px solid var(--primary);animation:spark .55s ease-out forwards;
+}
+@keyframes spark{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+
+/* bánh xe màu (kiểu app, nửa dưới màn hình): 9 màu Artasy (Figma) lặp 2 vòng = 18 mảnh 20°; thanh sắc độ nằm trong lõi trắng.
+   Không có nút điều hướng/tên bảng màu. Bánh xe vươn xuống dưới khung 9:16 (màn dài hơn 9:16 vẫn liền mạch). */
+#dial{position:absolute;left:0;top:1380px;width:1080px;height:1100px;overflow:visible;pointer-events:none;transition:opacity .3s}
+#dial .back{filter:drop-shadow(0 -8px 34px rgba(60,20,130,.3))}
+#ring path{stroke:#fff;stroke-width:6;stroke-linejoin:round;pointer-events:auto;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+#ring path.sel{stroke-width:9;filter:drop-shadow(0 8px 14px rgba(50,15,110,.34))}
+#slider{position:absolute;left:380px;top:1782px;width:320px;height:56px;border-radius:28px;touch-action:none;cursor:pointer;box-shadow:inset 0 0 0 2px #e3dfe6;transition:opacity .3s}
+#knob{
+  position:absolute;top:-4px;width:64px;height:64px;margin-left:-32px;border-radius:50%;background:#fff;
+  box-shadow:0 4px 14px rgba(0,0,0,.24);pointer-events:none;
+}
+#knob i{position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;display:block}
+#vp.ended #dial,#vp.ended #slider{opacity:0;pointer-events:none}
+
+#end{
+  position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:8;opacity:0;pointer-events:none;transition:opacity .45s;
+}
+#end.on{opacity:1;pointer-events:auto}
+#card{
+  position:absolute;left:60px;top:1450px;width:960px;height:405px;border-radius:70px;background:#fff;
+  box-shadow:0 26px 60px rgba(30,8,80,.45);transform:translateY(30px);transition:transform .45s;
+}
+#end.on #card{transform:none}
+#card img{position:absolute;left:40px;top:34px;width:150px;height:150px;border-radius:34px;box-shadow:0 10px 24px rgba(80,30,160,.3)}
+#card h2{position:absolute;left:218px;top:40px;font:700 84px/1 var(--head);color:var(--ink)}
+#card p{position:absolute;left:218px;top:132px;width:700px;font:500 34px/1.3 var(--body);color:var(--ink2)}
+#cta{
+  position:absolute;left:40px;top:210px;width:880px;height:124px;border:0;border-radius:62px;cursor:pointer;color:#fff;
+  font:600 54px/1 var(--body);background:var(--primary);box-shadow:0 12px 26px rgba(174,97,229,.46);
+  animation:beat 1.6s ease-in-out infinite;
+}
+@keyframes beat{50%{transform:scale(1.03)}}
+#keep{position:absolute;left:0;right:0;top:346px;margin:0 auto;width:360px;background:none;border:0;color:var(--sec);font:500 32px/1 var(--body);cursor:pointer;padding:8px}
+
+/* ---- biến thể theo format (body.f-<format>); format "coloring" = bản gốc, không có gì thêm ---- */
+#meter,#ghost,#peek{display:none}
+/* onepage — "Một trang là đủ": thanh tiến độ nhỏ + lời hứa "một trang, vài phút" */
+body.f-onepage #title,body.f-paint #title{font-size:100px}
+body.f-onepage #device,body.f-paint #device{top:466px}
+body.f-onepage #meter,body.f-paint #meter{display:flex}
+#meter{position:absolute;left:0;width:1080px;top:408px;height:36px;align-items:center;justify-content:center;gap:18px;font:600 28px/1 var(--body);color:var(--ink2)}
+#meter i{display:block;width:250px;height:12px;border-radius:6px;background:rgba(255,255,255,.6);overflow:hidden}
+#meter b{display:block;height:100%;width:0;border-radius:6px;background:var(--primary);transition:width .5s}
+body.f-onepage #card h2,body.f-paint #card h2{font-size:58px;top:54px}
+body.f-onepage #card p,body.f-paint #card p{top:138px}
+/* cocolor — "Tô cùng": ngón tay mô phỏng tô trước, rồi nhường lượt */
+body.f-cocolor #ghost{display:block}
+#ghost{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;z-index:5;pointer-events:none;
+  background:rgba(255,255,255,.93);border:7px solid var(--primary);box-shadow:0 12px 26px rgba(60,20,130,.38);
+  opacity:0;transform:scale(.8);transition:left .34s ease-in-out,top .34s ease-in-out,opacity .25s,transform .18s}
+#ghost::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--primary);opacity:.85}
+#ghost.on{opacity:1;transform:scale(1)}
+#ghost.tap{transform:scale(.8)}
+/* mood — "Một chạm, một tâm trạng": nhãn tâm trạng trong lõi bánh xe thay thanh sắc độ */
+body.f-mood #slider{background:none!important;box-shadow:none;display:flex;align-items:center;justify-content:center;font:700 46px/1 var(--head);color:var(--ink);cursor:default}
+body.f-mood #knob{display:none}
+/* peek — "Tô theo ảnh mẫu": GIỮ bánh xe màu (thu nhỏ, bên phải); thẻ tranh MẪU (chính tranh đã tô xong) là lựa chọn thêm, bên trái — chạm vật nào trên mẫu thì lấy đúng màu vật đó */
+body.f-peek #peek{display:block}
+body.f-peek #slider{height:44px;border-radius:22px}
+body.f-peek #knob{width:52px;height:52px;margin-left:-26px;top:-4px}
+body.f-peek #knob i{left:13px;top:13px;width:26px;height:26px}
+#peek{position:absolute;left:24px;top:1520px;width:380px;height:380px;border-radius:52px;background:#fff;box-shadow:0 22px 50px rgba(60,20,130,.28);transition:opacity .3s}
+#ref{position:absolute;left:16px;top:16px;right:16px;bottom:16px;border-radius:34px;overflow:hidden;background:#fffdfb;touch-action:none;cursor:crosshair}
+#refcv{display:block;width:100%;height:100%}
+#pick2{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:6px solid #fff;box-shadow:0 5px 14px rgba(0,0,0,.4),0 0 0 2px rgba(62,59,71,.35);pointer-events:none;left:50%;top:50%}
+#pick2.hintp{animation:pk 1.1s ease-in-out infinite}
+@keyframes pk{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+#vp.ended #peek{opacity:0;pointer-events:none}
+
+/* ======== format ĐỀ XUẤT (chưa duyệt) — mỗi format chỉ thêm đúng phần tử của cơ chế nó, không thêm nút kiểu app ======== */
+#pen,#wall,#pick{display:none}
+/* dice — "Pick for me": xúc xắc + chữ ở trên; chạm → xáo tranh → ra một tranh ngẫu nhiên để tô thử */
+body.f-dice #pick{display:block;overflow:visible}
+#dlabel{position:absolute;left:0;top:628px;width:100%;text-align:center;font:700 64px/1 var(--head);color:var(--ink);transition:opacity .35s,transform .5s}
+#dice{position:absolute;left:50%;top:712px;width:220px;height:220px;margin-left:-110px;border:0;border-radius:54px;cursor:pointer;padding:0;
+  background:linear-gradient(145deg,#ffffff 0%,#f1e6fc 100%);box-shadow:0 22px 40px rgba(70,20,150,.4),inset 0 -8px 0 rgba(174,97,229,.2);
+  animation:bob 2.2s ease-in-out infinite;transition:top .55s cubic-bezier(.2,.8,.2,1),transform .55s}
+#dice i{position:absolute;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c58cf2,var(--primary) 70%)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-16px) rotate(4deg)}}
+#dice.roll{animation:roll 1.5s cubic-bezier(.3,.6,.4,1) forwards;pointer-events:none}
+@keyframes roll{0%{transform:rotate(0) scale(1)}15%{transform:translateY(-40px) rotate(120deg) scale(1.08)}45%{transform:translateY(0) rotate(380deg) scale(1)}70%{transform:translateY(-18px) rotate(560deg)}100%{transform:rotate(720deg) scale(.9)}}
+#dice.done{animation:none;opacity:0;transition:opacity .3s}
+#dtap{position:absolute;left:0;top:830px;width:100%;text-align:center;font:600 40px/1 var(--body);color:var(--ink2);transition:opacity .3s}
+#deck{position:absolute;left:190px;top:34px;width:560px;height:560px;opacity:0;pointer-events:none;transition:opacity .3s}
+#deck.on{opacity:1}
+#deck .dcard{position:absolute;inset:0;border-radius:56px;background:#fffdfb;padding:28px;box-shadow:0 26px 54px rgba(70,40,120,.32)}
+#deck .dcard svg{width:100%;height:100%;display:block}
+#deck .dcard.b1{transform:rotate(-7deg) translate(-26px,8px);opacity:.75}
+#deck .dcard.b2{transform:rotate(6deg) translate(24px,-6px);opacity:.75}
+#deck.land .dcard.top{animation:land .5s ease-out}
+@keyframes land{0%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+/* gallery — "Collection dạng lưới": 2 cột tranh nét trắng, vuốt dọc để lướt, chạm một tranh để tô thử vài lần → store */
+body.f-gallery #pick{display:block;left:0;top:420px;width:1080px;height:1000px;border-radius:0;overflow:hidden;touch-action:none;cursor:grab}
+#strip{position:absolute;left:86px;top:0;display:grid;grid-template-columns:440px 440px;gap:28px}
+body.f-gallery .pcard{width:440px;height:440px;padding:16px;border-radius:40px;background:#fffdfb;cursor:inherit;box-shadow:0 12px 28px rgba(70,40,120,.2)}
+body.f-gallery .pcard:active{transform:none}
+.pth{width:100%;height:100%;border-radius:26px;background:#fffdfb;padding:6px}
+.pth svg{width:100%;height:100%;display:block}
+
+/* fill90 — "Chạm một lần, tranh lên màu ~90%": chọn bút + màu, chạm đầu → cả tranh nở màu, còn vài ô trống; chạm ô trống → store */
+/* gap85 — "Tranh gần xong, ô trống ở giữa tranh": chạm ô trống → store (không bánh xe) */
+#pens{position:absolute;left:70px;top:1396px;width:940px;height:92px;display:none;gap:22px;justify-content:center;align-items:center;transition:opacity .3s}
+body.f-fill90 #pens,body.f-paint #pens{display:flex}
+body.f-paint #pens{top:1408px}
+#vp.ended #pens{opacity:0;pointer-events:none}
+.pen{display:flex;align-items:center;gap:12px;height:80px;padding:0 30px 0 22px;border:4px solid transparent;border-radius:40px;background:rgba(255,255,255,.92);
+  font:600 30px/1 var(--body);color:var(--ink2);cursor:pointer;box-shadow:0 8px 20px rgba(70,30,140,.2);transition:transform .15s,border-color .15s,color .15s}
+.pen svg{width:44px;height:44px;display:block}
+.pen.sel{border-color:var(--primary);color:var(--primary);transform:translateY(-4px)}
+.pen:active{transform:scale(.95)}
+body.f-gap85 #dial,body.f-gap85 #slider{display:none}
+body.f-gap85 #device{top:520px;transform:scale(1.12);transform-origin:50% 0}
+body.f-gap85 #title{font-size:104px}
+body.f-fill90 #title{font-size:96px;top:222px}
+
+/* tiêu đề endcard dài hơn một dòng 84px → hạ cỡ như onepage */
+body.f-livepage #card h2,body.f-wallpaper #card h2,body.f-onipad #card h2{font-size:58px;top:54px}
+body.f-livepage #card p,body.f-wallpaper #card p,body.f-onipad #card p{top:138px}
+
+/* brush — "Tô bằng ngón tay": kéo tới đâu màu ăn tới đó, nét giữ màu lại; không có phần tử thêm */
+body.f-brush #board{cursor:crosshair}
+body.f-brush #title{font-size:84px;top:232px}
+
+/* almostdone — "Tô nốt chỗ còn trắng": tranh mở ra đã gần xong, vài vùng còn trắng đang thở */
+.hdot{
+  position:absolute;width:13%;height:13%;margin:-6.5% 0 0 -6.5%;border-radius:50%;pointer-events:none;
+  border:6px solid var(--primary);background:rgba(174,97,229,.18);animation:hint 1.5s ease-in-out infinite;
+}
+.hdot.gone{animation:none;opacity:0;transition:opacity .35s}
+
+/* onipad — "Tô trên iPad": khung máy + đầu bút, cơ chế giữ nguyên bản gốc */
+body.f-onipad #device{background:#3b3547;border:2px solid rgba(255,255,255,.3);border-radius:72px;box-shadow:0 36px 76px rgba(50,14,110,.46)}
+body.f-onipad #screen{left:34px;top:34px;right:34px;bottom:34px;border-radius:44px}
+body.f-onipad #device::before{content:"";position:absolute;left:50%;top:14px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#55506a}
+body.f-onipad #device::after{content:"";position:absolute;left:50%;bottom:12px;width:180px;height:8px;margin-left:-90px;border-radius:4px;background:rgba(255,255,255,.3)}
+body.f-onipad #pen{display:block}
+#pen{
+  position:absolute;width:30px;height:170px;margin:-162px 0 0 -15px;z-index:6;pointer-events:none;opacity:0;transition:opacity .2s;
+  border-radius:15px 15px 4px 4px;background:linear-gradient(180deg,#ae61e5 0%,#c79bee 54%,#f6efe2 70%,#e4d3b2 86%,#3e3b47 100%);
+  box-shadow:0 10px 22px rgba(50,14,110,.3);transform:rotate(14deg);transform-origin:50% 100%;
+}
+#pen.on{opacity:1}
+
+/* livepage — "Tô xong thì tranh động": tranh thở nhẹ + vài đốm sáng trôi, không thêm nút nào */
+#board.alive #col,#board.alive #lines{animation:breathe 5.2s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
+.mote{
+  position:absolute;width:2.6%;height:2.6%;border-radius:50%;pointer-events:none;background:#fff8e6;
+  box-shadow:0 0 18px 7px rgba(255,214,130,.9),0 0 6px 2px #fff;opacity:0;animation:mote linear infinite;
+}
+@keyframes mote{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.95}80%{opacity:.6}100%{opacity:0;transform:translate(26px,-150px) scale(1.1)}}
+
+/* wallpaper — "Bức của bạn trên màn khoá": endcard đặt chính bức vừa tô lên màn hình điện thoại */
+body.f-wallpaper #wall{display:block}
+#wall{position:absolute;left:310px;top:336px;width:460px;height:950px;border-radius:66px;background:#2a2535;
+  border:10px solid #15121d;box-shadow:0 40px 90px rgba(20,4,60,.6);overflow:hidden;transform:translateY(26px) scale(.96);opacity:0;transition:transform .55s,opacity .55s}
+#end.on #wall{transform:none;opacity:1}
+#wscr{position:absolute;inset:0;overflow:hidden;background:#fffdfb}
+#wscr #wboard{position:absolute!important;left:-16%!important;top:0!important;width:132%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;overflow:hidden}
+#wboard>canvas,#wboard>svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#wclock{position:absolute;left:0;top:92px;width:100%;text-align:center;font:700 128px/1 var(--head);color:#fff;text-shadow:0 6px 26px rgba(0,0,0,.55);pointer-events:none}
+#wdate{position:absolute;left:0;top:48px;width:100%;text-align:center;font:600 30px/1 var(--body);color:rgba(255,255,255,.9);text-shadow:0 4px 18px rgba(0,0,0,.5);pointer-events:none}
+body.f-wallpaper #card{top:1430px;height:400px}
+
+/* pickpage — "Chọn trang của bạn": ba tranh nét trắng, chạm một bức là vào tô */
+body.f-pickpage #pick,body.f-gallery #pick,body.f-dice #pick{display:flex}
+body.f-pickpage #board,body.f-gallery #board,body.f-dice #board{visibility:hidden}                 /* tranh chỉ hiện sau khi người xem chọn */
+body.f-pickpage.chosen #board,body.f-gallery.chosen #board,body.f-dice.chosen #board{visibility:visible}
+#pick{position:absolute;left:70px;top:448px;width:940px;height:930px;border-radius:78px;z-index:7;
+  align-items:center;justify-content:center;gap:26px;transition:opacity .4s}
+#pick.off{opacity:0;pointer-events:none}
+body.f-pickpage #device,body.f-gallery #device,body.f-dice #device{background:none;border-color:transparent;box-shadow:none}
+body.f-pickpage #screen,body.f-gallery #screen,body.f-dice #screen{opacity:0;transition:opacity .4s}
+body.f-pickpage.chosen #device,body.f-gallery.chosen #device,body.f-dice.chosen #device{background:rgba(255,255,255,.34);border-color:rgba(255,255,255,.66);box-shadow:0 34px 70px rgba(70,20,150,.32)}
+body.f-pickpage.chosen #screen,body.f-gallery.chosen #screen,body.f-dice.chosen #screen{opacity:1}
+.pcard{
+  width:296px;height:296px;border:0;padding:18px;border-radius:46px;background:#fffdfb;cursor:pointer;
+  box-shadow:0 16px 36px rgba(70,40,120,.26);transition:transform .2s,box-shadow .2s;
+}
+.pcard:active{transform:scale(.95)}
+.pcard svg{width:100%;height:100%;display:block}
+</style>
+</head>
+<body>
+<div id="vp">
+<div id="dim"></div>
+<div id="stage">
+  <svg id="scrib" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M-80 640 C60 540 170 720 70 800 S-50 1000 130 1080" stroke="#a273e5" stroke-width="44" opacity=".5"/>
+    <path d="M1130 1030 C960 970 900 1190 1020 1270 S1190 1500 1000 1590" stroke="#ffffff" stroke-width="44" opacity=".45"/>
+    <path d="M-70 1560 C110 1490 210 1670 390 1610 S650 1500 780 1590" stroke="#ae61e5" stroke-width="38" opacity=".4"/>
+  </svg>
+
+  <header id="top">
+    <img id="icon" alt="" src="data:image/jpeg;base64,__ICON_B64__">
+    <div id="names"><b>Artasy</b><span>Cozy Coloring Book</span></div>
+    <button id="get" type="button">GET</button>
+  </header>
+  <h1 id="title">Color your calm</h1>
+  <p id="sub"></p>
+  <div id="meter"><i><b id="mbar"></b></i><span id="mtxt">One page · a few minutes</span></div>
+
+  <div id="device"><div id="screen">
+    <div id="board">
+      <canvas id="col" width="1024" height="1024"></canvas>
+      __ART_SVG__
+      <div id="hint" class="off"></div>
+      <div id="ghost"></div>
+      <div id="pen"></div>
+    </div>
+  </div></div>
+  <div id="pick"></div>
+
+  <svg id="dial" viewBox="0 1380 1080 1100" xmlns="http://www.w3.org/2000/svg" aria-label="Color wheel">
+    <circle id="dback" class="back" cx="540" cy="1985" r="486" fill="#fff" fill-opacity=".94"/>
+    <g id="ring"></g>
+    <circle id="dinner" cx="540" cy="1985" r="273" fill="#fff"/>
+    <path id="dptr" d="M516 1432 L564 1432 L540 1466 Z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>
+  </svg>
+  <div id="pens" role="group" aria-label="Pens">
+    <button class="pen sel" type="button" data-pen="marker"><svg viewBox="0 0 44 44"><path d="M10 34 L28 10 L36 16 L18 40 Z" fill="currentColor" opacity=".9"/><path d="M8 40 L10 34 L18 40 Z" fill="currentColor"/></svg>Marker</button>
+    <button class="pen" type="button" data-pen="brush"><svg viewBox="0 0 44 44"><path d="M30 6 L38 14 L22 30 L14 22 Z" fill="currentColor" opacity=".9"/><path d="M13 24 C6 26 8 36 4 40 C14 40 22 36 21 30 Z" fill="currentColor"/></svg>Brush</button>
+    <button class="pen" type="button" data-pen="pencil"><svg viewBox="0 0 44 44"><path d="M8 36 L10 28 L30 8 L36 14 L16 34 Z" fill="currentColor" opacity=".9"/><path d="M8 36 L10 28 L16 34 Z" fill="currentColor"/></svg>Pencil</button>
+  </div>
+  <div id="slider"><div id="knob"><i></i></div></div>
+  <div id="peek"><div id="ref"><canvas id="refcv" width="520" height="520"></canvas><div id="pick2"></div></div></div>
+
+  <section id="end" aria-hidden="true">
+    <div id="wall"><div id="wscr"></div><div id="wdate">Monday, October 27</div><div id="wclock">9:41</div></div>
+    <div id="card">
+      <img alt="" src="data:image/jpeg;base64,__ICON_B64__">
+      <h2>Artasy</h2>
+      <p>No rush. No noise. Just you and color.</p>
+      <button id="cta" type="button">Get Artasy</button>
+      <button id="keep" type="button">Keep coloring</button>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---- copy (EN-US; giọng nhẹ nhõm, không phán xét — không claim trị liệu/kỹ năng/thành tích) ---- */
+var FMT=__FORMAT__;      // đã chốt: 'coloring' (bản gốc) | 'onepage' | 'cocolor' | 'mood' | 'peek' (playable-guideline §6)
+                         // ĐỀ XUẤT (chưa duyệt): 'brush' | 'almostdone' | 'onipad' | 'livepage' | 'wallpaper' | 'pickpage'
+var ARTS=__ARTS_JSON__;  // format nhiều tranh (pickpage): [{id,title,svg,cw}] — null với mọi format một tranh
+var COPY={
+  coloring:{title:'Color your calm',s0:'Pick a color. <em>Tap</em> to fill.',s1:'Slide to <em>shade</em>, or drag to paint.',s2:'No plan, no pressure.',end:'No rush. No noise. Just you and color.'},
+  onepage:{title:'One page is enough',s0:'Pick a color. <em>Tap</em> to fill.',s1:'Slide to <em>shade</em>, or drag to paint.',s2:'No streaks. No pressure.',endH:'One page is enough.',end:'No streaks. No next page.'},
+  cocolor:{title:'Color with me',s0:'I\'ll start. <em>You\'re next.</em>',turn:'Your turn. <em>Tap</em> anywhere.',s1:'Any color works.',s2:'No plan, no pressure.',end:'No rush. No noise. Just you and color.'},
+  mood:{title:'Pick a mood',s0:'Tap to fill. Or <em>pick a mood</em>.',s1:'Try <em>another mood</em>.',s2:'No plan, no pressure.',end:'Same page. Any mood.'},
+  peek:{title:'Peek, then color',s0:'Pick a color, or <em>peek</em>. Tap to fill.',s1:'Slide to <em>shade</em>, or peek again.',s2:'No plan, no pressure.',endH:'Meet Color Peek.',end:'Pick colors from a reference.'},
+  /* ---- format ĐỀ XUẤT (chưa duyệt) ---- */
+  brush:{title:'Color with your finger',s0:'Pick a color. <em>Drag</em> to paint.',s1:'The lines hold it in.',s2:'No plan, no pressure.',end:'No rush. No noise. Just you and color.'},
+  almostdone:{title:'Finish this page',s0:'<em>Tap</em> the spots still waiting.',s1:'Nearly there.',s2:'That’s the page.',endH:'You finished it.',end:'A page takes a few minutes.'},
+  onipad:{title:'Coloring on iPad',s0:'Pick a color. <em>Tap</em> to fill.',s1:'Slide to <em>shade</em>, or drag to paint.',s2:'No plan, no pressure.',endH:'Made for your iPad.',end:'Big page, big screen, no setup.'},
+  livepage:{title:'Color your calm',s0:'Pick a color. <em>Tap</em> to fill.',s1:'Slide to <em>shade</em>, or drag to paint.',s2:'Finish it, then just watch.',endH:'It keeps you company.',end:'Finish a page and it settles in.'},
+  wallpaper:{title:'Color your calm',s0:'Pick a color. <em>Tap</em> to fill.',s1:'Slide to <em>shade</em>, or drag to paint.',s2:'Nearly yours.',endH:'Your page, your screen.',end:'Color one, then keep it.'},
+  pickpage:{title:'Pick a page',s0:'<em>Tap</em> the one you like.',go:'Pick a color. <em>Tap</em> to fill.',s1:'Slide to <em>shade</em>, or drag to paint.',s2:'No plan, no pressure.',end:'Start with the one you liked.'}
+};
+COPY.fill90={title:'One tap, full color',s0:'Pick a color and a pen. <em>Tap</em> anywhere.',s1:'Nearly there. <em>Tap</em> the empty spots.',s2:'That\u2019s the page.',endH:'You finished it.',end:'A page takes a few minutes.'};
+COPY.gap85={title:'Almost finished',s0:'A spot in the middle is still empty. <em>Tap</em> it.',s1:'That\u2019s the page.',s2:'That\u2019s the page.',endH:'You finished it.',end:'A page takes a few minutes.'};
+COPY.gallery={title:'Pick a page',s0:'Swipe to browse. <em>Tap</em> to color.',go:'Pick a color. <em>Tap</em> to fill.',s1:'Nice, keep going.',s2:'Almost done.',end:'Your next page is waiting.'};
+COPY.dice={title:'Roll the dice',s0:'Let it <em>pick</em> a page for you.',go:'Pick a color. <em>Tap</em> to fill.',s1:'Nice, keep going.',s2:'Almost done.',end:'Your next page is waiting.'};
+COPY.paint={title:'Paint it your way',s0:'Pick a brush and a color. <em>Drag</em> to paint.',s1:'Nice, keep going.',s2:'Almost done.',end:'No rush. No noise. Just you and color.'};
+var TXT=COPY[FMT]||COPY.coloring;
+
+/* ---- cấu hình ---- */
+// bảng màu = 9 mảnh bánh xe màu Artasy (Figma: Color Wheel); mặc định mảnh hồng #F084A4
+var BASES=['#B88D6D','#9EC582','#F3A8AD','#FFE5E4','#F084A4','#667057','#F59F84','#914D4E','#C0B2E3'];
+var START_BASE=4;
+var N=1024;               // độ phân giải lớp tô + bản đồ vùng (nét vẫn là vector nên luôn sắc)
+var OPEN_LUM=150;         // điểm ảnh sáng hơn ngưỡng này = vùng tô được
+var MIN_REGION=60;        // vùng nhỏ hơn thế = lốm đốm nhiễu → gộp vào vùng kề
+var BLEED=3;              // tràn màu xuống dưới nét N lần để không hở viền trắng
+var FINISH_AT=8;          // số vùng đã tô thì tự hoàn thiện nốt rồi hiện endcard
+var IDLE_MS=5000;         // timer chỉ bật SAU tương tác đầu tiên (đúng spec AppLovin)
+var SW=1080,SH=1920;      // sân khấu 9:16
+var URLS={
+  ios:'https://apps.apple.com/app/id6744361460',
+  android:'https://play.google.com/store/apps/details?id=com.eup.artasy'
+};
+
+// Bộ màu tô chuẩn của TỪNG tranh (chấm tay theo ngữ nghĩa; màu lấy từ họ màu thương hiệu). seeds = [x, y, màu] toạ độ 1024.
+var CW=__COLORWAY__;
+var WHEEL=['#B88D6D','#9EC582','#F3A8AD','#FFE5E4','#F084A4','#667057','#F59F84','#914D4E','#C0B2E3']; // bánh xe màu Artasy (Figma)
+function $(id){return document.getElementById(id);}
+/* ---- AppLovin Playable Analytics: SDK tự định nghĩa window.ALPlayableAnalytics; chỉ nhận sự kiện định sẵn, luôn bọc kiểm tra tồn tại ---- */
+var alSent={};
+function al(ev){
+  if(alSent[ev])return;alSent[ev]=1;                   // mỗi sự kiện một lần (SDK cũng tự lọc trùng)
+  try{if(typeof window.ALPlayableAnalytics!='undefined'){window.ALPlayableAnalytics.trackEvent(ev);}}catch(e){}
+}
+function pass(f){if(f>=.25)al('CHALLENGE_PASS_25');if(f>=.5)al('CHALLENGE_PASS_50');if(f>=.75)al('CHALLENGE_PASS_75');}
+var stage=$('stage'),board=$('board'),col=$('col'),ctx=col.getContext('2d'),hintEl=$('hint'),sub=$('sub');
+var slider=$('slider'),knob=$('knob');
+var lab=null,regs=[],outsideId=0,cwMap={},lastTap=[512,512],filled=0,cur=BASES[START_BASE],base=BASES[START_BASE],shade=.5;
+var ready=false,interacted=false,painted=false,finished=false,finishing=false,down=false,sliding=false,paused=false,idleT=0,lastOpen=0;
+
+/* ---- màu ---- */
+function rgb(h){return[parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];}
+function hex(c){return'#'+c.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return(v<16?'0':'')+v.toString(16);}).join('');}
+function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
+function darker(c){return c.map(function(v){return v*.1;});}
+// thanh sắc độ của app: trắng → màu gốc (giữa) → rất đậm
+function shadeColor(b,t){
+  var c=rgb(b);
+  return hex(t<=.5?mix([255,255,255],c,t/.5):mix(c,darker(c),(t-.5)/.5));
+}
+function setShade(t){
+  shade=Math.max(0,Math.min(1,t));
+  cur=shadeColor(base,shade);
+  knob.style.left=(KNOB/2+shade*(SLW-KNOB))+'px';
+  knob.firstChild.style.background=cur;
+}
+function paintTrack(){
+  var c=rgb(base);
+  slider.style.background='linear-gradient(90deg,#ffffff 0%,'+base+' 50%,'+hex(darker(c))+' 100%)';
+}
+/* ---- bánh xe màu: chọn 1 mảnh → bánh xe LĂN mảnh đó ra chính giữa (đường quay ngắn nhất) ---- */
+var CX=540,CY=1985,R_IN=270,R_OUT=470,POP=36,STEP=20,NW=18,SLW=320,KNOB=64;
+var ringEl=$('ring'),wedges=[],rot=0,selK=-1,rollRaf=0;
+var PAL=BASES,moodMaps=[],curMood=0,moodFloods=0,endT=0,moodLab=slider;   // PAL = màu từng mảnh; format mood: mỗi mảnh = một tâm trạng
+function pol(r,a){a=a*Math.PI/180;return(CX+r*Math.sin(a)).toFixed(1)+' '+(CY-r*Math.cos(a)).toFixed(1);}
+function sectorD(k,ro){
+  var a1=k*STEP-STEP/2,a2=k*STEP+STEP/2;
+  return 'M'+pol(ro,a1)+'A'+ro+' '+ro+' 0 0 1 '+pol(ro,a2)+'L'+pol(R_IN,a2)+'A'+R_IN+' '+R_IN+' 0 0 0 '+pol(R_IN,a1)+'Z';
+}
+function setRot(a){rot=a;ringEl.setAttribute('transform','rotate('+a.toFixed(2)+' '+CX+' '+CY+')');}
+function selectWheel(k,anim){
+  if(FMT==='mood'){moodLab.textContent=CW.moods[k%CW.moods.length].n;}
+  else{base=PAL[k%PAL.length];paintTrack();setShade(.5);}
+  if(selK>=0){var o=wedges[selK];o.setAttribute('d',sectorD(selK,R_OUT));o.classList.remove('sel');o.setAttribute('aria-pressed','false');}
+  selK=k;
+  var w=wedges[k];w.setAttribute('d',sectorD(k,R_OUT+POP));w.classList.add('sel');w.setAttribute('aria-pressed','true');
+  ringEl.appendChild(w);                                   // mảnh được chọn nổi lên trên các mảnh kề
+  var from=rot,delta=((-k*STEP-rot+180)%360+360)%360-180,to=from+delta;
+  cancelAnimationFrame(rollRaf);
+  if(!anim||Math.abs(delta)<.01){setRot(to);return;}
+  var t0=0;
+  (function step(t){
+    if(!t0)t0=t;
+    var p=Math.max(0,Math.min(1,(t-t0)/520)),e=1-Math.pow(1-p,3);
+    setRot(from+(to-from)*e);
+    if(p<1)rollRaf=requestAnimationFrame(step);
+  })(performance.now());
+}
+function layoutDial(){                                   // hình học bánh xe: mặc định giữa đáy; format peek thu nhỏ sang phải nhường chỗ cho thẻ tranh mẫu
+  if(FMT==='fill90'||FMT==='paint'){CY=2060;}
+  if(FMT==='peek'){CX=745;CY=1950;R_IN=165;R_OUT=330;POP=30;SLW=200;KNOB=52;}
+  var b=$('dback'),n=$('dinner'),pt=$('dptr'),sl=$('slider');
+  b.setAttribute('cx',CX);b.setAttribute('cy',CY);b.setAttribute('r',R_OUT+16);
+  n.setAttribute('cx',CX);n.setAttribute('cy',CY);n.setAttribute('r',R_IN+3);
+  var ay=CY-(R_OUT+POP)-13;
+  pt.setAttribute('d','M'+(CX-24)+' '+(ay-34)+' L'+(CX+24)+' '+(ay-34)+' L'+CX+' '+ay+' Z');
+  sl.style.left=(CX-SLW/2)+'px';sl.style.width=SLW+'px';sl.style.top=(FMT==='peek'?1832:CY-203)+'px';
+}
+function buildWheel(){
+  if(FMT==='mood'&&CW&&CW.moods){PAL=CW.moods.map(function(m){return m.a;});START_BASE=0;}
+  NW=Math.ceil(18/PAL.length)*PAL.length;STEP=360/NW;          // 9 màu → 18 mảnh 20°; tâm trạng → số mảnh chia hết, nửa trên luôn đủ mọi mảnh
+  for(var k=0;k<NW;k++){
+    var p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',sectorD(k,R_OUT));p.setAttribute('fill',PAL[k%PAL.length]);
+    p.setAttribute('data-k',k);p.setAttribute('role','button');p.setAttribute('aria-label',(FMT==='mood'?CW.moods[k%PAL.length].n:'Color '+(k%PAL.length+1)));
+    p.addEventListener('pointerdown',(function(kk){return function(e){e.preventDefault();touch();selectWheel(kk,true);if(FMT==='mood')applyMood(kk%PAL.length);};})(k));
+    ringEl.appendChild(p);wedges[k]=p;
+  }
+  selectWheel(START_BASE,false);
+  if(FMT==='mood')moodLab.textContent='Tap a mood';
+}
+
+/* ---- tách vùng tô từ chính nét vector ---- */
+function buildMask(cb){
+  var g=$('lines').firstElementChild;
+  var svgStr='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048" width="'+N+'" height="'+N+'">'+
+    '<rect width="2048" height="2048" fill="#fff"/>'+new XMLSerializer().serializeToString(g)+'</svg>';
+  var img=new Image();
+  img.onload=function(){
+    var c=document.createElement('canvas');c.width=c.height=N;
+    var x=c.getContext('2d');x.drawImage(img,0,0,N,N);
+    label(x.getImageData(0,0,N,N).data);cb(true);
+  };
+  img.onerror=function(){cb(false);};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgStr);
+}
+function label(px){
+  var T=N*N,open=new Uint8Array(T),p,i;
+  for(p=0;p<T;p++){open[p]=px[p*4]>=OPEN_LUM?1:0;}
+  lab=new Int32Array(T);
+  var stack=new Int32Array(T),sizes=[0],id=0,sp,q,x,y;
+  for(p=0;p<T;p++){
+    if(!open[p]||lab[p])continue;
+    id++;sp=0;stack[sp++]=p;lab[p]=id;var n=0;
+    while(sp){
+      q=stack[--sp];n++;x=q%N;
+      if(x>0&&open[q-1]&&!lab[q-1]){lab[q-1]=id;stack[sp++]=q-1;}
+      if(x<N-1&&open[q+1]&&!lab[q+1]){lab[q+1]=id;stack[sp++]=q+1;}
+      if(q>=N&&open[q-N]&&!lab[q-N]){lab[q-N]=id;stack[sp++]=q-N;}
+      if(q<T-N&&open[q+N]&&!lab[q+N]){lab[q+N]=id;stack[sp++]=q+N;}
+    }
+    sizes[id]=n;
+  }
+  for(p=0;p<T;p++){if(lab[p]&&sizes[lab[p]]<MIN_REGION)lab[p]=0;}
+  outsideId=lab[N+1]||lab[2*N+2]||0;
+  for(var it=0;it<BLEED;it++){                    // tràn màu xuống dưới nét
+    var nx=new Int32Array(lab);
+    for(p=0;p<T;p++){
+      if(lab[p])continue;
+      x=p%N;
+      var v=(x>0&&lab[p-1])||(x<N-1&&lab[p+1])||(p>=N&&lab[p-N])||(p<T-N&&lab[p+N])||0;
+      if(v)nx[p]=v;
+    }
+    lab=nx;
+  }
+  var mnx=new Int32Array(id+1).fill(N),mny=new Int32Array(id+1).fill(N),mxx=new Int32Array(id+1),mxy=new Int32Array(id+1);
+  var sx=new Float64Array(id+1),sy=new Float64Array(id+1),cn=new Int32Array(id+1),fp=new Int32Array(id+1);
+  for(p=0;p<T;p++){
+    i=lab[p];if(!i)continue;x=p%N;y=(p/N)|0;
+    if(x<mnx[i])mnx[i]=x;if(x>mxx[i])mxx[i]=x;if(y<mny[i])mny[i]=y;if(y>mxy[i])mxy[i]=y;
+    sx[i]+=x;sy[i]+=y;if(!cn[i])fp[i]=p;cn[i]++;
+  }
+  regs=[null];
+  for(i=1;i<=id;i++){
+    regs[i]=cn[i]?{id:i,size:cn[i],minx:mnx[i],miny:mny[i],maxx:mxx[i],maxy:mxy[i],cx:sx[i]/cn[i],cy:sy[i]/cn[i],px:fp[i]%N,py:(fp[i]/N)|0,color:null}:null;
+  }
+  buildColorway();
+}
+
+/* ---- bộ màu tô chuẩn: seeds → màu từng vùng; vùng nhỏ thừa hưởng màu vùng bao quanh ---- */
+function darkerHex(h,a){
+  var c=rgb(h),lum=.299*c[0]+.587*c[1]+.114*c[2];
+  return hex(lum<70?mix(c,[255,255,255],a):mix(c,[62,59,71],a));
+}
+var seedIds=[],seedPos={};
+function mapFrom(cols,outColor,list){                 // cols = màu theo thứ tự seeds → bản đồ vùng→màu (vùng nhỏ thừa hưởng, nền ngoài riêng)
+  var map={};
+  seedIds.forEach(function(id,i){if(id&&cols[i])map[id]=cols[i];});
+  var amt=(CW&&CW.tiny&&CW.tiny.amount)||.18;
+  if(CW&&CW.seeds){
+    list.forEach(function(r){
+      if(map[r.id])return;
+      var votes={},best=0,parent=0;
+      for(var a=0;a<8;a++){
+        var dx=Math.cos(a*Math.PI/4),dy=Math.sin(a*Math.PI/4);
+        for(var d=4;d<60;d+=2){
+          var x=Math.round(r.px+dx*d),y=Math.round(r.py+dy*d);
+          if(x<0||y<0||x>=N||y>=N)break;
+          var l=lab[y*N+x];
+          if(l&&l!==r.id&&map[l]){votes[l]=(votes[l]||0)+1;if(votes[l]>best){best=votes[l];parent=l;}break;}
+        }
+      }
+      if(parent)map[r.id]=darkerHex(map[parent],amt);
+    });
+  }
+  var rest=list.filter(function(r){return !map[r.id];}).sort(function(a,b){return b.size-a.size;});
+  rest.forEach(function(r,i){map[r.id]=shadeColor(WHEEL[(i*2)%WHEEL.length],i<4?.2:.5);});
+  if(outsideId)map[outsideId]=outColor;
+  return map;
+}
+function buildColorway(){
+  var list=regs.filter(function(r){return r&&r.id!==outsideId;});
+  seedIds=[];seedPos={};
+  if(CW&&CW.seeds){CW.seeds.forEach(function(s,i){var id=lab[s[1]*N+s[0]];if(id&&id!==outsideId){seedIds[i]=id;seedPos[id]=[s[0],s[1]];}else{seedIds[i]=0;}});}
+  cwMap=mapFrom(CW&&CW.seeds?CW.seeds.map(function(s){return s[2];}):[],(CW&&CW.outside)||'#FFFFFF',list);   // nền ngoài khung: trắng (giấy); tranh không khung có thể khai "outside"
+  if(FMT==='mood'&&CW&&CW.moods){moodMaps=CW.moods.map(function(m){return mapFrom(m.c,m.o||'#FFFFFF',list);});cwMap=moodMaps[0];}
+}
+function labelAt(x,y){
+  x=Math.round(x);y=Math.round(y);
+  if(x<0||y<0||x>=N||y>=N)return 0;
+  var l=lab[y*N+x];if(l)return l;
+  for(var r=2;r<=16;r+=2){                        // chạm trúng nét → lấy vùng gần nhất
+    for(var k=0;k<8;k++){
+      var a=k*Math.PI/4,xx=Math.round(x+r*Math.cos(a)),yy=Math.round(y+r*Math.sin(a));
+      if(xx>=0&&yy>=0&&xx<N&&yy<N&&lab[yy*N+xx])return lab[yy*N+xx];
+    }
+  }
+  return 0;
+}
+
+/* ---- tô ---- */
+function regionTile(r,color){                     // ảnh bằng khung bao của vùng, chỉ điểm ảnh THUỘC vùng mới có màu — dùng lại cho cả tô vùng lẫn tô cọ
+  if(r._tile&&r._tileColor===color)return r._tile;
+  var bw=r.maxx-r.minx+1,bh=r.maxy-r.miny+1,t=document.createElement('canvas');
+  t.width=bw;t.height=bh;
+  var tc=t.getContext('2d'),im=tc.createImageData(bw,bh),d=im.data,c=rgb(color),x,y,o;
+  for(y=0;y<bh;y++){
+    var row=(r.miny+y)*N+r.minx;
+    for(x=0;x<bw;x++){
+      if(lab[row+x]===r.id){o=(y*bw+x)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255;}
+    }
+  }
+  tc.putImageData(im,0,0);
+  r._tile=t;r._tileColor=color;
+  return t;
+}
+function fillRegion(r,color,tx,ty,dur){
+  r.color=color;var aid=r.aid=(r.aid||0)+1;       // hoạt ảnh mới của vùng thay hoạt ảnh cũ (tránh màu cũ đè lên sóng hoàn thiện)
+  var t=regionTile(r,color);
+  if(!dur){ctx.drawImage(t,r.minx,r.miny);return;}
+  var maxR=Math.max(Math.hypot(tx-r.minx,ty-r.miny),Math.hypot(tx-r.maxx,ty-r.miny),Math.hypot(tx-r.minx,ty-r.maxy),Math.hypot(tx-r.maxx,ty-r.maxy)),t0=performance.now();
+  (function step(now){
+    if(r.aid!==aid)return;
+    var k=Math.max(0,Math.min(1,(now-t0)/dur));       // mốc rAF có thể đi trước t0 → chặn bán kính âm
+    ctx.save();ctx.beginPath();ctx.arc(tx,ty,maxR*k+1,0,6.2832);ctx.clip();ctx.drawImage(t,r.minx,r.miny);ctx.restore();
+    if(k<1)requestAnimationFrame(step);
+  })(t0);
+}
+function say(t){
+  sub.style.opacity=0;
+  setTimeout(function(){sub.innerHTML=t;sub.style.opacity=1;},180);
+}
+function spark(x,y){
+  var s=document.createElement('div');s.className='spark';
+  s.style.left=(x/N*100)+'%';s.style.top=(y/N*100)+'%';board.appendChild(s);
+  setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},600);
+}
+function toCanvas(e){
+  var b=board.getBoundingClientRect();
+  return[(e.clientX-b.left)/b.width*N,(e.clientY-b.top)/b.height*N];
+}
+function hit(e,withSpark){
+  if(!ready||finishing)return;
+  var p=toCanvas(e),id=labelAt(p[0],p[1]);
+  if(FMT==='gap85'||(FMT==='fill90'&&bloomed)){tapGap(p,id,withSpark);return;}
+  if(!id)return;
+  if(id===outsideId&&!(CW&&CW.outside))return;      // giấy trắng ngoài tranh không phải vùng tô (trừ tranh không khung có khai màu "outside")
+  var r=regs[id];
+  var use=(FMT==='mood')?(cwMap[r&&r.id]||cur):cur;
+  if(!r||r.color===use)return;
+  var first=!r.color;
+  lastTap=p;
+  fillRegion(r,use,p[0],p[1],(first?300:220)*PEN_MUL);
+  if(!painted){painted=true;hintEl.classList.add('off');$('get').classList.add('on');al('CHALLENGE_STARTED');}
+  if(withSpark)spark(p[0],p[1]);
+  if(FMT==='fill90'&&withSpark){bloom(r,p);return;}
+  if(first){if(r._dot)r._dot.classList.add('gone');filled++;progress();}
+}
+
+/* ---- format brush: kéo ngón tay tới đâu màu ăn tới đó; nét giữ màu lại (tô tự do, không phải tô theo số) ---- */
+var BR=34,lastPt=null;
+function stamp(x,y){
+  var id=labelAt(x,y);
+  if(!id)return;
+  if(id===outsideId&&!(CW&&CW.outside))return;
+  var r=regs[id];
+  if(!r||r.color)return;                                    // vùng đã xong thì thôi
+  var t=regionTile(r,cur);
+  ctx.save();ctx.beginPath();ctx.arc(x,y,BR,0,6.2832);ctx.clip();ctx.drawImage(t,r.minx,r.miny);ctx.restore();
+  if(!painted){painted=true;hintEl.classList.add('off');$('get').classList.add('on');al('CHALLENGE_STARTED');}
+  r.cov=(r.cov||0)+Math.PI*BR*BR*.3;                        // ước lượng phần đã phủ (có trừ phần chồng lên nhau)
+  if(r.cov>=r.size*.62){if(r._dot)r._dot.classList.add('gone');fillRegion(r,cur,x,y,220);filled++;progress();}
+}
+function brushAt(e,first){
+  if(!ready||finishing)return;
+  var p=toCanvas(e);
+  if(first||!lastPt)lastPt=p;
+  var dx=p[0]-lastPt[0],dy=p[1]-lastPt[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));
+  for(var i=1;i<=n;i++)stamp(lastPt[0]+dx*i/n,lastPt[1]+dy*i/n);
+  lastPt=p;lastTap=p;
+  if(first)spark(p[0],p[1]);
+}
+
+/* ---- format almostdone: tranh mở ra đã gần xong — chỉ vài vùng còn trắng đang thở, chạm nốt là thành bức ---- */
+function insidePoint(r){                                   // trọng tâm có thể rơi ra ngoài vùng (vùng hình vành/lưỡi liềm) → tìm điểm THỰC SỰ thuộc vùng gần trọng tâm nhất
+  var cx=Math.round(r.cx),cy=Math.round(r.cy);
+  if(cx>=0&&cy>=0&&cx<N&&cy<N&&lab[cy*N+cx]===r.id)return[cx,cy];
+  for(var d=4;d<=180;d+=4){
+    for(var k=0;k<16;k++){
+      var a=k*Math.PI/8,x=Math.round(cx+d*Math.cos(a)),y=Math.round(cy+d*Math.sin(a));
+      if(x>=0&&y>=0&&x<N&&y<N&&lab[y*N+x]===r.id)return[x,y];
+    }
+  }
+  return[r.px,r.py];
+}
+function preFill(){
+  var pool=regs.filter(function(r){return r&&r.id!==outsideId&&cwMap[r.id]&&r.size>.012*N*N&&r.size<.32*N*N;});
+  pool.sort(function(a,b){return Math.hypot(a.cx-.5*N,a.cy-.46*N)-Math.hypot(b.cx-.5*N,b.cy-.46*N);});
+  var left=pool.slice(0,3),keep={};
+  left.forEach(function(r){keep[r.id]=1;});
+  regs.forEach(function(r){
+    if(!r||keep[r.id])return;
+    if(r.id===outsideId){if(CW&&CW.outside)fillRegion(r,CW.outside,r.cx,r.cy,0);return;}
+    if(cwMap[r.id])fillRegion(r,cwMap[r.id],r.cx,r.cy,0);
+  });
+  FINISH_AT=left.length||1;
+  left.forEach(function(r){
+    var q=insidePoint(r),d=document.createElement('div');d.className='hdot';
+    d.style.left=(q[0]/N*100)+'%';d.style.top=(q[1]/N*100)+'%';
+    board.appendChild(d);r._dot=d;
+  });
+}
+
+/* ---- format fill90 + gap85: chọn "ô trống" gần điểm hút mắt (tâm tranh), phủ phần còn lại theo bộ màu chuẩn; chạm ô trống → store ---- */
+var PEN_MUL=1,bloomed=false,gaps=[];
+function chooseGaps(frac,maxN,skipId){
+  var inside=regs.filter(function(r){return r&&r.id!==outsideId&&cwMap[r.id];});
+  var total=inside.reduce(function(a,r){return a+r.size;},0),want=frac*total;
+  function dc(r){return Math.hypot(r.cx-.5*N,r.cy-.46*N);}
+  var pool=inside.filter(function(r){return r.id!==skipId&&r.size>.02*N*N&&r.size<.14*N*N&&r.size<=want*1.35&&dc(r)<.3*N&&r.minx>12&&r.miny>12&&r.maxx<N-12&&r.maxy<N-12;});   // bỏ vùng chạm mép tranh (trời, nền) — ô trống phải là vật ở giữa
+  pool.sort(function(a,b){return dc(a)-dc(b);});                  // gần tâm tranh nhất trước → đúng điểm hút mắt
+  var out=[],acc=0;
+  for(var i=0;i<pool.length&&out.length<maxN&&acc<want*.85;i++){if(acc+pool[i].size<=want*1.35){out.push(pool[i]);acc+=pool[i].size;}}
+  if(!out.length&&pool.length)out.push(pool[0]);
+  window.__gapFrac=1-(out.reduce(function(a,r){return a+r.size;},0)/total);
+  return out;
+}
+function showGaps(list){
+  gaps=list;
+  list.forEach(function(r){
+    var q=insidePoint(r),d=document.createElement('div');d.className='hdot';
+    d.style.left=(q[0]/N*100)+'%';d.style.top=(q[1]/N*100)+'%';
+    board.appendChild(d);r._dot=d;r._pt=q;
+  });
+}
+function paintAllBut(skip,ox,oy,anim){                         // phủ cả tranh theo bộ màu chuẩn, trừ các ô trống; sóng lan từ điểm chạm
+  var keep={};skip.forEach(function(r){keep[r.id]=1;});
+  var todo=regs.filter(function(r){return r&&!keep[r.id]&&(r.id!==outsideId||(CW&&CW.outside));});
+  todo.sort(function(a,b){return Math.hypot(a.cx-ox,a.cy-oy)-Math.hypot(b.cx-ox,b.cy-oy);});
+  var step=anim?Math.min(20,Math.max(4,1300/Math.max(1,todo.length))):0;
+  todo.forEach(function(r,i){
+    var c=r.id===outsideId?CW.outside:cwMap[r.id];if(!c)return;
+    if(!anim){fillRegion(r,c,r.cx,r.cy,0);return;}
+    setTimeout(function(){fillRegion(r,c,r.cx,r.cy,300*PEN_MUL);},i*step);
+  });
+  return todo.length*step;
+}
+function bloom(first,p){                                          // lần chạm đầu của người xem → cả tranh nở màu, chỉ chừa vài ô trống
+  bloomed=true;
+  var g=chooseGaps(.10,4,first.id);
+  var wait=paintAllBut(g,p[0],p[1],true);
+  setTimeout(function(){showGaps(g);say(TXT.s1);},wait+250);
+  pass(.9);
+}
+function preFillGaps(){                                           // gap85: tranh mở ra đã 85-90%, ô trống nằm ở giữa tranh
+  var g=chooseGaps(.13,4,0);
+  paintAllBut(g,0,0,false);
+  showGaps(g);
+  pass(.85);
+}
+function tapGap(p,id,withSpark){                                  // chạm đúng ô trống (hoặc sát nó) → tô nốt rồi sang store
+  if(finished||!gaps.length)return;
+  var hitG=null;
+  gaps.forEach(function(r){if(!hitG&&(r.id===id||Math.hypot(p[0]-r._pt[0],p[1]-r._pt[1])<80))hitG=r;});
+  if(!hitG){if(withSpark)spark(p[0],p[1]);return;}
+  finished=true;lastTap=p;
+  if(!painted){painted=true;hintEl.classList.add('off');$('get').classList.add('on');al('CHALLENGE_STARTED');}
+  gaps.forEach(function(r){if(r._dot)r._dot.classList.add('gone');fillRegion(r,cwMap[r.id],r===hitG?p[0]:r.cx,r===hitG?p[1]:r.cy,240);});
+  spark(p[0],p[1]);
+  al('CHALLENGE_SOLVED');
+  setTimeout(function(){openStore();showEnd();},420);             // bức vừa xong → mở store; endcard nằm sẵn khi người xem quay lại
+}
+
+/* ---- format onipad: đầu bút chạy theo ngón tay (chỉ là lớp nhìn, cơ chế vẫn là bản gốc) ---- */
+function penMove(e){
+  if(FMT!=='onipad')return;
+  var b=board.getBoundingClientRect(),pe=$('pen');
+  pe.style.left=((e.clientX-b.left)/b.width*100)+'%';
+  pe.style.top=((e.clientY-b.top)/b.height*100)+'%';
+  pe.classList.add('on');
+}
+
+/* ---- format livepage: tô xong thì tranh thở nhẹ + vài đốm sáng trôi lên ---- */
+function alive(){
+  board.classList.add('alive');
+  for(var i=0;i<14;i++){
+    var m=document.createElement('div');m.className='mote';
+    m.style.left=(8+Math.random()*84)+'%';m.style.top=(32+Math.random()*60)+'%';
+    m.style.animationDuration=(3.4+Math.random()*2.8)+'s';
+    m.style.animationDelay=(Math.random()*2.6)+'s';
+    board.appendChild(m);
+  }
+}
+
+/* ---- format wallpaper: endcard đặt chính bức vừa tô lên màn khoá một chiếc điện thoại ---- */
+function buildWall(){
+  var w=$('wscr');
+  if(w.firstChild)return;
+  var cl=board.cloneNode(true),junk=cl.querySelectorAll('.spark,.mote,.hdot'),i;
+  for(i=0;i<junk.length;i++)junk[i].parentNode.removeChild(junk[i]);
+  var ids=cl.querySelectorAll('[id]');
+  for(i=0;i<ids.length;i++)ids[i].removeAttribute('id');
+  var cc=cl.querySelector('canvas');
+  if(cc){cc.width=col.width;cc.height=col.height;cc.getContext('2d').drawImage(col,0,0);}
+  cl.id='wboard';
+  w.appendChild(cl);
+}
+
+/* ---- format gallery: lướt ngang qua các tranh (kéo hoặc vuốt), chạm tranh giữa để vào tô; tô 3 vùng thì sang store ---- */
+function buildGallery(){
+  var box=$('pick');box.innerHTML='';
+  var grid=document.createElement('div');grid.id='strip';
+  var arts=ARTS||[],ROW=468,VIEW=1000,sc=0,y0=0,s0=0,drag=false,moved=false,vel=0,lastY=0,lastT=0,raf=0;
+  arts.forEach(function(a,i){
+    var c=document.createElement('div');c.className='pcard';c.setAttribute('data-i',i);
+    c.innerHTML='<div class="pth">'+a.svg.replace('id="lines"','class="thumb"')+'</div>';
+    grid.appendChild(c);
+  });
+  box.appendChild(grid);
+  var MAX=Math.max(0,Math.ceil(arts.length/2)*ROW-28-VIEW+40);
+  function place(){grid.style.transform='translateY('+(-sc)+'px)';}
+  function clamp(v){return Math.max(0,Math.min(MAX,v));}
+  function scale(){var r=box.getBoundingClientRect();return VIEW/r.height;}
+  box.addEventListener('pointerdown',function(e){
+    e.preventDefault();touch();cancelAnimationFrame(raf);
+    drag=true;moved=false;y0=e.clientY;s0=sc;vel=0;lastY=e.clientY;lastT=performance.now();
+  });
+  window.addEventListener('pointermove',function(e){
+    if(!drag)return;
+    var k=scale(),d=(y0-e.clientY)*k,now=performance.now();
+    if(Math.abs(d)>16)moved=true;
+    if(moved){
+      sc=s0+d;if(sc<0)sc*=.35;else if(sc>MAX)sc=MAX+(sc-MAX)*.35;     // kéo quá đầu/cuối thì chùng lại
+      vel=(lastY-e.clientY)*k/Math.max(1,now-lastT);lastY=e.clientY;lastT=now;place();
+    }
+  });
+  function end(e){
+    if(!drag)return;drag=false;
+    if(moved){                                                          // thả tay: quán tính rồi dừng lại
+      (function glide(){
+        vel*=.94;sc+=vel*16;
+        if(sc<0||sc>MAX){sc=clamp(sc);vel=0;}
+        place();
+        if(Math.abs(vel)>.02)raf=requestAnimationFrame(glide);
+      })();
+      return;
+    }
+    var c=e.target&&e.target.closest?e.target.closest('.pcard'):null;
+    if(c)chooseArt(+c.getAttribute('data-i'));                          // chạm một tranh = vào tô tranh đó
+  }
+  window.addEventListener('pointerup',end);
+  window.addEventListener('pointercancel',function(){drag=false;sc=clamp(sc);place();});
+  place();
+  al('LOADED');al('DISPLAYED');
+}
+/* ---- format dice: xúc xắc "Pick for me" → xáo tranh → ra một tranh ngẫu nhiên; tô thử 3 vùng thì sang store ---- */
+function buildDice(){
+  var box=$('pick');box.innerHTML='';
+  var arts=ARTS||[],pips=[[56,56],[164,56],[110,110],[56,164],[164,164]];
+  var lbl=document.createElement('div');lbl.id='dlabel';lbl.textContent='Pick for me';
+  var dice=document.createElement('button');dice.id='dice';dice.type='button';dice.setAttribute('aria-label','Pick for me');
+  pips.forEach(function(q){var i=document.createElement('i');i.style.left=(q[0]-19)+'px';i.style.top=(q[1]-19)+'px';dice.appendChild(i);});
+  var deck=document.createElement('div');deck.id='deck';
+  ['b1','b2','top'].forEach(function(c){var d=document.createElement('div');d.className='dcard '+c;deck.appendChild(d);});
+  box.appendChild(lbl);box.appendChild(deck);box.appendChild(dice);
+  var tap=document.createElement('div');tap.id='dtap';box.appendChild(tap);
+  if(arts.length){deck.lastChild.innerHTML=arts[0].svg.replace('id="lines"','class="thumb"');deck.classList.add('on');}
+  var rolled=false;
+  function face(i){deck.lastChild.innerHTML=arts[i].svg.replace('id="lines"','class="thumb"');}
+  function roll(e){
+    e.preventDefault();touch();
+    if(rolled||!arts.length)return;rolled=true;
+    var pick=Math.floor(Math.random()*arts.length),seq=[],k=pick;
+    for(var n=0;n<13;n++){var j;do{j=Math.floor(Math.random()*arts.length);}while(arts.length>1&&j===k);seq.push(j);k=j;}
+    seq.push(pick);
+    dice.classList.add('roll');lbl.style.opacity=0;tap.style.opacity=0;
+    
+    var t=420,i=0;
+    (function step(){                                                 // xáo chậm dần: 70ms → ~260ms mỗi lá
+      face(seq[i]);i++;
+      if(i<seq.length){setTimeout(step,70+i*i*1.1);}
+      else{
+        deck.classList.add('land');
+        setTimeout(function(){dice.classList.add('done');deck.classList.remove('on');setTimeout(function(){chooseArt(pick);},300);},650);
+      }
+    })();
+  }
+  dice.addEventListener('pointerdown',roll);
+  
+  al('LOADED');al('DISPLAYED');
+}
+
+/* ---- format paint: tô BẰNG CỌ — kéo tay tới đâu màu tới đó, nét giữ màu trong vùng; chọn cọ; không tự fill cả vùng ---- */
+var PB={marker:[26,1],brush:[46,.4],pencil:[12,1]},pbr=PB.marker,CELL=16,GW=64,cover=null,inCells=0,paintedCells=0,PAINT_TARGET=.22;
+function initCover(){
+  cover=new Uint8Array(GW*GW);inCells=0;paintedCells=0;
+  for(var y=0;y<GW;y++)for(var x=0;x<GW;x++){var l=lab[(y*CELL+CELL/2)*N+x*CELL+CELL/2];if(l&&l!==outsideId)inCells++;}
+}
+function dab(x,y){
+  var R=pbr[0],ids={},list=[],k,id,ox,oy;
+  var pts=[[0,0]];for(k=0;k<8;k++){pts.push([R*.55*Math.cos(k*Math.PI/4),R*.55*Math.sin(k*Math.PI/4)]);pts.push([R*.95*Math.cos(k*Math.PI/4),R*.95*Math.sin(k*Math.PI/4)]);}
+  pts.forEach(function(q){
+    id=labelAt(x+q[0],y+q[1]);
+    if(!id||ids[id])return;
+    if(id===outsideId&&!(CW&&CW.outside))return;
+    ids[id]=1;list.push(regs[id]);
+  });
+  if(!list.length)return;
+  ctx.save();ctx.globalAlpha=pbr[1];ctx.beginPath();ctx.arc(x,y,R,0,6.2832);ctx.clip();
+  list.forEach(function(r){if(r)ctx.drawImage(regionTile(r,cur),r.minx,r.miny);});
+  ctx.restore();
+  for(oy=-R;oy<=R;oy+=CELL/2)for(ox=-R;ox<=R;ox+=CELL/2){
+    if(ox*ox+oy*oy>R*R)continue;
+    var cx=Math.floor((x+ox)/CELL),cy=Math.floor((y+oy)/CELL);
+    if(cx<0||cy<0||cx>=GW||cy>=GW||cover[cy*GW+cx])continue;
+    var l=lab[(cy*CELL+CELL/2)*N+cx*CELL+CELL/2];
+    if(l&&l!==outsideId){cover[cy*GW+cx]=1;paintedCells++;}
+  }
+  if(!painted){painted=true;hintEl.classList.add('off');$('get').classList.add('on');al('CHALLENGE_STARTED');}
+}
+var paintStage=0;
+function paintAt(e,first){
+  if(!ready||finishing)return;
+  if(!cover)initCover();
+  var p=toCanvas(e);
+  if(first||!lastPt)lastPt=p;
+  var dx=p[0]-lastPt[0],dy=p[1]-lastPt[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/(pbr[0]*.45)));
+  for(var i=(first?0:1);i<=n;i++)dab(lastPt[0]+dx*i/n,lastPt[1]+dy*i/n);
+  lastPt=p;lastTap=p;
+  var f=paintedCells/Math.max(1,inCells)/PAINT_TARGET;
+  meter(f);pass(f);
+  if(f>=.34&&paintStage<1){paintStage=1;say(TXT.s1);}
+  if(f>=.67&&paintStage<2){paintStage=2;say(TXT.s2);}
+  if(f>=1&&!finished){
+    finished=true;finishing=true;clearTimeout(idleT);hintEl.classList.add('off');meter(1,"That's one page.");
+    setTimeout(function(){al('CHALLENGE_SOLVED');openStore();showEnd();},800);
+  }
+}
+
+/* ---- format pickpage: ba trang nét trắng, chạm một bức là vào tô bức đó ---- */
+function buildChooser(){
+  if(FMT==='gallery'){buildGallery();return;}
+  if(FMT==='dice'){buildDice();return;}
+  var box=$('pick');box.innerHTML='';
+  (ARTS||[]).forEach(function(a,i){
+    var b=document.createElement('button');b.type='button';b.className='pcard';
+    b.setAttribute('aria-label',a.title||('Page '+(i+1)));
+    b.innerHTML=a.svg.replace('id="lines"','class="thumb"');
+    b.addEventListener('pointerdown',function(e){e.preventDefault();touch();chooseArt(i);});
+    box.appendChild(b);
+  });
+  al('LOADED');al('DISPLAYED');                      // quảng cáo đã hiện (màn chọn tranh) — vùng tô dựng sau khi chọn
+}
+function chooseArt(i){
+  var a=(ARTS||[])[i];
+  if(!a)return;
+  CW=a.cw;
+  $('lines').outerHTML=a.svg;
+  $('pick').classList.add('off');document.body.classList.add('chosen');
+  $('title').textContent=COPY.coloring.title;              // chọn xong thì tiêu đề trở lại lời hứa chính
+  say(TXT.go||TXT.s1);
+  buildMask(function(ok){
+    if(!ok)return;
+    ready=true;
+    var s=pickStartRegion();
+    if(s&&!painted)showHint(s);
+  });
+}
+function meter(f,txt){if(FMT!=='onepage'&&FMT!=='paint')return;$('mbar').style.width=Math.round(Math.min(1,f)*100)+'%';if(txt)$('mtxt').textContent=txt;}
+function progress(){
+  if(FMT==='gallery'||FMT==='dice'){                                      // tô thử 3 vùng rồi sang store (chỉ sau khi người xem đã tự tô)
+    if(filled>=3&&!finished){
+      finished=true;finishing=true;clearTimeout(idleT);hintEl.classList.add('off');pass(1);
+      setTimeout(function(){al('CHALLENGE_SOLVED');openStore();showEnd();},750);
+    }else if(filled===1)say(TXT.s1);else if(filled===2)say(TXT.s2);
+    return;
+  }
+  meter(filled/FINISH_AT);pass(filled/FINISH_AT);
+  if(filled===3)say(TXT.s1);
+  if(filled===6)say(TXT.s2);
+  if(filled>=FINISH_AT&&!finished)finish();
+}
+
+/* ---- gợi ý chạm + timer (chỉ chạy sau tương tác đầu tiên) ---- */
+function showHint(r){
+  hintEl.style.left=(r.cx/N*100)+'%';hintEl.style.top=(r.cy/N*100)+'%';hintEl.classList.remove('off');
+}
+function pickStartRegion(){                       // vùng cỡ vừa (2–35% tranh) gần tâm nhất → gợi ý chạm vào "nhân vật chính"
+  var best=null,bd=1e9;
+  regs.forEach(function(r){
+    if(!r||r.id===outsideId)return;
+    if(r.size<.02*N*N||r.size>.35*N*N)return;
+    var d=Math.hypot(r.cx-.5*N,r.cy-.48*N);
+    if(d<bd){bd=d;best=r;}
+  });
+  return best;
+}
+function touch(){interacted=true;armIdle();}
+function armIdle(){
+  clearTimeout(idleT);
+  if(!interacted||finished||paused)return;
+  idleT=setTimeout(nudge,IDLE_MS);
+}
+function nudge(){
+  var u=regs.filter(function(r){return r&&!r.color&&r.id!==outsideId&&r.size>1500;});
+  if(!u.length)return;
+  var r=u[Math.floor(Math.random()*u.length)];
+  showHint(r);
+  if(FMT==='peek'){var q=seedPos[r.id]||[r.cx,r.cy];setPick(q[0]/N,q[1]/N);$('pick2').classList.add('hintp');}
+  setTimeout(function(){hintEl.classList.add('off');},2600);
+  armIdle();
+}
+
+/* ---- hoàn thiện + endcard ---- */
+// Hoàn thiện = TÔ LẠI cả tranh theo bộ màu chuẩn (kể cả vùng người chơi đã tô) để bức cuối luôn hài hoà;
+// sóng màu lan ra từ điểm vừa chạm. Nền ngoài khung giữ giấy trắng.
+function finish(){
+  finished=true;finishing=true;clearTimeout(idleT);clearTimeout(endT);hintEl.classList.add('off');meter(1,"That's one page.");al('CHALLENGE_SOLVED');
+  var todo=regs.filter(function(r){
+    if(!r)return false;
+    if(r.id===outsideId)return (r.color||'#FFFFFF').toUpperCase()!==(cwMap[r.id]||'#FFFFFF').toUpperCase();
+    return cwMap[r.id]&&r.color!==cwMap[r.id];
+  });
+  todo.sort(function(a,b){return Math.hypot(a.cx-lastTap[0],a.cy-lastTap[1])-Math.hypot(b.cx-lastTap[0],b.cy-lastTap[1]);});
+  var step=Math.min(26,Math.max(6,1500/Math.max(1,todo.length)));
+  todo.forEach(function(r,i){
+    setTimeout(function(){fillRegion(r,cwMap[r.id],r.cx,r.cy,280);},i*step);
+  });
+  var wait=todo.length*step+800;
+  if(FMT==='livepage'){setTimeout(alive,todo.length*step+250);wait=todo.length*step+3600;}   // tranh "sống dậy" một nhịp rồi mới tới endcard
+  setTimeout(function(){finishing=false;showEnd();},wait);
+}
+function showEnd(){
+  al('CHALLENGE_SOLVED');al('ENDCARD_SHOWN');
+  if(FMT==='wallpaper')buildWall();
+  $('end').classList.add('on');$('end').setAttribute('aria-hidden','false');
+  $('vp').classList.add('ended');$('get').classList.remove('on');
+}
+function hideEnd(){
+  $('end').classList.remove('on');$('end').setAttribute('aria-hidden','true');
+  $('vp').classList.remove('ended');$('get').classList.add('on');
+}
+
+/* ---- format mood: chạm một tâm trạng → cả tranh lên màu theo bộ màu của tâm trạng đó ---- */
+function applyMood(mi){
+  if(!ready||!CW||!CW.moods)return;
+  curMood=mi;cwMap=moodMaps[mi];finished=false;
+  var todo=regs.filter(function(r){return r&&cwMap[r.id]&&(r.color||'#FFFFFF').toUpperCase()!==cwMap[r.id].toUpperCase();});
+  var ox=lastTap[0],oy=filled||moodFloods?lastTap[1]:N;                       // lần đầu: sóng dâng từ đáy lên (từ phía bánh xe)
+  todo.sort(function(a,b){return Math.hypot(a.cx-ox,a.cy-oy)-Math.hypot(b.cx-ox,b.cy-oy);});
+  var step=Math.min(24,Math.max(5,1300/Math.max(1,todo.length)));
+  todo.forEach(function(r,i){setTimeout(function(){fillRegion(r,cwMap[r.id],ox,oy,300);},i*step);});
+  if(!painted){painted=true;hintEl.classList.add('off');$('get').classList.add('on');al('CHALLENGE_STARTED');}
+  moodFloods++;pass(moodFloods/3);
+  say(moodFloods===1?TXT.s1:'<em>'+CW.moods[mi].n+'</em>. '+(moodFloods>=3?TXT.s2:TXT.s1));
+  clearTimeout(endT);
+  endT=setTimeout(function(){finished=true;showEnd();},todo.length*step+(moodFloods>=3?2200:4200));
+}
+
+/* ---- format peek: thẻ tranh MẪU (tranh đã tô xong) — chạm vật nào thì lấy đúng màu vật đó (trung vị vùng 3×3 → 9×9 bỏ điểm nét) ---- */
+var refCtx=null,peeking=false,startPt=null;
+function med(a){a.sort(function(p,q){return p-q;});return a[a.length>>1];}
+function sampleRef(x,y){
+  for(var rad=1;rad<=9;rad+=4){
+    var x0=Math.max(0,x-rad),y0=Math.max(0,y-rad),w=Math.min(520-x0,2*rad+1),h=Math.min(520-y0,2*rad+1);
+    var d=refCtx.getImageData(x0,y0,w,h).data,R=[],G=[],B=[];
+    for(var i=0;i<d.length;i+=4){if(.299*d[i]+.587*d[i+1]+.114*d[i+2]>=48){R.push(d[i]);G.push(d[i+1]);B.push(d[i+2]);}}   // bỏ điểm nét đen
+    if(R.length>=3)return[med(R),med(G),med(B)];
+  }
+  var d1=refCtx.getImageData(x,y,1,1).data;return[d1[0],d1[1],d1[2]];
+}
+function setPick(fx,fy){
+  if(!refCtx)return;
+  fx=Math.max(.02,Math.min(.98,fx));fy=Math.max(.02,Math.min(.98,fy));
+  base=hex(sampleRef(Math.floor(fx*519),Math.floor(fy*519)));paintTrack();setShade(.5);   // màu lấy từ mẫu = màu gốc của thanh sắc độ (cur = base)
+  var pk=$('pick2');pk.style.left=(fx*100)+'%';pk.style.top=(fy*100)+'%';pk.style.background=base;
+}
+function initPick(){if(refCtx&&startPt){setPick(startPt[0]/N,startPt[1]/N);$('pick2').classList.add('hintp');}}   // vòng chọn nhấp nháy đúng chỗ tương ứng với vòng gợi ý trên tranh
+function pickAt(e){var r=$('refcv').getBoundingClientRect();$('pick2').classList.remove('hintp');setPick((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);}
+function buildPeek(){
+  var img=new Image();
+  img.onload=function(){refCtx=$('refcv').getContext('2d');refCtx.drawImage(img,0,0,520,520);initPick();};
+  img.src='data:image/png;base64,__REF_B64__';
+  $('ref').addEventListener('pointerdown',function(e){e.preventDefault();touch();peeking=true;pickAt(e);});
+  window.addEventListener('pointermove',function(e){if(peeking)pickAt(e);});
+  window.addEventListener('pointerup',function(){peeking=false;});
+  window.addEventListener('pointercancel',function(){peeking=false;});
+}
+
+/* ---- format cocolor: ngón tay mô phỏng tô vài vùng bên trái rồi nhường lượt (hoạt ảnh minh hoạ, KHÔNG phải timer đếm/tự chuyển store) ---- */
+var demoDone=false;
+function nearestWedge(h){
+  var c=rgb(h),b=0,bd=1e12;
+  BASES.forEach(function(w,i){var q=rgb(w),d=(q[0]-c[0])*(q[0]-c[0])+(q[1]-c[1])*(q[1]-c[1])+(q[2]-c[2])*(q[2]-c[2]);if(d<bd){bd=d;b=i;}});
+  return b;
+}
+function endDemo(){
+  if(demoDone)return;demoDone=true;
+  $('ghost').classList.remove('on','tap');
+  if(!interacted){
+    var best=null,bs=0;
+    regs.forEach(function(r){if(r&&r.id!==outsideId&&!r.color&&r.cx>.5*N&&r.size>bs&&r.size<.3*N*N){bs=r.size;best=r;}});
+    if(best)showHint(best);
+    say(TXT.turn);
+  }
+}
+function runDemo(){
+  var g=$('ghost');
+  var pool=regs.filter(function(r){return r&&r.id!==outsideId&&seedPos[r.id]&&seedPos[r.id][0]<.5*N&&r.size>2500;})
+    .sort(function(a,b){return b.size-a.size;}).slice(0,4);
+  if(!pool.length){endDemo();return;}
+  var i=0;
+  function stopped(){return demoDone||interacted;}
+  (function next(){
+    if(stopped()){endDemo();return;}
+    if(i>=pool.length){endDemo();return;}
+    var r=pool[i++],pt=seedPos[r.id],c=cwMap[r.id];
+    g.style.left=(pt[0]/N*100)+'%';g.style.top=(pt[1]/N*100)+'%';g.classList.add('on');
+    setTimeout(function(){
+      if(stopped()){endDemo();return;}
+      selectWheel(nearestWedge(c),true);
+      setTimeout(function(){
+        if(stopped()){endDemo();return;}
+        g.classList.add('tap');fillRegion(r,c,pt[0],pt[1],300);spark(pt[0],pt[1]);
+        setTimeout(function(){g.classList.remove('tap');next();},260);
+      },170);
+    },380);
+  })();
+}
+
+/* ---- MRAID 2.0 ---- */
+function withMraid(cb){
+  var m=window.mraid;
+  if(!m){cb(null);return;}                        // chạy cục bộ / ngoài SDK
+  if(m.getState&&m.getState()==='loading'){m.addEventListener('ready',function(){cb(m);});}
+  else{cb(m);}
+}
+function storeUrl(){return /android/i.test(navigator.userAgent)?URLS.android:URLS.ios;}
+function openStore(){
+  if(!painted)return;                              // chưa tô lần nào → không bao giờ chuyển store ở chạm đầu
+  var now=Date.now();if(now-lastOpen<800)return;lastOpen=now;
+  al('CTA_CLICKED');
+  withMraid(function(m){
+    if(m&&m.open){m.open(storeUrl());}
+    else{window.open(storeUrl(),'_blank');}
+  });
+}
+
+/* ---- khung 9:16: sân khấu 1080×1920 co vừa cửa sổ (màn ngang → cột 9:16 ở giữa) ---- */
+function fit(){
+  var vw=window.innerWidth||document.documentElement.clientWidth,vh=window.innerHeight||document.documentElement.clientHeight;
+  var s=Math.min(vw/SW,vh/SH);
+  stage.style.transform='translate(-50%,-50%) scale('+s+')';
+}
+function sliderMove(e){
+  var r=slider.getBoundingClientRect();
+  setShade((e.clientX-r.left-(KNOB/2)*(r.width/SLW))/(r.width-KNOB*(r.width/SLW)));
+}
+
+/* ---- khởi động: dựng bố cục + gọi API MRAID chỉ SAU 'ready' (spec AppLovin: chờ ready trước khi quyết định layout/kích thước) ---- */
+function boot(m){
+document.body.className='f-'+FMT;
+al('LOADING');                                           // bắt đầu dựng bản đồ vùng tô (bước khởi tạo trước khi chạm được)
+$('title').textContent=TXT.title;
+if(TXT.endH){var h2=document.querySelector('#card h2');h2.textContent=TXT.endH;if(FMT==='peek')h2.style.fontSize='62px';}
+document.querySelector('#card p').textContent=TXT.end;
+if(FMT==='brush')FINISH_AT=5;                              // tô bằng cọ chậm hơn chạm-đổ-vùng → ít vùng hơn là đã thành bức
+layoutDial();buildWheel();if(FMT==='peek')buildPeek();
+fit();
+board.addEventListener('pointerdown',function(e){e.preventDefault();touch();down=true;penMove(e);if(FMT==='paint')paintAt(e,true);else if(FMT==='brush')brushAt(e,true);else hit(e,true);});
+board.addEventListener('pointermove',function(e){penMove(e);if(!down||FMT==='gap85'||(FMT==='fill90'&&bloomed))return;if(FMT==='paint')paintAt(e,false);else if(FMT==='brush')brushAt(e,false);else hit(e,false);});
+board.addEventListener('pointerleave',function(){$('pen').classList.remove('on');});
+if(FMT!=='mood'){slider.addEventListener('pointerdown',function(e){e.preventDefault();touch();sliding=true;sliderMove(e);});}
+window.addEventListener('pointermove',function(e){if(sliding)sliderMove(e);});
+window.addEventListener('pointerup',function(){down=false;sliding=false;lastPt=null;});
+window.addEventListener('pointercancel',function(){down=false;sliding=false;lastPt=null;});
+window.addEventListener('contextmenu',function(e){e.preventDefault();});
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',function(){setTimeout(fit,60);});
+$('get').addEventListener('click',openStore);
+$('cta').addEventListener('click',openStore);
+$('keep').addEventListener('click',hideEnd);
+sub.innerHTML=TXT.s0;
+if(FMT==='fill90'||FMT==='paint'){
+  var pb=document.querySelectorAll('.pen'),PM={marker:1,brush:1.8,pencil:.55};
+  [].forEach.call(pb,function(b){b.addEventListener('pointerdown',function(e){
+    e.preventDefault();touch();
+    [].forEach.call(pb,function(o){o.classList.remove('sel');});b.classList.add('sel');var pk=b.getAttribute('data-pen');PEN_MUL=PM[pk];pbr=PB[pk];
+  });});
+}
+
+if(FMT==='pickpage'||FMT==='gallery'||FMT==='dice'){buildChooser();}                      // màn chọn tranh trước; vùng tô dựng sau khi người xem chọn
+else
+buildMask(function(ok){
+  if(!ok)return;                                         // dựng vùng thất bại → không gửi LOADED (đo được tỉ lệ tải lỗi)
+  ready=true;al('LOADED');al('DISPLAYED');
+  if(FMT==='gap85'){preFillGaps();return;}
+  if(FMT==='almostdone'){preFill();return;}                 // tranh gần xong + mấy vòng thở ở chỗ còn trắng
+  if(FMT==='cocolor'){setTimeout(runDemo,350);return;}      // ngón tay mô phỏng thay cho vòng gợi ý
+  if(FMT==='mood')return;                                    // tâm trạng: bánh xe tự nó là lời mời chạm
+  var s=pickStartRegion();
+  if(s&&!interacted)showHint(s);
+  if(FMT==='peek'&&s){startPt=seedPos[s.id]||[s.cx,s.cy];initPick();}
+});
+
+if(m){
+  if(m.isViewable&&!m.isViewable())paused=true;
+  m.addEventListener('viewableChange',function(v){
+    paused=!v;
+    if(paused){clearTimeout(idleT);}else{armIdle();}
+  });
+  m.addEventListener('sizeChange',fit);
+}
+document.body.classList.add('on');
+}
+withMraid(boot);
+})();
+</script>
+</body>
+</html>

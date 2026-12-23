@@ -1,0 +1,131 @@
+{
+ "job": "play_migrate_yearly_to_new_price",
+ "date": "2026-10-28",
+ "requested_by": "LuongTD (Leader MKT) — phiên làm việc AA (chọn 'Áp cho Play')",
+ "store": "google_play",
+ "packageName": "com.eup.artasy",
+ "productId": "artasy_sub_yearly",
+ "basePlanId": "base",
+ "method": "monetization.subscriptions.basePlans:migratePrices — regionalPriceMigrations[{regionCode, oldestAllowedPriceVersionTime}], regionsVersion 2026/01; không đặt priceIncreaseType vì mọi vùng đã chọn đều là GIẢM giá",
+ "oldestAllowedPriceVersionTime": "2026-10-28T03:30:00Z",
+ "request_result": "HTTP 204 cả 2 lần (Google chấp nhận lệnh, thân rỗng)",
+ "migrated_regions": [
+  "ID",
+  "PY",
+  "CR",
+  "GH",
+  "NG",
+  "DZ",
+  "JO"
+ ],
+ "held_regions": {
+  "VN": "1 người đang đăng ký (còn hiệu lực đến 29/03/2027) đang ở giá cũ 149.500 VND, THẤP hơn giá mới 165.000 — migrate sẽ TĂNG giá người đó (+10,4%, phải đồng ý mới giữ gói) trong khi 2 người đang trả 299.000 được GIẢM; Play chỉ cho migrate theo mốc thời gian, không chọn từng người; chờ Leader chốt",
+  "VN_decision": "Leader MKT (LuongTD) chốt 28/10/2026: BỎ QUA VN — người đang đăng ký Yearly ở VN trên Google Play giữ nguyên giá hiện tại, không migrate (muốn đổi phải bàn lại; Play chỉ migrate theo mốc thời gian, không chọn từng người)",
+  "VN_verified_untouched": "04:42Z 28/10: 5 người VN (3 còn hiệu lực: 149.500 / 299.000 / 299.000; 2 đã huỷ) — giá tái đăng ký không đổi, không có priceChangeDetails"
+ },
+ "why_safe": "người đăng ký ở vùng đã migrate đều đang ở giá CAO hơn giá mới (ID: 699.000 và 270.000 → 162.000); PY/CR/GH/NG/DZ/JO không có người đăng ký Yearly nào trong sổ bán hàng Play 09/2025–26/10/2026",
+ "subscribers_before": [
+  {
+   "tag": "382e689f",
+   "region": "ID",
+   "state": "ACTIVE",
+   "expiry": "2027-03-25",
+   "offer": "offer-affiliate-40",
+   "recurring_price_before": 699000,
+   "currency": "IDR"
+  },
+  {
+   "tag": "c395f38e",
+   "region": "VN",
+   "state": "ACTIVE",
+   "expiry": "2027-03-29",
+   "offer": "offer-affiliate-40",
+   "recurring_price_before": 149500,
+   "currency": "VND"
+  },
+  {
+   "tag": "a2e5b1a4",
+   "region": "VN",
+   "state": "CANCELED",
+   "expiry": "2027-03-30",
+   "offer": "offer-affiliate-40",
+   "recurring_price_before": 149500,
+   "currency": "VND"
+  },
+  {
+   "tag": "c77920e3",
+   "region": "VN",
+   "state": "CANCELED",
+   "expiry": "2027-04-04",
+   "offer": null,
+   "recurring_price_before": 299000,
+   "currency": "VND"
+  },
+  {
+   "tag": "9394c9bb",
+   "region": "VN",
+   "state": "ACTIVE",
+   "expiry": "2027-06-06",
+   "offer": null,
+   "recurring_price_before": 299000,
+   "currency": "VND"
+  },
+  {
+   "tag": "20dd9a59",
+   "region": "VN",
+   "state": "ACTIVE",
+   "expiry": "2027-06-19",
+   "offer": null,
+   "recurring_price_before": 299000,
+   "currency": "VND"
+  },
+  {
+   "tag": "b612e5d6",
+   "region": "ID",
+   "state": "ACTIVE",
+   "expiry": "2027-08-05",
+   "offer": null,
+   "recurring_price_before": 270000,
+   "currency": "IDR"
+  },
+  {
+   "tag": "09ac8d24",
+   "region": "ID",
+   "state": "ACTIVE",
+   "expiry": "2027-08-08",
+   "offer": null,
+   "recurring_price_before": 270000,
+   "currency": "IDR"
+  },
+  {
+   "tag": "57226b98",
+   "region": "ID",
+   "state": "ACTIVE",
+   "expiry": "2027-08-25",
+   "offer": null,
+   "recurring_price_before": 270000,
+   "currency": "IDR"
+  }
+ ],
+ "confirmation": "Chưa xác nhận: tới 04:48Z (≈45 phút sau lần 1, ≈5 phút sau lần 2) subscriptionsv2/v1 chưa hiện đổi giá ở 4 người ID. Dấu hiệu thành công cần thấy: priceChangeDetails {PRICE_DECREASE, CONFIRMED, newPrice 162.000, expectedNewPriceChargeTime = kỳ gia hạn} — mẫu thật đã thấy ở người đăng ký VN Offer sau đợt 23/09. Máy theo dõi tối đa 3 giờ kể từ ≈04:20Z; kết quả cập nhật vào mục này.",
+ "confirmation_final": "KHÔNG xác nhận được: máy theo dõi 3 giờ (60 lần đọc, 04:19Z–07:21Z) rồi đọc lại bằng API v1 — 4 người ID vẫn giá tái đăng ký cũ (699.000 / 270.000 ×3), không có priceChangeDetails; 5 người VN cũng không đổi. Quét danh mục phương thức API Play v3 (145 phương thức): không có lệnh huỷ/hoàn tác migratePrices (chỉ có migratePrices và batchMigratePrices) nên lệnh đã nhận (HTTP 204 ×2) không rút lại được; nếu Google xử lý trễ thì 4 người ID xuống 162.000 ở kỳ gia hạn gần nhất (25/03/2027 cho 1 người, 08/2027 cho 3 người). Chưa xem trạng thái trong Play Console (chỉ có trên giao diện).",
+ "leader_decision_stop": "Leader MKT (LuongTD) 28/10/2026, sau khi theo dõi kết thúc (07:21Z): 'task stop, bỏ qua VN giống như đã bỏ qua ID' → dừng mọi thao tác Play (không gửi thêm migrate, không đổi mốc, không điều tra tiếp). VN giữ nguyên (chưa từng nằm trong lệnh). Đính chính: ID KHÔNG được bỏ qua — ID là vùng duy nhất có người đăng ký trong 7 vùng đã gửi lệnh.",
+ "open_question": "Mốc cutoff đúng là trước hay sau lúc đổi giá: CHƯA kiểm chứng. Giả thuyết lúc gửi lần 2 ('mẫu 23/09 mốc TRƯỚC lúc đổi giá') chưa có bằng chứng và có dấu ngược: commit 5951c4dc (18:45 +0700 = 11:45Z ngày 23/09) đã chứa vn_price_change_20260923.json ghi mốc 12:00Z. Muốn chắc: đọc nhật ký phiên 23/09 (grep oldestAllowedPriceVersionTime trong .claude/projects). Chưa làm vì Leader dừng.",
+ "note": "Play chỉ cho migrate theo mốc thời gian (mọi phiên bản giá CŨ HƠN mốc cùng chuyển), không chọn từng người",
+ "request_calls": [
+  {
+   "n": 1,
+   "time_utc": "2026-10-28T~04:02Z",
+   "oldestAllowedPriceVersionTime": "2026-10-28T03:30:00Z",
+   "note": "mốc nằm SAU lúc đổi giá (≈03:17Z)",
+   "http": 204
+  },
+  {
+   "n": 2,
+   "time_utc": "2026-10-28T~04:43Z",
+   "oldestAllowedPriceVersionTime": "2026-10-28T03:00:00Z",
+   "note": "gửi lại với mốc TRƯỚC lúc đổi giá, giống mẫu đợt 23/09 (mốc 12:00Z) vì lần 1 chưa thấy hiệu lực sau ~40 phút; guard lại: không ai ở 7 vùng trả giá thấp hơn giá mới",
+   "http": 204
+  }
+ ]
+}

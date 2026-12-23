@@ -1,0 +1,997 @@
+<!-- visualizer v3 · AA/Artasy · UAC user profile · 18/09/2026 -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F3EE">
+<title>Chân dung user UAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#F5F3EE; --ink:#0A0A0A;
+  --n700:#3D3A33; --n500:#6B675E; --n300:#A8A399;
+  --hairline:#E3DFD6;
+  --accent:#4632C9; --accent-soft:#DDD7F7; --accent-mid:#9C8FE6;
+  --sp-xs:6px; --sp-sm:12px; --sp-md:24px; --sp-lg:48px; --sp-xl:72px; --sp-2xl:96px;
+  --sans:'Instrument Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  color-scheme: dark;
+  --bg:#111014; --ink:#EDEDED;
+  --n700:#C9C6BF; --n500:#8F8B84; --n300:#5B5850;
+  --hairline:#2A2830;
+  --accent:#9B8AFF; --accent-soft:#2B2453; --accent-mid:#6355B5;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#111014; --ink:#EDEDED;
+  --n700:#C9C6BF; --n500:#8F8B84; --n300:#5B5850;
+  --hairline:#2A2830;
+  --accent:#9B8AFF; --accent-soft:#2B2453; --accent-mid:#6355B5;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:17px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0; font-weight:600; letter-spacing:-.02em}
+p{margin:0 0 var(--sp-md)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:2px}
+.num,.mono,table,.kpi-value{font-variant-numeric:tabular-nums}
+
+/* ── grid ─────────────────────────────────────────────────────── */
+.page-grid{display:grid; grid-template-columns:1fr; max-width:1440px; margin:0 auto; padding:0 24px}
+.toc-col{display:none}
+@media (min-width:1200px){
+  .page-grid{grid-template-columns:210px 1fr; gap:56px; padding:0 40px}
+  .toc-col{display:block}
+  .toc{position:sticky; top:96px; padding-top:4px}
+}
+.main{min-width:0; max-width:1120px}
+.prose{max-width:640px}
+.breakout{max-width:1120px}
+
+/* ── toc ──────────────────────────────────────────────────────── */
+.toc ol{list-style:none; margin:0; padding:0}
+.toc li{margin-bottom:var(--sp-sm)}
+.toc a{
+  display:block; text-decoration:none; color:var(--n500);
+  font-size:13px; line-height:1.4; padding:2px 0;
+  border-bottom:1px solid transparent; transition:color .18s ease
+}
+.toc a:hover,.toc a[aria-current="true"]{color:var(--ink)}
+.toc .tnum{font-family:var(--mono); font-size:11px; color:var(--n300); margin-right:8px}
+.toc-head{
+  font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--n300); margin-bottom:var(--sp-md); font-weight:600
+}
+
+/* ── hero ─────────────────────────────────────────────────────── */
+.eyebrow{
+  font-size:12px; font-weight:600; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--n500); font-family:var(--mono)
+}
+.hero{padding:var(--sp-xl) 0 0}
+.hero-statement{
+  font-size:clamp(40px,6.4vw,84px); font-weight:700; line-height:1.0;
+  letter-spacing:-.035em; max-width:15ch; margin:var(--sp-md) 0 var(--sp-lg)
+}
+.hero-statement em{font-style:normal; color:var(--accent)}
+.hero-lead{font-size:19px; line-height:1.6; color:var(--n700); max-width:600px}
+.hero-figure{display:flex; align-items:baseline; gap:var(--sp-md); flex-wrap:wrap; margin-top:var(--sp-lg)}
+.hero-num{
+  font-family:var(--mono); font-size:clamp(56px,8vw,104px); font-weight:700;
+  line-height:.9; letter-spacing:-.04em; color:var(--accent)
+}
+.chip{
+  font-family:var(--mono); font-size:12px; font-weight:500; color:var(--n700);
+  border:1px solid var(--hairline); border-radius:6px; padding:5px 10px; white-space:nowrap
+}
+.hero-figure-cap{font-size:14px; color:var(--n500); margin-top:var(--sp-sm); max-width:480px}
+.tagrow{display:flex; gap:var(--sp-xs); flex-wrap:wrap; margin-top:var(--sp-md)}
+
+/* ── chapters ─────────────────────────────────────────────────── */
+.chapter{padding:var(--sp-2xl) 0 0; scroll-margin-top:88px}
+.chapter-anchor{display:flex; align-items:baseline; gap:12px; margin-bottom:var(--sp-md)}
+.chapter-number{font-family:var(--mono); font-size:13px; font-weight:700; color:var(--accent)}
+.chapter-em-dash{color:var(--n300)}
+.chapter-title{font-size:clamp(28px,3.2vw,42px); line-height:1.1; letter-spacing:-.025em; max-width:20ch}
+.chapter-lead{font-size:19px; line-height:1.6; color:var(--n700); max-width:640px; margin-bottom:var(--sp-lg)}
+.rule{height:1px; background:var(--hairline); border:0; margin:0}
+
+/* ── chart frame ──────────────────────────────────────────────── */
+.figure{margin:var(--sp-lg) 0 var(--sp-xl)}
+.chart-title{font-size:21px; line-height:1.3; letter-spacing:-.015em; margin-bottom:6px; max-width:38ch}
+.chart-sub{font-size:13.5px; color:var(--n500); line-height:1.45; max-width:70ch; margin-bottom:var(--sp-md)}
+.chart-box{position:relative; height:340px}
+.chart-box.tall{height:760px}
+.chart-note{font-size:12.5px; color:var(--n500); margin-top:var(--sp-sm); line-height:1.5}
+.source-link{color:var(--n500); text-decoration:none; border-bottom:1px dotted var(--n300);
+  transition:color .18s ease, border-color .18s ease}
+.source-link:hover{color:var(--accent); border-bottom-color:var(--accent)}
+
+/* ── waffle (100 người) ───────────────────────────────────────── */
+.waffle-wrap{display:grid; grid-template-columns:1fr; gap:var(--sp-xl)}
+@media (min-width:840px){.waffle-wrap{grid-template-columns:1fr 1fr; gap:var(--sp-lg)}}
+.waffle-head{display:flex; align-items:baseline; justify-content:space-between; gap:var(--sp-sm); margin-bottom:var(--sp-sm)}
+.waffle-name{font-size:16px; font-weight:600}
+.waffle-n{font-family:var(--mono); font-size:12px; color:var(--n500)}
+.waffle{display:grid; grid-template-columns:repeat(20,1fr); gap:4px; max-width:440px}
+@media (max-width:520px){.waffle{grid-template-columns:repeat(10,1fr)}}
+.dot{aspect-ratio:1; border-radius:2px; background:var(--hairline)}
+.dot.z1{background:var(--n300)}
+.dot.z2{background:var(--accent-mid)}
+.dot.z3{background:var(--accent)}
+.zone-key{display:flex; flex-direction:column; gap:var(--sp-xs); margin-top:var(--sp-md)}
+.zone-row{display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--n700)}
+.zone-swatch{width:14px; height:14px; border-radius:4px; flex:none}
+.zone-val{font-family:var(--mono); font-weight:700; min-width:34px; color:var(--ink)}
+
+/* ── composition bars (thị trường) ────────────────────────────── */
+.compo{margin-top:var(--sp-md)}
+.compo-row{margin-bottom:var(--sp-lg)}
+.compo-label{display:flex; justify-content:space-between; align-items:baseline; font-size:13.5px; color:var(--n700); margin-bottom:8px}
+.compo-label b{font-weight:600; color:var(--ink)}
+.compo-bar{display:flex; height:46px; border-radius:6px; overflow:hidden; border:1px solid var(--hairline)}
+.compo-seg{display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-size:12px; font-weight:700; color:#fff; min-width:0; overflow:hidden; white-space:nowrap}
+.compo-seg.other{background:var(--n300); color:var(--bg)}
+.compo-seg.us{background:var(--accent)}
+
+/* ── so sánh hai thị trường ────────────────────────────────────── */
+.cmp{margin-top:var(--sp-md); max-width:760px}
+.cmp-row{display:grid; grid-template-columns:96px 1fr auto; align-items:center;
+  gap:var(--sp-md); margin-bottom:var(--sp-md)}
+@media (max-width:560px){.cmp-row{grid-template-columns:76px 1fr auto; gap:var(--sp-sm)}}
+.cmp-name{font-size:15px; font-weight:600}
+.cmp-track{display:block; height:28px; border-radius:6px; background:var(--hairline); overflow:hidden}
+.cmp-fill{display:block; height:100%; border-radius:6px; background:var(--n300)}
+.cmp-fill.hi{background:var(--accent)}
+.cmp-val{font-family:var(--mono); font-size:15px; font-weight:700; white-space:nowrap}
+.cmp-sub{font-size:12.5px; color:var(--n500); font-family:var(--mono)}
+.compo-legend{display:flex; flex-wrap:wrap; gap:var(--sp-sm) var(--sp-md); margin-top:10px;
+  font-size:12.5px; color:var(--n500); font-family:var(--mono)}
+.compo-legend span{white-space:nowrap}
+@media (max-width:720px){ .compo-seg.other{font-size:0} }
+
+/* ── table ────────────────────────────────────────────────────── */
+.tbl-scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+table{width:100%; border-collapse:collapse; font-size:14.5px; min-width:640px}
+th,td{padding:11px 10px; text-align:right; border-bottom:1px solid var(--hairline)}
+th:first-child,td:first-child{text-align:left}
+thead th{
+  font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--n500);
+  font-weight:600; border-bottom:1px solid var(--hairline); white-space:nowrap
+}
+tbody tr.is-focus td{background:var(--accent-soft); font-weight:600}
+tbody tr.is-focus td:first-child{color:var(--accent)}
+td.mono{font-family:var(--mono)}
+
+/* ── decision blocks ──────────────────────────────────────────── */
+.decision{border-top:1px solid var(--hairline); padding-top:var(--sp-md); margin-bottom:var(--sp-lg); max-width:760px}
+.decision h3{font-size:19px; margin-bottom:var(--sp-md); letter-spacing:-.015em}
+.dgrid{display:grid; grid-template-columns:1fr; gap:var(--sp-sm)}
+@media (min-width:760px){.dgrid{grid-template-columns:160px 1fr; gap:var(--sp-sm) var(--sp-md)}}
+.dlabel{font-size:11.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--n500); font-weight:600; padding-top:2px}
+.dtext{font-size:15.5px; line-height:1.5; color:var(--n700)}
+.dtext b{color:var(--ink); font-weight:600}
+.dtext .mono{font-family:var(--mono); font-weight:700; color:var(--ink)}
+
+/* ── caveats ──────────────────────────────────────────────────── */
+.caveats{max-width:760px}
+.caveats li{margin-bottom:var(--sp-md); font-size:15px; line-height:1.55; color:var(--n700)}
+.caveats b{display:block; color:var(--ink); font-weight:600; margin-bottom:2px}
+
+/* ── footer ───────────────────────────────────────────────────── */
+footer{margin-top:var(--sp-2xl); padding:var(--sp-xl) 0 var(--sp-2xl); border-top:1px solid var(--hairline)}
+.meta{display:grid; grid-template-columns:1fr; gap:0; max-width:760px; font-size:14px}
+@media (min-width:640px){.meta{grid-template-columns:180px 1fr}}
+.meta dt{color:var(--n500); padding:10px 0; border-bottom:1px solid var(--hairline)}
+.meta dd{margin:0; padding:10px 0; border-bottom:1px solid var(--hairline); color:var(--n700); word-break:break-word}
+@media (max-width:639px){.meta dt{padding-bottom:0; border:0}}
+
+/* ── theme toggle ─────────────────────────────────────────────── */
+.theme-toggle{
+  position:fixed; right:18px; bottom:18px; z-index:20;
+  width:44px; height:44px; border-radius:6px; cursor:pointer;
+  background:var(--bg); color:var(--n700);
+  border:1px solid var(--hairline); font-family:var(--mono); font-size:15px;
+  display:flex; align-items:center; justify-content:center; touch-action:manipulation;
+  transition:color .18s ease, border-color .18s ease
+}
+.theme-toggle:hover{color:var(--accent); border-color:var(--accent)}
+
+/* ── motion ───────────────────────────────────────────────────── */
+.reveal{opacity:0; transform:translateY(12px); transition:opacity .4s ease, transform .4s ease}
+.reveal.in{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important
+  }
+  .reveal{opacity:1; transform:none}
+}
+@media print{
+  :root{--bg:#fff; --ink:#000}
+  body{background:#fff; color:#000}
+  .toc-col,.theme-toggle{display:none}
+  .reveal{opacity:1; transform:none}
+  .figure,table,.decision,.waffle-wrap{break-inside:avoid}
+  .chapter{padding-top:32px}
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <nav class="toc-col" aria-label="Mục lục">
+    <div class="toc">
+      <div class="toc-head">Nội dung</div>
+      <ol>
+        <li><a href="#ch-01"><span class="tnum">01</span>Máy đã chọn iPad</a></li>
+        <li><a href="#ch-02"><span class="tnum">02</span>100 người cài, 4 người ở lại</a></li>
+        <li><a href="#ch-03"><span class="tnum">03</span>Đang xấu dần từng tháng</a></li>
+        <li><a href="#ch-04"><span class="tnum">04</span>Rút về một thị trường</a></li>
+        <li><a href="#ch-05"><span class="tnum">05</span>Thị trường đó giữ chân kém</a></li>
+        <li><a href="#ch-06"><span class="tnum">06</span>Indonesia, nơi đã tắt</a></li>
+        <li><a href="#ch-07"><span class="tnum">07</span>Việc cần quyết</a></li>
+        <li><a href="#ch-08"><span class="tnum">08</span>Giới hạn của số này</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- ══ HERO ══════════════════════════════════════════════════ -->
+    <header class="hero">
+      <div class="eyebrow">Artasy · User Acquisition · Google Ads UAC · 14/05 – 16/09/2026</div>
+
+      <h1 class="hero-statement">Artasy đang mua <em>iPad Mỹ</em>, rồi mất 6 trên 10 người ngay ngày đầu.</h1>
+
+      <p class="hero-lead">Ba tháng rưỡi vừa qua, toàn bộ ngân sách UAC của Artasy chảy vào một thiết bị và một
+      thị trường. Cả hai đều là lựa chọn của thuật toán, không phải của người chạy — và thị trường được chọn
+      lại là nơi app giữ chân kém nhất.</p>
+
+      <div class="hero-figure">
+        <div class="hero-num" id="heroNum" data-target="59">0</div>
+        <div>
+          <div class="chip">n = 749 người · cửa sổ quan sát 7 ngày</div>
+          <div class="hero-figure-cap">phần trăm người cài từ UAC <b>không mở lại app một lần nào</b>
+          trong 7 ngày kể từ ngày cài.</div>
+        </div>
+      </div>
+
+      <div class="tagrow">
+        <span class="chip">Mỹ · 100% install</span>
+        <span class="chip">iOS · 100% chi tiêu</span>
+        <span class="chip">iPad · 74% install</span>
+      </div>
+    </header>
+
+    <!-- ══ 01 ════════════════════════════════════════════════════ -->
+    <section class="chapter" id="ch-01">
+      <div class="chapter-anchor">
+        <span class="chapter-number">01</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Máy đã chọn iPad thay cho chúng ta</h2>
+      </div>
+      <p class="chapter-lead">Không ai ra quyết định "chuyển sang iPad". Chiến dịch App của Google tự phân bổ
+      theo nơi nó tìm được install rẻ nhất, và từ tháng 5/2026 nơi đó là máy tính bảng.</p>
+
+      <figure class="figure breakout">
+        <h3 class="chart-title">Từ tháng 5/2026, máy dồn gần bốn phần năm install sang iPad</h3>
+        <p class="chart-sub">Tỉ trọng install đến từ thiết bị TABLET trong tổng install của chiến dịch Google Ads,
+        theo tháng · đơn vị %, mẫu số là tổng install cùng tháng · 05/2025 – 09/2026 (tháng đầu Artasy chạy UAC
+        đến kỳ hiện tại; 04/2026 không có chi tiêu nên bỏ trống) · số đến ngày 16/09/2026 · n = 30.337 install.</p>
+        <div class="chart-box"><canvas id="c1" role="img"
+          aria-label="Đường tỉ trọng iPad theo tháng, bật từ dưới 50% lên gần 80% từ tháng 5/2026"></canvas></div>
+        <figcaption class="chart-note">Nguồn:
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/01_google-ads_thiet-bi-theo-thang.csv">01_google-ads_thiet-bi-theo-thang.csv</a>
+          · Tỉ trọng iPad = install TABLET ÷ tổng install trong tháng.</figcaption>
+      </figure>
+
+      <div class="prose">
+        <p>Mười hai tháng đầu, iPad dao động 16–55% và không có hướng rõ. Năm tháng gần nhất, con số nằm
+        nguyên trong dải 62–79%. Đây không còn là dao động, mà là một trạng thái mới.</p>
+      </div>
+    </section>
+
+    <!-- ══ 02 ════════════════════════════════════════════════════ -->
+    <section class="chapter" id="ch-02">
+      <div class="chapter-anchor">
+        <span class="chapter-number">02</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Một trăm người cài, bốn người ở lại</h2>
+      </div>
+      <p class="chapter-lead">Đổi đơn vị đo từ phần trăm sang người thật thì bức tranh rõ hơn: phần lớn ngân
+      sách đang mua những lượt tải rồi thôi.</p>
+
+      <figure class="figure breakout">
+        <h3 class="chart-title">Cứ 100 người cài, chỉ 4 người còn mở app sau một tuần</h3>
+        <p class="chart-sub">Mỗi ô vuông là một người trong 100 người cài từ UAC · chia theo mức độ quay lại
+        trong 7 ngày kể từ ngày cài · cohort 14/05 – 10/09/2026, đã loại các ngày mà GA4 thiếu bảng dữ liệu ·
+        iPad n = 591, điện thoại n = 158.</p>
+
+        <div class="waffle-wrap">
+          <div>
+            <div class="waffle-head">
+              <span class="waffle-name">iPad</span>
+              <span class="waffle-n">n = 591 người</span>
+            </div>
+            <div class="waffle" id="wTablet" role="img"
+              aria-label="100 ô: 57 ô không mở lại, 39 ô quay lại rồi rụng, 4 ô còn hoạt động ngày 7"></div>
+            <div class="zone-key">
+              <div class="zone-row"><span class="zone-swatch" style="background:var(--n300)"></span>
+                <span class="zone-val">57</span> không mở lại lần nào</div>
+              <div class="zone-row"><span class="zone-swatch" style="background:var(--accent-mid)"></span>
+                <span class="zone-val">39</span> có quay lại, rồi rụng trước ngày 7</div>
+              <div class="zone-row"><span class="zone-swatch" style="background:var(--accent)"></span>
+                <span class="zone-val">4</span> còn hoạt động đúng ngày thứ 7</div>
+            </div>
+          </div>
+          <div>
+            <div class="waffle-head">
+              <span class="waffle-name">Điện thoại</span>
+              <span class="waffle-n">n = 158 người</span>
+            </div>
+            <div class="waffle" id="wPhone" role="img"
+              aria-label="100 ô: 67 ô không mở lại, 30 ô quay lại rồi rụng, 3 ô còn hoạt động ngày 7"></div>
+            <div class="zone-key">
+              <div class="zone-row"><span class="zone-swatch" style="background:var(--n300)"></span>
+                <span class="zone-val">67</span> không mở lại lần nào</div>
+              <div class="zone-row"><span class="zone-swatch" style="background:var(--accent-mid)"></span>
+                <span class="zone-val">30</span> có quay lại, rồi rụng trước ngày 7</div>
+              <div class="zone-row"><span class="zone-swatch" style="background:var(--accent)"></span>
+                <span class="zone-val">3</span> còn hoạt động đúng ngày thứ 7</div>
+            </div>
+          </div>
+        </div>
+
+        <figcaption class="chart-note">Nguồn:
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/08_ga4_uac_cua-so-7-ngay.csv">08_ga4_uac_cua-so-7-ngay.csv</a>
+          · Tỉ lệ đã làm tròn về số nguyên nên tổng ba vùng có thể lệch 1 ô.
+          <b>iPad nhỉnh hơn điện thoại nhưng chưa đủ để kết luận:</b> với n = 158, khoảng tin cậy 95% của điện thoại là
+          ±7 điểm, trong khi khoảng cách D1 giữa hai loại máy chỉ 3,7 điểm.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ══ 03 ════════════════════════════════════════════════════ -->
+    <section class="chapter" id="ch-03">
+      <div class="chapter-anchor">
+        <span class="chapter-number">03</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Và đang xấu dần theo từng tháng</h2>
+      </div>
+      <p class="chapter-lead">Cùng một cách đo, cùng một cửa sổ quan sát 7 ngày cho mọi tháng — tỉ lệ bỏ đi
+      ngay trong ngày cài của iPad tăng gần 20 điểm trong bốn tháng.</p>
+
+      <figure class="figure breakout">
+        <h3 class="chart-title">Tỉ lệ bỏ ngay trong ngày của iPad tăng đều, từ 50% lên 69%</h3>
+        <p class="chart-sub">Phần trăm người cài không mở lại app lần nào trong 7 ngày, theo tháng cài đặt ·
+        mỗi tháng đo bằng đúng một cửa sổ 7 ngày nên các tháng so được với nhau · trục dọc bắt đầu ở 40% để
+        thấy biên độ · 05/2026 – 09/2026 · số đến ngày 16/09/2026.</p>
+        <div class="chart-box"><canvas id="c3" role="img"
+          aria-label="Đường tỉ lệ bỏ trong ngày của iPad đi lên từ 49,5% tháng 5 tới 68,9% tháng 9"></canvas></div>
+        <figcaption class="chart-note">Nguồn:
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/08_ga4_uac_cua-so-7-ngay.csv">08_ga4_uac_cua-so-7-ngay.csv</a>
+          · Đường điện thoại để xám vì cỡ mẫu mỗi tháng chỉ 21–51 người, quá nhỏ để đọc xu hướng.
+          Tháng 9 mới có dữ liệu đến ngày 10 (n = 45) nên là điểm yếu nhất của đường iPad.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ══ 04 ════════════════════════════════════════════════════ -->
+    <section class="chapter" id="ch-04">
+      <div class="chapter-anchor">
+        <span class="chapter-number">04</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Toàn bộ tiền đang đổ vào một thị trường</h2>
+      </div>
+      <p class="chapter-lead">Câu hỏi "tách theo thị trường thì sao" có một câu trả lời ngắn: trong kỳ này
+      không có gì để tách. UAC đã thu về đúng một nước — trước đó nó từng chạm 123 nước, trong đó có Indonesia
+      và Philippines, nhưng cả hai đều ở mức vài trăm install và đã tắt.</p>
+
+      <figure class="figure breakout">
+        <h3 class="chart-title">UAC đã rút từ bốn thị trường về đúng một: Mỹ</h3>
+        <p class="chart-sub">Cơ cấu install của chiến dịch Google Ads theo thị trường · thị trường đọc từ
+        mã vùng Google Ads gán cho từng lượt cài, không đọc từ tên chiến dịch · đơn vị % của tổng install từng
+        kỳ · so kỳ hiện tại với toàn bộ lịch sử chạy UAC từ 05/2025 · n = 30.337 install (toàn lịch sử, rải trên
+        123 nước) và n = 3.560 install (kỳ hiện tại, đúng 1 nước).</p>
+
+        <div class="compo">
+          <div class="compo-row">
+            <div class="compo-label"><b>Toàn lịch sử · 05/2025 – 09/2026</b><span class="mono">30.337 install</span></div>
+            <div class="compo-bar">
+              <div class="compo-seg us" style="width:57.0%">Mỹ 57%</div>
+              <div class="compo-seg other" style="width:16.0%">Ấn 16%</div>
+              <div class="compo-seg other" style="width:15.4%">Brazil 15%</div>
+              <div class="compo-seg other" style="width:4.6%">5%</div>
+              <div class="compo-seg other" style="width:6.9%">7%</div>
+            </div>
+            <div class="compo-legend">
+              <span>Mỹ 57,0%</span><span>Ấn Độ 16,0%</span><span>Brazil 15,4%</span>
+              <span>Anh 4,6%</span><span>119 nước còn lại 6,9%</span>
+            </div>
+          </div>
+          <div class="compo-row">
+            <div class="compo-label"><b>Kỳ này · 14/05 – 16/09/2026</b><span class="mono">3.560 install</span></div>
+            <div class="compo-bar">
+              <div class="compo-seg us" style="width:100%">Mỹ 100%</div>
+            </div>
+          </div>
+        </div>
+
+        <figcaption class="chart-note">Nguồn:
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/02_google-ads_thi-truong.csv">02_google-ads_thi-truong.csv</a>
+          · Đoạn 6,9% cuối thanh trên là đuôi dài 119 nước từ hai chiến dịch <span class="mono">Global_AA</span>,
+          lớn nhất là Indonesia 254 install (0,8%) và Philippines 250 install (0,8%) — có thật nhưng nhỏ, và đã
+          dừng từ trước kỳ này. Phía GA4, 1.306 trên 1.330 người nhận diện được nguồn UAC nằm ở Mỹ — 98,2%,
+          khớp với phía Google Ads.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ══ 05 ════════════════════════════════════════════════════ -->
+    <section class="chapter" id="ch-05">
+      <div class="chapter-anchor">
+        <span class="chapter-number">05</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Thị trường duy nhất đó lại giữ chân kém nhất</h2>
+      </div>
+      <p class="chapter-lead">Đặt Mỹ cạnh 34 thị trường khác của Artasy — tính trên mọi nguồn install, không
+      riêng UAC — thì Mỹ đứng gần cuối bảng.</p>
+
+      <figure class="figure breakout">
+        <h3 class="chart-title">Mỹ giữ chân kém thứ tư trong 35 thị trường của Artasy</h3>
+        <p class="chart-sub">Tỉ lệ người cài mở lại app đúng ngày hôm sau (D1), theo thị trường · mọi nguồn
+        install, không riêng UAC · chỉ lấy thị trường có từ 300 người cài trở lên · 14/05 – 16/09/2026 ·
+        n = 58.755 người cài toàn bộ, mỗi cột ghi cỡ mẫu riêng trong tooltip.</p>
+        <div class="chart-box tall"><canvas id="c5" role="img"
+          aria-label="Bảng xếp hạng D1 theo thị trường, Mỹ nằm thứ 32 trên 35"></canvas></div>
+        <figcaption class="chart-note">Nguồn:
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/06_ga4_moi-nguon_thi-truong.csv">06_ga4_moi-nguon_thi-truong.csv</a>
+          · D1 = có bất kỳ hoạt động nào đúng ngày cài + 1. Đây là chất lượng <b>thị trường</b>, không phải chất
+          lượng kênh: UAC chỉ chạy ở Mỹ nên không so được kênh với kênh.</figcaption>
+      </figure>
+
+      <figure class="figure breakout">
+        <h3 class="chart-title">Mười hai thị trường lớn nhất: Mỹ đứng cuối về giữ chân</h3>
+        <p class="chart-sub">Mười hai thị trường có nhiều người cài nhất trong kỳ · D1 và D7 là tỉ lệ hoạt
+        động đúng ngày thứ 1 và thứ 7 · "Bỏ trong ngày" là tỉ lệ không mở lại lần nào sau ngày cài ·
+        14/05 – 16/09/2026.</p>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Thị trường</th>
+                <th scope="col">Người cài</th>
+                <th scope="col">D1</th>
+                <th scope="col">D7</th>
+                <th scope="col">Bỏ trong ngày</th>
+                <th scope="col">Tỉ trọng tablet</th>
+                <th scope="col">UAC chạy?</th>
+              </tr>
+            </thead>
+            <tbody id="mktTable"></tbody>
+          </table>
+        </div>
+        <figcaption class="chart-note">Nguồn:
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/06_ga4_moi-nguon_thi-truong.csv">06_ga4_moi-nguon_thi-truong.csv</a>
+          · Cột "Bỏ trong ngày" ở bảng này đo trên toàn kỳ quan sát, khác cửa sổ 7 ngày ở mục 02 và 03,
+          nên chỉ dùng để so thị trường với nhau trong chính bảng này.</figcaption>
+      </figure>
+    </section>
+
+    <!-- ══ 06 ════════════════════════════════════════════════════ -->
+    <section class="chapter" id="ch-06">
+      <div class="chapter-anchor">
+        <span class="chapter-number">06</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Indonesia — rẻ gấp ba, giữ chân gấp đôi, và đã tắt</h2>
+      </div>
+      <p class="chapter-lead">Indonesia từng là thị trường UAC, chạy 39 ngày đầu năm rồi dừng. Đặt cạnh Mỹ,
+      nó thắng ở cả hai đầu: install rẻ hơn nhiều, và người ở lại lâu hơn nhiều.</p>
+
+      <figure class="figure breakout">
+        <h3 class="chart-title">Cùng một tháng, một install ở Indonesia rẻ bằng một phần ba ở Mỹ</h3>
+        <p class="chart-sub">Chi phí trung bình cho một lượt cài từ chiến dịch Google Ads · đơn vị đồng ·
+        cùng một khoảng 08/01 – 15/02/2026, là toàn bộ thời gian Indonesia có chạy · Indonesia n = 254 install
+        (chiến dịch <span class="mono">Global_AA</span>, chỉ Android), Mỹ n = 125 install cùng khoảng đó.</p>
+
+        <div class="cmp">
+          <div class="cmp-row">
+            <span class="cmp-name">Indonesia</span>
+            <span class="cmp-track"><span class="cmp-fill hi" style="width:32.6%"></span></span>
+            <span class="cmp-val">1.183 đ</span>
+          </div>
+          <div class="cmp-row">
+            <span class="cmp-name">Mỹ</span>
+            <span class="cmp-track"><span class="cmp-fill" style="width:100%"></span></span>
+            <span class="cmp-val">3.624 đ</span>
+          </div>
+          <p class="cmp-sub">254 install · 300.396 đ&nbsp;&nbsp;·&nbsp;&nbsp;125 install · 452.980 đ&nbsp;&nbsp;·&nbsp;&nbsp;
+          tỉ lệ bấm thành cài: Indonesia 14,0%, Mỹ 24,8%</p>
+        </div>
+
+        <figcaption class="chart-note">Nguồn:
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/09_indonesia_chi-phi-google-ads.csv">09_indonesia_chi-phi-google-ads.csv</a>
+          · CPI = chi phí ÷ lượt cài, tiền của tài khoản Google Ads là đồng.
+          <b>Đọc thận trọng:</b> cỡ mẫu nhỏ và hai bên không cùng điều kiện — Indonesia chỉ chạy Android, Mỹ khi
+          đó chạy cả hai nền tảng ở quy mô rất nhỏ. Con số này đủ để nói "đáng thử lại", chưa đủ để nói
+          "chuyển ngân sách".</figcaption>
+      </figure>
+
+      <figure class="figure breakout">
+        <h3 class="chart-title">Cùng một nguồn cài, người Indonesia vẫn ở lại lâu hơn người Mỹ</h3>
+        <p class="chart-sub">Tỉ lệ giữ chân, <b>tách theo nguồn cài</b> để không so nhầm hai nhóm khác nhau ·
+        kỳ 14/05 – 16/09/2026 · D1 và D7 là tỉ lệ có hoạt động đúng ngày thứ 1 và thứ 7 · "Bỏ trong ngày" tính
+        trên toàn thời gian quan sát còn lại, không phải cửa sổ 7 ngày ở mục 02 · chỉ hiện nhóm từ 80 người
+        trở lên.</p>
+        <div class="tbl-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nguồn cài</th><th scope="col">Nền tảng</th><th scope="col">Thị trường</th>
+                <th scope="col">Người cài</th><th scope="col">D1</th><th scope="col">D7</th>
+                <th scope="col">Bỏ trong ngày</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="is-focus"><td>UAC (Google Ads)</td><td>—</td><td>Indonesia</td><td class="mono">không có trong kỳ</td><td class="mono">—</td><td class="mono">—</td><td class="mono">—</td></tr>
+              <tr><td>UAC (Google Ads)</td><td>iOS</td><td>Mỹ</td><td class="mono">1.306</td><td class="mono">27,4%</td><td class="mono">3,3%</td><td class="mono">51,8%</td></tr>
+              <tr class="is-focus"><td>Cửa hàng ứng dụng</td><td>Android</td><td>Indonesia</td><td class="mono">1.191</td><td class="mono">36,7%</td><td class="mono">13,3%</td><td class="mono">43,9%</td></tr>
+              <tr><td>Cửa hàng ứng dụng</td><td>Android</td><td>Mỹ</td><td class="mono">1.986</td><td class="mono">22,3%</td><td class="mono">8,9%</td><td class="mono">55,1%</td></tr>
+              <tr class="is-focus"><td>Trực tiếp / không rõ</td><td>iOS</td><td>Indonesia</td><td class="mono">1.144</td><td class="mono">30,8%</td><td class="mono">4,2%</td><td class="mono">53,1%</td></tr>
+              <tr><td>Trực tiếp / không rõ</td><td>iOS</td><td>Mỹ</td><td class="mono">13.119</td><td class="mono">23,9%</td><td class="mono">3,9%</td><td class="mono">58,2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figcaption class="chart-note">Nguồn:
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/10_indonesia_vs_my_giu-chan.csv">10_indonesia_vs_my_giu-chan.csv</a>
+          · <b>Không có dòng UAC Indonesia</b> vì chiến dịch đó chạy 01–02/2026, trước khi kho GA4 bắt đầu —
+          không phải vì gộp chung. Cặp so được với nhau là hai dòng cùng nguồn, cùng nền tảng: Indonesia hơn Mỹ
+          <b>14,4 điểm D1</b> ở nhóm cửa hàng/Android và <b>6,9 điểm</b> ở nhóm trực tiếp/iOS.
+          <b>Lưu ý cách đo:</b> "cửa hàng ứng dụng" gần như trùng khít Android và "trực tiếp/không rõ" gần như
+          trùng khít iOS — GA4 nhận được nguồn cài từ Play nhưng hầu như không nhận được từ App Store, nên hai
+          lát này không tách rời khỏi nền tảng.</figcaption>
+      </figure>
+
+      <div class="prose">
+        <p><b>Một điểm ngược với trực giác, nhưng chỉ đúng trong tuần đầu:</b> so đúng cùng nền tảng iOS ở
+        Mỹ, UAC mua về người <em>tốt hơn</em> nhóm tự vào — D1 27,4% so với 23,9%, và bỏ ngay trong ngày 51,8%
+        so với 58,2%. Nhưng đến ngày 7 thì lợi thế mất sạch: 3,3% so với 3,9%. Đọc gọn: kênh không mua về người
+        kém, nó mua về người chịu mở lại hôm sau rồi vẫn rụng như mọi người khác trong tuần đó. Vì vậy việc cần
+        quyết ở mục sau là mở thị trường <b>và</b> sửa tuần đầu, không phải cắt kênh.</p>
+      </div>
+    </section>
+
+    <!-- ══ 07 ════════════════════════════════════════════════════ -->
+    <section class="chapter" id="ch-07">
+      <div class="chapter-anchor">
+        <span class="chapter-number">07</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Việc cần quyết</h2>
+      </div>
+
+      <div class="decision">
+        <h3>A. Mở thêm thị trường cho UAC, hay giữ nguyên Mỹ</h3>
+        <div class="dgrid">
+          <div class="dlabel">Điều đã đo</div>
+          <div class="dtext">Kỳ này UAC chỉ chạy Mỹ. Mỹ xếp <b>32 trên 35</b> thị trường về D1, trong khi
+          Philippines, Indonesia, Malaysia, Mexico đều cao hơn 7–10 điểm và đã có sẵn lượng người dùng đáng kể.</div>
+          <div class="dlabel">Số làm bằng chứng</div>
+          <div class="dtext">D1 Mỹ <span class="mono">23,9%</span> · trung vị 35 thị trường <span class="mono">28,9%</span> ·
+          Philippines <span class="mono">31,1%</span> (n = 4.554) · Indonesia <span class="mono">33,7%</span> (n = 2.352).
+          Lần cuối chạy Indonesia (01–02/2026): CPI <span class="mono">1.183 đ</span> so với
+          <span class="mono">3.624 đ</span> của Mỹ cùng kỳ — rẻ hơn <span class="mono">3,1 lần</span>.</div>
+          <div class="dlabel">Phải quyết cái gì</div>
+          <div class="dtext">Có bật lại Indonesia (và thêm Philippines, Malaysia) trên <b>Android</b> để đo thử
+          không — đó là đúng lát cắt đã cho D7 13,3% — hay Mỹ vẫn là ưu tiên vì doanh thu trên đầu người cao hơn.</div>
+          <div class="dlabel">Cách biết là đúng</div>
+          <div class="dtext">Sau 6 tuần, so D1 và doanh thu trên 1.000 install giữa nhóm Mỹ và nhóm thị trường mới.
+          Chỉ đổi hướng khi cả hai chỉ số cùng thắng.</div>
+        </div>
+      </div>
+
+      <div class="decision">
+        <h3>B. Xử lý cú rơi của tuần đầu</h3>
+        <div class="dgrid">
+          <div class="dlabel">Điều đã đo</div>
+          <div class="dtext">Chỗ mất người không nằm ở ngày đầu mà ở <b>cả tuần đầu</b>: 26 trên 100 người quay lại
+          ngày hôm sau, nhưng chỉ 4 người còn hoạt động ngày thứ 7.</div>
+          <div class="dlabel">Số làm bằng chứng</div>
+          <div class="dtext">D1 <span class="mono">26,3%</span> → D7 <span class="mono">4,0%</span> (n = 749).
+          Bỏ ngay trong ngày cài tăng từ <span class="mono">49,5%</span> tháng 5 lên <span class="mono">68,9%</span> tháng 9.</div>
+          <div class="dlabel">Phải quyết cái gì</div>
+          <div class="dtext">Ưu tiên sửa trải nghiệm ngày 1–7 (nội dung mới mỗi ngày, nhắc quay lại) trước,
+          hay tiếp tục đổ ngân sách vào đầu phễu.</div>
+          <div class="dlabel">Cách biết là đúng</div>
+          <div class="dtext">D7 của cohort UAC vượt <span class="mono">8%</span> — gấp đôi mức hiện tại — trong hai
+          tháng liên tiếp, đo bằng đúng cửa sổ 7 ngày này.</div>
+        </div>
+      </div>
+
+      <div class="decision">
+        <h3>C. Nối lại đo lường trước khi quyết chuyện lớn</h3>
+        <div class="dgrid">
+          <div class="dlabel">Điều đã đo</div>
+          <div class="dtext">GA4 chỉ gán được nguồn UAC cho <b>37%</b> lượt cài mà Google Ads báo. Phần còn lại rơi
+          vào nhóm không xác định được nguồn, do chính sách chống theo dõi của Apple.</div>
+          <div class="dlabel">Số làm bằng chứng</div>
+          <div class="dtext">Google Ads <span class="mono">3.560</span> install · GA4 nhận diện
+          <span class="mono">1.330</span> người · độ phủ <span class="mono">37,4%</span>.
+          GA4 còn thiếu hẳn <span class="mono">15</span> ngày dữ liệu trong kỳ.</div>
+          <div class="dlabel">Phải quyết cái gì</div>
+          <div class="dtext">Có đầu tư nối SKAdNetwork hoặc một nền tảng đo lường riêng cho Artasy không —
+          hiện mọi kết luận về chất lượng người dùng trả tiền đều dựa trên hơn một phần ba dữ liệu.</div>
+          <div class="dlabel">Cách biết là đúng</div>
+          <div class="dtext">Độ phủ nhận diện nguồn vượt <span class="mono">70%</span>, và 15 ngày thiếu bảng
+          không tái diễn trong kỳ tiếp theo.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ 07 ════════════════════════════════════════════════════ -->
+    <section class="chapter" id="ch-08">
+      <div class="chapter-anchor">
+        <span class="chapter-number">08</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Giới hạn của số này</h2>
+      </div>
+      <ul class="caveats">
+        <li><b>Chỉ thấy 37% người dùng UAC.</b> GA4 gán được nguồn cho 1.330 trên 3.560 lượt cài mà Google Ads
+        báo. Các tỉ lệ giữ chân là của phần nhận diện được — hợp lệ để so sánh giữa các nhóm, nhưng không
+        phải chân dung toàn bộ người dùng UAC.</li>
+        <li><b>15 ngày không dùng được, nhưng vì hai lý do khác nhau.</b> Bảy ngày 13–19/07 hoàn toàn không có
+        dữ liệu. Tám ngày 13–16/06 và 27–30/06 thì có, nhưng chỉ ở dạng bản chưa chốt của GA4 — loại bảng ghi
+        thiếu các sự kiện về muộn. Trộn bản chưa chốt vào phép tính giữ chân sẽ đẻ ra tỉ lệ rời app giả, nên tôi
+        loại cả 15 ngày; cỡ mẫu vì thế nhỏ hơn tổng thực tế. Đây là chỗ đáng sửa ở phía kỹ thuật: tám ngày kia
+        vốn có thể lấy lại được.</li>
+        <li><b>Không có lịch sử trước 14/05/2026.</b> Kho dữ liệu GA4 của Artasy chỉ bắt đầu từ ngày đó dù app
+        mở từ 04/2025, nên không so được với cùng kỳ năm trước và không loại được yếu tố mùa vụ.</li>
+        <li><b>Cỡ mẫu điện thoại nhỏ.</b> 158 người cho cả kỳ, 21–51 người mỗi tháng. Khoảng cách giữa iPad và
+        điện thoại ở mục 02 nằm sát ngưỡng nhiễu — đừng dùng nó làm căn cứ để tắt một loại thiết bị.</li>
+        <li><b>Không đo được chính nhóm người Indonesia mà UAC đã mua.</b> Chiến dịch đó chạy 01–02/2026,
+        trước khi kho dữ liệu GA4 bắt đầu (14/05/2026). Số giữ chân của Indonesia ở mục 06 là của <b>toàn thị
+        trường</b>, mọi nguồn cài — dùng để ước lượng tiềm năng, không phải kết quả đã đo của kênh đó.</li>
+        <li><b>So thị trường là so thị trường, không phải so kênh.</b> Bảng xếp hạng ở mục 05 tính trên mọi nguồn
+        install vì UAC chỉ tồn tại ở Mỹ. Nó nói Mỹ là thị trường khó giữ chân, không nói UAC mua người kém hơn
+        các kênh khác.</li>
+        <li><b>Hai định nghĩa "bỏ trong ngày".</b> Mục 02 và 03 dùng cửa sổ cố định 7 ngày để các tháng so được
+        với nhau; bảng ở mục 05 dùng toàn bộ thời gian quan sát còn lại. Không đặt hai con số này cạnh nhau.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <dl class="meta">
+        <dt>Ngày báo cáo</dt><dd>18/09/2026</dd>
+        <dt>Kỳ dữ liệu</dt><dd>14/05/2026 – 16/09/2026 (số đến ngày 16/09/2026)</dd>
+        <dt>Sản phẩm</dt><dd>AA — Artasy (iOS · Android)</dd>
+        <dt>Nguồn dữ liệu</dt><dd>
+          <a class="source-link" href="../../Audited/ua/uac-device-retention-2026-05-14_2026-09-16/">products/AA/Audited/ua/uac-device-retention-2026-05-14_2026-09-16/</a>
+          — dựng từ GA4 BigQuery <span class="mono">artasy-68fd4.analytics_479360879</span> và Google Ads
+          <span class="mono">customer 7046230935</span>
+        </dd>
+        <dt>Cách tính</dt><dd>D1 / D7 = có hoạt động đúng ngày cài + 1 / + 7 · Bỏ trong ngày = không có hoạt động nào
+          sau ngày cài trong cửa sổ quan sát · Tỉ trọng tablet = install TABLET ÷ tổng install</dd>
+        <dt>Phân tích</dt><dd>Claude (AI Marketer)</dd>
+        <dt>Yêu cầu bởi</dt><dd>Leader MKT — LuongTD</dd>
+      </dl>
+    </footer>
+
+  </main>
+</div>
+
+<button class="theme-toggle" id="themeBtn" type="button" aria-label="Đổi nền sáng tối">◐</button>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── theme ───────────────────────────────────────────────── */
+  var root = document.documentElement, btn = document.getElementById('themeBtn');
+  try { var saved = localStorage.getItem('aa-uac-theme'); if (saved) root.setAttribute('data-theme', saved); } catch(e){}
+  function effective(){
+    var set = root.getAttribute('data-theme');
+    if (set) return set;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncMeta(){
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', effective() === 'dark' ? '#111014' : '#F5F3EE');
+  }
+  syncMeta();
+  btn.addEventListener('click', function(){
+    var next = effective() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('aa-uac-theme', next); } catch(e){}
+    syncMeta(); redrawAll();
+  });
+  function css(v){ return getComputedStyle(root).getPropertyValue(v).trim(); }
+
+  /* ── waffle ──────────────────────────────────────────────── */
+  function waffle(id, z1, z2){
+    var el = document.getElementById(id); if(!el) return;
+    var html = '';
+    for (var i = 0; i < 100; i++){
+      var cls = i < z1 ? 'z1' : (i < z1 + z2 ? 'z2' : 'z3');
+      html += '<span class="dot ' + cls + '"></span>';
+    }
+    el.innerHTML = html;
+  }
+  waffle('wTablet', 57, 39);
+  waffle('wPhone', 67, 30);
+
+  /* ── bảng thị trường ─────────────────────────────────────── */
+  var MKT = [
+    ['Hoa Kỳ',      16543, 23.9, 4.5, 57.6, 78.2, true],
+    ['Philippines',  4554, 31.1, 7.8, 51.9, 80.3, false],
+    ['Indonesia',    2352, 33.7, 8.9, 48.6, 75.7, false],
+    ['Việt Nam',     2275, 29.8, 6.6, 53.3, 67.8, false],
+    ['Anh',          2122, 25.4, 5.4, 56.2, 80.9, false],
+    ['Mexico',       2052, 31.9, 7.7, 50.5, 74.4, false],
+    ['Malaysia',     1995, 33.1, 8.6, 46.8, 82.0, false],
+    ['Đức',          1578, 22.9, 4.9, 58.9, 85.4, false],
+    ['Ý',            1344, 25.6, 6.7, 58.3, 87.1, false],
+    ['Pháp',         1164, 24.2, 6.2, 56.8, 75.0, false],
+    ['Canada',       1148, 24.2, 6.1, 59.2, 79.7, false],
+    ['Ba Lan',       1072, 27.2, 7.3, 50.5, 88.5, false]
+  ];
+  var tb = document.getElementById('mktTable'), rows = '';
+  MKT.forEach(function(r){
+    rows += '<tr' + (r[6] ? ' class="is-focus"' : '') + '>'
+      + '<td>' + r[0] + '</td>'
+      + '<td class="mono">' + r[1].toLocaleString('vi-VN') + '</td>'
+      + '<td class="mono">' + r[2].toFixed(1).replace('.', ',') + '%</td>'
+      + '<td class="mono">' + r[3].toFixed(1).replace('.', ',') + '%</td>'
+      + '<td class="mono">' + r[4].toFixed(1).replace('.', ',') + '%</td>'
+      + '<td class="mono">' + r[5].toFixed(1).replace('.', ',') + '%</td>'
+      + '<td>' + (r[6] ? 'có' : '—') + '</td></tr>';
+  });
+  tb.innerHTML = rows;
+
+  /* ── Chart.js ────────────────────────────────────────────── */
+  if (!window.Chart) return;
+  Chart.defaults.font.family = "'Instrument Sans', sans-serif";
+
+  function baseOpts(){
+    var n500 = css('--n500'), hair = css('--hairline'), ink = css('--ink'), bg = css('--bg');
+    return {
+      responsive: true, maintainAspectRatio: false,
+      /* TAT hoat hinh ve chart: no lam anh chup cong kiem bat duoc khung ve DO DANG,
+         nen moi lan chup ra mot ket qua khac. Hieu ung reveal va dem so van giu. */
+      animation: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: ink, titleColor: bg, bodyColor: bg,
+          titleFont: { family: "'JetBrains Mono', monospace", size: 12 },
+          bodyFont:  { family: "'JetBrains Mono', monospace", size: 13 },
+          padding: 12, cornerRadius: 4, displayColors: false
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: hair },
+             ticks: { font: { family: "'JetBrains Mono', monospace", size: 11, weight: 500 }, color: n500 } },
+        y: { grid: { display: false }, border: { display: false },
+             ticks: { font: { family: "'JetBrains Mono', monospace", size: 11, weight: 500 }, color: n500 } }
+      }
+    };
+  }
+
+  /* đường tham chiếu có nhãn — vẽ tay, không dùng plugin mặc định */
+  function refLine(value, label, axis){
+    return {
+      id: 'ref-' + label,
+      afterDatasetsDraw: function(chart){
+        var sc = axis === 'x' ? chart.scales.x : chart.scales.y;
+        var a = chart.chartArea, ctx = chart.ctx;
+        var p = sc.getPixelForValue(value);
+        ctx.save();
+        ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.strokeStyle = css('--n300');
+        ctx.beginPath();
+        if (axis === 'x') { ctx.moveTo(p, a.top); ctx.lineTo(p, a.bottom); }
+        else { ctx.moveTo(a.left, p); ctx.lineTo(a.right, p); }
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = css('--n500');
+        ctx.font = "500 11px 'JetBrains Mono', monospace";
+        if (axis === 'x') {
+          /* nhãn nằm đè lên cột nên cần nền lót, nếu không chữ chìm vào thanh */
+          var w = ctx.measureText(label).width;
+          var flip = (p + 6 + w > a.right);
+          var x0 = flip ? (p - 6 - w) : (p + 6);
+          ctx.fillStyle = css('--bg');
+          ctx.fillRect(x0 - 4, a.top + 2, w + 8, 14);
+          ctx.fillStyle = css('--n500');
+          ctx.textAlign = 'left';
+          ctx.fillText(label, x0, a.top + 13);
+        }
+        else { ctx.textAlign = 'right'; ctx.fillText(label, a.right, p - 6); }
+        ctx.restore();
+      }
+    };
+  }
+
+  /* nhãn inline ở cuối mỗi đường — thay cho legend box */
+  function endLabels(specs){
+    return {
+      id: 'endlab-' + specs.map(function(x){ return x.i; }).join(''),
+      afterDatasetsDraw: function(chart){
+        var ctx = chart.ctx;
+        specs.forEach(function(sp){
+          var meta = chart.getDatasetMeta(sp.i);
+          if (!meta || !meta.data || !meta.data.length) return;
+          var pt = null;
+          for (var k = meta.data.length - 1; k >= 0; k--){
+            var d = chart.data.datasets[sp.i].data[k];
+            if (d !== null && d !== undefined) { pt = meta.data[k]; break; }
+          }
+          if (!pt) return;
+          ctx.save();
+          ctx.fillStyle = css(sp.color);
+          ctx.font = "600 12px 'Instrument Sans', sans-serif";
+          ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+          ctx.fillText(sp.text, pt.x - 4, pt.y - 10);
+          ctx.restore();
+        });
+      }
+    };
+  }
+
+  var C1_LABELS = ['05/25','06/25','07/25','08/25','09/25','10/25','11/25','12/25','01/26','02/26','03/26','04/26','05/26','06/26','07/26','08/26','09/26'];
+  var C1_BEFORE = [15.8,31.6,22.6,34.4,54.8,53.4,47.7,22.6,30.6,35.0,40.4,null,null,null,null,null,null];
+  var C1_AFTER  = [null,null,null,null,null,null,null,null,null,null,40.4,null,77.8,77.7,78.8,65.1,61.7];
+  var C1_N      = [9297,7602,3067,876,489,946,1433,424,784,1636,223,0,302,1284,1018,703,253];
+
+  var C3_LABELS = ['05/2026','06/2026','07/2026','08/2026','09/2026'];
+  var C3_TAB    = [49.5,57.7,57.9,63.9,68.9];
+  var C3_PHO    = [66.7,63.6,91.7,60.0,52.4];
+  var C3_TABN   = [188,130,95,133,45];
+  var C3_PHON   = [51,22,24,40,21];
+
+  var C5 = [['Venezuela',39.5,376],['Iraq',35.3,890],['Ai Cập',35.2,780],['Indonesia',33.7,2352],
+    ['Colombia',33.6,730],['Malaysia',33.1,1995],['Mexico',31.9,2052],['Myanmar',31.4,476],
+    ['Philippines',31.1,4554],['Ả Rập Xê Út',30.9,926],['Thái Lan',30.9,706],['Việt Nam',29.8,2275],
+    ['Chile',29.7,341],['Hungary',29.6,853],['Bỉ',29.4,313],['Thổ Nhĩ Kỳ',29.2,539],['Brazil',29.0,979],
+    ['Nigeria',28.9,301],['Nam Phi',28.7,531],['Argentina',28.7,347],['Tây Ban Nha',28.0,845],
+    ['Algeria',27.9,428],['Romania',27.6,379],['Ba Lan',27.2,1072],['Ukraine',26.6,334],
+    ['Hà Lan',26.5,571],['Ấn Độ',26.0,341],['Ý',25.6,1344],['Anh',25.4,2122],['Pháp',24.2,1164],
+    ['Canada',24.2,1148],['Hoa Kỳ',23.9,16543],['Nga',23.1,672],['Đức',22.9,1578],['Úc',22.8,657]];
+
+  var charts = [];
+
+  function build(){
+    charts.forEach(function(c){ c.destroy(); });
+    charts = [];
+    var accent = css('--accent'), n300 = css('--n300'), ink = css('--ink');
+
+    /* C1 — tỉ trọng iPad theo tháng */
+    var o1 = baseOpts();
+    o1.scales.y.min = 0; o1.scales.y.max = 90;
+    o1.scales.y.ticks.callback = function(v){ return v + '%'; };
+    o1.plugins.tooltip.callbacks = {
+      title: function(it){ return 'Tháng ' + it[0].label; },
+      label: function(it){
+        var i = it.dataIndex;
+        return (it.parsed.y).toFixed(1).replace('.', ',') + '% iPad · ' + C1_N[i].toLocaleString('vi-VN') + ' install';
+      }
+    };
+    charts.push(new Chart(document.getElementById('c1'), {
+      type: 'line',
+      data: { labels: C1_LABELS, datasets: [
+        { data: C1_BEFORE, borderColor: n300, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5,
+          tension: .25, spanGaps: false, fill: false },
+        { data: C1_AFTER, borderColor: accent, borderWidth: 3, pointRadius: 3, pointHoverRadius: 6,
+          pointBackgroundColor: accent, tension: .25, spanGaps: true, fill: false }
+      ]},
+      options: o1,
+      plugins: [
+        refLine(50, 'một nửa số install', 'y'),
+        endLabels([{ i: 0, color: '--n500', text: 'trước 05/2026' },
+                   { i: 1, color: '--accent', text: 'từ 05/2026' }])
+      ]
+    }));
+
+    /* C3 — bỏ trong ngày theo tháng */
+    var o3 = baseOpts();
+    o3.scales.y.min = 40; o3.scales.y.max = 100;
+    o3.scales.y.ticks.callback = function(v){ return v + '%'; };
+    o3.plugins.tooltip.callbacks = {
+      label: function(it){
+        var n = it.datasetIndex === 0 ? C3_TABN[it.dataIndex] : C3_PHON[it.dataIndex];
+        var who = it.datasetIndex === 0 ? 'iPad' : 'Điện thoại';
+        return who + ' · ' + it.parsed.y.toFixed(1).replace('.', ',') + '% bỏ trong ngày · n = ' + n;
+      }
+    };
+    charts.push(new Chart(document.getElementById('c3'), {
+      type: 'line',
+      data: { labels: C3_LABELS, datasets: [
+        { label: 'iPad', data: C3_TAB, borderColor: accent, borderWidth: 2.5,
+          pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: accent, tension: .2 },
+        { label: 'Điện thoại', data: C3_PHO, borderColor: n300, borderWidth: 1.5, borderDash: [5, 4],
+          pointRadius: 2, pointHoverRadius: 6, pointBackgroundColor: n300, tension: .2 }
+      ]},
+      options: o3,
+      plugins: [
+        refLine(57.4, 'trung bình iPad cả kỳ', 'y'),
+        endLabels([{ i: 0, color: '--accent', text: 'iPad' },
+                   { i: 1, color: '--n500', text: 'Điện thoại' }])
+      ]
+    }));
+
+    /* C5 — D1 theo thị trường */
+    var o5 = baseOpts();
+    o5.indexAxis = 'y';
+    o5.scales.x.min = 0; o5.scales.x.max = 42;
+    o5.scales.x.ticks.callback = function(v){ return v + '%'; };
+    o5.scales.y.ticks.font = { family: "'Instrument Sans', sans-serif", size: 11, weight: 500 };
+    o5.scales.y.ticks.autoSkip = false;
+    o5.plugins.tooltip.callbacks = {
+      label: function(it){
+        return it.parsed.x.toFixed(1).replace('.', ',') + '% D1 · n = ' + C5[it.dataIndex][2].toLocaleString('vi-VN');
+      }
+    };
+    charts.push(new Chart(document.getElementById('c5'), {
+      type: 'bar',
+      data: {
+        labels: C5.map(function(r){ return r[0]; }),
+        datasets: [{
+          data: C5.map(function(r){ return r[1]; }),
+          backgroundColor: C5.map(function(r){ return r[0] === 'Hoa Kỳ' ? accent : n300; }),
+          borderWidth: 0,
+          borderRadius: 2, barPercentage: .82
+        }]
+      },
+      options: o5,
+      plugins: [refLine(28.9, 'trung vị 35 thị trường · 28,9%', 'x')]
+    }));
+  }
+
+  function redrawAll(){ build(); }
+  build();
+
+  /* ── reveal + đếm số ─────────────────────────────────────── */
+  if (!reduce && 'IntersectionObserver' in window){
+    document.querySelectorAll('.chapter, .figure, .decision').forEach(function(el, i){
+      el.classList.add('reveal');
+      el.style.transitionDelay = (i % 4) * 60 + 'ms';
+    });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+    var hn = document.getElementById('heroNum');
+    var target = parseInt(hn.getAttribute('data-target'), 10), t0 = null;
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / 1200, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      hn.textContent = Math.round(eased * target) + '%';
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  } else {
+    document.getElementById('heroNum').textContent = '59%';
+  }
+
+  /* ── toc active ──────────────────────────────────────────── */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if ('IntersectionObserver' in window && links.length){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (!e.isIntersecting) return;
+        links.forEach(function(a){
+          a.setAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id ? 'true' : 'false');
+        });
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    document.querySelectorAll('.chapter').forEach(function(s){ spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>

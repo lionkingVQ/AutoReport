@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Artasy — Thứ hạng từ khoá</title>
+<meta name="description" content="Artasy thắng ở những câu tìm gần như không ai gõ — và hai nhánh nguyên nhân chưa tách được: uy tín cửa hàng hay chữ trong metadata.">
+<meta name="report-register" content="nghiep-vu">
+<meta name="theme-color" content="#0C0C0D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..800;1,6..72,400&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0C0C0D; --surface:#141416; --raise:#1C1C1F;
+  --hairline:#27272A; --hairline-strong:#3A3A3E;
+  --n500:#84848C; --n300:#A1A1A8; --fg:#EDEDED; --fg-max:#FFFFFF;
+  --accent:#F0B24A; --accent-dim:#8A6427;
+  --space-xs:6px; --space-sm:12px; --space-md:24px; --space-lg:48px; --space-xl:72px; --space-2xl:96px;
+  --serif:"Newsreader",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --bg:#FAF9F6; --surface:#FFFFFF; --raise:#FFFFFF;
+  --hairline:#E3DFD6; --hairline-strong:#A1A1A8;
+  --n500:#6E6E76; --n300:#3A3A3E; --fg:#0A0A0A; --fg-max:#0A0A0A;
+  --accent:#8A6427; --accent-dim:#E3DFD6;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--serif); font-size:17px; line-height:1.55;
+  font-variant-numeric:tabular-nums;
+}
+.mono,.kpi-value,.num,th,td,.axis,.cell-label{font-family:var(--mono); font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0; font-weight:700; letter-spacing:-0.02em}
+h1{font-size:clamp(40px,7vw,86px); line-height:1.0; letter-spacing:-0.035em; max-width:17ch}
+h2{font-size:clamp(26px,3vw,38px); line-height:1.1; font-weight:600}
+h3{font-size:clamp(19px,1.8vw,23px); line-height:1.3; font-weight:600}
+p{margin:0 0 var(--space-md)}
+a{color:inherit; text-decoration:none; border-bottom:1px solid var(--hairline-strong)}
+a:hover{border-bottom-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:2px}
+
+.page-grid{display:grid; grid-template-columns:1fr; max-width:1440px; margin:0 auto; padding:0 24px}
+.toc-col{display:none}
+@media (min-width:1200px){
+  .page-grid{grid-template-columns:210px 1fr; gap:56px; padding:0 40px}
+  .toc-col{display:block}
+  .toc{position:sticky; top:96px}
+}
+.main{min-width:0; max-width:1120px}
+.prose{max-width:640px}
+
+.toc{font-family:var(--mono); font-size:12px; letter-spacing:0.02em; padding-top:var(--space-2xl)}
+.toc ol{list-style:none; margin:0; padding:0}
+.toc li{margin-bottom:10px}
+.toc a{display:block; min-height:24px; color:var(--n500); border:0; padding:2px 0; transition:color 180ms ease}
+.toc a:hover,.toc a[aria-current="true"]{color:var(--accent)}
+.toc .toc-num{color:var(--hairline-strong); margin-right:8px}
+
+.eyebrow{font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:0.09em; color:var(--n500); margin:0 0 var(--space-lg)}
+.hero{padding:var(--space-2xl) 0 0}
+.hero-lead{font-size:19px; line-height:1.6; color:var(--n300); max-width:56ch; margin-top:var(--space-md)}
+.hero-figure{margin-top:var(--space-xl); display:flex; align-items:baseline; gap:16px; flex-wrap:wrap}
+.hero-num{font-family:var(--mono); font-size:clamp(64px,11vw,132px); line-height:0.9; font-weight:700; color:var(--accent); letter-spacing:-0.04em}
+.hero-figure-cap{font-family:var(--mono); font-size:13px; color:var(--n300); max-width:30ch; line-height:1.45}
+.chips{display:flex; gap:var(--space-xs); flex-wrap:wrap; margin-top:var(--space-lg)}
+.chip{font-family:var(--mono); font-size:11.5px; letter-spacing:0.04em; color:var(--n300); border:1px solid var(--hairline); padding:5px 9px; border-radius:4px}
+.hero-rule{border:0; border-top:1px solid var(--hairline); margin:var(--space-2xl) 0 0}
+
+.chapter{padding:var(--space-2xl) 0 0; scroll-margin-top:88px}
+.chapter-anchor{display:flex; align-items:baseline; gap:12px; margin-bottom:var(--space-md)}
+.chapter-number{font-family:var(--mono); font-size:13px; color:var(--accent); font-weight:500}
+.chapter-em-dash{color:var(--hairline-strong)}
+.chapter-lead{font-size:19px; line-height:1.6; color:var(--n300); max-width:54ch}
+
+.kpi-row{display:flex; flex-wrap:wrap; gap:0; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); margin:var(--space-lg) 0}
+.kpi-item{flex:1 1 180px; padding:var(--space-md) var(--space-md) var(--space-md) 0; text-align:left; min-width:160px}
+.kpi-value{display:block; font-size:clamp(28px,3.4vw,42px); font-weight:600; line-height:1.05; letter-spacing:-0.02em}
+.kpi-label{display:block; font-size:13px; color:var(--n300); margin-top:8px; line-height:1.4; max-width:22ch}
+.kpi-delta{display:block; font-family:var(--mono); font-size:11.5px; color:var(--n500); margin-top:6px; letter-spacing:0.02em}
+.kpi-divider{width:1px; background:var(--hairline); margin:var(--space-md) var(--space-md) var(--space-md) 0}
+
+.fig{margin:var(--space-lg) 0 var(--space-2xl)}
+.fig:not(.breakout){max-width:640px}
+.fig.breakout{max-width:1120px}
+.chart-title{margin-bottom:6px}
+.chart-sub{font-family:var(--mono); font-size:12px; color:var(--n500); line-height:1.5; margin:0 0 var(--space-md); max-width:70ch}
+.chart-wrap{overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; scrollbar-color:var(--hairline-strong) transparent}
+.chart{width:100%; min-width:600px; display:block; overflow:visible}
+.fig.breakout .chart{min-width:980px}
+.chart-hint{display:none; font-family:var(--mono); font-size:11px; color:var(--n500); margin:8px 0 0}
+@media (max-width:780px){.chart-hint{display:block}}
+.src{font-family:var(--mono); font-size:11.5px; color:var(--n500); margin-top:var(--space-sm)}
+.src a{border-bottom:1px solid var(--hairline)}
+
+.decide{border-top:1px solid var(--hairline); padding:var(--space-md) 0}
+.decide-grid{display:grid; gap:var(--space-md); grid-template-columns:1fr}
+@media (min-width:780px){.decide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.decide h3{font-size:17px; margin-bottom:var(--space-sm)}
+.decide-label{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.08em; color:var(--n500); display:block; margin-bottom:6px}
+.decide-body{font-size:15.5px; line-height:1.5; color:var(--n300)}
+.decide-body b{color:var(--fg)}
+
+.sub-h{font-size:clamp(17px,1.6vw,20px); margin:var(--space-xl) 0 var(--space-sm); font-weight:600}
+.copy{border:1px solid var(--hairline); border-radius:5px; margin:0 0 var(--space-md)}
+.copy-head{display:flex; align-items:center; gap:var(--space-sm); flex-wrap:wrap; padding:10px 12px; border-bottom:1px solid var(--hairline)}
+.copy-label{font-family:var(--mono); font-size:11.5px; color:var(--n300); flex:1 1 auto}
+.copy-count{font-family:var(--mono); font-size:11px; color:var(--n500)}
+.copy-count.over{color:var(--accent)}
+.copy-btn{min-height:28px; padding:0 12px; background:transparent; color:var(--n300);
+  border:1px solid var(--hairline-strong); border-radius:4px; font-family:var(--mono);
+  font-size:11px; letter-spacing:0.04em; cursor:pointer; touch-action:manipulation;
+  transition:color 160ms ease, border-color 160ms ease}
+.copy-btn:hover{color:var(--accent); border-color:var(--accent)}
+.copy-btn[data-done="1"]{color:var(--accent); border-color:var(--accent)}
+.copy-body{margin:0; padding:12px; font-family:var(--mono); font-size:12.5px; line-height:1.6;
+  color:var(--fg); white-space:pre-wrap; word-break:break-word; max-height:280px; overflow:auto}
+@media (max-width:780px){.copy-btn{min-height:44px}}
+@media print{.copy-btn{display:none} .copy-body{max-height:none; overflow:visible}}
+
+
+table{width:100%; border-collapse:collapse; font-size:13.5px; margin:var(--space-md) 0}
+th,td{text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--hairline); vertical-align:top}
+th{font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--n500); font-weight:500}
+td.r,th.r{text-align:right}
+tr.spot td{color:var(--fg-max)}
+tr.spot td:first-child{box-shadow:inset 2px 0 0 var(--accent); padding-left:10px}
+
+.notes{border-top:1px solid var(--hairline); padding-top:var(--space-md); margin-top:var(--space-lg)}
+.notes li{margin-bottom:var(--space-sm); font-size:15px; color:var(--n300); line-height:1.5}
+.notes b{color:var(--fg)}
+ul{padding-left:1.1em}
+
+footer{border-top:1px solid var(--hairline); margin:var(--space-2xl) 0 0; padding:var(--space-xl) 0 var(--space-2xl)}
+dl.meta{display:grid; grid-template-columns:1fr; gap:0; margin:0}
+@media (min-width:720px){dl.meta{grid-template-columns:200px 1fr}}
+dl.meta dt{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.07em; color:var(--n500); padding:12px 0 4px; border-top:1px solid var(--hairline)}
+dl.meta dd{margin:0; padding:12px 0 4px; font-size:14px; color:var(--n300); line-height:1.55}
+@media (min-width:720px){dl.meta dd{border-top:1px solid var(--hairline)}}
+
+.theme-btn{position:fixed; right:18px; bottom:18px; z-index:5; min-width:44px; min-height:44px; padding:0 14px;
+  background:var(--surface); color:var(--n300); border:1px solid var(--hairline); border-radius:6px;
+  font-family:var(--mono); font-size:11.5px; letter-spacing:0.05em; cursor:pointer; touch-action:manipulation;
+  transition:color 180ms ease, border-color 180ms ease}
+.theme-btn:hover{color:var(--accent); border-color:var(--hairline-strong)}
+
+.reveal{opacity:0; transform:translateY(12px); transition:opacity 420ms ease, transform 420ms ease}
+.reveal.in{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important}
+  .reveal{opacity:1; transform:none}
+}
+@media print{
+  :root{--bg:#FFFFFF; --surface:#FFFFFF; --fg:#0A0A0A; --n300:#3A3A3E; --n500:#6E6E76; --hairline:#A1A1A8; --accent:#8A6427}
+  body{background:#FFFFFF; color:#0A0A0A}
+  .theme-btn,.toc-col,.chart-hint{display:none}
+  .reveal{opacity:1; transform:none}
+  .fig,table,.decide{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+  <nav class="toc-col" aria-label="Mục lục">
+    <div class="toc">
+      <ol>
+        <li><a href="#ch-01"><span class="toc-num">01</span>Đà tăng có thật</a></li>
+        <li><a href="#ch-02"><span class="toc-num">02</span>Đà đó đang đậu ở đâu</a></li>
+        <li><a href="#ch-03"><span class="toc-num">03</span>Bảng đầu ngành</a></li>
+        <li><a href="#ch-04"><span class="toc-num">04</span>Chữ đã có mà vẫn vắng</a></li>
+        <li><a href="#ch-05"><span class="toc-num">05</span>Một chữ u</a></li>
+        <li><a href="#ch-06"><span class="toc-num">06</span>Tìm kiếm chung: 0</a></li>
+        <li><a href="#ch-07"><span class="toc-num">07</span>Số lớn nhất</a></li>
+        <li><a href="#ch-08"><span class="toc-num">08</span>Ba phẩy ba sao</a></li>
+        <li><a href="#ch-09"><span class="toc-num">09</span>Đáng bao nhiêu</a></li>
+        <li><a href="#ch-10"><span class="toc-num">10</span>Mốc theo được</a></li>
+        <li><a href="#ch-11"><span class="toc-num">11</span>Lượt tìm 46 từ</a></li>
+        <li><a href="#ch-12"><span class="toc-num">12</span>Metadata iOS</a></li>
+        <li><a href="#ch-13"><span class="toc-num">13</span>Metadata Play</a></li>
+        <li><a href="#ch-14"><span class="toc-num">14</span>Tám việc</a></li>
+        <li><a href="#ch-15"><span class="toc-num">15</span>Chưa nhìn thấy</a></li>
+      </ol>
+    </div>
+  </nav>
+
+  <main class="main">
+    <header class="hero">
+      <p class="eyebrow">Thứ hạng từ khoá · Artasy · 18/09/2026</p>
+      <h1>Artasy thắng ở những câu tìm gần như không ai gõ.</h1>
+      <p class="hero-lead">Trên 150 từ khoá mà AppTweak theo dõi tại cửa hàng Mỹ, Artasy đang giữ 51 vị trí Top 10 — con số cao bất thường với một app 326 lượt đánh giá. Chỗ đặt câu hỏi là 51 vị trí đó nằm ở đâu.</p>
+      <div class="hero-figure">
+        <span class="hero-num" data-countup="49">49</span>
+        <span class="hero-figure-cap">trong 51 vị trí Top 10 nằm trên từ khoá ở mức lượt tìm sàn. Chỉ 4 vị trí chứa một danh từ đúng ngành.</span>
+      </div>
+      <div class="chips">
+        <span class="chip">iOS + Google Play</span>
+        <span class="chip">49 cửa hàng</span>
+        <span class="chip">08–09/2026</span>
+      </div>
+      <hr class="hero-rule">
+    </header>
+
+    <section class="chapter reveal" id="ch-01">
+      <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2>Đà tăng có thật, và phải nói trước</h2></div>
+      <p class="chapter-lead">Hai tuần gần nhất so với hai tuần trước đó: số từ khoá lên hạng gấp 2,7 lần số tụt hạng. Bỏ qua phần này rồi nhảy vào phần sau là đọc lệch.</p>
+      <div class="kpi-row">
+        <div class="kpi-item">
+          <span class="kpi-value">101</span>
+          <span class="kpi-label">Từ khoá đang xếp hạng tại cửa hàng Mỹ</span>
+          <span class="kpi-delta">so kỳ trước 97 · +4</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-value">54</span>
+          <span class="kpi-label">Từ khoá lên hạng</span>
+          <span class="kpi-delta">so với 20 từ khoá tụt hạng · 2,7:1</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-value">51</span>
+          <span class="kpi-label">Vị trí Top 10 đang giữ</span>
+          <span class="kpi-delta">so với 49 trong đó ở lượt tìm sàn</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-value" style="color:var(--accent)">163</span>
+          <span class="kpi-label">Hạng giữa có kiểm duyệt trên 217 ô đầu ngành</span>
+          <span class="kpi-delta">so với Pigment 8 · Lake 15 · Color Pop 60</span>
+        </div>
+      </div>
+      <div class="prose">
+        <p>Hai con số cuối đo hai thứ khác nhau và cả hai đều đúng. AppTweak đếm trên tập 150 từ khoá của họ, gồm rất nhiều cụm đuôi dài. Phép đo của repo chỉ chạm 18 từ khoá đầu ngành tiếng Anh trên 10 cửa hàng, và gán cho ô vắng mặt một giá trị kiểm duyệt để so được giữa các app.</p>
+        <p>Đặt cạnh nhau, chúng trả lời đúng câu hỏi cần trả lời: <b>Artasy có xếp hạng, nhưng không xếp hạng ở chỗ có người tìm.</b></p>
+      </div>
+      <p class="src">Số đến ngày 13/09/2026 · Nguồn: <a href="../../Raw%20Data/UA/ASO/AppTweak/AppTweakDeck_iOS_KeywordPerformance_us_2026-08-16_2026-09-13.txt">AppTweakDeck_iOS_KeywordPerformance_us_2026-08-16_2026-09-13.txt</a></p>
+    </section>
+
+    <section class="chapter reveal" id="ch-02">
+      <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2>Bốn mươi chín vị trí đó nói về cảm giác, chưa nói về danh mục</h2></div>
+      <p class="chapter-lead">Chia 49 cụm từ theo nghĩa của chính cụm từ, không theo thứ hạng. Sự phân bố là điểm khởi hành của một trong hai nhánh nguyên nhân.</p>
+      <div class="fig">
+        <h3 class="chart-title">49 trong 51 vị trí Top 10 ở lượt tìm sàn, chỉ 4 có danh từ ngành</h3>
+        <p class="chart-sub">Số vị trí Top 10 tại cửa hàng Mỹ ở mức lượt tìm sàn (volume 5), chia theo nghĩa của cụm từ khoá · n=49 · ảnh chụp 13/09/2026</p>
+        <div class="chart-wrap"><svg class="chart" id="c-meaning" viewBox="0 0 640 230" role="img" aria-label="Phân bố 49 vị trí Top 10 theo nghĩa cụm từ khoá"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Audited/aso/aso_apptweak_top10_theonhom_us_2026-09-13.csv">aso_apptweak_top10_theonhom_us_2026-09-13.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>Ba mươi bốn cụm mô tả một cảm giác: <span class="mono">cozy pages</span>, <span class="mono">calming art</span>, <span class="mono">therapy cute</span>. Tám cụm là tên thương hiệu và các cách viết sai của nó. Còn lại bốn cụm chứa một danh từ mà người đi tìm app tô màu thực sự gõ.</p>
+        <p>Đó là bằng chứng ủng hộ nhánh <i>metadata khai cảm giác</i>. Chương 04 đưa ba bằng chứng ngược cho chính nhánh đó.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-03">
+      <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em-dash">—</span><h2>Bảng đầu ngành ở bốn cửa hàng lớn nhất đang trống</h2></div>
+      <p class="chapter-lead">Mỗi ô là một từ khoá tại một cửa hàng. Ô càng tô đậm, thứ hạng càng cao. Ô gạch chéo là vắng mặt khỏi 200 vị trí đầu.</p>
+      <div class="fig breakout">
+        <h3 class="chart-title">0 trong 4 từ khoá đầu ngành chính tả Mỹ có mặt ở us, gb, ca</h3>
+        <p class="chart-sub">Thứ hạng của Artasy trên 18 từ khoá tiếng Anh × 10 cửa hàng, ảnh chụp 14/09/2026 · độ tô theo thang log của thứ hạng, hạng 1 tô kín · n=180 ô</p>
+        <div class="chart-wrap"><svg class="chart" id="c-matrix" viewBox="0 0 1080 624" role="img" aria-label="Ma trận thứ hạng Artasy theo từ khoá và cửa hàng"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Raw%20Data/UA/ASO/Keyword%20Rank/KeywordRank_iOS_AA+4rivals_2026-09-14.csv">KeywordRank_iOS_AA+4rivals_2026-09-14.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>Bốn hàng được tô màu ở trên cùng là bốn cụm chính tả Mỹ. Ba cụm đầu mang lượt tìm 52, 62 và 56 theo deck; cụm thứ tư, <span class="mono">adult coloring book</span>, chỉ có lượt tìm 5. Ở us, gb, ca chúng trống sạch; au có đúng một ô ở hạng 74.</p>
+        <p>Bốn cửa hàng này đóng góp <b>76,0% doanh thu 12 tháng</b> gộp cả hai nền tảng.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-04">
+      <div class="chapter-anchor"><span class="chapter-number">04</span><span class="chapter-em-dash">—</span><h2>Chữ đã có trong tên mà app vẫn vắng mặt</h2></div>
+      <p class="chapter-lead">Ba phép thử tự nhiên nằm ngay trong dữ liệu của báo cáo. Cả ba cùng chỉ một chiều, và chiều đó bác cách đọc dễ nhất.</p>
+      <table>
+        <thead><tr><th>Phép thử có sẵn trong dữ liệu</th><th>Điều đáng lẽ phải xảy ra</th><th>Điều thực sự đo được</th></tr></thead>
+        <tbody>
+          <tr class="spot"><td>Title us là <span class="mono">Artasy - Cozy Coloring Book</span>, chứa nguyên cụm <span class="mono">coloring book</span>, độ khó 3</td><td>Có mặt trên <span class="mono">coloring book</span></td><td>Vắng mặt ở 9/10 cửa hàng; chỉ sg hạng 110</td></tr>
+          <tr class="spot"><td>Title gb, ca, au thuộc nhóm 27 cửa hàng dùng <span class="mono">Artasy - Adult Colouring Book</span>, chứa token <span class="mono">adult</span></td><td>Có mặt trên <span class="mono">adult coloring book</span></td><td>gb và ca vắng mặt; au hạng 74</td></tr>
+          <tr class="spot"><td>Title Google Play en-US <b>đã là</b> <span class="mono">Artasy - Adult Coloring Book</span> từ trước</td><td>Cụm đó sinh lưu lượng tìm kiếm</td><td>0 visitors ở <span class="mono">Google Play search</span>; 2.569 visitors trong 14 tháng ở nguồn duyệt, chuyển đổi 14,6%</td></tr>
+        </tbody>
+      </table>
+      <div class="prose">
+        <p><b>Token danh mục trong trường hiển thị chưa đủ để có mặt.</b> Vì vậy nhánh <i>metadata khai cảm giác</i> bị hạ từ nguyên nhân gốc xuống giả thuyết chưa loại được, và mọi đề xuất đổi title hạ xuống dạng phép thử.</p>
+        <p><b>Biến ẩn đã mở ngày 18/09/2026</b>, sau khi nhà ARTASY cấp chìa App Store Connect riêng. Ô 100 ký tự của bản en-US đang chứa <span class="mono">colouring</span> — đó là lý do cửa hàng Mỹ xếp hạng 87 trên <span class="mono">colouring book</span> dù tên app viết <span class="mono">Coloring</span>. Ô của bản en-GB chứa <span class="mono">calm</span>, giải thích nốt việc <span class="mono">calm coloring</span> xếp 9/9 ô ở những cửa hàng mà phụ đề không có chữ đó.</p><p>Nghĩa là ô từ khoá <b>mua được sự có mặt</b>, còn trường hiển thị mua thêm độ sâu. Hai bằng chứng ngược ở bảng trên vẫn đứng: token danh mục nằm trong tên mà vẫn vắng mặt. Cả hai gộp lại cho một kết luận hẹp hơn và chắc hơn: <b>phủ token là điều kiện cần, chưa phải điều kiện đủ.</b></p>
+      </div>
+      <p class="src">Nguồn: <a href="../../Raw%20Data/UA/ASO/Store%20Listing/StoreListing_iOS_AA+4rivals_49markets_2026-09-14.csv">StoreListing_iOS_AA+4rivals_49markets_2026-09-14.csv</a> · <a href="../../Audited/aso/aso_play_nguon_truycap_AA_adr_2025-08_2026-09.csv">aso_play_nguon_truycap_AA_adr_2025-08_2026-09.csv</a></p>
+    </section>
+
+    <section class="chapter reveal" id="ch-05">
+      <div class="chapter-anchor"><span class="chapter-number">05</span><span class="chapter-em-dash">—</span><h2>Một chữ u, đọc lại theo nhóm cửa hàng</h2></div>
+      <p class="chapter-lead">Con số "12% so 94%" đúng ở mức 49 cửa hàng, nhưng phần lớn nằm ở 45 cửa hàng ít cạnh tranh. Tách ra thì bất đối xứng vẫn còn, ở mức nhỏ hơn nhiều.</p>
+      <div class="fig">
+        <h3 class="chart-title">Chính tả Anh phủ 3/4 cửa hàng doanh thu, chính tả Mỹ 0/4</h3>
+        <p class="chart-sub">Tỉ lệ cửa hàng Artasy có mặt trong 200 vị trí đầu, tách 4 cửa hàng doanh thu khỏi 45 cửa hàng còn lại · n=49 cửa hàng mỗi từ khoá · ảnh chụp 14/09/2026</p>
+        <div class="chart-wrap"><svg class="chart" id="c-spell" viewBox="0 0 640 330" role="img" aria-label="So sánh độ phủ chính tả theo nhóm cửa hàng"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Audited/aso/aso_kw_chinhta_49cuahang_AA_ios_2026-09-14.csv">aso_kw_chinhta_49cuahang_AA_ios_2026-09-14.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>Ở bốn cửa hàng doanh thu, mọi hạng của nhóm chính tả Anh đều nằm trong dải 23–160 — ngoài tầm cuộn của người tìm. Mức cạnh tranh từng cửa hàng chưa được kiểm soát, nên đây là <b>tương quan</b>, chưa phải cơ chế.</p>
+        <p>Nhưng nó cũng là một tài sản đang bị bỏ: ba trên bốn cửa hàng doanh thu đã có mặt trên <span class="mono">colouring book</span>, bốn trên bốn đã có mặt trên <span class="mono">adult colouring book</span>. Đẩy chỗ đã có mặt vào Top 25 là đường ngắn hơn mở mặt trận mới từ 0/4 — xem việc 5.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-06">
+      <div class="chapter-anchor"><span class="chapter-number">06</span><span class="chapter-em-dash">—</span><h2>Kênh tìm kiếm từ khoá chung trên Google Play bằng 0</h2></div>
+      <p class="chapter-lead">Google Play là nguồn duy nhất có số lưu lượng thật. Tách theo cột nguồn thì câu trả lời đổi hẳn so với khi gộp.</p>
+      <div class="fig breakout">
+        <h3 class="chart-title">Kênh tìm kiếm Play có 1 nhãn từ khoá trong 14 tháng, 0 nhãn ngoài thương hiệu</h3>
+        <p class="chart-sub">Store listing visitors và acquisitions theo nguồn truy cập × nhãn từ khoá, 08/2025–09/2026 · n=119.363 visitors / 38.523 acquisitions · số đến ngày 09/09/2026</p>
+        <div class="chart-wrap"><svg class="chart" id="c-play" viewBox="0 0 770 530" role="img" aria-label="Lưu lượng Google Play theo nguồn truy cập và nhãn từ khoá"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Audited/aso/aso_play_nguon_truycap_AA_adr_2025-08_2026-09.csv">aso_play_nguon_truycap_AA_adr_2025-08_2026-09.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>Toàn bộ lưu lượng từ khoá chung nằm ở <span class="mono">Google Play explore</span> và <span class="mono">Ads and referrals</span> — tức lưu lượng <b>duyệt</b>, không phải tìm kiếm. Kênh <span class="mono">Google Play search</span> chỉ có nhãn <span class="mono">artasy</span>.</p>
+        <p>Nghĩa là mở rộng mô tả không phải <i>tối ưu một kênh đang có 1.418 người</i>, mà là <b>phép thử từ mốc 0</b>. Mốc đo phải là visitors ở đúng nguồn tìm kiếm với nhãn khác <span class="mono">artasy</span>.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-07">
+      <div class="chapter-anchor"><span class="chapter-number">07</span><span class="chapter-em-dash">—</span><h2>Số lớn nhất trong dữ liệu Play không phải thứ hạng</h2></div>
+      <p class="chapter-lead">Gộp ba tháng làm phẳng một cú rơi đang diễn ra. Tách theo tháng thì nó lớn hơn toàn bộ phần thưởng của kế hoạch ASO.</p>
+      <div class="fig breakout">
+        <h3 class="chart-title">Lượt cài từ tên app giảm 59%, từ 3.937 xuống 1.602 sau 2 tháng</h3>
+        <p class="chart-sub">Lượt cài Google Play từ nhãn artasy, cộng cả hai nguồn search và explore, theo tháng · cột gạch chéo là tháng chưa đủ ngày (đến 09/09/2026)</p>
+        <div class="chart-wrap"><svg class="chart" id="c-brand" viewBox="0 0 1080 420" role="img" aria-label="Lượt cài từ từ khoá thương hiệu theo tháng"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Audited/aso/aso_play_nguon_truycap_AA_adr_2025-08_2026-09.csv">aso_play_nguon_truycap_AA_adr_2025-08_2026-09.csv</a> · <a href="../../Raw%20Data/UA/Paid%20Ads/Cleaned/paid_ads_AA_all_cleaned.csv">paid_ads_AA_all_cleaned.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>Ba ứng viên nguyên nhân đều có số trên đĩa và <b>chưa tách được</b>: chi phí paid Android về 0 từ 06/2026 · chi phí paid iOS giảm 37% từ 07 sang 08 · điểm đánh giá Play 3,298★.</p>
+        <p>Đặt cạnh nhau để định cỡ: mức đã mất là <b>2.335 lượt cài mỗi tháng</b>. Trần tối đa của cả kế hoạch ASO là 2.981 lượt cài mỗi 30 ngày, và chỉ đạt được nếu 12 từ khoá cùng lên hạng 1.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-08">
+      <div class="chapter-anchor"><span class="chapter-number">08</span><span class="chapter-em-dash">—</span><h2>Nhánh nguyên nhân còn lại: ba phẩy ba sao</h2></div>
+      <p class="chapter-lead">Điểm đánh giá là đầu vào xếp hạng của Google Play và là đòn bẩy chuyển đổi mạnh nhất trên trang. Nó nằm trong đúng tệp nguồn đã khai.</p>
+      <div class="fig">
+        <h3 class="chart-title">Play 3,30 sao ở en-US và 3,00 ở en-GB, hai nơi chiếm 70,3% doanh thu</h3>
+        <p class="chart-sub">Điểm đánh giá Google Play theo locale, ảnh chụp 14/09/2026 · nhãn bên phải là tỉ lệ lượt một sao · n từ 207 đến 210 lượt mỗi locale</p>
+        <div class="chart-wrap"><svg class="chart" id="c-ratings" viewBox="0 0 640 300" role="img" aria-label="Điểm đánh giá Google Play theo locale"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Raw%20Data/UA/ASO/Store%20Listing/Ratings_Adr_AA+2rivals_18markets_2026-09-14.csv">Ratings_Adr_AA+2rivals_18markets_2026-09-14.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>Nhánh này giải thích được cả hai hiện tượng mà nhánh metadata không giải thích được: thứ hạng thấp ở nhóm tiếng Anh giá trị cao, và chênh chuyển đổi 68,2% với người tìm bằng tên app so 14,6% với người dò danh mục.</p>
+        <p>Nhưng đây là <b>tương quan trên sáu điểm dữ liệu</b>: Philippines và India cũng là hai thị trường ít cạnh tranh nhất. Cần phép đo tách hai biến trước khi kết luận.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-09">
+      <div class="chapter-anchor"><span class="chapter-number">09</span><span class="chapter-em-dash">—</span><h2>Phần theo được là 2.981 lượt cài, chưa phải 21.467</h2></div>
+      <p class="chapter-lead">Mô hình trần của AppTweak dựng từ lượt cài mà đối thủ thực sự nhận ở hạng 1 trên cùng từ khoá đó. Hai tầng phải đọc riêng.</p>
+      <div class="fig breakout">
+        <h3 class="chart-title">Tầng ngách 2.981 lượt cài, tầng đầu ngành 18.486 do 3 app dẫn đầu giữ</h3>
+        <p class="chart-sub">Lượt cài tự nhiên ước tính trong 30 ngày nếu giữ hạng 1, cửa hàng Mỹ, 31/08–13/09/2026 · n=15 từ khoá · cột gạch chéo là mốc lấy từ ba app dẫn đầu ngành</p>
+        <div class="chart-wrap"><svg class="chart" id="c-ceiling" viewBox="0 0 1080 512" role="img" aria-label="Mô hình trần lượt cài theo từ khoá"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Audited/aso/aso_apptweak_tran_caidat_us_2026-09-13.csv">aso_apptweak_tran_caidat_us_2026-09-13.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>Hai lưu ý làm mỏng con số này. Thứ nhất, các cụm lồng nhau như <span class="mono">coloring books</span> và <span class="mono">coloring books for adults</span> đang được cộng dồn, nên hai tổng <b>đếm trùng người tìm</b>. Thứ hai, deck in tổng 2.976 và 18.484; cộng lại từ chính bảng của deck ra 2.981 và 18.486.</p>
+        <p>Dòng đáng làm nhất là <span class="mono">cozy cottage coloring</span>: đang hạng 21, độ khó 0, trần 622 lượt cài mỗi 30 ngày.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-10">
+      <div class="chapter-anchor"><span class="chapter-number">10</span><span class="chapter-em-dash">—</span><h2>Mốc theo được trong quý là Color Pop, chưa phải Pigment</h2></div>
+      <p class="chapter-lead">Ghép cặp trên các ô mà hai app cùng có mặt, để phép so không bị nhiễu bởi ô một bên vắng.</p>
+      <div class="fig">
+        <h3 class="chart-title">Hạng giữa Artasy 59 so với Pigment 3, trên 97 ô cùng có mặt</h3>
+        <p class="chart-sub">Hạng giữa của Artasy so với từng đối thủ, tính trên các ô cả hai cùng có mặt trong lưới 217 ô · n ghi trên từng dòng · ảnh chụp 14/09/2026</p>
+        <div class="chart-wrap"><svg class="chart" id="c-rivals" viewBox="0 0 640 300" role="img" aria-label="So sánh hạng giữa giữa Artasy và bốn đối thủ"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Raw%20Data/UA/ASO/Keyword%20Rank/KeywordRank_iOS_AA+4rivals_2026-09-14.csv">KeywordRank_iOS_AA+4rivals_2026-09-14.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>97 ô của phép so với Pigment đến từ 23 từ khoá riêng trên 19 cửa hàng, <b>không phải 97 quan sát độc lập</b>. Và đây là một ảnh chụp: nó cho thấy Pigment đang dẫn ở toàn bộ ô cùng có mặt, chưa cho thấy quỹ đạo.</p>
+        <p>Cả bốn đối thủ trong lưới đều là app đang thắng. Lưới còn thiếu nhóm đối chứng âm: app cùng tầm uy tín, có cụm danh mục đầy đủ trong tên, mà vẫn thất bại.</p>
+      </div>
+    </section>
+
+
+    <section class="chapter reveal" id="ch-11">
+      <div class="chapter-anchor"><span class="chapter-number">11</span><span class="chapter-em-dash">—</span><h2>Bốn mươi sáu từ khoá có lượt tìm thật, và chỗ Artasy đứng trên từng cái</h2></div>
+      <p class="chapter-lead">Lọc tập 150 từ khoá của AppTweak xuống những cái có lượt tìm từ 26 trở lên. Đây là toàn bộ sân chơi đo được tại cửa hàng Mỹ.</p>
+      <div class="fig breakout">
+        <h3 class="chart-title">29 trong 46 từ khoá có lượt tìm thật mà Artasy chưa xếp hạng</h3>
+        <p class="chart-sub">Toàn bộ từ khoá có lượt tìm từ 26 trở lên trong tập AppTweak theo dõi, xếp theo lượt tìm · cột vàng là từ khoá Artasy chưa xếp hạng · n=46 · cửa hàng Mỹ, 31/08-13/09/2026</p>
+        <div class="chart-wrap"><svg class="chart" id="c-vol" viewBox="0 0 1080 760" role="img" aria-label="Lượt tìm và độ khó của 46 từ khoá mục tiêu"></svg></div>
+        <p class="chart-hint">Kéo ngang để xem hết biểu đồ trên màn nhỏ.</p>
+        <p class="src">Nguồn: <a href="../../Audited/aso/aso_apptweak_39cohoi_us_2026-09-13.csv">aso_apptweak_39cohoi_us_2026-09-13.csv</a> · <a href="../../Audited/aso/aso_apptweak_17tukhoa_coluuluong_us_2026-09-13.csv">aso_apptweak_17tukhoa_coluuluong_us_2026-09-13.csv</a></p>
+      </div>
+      <div class="prose">
+        <p>Hai mươi chín trong 46 từ khoá này Artasy <b>chưa xếp hạng</b>, và 25 cái có độ khó từ 0 đến 3. Đó là lý do phần metadata phía dưới nhắm vào token chứ không nhắm vào thứ hạng: chỗ trống nằm ở độ phủ chữ, chưa nằm ở mức cạnh tranh.</p>
+      </div>
+      <div class="prose">
+        <p>Hai mươi lăm trong 46 từ khoá này có độ khó từ 0 đến 3, tức gần như không có rào cạnh tranh — mà Artasy vẫn chưa xếp hạng ở 29 cái. Đó là lý do phần metadata phía dưới nhắm vào <b>độ phủ token</b> chứ chưa nhắm vào thứ hạng.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-12">
+      <div class="chapter-anchor"><span class="chapter-number">12</span><span class="chapter-em-dash">—</span><h2>Metadata đề xuất cho App Store</h2></div>
+      <p class="chapter-lead">App Store lập chỉ mục ba trường: tên 30 ký tự, phụ đề 30, và ô từ khoá 100. Phần mô tả dài không được lập chỉ mục, nên nó chỉ lo phần thuyết phục.</p>
+      <div class="prose">
+        <p>Ba trường ghép token chéo nhau, nên một token chỉ cần xuất hiện <b>một lần</b>. Mọi chuỗi dưới đây đã đếm lại bằng máy và không có token nào lặp giữa các trường của cùng một bản hồ sơ.</p>
+        <p><b>Ô từ khoá nay đọc được.</b> Chìa riêng của nhà ARTASY nối ngày 18/09/2026, nên mọi đề xuất dưới đây dựng trên <b>giá trị thật đang chạy</b> chứ không còn viết mù. Bản en-US đang dùng 98/100 ký tự, bản en-GB dùng đủ 100.</p><p><b>Ba tên app đối thủ đang nằm trong ô từ khoá.</b> Bản en-GB, en-AU và en-CA chứa <span class="mono">lake</span>, <span class="mono">coco wyo</span> và <span class="mono">bobbies goods</span>; bản de và es chứa hai trong ba. Apple cấm dùng thương hiệu của bên khác trong ô từ khoá, nên đây vừa là rủi ro lúc duyệt vừa là 30 ký tự bỏ đi. Đề xuất bên dưới đã lấy chỗ đó cho token có lượt tìm.</p><p>Ngoài ra bản en-US đang tiêu 42 ký tự cho bảy token không nằm trong bất kỳ cụm đo được nào: <span class="mono">mindfulness, relaxing, page, stress, paint, draw, ipad</span>.</p>
+      </div>
+      <h3 class="sub-h">Bản en-US, phương án giữ cụm cảm giác (khuyến nghị)</h3>
+      <p class="decide-body">Giữ nguyên <span class="mono">Cozy</span> ở tên và <span class="mono">Calm</span> ở phụ đề vì hai cụm này đang đỡ 17 và 12 vị trí Top 10. Nước đi chính nằm ở phụ đề: đổi <span class="mono">&amp; Cute Art</span> thành <span class="mono">for Adults</span> — mất hai token không nằm trong từ khoá đo được nào, đổi lấy hai token thiếu nhiều nhất là <span class="mono">for</span> và <span class="mono">adults</span>, mảnh ghép của chín cụm trong đó có cụm lượt tìm cao nhất.</p>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-US · title</span><span class="copy-count">26/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-US-title" aria-label="Sao chép App Store · en-US · title">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-US-title">Artasy: Cozy Coloring Book</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-US · subtitle</span><span class="copy-count">29/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-US-subtitle" aria-label="Sao chép App Store · en-US · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-US-subtitle">Calm Color Therapy for Adults</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-US · ô từ khoá 100</span><span class="copy-count">100/100 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-US--t-kho-100" aria-label="Sao chép App Store · en-US · ô từ khoá 100">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-US--t-kho-100">satisfying,adult,colouring,cottage,zen,asmr,comfy,free,apps,pages,art,games,my,colors,books,home,fun</pre>
+</div>
+      <h3 class="sub-h">Bản en-US, phương án đổi sang danh mục</h3>
+      <p class="decide-body">Đưa <span class="mono">Adult</span> lên tên và <span class="mono">Zen Games Pages</span> lên phụ đề. Phần thưởng lớn hơn nhưng đây là đặt cược 17 vị trí Top 10 của cụm <span class="mono">cozy</span> và 12 vị trí của cụm <span class="mono">calm</span> xuống ô từ khoá, nơi trọng số thấp hơn. Chỉ chọn nếu chấp nhận rủi ro đó.</p>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-US · title B</span><span class="copy-count">27/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-US-title-b" aria-label="Sao chép App Store · en-US · title B">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-US-title-b">Artasy: Adult Coloring Book</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-US · subtitle B</span><span class="copy-count">27/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-US-subtitle-b" aria-label="Sao chép App Store · en-US · subtitle B">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-US-subtitle-b">Zen Color Games &amp; Art Pages</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-US · ô từ khoá 100 B</span><span class="copy-count">98/100 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-US--t-kho-100-b" aria-label="Sao chép App Store · en-US · ô từ khoá 100 B">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-US--t-kho-100-b">cozy,calm,therapy,cottage,comfy,home,artsy,free,apps,for,my,asmr,satisfying,pictures,colorbook,fun</pre>
+</div>
+      <h3 class="sub-h">Bản en-GB, phục vụ 27 cửa hàng</h3>
+      <p class="decide-body">Giữ chính tả Anh ở tên vì đó là chỗ nhóm này đang phủ 94 đến 100%, rồi đưa chính tả Mỹ <span class="mono">coloring</span> và <span class="mono">color</span> vào ô từ khoá để bắt cả hai cách viết mà không lặp token.</p>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-GB · title</span><span class="copy-count">29/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-GB-title" aria-label="Sao chép App Store · en-GB · title">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-GB-title">Artasy - Adult Colouring Book</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-GB · subtitle</span><span class="copy-count">27/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-GB-subtitle" aria-label="Sao chép App Store · en-GB · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-GB-subtitle">Art Therapy, Cozy Zen Pages</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · en-GB · ô từ khoá 100</span><span class="copy-count">98/100 ký tự</span><button class="copy-btn" type="button" data-copy="cp-en-GB--t-kho-100" aria-label="Sao chép App Store · en-GB · ô từ khoá 100">Sao chép</button></div>
+  <pre class="copy-body" id="cp-en-GB--t-kho-100">artsy,color,game,asmr,satisfying,calm,coloring,adults,free,apps,cottage,games,my,colors,books,home</pre>
+</div>
+      <h3 class="sub-h">Ba bản bản địa đang có</h3>
+      <p class="decide-body">Ba bản này <b>không có số lượt tìm</b> — AppTweak chỉ đo cửa hàng Mỹ. Đề xuất dựa trên thứ hạng thực đo ngày 14/09 và từ vựng bản địa: ưu tiên đưa những cụm Artasy đang vắng mặt lên trường hiển thị.</p>
+<h3 class="sub-h">Bản Đức — phục vụ de, at, ch</h3>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · de · title</span><span class="copy-count">29/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-de-title" aria-label="Sao chép App Store · de · title">Sao chép</button></div>
+  <pre class="copy-body" id="cp-de-title">Artasy Malbuch für Erwachsene</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · de · subtitle</span><span class="copy-count">28/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-de-subtitle" aria-label="Sao chép App Store · de · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-de-subtitle">Ausmalbilder zur Entspannung</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · de · ô từ khoá 100</span><span class="copy-count">96/100 ký tự</span><button class="copy-btn" type="button" data-copy="cp-de--t-kho-100" aria-label="Sao chép App Store · de · ô từ khoá 100">Sao chép</button></div>
+  <pre class="copy-body" id="cp-de--t-kho-100">malen,ausmalen,ausmalbuch,kunst,kreativ,farben,bilder,anti,stress,achtsamkeit,gemütlich,zeichnen</pre>
+</div>
+<h3 class="sub-h">Bản Pháp — phục vụ fr</h3>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · fr · title</span><span class="copy-count">30/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-fr-title" aria-label="Sao chép App Store · fr · title">Sao chép</button></div>
+  <pre class="copy-body" id="cp-fr-title">Artasy: Livre Coloriage Adulte</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · fr · subtitle</span><span class="copy-count">29/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-fr-subtitle" aria-label="Sao chép App Store · fr · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-fr-subtitle">Dessin magique et anti-stress</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · fr · ô từ khoá 100</span><span class="copy-count">99/100 ký tự</span><button class="copy-btn" type="button" data-copy="cp-fr--t-kho-100" aria-label="Sao chép App Store · fr · ô từ khoá 100">Sao chép</button></div>
+  <pre class="copy-body" id="cp-fr--t-kho-100">colorier,couleur,peinture,art,créatif,détente,relaxation,zen,calme,gratuit,jeu,cocooning,antistress</pre>
+</div>
+<h3 class="sub-h">Bản Tây Ban Nha — phục vụ es, mx, ar, cl, co</h3>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · es · title</span><span class="copy-count">30/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-es-title" aria-label="Sao chép App Store · es · title">Sao chép</button></div>
+  <pre class="copy-body" id="cp-es-title">Artasy: Libro Colorear Adultos</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · es · subtitle</span><span class="copy-count">30/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-es-subtitle" aria-label="Sao chép App Store · es · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-es-subtitle">Pintar dibujos, arte relajante</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · es · ô từ khoá 100</span><span class="copy-count">100/100 ký tự</span><button class="copy-btn" type="button" data-copy="cp-es--t-kho-100" aria-label="Sao chép App Store · es · ô từ khoá 100">Sao chép</button></div>
+  <pre class="copy-body" id="cp-es--t-kho-100">antiestrés,relajación,terapia,colores,pintura,creativo,calma,zen,gratis,juego,acogedor,cuadros,hogar</pre>
+</div>
+      <h3 class="sub-h">Mười cửa hàng đang hiển thị phụ đề bằng tên danh mục</h3>
+      <p class="decide-body">Mười chỗ này đang bỏ trống 207 trên 300 ký tự index. Không có dữ liệu thứ hạng lẫn lượt tìm cho chúng, nên đây là từ vựng bản địa, chưa phải tối ưu theo số.</p>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · br · subtitle</span><span class="copy-count">28/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-br-sub" aria-label="Sao chép App Store · br · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-br-sub">Colorir adultos antiestresse</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · pt · subtitle</span><span class="copy-count">29/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-pt-sub" aria-label="Sao chép App Store · pt · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-pt-sub">Livro de colorir para adultos</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · hk · subtitle</span><span class="copy-count">14/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-hk-sub" aria-label="Sao chép App Store · hk · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-hk-sub">成人填色簿：療癒減壓塗色遊戲</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · tw · subtitle</span><span class="copy-count">14/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-tw-sub" aria-label="Sao chép App Store · tw · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-tw-sub">成人著色本：療癒舒壓塗色遊戲</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · it · subtitle</span><span class="copy-count">26/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-it-sub" aria-label="Sao chép App Store · it · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-it-sub">Colorare adulti antistress</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · jp · subtitle</span><span class="copy-count">16/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-jp-sub" aria-label="Sao chép App Store · jp · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-jp-sub">大人の塗り絵｜ぬりえで癒しの時間</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · kr · subtitle</span><span class="copy-count">19/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-kr-sub" aria-label="Sao chép App Store · kr · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-kr-sub">어른 컬러링북, 색칠하며 힐링 타임</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · nl · subtitle</span><span class="copy-count">28/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-nl-sub" aria-label="Sao chép App Store · nl · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-nl-sub">Kleurboek volwassenen, relax</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · ru · subtitle</span><span class="copy-count">28/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-ru-sub" aria-label="Sao chép App Store · ru · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-ru-sub">Раскраски антистресс, релакс</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">App Store · se · subtitle</span><span class="copy-count">30/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-se-sub" aria-label="Sao chép App Store · se · subtitle">Sao chép</button></div>
+  <pre class="copy-body" id="cp-se-sub">Målarbok för vuxna, avkoppling</pre>
+</div>
+    </section>
+
+    <section class="chapter reveal" id="ch-13">
+      <div class="chapter-anchor"><span class="chapter-number">13</span><span class="chapter-em-dash">—</span><h2>Metadata đề xuất cho Google Play</h2></div>
+      <p class="chapter-lead">Google Play lập chỉ mục cả ba trường: tên 30 ký tự, mô tả ngắn 80, và mô tả đầy đủ 4.000. Mô tả đầy đủ là trường lớn nhất và là chỗ duy nhất phủ được cụm dài.</p>
+      <div class="prose">
+        <p><b>Năm tên app giữ nguyên.</b> Chúng đã chứa cụm đúng nhất rồi; đổi chỉ để đổi là bỏ đi phần vốn đang chạy. Nước đi nằm ở mô tả ngắn và mô tả đầy đủ.</p>
+        <p><b>Định dạng dán thẳng được.</b> Play nhận đúng bộ thẻ <span class="mono">&lt;b&gt; &lt;i&gt; &lt;u&gt; &lt;br&gt; &lt;p&gt; &lt;ul&gt; &lt;li&gt; &lt;em&gt; &lt;strong&gt;</span>. Mọi thẻ khác Play tự bỏ. Khối dưới đây đã viết sẵn thẻ và chia đoạn bằng <span class="mono">&lt;p&gt;</span>, bấm Sao chép rồi dán thẳng vào Play Console.</p>
+        <p><b>Mô tả đầy đủ en-US dài 3.949 ký tự</b>, so với 2.002 đang chạy và 3.965 của Color Pop. Phần thêm vào chưa phải chữ độn: nó phủ đúng những token còn thiếu — cottage, comfy, home, asmr, colorbook, artsy, zen, pictures, apps, therapy — trong câu tự nhiên, giữ nguyên giọng văn và ba dòng điều khoản cuối.</p>
+      </div>
+<h3 class="sub-h">en-US, bản mặc định</h3>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · en-US · tên app</span><span class="copy-count">28/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-en-US-title" aria-label="Sao chép Google Play · en-US · tên app">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-en-US-title">Artasy - Adult Coloring Book</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · en-US · mô tả ngắn</span><span class="copy-count">76/80 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-en-US-short" aria-label="Sao chép Google Play · en-US · mô tả ngắn">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-en-US-short">Cozy cottage coloring book for adults. Color zen art pages and unwind daily.</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · en-US · mô tả đầy đủ</span><span class="copy-count">3949/4000 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-en-US-full" aria-label="Sao chép Google Play · en-US · mô tả đầy đủ">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-en-US-full">&lt;p&gt;What if a few quiet minutes could completely change how your day feels?&lt;br&gt;Artasy is a cozy adult coloring book designed to help you slow down, relax, and create without pressure. As a calming coloring app, Artasy turns everyday moments into peaceful creative breaks. Open the app, pick a page, and let colors guide you into a calmer state of mind.&lt;/p&gt;
+
+&lt;p&gt;From warm interiors and cozy cottage corners to soft, comforting scenes, this coloring book for adults is made for relaxation, focus, and mindfulness. Whether you’re looking for a gentle coloring game or a quiet way to unwind, Artasy fits naturally into your daily routine.&lt;/p&gt;
+
+&lt;p&gt;Whether you spell it coloring or colouring, the idea is the same: slow down, pick a color, and enjoy the page in front of you.&lt;/p&gt;
+
+&lt;p&gt;Five quiet minutes with your morning coffee, or a longer session once the day is done — the coloring pages are always there, and they never ask you to hurry.&lt;/p&gt;
+
+&lt;p&gt;&lt;i&gt;No rush. No noise. Just you and color.&lt;/i&gt;&lt;/p&gt;
+
+&lt;p&gt;&lt;b&gt;WHY PEOPLE LOVE THIS COLORING APP&lt;/b&gt;&lt;br&gt;Artasy isn’t just another coloring app — it’s a relaxing creative space built for adults who want calm, not chaos.&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;A beautifully crafted adult coloring book with new line art illustrations added regularly&lt;/li&gt;
+  &lt;li&gt;Cozy scenes designed to help you unwind, from comfy reading nooks to quiet home interiors&lt;/li&gt;
+  &lt;li&gt;A relaxing coloring game experience with no timers and no pressure&lt;/li&gt;
+  &lt;li&gt;That soft, ASMR-like calm of watching a shape fill with color, one tap at a time&lt;/li&gt;
+  &lt;li&gt;A little color therapy for the end of a long day, with no goals and no scores&lt;/li&gt;
+  &lt;li&gt;A quieter alternative to the noisier free coloring apps out there&lt;/li&gt;
+  &lt;li&gt;Total creative freedom to color your way, at your own pace&lt;/li&gt;
+  &lt;li&gt;A mindful alternative to fast-paced games and endless scrolling&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;&lt;i&gt;My page, my pace, my colors.&lt;/i&gt;&lt;/p&gt;
+
+&lt;p&gt;&lt;b&gt;INSIDE THE ARTASY COLORING BOOK&lt;/b&gt;&lt;br&gt;Some call it a colorbook, some call it a coloring game. Either way, the collections are made for quiet, artsy evenings at home.&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;Cozy cottage kitchens, sunlit windows and warm wooden interiors&lt;/li&gt;
+  &lt;li&gt;Comfy corners with blankets, books, mugs and slow mornings&lt;/li&gt;
+  &lt;li&gt;Gardens, flowers and soft botanical art for zen coloring&lt;/li&gt;
+  &lt;li&gt;Calm animals, still life pictures and everyday objects&lt;/li&gt;
+  &lt;li&gt;Soft pastel shades and deeper tones for a calm color mood&lt;/li&gt;
+  &lt;li&gt;Seasonal themes that arrive with regular content updates&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;&lt;b&gt;WHAT YOU CAN DO WITH ARTASY&lt;/b&gt;&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;Explore thousands of illustrations in this free coloring book for adults, inspired by cozy spaces, everyday moments and peaceful scenes&lt;/li&gt;
+  &lt;li&gt;Enjoy smooth, satisfying coloring designed for relaxation and focus&lt;/li&gt;
+  &lt;li&gt;Use a variety of brushes to bring each artwork to life&lt;/li&gt;
+  &lt;li&gt;Take your time with each drawing, since nothing here is timed or scored&lt;/li&gt;
+  &lt;li&gt;Discover new themed collections with regular content updates&lt;/li&gt;
+  &lt;li&gt;Personalize your creations and save or share your favorite pictures&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;There is no right way to finish a page. Some people stay close to the soft, expected shades. Others invent a color story nobody else would have chosen. Both are the point.&lt;/p&gt;
+
+&lt;p&gt;Unlike paper coloring books, nothing here can be spoiled. Wrong color? Change it. Want to start again? The page is waiting. That is the quiet fun of coloring apps: the only thing at stake is how good the page looks to you.&lt;/p&gt;
+
+&lt;p&gt;&lt;i&gt;You don’t need more screen time.&lt;/p&gt;
+
+&lt;p&gt;You need better moments with it.&lt;/i&gt;&lt;/p&gt;
+
+&lt;p&gt;Open Artasy, start coloring, and enjoy a calm, creative color app that helps you relax, unwind, and express yourself.&lt;/p&gt;
+
+&lt;p&gt;We are constantly working to make Artasy - Adult Coloring Book better. Please share your feedback at: artasy@eupgroup.net&lt;/p&gt;
+
+&lt;p&gt;Terms of Use: https://artasy.net/terms.html&lt;/p&gt;
+
+&lt;p&gt;Privacy Policy: https://artasy.net/privacy.html&lt;/p&gt;</pre>
+</div>
+<h3 class="sub-h">en-GB, dùng cho cả en-AU</h3>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · en-GB · tên app</span><span class="copy-count">29/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-en-GB-title" aria-label="Sao chép Google Play · en-GB · tên app">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-en-GB-title">Artasy - Adult Colouring Book</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · en-GB · mô tả ngắn</span><span class="copy-count">78/80 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-en-GB-short" aria-label="Sao chép Google Play · en-GB · mô tả ngắn">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-en-GB-short">Cozy cottage colouring book for adults. Colour zen art pages and unwind daily.</pre>
+</div>
+<h3 class="sub-h">en-CA</h3>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · en-CA · tên app</span><span class="copy-count">28/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-en-CA-title" aria-label="Sao chép Google Play · en-CA · tên app">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-en-CA-title">Artasy - Adult Coloring Book</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · en-CA · mô tả ngắn</span><span class="copy-count">76/80 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-en-CA-short" aria-label="Sao chép Google Play · en-CA · mô tả ngắn">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-en-CA-short">Cozy cottage coloring book for adults. Color zen art pages and unwind daily.</pre>
+</div>
+<h3 class="sub-h">de-DE</h3>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · de-DE · tên app</span><span class="copy-count">30/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-de-DE-title" aria-label="Sao chép Google Play · de-DE · tên app">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-de-DE-title">Artasy: Malbuch für Erwachsene</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · de-DE · mô tả ngắn</span><span class="copy-count">75/80 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-de-DE-short" aria-label="Sao chép Google Play · de-DE · mô tả ngắn">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-de-DE-short">Ausmalbilder für Erwachsene: entspannt malen, Stress abbauen, Cozy Coloring</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · de-DE · mô tả đầy đủ</span><span class="copy-count">3482/4000 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-de-DE-full" aria-label="Sao chép Google Play · de-DE · mô tả đầy đủ">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-de-DE-full">&lt;p&gt;&lt;b&gt;Ausmalen kann mehr sein als nur ein Spiel.&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Mit Artasy wird Coloring for Adults zu einem täglichen kreativen Ritual. Dieses digitale Malbuch verbindet Entspannung und Kreativität und bietet immersive Malspiele, die deinen Geist beruhigen. Ob detailreiche Ausmalbilder oder friedliche Szenen im Stil von cozy cottage coloring – jeder Moment wird zu einer achtsamen Auszeit.&lt;/p&gt;
+
+&lt;p&gt;Artasy interpretiert das klassische Malbuch für Erwachsene neu – mit moderner Flexibilität. Entdecke intuitive Malspiele, tauche ein in ästhetische Illustrationen im Stil eines digitalen Artbook oder genieße Malen für Erwachsene mit Spaß, ganz nach deiner Stimmung.&lt;/p&gt;
+
+&lt;p&gt;&lt;i&gt;Kein Zeitdruck, kein Lärm. Nur du, deine Farben und ein ruhiger Moment.&lt;/i&gt;&lt;/p&gt;
+
+&lt;p&gt;✨ &lt;b&gt;WARUM ARTASY?&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;🎨 &lt;b&gt;Über 2.000 faszinierende Illustrationen&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Entdecke ein liebevoll kuratiertes Malbuch mit verträumten Landschaften und charmanten cozy cottage coloring Motiven. Jedes Design bereichert dein Coloring for Adults Erlebnis. Neue Ausmalbilder werden regelmäßig ergänzt, sodass dein Malbuch für Erwachsene immer inspirierend bleibt – wie ein stetig wachsendes digitales Artbook.&lt;/p&gt;
+
+&lt;p&gt;🖌 &lt;b&gt;Sanfte, natürliche Pinsel&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Erlebe flüssige und reaktionsschnelle Werkzeuge, die deine Malspiele noch entspannender machen. Jeder Pinselstrich fühlt sich weich und beruhigend an, fast wie ein ASMR Moment, und unterstützt Malen für Erwachsene mit Spaß.&lt;/p&gt;
+
+&lt;p&gt;🌈 &lt;b&gt;Harmonische Farbpaletten&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Sorgfältig abgestimmte Farben vertiefen deine cozy cottage coloring Momente und verleihen jedem Bild in deinem Malbuch mehr Ausdruck. Ausgewogene Farbtöne schaffen die perfekte Atmosphäre für intensives Coloring for Adults.&lt;/p&gt;
+
+&lt;p&gt;🌙 &lt;b&gt;Entspannung beim Malen, jeden Abend&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Zum Entspannen malen viele Menschen am liebsten in Ruhe: keine Timer, keine Punkte, kein Wettbewerb. Artasy ist als Ausmalbuch für Erwachsene gedacht, das Stress abbaut und beim Abschalten hilft – ein paar stille Minuten mit Farben, bewusst und ganz zen.&lt;/p&gt;
+
+&lt;p&gt;🏡 &lt;b&gt;Gemütliche Themenwelten&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Von warmen Wohnzimmern und kleinen Cafés bis zu stillen Gärten: Die Kollektionen deines Malbuch für Erwachsene wachsen ständig weiter, damit du immer neue Ausmalbilder und Motive für jede Stimmung findest.&lt;/p&gt;
+
+&lt;p&gt;🧘 &lt;b&gt;Mach jedes Kunstwerk persönlich&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Füge individuelle Details hinzu, speichere deine Kunst und teile deine Lieblingsseiten. So wird jede Seite deines Malbuch für Erwachsene zu deinem eigenen digitalen Artbook Meisterwerk.&lt;/p&gt;
+
+&lt;p&gt;Du kennst Malen nach Zahlen? Bei Artasy gibt dir keine Nummer vor, welche Farbe du nehmen musst. Du wählst jede Farbe selbst, in deinem Tempo, und genau das macht diese Malspiele so befreiend.&lt;/p&gt;
+
+&lt;p&gt;Diese Coloring for Adults App ist für alle gedacht, die ihre Bildschirmzeit in ein kreatives Ritual verwandeln möchten. Artasy vereint die klassische Atmosphäre eines Malbuch, den Charme von cozy cottage coloring und moderne Malspiele in einer eleganten, inspirierenden Welt.&lt;/p&gt;
+
+&lt;p&gt;Wenn du Coloring for Adults liebst, Freude an Malen für Erwachsene mit Spaß hast oder ein hochwertiges Malbuch für Erwachsene suchst, ist Artasy dein perfekter kreativer Begleiter.&lt;/p&gt;
+
+&lt;p&gt;✨ &lt;b&gt;Lade Artasy jetzt herunter und entdecke dein neues Lieblings-Malbuch für entspannendes Coloring for Adults.&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Kontakt: artasy@eupgroup.netNutzungsbedingungen: https://artasy.net/terms.htmlDatenschutzerklärung: https://artasy.net/privacy.html&lt;/p&gt;</pre>
+</div>
+<h3 class="sub-h">fr-FR, dùng cho cả fr-CA</h3>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · fr-FR · tên app</span><span class="copy-count">25/30 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-fr-FR-title" aria-label="Sao chép Google Play · fr-FR · tên app">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-fr-FR-title">Artasy - Coloriage Adulte</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · fr-FR · mô tả ngắn</span><span class="copy-count">77/80 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-fr-FR-short" aria-label="Sao chép Google Play · fr-FR · mô tả ngắn">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-fr-FR-short">Livre de coloriage adulte antistress : coloriage magique zen pour se détendre</pre>
+</div>
+<div class="copy">
+  <div class="copy-head"><span class="copy-label">Google Play · fr-FR · mô tả đầy đủ</span><span class="copy-count">3456/4000 ký tự</span><button class="copy-btn" type="button" data-copy="cp-play-fr-FR-full" aria-label="Sao chép Google Play · fr-FR · mô tả đầy đủ">Sao chép</button></div>
+  <pre class="copy-body" id="cp-play-fr-FR-full">&lt;p&gt;&lt;b&gt;Le coloriage adulte peut devenir bien plus qu’un simple jeu de couleur.&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Avec Artasy, le coloriage adulte se transforme en rituel antistress quotidien. Ce livre de coloriage numérique propose des jeux de coloriage immersifs et satisfaisants, proches d’un color draw satisfying game, où chaque geste apporte calme et sérénité. La fluidité du coloriage magique, l’harmonie des couleurs et le mouvement répétitif créent un véritable espace de détente.&lt;/p&gt;
+
+&lt;p&gt;Artasy combine l’univers du livre créatif et la simplicité moderne des coloring games. Que vous préfériez un coloriage magique structuré ou une approche plus libre et intuitive, chaque session devient un moment relaxant et satisfaisant.&lt;/p&gt;
+
+&lt;p&gt;&lt;i&gt;Pas de minuteur, pas de bruit. Juste vous, vos couleurs et un moment calme.&lt;/i&gt;&lt;/p&gt;
+
+&lt;p&gt;✨ &lt;b&gt;POURQUOI CHOISIR ARTASY?&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;🎨 &lt;b&gt;Illustrations captivantes&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Découvrez plus de 2 000 œuvres réalisées à la main, inspirées de scènes apaisantes et conçues pour enrichir votre expérience de coloriage adulte. Chaque dessin à colorier offre la sensation immersive d’un color draw satisfying game, et de nouveaux contenus sont ajoutés régulièrement pour garder vos jeux de coloriage toujours inspirants.&lt;/p&gt;
+
+&lt;p&gt;🖌 &lt;b&gt;Pinceaux doux et naturels&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Profitez de pinceaux fluides et naturels inspirés par la sensation relaxante d’un color draw satisfying game. Chaque geste transforme votre session en moment de coloriage magique, doux et presque ASMR, idéal pour les amateurs de coloring games.&lt;/p&gt;
+
+&lt;p&gt;🌈 &lt;b&gt;Palettes harmonieuses&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Des palettes soigneusement sélectionnées pour enrichir votre coloriage adulte et rendre vos jeux de coloriage encore plus satisfaisants. Les couleurs équilibrées créent une expérience antistress fluide et apaisante.&lt;/p&gt;
+
+&lt;p&gt;🌙 &lt;b&gt;Détente et art-thérapie douce&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Ce livre de coloriage anti stress se vit comme une courte séance d’art thérapie : aucun minuteur, aucun score, aucune compétition. Quelques minutes de coloriage zen suffisent pour relâcher la pression et retrouver le calme avant de dormir.&lt;/p&gt;
+
+&lt;p&gt;🏡 &lt;b&gt;Des collections douillettes&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Intérieurs chaleureux, petits cafés, jardins tranquilles : les collections de votre livre de coloriage s’enrichissent régulièrement, pour avoir toujours de nouvelles images à colorier selon votre humeur.&lt;/p&gt;
+
+&lt;p&gt;🧘 &lt;b&gt;Personnalisez chaque œuvre&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Ajoutez des détails personnels, enregistrez vos créations et partagez vos pages préférées, pour une expérience de coloriage adulte unique et satisfaisante.&lt;/p&gt;
+
+&lt;p&gt;Habitué au coloriage par numéros? Ici, aucun numéro ne vous impose de teinte : vous choisissez chaque couleur, à votre rythme, et c’est précisément ce qui rend ces jeux de coloriage si libérateurs.&lt;/p&gt;
+
+&lt;p&gt;Ce coloriage adulte s’adresse à celles et ceux qui souhaitent transformer leur temps d’écran en moment de détente grâce à des jeux de coloriage immersifs et des coloring games apaisants.&lt;/p&gt;
+
+&lt;p&gt;Explorez différents styles, testez le coloriage magique, et redécouvrez le plaisir simple d’un color draw satisfying game moderne et relaxant. Artasy propose une approche plus douce, plus esthétique et plus zen du coloriage adulte.&lt;/p&gt;
+
+&lt;p&gt;✨ &lt;b&gt;Téléchargez Artasy et commencez votre pause coloriage adulte antistress dès aujourd’hui.&lt;/b&gt;&lt;/p&gt;
+
+&lt;p&gt;Contact: artasy@eupgroup.netConditions d’utilisation: https://artasy.net/terms.htmlPolitique de confidentialité: https://artasy.net/privacy.html&lt;/p&gt;</pre>
+</div>
+    </section>
+    <section class="chapter reveal" id="ch-14">
+      <div class="chapter-anchor"><span class="chapter-number">14</span><span class="chapter-em-dash">—</span><h2>Tám việc, theo thứ tự, mỗi việc một điều kiện bác bỏ</h2></div>
+      <p class="chapter-lead">Hai việc đầu chưa đổi gì trên cửa hàng. Chúng tồn tại vì hiện chưa đọc được ô từ khoá của iOS và chưa có đường cơ sở thứ hạng.</p>
+
+      <div class="decide">
+        <span class="decide-label">Việc 0 · ĐÃ XONG ngày 18/09/2026</span>
+        <h3>Chìa App Store Connect riêng của nhà ARTASY đã nối</h3>
+        <div class="decide-grid">
+          <div><span class="decide-label">Đã mở được gì</span><p class="decide-body">Khoá cấp Team của nhà ARTASY, khai là <span class="mono">apple-4</span>. Đọc được ô 100 ký tự của 9 bản dịch, tên và phụ đề của 21 bản dịch, và lịch sử 10 phiên bản.</p></div>
+          <div><span class="decide-label">Đổi gì trong kết luận</span><p class="decide-body">Hai chỗ báo cáo phải khai là không nhìn thấy nay có lời giải — xem chương 04. Và đề xuất ô từ khoá ở chương 12 đã dựng lại trên giá trị thật.</p></div>
+        </div>
+      </div>
+
+      <div class="decide">
+        <span class="decide-label">Việc 1 · công sức trung bình · ưu tiên cao nhất</span>
+        <h3>Truy nguyên cú rơi lượt cài từ tên app</h3>
+        <div class="decide-grid">
+          <div><span class="decide-label">Số làm bằng chứng</span><p class="decide-body">3.937 lượt cài trong 06/2026 xuống 1.602 trong 08/2026. Mức mất lớn hơn trần của cả kế hoạch ASO.</p></div>
+          <div><span class="decide-label">Sai nếu</span><p class="decide-body">Khôi phục chi phí paid mà lượt cài từ <span class="mono">artasy</span> vẫn dưới 2.000 mỗi tháng — lúc đó nguyên nhân nằm ở uy tín, không ở quảng cáo.</p></div>
+        </div>
+      </div>
+
+      <div class="decide">
+        <span class="decide-label">Việc 2 · công sức thấp · chặn việc 5, 6, 7</span>
+        <h3>Chụp thêm một kỳ thứ hạng để có đường cơ sở</h3>
+        <div class="decide-grid">
+          <div><span class="decide-label">Điều đã đo</span><p class="decide-body">Cả hai tệp thứ hạng đều mang một ngày đo duy nhất là 14/09/2026.</p></div>
+          <div><span class="decide-label">Cách biết là đúng</span><p class="decide-body">Có hai ảnh chụp cách nhau ít nhất một tuần, cùng phương pháp, trước khi nộp bản metadata mới.</p></div>
+        </div>
+      </div>
+
+      <div class="decide">
+        <span class="decide-label">Việc 3 · công sức trung bình</span>
+        <h3>Đọc đánh giá một sao Google Play ở en-US và en-GB</h3>
+        <div class="decide-grid">
+          <div><span class="decide-label">Số làm bằng chứng</span><p class="decide-body">30,0% lượt một sao ở en-US, 37,6% ở en-GB, 50,0% ở es-MX. Đối thủ Color Pop 8,1%.</p></div>
+          <div><span class="decide-label">Sai nếu</span><p class="decide-body">Sau hai tháng điểm không lên và nhóm một sao không hội tụ về một lý do sửa được — lúc đó là chuyện sản phẩm, chuyển sang Product.</p></div>
+        </div>
+      </div>
+
+      <div class="decide">
+        <span class="decide-label">Việc 4 · công sức thấp</span>
+        <h3>Mở mô tả Google Play theo độ phủ cụm từ khoá, không theo số ký tự</h3>
+        <div class="decide-grid">
+          <div><span class="decide-label">Vì sao không đo bằng độ dài</span><p class="decide-body">Bằng chứng đối thủ không nhất quán: Color Pop 3.965 ký tự trên Play nhưng chỉ 1.760 trên iOS, còn Bloom Coloring 1.335 ký tự mà vẫn 4,159★.</p></div>
+          <div><span class="decide-label">Sai nếu</span><p class="decide-body">Sau bốn tuần visitors ở nguồn tìm kiếm với nhãn khác <span class="mono">artasy</span> vẫn bằng 0, hoặc conversion rate trộn giảm quá 1 điểm phần trăm.</p></div>
+        </div>
+      </div>
+
+      <div class="decide">
+        <span class="decide-label">Việc 5 · công sức thấp · đường ngắn nhất</span>
+        <h3>Đánh ở chỗ đã có mặt, chưa mở mặt trận đầu ngành từ 0/4</h3>
+        <div class="decide-grid">
+          <div><span class="decide-label">Ba tài sản đang bị bỏ</span><p class="decide-body">Cụm <span class="mono">colouring</span> đã phủ 3/4 và 4/4 cửa hàng doanh thu · <span class="mono">cozy cottage coloring</span> hạng 21, độ khó 0, trần 622 lượt cài · Artasy đã thắng Infinity Coloring ở 52 trên 72 ô.</p></div>
+          <div><span class="decide-label">Sai nếu</span><p class="decide-body">Sau hai kỳ chụp không ô nào vào Top 25 trên nhóm từ khoá có lượt tìm từ 26 trở lên.</p></div>
+        </div>
+      </div>
+
+      <div class="decide">
+        <span class="decide-label">Việc 6 · công sức trung bình · cần Leader MKT chọn đường</span>
+        <h3>Phép thử title iOS ở một cửa hàng lẻ, chưa đổi cả bundle</h3>
+        <div class="decide-grid">
+          <div><span class="decide-label">Phải quyết cái gì</span><p class="decide-body">Bản en-US phục vụ 11 cửa hàng gồm jp, kr, tw, ru, và chạy chồng lên 17–27 triệu VND mỗi tháng chi phí paid iOS trên cùng trang sản phẩm.</p></div>
+          <div><span class="decide-label">Sai nếu</span><p class="decide-body">Hạng giữa trên 39 ô đang ở Top 50 xấu đi từ 5 bậc trở lên, hoặc số vị trí Top 10 của cụm <span class="mono">cozy</span> giảm dưới 30.</p></div>
+        </div>
+        <table>
+          <thead><tr><th>Trường</th><th>Hiện có</th><th>Đề xuất</th><th class="r">Ký tự</th></tr></thead>
+          <tbody>
+            <tr><td>title</td><td class="mono">Artasy - Cozy Coloring Book</td><td class="mono">Artasy: Coloring Book Pages</td><td class="r">27/30</td></tr>
+            <tr><td>subtitle</td><td class="mono">Calm Color Therapy &amp; Cute Art</td><td class="mono">giữ nguyên kỳ này</td><td class="r">29/30</td></tr>
+            <tr><td>ô 100 ký tự</td><td class="mono">không quan sát được</td><td class="mono">đọc trước, rồi bổ token còn thiếu</td><td class="r">—</td></tr>
+          </tbody>
+        </table>
+        <p class="decide-body">Title mới nhắm <span class="mono">coloring book</span> (lượt tìm 52) và <span class="mono">coloring pages</span> (40), <b>không</b> nhắm <span class="mono">adult coloring book</span> vì cụm đó chỉ có lượt tìm 5. Giữ cả <span class="mono">calm</span> và <span class="mono">cozy</span> ở trường hiển thị kỳ này: hai cụm đó đang đỡ 12 và 17 vị trí Top 10, chưa hạ cấp cả hai trong cùng một kỳ.</p>
+        <p class="decide-body"><b>Ba đường, chọn theo điều kiện.</b> (A) Đổi title en-US ngay — nhanh nhất, nhưng đổi mặt tiền ở cả 11 cửa hàng; chỉ chọn nếu Leader MKT nhận rủi ro đó. (B) Chụp đường cơ sở rồi thử ở một cửa hàng lẻ — mặc định. (C) Thử qua Custom Product Page ở cụm cảm giác, chưa đụng title — chọn nếu muốn giữ nguyên 49 vị trí Top 10.</p>
+      </div>
+
+      <div class="decide">
+        <span class="decide-label">Việc 7 · công sức thấp</span>
+        <h3>Điền subtitle cho mười cửa hàng đang hiển thị tên danh mục</h3>
+        <div class="decide-grid">
+          <div><span class="decide-label">Điều đã đo</span><p class="decide-body">br, pt, hk, tw, it, jp, kr, nl, ru, se đang hiển thị subtitle bằng tên thể loại — mất 207 trên 300 ký tự index.</p></div>
+          <div><span class="decide-label">Sai nếu</span><p class="decide-body">Sau hai kỳ chụp, hạng giữa tại đúng mười cửa hàng đó không đổi.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-15">
+      <div class="chapter-anchor"><span class="chapter-number">15</span><span class="chapter-em-dash">—</span><h2>Chỗ bản này chưa nhìn thấy, và chỗ nó có thể sai</h2></div>
+      <p class="chapter-lead">Đọc phần này trước khi dùng bất kỳ con số nào ở trên để chốt ngân sách.</p>
+      <ul class="notes">
+        <li><b>Thiếu lượt hiển thị và lượt mở trang phía iOS.</b> Chìa App Store Connect đã nối ngày 18/09/2026 nên metadata đọc được, nhưng báo cáo Analytics của Apple cần mở riêng và có độ trễ — bản này chưa có số đó. Chi phí và lượt chuyển đổi paid iOS thì có trên đĩa, đã dùng ở chương 07.</li>
+        <li><b>Ô 100 ký tự từ khoá của iOS đã đọc được</b> từ ngày 18/09/2026. Lỗ hổng này đã lấp; nội dung thật nằm ở <span class="mono">Keywords_iOS_ASC_2026-09-18.csv</span>. Phần còn thiếu phía iOS bây giờ chỉ là lượt hiển thị và lượt mở trang.</li>
+        <li><b>Thứ hạng chỉ có một ảnh chụp.</b> Ngày 14/09/2026. Chưa đo được xu hướng, chưa có đường cơ sở.</li>
+        <li><b>Vắng mặt chưa đồng nghĩa chưa được index.</b> Danh sách trả về bị chặn quanh 200 vị trí. Ba từ khoá "rơi khỏi bảng" của deck trước đó ở hạng 160–242, nằm trong vùng kiểm duyệt này, nên đã bỏ khỏi danh sách việc.</li>
+        <li><b>Google Play che phần lớn search term.</b> Mười bốn tháng lộ 9 nhãn; nhóm chưa xác định chiếm 39.806 người xem trang.</li>
+        <li><b>Chưa có chéo nguồn truy cập với quốc gia trên Play.</b> Chưa rõ 21.039 lượt tìm <span class="mono">artasy</span> đến từ thị trường nào, nên chương 07 chưa gán cú rơi cho thị trường cụ thể.</li>
+        <li><b>Điểm đánh giá Play chỉ có 6 trên 18 locale</b> cho Artasy; en-CA, en-AU và các locale khác trống trong tệp nguồn.</li>
+        <li><b>Deck AppTweak tự mâu thuẫn một chỗ.</b> Bảng của deck xếp <span class="mono">cozy home comfy coloring book</span> loại Generic, phần chữ lại gọi cả hai vị trí Top 10 là điều hướng thương hiệu. Bản này không chọn bên.</li>
+        <li><b>Tỉ trọng doanh thu gộp hai nền tảng.</b> Chín thị trường khai trong sổ cộng lại 84,0%; 16,0% còn lại chưa phân bổ. Không có doanh thu iOS tách theo thị trường.</li>
+        <li><b>Mười hai phát hiện, chưa phải năm mươi chín.</b> Vòng phân tích sinh 59 phát hiện; 17 bị bác khi soi lại, 30 chưa soi đủ.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <dl class="meta">
+        <dt>Ngày báo cáo</dt><dd>18/09/2026 · đã qua phản biện The Evil, các phát hiện CRITICAL đã sửa</dd>
+        <dt>Kỳ dữ liệu</dt><dd>Thứ hạng và hồ sơ cửa hàng: ảnh chụp 14/09/2026 · Deck AppTweak: 16–29/08 và 31/08–13/09/2026 · Google Play và chi phí paid: số đến ngày 09/09/2026</dd>
+        <dt>Sản phẩm</dt><dd>Artasy, mã AA — app tô màu, iOS và Android</dd>
+        <dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd>
+        <dt>Phân tích bởi</dt><dd>ua-aso-specialist · dựng hình bởi visualizer</dd>
+        <dt>Báo cáo chữ</dt><dd><a href="../UA/all_ua_all_20260918_keyword-ranking-audit_2026-08_2026-09.md">all_ua_all_20260918_keyword-ranking-audit_2026-08_2026-09.md</a></dd>
+        <dt>Dữ liệu đã xử lý</dt><dd><a href="../../Audited/aso/">products/AA/Audited/aso/</a> — 12 tệp</dd>
+        <dt>Bản liên quan</dt><dd><a href="all_visual_aso_202609_metadata-creative-audit_2025-10_2026-09.html">Kiểm toán ASO 14/09/2026</a> — phủ ba tầng Hiển thị, Mở trang, Cài đặt; bản này đi sâu riêng tầng Hiển thị</dd>
+      </dl>
+    </footer>
+  </main>
+</div>
+
+<button class="theme-btn" id="theme-btn" type="button" aria-label="Đổi giữa nền tối và nền sáng">NỀN SÁNG</button>
+
+<script>
+(function(){
+  "use strict";
+  var A='#F0B24A', DIM='#3A3A3E', N5='#84848C', N3='#A1A1A8', FG='#EDEDED';
+  var MONO='"JetBrains Mono",ui-monospace,monospace';
+
+  function el(name,attrs,text){
+    var e=document.createElementNS('http://www.w3.org/2000/svg',name);
+    for(var k in attrs){ e.setAttribute(k,attrs[k]); }
+    if(text!=null){ e.textContent=text; }
+    return e;
+  }
+  function vi(v,d){ return v.toFixed(d==null?1:d).replace('.',','); }
+  function txt(x,y,s,o){
+    o=o||{};
+    return el('text',{x:x,y:y,fill:o.fill||N3,'font-family':o.mono===false?'inherit':MONO,
+      'font-size':o.size||11,'text-anchor':o.anchor||'start','font-weight':o.weight||400,
+      'letter-spacing':o.ls||0},s);
+  }
+  function hatch(svg,id){
+    var defs=el('defs',{});
+    var pat=el('pattern',{id:id,width:6,height:6,patternTransform:'rotate(45)',patternUnits:'userSpaceOnUse'});
+    pat.appendChild(el('line',{x1:0,y1:0,x2:0,y2:6,stroke:DIM,'stroke-width':2}));
+    defs.appendChild(pat); svg.appendChild(defs);
+  }
+
+  function drawMeaning(){
+    var svg=document.getElementById('c-meaning'); if(!svg) return;
+    var data=[{k:'Mô tả cảm giác cozy',v:17},{k:'Yên tĩnh và thư giãn',v:12},
+      {k:'Thương hiệu và lỗi chính tả',v:8},{k:'Trị liệu',v:7},{k:'Danh từ đúng ngành',v:4,hi:true}];
+    var x0=196, w=400, max=18, rowH=34, y0=18;
+    data.forEach(function(d,i){
+      var y=y0+i*rowH, bw=Math.max(2,w*d.v/max);
+      svg.appendChild(txt(x0-12,y+13,d.k,{anchor:'end',fill:d.hi?FG:N3,size:11.5}));
+      svg.appendChild(el('rect',{x:x0,y:y,width:bw,height:18,fill:d.hi?A:DIM,rx:2}));
+      svg.appendChild(txt(x0+bw+8,y+13,String(d.v),{fill:d.hi?A:N3,size:12,weight:d.hi?700:400}));
+    });
+    var yAx=y0+data.length*rowH+4;
+    svg.appendChild(el('line',{x1:x0,y1:yAx,x2:x0+w,y2:yAx,stroke:'#27272A','stroke-width':1}));
+    svg.appendChild(txt(x0,yAx+16,'0',{size:10,fill:N5}));
+    svg.appendChild(txt(x0+w,yAx+16,'18 vị trí',{size:10,fill:N5,anchor:'end'}));
+    svg.appendChild(txt(x0+w,y0+4*rowH+34,'Bốn cụm này là toàn bộ phần chạm được vào ý định tìm app tô màu',
+      {size:10.5,fill:A,anchor:'end'}));
+  }
+
+  var MATRIX=[
+    {kw:'coloring book',head:1,r:[null,null,null,null,null,null,null,null,110,null]},
+    {kw:'coloring',head:1,r:[null,null,null,null,null,null,null,null,null,null]},
+    {kw:'coloring book for adults',head:1,r:[null,null,null,null,null,131,null,null,null,null]},
+    {kw:'adult coloring book',head:1,r:[null,null,null,74,null,137,null,null,null,46]},
+    {kw:'colouring book',head:0,r:[87,null,23,145,69,33,45,117,63,30]},
+    {kw:'adult colouring book',head:0,r:[58,160,77,62,42,75,13,99,44,29]},
+    {kw:'calm coloring',head:0,r:[18,19,22,15,13,16,20,44,17,13]},
+    {kw:'cozy coloring',head:0,r:[22,31,27,16,13,14,20,36,19,13]},
+    {kw:'color therapy',head:0,r:[121,163,81,77,115,15,98,98,44,51]},
+    {kw:'art therapy',head:0,r:[101,77,106,140,76,53,51,98,27,44]},
+    {kw:'relaxing coloring',head:0,r:[97,111,144,157,79,106,106,null,97,116]},
+    {kw:'anti stress coloring',head:0,r:[124,75,112,122,null,57,null,124,112,113]},
+    {kw:'coloring pages',head:0,r:[null,null,null,null,null,48,null,null,99,null]},
+    {kw:'coloring games',head:0,r:[null,null,null,null,null,null,null,null,61,null]},
+    {kw:'cozy games',head:0,r:[null,null,null,null,null,null,null,null,null,150]},
+    {kw:'mandala coloring',head:0,r:[null,null,null,null,null,null,null,null,null,null]},
+    {kw:'color by number',head:0,r:[null,null,null,null,null,null,null,null,null,null]},
+    {kw:'paint by number',head:0,r:[null,null,null,null,null,null,null,null,null,null]}
+  ];
+  var STORES=['us','gb','ca','au','nz','ie','za','in','sg','ph'];
+  function ink(r){
+    if(r==null) return 0;
+    var v=1-Math.log(r)/Math.log(220);
+    return Math.max(0.08,Math.min(0.92,Math.pow(v,0.72)));
+  }
+  function drawMatrix(){
+    var svg=document.getElementById('c-matrix'); if(!svg) return;
+    var x0=250, cw=74, ch=26, gap=3, y0=64;
+    STORES.forEach(function(s,j){
+      svg.appendChild(txt(x0+j*cw+(cw-gap)/2,y0-14,s.toUpperCase(),
+        {anchor:'middle',size:11,fill:(j<4)?FG:N5,ls:'0.06em'}));
+    });
+    svg.appendChild(el('line',{x1:x0,y1:y0-6,x2:x0+4*cw-gap,y2:y0-6,stroke:A,'stroke-width':1.5}));
+    svg.appendChild(txt(x0,y0-30,'76,0% doanh thu 12 tháng',{size:10,fill:A}));
+    MATRIX.forEach(function(row,i){
+      var y=y0+i*(ch+gap);
+      svg.appendChild(txt(x0-14,y+17,row.kw,
+        {anchor:'end',size:11.5,fill:row.head?FG:N5,weight:row.head?500:400}));
+      row.r.forEach(function(rk,j){
+        var x=x0+j*cw, w=cw-gap;
+        if(rk==null){
+          svg.appendChild(el('rect',{x:x,y:y,width:w,height:ch,fill:'none',stroke:'#5F5F66','stroke-width':1,rx:2}));
+          svg.appendChild(el('line',{x1:x+6,y1:y+ch-6,x2:x+w-6,y2:y+6,stroke:'#5F5F66','stroke-width':1.2}));
+        }else{
+          var a=ink(rk), isHead=!!row.head;
+          svg.appendChild(el('rect',{x:x,y:y,width:w,height:ch,
+            fill:isHead?A:'#A1A1A8','fill-opacity':a.toFixed(3),
+            stroke:isHead?A:DIM,'stroke-width':1,'stroke-opacity':isHead?0.9:0.5,rx:2}));
+          svg.appendChild(txt(x+w/2,y+17,String(rk),
+            {anchor:'middle',size:10.5,fill:a>0.55?'#0C0C0D':(isHead?A:N3),weight:500}));
+        }
+      });
+    });
+    svg.appendChild(txt(x0,y0+MATRIX.length*(ch+gap)+26,
+      'Ô gạch chéo = ngoài 200 vị trí đầu · độ tô theo thang log của thứ hạng, hạng 1 tô kín',{size:10.5,fill:N5}));
+  }
+
+  function drawSpell(){
+    var svg=document.getElementById('c-spell'); if(!svg) return;
+    var groups=[
+      {lab:'Bốn cửa hàng doanh thu · us, gb, ca, au',rows:[
+        {k:'coloring book',v:0,n:'0/4'},{k:'colouring book',v:75,n:'3/4 · hạng 23–145'},
+        {k:'adult coloring book',v:25,n:'1/4 · hạng 74'},{k:'adult colouring book',v:100,n:'4/4 · hạng 58–160'}]},
+      {lab:'Bốn mươi lăm cửa hàng còn lại',rows:[
+        {k:'coloring book',v:13,n:'6/45 · hạng giữa 117'},{k:'colouring book',v:96,n:'43/45 · hạng giữa 42'},
+        {k:'adult coloring book',v:76,n:'34/45 · hạng giữa 101'},{k:'adult colouring book',v:100,n:'45/45 · hạng giữa 31'}]}
+    ];
+    var x0=190, w=250, y=26;
+    groups.forEach(function(g,gi){
+      svg.appendChild(txt(x0-176,y,g.lab,{size:10,fill:gi===0?A:N5,ls:'0.05em'}));
+      y+=16;
+      g.rows.forEach(function(d){
+        var hi=d.k.indexOf('colour')>-1;
+        var bw=Math.max(1.5,w*d.v/100);
+        svg.appendChild(txt(x0-12,y+10,d.k,{anchor:'end',size:11,fill:hi?FG:N5}));
+        svg.appendChild(el('rect',{x:x0,y:y,width:bw,height:14,fill:hi?A:DIM,
+          'fill-opacity':gi===0?1:0.45,rx:2}));
+        svg.appendChild(txt(x0+bw+8,y+10,d.n,{size:10,fill:hi?(gi===0?A:N3):N5}));
+        y+=26;
+      });
+      y+=18;
+    });
+    var yAx=y-24;
+    svg.appendChild(el('line',{x1:x0,y1:yAx,x2:x0+w,y2:yAx,stroke:'#27272A','stroke-width':1}));
+    [0,50,100].forEach(function(t){
+      svg.appendChild(txt(x0+w*t/100,yAx+16,t+'%',{size:10,fill:N5,anchor:'middle'}));
+    });
+    svg.appendChild(txt(x0-176,yAx+34,'Cột đậm = nhóm doanh thu · cột mờ = 45 cửa hàng còn lại',{size:10,fill:N5}));
+    svg.appendChild(txt(x0-176,yAx+50,'Vàng = chính tả Anh · xám = chính tả Mỹ',{size:10,fill:N5}));
+  }
+
+  function drawPlay(){
+    var svg=document.getElementById('c-play'); if(!svg) return;
+    var groups=[
+      {src:'Google Play search',rows:[
+        {kw:'artasy',vis:21039,acq:14341,cr:68.2},
+        {kw:'mọi nhãn khác',vis:0,acq:0,cr:null,hi:true}]},
+      {src:'Google Play explore',rows:[
+        {kw:'artasy',vis:4499,acq:2956,cr:65.7},
+        {kw:'từ khoá chung',vis:2569,acq:374,cr:14.6},
+        {kw:'chưa xác định',vis:28712,acq:5530,cr:19.3}]},
+      {src:'Ads and referrals',rows:[
+        {kw:'từ khoá chung',vis:1154,acq:117,cr:10.1},
+        {kw:'chưa xác định',vis:21584,acq:3749,cr:17.4}]},
+      {src:'Other',rows:[
+        {kw:'chưa xác định',vis:39806,acq:11456,cr:28.8}]}
+    ];
+    var x0=190, w=400, max=40000, y=52;
+    svg.appendChild(txt(x0,30,'NGƯỜI XEM TRANG (trên) · LƯỢT CÀI (dưới)',{size:9.5,fill:N5,ls:'0.06em'}));
+    svg.appendChild(txt(762,30,'CHUYỂN ĐỔI',{size:9.5,fill:N5,ls:'0.06em',anchor:'end'}));
+    groups.forEach(function(g){
+      svg.appendChild(txt(0,y,g.src,{size:11,fill:FG,weight:500}));
+      y+=14;
+      g.rows.forEach(function(d){
+        svg.appendChild(txt(x0-12,y+8,d.kw,{anchor:'end',size:11,fill:d.hi?A:N3}));
+        if(d.vis===0){
+          svg.appendChild(el('line',{x1:x0,y1:y-2,x2:x0,y2:y+22,stroke:A,'stroke-width':2}));
+          svg.appendChild(txt(x0+10,y+13,'0 trong suốt 14 tháng',{size:12,fill:A,weight:700}));
+        }else{
+          svg.appendChild(el('rect',{x:x0,y:y,width:Math.max(2,w*d.vis/max),height:9,fill:DIM,rx:2}));
+          svg.appendChild(el('rect',{x:x0,y:y+12,width:Math.max(2,w*d.acq/max),height:9,fill:'#A1A1A8','fill-opacity':0.55,rx:2}));
+          svg.appendChild(txt(x0+Math.max(2,w*d.vis/max)+8,y+8,d.vis.toLocaleString('vi-VN'),{size:10,fill:N5}));
+          svg.appendChild(txt(x0+Math.max(2,w*d.acq/max)+8,y+20,d.acq.toLocaleString('vi-VN'),{size:10,fill:N5}));
+          svg.appendChild(txt(762,y+14,vi(d.cr)+'%',{size:12,fill:N3,anchor:'end',weight:500}));
+        }
+        y+=40;
+      });
+      y+=10;
+    });
+    var yAx=y-8;
+    svg.appendChild(el('line',{x1:x0,y1:yAx,x2:x0+w,y2:yAx,stroke:'#27272A','stroke-width':1}));
+    [0,20000,40000].forEach(function(t){
+      svg.appendChild(txt(x0+w*t/max,yAx+16,t.toLocaleString('vi-VN'),{size:10,fill:N5,anchor:'middle'}));
+    });
+    svg.appendChild(txt(0,yAx+38,'Tổng 14 tháng, 08/2025–09/2026',{size:10,fill:N5}));
+    svg.appendChild(txt(0,yAx+54,'Mọi từ khoá chung đều nằm ở nguồn duyệt, không ở nguồn tìm kiếm',{size:10,fill:N5}));
+  }
+
+  function drawBrand(){
+    var svg=document.getElementById('c-brand'); if(!svg) return;
+    hatch(svg,'hatch-b');
+    var data=[
+      {m:'04/2026',v:1823,adr:8379128,ios:6600227},
+      {m:'05/2026',v:2395,adr:8293748,ios:19628414},
+      {m:'06/2026',v:3937,adr:0,ios:27689712,peak:true},
+      {m:'07/2026',v:2625,adr:200390,ios:27583102},
+      {m:'08/2026',v:1602,adr:1905045,ios:17454399,low:true},
+      {m:'09/2026',v:372,adr:5839987,ios:3848674,partial:true}
+    ];
+    var x0=110, y0=56, h=186, cw=120, bw=64, max=4200;
+    svg.appendChild(el('line',{x1:x0-10,y1:y0+h,x2:x0+data.length*cw,y2:y0+h,stroke:'#27272A','stroke-width':1}));
+    [0,1000,2000,3000,4000].forEach(function(t){
+      var y=y0+h-h*t/max;
+      svg.appendChild(txt(x0-18,y+4,t.toLocaleString('vi-VN'),{size:10,fill:N5,anchor:'end'}));
+    });
+    data.forEach(function(d,i){
+      var bh=h*d.v/max, x=x0+i*cw+(cw-bw)/2, y=y0+h-bh;
+      var strong=d.peak||d.low;
+      svg.appendChild(el('rect',{x:x,y:y,width:bw,height:Math.max(2,bh),
+        fill:d.partial?'url(#hatch-b)':(strong?A:DIM),
+        stroke:d.partial?DIM:'none','stroke-width':1,rx:2}));
+      svg.appendChild(txt(x+bw/2,y-9,d.v.toLocaleString('vi-VN'),
+        {anchor:'middle',size:11.5,fill:strong?A:N3,weight:strong?700:400}));
+      svg.appendChild(txt(x+bw/2,y0+h+18,d.m,{anchor:'middle',size:10.5,fill:N5}));
+      svg.appendChild(txt(x+bw/2,y0+h+38,d.adr===0?'0':Math.round(d.adr/1e6)+'M',{anchor:'middle',size:10,fill:N5}));
+      svg.appendChild(txt(x+bw/2,y0+h+56,Math.round(d.ios/1e6)+'M',{anchor:'middle',size:10,fill:N5}));
+    });
+    svg.appendChild(txt(x0-18,y0+h+38,'paid Android',{size:9.5,fill:N5,anchor:'end',ls:'0.04em'}));
+    svg.appendChild(txt(x0-18,y0+h+56,'paid iOS',{size:9.5,fill:N5,anchor:'end',ls:'0.04em'}));
+    svg.appendChild(txt(x0-18,y0-26,'Lượt cài từ nhãn artasy',{size:9.5,fill:N5,ls:'0.04em'}));
+    var xPeak=x0+2*cw+cw/2, xLow=x0+4*cw+cw/2;
+    svg.appendChild(el('line',{x1:xPeak,y1:y0-10,x2:xLow,y2:y0-10,stroke:A,'stroke-width':1}));
+    svg.appendChild(txt((xPeak+xLow)/2,y0-18,'−59% trong hai tháng · mất 2.335 lượt cài mỗi tháng',
+      {anchor:'middle',size:11,fill:A,weight:500}));
+    svg.appendChild(txt(x0-18,y0+h+82,'Chi phí paid tính bằng triệu VND · cột gạch chéo là tháng chưa đủ ngày',{size:10.5,fill:N5}));
+  }
+
+  function drawRatings(){
+    var svg=document.getElementById('c-ratings'); if(!svg) return;
+    var rows=[
+      {k:'es-MX',v:2.833,one:50.0,hi:true},
+      {k:'en-GB',v:3.0,one:37.6,hi:true},
+      {k:'en-US',v:3.298,one:30.0,hi:true},
+      {k:'pt-BR',v:3.6,one:26.7,hi:true},
+      {k:'en-IN',v:4.143,one:0.0,hi:false},
+      {k:'en-PH',v:4.545,one:0.0,hi:false}
+    ];
+    var x0=90, w=360, y0=54, rowH=32, max=5;
+    var xRef=x0+w*4/max;
+    svg.appendChild(el('line',{x1:xRef,y1:y0-14,x2:xRef,y2:y0+rows.length*rowH-6,stroke:N5,'stroke-width':1,'stroke-dasharray':'3 3'}));
+    svg.appendChild(txt(xRef+6,y0-18,'vạch 4,0 sao',{size:10,fill:N5}));
+    svg.appendChild(txt(x0+w+120,y0-18,'TỈ LỆ MỘT SAO',{size:9.5,fill:N5,ls:'0.07em',anchor:'end'}));
+    rows.forEach(function(d,i){
+      var y=y0+i*rowH, bw=w*d.v/max;
+      svg.appendChild(txt(x0-12,y+12,d.k,{anchor:'end',size:11.5,fill:d.hi?FG:N5}));
+      svg.appendChild(el('rect',{x:x0,y:y,width:bw,height:16,fill:d.hi?A:DIM,rx:2}));
+      svg.appendChild(txt(x0+bw+8,y+12,vi(d.v,2)+'★',{size:11,fill:d.hi?A:N3,weight:d.hi?700:400}));
+      svg.appendChild(txt(x0+w+120,y+12,vi(d.one)+'%',{size:11,fill:d.hi?A:N5,anchor:'end'}));
+    });
+    var yAx=y0+rows.length*rowH-6;
+    svg.appendChild(el('line',{x1:x0,y1:yAx,x2:x0+w,y2:yAx,stroke:'#27272A','stroke-width':1}));
+    [0,1,2,3,4,5].forEach(function(t){
+      svg.appendChild(txt(x0+w*t/max,yAx+16,String(t),{size:10,fill:N5,anchor:'middle'}));
+    });
+    svg.appendChild(txt(x0,yAx+36,'Bốn locale tô vàng nằm dưới vạch 4,0 · en-US và en-GB cộng lại 70,3% doanh thu',{size:10.5,fill:A}));
+    svg.appendChild(txt(x0,yAx+54,'Để đối chiếu: Color Pop 4,462 trên 203.258 lượt · Bloom Coloring 4,159 trên 2.096 lượt',{size:10.5,fill:N5}));
+  }
+
+  function drawCeiling(){
+    var svg=document.getElementById('c-ceiling'); if(!svg) return;
+    hatch(svg,'hatch');
+    var niche=[['cozy cottage coloring',622,'21'],['cozy home comfy coloring book',374,'10'],
+      ['coloring books',367,'235'],['coloring pages',355,'239'],['cozy coloring',353,'74'],
+      ['adult coloring book colors',190,'78'],['colorbook',169,'233'],['coloring books for adults',145,'226'],
+      ['colouring',111,'124'],['cozy coloring book',102,'50'],['coloring adults',97,'190'],['zen coloring',96,'209']];
+    var head=[['coloring',9901,'chưa xếp hạng'],['coloring book',4497,'chưa xếp hạng'],['coloring book for adults',4088,'247']];
+    var x0=300, w=500, max=10000, y0=42, rowH=24;
+    function scale(v){ return Math.max(2,w*v/max); }
+    svg.appendChild(txt(x0-14,y0-14,'TẦNG NGÁCH · MỐC TỪ APP CÙNG TẦM',{size:10,fill:A,ls:'0.06em',anchor:'end'}));
+    niche.forEach(function(d,i){
+      var y=y0+i*rowH;
+      svg.appendChild(txt(x0-14,y+12,d[0],{anchor:'end',size:11,fill:N3}));
+      svg.appendChild(el('rect',{x:x0,y:y,width:scale(d[1]),height:15,fill:A,rx:2}));
+      svg.appendChild(txt(x0+scale(d[1])+8,y+12,d[1].toLocaleString('vi-VN'),{size:10.5,fill:A}));
+      svg.appendChild(txt(1074,y+12,'hạng '+d[2],{size:10,fill:N5,anchor:'end'}));
+    });
+    var yh=y0+niche.length*rowH+28;
+    svg.appendChild(txt(x0-14,yh-10,'TẦNG ĐẦU NGÀNH · MỐC TỪ BA APP DẪN ĐẦU',{size:10,fill:N5,ls:'0.06em',anchor:'end'}));
+    head.forEach(function(d,i){
+      var y=yh+i*rowH, bw=scale(d[1]);
+      svg.appendChild(txt(x0-14,y+12,d[0],{anchor:'end',size:11,fill:N5}));
+      svg.appendChild(el('rect',{x:x0,y:y,width:bw,height:15,fill:'url(#hatch)',stroke:DIM,'stroke-width':1,rx:2}));
+      svg.appendChild(txt(bw>w*0.55?x0+bw-8:x0+bw+8,y+12,d[1].toLocaleString('vi-VN'),
+        {size:10.5,fill:bw>w*0.55?FG:N5,anchor:bw>w*0.55?'end':'start'}));
+      svg.appendChild(txt(1074,y+12,d[2],{size:10,fill:N5,anchor:'end'}));
+    });
+    var yAx=yh+head.length*rowH+10;
+    svg.appendChild(el('line',{x1:x0,y1:yAx,x2:x0+w,y2:yAx,stroke:'#27272A','stroke-width':1}));
+    [0,2500,5000,7500,10000].forEach(function(t){
+      svg.appendChild(txt(x0+w*t/max,yAx+16,t.toLocaleString('vi-VN'),{size:10,fill:N5,anchor:'middle'}));
+    });
+    svg.appendChild(txt(x0,yAx+34,'Tự cộng lại: tầng ngách 2.981 · tầng đầu ngành 18.486 · các cụm lồng nhau đang đếm trùng người tìm',{size:10.5,fill:N5}));
+  }
+
+  function drawRivals(){
+    var svg=document.getElementById('c-rivals'); if(!svg) return;
+    var rows=[
+      {k:'Pigment',a:59,r:3,n:97,win:0,hi:false},
+      {k:'Lake',a:58,r:6,n:103,win:5,hi:false},
+      {k:'Color Pop',a:56,r:33,n:72,win:26,hi:true},
+      {k:'Infinity Coloring',a:54,r:87,n:72,win:72,hi:false}
+    ];
+    var x0=140, w=340, y0=44, rowH=48, max=100;
+    function sx(v){ return x0+w*Math.min(v,max)/max; }
+    svg.appendChild(txt(x0,y0-22,'HẠNG CAO HƠN',{size:9.5,fill:N5,ls:'0.07em'}));
+    svg.appendChild(txt(x0+w,y0-22,'HẠNG THẤP HƠN',{size:9.5,fill:N5,ls:'0.07em',anchor:'end'}));
+    rows.forEach(function(d,i){
+      var y=y0+i*rowH;
+      svg.appendChild(txt(x0-14,y+5,d.k,{anchor:'end',size:11.5,fill:d.hi?FG:N3}));
+      svg.appendChild(el('line',{x1:sx(d.r),y1:y,x2:sx(d.a),y2:y,stroke:d.hi?A:DIM,'stroke-width':5,'stroke-opacity':d.hi?0.3:1,'stroke-linecap':'round'}));
+      svg.appendChild(el('circle',{cx:sx(d.r),cy:y,r:5,fill:'#0C0C0D',stroke:d.hi?A:N5,'stroke-width':2}));
+      svg.appendChild(el('circle',{cx:sx(d.a),cy:y,r:5,fill:d.hi?A:N5}));
+      svg.appendChild(txt(x0+w+18,y+5,'n='+d.n+' ô · thắng '+d.win+'%',{size:10.5,fill:d.hi?A:N5}));
+    });
+    var yAx=y0+rows.length*rowH-14;
+    svg.appendChild(el('line',{x1:x0,y1:yAx,x2:x0+w,y2:yAx,stroke:'#27272A','stroke-width':1}));
+    [0,25,50,75,100].forEach(function(t){
+      svg.appendChild(txt(sx(t),yAx+16,'#'+t,{size:10,fill:N5,anchor:'middle'}));
+    });
+    svg.appendChild(txt(x0-126,yAx+34,'Vòng rỗng = hạng giữa của đối thủ',{size:10,fill:N5}));
+    svg.appendChild(txt(x0-126,yAx+50,'Vòng đặc = hạng giữa của Artasy trên cùng tập ô',{size:10,fill:N5}));
+  }
+
+
+  var VOL46 = [{"k": "color", "v": 63, "d": 35, "r": 175, "t": null}, {"k": "coloring book for adults", "v": 55, "d": 19, "r": null, "t": 4088}, {"k": "coloring book", "v": 51, "d": 3, "r": null, "t": 4497}, {"k": "free coloring apps for adults", "v": 48, "d": 16, "r": null, "t": null}, {"k": "color book", "v": 45, "d": 3, "r": null, "t": null}, {"k": "adult coloring book free", "v": 45, "d": 15, "r": 141, "t": null}, {"k": "adult coloring book", "v": 43, "d": 5, "r": null, "t": null}, {"k": "cozy cottage coloring", "v": 43, "d": 0, "r": 23, "t": 622}, {"k": "zen coloring book for adults", "v": 41, "d": 14, "r": null, "t": null}, {"k": "coloring pages", "v": 40, "d": 0, "r": null, "t": 355}, {"k": "adult coloring", "v": 40, "d": 6, "r": null, "t": null}, {"k": "art coloring", "v": 40, "d": 30, "r": 204, "t": null}, {"k": "coloring games for adults", "v": 39, "d": 5, "r": null, "t": null}, {"k": "coloring games for free", "v": 39, "d": 11, "r": null, "t": null}, {"k": "cozy coloring", "v": 39, "d": 0, "r": 42, "t": 353}, {"k": "coloring books", "v": 38, "d": 3, "r": null, "t": 367}, {"k": "my coloring book", "v": 38, "d": 0, "r": null, "t": null}, {"k": "adult coloring book colors", "v": 38, "d": 0, "r": 89, "t": 190}, {"k": "color therapy", "v": 37, "d": 0, "r": null, "t": null}, {"k": "free coloring games", "v": 37, "d": 11, "r": null, "t": null}, {"k": "free coloring apps", "v": 36, "d": 4, "r": null, "t": null}, {"k": "artsy", "v": 36, "d": 0, "r": 5, "t": null}, {"k": "cozy home comfy coloring book", "v": 36, "d": 0, "r": 7, "t": 374}, {"k": "coloring book fun color game", "v": 35, "d": 0, "r": null, "t": null}, {"k": "coloring for adults", "v": 35, "d": 13, "r": null, "t": null}, {"k": "coloring asmr", "v": 34, "d": 0, "r": null, "t": null}, {"k": "free coloring book for adults", "v": 33, "d": 3, "r": null, "t": null}, {"k": "satisfying coloring", "v": 33, "d": 3, "r": 117, "t": null}, {"k": "colouring", "v": 33, "d": 24, "r": 171, "t": 111}, {"k": "colorbook", "v": 32, "d": 3, "r": null, "t": 169}, {"k": "cozy coloring book", "v": 32, "d": 0, "r": 58, "t": 102}, {"k": "comfy", "v": 32, "d": 0, "r": 151, "t": null}, {"k": "coloring pictures", "v": 30, "d": 0, "r": null, "t": null}, {"k": "coloring games free", "v": 30, "d": 12, "r": null, "t": null}, {"k": "free coloring books", "v": 29, "d": 4, "r": null, "t": null}, {"k": "adult color", "v": 29, "d": 5, "r": null, "t": null}, {"k": "coloring books for adults", "v": 29, "d": 0, "r": 203, "t": 145}, {"k": "adult coloring free", "v": 28, "d": 0, "r": null, "t": null}, {"k": "free color games", "v": 28, "d": 13, "r": null, "t": null}, {"k": "color for adults", "v": 28, "d": 13, "r": null, "t": null}, {"k": "coloring adults", "v": 28, "d": 5, "r": 190, "t": 97}, {"k": "calm color", "v": 27, "d": 2, "r": null, "t": null}, {"k": "coloring book for adults free", "v": 27, "d": 0, "r": 179, "t": null}, {"k": "zen coloring", "v": 26, "d": 10, "r": null, "t": 96}, {"k": "coloring adult", "v": 26, "d": 0, "r": 88, "t": null}, {"k": "color books", "v": 26, "d": 0, "r": 225, "t": null}];
+  function drawVolume(){
+    var svg=document.getElementById('c-vol'); if(!svg) return;
+    var x0=300, w=430, max=66, y0=54, rowH=14;
+    svg.appendChild(txt(x0,y0-22,'LƯỢT TÌM',{size:9.5,fill:N5,ls:'0.07em'}));
+    svg.appendChild(txt(844,y0-22,'ĐỘ KHÓ',{size:9.5,fill:N5,ls:'0.07em',anchor:'end'}));
+    svg.appendChild(txt(958,y0-22,'HẠNG NAY',{size:9.5,fill:N5,ls:'0.07em',anchor:'end'}));
+    svg.appendChild(txt(1074,y0-22,'TRẦN 30 NGÀY',{size:9.5,fill:N5,ls:'0.07em',anchor:'end'}));
+    VOL46.forEach(function(p,i){
+      var y=y0+i*rowH, open=!p.r, bw=Math.max(2,w*p.v/max);
+      svg.appendChild(txt(x0-12,y+9,p.k,{anchor:'end',size:10.5,fill:open?FG:N5}));
+      svg.appendChild(el('rect',{x:x0,y:y+1,width:bw,height:10,
+        fill:open?A:'#84848C','fill-opacity':open?1:0.32,rx:2}));
+      svg.appendChild(txt(x0+bw+7,y+9,String(p.v),{size:10,fill:open?A:N5}));
+      svg.appendChild(txt(844,y+9,String(p.d),{size:10,fill:N5,anchor:'end'}));
+      svg.appendChild(txt(958,y+9,p.r?String(p.r):'—',{size:10,fill:N5,anchor:'end'}));
+      svg.appendChild(txt(1074,y+9,p.t?p.t.toLocaleString('vi-VN'):'',{size:10,fill:open?A:N5,anchor:'end'}));
+    });
+    var yAx=y0+VOL46.length*rowH+4;
+    svg.appendChild(el('line',{x1:x0,y1:yAx,x2:x0+w,y2:yAx,stroke:'#27272A','stroke-width':1}));
+    [0,20,40,60].forEach(function(t){ svg.appendChild(txt(x0+w*t/max,yAx+16,String(t),{size:10,fill:N5,anchor:'middle'})); });
+    svg.appendChild(el('rect',{x:x0,y:yAx+30,width:11,height:10,fill:A,rx:2}));
+    svg.appendChild(txt(x0+18,yAx+39,'Artasy chưa xếp hạng · 29 từ khoá — đây là chỗ metadata phía dưới nhắm vào',{size:10.5,fill:A}));
+    svg.appendChild(el('rect',{x:x0,y:yAx+48,width:11,height:10,fill:'#84848C','fill-opacity':0.32,rx:2}));
+    svg.appendChild(txt(x0+18,yAx+57,'Artasy đang xếp hạng · 17 từ khoá',{size:10.5,fill:N5}));
+    svg.appendChild(txt(x0-12,yAx+39,'Thang lượt tìm',{size:10,fill:N5,anchor:'end'}));
+    svg.appendChild(txt(x0-12,yAx+57,'0-100 của AppTweak',{size:10,fill:N5,anchor:'end'}));
+  }
+
+  drawMeaning(); drawMatrix(); drawSpell(); drawPlay(); drawBrand(); drawRatings(); drawCeiling(); drawRivals(); drawVolume();
+
+  var items=[].slice.call(document.querySelectorAll('.reveal'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    },{rootMargin:'0px 0px -8% 0px',threshold:0.04});
+    items.forEach(function(n,i){ n.style.transitionDelay=(Math.min(i,4)*70)+'ms'; io.observe(n); });
+  }else{
+    items.forEach(function(n){ n.classList.add('in'); });
+  }
+
+  var hero=document.querySelector('[data-countup]');
+  if(hero && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var target=parseInt(hero.getAttribute('data-countup'),10), t0=null, dur=1100;
+    hero.textContent='0';
+    requestAnimationFrame(function step(ts){
+      if(t0===null){ t0=ts; }
+      var p=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-p,3);
+      hero.textContent=String(Math.round(target*e));
+      if(p<1){ requestAnimationFrame(step); }
+    });
+  }
+
+  var links=[].slice.call(document.querySelectorAll('.toc a'));
+  var secs=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  if('IntersectionObserver' in window){
+    var io2=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var i=secs.indexOf(e.target);
+        if(i>-1 && e.isIntersecting){
+          links.forEach(function(l){ l.removeAttribute('aria-current'); });
+          links[i].setAttribute('aria-current','true');
+        }
+      });
+    },{rootMargin:'-20% 0px -70% 0px'});
+    secs.forEach(function(s){ if(s){ io2.observe(s); } });
+  }
+
+
+  var copyBtns=[].slice.call(document.querySelectorAll('.copy-btn'));
+  copyBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      var pre=document.getElementById(b.getAttribute('data-copy'));
+      if(!pre) return;
+      var text=pre.textContent;
+      function done(){
+        b.textContent='Đã chép'; b.setAttribute('data-done','1');
+        window.setTimeout(function(){ b.textContent='Sao chép'; b.removeAttribute('data-done'); },1600);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done,function(){ fallback(); });
+      }else{ fallback(); }
+      function fallback(){
+        var ta=document.createElement('textarea');
+        ta.value=text; ta.setAttribute('readonly','');
+        ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); done(); }catch(err){ b.textContent='Chọn rồi Ctrl+C'; }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  var btn=document.getElementById('theme-btn'), root=document.documentElement;
+  function apply(mode){
+    root.setAttribute('data-theme',mode);
+    btn.textContent = mode==='dark' ? 'NỀN SÁNG' : 'NỀN TỐI';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', mode==='dark'?'#0C0C0D':'#FAF9F6');
+  }
+  var saved=null;
+  try{ saved=localStorage.getItem('aa-kw-theme'); }catch(err){ saved=null; }
+  apply(saved==='light'?'light':'dark');
+  btn.addEventListener('click',function(){
+    var next = root.getAttribute('data-theme')==='dark' ? 'light' : 'dark';
+    apply(next);
+    try{ localStorage.setItem('aa-kw-theme',next); }catch(err){ /* chế độ riêng tư */ }
+  });
+})();
+</script>
+</body>
+</html>

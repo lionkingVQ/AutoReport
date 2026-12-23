@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light dark">
+<meta name="report-register" content="nghiep-vu">
+<title>User Quality AA tháng 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Concept: trang cuộn theo chương, một cột chữ 640px + biểu đồ break-out 1120px, mục lục dính bên trái.
+   Signature: dải "độ chín" dưới mọi chuỗi theo ngày cài: ngày nào đủ R1, đủ R3, chưa đủ.
+   Accent: xanh ultramarine (sắc tố nền của bột màu), một accent duy nhất; xanh lá / đỏ chỉ cho số tăng / giảm. */
+:root{
+  --bg:#FFFFFF; --fg:#15161A; --accent:#2B3FBF; --pos:#1B7A52; --neg:#BF3128;
+  --n600:color-mix(in srgb,var(--fg) 78%,var(--bg)); --n500:color-mix(in srgb,var(--fg) 62%,var(--bg)); --n400:color-mix(in srgb,var(--fg) 44%,var(--bg));
+  --n300:color-mix(in srgb,var(--fg) 26%,var(--bg)); --n200:color-mix(in srgb,var(--fg) 15%,var(--bg)); --n100:color-mix(in srgb,var(--fg) 9%,var(--bg));
+  --hair:color-mix(in srgb,var(--fg) 11%,var(--bg)); --bg2:color-mix(in srgb,var(--fg) 4%,var(--bg));
+  --accent-soft:color-mix(in srgb,var(--accent) 38%,var(--bg)); --band:color-mix(in srgb,var(--accent) 8%,transparent);
+  --f-body:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --space-md:20px; --space-lg:40px; --space-xl:64px; --space-2xl:84px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E0F12; --fg:#ECEDEF; --accent:#93A3FF; --pos:#5FD3A1; --neg:#FF8F86;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E0F12; --fg:#ECEDEF; --accent:#93A3FF; --pos:#5FD3A1; --neg:#FF8F86;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.6;font-variant-numeric:tabular-nums;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+a{color:var(--accent);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+button{font:inherit;color:inherit;touch-action:manipulation}
+.page-grid{display:grid;grid-template-columns:minmax(0,1fr);max-width:1440px;margin:0 auto}
+.toc-col{display:none}
+@media (min-width:1200px){
+  .page-grid{grid-template-columns:200px minmax(0,1fr);gap:48px}
+  .toc-col{display:block}
+  .toc{position:sticky;top:96px;font-size:13px;line-height:1.5}
+}
+.toc p{margin:0 0 12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500)}
+.toc a{display:block;padding:7px 0;color:var(--n600);text-decoration:none;border-top:1px solid var(--hair)}
+.toc a:hover{color:var(--accent)}
+.toc b{font-family:var(--f-mono);font-weight:500;color:var(--n400);margin-right:8px}
+main{min-width:0;padding-bottom:var(--space-2xl)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--hair);font-size:13px;color:var(--n500)}
+.topbar button{min-height:32px;min-width:44px;padding:4px 12px;border:1px solid var(--n200);background:transparent;border-radius:4px;cursor:pointer;color:var(--n600)}
+.topbar button:hover{border-color:var(--n400)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--n500);margin:0}
+.hero{padding:var(--space-xl) 0 var(--space-lg)}
+.hero h1{font-size:clamp(34px,5.4vw,76px);line-height:1.04;font-weight:700;letter-spacing:-.03em;margin:20px 0 0;max-width:980px;text-wrap:balance}
+.hero h1 span{color:var(--accent)}
+.hero-lead{font-size:19px;line-height:1.6;max-width:640px;margin:24px 0 0;color:var(--n600)}
+.hero-fig{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-top:40px}
+.hero-fig .num{font-family:var(--f-body);font-weight:700;font-size:clamp(56px,8vw,112px);line-height:1;color:var(--accent);letter-spacing:-.03em}
+.chip{font-family:var(--f-mono);font-size:14px;padding:4px 10px;border:1px solid var(--n200);border-radius:4px}
+.neg{color:var(--neg)} .pos{color:var(--pos)}
+.cap{font-size:13px;line-height:1.45;font-weight:500;letter-spacing:.01em;color:var(--n500)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.tags span{font-family:var(--f-mono);font-size:12px;padding:3px 9px;border:1px solid var(--n200);border-radius:4px;color:var(--n600)}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);margin:var(--space-lg) 0 0}
+.kpi-item{padding:20px 20px 20px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
+.kpi-item + .kpi-item{padding-left:20px;border-left:1px solid var(--hair)}
+.kpi-value{font-family:var(--f-mono);font-weight:500;font-size:clamp(28px,3vw,40px);line-height:1.1}
+.kpi-label{font-size:13px;color:var(--n500)}
+.kpi-delta{font-family:var(--f-mono);font-size:12.5px;color:var(--n600)}
+.chapter{padding-top:var(--space-xl);scroll-margin-top:72px}
+.chapter-anchor{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-top:1px solid var(--n300);padding-top:20px}
+.chapter-number{font-family:var(--f-mono);font-size:15px;font-weight:500;color:var(--accent)}
+.chapter-em-dash{color:var(--n400)}
+.chapter-title{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.15;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.chapter-lead{max-width:640px;font-size:19px;color:var(--n600);margin:16px 0 0}
+.prose{max-width:640px}
+.prose p{margin:16px 0 0}
+.fig{margin-top:var(--space-lg);max-width:1120px}
+.chart-title{font-size:clamp(19px,1.9vw,23px);line-height:1.3;font-weight:700;letter-spacing:-.01em;margin:0;max-width:880px;text-wrap:balance}
+.chart-sub{font-size:13px;line-height:1.5;color:var(--n500);margin:6px 0 14px;max-width:880px}
+.chart-box{width:100%;min-width:0}
+.chart-box svg{display:block;max-width:100%;height:auto;overflow:visible}
+.chart-foot{font-size:12.5px;color:var(--n500);margin-top:10px;max-width:880px}
+.chart-foot a{color:inherit}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--n600);margin:0 0 8px}
+.legend i{display:inline-block;width:14px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.legend i.sq{width:10px;height:10px;border:0;border-radius:2px}
+.legend i.dash{border-top-style:dashed;border-top-width:2px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px 40px;margin-top:var(--space-lg);max-width:1120px}
+.grid-2 .fig{margin-top:0}
+svg text{font-family:var(--f-mono);font-size:11px;fill:var(--n500)}
+svg .lb{fill:var(--fg);font-size:12px;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+svg .lb-acc{fill:var(--accent);font-size:12px;font-weight:500}
+svg .lb-mut{fill:var(--n500);font-size:12px}
+svg .tk{fill:var(--n500)}
+svg .gl{stroke:var(--hair);stroke-width:1}
+svg .ax{stroke:var(--n300);stroke-width:1}
+svg .band{fill:var(--band)}
+svg .ln-acc{stroke:var(--accent);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+svg .ln-mut{stroke:var(--n500);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg .ln-soft{stroke:var(--accent-soft);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg .dash{stroke-dasharray:5 4}
+svg .f-acc{fill:var(--accent)} svg .f-soft{fill:var(--accent-soft)} svg .f-mut{fill:var(--n300)} svg .f-n{fill:var(--n500)} svg .f-neg{fill:var(--neg)} svg .f-pos{fill:var(--pos)}
+svg .st-acc{stroke:var(--accent)} svg .st-mut{stroke:var(--n300)} svg .st-neg{stroke:var(--neg)}
+svg .mt-full{fill:var(--accent)} svg .mt-r1{fill:var(--accent-soft)} svg .mt-none{fill:var(--n200)}
+.tbl-wrap{overflow-x:auto;margin-top:var(--space-md);max-width:1120px}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th{font-weight:500;color:var(--n500);text-align:left;font-size:12.5px;letter-spacing:.02em;border-bottom:1px solid var(--n300);padding:8px 14px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--hair);padding:10px 14px 10px 0;vertical-align:top}
+td.r,th.r{text-align:right;font-family:var(--f-mono)}
+td b{font-weight:700}
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;border-top:1px solid var(--n300);margin-top:var(--space-lg);max-width:1120px}
+.decide div{padding:16px 18px 16px 0;border-bottom:1px solid var(--hair)}
+.decide dt{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--n500);margin-bottom:6px}
+.decide dd{margin:0;font-size:15px;line-height:1.5}
+.decide{margin-bottom:0}
+footer{margin-top:var(--space-2xl);border-top:1px solid var(--n300);padding-top:24px;max-width:1120px}
+footer dl{display:grid;grid-template-columns:160px minmax(0,1fr);gap:0;margin:0;font-size:13.5px}
+footer dt,footer dd{padding:9px 0;border-bottom:1px solid var(--hair);margin:0}
+footer dt{color:var(--n500)}
+footer dd{overflow-wrap:anywhere}
+footer ul{margin:0;padding-left:18px}
+@media (max-width:640px){
+  footer dl{grid-template-columns:1fr} footer dt{border-bottom:0;padding-bottom:0}
+  .kpi-item + .kpi-item{border-left:0;padding-left:0}
+  .kpi-item{border-bottom:1px solid var(--hair)}
+}
+@media print{
+  :root,:root[data-theme="dark"]{--bg:white;--fg:black;--accent:navy;--pos:green;--neg:maroon}
+  body{background:white;color:black} .toc-col,.topbar button{display:none}
+  .fig,.tbl-wrap,table,.kpi-row{break-inside:avoid;opacity:1 !important;transform:none !important}
+}
+.fig,.tbl-wrap,.decide,.kpi-row{transition:opacity .45s ease,transform .45s ease}
+.rv-on .fig:not(.in),.rv-on .tbl-wrap:not(.in),.rv-on .decide:not(.in){opacity:0;transform:translateY(10px)}
+.toc a,.topbar button,a{transition:color .15s ease,border-color .15s ease}
+.toc a{transition:padding-left .15s ease,color .15s ease}
+.toc a:hover{padding-left:4px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+<aside class="toc-col"><nav class="toc" aria-label="Mục lục">
+<p>Mục lục</p>
+<a href="#ch-01"><b>01</b>Giữ chân theo ngày cài</a>
+<a href="#ch-02"><b>02</b>Tương tác</a>
+<a href="#ch-03"><b>03</b>Loại máy và thị trường</a>
+<a href="#ch-04"><b>04</b>Hành vi ngày cài</a>
+<a href="#ch-05"><b>05</b>Tuần 22–28/10</a>
+<a href="#ch-06"><b>06</b>Paid iOS Mỹ</a>
+<a href="#ch-07"><b>07</b>Việc tiếp theo</a>
+<a href="#nguon"><b>—</b>Nguồn và giới hạn</a>
+</nav></aside>
+<main>
+<div class="topbar"><span>AA · Artasy · Performance</span><button type="button" id="themeBtn" aria-label="Đổi giao diện sáng hoặc tối">Sáng / Tối</button></div>
+
+<header class="hero">
+<p class="eyebrow">User quality · ngoài VN và ID · 1–29/10/2026</p>
+<h1>R1 user mới AA giảm từ <span>23,7%</span> xuống <span>20,3%</span> ở tuần 22–28/10</h1>
+<p class="hero-lead">Ngoài VN và ID có 13.663 user mới, R1 cả tháng 22,4%, R3 8,2%. Hành vi ngày cài, user cũ và phiên bản app không đổi; nguyên nhân mức giảm chưa xác định.</p>
+<div class="hero-fig"><span class="num">20,3%</span><span class="chip neg">−3,4 điểm so với 23,7%</span></div>
+<p class="cap" style="margin-top:8px">R1 nhóm cài 22–28/10, so với nhóm cài 15–21/10 (n = 3.510 và 3.135)</p>
+<div class="tags"><span>AA</span><span>iOS + Android</span><span>cài 1–29/10</span></div>
+<div class="kpi-row">
+<div class="kpi-item"><span class="kpi-value">22,4%</span><span class="kpi-label">R1 cả tháng</span><span class="kpi-delta">T9 Power BI 24,0% · gồm VN+ID 21,9%</span></div>
+<div class="kpi-item"><span class="kpi-value">8,2%</span><span class="kpi-label">R3 (nhóm cài ≤26/10)</span><span class="kpi-delta">gồm VN+ID 7,9%</span></div>
+<div class="kpi-item"><span class="kpi-value">574</span><span class="kpi-label">Event/AU</span><span class="kpi-delta">tuần 15–21: 580 · 22–28: 574</span></div>
+<div class="kpi-item"><span class="kpi-value">12,0</span><span class="kpi-label">Phút/session</span><span class="kpi-delta">tuần 15–21: 12,0 · 22–28: 12,3</span></div>
+<div class="kpi-item"><span class="kpi-value">13.663</span><span class="kpi-label">User mới</span><span class="kpi-delta">80% của 17.096 (gồm VN+ID)</span></div>
+</div>
+</header>
+
+<section class="chapter" id="ch-01">
+<div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Giữ chân theo ngày cài</h2></div>
+<p class="chapter-lead">R1 và R3 giữ mức ổn định tới 21/10, rồi thấp hơn ở các nhóm cài từ 22/10.</p>
+<div class="fig">
+<h3 class="chart-title">R1 tuần 22–28/10 trung bình 20,3%, thấp hơn 23,7% của tuần 15–21/10</h3>
+<p class="chart-sub">R1 và R3 theo ngày cài, loại VN và ID, 1–29/10. Số trên đường R1 là trung bình từng tuần. Phần mờ: tuần 22–28/10. Dải dưới trục: độ chín của dữ liệu.</p>
+<div class="legend"><span><i style="border-color:var(--accent)"></i>R1</span><span><i style="border-color:var(--n500)"></i>R3</span><span><i class="sq" style="background:var(--accent)"></i>đủ R1 và R3</span><span><i class="sq" style="background:var(--accent-soft)"></i>đủ R1</span><span><i class="sq" style="background:var(--n200)"></i>chưa đủ</span></div>
+<div class="chart-box" id="c-ret"></div>
+<p class="chart-foot">Nguồn: <a href="../../Raw%20Data/GA4/adhoc/ga4_usage_quality_daily_AA_2026-10-01_2026-10-31.csv">ga4_usage_quality_daily_AA_2026-10-01_2026-10-31.csv</a>. Số đến ngày 29/10.</p>
+</div>
+<div class="fig">
+<h3 class="chart-title">Loại VN và ID bỏ 3.433 user mới; 36% nằm trong 3 ngày 20–22/10</h3>
+<p class="chart-sub">User mới theo ngày cài, 1–29/10. Cột xanh: phạm vi báo cáo; cột xám: VN và ID (đã loại).</p>
+<div class="chart-box" id="c-nu"></div>
+</div>
+</section>
+
+<section class="chapter" id="ch-02">
+<div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Tương tác</h2></div>
+<p class="chapter-lead">Ba chỉ số tương tác của user đã vào app gần như không đổi giữa tuần 15–21 và tuần 22–28/10.</p>
+<div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+<div class="fig"><h3 class="chart-title">Event/AU giữ quanh 574–580 giữa tuần 15–21 và 22–28/10</h3><p class="chart-sub">Event trên mỗi user hoạt động, theo ngày.</p><div class="chart-box" id="c-ev"></div></div>
+<div class="fig"><h3 class="chart-title">Phút/session giữ quanh 12,0–12,3 giữa tuần 15–21 và 22–28/10</h3><p class="chart-sub">Thời gian tương tác chia số session, theo ngày.</p><div class="chart-box" id="c-du"></div></div>
+<div class="fig"><h3 class="chart-title">Phút ngày cài 16,2 → 16,1, không đổi giữa tuần 15–21 và 22–28/10</h3><p class="chart-sub">Thời gian tương tác của user mới trong ngày cài.</p><div class="chart-box" id="c-d0"></div></div>
+</div>
+<p class="chart-foot" style="margin-top:14px">Cả ba trục bắt đầu từ 0. Phần mờ: 22–28/10. Session/AU của GA4 (1,30) thấp hơn Power BI (1,38); Phút/AU chênh khoảng 1%.</p>
+</section>
+
+<section class="chapter" id="ch-03">
+<div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Loại máy và thị trường</h2></div>
+<p class="chapter-lead">Loại máy phân tách R1 rõ hơn nền tảng; ba thị trường có R1 cao hơn US vượt khoảng tin cậy.</p>
+<div class="fig">
+<h3 class="chart-title">Tablet chiếm 68% user mới và có R1 25,4%; điện thoại 17,9%</h3>
+<p class="chart-sub">R1 theo nền tảng × loại máy, nhóm cài 1–21/10 (n = 9.730). Chấm: R1; số cạnh chấm: R3 và R7.</p>
+<div class="chart-box" id="c-dev"></div>
+<p class="chart-foot">Trung vị phút ngày cài: iOS tablet 9,9 · Android tablet 8,8 · iOS điện thoại 3,7 · Android điện thoại 4,6. Có mua (cờ <code>paid_any</code>, chưa xác minh khoảng thời gian): 3,4% · 0,7% · 1,2% · 0,4%.</p>
+</div>
+<div class="fig">
+<h3 class="chart-title">Philippines 26,6%, Hungary 29,7%, Malaysia 30,7% cao hơn R1 20,0% của US</h3>
+<p class="chart-sub">R1 theo thị trường từ 250 user mới, cả tháng, khoảng tin cậy 95%. Đường đứt: R1 của US. Số ở đầu phải: user mới.</p>
+<div class="chart-box" id="c-mk"></div>
+<p class="chart-foot">UK, Canada, Germany, Italy, France, Mexico có khoảng tin cậy chồng với US nên chưa phân biệt được. US Android: R1 11,9%, R3 3,1%, n = 528.</p>
+</div>
+</section>
+
+<section class="chapter" id="ch-04">
+<div class="chapter-anchor"><span class="chapter-number">04</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Hành vi ngày cài</h2></div>
+<p class="chapter-lead">Thời gian dùng trong ngày cài chia user mới thành hai cụm có R1 chênh khoảng 30 điểm.</p>
+<div class="fig">
+<h3 class="chart-title">33,1% user dùng từ 15 phút ngày cài có R1 40,3%; 40,4% dưới 5 phút có R1 tối đa 11,8%</h3>
+<p class="chart-sub">R1 theo nhóm phút tương tác ngày cài, nhóm cài 1–20/10 (n = 9.329). Số dưới nhãn: tỷ lệ user trong nhóm.</p>
+<div class="chart-box" id="c-bk"></div>
+<p class="chart-foot">Đây là tương quan: user sẽ quay lại có thể đã dùng lâu hơn ngay từ đầu. Phân bố phút: 25% dưới 2,6 · trung vị 7,4 · 75% dưới 20,6 · 90% dưới 41,6.</p>
+</div>
+<div class="fig">
+<h3 class="chart-title">User có phiên thao tác tô ngày cài có R1 31,1%; không có phiên này 10,1%</h3>
+<p class="chart-sub">R1 khi có / không có từng bước trong ngày cài, nhóm cài 1–20/10. Số cạnh nhãn: tỷ lệ user đạt bước.</p>
+<div class="legend"><span><i class="sq" style="background:var(--accent)"></i>có bước</span><span><i class="sq" style="background:var(--n400)"></i>không có bước</span></div>
+<div class="chart-box" id="c-fn"></div>
+<p class="chart-foot">Tên bước theo cột của file cohort; builder của file không còn trong repo nên định nghĩa "phiên thao tác" và "tô xong" chưa đối chiếu được. 93,7% user thấy paywall ngay ngày cài.</p>
+</div>
+</section>
+
+<section class="chapter" id="ch-05">
+<div class="chapter-anchor"><span class="chapter-number">05</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Tuần 22–28/10</h2></div>
+<p class="chapter-lead">Mức giảm R1 nằm ở user mới trong từng nhóm; các phép kiểm loại phiên bản app, hành vi ngày cài, thông báo và lỗi số đo.</p>
+<div class="fig">
+<h3 class="chart-title">R1 giảm ở cả 4 nhóm máy, từ −2,3 đến −4,6 điểm</h3>
+<p class="chart-sub">R1 nhóm cài 15–21/10 và 22–28/10, theo nền tảng × loại máy, loại VN và ID.</p>
+<div class="legend"><span><i class="sq" style="background:var(--n400)"></i>15–21/10</span><span><i class="sq" style="background:var(--accent)"></i>22–28/10</span></div>
+<div class="chart-box" id="c-wk"></div>
+</div>
+<div class="fig">
+<h3 class="chart-title">Mức giảm 3,3 điểm gần như toàn bộ do R1 trong từng nhóm, không do đổi tỷ trọng</h3>
+<p class="chart-sub">Đóng góp vào thay đổi R1 từ 23,7% xuống 20,4% (điểm), tách theo nhóm. Tổng: −3,3 điểm.</p>
+<div class="chart-box" id="c-dc"></div>
+<p class="chart-foot">Đổi tỷ trọng −0,2 điểm; R1 trong nhóm −3,2 điểm (iOS ngoài US −1,6 · Android −0,9 · iOS US −0,6). R1 theo bảng cohort 20,4%, theo bảng ngày 20,3%: chênh 1 user.</p>
+</div>
+<div class="fig">
+<h3 class="chart-title">Chỉ user cài đúng ngày giảm (23,5% → 20,4%); user cũ giữ 29,7% → 29,1% và 17,6%</h3>
+<p class="chart-sub">Tỷ lệ user hoạt động hôm nay quay lại hôm sau, theo thời điểm cài, tuần 15–21/10 và 22–28/10.</p>
+<div class="legend"><span><i class="sq" style="background:var(--n400)"></i>15–21/10</span><span><i class="sq" style="background:var(--accent)"></i>22–28/10</span></div>
+<div class="chart-box" id="c-tn"></div>
+<p class="chart-foot">Nếu app lỗi, hệ thống thông báo trục trặc hoặc số đo lệch thì user cũ cũng giảm theo; điều này không xảy ra.</p>
+</div>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Giả thuyết</th><th>Phép kiểm</th><th>Kết quả</th><th>Kết luận</th></tr></thead>
+<tbody>
+<tr><td>Đổi phiên bản app</td><td>Tỷ trọng bản 2.1.7 trong user mới</td><td>97,6% → 99,8%; iOS 2.1.7 phát hành 14/10</td><td><b>Loại</b></td></tr>
+<tr><td>Đổi tỷ trọng tablet</td><td>Tablet / tổng user mới</td><td>69,3% → 66,4%; R1 giảm cả hai loại máy</td><td><b>Loại</b></td></tr>
+<tr><td>Đổi hành vi ngày cài</td><td>Onboarding, vào màn tô, phút, nâng cấp</td><td>93,1% → 94,4% · 74,1% → 75,3% · 16,2 → 16,1 phút · 13,3% → 14,6%</td><td><b>Loại</b></td></tr>
+<tr><td>Đổi quyền thông báo</td><td>Tỷ lệ cho phép; R1 theo nhóm</td><td>30,0% → 30,0%; R1 cho phép 25,7% → 22,5%, không cho phép 22,8% → 19,5%</td><td><b>Loại</b></td></tr>
+<tr><td>Lỗi app hoặc lệch số đo</td><td>Quay lại hôm sau theo thâm niên</td><td>Chỉ user cài đúng ngày giảm (biểu đồ trên)</td><td><b>Loại</b></td></tr>
+<tr><td>Apple Search Ads, Google Ads</td><td>Chi theo ngày</td><td>ASA chi 0 cả tháng; Google Ads chỉ chạy ID, VN Android</td><td><b>Loại</b></td></tr>
+<tr><td>Paid iOS Mỹ tăng</td><td>Tách đổi tỷ trọng và đổi R1 trong nhóm</td><td>−0,2 so với −3,2 điểm</td><td><b>Loại một phần</b></td></tr>
+<tr><td>Đổi nguồn user iOS</td><td>Cần source/medium của user iOS</td><td>GA4 không ghi do ATT</td><td><b>Chưa xác định</b></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="chapter" id="ch-06">
+<div class="chapter-anchor"><span class="chapter-number">06</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Paid iOS Mỹ</h2></div>
+<p class="chapter-lead">Ba kênh paid tăng khối lượng từ 19–22/10; R1 iOS Mỹ đổi ít hơn khối lượng.</p>
+<div class="fig">
+<h3 class="chart-title">Install paid iOS Mỹ tăng 296 → 618; user mới GA4 965 → 1.401, R1 21,7% → 19,8%</h3>
+<p class="chart-sub">Install do nền tảng báo cáo, tuần 15–21/10 và 22–28/10. Install nền tảng báo cáo và user mới GA4 đo khác nhau nên chỉ khớp xấp xỉ (+322 và +436).</p>
+<div class="legend"><span><i class="sq" style="background:var(--n400)"></i>15–21/10</span><span><i class="sq" style="background:var(--accent)"></i>22–28/10</span></div>
+<div class="chart-box" id="c-pd"></div>
+<p class="chart-foot">Chi phí: Meta 6,80 → 9,97 triệu đ · TikTok 3,87 → 8,54 triệu (bảng nguồn không có cột tệ) · AppLovin 173 → 411 USD. Bản ghi cài đặt: Meta có (23/10, 26/10, 27/10, 28/10); TikTok và AppLovin chưa có. R1 iOS Mỹ giảm 21,7% → 19,8% chưa đủ mức ý nghĩa (z = 1,07). Tỷ trọng paid / user mới iOS Mỹ: 31% → 44%.</p>
+</div>
+</section>
+
+<section class="chapter" id="ch-07">
+<div class="chapter-anchor"><span class="chapter-number">07</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Việc tiếp theo</h2></div>
+<p class="chapter-lead">Không có quyết định cần gật; năm việc đề xuất, xếp theo trọng số tác động lên R1.</p>
+<dl class="decide">
+<div><dt>Đã đo</dt><dd>R1 nhóm cài 22–28/10 là 20,3%, thấp hơn 23,7%; mức giảm nằm trong từng nhóm.</dd></div>
+<div><dt>Số làm bằng chứng</dt><dd>iOS ngoài US −1,6 điểm · Android −0,9 · iOS US −0,6 · đổi tỷ trọng −0,2.</dd></div>
+<div><dt>Phải quyết</dt><dd>Chọn nhánh A hoặc B sau khi đọc R1 nhóm cài 29/10–04/11.</dd></div>
+<div><dt>Cách biết là đúng</dt><dd>Nhánh A: R1 từ 22%. Nhánh B: R1 dưới 21%.</dd></div>
+</dl>
+<div class="tbl-wrap"><table>
+<thead><tr><th>Ưu tiên</th><th>Việc</th><th>Lý do</th><th>Chỉ số và mốc</th><th>Bộ phận</th></tr></thead>
+<tbody>
+<tr><td>P1</td><td>Đọc R1 nhóm cài 29/10–04/11. Nhánh A: từ 22% thì giữ nguyên. Nhánh B: dưới 21% thì giữ khối lượng paid iOS Mỹ ở mức tuần 15–21/10 (Meta 147, TikTok 109, AppLovin 40 install/tuần) và tách R1 theo kênh</td><td>Phân biệt dao động với suy giảm thật</td><td>R1 nhóm cài 29/10–04/11; chốt 11/11</td><td>Growth, UA</td></tr>
+<tr><td>P1</td><td>Gắn nhãn theo kênh cho campaign paid iOS Mỹ (Meta, TikTok, AppLovin)</td><td>GA4 không tách nguồn iOS; paid là 44% user mới iOS Mỹ</td><td>Từ 80% install có nguồn gắn nhãn trong 2 tuần</td><td>UA</td></tr>
+<tr><td>P2</td><td>A/B luồng dẫn vào tô ngay sau onboarding</td><td>Có phiên thao tác tô: R1 31,1%; không có: 10,1% (tương quan)</td><td>Tỷ lệ phiên thao tác ngày cài 61,5% → 64,5%; đọc R1 sau 2 tuần</td><td>Product</td></tr>
+<tr><td>P2</td><td>Thử ưu tiên tablet trên một campaign paid iOS Mỹ</td><td>iOS tablet R1 25,4%, có mua 3,4%; điện thoại 18,9%, 1,2%</td><td>R1 và CPI trên install tablet; chạy 2 tuần</td><td>UA</td></tr>
+<tr><td>P3</td><td>Ghi bản ghi cài đặt TikTok và AppLovin cho đợt tăng chi từ 19/10 vào sổ hành động</td><td>Hai kênh có chuỗi chi nhưng không có bản ghi cài đặt</td><td>3/3 kênh có bản ghi trong tuần tới</td><td>UA</td></tr>
+</tbody></table></div>
+<p class="chart-foot">Mọi target là đề xuất, chưa qua Leader MKT chốt.</p>
+</section>
+
+<footer id="nguon">
+<dl>
+<dt>Ngày báo cáo</dt><dd>2026-10-31</dd>
+<dt>Kỳ dữ liệu</dt><dd>Nhóm cài 1–29/10/2026; R1 đủ tới nhóm cài 28/10, R3 tới 26/10. GA4 AA chưa có ngày 30–31/10.</dd>
+<dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd>
+<dt>Phân tích bởi</dt><dd>Claude (phân tích trực tiếp từ GA4 BigQuery)</dd>
+<dt>Báo cáo chi tiết</dt><dd><a href="../Performance/all_growth_all_20261031_user-quality-ex-vn-id_2026-10.md">all_growth_all_20261031_user-quality-ex-vn-id_2026-10.md</a></dd>
+<dt>Nguồn</dt><dd><ul>
+<li>GA4 BigQuery AA: ga4_usage_quality_daily · ga4_newuser_cohort_device_version · ga4_newuser_d0_behavior_daily · ga4_nextday_return_by_tenure · ga4_newuser_noti_permission_daily (Raw Data/GA4/adhoc, kéo 31/10)</li>
+<li>Cohort theo từng user 17/09–21/10: ga4_all_markets_newuser_d0_funnel_retention</li>
+<li>Chi phí paid: Meta, TikTok, AppLovin (Raw Data/UA/Paid Ads, kéo 31/10); nhật ký thay đổi Meta; lịch sử phiên bản App Store</li>
+</ul></dd>
+<dt>Giới hạn</dt><dd>R1 theo ngày cài (Power BI gán theo ngày quay lại, chỉ so mức tổng). Mẫu nhỏ ở nhiều thị trường (khoảng tin cậy ±3–5 điểm). Install do Meta, TikTok, AppLovin tự báo cáo. Meta ngày 27/10 thiếu 2,8% chi so với nền tảng.</dd>
+</dl>
+</footer>
+</main>
+</div>
+<script>
+const D={"daily_ex":[{"nu":410,"au":1156,"r1":24.9,"r1_ci":[20.9,29.3],"r3":10.0,"ev_au":513,"min_sess":11.0,"min_au":14.1,"d0_min":14.2,"sess_au":1.28,"day":1},{"nu":485,"au":1291,"r1":22.3,"r1_ci":[18.8,26.2],"r3":9.1,"ev_au":590,"min_sess":11.4,"min_au":15.5,"d0_min":16.7,"sess_au":1.37,"day":2},{"nu":554,"au":1392,"r1":26.5,"r1_ci":[23.0,30.4],"r3":8.3,"ev_au":610,"min_sess":11.8,"min_au":15.7,"d0_min":17.2,"sess_au":1.34,"day":3},{"nu":603,"au":1517,"r1":21.1,"r1_ci":[18.0,24.5],"r3":7.3,"ev_au":591,"min_sess":12.3,"min_au":16.1,"d0_min":18.5,"sess_au":1.31,"day":4},{"nu":563,"au":1426,"r1":21.8,"r1_ci":[18.6,25.4],"r3":7.1,"ev_au":599,"min_sess":12.5,"min_au":16.2,"d0_min":16.7,"sess_au":1.3,"day":5},{"nu":433,"au":1210,"r1":23.6,"r1_ci":[19.8,27.8],"r3":8.3,"ev_au":563,"min_sess":11.9,"min_au":15.6,"d0_min":15.3,"sess_au":1.31,"day":6},{"nu":418,"au":1190,"r1":26.1,"r1_ci":[22.1,30.5],"r3":6.9,"ev_au":559,"min_sess":11.7,"min_au":15.6,"d0_min":17.2,"sess_au":1.33,"day":7},{"nu":432,"au":1227,"r1":22.0,"r1_ci":[18.3,26.1],"r3":7.6,"ev_au":551,"min_sess":11.7,"min_au":14.9,"d0_min":16.2,"sess_au":1.27,"day":8},{"nu":425,"au":1203,"r1":22.6,"r1_ci":[18.9,26.8],"r3":7.1,"ev_au":583,"min_sess":12.1,"min_au":15.8,"d0_min":17.6,"sess_au":1.31,"day":9},{"nu":473,"au":1357,"r1":22.4,"r1_ci":[18.9,26.4],"r3":8.7,"ev_au":557,"min_sess":11.8,"min_au":15.4,"d0_min":18.0,"sess_au":1.3,"day":10},{"nu":503,"au":1359,"r1":24.3,"r1_ci":[20.7,28.2],"r3":8.9,"ev_au":622,"min_sess":11.8,"min_au":16.2,"d0_min":17.3,"sess_au":1.37,"day":11},{"nu":462,"au":1278,"r1":20.3,"r1_ci":[16.9,24.3],"r3":7.4,"ev_au":525,"min_sess":11.5,"min_au":14.9,"d0_min":14.9,"sess_au":1.3,"day":12},{"nu":421,"au":1178,"r1":21.1,"r1_ci":[17.5,25.3],"r3":9.3,"ev_au":543,"min_sess":12.5,"min_au":16.0,"d0_min":16.9,"sess_au":1.28,"day":13},{"nu":425,"au":1143,"r1":20.9,"r1_ci":[17.3,25.1],"r3":9.6,"ev_au":569,"min_sess":12.5,"min_au":16.5,"d0_min":16.6,"sess_au":1.32,"day":14},{"nu":409,"au":1154,"r1":25.7,"r1_ci":[21.7,30.1],"r3":8.3,"ev_au":546,"min_sess":11.5,"min_au":15.3,"d0_min":15.6,"sess_au":1.33,"day":15},{"nu":394,"au":1205,"r1":22.1,"r1_ci":[18.3,26.4],"r3":6.6,"ev_au":569,"min_sess":11.7,"min_au":15.6,"d0_min":16.3,"sess_au":1.33,"day":16},{"nu":556,"au":1405,"r1":25.9,"r1_ci":[22.4,29.7],"r3":8.5,"ev_au":603,"min_sess":12.4,"min_au":16.5,"d0_min":17.0,"sess_au":1.33,"day":17},{"nu":510,"au":1348,"r1":25.3,"r1_ci":[21.7,29.2],"r3":11.0,"ev_au":563,"min_sess":11.8,"min_au":15.5,"d0_min":16.3,"sess_au":1.31,"day":18},{"nu":443,"au":1247,"r1":20.1,"r1_ci":[16.6,24.1],"r3":7.2,"ev_au":614,"min_sess":12.1,"min_au":16.4,"d0_min":15.3,"sess_au":1.35,"day":19},{"nu":417,"au":1183,"r1":21.6,"r1_ci":[17.9,25.8],"r3":9.1,"ev_au":584,"min_sess":12.4,"min_au":16.3,"d0_min":16.6,"sess_au":1.31,"day":20},{"nu":406,"au":1164,"r1":24.4,"r1_ci":[20.5,28.8],"r3":9.9,"ev_au":575,"min_sess":12.0,"min_au":15.9,"d0_min":16.1,"sess_au":1.33,"day":21},{"nu":422,"au":1176,"r1":20.9,"r1_ci":[17.2,25.0],"r3":7.3,"ev_au":592,"min_sess":12.6,"min_au":16.6,"d0_min":15.8,"sess_au":1.32,"day":22},{"nu":456,"au":1245,"r1":22.8,"r1_ci":[19.2,26.9],"r3":7.2,"ev_au":589,"min_sess":12.6,"min_au":16.5,"d0_min":17.5,"sess_au":1.31,"day":23},{"nu":551,"au":1366,"r1":20.9,"r1_ci":[17.7,24.5],"r3":7.1,"ev_au":560,"min_sess":12.0,"min_au":15.5,"d0_min":16.1,"sess_au":1.29,"day":24},{"nu":603,"au":1415,"r1":21.4,"r1_ci":[18.3,24.8],"r3":7.8,"ev_au":605,"min_sess":12.6,"min_au":16.2,"d0_min":16.9,"sess_au":1.28,"day":25},{"nu":551,"au":1406,"r1":19.6,"r1_ci":[16.5,23.1],"r3":7.3,"ev_au":541,"min_sess":12.2,"min_au":15.6,"d0_min":16.3,"sess_au":1.28,"day":26},{"nu":505,"au":1278,"r1":18.0,"r1_ci":[14.9,21.6],"r3":null,"ev_au":577,"min_sess":12.2,"min_au":15.7,"d0_min":15.8,"sess_au":1.29,"day":27},{"nu":422,"au":1160,"r1":18.7,"r1_ci":[15.3,22.7],"r3":null,"ev_au":555,"min_sess":11.7,"min_au":15.4,"d0_min":14.1,"sess_au":1.31,"day":28},{"nu":411,"au":1153,"r1":null,"r1_ci":null,"r3":null,"ev_au":578,"min_sess":12.3,"min_au":16.1,"d0_min":15.8,"sess_au":1.31,"day":29}],"weeks_ex":{"W1":{"nu":3466,"au":9182,"r1":23.6,"r1_ci":[22.2,25.0],"r3":8.1,"ev_au":577,"min_sess":11.8,"min_au":15.6,"d0_min":16.7,"sess_au":1.32},"W2":{"nu":3141,"au":8745,"r1":22.0,"r1_ci":[20.6,23.5],"r3":8.4,"ev_au":565,"min_sess":12.0,"min_au":15.7,"d0_min":16.8,"sess_au":1.31},"W3":{"nu":3135,"au":8706,"r1":23.7,"r1_ci":[22.2,25.2],"r3":8.7,"ev_au":580,"min_sess":12.0,"min_au":15.9,"d0_min":16.2,"sess_au":1.33},"W4":{"nu":3510,"au":9046,"r1":20.3,"r1_ci":[19.0,21.7],"r3":7.4,"ev_au":574,"min_sess":12.3,"min_au":15.9,"d0_min":16.1,"sess_au":1.3}},"nu_daily_ex":[410,485,554,603,563,433,418,432,425,473,503,462,421,425,409,394,556,510,443,417,406,422,456,551,603,551,505,422,411],"nu_daily_vnid":[301,265,69,105,41,57,52,45,70,50,42,28,48,95,109,94,67,99,49,429,371,424,225,61,79,49,36,24,49],"ul_device":{"ANDROID|mobile":{"nu":1420,"r1":16.6,"r3":5.6,"r7":3.6,"d0_med":4.6,"buy":0.4,"rm_d0":45.3},"ANDROID|tablet":{"nu":1142,"r1":25.6,"r3":8.9,"r7":4.8,"d0_med":8.8,"buy":0.7,"rm_d0":33.2},"IOS|mobile":{"nu":1730,"r1":18.9,"r3":6.1,"r7":2.8,"d0_med":3.7,"buy":1.2,"rm_d0":0.0},"IOS|tablet":{"nu":5438,"r1":25.4,"r3":9.6,"r7":5.6,"d0_med":9.9,"buy":3.4,"rm_d0":0.0}},"markets":[{"nu":5196,"au":12863,"r1":20.0,"r1_ci":[18.9,21.1],"r3":7.2,"ev_au":585,"min_sess":12.9,"min_au":16.8,"d0_min":14.6,"sess_au":1.3,"country":"United States","share":38.0},{"nu":699,"au":1984,"r1":26.6,"r1_ci":[23.4,30.0],"r3":9.0,"ev_au":538,"min_sess":10.6,"min_au":13.8,"d0_min":16.8,"sess_au":1.3,"country":"Philippines","share":5.1},{"nu":555,"au":1356,"r1":18.3,"r1_ci":[15.3,21.7],"r3":6.6,"ev_au":618,"min_sess":12.7,"min_au":15.9,"d0_min":15.4,"sess_au":1.26,"country":"United Kingdom","share":4.1},{"nu":516,"au":1651,"r1":29.7,"r1_ci":[25.9,33.8],"r3":9.0,"ev_au":620,"min_sess":11.1,"min_au":15.2,"d0_min":20.1,"sess_au":1.37,"country":"Hungary","share":3.8},{"nu":410,"au":969,"r1":22.6,"r1_ci":[18.8,27.0],"r3":6.7,"ev_au":500,"min_sess":11.6,"min_au":14.7,"d0_min":14.5,"sess_au":1.27,"country":"Canada","share":3.0},{"nu":397,"au":1000,"r1":20.0,"r1_ci":[16.3,24.3],"r3":6.3,"ev_au":558,"min_sess":13.1,"min_au":16.2,"d0_min":16.8,"sess_au":1.24,"country":"Germany","share":2.9},{"nu":380,"au":966,"r1":21.3,"r1_ci":[17.4,25.7],"r3":7.2,"ev_au":639,"min_sess":12.5,"min_au":16.5,"d0_min":21.3,"sess_au":1.32,"country":"Italy","share":2.8},{"nu":348,"au":1188,"r1":30.7,"r1_ci":[26.0,35.8],"r3":14.4,"ev_au":656,"min_sess":13.4,"min_au":18.3,"d0_min":23.8,"sess_au":1.37,"country":"Malaysia","share":2.5},{"nu":326,"au":913,"r1":22.3,"r1_ci":[18.1,27.2],"r3":12.1,"ev_au":695,"min_sess":13.6,"min_au":18.6,"d0_min":17.5,"sess_au":1.36,"country":"France","share":2.4},{"nu":267,"au":819,"r1":19.4,"r1_ci":[15.0,24.6],"r3":9.2,"ev_au":427,"min_sess":9.0,"min_au":11.8,"d0_min":16.3,"sess_au":1.31,"country":"Mexico","share":2.0}],"markets_other":{"nu":4569,"au":13123,"r1":23.9,"r1_ci":[22.7,25.2],"r3":8.7,"ev_au":554,"min_sess":11.4,"min_au":15.0,"d0_min":17.2,"sess_au":1.32,"n_markets":181},"ul_buckets":[{"b":"<0,5","share":5.0,"r1":11.3,"r3":4.8,"r7":0.9,"n":468},{"b":"0,5-2","share":14.6,"r1":9.4,"r3":3.0,"r7":1.7,"n":1360},{"b":"2-5","share":20.8,"r1":11.8,"r3":2.8,"r7":2.3,"n":1936},{"b":"5-15","share":26.5,"r1":19.8,"r3":6.6,"r7":4.3,"n":2476},{"b":">=15","share":33.1,"r1":40.3,"r3":15.8,"r7":8.4,"n":3089}],"ul_funnel":[{"step":"obd_complete","share":93.6,"r1_yes":23.6,"r1_no":14.3},{"step":"color_view","share":75.4,"r1_yes":27.2,"r1_no":10.0},{"step":"sess_action","share":61.5,"r1_yes":31.1,"r1_no":10.1},{"step":"sess_completed","share":25.4,"r1_yes":38.2,"r1_no":17.8},{"step":"palette_save","share":17.1,"r1_yes":35.4,"r1_no":20.4},{"step":"upgrade_click","share":11.7,"r1_yes":31.3,"r1_no":21.9}],"device_week":{"ANDROID|mobile":{"W1":{"nu":500,"r1":19.0,"r3":6.8,"d0_min":12.0},"W2":{"nu":461,"r1":14.5,"r3":5.0,"d0_min":13.0},"W3":{"nu":460,"r1":17.8,"r3":4.1,"d0_min":10.6},"W4":{"nu":425,"r1":14.6,"r3":5.0,"d0_min":9.9}},"ANDROID|tablet":{"W1":{"nu":381,"r1":27.0,"r3":7.1,"d0_min":18.6},"W2":{"nu":375,"r1":24.0,"r3":9.3,"d0_min":19.5},"W3":{"nu":389,"r1":25.2,"r3":10.0,"d0_min":19.5},"W4":{"nu":401,"r1":20.9,"r3":8.0,"d0_min":18.7}},"IOS|mobile":{"W1":{"nu":727,"r1":18.8,"r3":6.1,"d0_min":9.3},"W2":{"nu":502,"r1":18.5,"r3":6.4,"d0_min":9.3},"W3":{"nu":502,"r1":18.9,"r3":5.4,"d0_min":9.3},"W4":{"nu":754,"r1":14.3,"r3":3.7,"d0_min":8.7}},"IOS|tablet":{"W1":{"nu":1858,"r1":26.0,"r3":9.4,"d0_min":20.4},"W2":{"nu":1803,"r1":24.5,"r3":9.6,"d0_min":19.3},"W3":{"nu":1783,"r1":26.2,"r3":10.5,"d0_min":18.9},"W4":{"nu":1930,"r1":23.9,"r3":9.3,"d0_min":19.9}}},"decomp":{"r1_w3":23.71,"r1_w4":20.37,"mix":-0.18,"rate":-3.16,"seg":{"Android":{"n3":849,"n4":826,"r3":21.2,"r4":17.7,"rate":-0.89},"US iOS":{"n3":965,"n4":1401,"r3":21.7,"r4":19.8,"rate":-0.64},"iOS ngoài US":{"n3":1320,"n4":1283,"r3":26.8,"r4":22.7,"rate":-1.63}}},"tenure_week":{"new":{"W1":23.6,"W2":21.9,"W3":23.5,"W4":20.4},"recent":{"W1":33.0,"W2":29.6,"W3":29.7,"W4":29.1},"older":{"W1":20.6,"W2":18.1,"W3":17.6,"W4":17.6}}};
+(function(){
+var NS='http://www.w3.org/2000/svg';
+var nf=function(x,d){if(x===null||x===undefined)return 'chưa đủ';var s=Number(x).toFixed(d===undefined?1:d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,'.');return s.join(',');};
+var nu=function(x){return String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');};
+var pct=function(x,d){return nf(x,d)+'%';};
+var draws=[];
+function mount(id,fn){var el=document.getElementById(id);if(!el)return;var run=function(){var w=Math.max(260,Math.floor(el.clientWidth||680));el.innerHTML=fn(w);};run();draws.push(run);}
+var resizeT;window.addEventListener('resize',function(){clearTimeout(resizeT);resizeT=setTimeout(function(){draws.forEach(function(f){f();});},120);});
+function svgOpen(W,H,aria){return '<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="'+aria+'">';}
+function pathOf(pts){var d='',pen=false;pts.forEach(function(p){if(p[1]===null||p[1]===undefined){pen=false;return;}d+=(pen?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' ';pen=true;});return d;}
+var days=D.daily_ex.map(function(r){return r.day;});
+var N=days.length;
+function xticks(X,y,every){var s='';days.forEach(function(d,i){if(d===1||d%5===0||d===29){s+='<text class="tk" x="'+X(i).toFixed(1)+'" y="'+y+'" text-anchor="middle">'+(d<10?'0'+d:d)+'/10</text>';}});return s;}
+function lineChart(W,H,o){
+  var ml=o.ml||40,mr=o.mr||14,mt=o.mt||20,mb=o.mb||(o.strip?52:26);
+  var iw=W-ml-mr,ih=H-mt-mb;
+  var X=function(i){return ml+iw*(i/(N-1));},Y=function(v){return mt+ih*(1-v/o.ymax);};
+  var step=iw/(N-1);
+  var s=svgOpen(W,H,o.aria);
+  s+='<rect class="band" x="'+(X(21)-step/2).toFixed(1)+'" y="'+mt+'" width="'+(step*7).toFixed(1)+'" height="'+ih+'"/>';
+  o.yticks.forEach(function(t){s+='<line class="gl" x1="'+ml+'" x2="'+(W-mr)+'" y1="'+Y(t).toFixed(1)+'" y2="'+Y(t).toFixed(1)+'"/><text class="tk" x="'+(ml-8)+'" y="'+(Y(t)+4).toFixed(1)+'" text-anchor="end">'+o.fmtY(t)+'</text>';});
+  o.series.forEach(function(se){
+    var pts=se.ys.map(function(v,i){return [X(i),v===null||v===undefined?null:Y(v)];});
+    s+='<path class="'+se.cls+(se.dash?' dash':'')+'" d="'+pathOf(pts)+'"/>';
+  });
+  (o.means||[]).forEach(function(m){var x1=X(m.a)-step/2,x2=X(m.b)+step/2,y=Y(m.v);s+='<line class="ax" style="stroke:var(--fg);stroke-width:1.5" x1="'+x1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/><text class="lb" x="'+((x1+x2)/2).toFixed(1)+'" y="'+(y-7).toFixed(1)+'" text-anchor="middle">'+m.t+'</text>';});
+  s+=xticks(X,H-mb+18+(o.strip?0:0),5);
+  if(o.strip){var sy=H-mb+28;days.forEach(function(d,i){var cls=d<=26?'mt-full':(d<=28?'mt-r1':'mt-none');s+='<rect class="'+cls+'" x="'+(X(i)-step/2+1).toFixed(1)+'" y="'+sy+'" width="'+Math.max(2,step-2).toFixed(1)+'" height="7" rx="1"/>';});}
+  return s+'</svg>';
+}
+mount('c-ret',function(W){
+  var r1=D.daily_ex.map(function(r){return r.r1;}),r3=D.daily_ex.map(function(r){return r.r3;});
+  var wk=D.weeks_ex;
+  return lineChart(W,320,{aria:'Đường R1 và R3 theo ngày cài tháng 10, loại VN và ID',ymax:30,yticks:[0,10,20,30],fmtY:function(v){return v+'%';},strip:true,mr:W<520?10:16,
+    series:[{ys:r3,cls:'ln-mut'},{ys:r1,cls:'ln-acc'}],
+    means:[{a:0,b:6,v:wk.W1.r1,t:nf(wk.W1.r1)+'%'},{a:7,b:13,v:wk.W2.r1,t:nf(wk.W2.r1)+'%'},{a:14,b:20,v:wk.W3.r1,t:nf(wk.W3.r1)+'%'},{a:21,b:27,v:wk.W4.r1,t:nf(wk.W4.r1)+'%'}]});
+});
+mount('c-nu',function(W){
+  var ml=44,mr=12,mt=16,mb=28,H=250,iw=W-ml-mr,ih=H-mt-mb,max=1000;
+  var X=function(i){return ml+iw*(i+0.5)/N;},Y=function(v){return mt+ih*(1-v/max);},bw=Math.max(3,iw/N-3);
+  var s=svgOpen(W,H,'Cột chồng user mới theo ngày, phạm vi báo cáo và VN, ID');
+  s+='<rect class="band" x="'+(ml+iw*21/N).toFixed(1)+'" y="'+mt+'" width="'+(iw*7/N).toFixed(1)+'" height="'+ih+'"/>';
+  [0,250,500,750,1000].forEach(function(t){s+='<line class="gl" x1="'+ml+'" x2="'+(W-mr)+'" y1="'+Y(t).toFixed(1)+'" y2="'+Y(t).toFixed(1)+'"/><text class="tk" x="'+(ml-8)+'" y="'+(Y(t)+4).toFixed(1)+'" text-anchor="end">'+nu(t)+'</text>';});
+  D.nu_daily_ex.forEach(function(v,i){var v2=D.nu_daily_vnid[i];
+    s+='<rect class="f-acc" x="'+(X(i)-bw/2).toFixed(1)+'" y="'+Y(v).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(Y(0)-Y(v)).toFixed(1)+'"/>';
+    s+='<rect class="f-mut" x="'+(X(i)-bw/2).toFixed(1)+'" y="'+Y(v+v2).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(Y(v)-Y(v+v2)-1).toFixed(1)+'"/>';});
+  days.forEach(function(d,i){if(d===1||d%5===0||d===29)s+='<text class="tk" x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+(d<10?'0'+d:d)+'/10</text>';});
+  return s+'</svg>';
+});
+function small(id,key,ymax,ticks,w3,w4,fmt){
+  mount(id,function(W){
+    var ys=D.daily_ex.map(function(r){return r[key];});
+    return lineChart(W,190,{aria:'Chuỗi '+key+' theo ngày',ymax:ymax,yticks:ticks,fmtY:function(v){return v;},mr:10,ml:34,
+      series:[{ys:ys,cls:'ln-acc'}],means:[{a:14,b:20,v:w3,t:fmt(w3)},{a:21,b:27,v:w4,t:fmt(w4)}]});
+  });
+}
+small('c-ev','ev_au',800,[0,200,400,600,800],D.weeks_ex.W3.ev_au,D.weeks_ex.W4.ev_au,function(v){return nu(v);});
+small('c-du','min_sess',16,[0,4,8,12,16],D.weeks_ex.W3.min_sess,D.weeks_ex.W4.min_sess,function(v){return nf(v);});
+small('c-d0','d0_min',24,[0,6,12,18,24],D.weeks_ex.W3.d0_min,D.weeks_ex.W4.d0_min,function(v){return nf(v);});
+
+function dumbbell(W,rows,o){
+  var ml=o.ml||150,mr=o.mr||70,rh=o.rh||34,mt=26,mb=8,H=mt+mb+rh*rows.length,iw=W-ml-mr;
+  var X=function(v){return ml+iw*(v-o.min)/(o.max-o.min);};
+  var s=svgOpen(W,H,o.aria);
+  o.ticks.forEach(function(t){s+='<line class="gl" x1="'+X(t).toFixed(1)+'" x2="'+X(t).toFixed(1)+'" y1="'+(mt-6)+'" y2="'+(H-mb)+'"/><text class="tk" x="'+X(t).toFixed(1)+'" y="12" text-anchor="middle">'+t+'%</text>';});
+  rows.forEach(function(r,i){var y=mt+rh*i+rh/2;
+    s+='<text class="lb" x="'+(ml-12)+'" y="'+(y+(r.sub?-1:4))+'" text-anchor="end">'+r.label+'</text>';
+    if(r.sub)s+='<text class="lb-mut" x="'+(ml-12)+'" y="'+(y+13)+'" text-anchor="end">'+r.sub+'</text>';
+    var xa=X(r.a),xb=X(r.b);
+    s+='<line class="'+(r.b<r.a?'st-neg':'st-mut')+'" style="stroke-width:3" x1="'+xa.toFixed(1)+'" x2="'+xb.toFixed(1)+'" y1="'+y+'" y2="'+y+'"/>';
+    s+='<circle class="'+(o.aCls||'f-mut')+'" cx="'+xa.toFixed(1)+'" cy="'+y+'" r="6" style="'+(o.aStyle||'')+'"/><circle class="'+(o.bCls||'f-acc')+'" cx="'+xb.toFixed(1)+'" cy="'+y+'" r="6"/>';
+    var aLeft=xa<xb;
+    s+='<text class="lb-mut" x="'+(aLeft?xa-10:xa+10).toFixed(1)+'" y="'+(y+4)+'" text-anchor="'+(aLeft?'end':'start')+'">'+nf(r.a)+'</text><text class="lb-acc" x="'+(aLeft?xb+10:xb-10).toFixed(1)+'" y="'+(y+4)+'" text-anchor="'+(aLeft?'start':'end')+'">'+nf(r.b)+'</text>';
+  });
+  return s+'</svg>';
+}
+mount('c-dev',function(W){
+  var d=D.ul_device,rows=[['IOS|tablet','iOS tablet'],['ANDROID|tablet','Android tablet'],['IOS|mobile','iOS điện thoại'],['ANDROID|mobile','Android điện thoại']];
+  var ml=W<520?140:160,mr=W<520?40:56,rh=60,mt=26,mb=8,H=mt+mb+rh*rows.length,iw=W-ml-mr,max=30;
+  var X=function(v){return ml+iw*v/max;};
+  var s=svgOpen(W,H,'R1 theo nền tảng và loại máy');
+  [0,10,20,30].forEach(function(t){s+='<line class="gl" x1="'+X(t).toFixed(1)+'" x2="'+X(t).toFixed(1)+'" y1="'+(mt-6)+'" y2="'+(H-mb)+'"/><text class="tk" x="'+X(t).toFixed(1)+'" y="12" text-anchor="middle">'+t+'%</text>';});
+  rows.forEach(function(r,i){var v=d[r[0]],y=mt+rh*i+rh/2,tab=r[0].indexOf('tablet')>-1;
+    s+='<text class="lb" x="'+(ml-12)+'" y="'+(y-4)+'" text-anchor="end">'+r[1]+'</text>';
+    s+='<rect class="'+(tab?'f-acc':'f-soft')+'" x="'+ml+'" y="'+(y-18)+'" width="'+(X(v.r1)-ml).toFixed(1)+'" height="22" rx="3"/>';
+    s+='<text class="lb" x="'+(X(v.r1)+8).toFixed(1)+'" y="'+(y-2)+'" style="font-weight:500">'+nf(v.r1)+'%</text>';
+    s+='<text class="lb-mut" x="'+ml+'" y="'+(y+17)+'">R3 '+nf(v.r3)+'% · R7 '+nf(v.r7)+'% · n='+nu(v.nu)+'</text>';
+  });
+  return s+'</svg>';
+});
+mount('c-mk',function(W){
+  var rows=D.markets.slice().sort(function(a,b){return b.r1-a.r1;});
+  rows.push(Object.assign({country:D.markets_other.n_markets+' thị trường còn lại'},D.markets_other));
+  var ml=W<520?136:150,mr=W<520?56:60,rh=30,mt=26,mb=8,H=mt+mb+rh*rows.length,iw=W-ml-mr,min=10,max=40;
+  var X=function(v){return ml+iw*(v-min)/(max-min);};
+  var us=D.markets.filter(function(m){return m.country==='United States';})[0];
+  var s=svgOpen(W,H,'R1 theo thị trường với khoảng tin cậy 95%');
+  [10,20,30,40].forEach(function(t){s+='<line class="gl" x1="'+X(t).toFixed(1)+'" x2="'+X(t).toFixed(1)+'" y1="'+(mt-6)+'" y2="'+(H-mb)+'"/><text class="tk" x="'+X(t).toFixed(1)+'" y="12" text-anchor="middle">'+t+'%</text>';});
+  s+='<line class="st-acc dash" style="stroke-width:1.5" x1="'+X(us.r1).toFixed(1)+'" x2="'+X(us.r1).toFixed(1)+'" y1="'+(mt-6)+'" y2="'+(H-mb)+'"/>';
+  rows.forEach(function(r,i){var y=mt+rh*i+rh/2,hi=r.r1_ci[0]>us.r1_ci[1];
+    var nm=r.country==='United States'?'US':r.country.replace('United Kingdom','UK').replace('thị trường còn lại','thị trường khác');
+    s+='<text class="lb'+(r.country==='United States'?'-acc':'')+'" x="'+(ml-12)+'" y="'+(y+4)+'" text-anchor="end">'+nm+'</text>';
+    s+='<line class="'+(hi?'st-acc':'st-mut')+'" style="stroke-width:2" x1="'+X(r.r1_ci[0]).toFixed(1)+'" x2="'+X(r.r1_ci[1]).toFixed(1)+'" y1="'+y+'" y2="'+y+'"/>';
+    s+='<circle class="'+(hi?'f-acc':'f-n')+'" cx="'+X(r.r1).toFixed(1)+'" cy="'+y+'" r="5"/>';
+    s+='<text class="'+(hi?'lb-acc':'lb-mut')+'" x="'+(X(r.r1_ci[1])+8).toFixed(1)+'" y="'+(y+4)+'">'+nf(r.r1)+'%</text>';
+    s+='<text class="tk" x="'+(W-4)+'" y="'+(y+4)+'" text-anchor="end">'+nu(r.nu)+'</text>';
+  });
+  return s+'</svg>';
+});
+mount('c-bk',function(W){
+  var rows=D.ul_buckets,lab={'<0,5':'Dưới 0,5 phút','0,5-2':'0,5–2 phút','2-5':'2–5 phút','5-15':'5–15 phút','>=15':'Từ 15 phút'};
+  var ml=W<520?104:140,mr=16,rh=44,mt=26,mb=8,H=mt+mb+rh*rows.length,iw=W-ml-mr,max=50;
+  var X=function(v){return ml+iw*v/max;};
+  var s=svgOpen(W,H,'R1 theo nhóm phút tương tác ngày cài');
+  [0,10,20,30,40,50].forEach(function(t){s+='<line class="gl" x1="'+X(t).toFixed(1)+'" x2="'+X(t).toFixed(1)+'" y1="'+(mt-6)+'" y2="'+(H-mb)+'"/><text class="tk" x="'+X(t).toFixed(1)+'" y="12" text-anchor="middle">'+t+'%</text>';});
+  rows.forEach(function(r,i){var y=mt+rh*i+rh/2,hi=r.r1>=19;
+    s+='<text class="lb" x="'+(ml-12)+'" y="'+(y-1)+'" text-anchor="end">'+lab[r.b]+'</text><text class="lb-mut" x="'+(ml-12)+'" y="'+(y+14)+'" text-anchor="end">'+nf(r.share)+'% user</text>';
+    s+='<rect class="'+(hi?'f-acc':'f-mut')+'" x="'+ml+'" y="'+(y-12)+'" width="'+(X(r.r1)-ml).toFixed(1)+'" height="24" rx="3"/>';
+    s+='<text class="lb" style="font-weight:500" x="'+(X(r.r1)+8).toFixed(1)+'" y="'+(y+4)+'">'+nf(r.r1)+'%</text>';
+  });
+  return s+'</svg>';
+});
+mount('c-fn',function(W){
+  var nar=W<520,nm={obd_complete:nar?'Onboarding xong':'Hoàn thành onboarding',color_view:nar?'Vào màn tô':'Vào màn tô tranh',sess_action:nar?'Phiên thao tác tô':'Có phiên thao tác tô',sess_completed:nar?'Tô xong tranh':'Tô xong tranh',palette_save:'Lưu bảng màu',upgrade_click:'Bấm nâng cấp'};
+  var rows=D.ul_funnel.map(function(r){return {label:nm[r.step],sub:nf(r.share)+'% user',a:r.r1_no,b:r.r1_yes};});
+  return dumbbell(W,rows,{ml:W<520?140:170,mr:W<520?44:60,rh:42,min:0,max:45,ticks:[0,10,20,30,40],aCls:'f-n',bCls:'f-acc',aria:'R1 khi có và không có từng bước ngày cài'});
+});
+mount('c-wk',function(W){
+  var m=D.device_week,k=[['IOS|tablet','iOS tablet'],['IOS|mobile','iOS điện thoại'],['ANDROID|tablet','Android tablet'],['ANDROID|mobile','Android điện thoại']];
+  var rows=k.map(function(x){return {label:x[1],sub:'n = '+nu(m[x[0]].W3.nu)+' → '+nu(m[x[0]].W4.nu),a:m[x[0]].W3.r1,b:m[x[0]].W4.r1};});
+  return dumbbell(W,rows,{ml:W<520?140:170,mr:W<520?42:60,rh:44,min:10,max:30,ticks:[10,15,20,25,30],aCls:'f-n',bCls:'f-acc',aria:'R1 theo nhóm máy, hai tuần cuối'});
+});
+mount('c-dc',function(W){
+  var rows=[['iOS ngoài US',D.decomp.seg['iOS ngoài US'].rate],['Android',D.decomp.seg['Android'].rate],['iOS US',D.decomp.seg['US iOS'].rate],['Đổi tỷ trọng giữa các nhóm',D.decomp.mix]];
+  var ml=W<520?132:210,mr=24,rh=38,mt=26,mb=8,H=mt+mb+rh*rows.length,iw=W-ml-mr,min=-2,max=0;
+  var X=function(v){return ml+iw*(v-min)/(max-min);};
+  var s=svgOpen(W,H,'Đóng góp vào mức giảm R1, theo nhóm');
+  [-2,-1.5,-1,-0.5,0].forEach(function(t){s+='<line class="gl" x1="'+X(t).toFixed(1)+'" x2="'+X(t).toFixed(1)+'" y1="'+(mt-6)+'" y2="'+(H-mb)+'"/><text class="tk" x="'+X(t).toFixed(1)+'" y="12" text-anchor="middle">'+nf(t).replace(',0','')+'</text>';});
+  rows.forEach(function(r,i){var y=mt+rh*i+rh/2,mix=i===3;
+    s+='<text class="lb" x="'+(ml-12)+'" y="'+(y+4)+'" text-anchor="end">'+r[0]+'</text>';
+    s+='<rect class="'+(mix?'f-mut':'f-neg')+'" x="'+X(r[1]).toFixed(1)+'" y="'+(y-12)+'" width="'+(X(0)-X(r[1])).toFixed(1)+'" height="24" rx="3"/>';
+    s+='<text class="lb" style="font-weight:500" x="'+(X(r[1])-8).toFixed(1)+'" y="'+(y+4)+'" text-anchor="end">'+nf(r[1])+'</text>';
+  });
+  return s+'</svg>';
+});
+mount('c-tn',function(W){
+  var t=D.tenure_week,rows=[['new','Cài đúng ngày (R1)'],['recent','Cài 1–13 ngày trước'],['older','Cài trước 01/10']].map(function(x){return {label:x[1],a:t[x[0]].W3,b:t[x[0]].W4};});
+  return dumbbell(W,rows,{ml:W<520?140:170,mr:W<520?42:60,rh:42,min:10,max:35,ticks:[10,15,20,25,30,35],aCls:'f-n',bCls:'f-acc',aria:'Quay lại hôm sau theo thâm niên user'});
+});
+mount('c-pd',function(W){
+  var rows=[['Meta',147,222],['TikTok',109,253],['AppLovin',40,143],['Tổng paid',296,618]];
+  var ml=W<520?84:110,mr=16,rh=54,mt=8,mb=8,H=mt+mb+rh*rows.length,iw=W-ml-mr,max=700;
+  var X=function(v){return ml+iw*v/max;};
+  var s=svgOpen(W,H,'Install paid iOS Mỹ theo kênh, hai tuần');
+  rows.forEach(function(r,i){var y=mt+rh*i+rh/2,tot=i===3;
+    s+='<text class="lb'+(tot?'-acc':'')+'" x="'+(ml-12)+'" y="'+(y+4)+'" text-anchor="end">'+r[0]+'</text>';
+    s+='<rect class="f-mut" x="'+ml+'" y="'+(y-18)+'" width="'+(X(r[1])-ml).toFixed(1)+'" height="16" rx="2"/><text class="lb-mut" x="'+(X(r[1])+6).toFixed(1)+'" y="'+(y-5)+'">'+nu(r[1])+'</text>';
+    s+='<rect class="f-acc" x="'+ml+'" y="'+(y+2)+'" width="'+(X(r[2])-ml).toFixed(1)+'" height="16" rx="2"/><text class="lb-acc" x="'+(X(r[2])+6).toFixed(1)+'" y="'+(y+15)+'">'+nu(r[2])+' ('+(r[2]>r[1]?'+':'')+Math.round(100*(r[2]-r[1])/r[1])+'%)</text>';
+  });
+  return s+'</svg>';
+});
+if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  var rvEls=document.querySelectorAll('.fig,.tbl-wrap,.decide');
+  document.documentElement.classList.add('rv-on');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -6% 0px',threshold:0.04});
+  rvEls.forEach(function(el){io.observe(el);});
+  setTimeout(function(){rvEls.forEach(function(el){el.classList.add('in');});},2500);
+}
+var btn=document.getElementById('themeBtn');
+if(btn){btn.addEventListener('click',function(){var root=document.documentElement;var cur=root.getAttribute('data-theme');var dark=cur?cur==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;var next=dark?'light':'dark';root.setAttribute('data-theme',next);try{localStorage.setItem('aa-uq-theme',next);}catch(e){}draws.forEach(function(f){f();});});}
+try{var saved=localStorage.getItem('aa-uq-theme');if(saved){document.documentElement.setAttribute('data-theme',saved);}}catch(e){}
+})();
+</script>
+</body>
+</html>
