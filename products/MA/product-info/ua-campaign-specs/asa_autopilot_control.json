@@ -1,0 +1,205 @@
+{
+  "_doc": "Control ASA Autopilot của MA — BẢN NHÁP chờ LuongTD chốt bằng KICHHOAT. Khuôn: CONTROL_SCHEMA trong scripts/asa_autopilot/model.py; hợp đồng người ↔ máy: docs/asa-autopilot.md §1.",
+  "_draft_basis": "Dựng 07/11/2026 từ asa_campaign_daily_usd_MA_* (Cleaned): 60 ngày 06/09–04/11/2026 chi 4.683,83 USD, 21.652 installs (cột `installs` của Apple = tapInstalls + viewInstalls, GỒM tải lại) → CPI 0,216 USD; T9 chi 2.142,44 USD (CPI 0,210), T10 chi 2.589,10 USD (CPI 0,223). KPI nháp = mức CPI hiện tại làm tròn lên; ngân sách nháp = mức chi T10. Cùng kỳ, `totalNewDownloads` (tải mới) mới có từ cuối T10 nên chưa dùng làm định nghĩa CPI.",
+  "product": "MA",
+  "network": "asa",
+  "status": "DRAFT",
+  "currency": "USD",
+  "org_timezone": "Asia/Ho_Chi_Minh",
+  "org_timezone_evidence": {
+    "timezone": "Asia/Ho_Chi_Minh",
+    "source": "GET https://api.searchads.apple.com/api/v5/acls → org MA: timeZone=Asia/Ho_Chi_Minh, currency=USD; GET https://api.ads.apple.com/v1/ad-accounts/{adAccountId} → timezone=Asia/Ho_Chi_Minh, currency=USD (chìa Read Only của org)",
+    "checked_at": "2026-11-09"
+  },
+  "_org_timezone_note": "Đã đối chiếu 09/11/2026 bằng hai lệnh đọc (v5 /acls + v1 /ad-accounts). Engine chỉ vào LIVE khi org_timezone_evidence.timezone khớp org_timezone.",
+  "kpi_cpi": 0.23,
+  "kpi_cpi_by_market": {},
+  "install_metric": null,
+  "_install_metric_note": "CHƯA CHỐT — người chốt trước KICHHOAT. Engine hiện đọc được 'installs' (cột Apple = tapInstalls + viewInstalls, GỒM tải lại; Brand có ~46% view-through). Còn null thì cổng toàn vẹn 'install_metric' trượt → máy chỉ phanh/giảm, không tăng chi.",
+  "_todo_install_metric": "NGƯỜI CHỐT (Leader ASA) — SPEC v3 §E.3 / §I.1 mục 4: giữ null tới khi chốt định nghĩa lượt tải (tải mới hay gồm tải lại).",
+  "budget_month": {"default": 2600.0},
+  "scope": {"campaign_ids": [], "exclude_campaign_ids": [], "markets": []},
+  "new_campaign_markets": [],
+  "_v3_changes": "13/11/2026 (SPEC v3 §E, gói E): (E1-d) khai loại 23 camp có chi 90 ngày (gồm 12 camp đã dừng, để cửa sổ 28 ngày phân loại đúng; HK_MA_search khai CATEGORY nhưng HK vẫn ngoài phạm vi thị trường) theo bản nháp đã rà ma_structure_draft.json → asa.campaigns; (E.2) structure.template_default 5 nhóm; (E.3) structure.markets JP / VN / TW / US / ID khai đủ, allow_create / allow_split / allow_cross_negative = false lúc dựng — 14/11/2026 MỞ cả 5 (R2/D7: quyền ghi nằm ở chìa trên từng máy; cửa người còn lại là KICHHOAT), competitor_markets auto, install_metric giữ null. structure.allow_test = true theo yêu cầu cơ chế test của LuongTD 11/11/2026 (mỗi test vẫn cần người xác nhận DUYET). Bản máy dựng lại: structure_draft.json cùng thư mục (scripts/autopilot_structure_draft.py --product MA --diff để so). Đổi file này → mã băm đổi → MA về SHADOW, cần KICHHOAT lại.",
+  "type_inference": "declared_then_name",
+  "campaigns": [
+    {"campaign_id": "1537126102", "name_hint": "HK_MA_search", "market": "HK", "type": "CATEGORY", "mixed": true, "_type_why": "HK ngoài danh sách thị trường của MA; keyword chung + brand trộn — giữ để phân loại lịch sử. mixed: số đo chi keyword 90 ngày BRAND 71% · CATEGORY 29% (hai loại ≥ 25%)",
+     "ad_groups": [
+      {"ad_group_id": "1537098385", "name_hint": "Learn"}
+     ]},
+    {"campaign_id": "2144895087", "name_hint": "JP_MA_Duongpa_Category 6/4", "market": "JP", "type": "CATEGORY", "mixed": true, "_type_why": "loại khớp tên camp và keyword bên trong. mixed: chi keyword CATEGORY 66% · ADVANTAGE (keyword bảo vệ 'từ điển') 34% — hai loại ≥ 25%",
+     "ad_groups": [
+      {"ad_group_id": "2151902505", "name_hint": "KW Từ điển", "type_override": "ADVANTAGE", "key_content": "dictionary"},
+      {"ad_group_id": "2151902098", "name_hint": "KW Học từ vựng", "key_content": "learn"},
+      {"ad_group_id": "2151900446", "name_hint": "KW Kanji", "key_content": "kanji"},
+      {"ad_group_id": "2151901054", "name_hint": "Best - VN", "mixed": true},
+      {"ad_group_id": "2151902504", "name_hint": "KW Dịch", "key_content": "translate"}
+     ]},
+    {"campaign_id": "2144894048", "name_hint": "JP_MA_Duongpa_Competitor_16/09", "market": "JP", "type": "COMPETITOR", "mixed": true, "_type_why": "loại khớp tên camp. mixed: chi keyword CATEGORY 56% · COMPETITOR 44% (ad group Learn / Kanji là keyword chung) — hai loại ≥ 25%",
+     "ad_groups": [
+      {"ad_group_id": "2151902714", "name_hint": "Learn"},
+      {"ad_group_id": "2151900721", "name_hint": "Kanji"},
+      {"ad_group_id": "2151903672", "name_hint": "dictionary"}
+     ]},
+    {"campaign_id": "2144894540", "name_hint": "JP_MA_brand_16/10", "market": "JP", "type": "BRAND", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "2151901768", "name_hint": "brand"}
+     ]},
+    {"campaign_id": "1552026758", "name_hint": "JP_MA_Trungdt_Category 6/4", "market": "JP", "type": "CATEGORY", "mixed": true, "_type_why": "loại khớp tên camp và keyword bên trong. mixed: chi keyword CATEGORY 71% · ADVANTAGE (keyword bảo vệ 'từ điển') 29% — hai loại ≥ 25%",
+     "ad_groups": [
+      {"ad_group_id": "2145055720", "name_hint": "KW Học từ vựng", "key_content": "learn"},
+      {"ad_group_id": "2145057190", "name_hint": "KW Từ điển", "type_override": "ADVANTAGE", "key_content": "dictionary"},
+      {"ad_group_id": "2145132548", "name_hint": "KW Kanji", "key_content": "kanji"},
+      {"ad_group_id": "1807322342", "name_hint": "Best - VN", "mixed": true},
+      {"ad_group_id": "2145131960", "name_hint": "KW Dịch", "key_content": "translate"},
+      {"ad_group_id": "2151420069", "name_hint": "Kw tiếng nhật", "mixed": true},
+      {"ad_group_id": "1552918043", "name_hint": "Best - EN", "mixed": true},
+      {"ad_group_id": "2143669943", "name_hint": "Best - zh", "mixed": true},
+      {"ad_group_id": "1807300049", "name_hint": "Best - JP", "mixed": true}
+     ]},
+    {"campaign_id": "2144683550", "name_hint": "JP_MA_Duongpa_Competitor_1609", "market": "JP", "type": "COMPETITOR", "mixed": true, "_type_why": "loại khớp tên camp. mixed: chi keyword CATEGORY 58% · COMPETITOR 42% (ad group Kanji / Learn là keyword chung) — hai loại ≥ 25%",
+     "ad_groups": [
+      {"ad_group_id": "2151113026", "name_hint": "Kanji"},
+      {"ad_group_id": "2151423678", "name_hint": "Learn"},
+      {"ad_group_id": "2151423727", "name_hint": "dictionary"}
+     ]},
+    {"campaign_id": "1803036697", "name_hint": "JP_MA_brand 7/3", "market": "JP", "type": "BRAND", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "1803668149", "name_hint": "brand"}
+     ]},
+    {"campaign_id": "2144893446", "name_hint": "JP_MA_Duongpa_JLPT", "market": "JP", "type": "CATEGORY", "key_content": "jlpt", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "2151902933", "name_hint": "JLPT N3"},
+      {"ad_group_id": "2151902764", "name_hint": "JLPT N4"},
+      {"ad_group_id": "2151902855", "name_hint": "JLPT N5"},
+      {"ad_group_id": "2151903424", "name_hint": "Category JLPT"}
+     ]},
+    {"campaign_id": "2143377248", "name_hint": "JP_MA_JLPT", "market": "JP", "type": "CATEGORY", "key_content": "jlpt", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "2150832226", "name_hint": "JLPT N3"},
+      {"ad_group_id": "2150829471", "name_hint": "JLPT N4"},
+      {"ad_group_id": "2145361313", "name_hint": "Category JLPT"},
+      {"ad_group_id": "2150830439", "name_hint": "JLPT N5"}
+     ]},
+    {"campaign_id": "2142926597", "name_hint": "JP_MA_trungdt_Disco MAX 4/12", "market": "JP", "type": "DISCOVERY", "_type_why": "ad group 'Automated' không có keyword tường minh (0 keyword) → Discovery thật (search match)",
+     "ad_groups": [
+      {"ad_group_id": "2144390870", "name_hint": "Automated", "_search_match": true}
+     ]},
+    {"campaign_id": "2144892897", "name_hint": "TW_MA_Duongpa_Discovery_22/12", "market": "TW", "type": "CATEGORY", "_type_why": "tên 'Discovery' nhưng 5/5 ad group có keyword Broad tường minh, không ad group nào chạy search match → thực chất CATEGORY; ad group 'Competitor …' là COMPETITOR",
+     "ad_groups": [
+      {"ad_group_id": "2151900520", "name_hint": "Category Từ điển", "type_override": "ADVANTAGE", "key_content": "dictionary"},
+      {"ad_group_id": "2151902853", "name_hint": "Competitor Từ điển", "type_override": "COMPETITOR", "key_content": "dictionary"},
+      {"ad_group_id": "2151903324", "name_hint": "Category Dịch", "key_content": "translate"},
+      {"ad_group_id": "2151901515", "name_hint": "Ownership KW"},
+      {"ad_group_id": "2151900720", "name_hint": "Competitor Dịch", "type_override": "COMPETITOR", "key_content": "translate"}
+     ]},
+    {"campaign_id": "2144893741", "name_hint": "TW_MA_Duongpa_Brand 23/12", "market": "TW", "type": "BRAND", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "2151900316", "name_hint": "Brand"}
+     ]},
+    {"campaign_id": "1472499744", "name_hint": "TW_MA_Discovery 22/12", "market": "TW", "type": "CATEGORY", "mixed": true, "_type_why": "như camp nhân bản 2144892897 — đây là camp gốc. mixed: chi keyword ADVANTAGE 48% · CATEGORY 37% · COMPETITOR 15% — hai loại ≥ 25%",
+     "ad_groups": [
+      {"ad_group_id": "1472499764", "name_hint": "Category Từ điển", "type_override": "ADVANTAGE", "key_content": "dictionary"},
+      {"ad_group_id": "2144616332", "name_hint": "Competitor Từ điển", "type_override": "COMPETITOR", "key_content": "dictionary"},
+      {"ad_group_id": "2144923386", "name_hint": "Ownership KW"},
+      {"ad_group_id": "2144615780", "name_hint": "Category Dịch", "key_content": "translate"},
+      {"ad_group_id": "2144615585", "name_hint": "Competitor Dịch"}
+     ]},
+    {"campaign_id": "2143044172", "name_hint": "TW_MA_Brand 23/12", "market": "TW", "type": "BRAND", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "2144629263", "name_hint": "Brand"}
+     ]},
+    {"campaign_id": "2144894493", "name_hint": "US_MA_Duongpa_6/1", "market": "US", "type": "CATEGORY", "mixed": true, "_type_why": "LOẠI KHÔNG RÕ → chỉ được giảm. Chi keyword 90 ngày ADVANTAGE 43% · COMPETITOR 28% · BRAND 23% · CATEGORY 6% (không loại nào ≥ 60%); chi theo ad group: category từ điển 90,33 · brand 38,89 · competitor 11,66 · category 5,70 USD. Khai mixed: lệnh tăng ngân sách / bid ở camp này phải qua LEADER duyệt, máy chỉ tự giảm; 'CATEGORY' chỉ là ô giữ chỗ (không khai ADVANTAGE để không mở ngoại lệ C6 negative keyword cốt lõi). Đề xuất TÁCH (S10 khi mở allow_split US)",
+     "ad_groups": [
+      {"ad_group_id": "2151902932", "name_hint": "category từ điển", "type_override": "ADVANTAGE", "key_content": "dictionary"},
+      {"ad_group_id": "2151900315", "name_hint": "brand", "type_override": "BRAND"},
+      {"ad_group_id": "2151903278", "name_hint": "competitor", "type_override": "COMPETITOR"},
+      {"ad_group_id": "2151902662", "name_hint": "category"}
+     ]},
+    {"campaign_id": "1755558580", "name_hint": "US_MA_Trungdt_6.1", "market": "US", "type": "CATEGORY", "mixed": true, "_type_why": "như camp nhân bản 2144894493 — đây là camp gốc. LOẠI KHÔNG RÕ → chỉ được giảm. Chi keyword 90 ngày COMPETITOR 44% ('jisho …' là đối thủ) · ADVANTAGE 33% · BRAND 14% · CATEGORY 9% (không loại nào ≥ 60%). Khai mixed: tăng phải qua LEADER, máy chỉ tự giảm; 'CATEGORY' chỉ là ô giữ chỗ",
+     "ad_groups": [
+      {"ad_group_id": "2147081840", "name_hint": "category từ điển", "type_override": "ADVANTAGE", "key_content": "dictionary"},
+      {"ad_group_id": "1858927767", "name_hint": "brand", "type_override": "BRAND"},
+      {"ad_group_id": "1858924473", "name_hint": "competitor", "type_override": "COMPETITOR"},
+      {"ad_group_id": "1755653715", "name_hint": "category"}
+     ]},
+    {"campaign_id": "2144894336", "name_hint": "VN_MA_Duongpa_6/4", "market": "VN", "type": "CATEGORY", "_type_why": "tên không chứa cụm loại → UNKNOWN; 2 ad group đều là keyword chung tiếng Việt (học tiếng Nhật / từ điển hiragana, kanji…) → CATEGORY",
+     "ad_groups": [
+      {"ad_group_id": "2151901160", "name_hint": "Kw học tiếng nhật", "key_content": "learn"},
+      {"ad_group_id": "2151901553", "name_hint": "Bestttt", "mixed": true}
+     ]},
+    {"campaign_id": "1552006000", "name_hint": "VN_MA_Trungdt_6/4", "market": "VN", "type": "CATEGORY", "_type_why": "như camp nhân bản 2144894336 — đây là camp gốc",
+     "ad_groups": [
+      {"ad_group_id": "1904147365", "name_hint": "Kw học tiếng nhật", "key_content": "learn"},
+      {"ad_group_id": "1552650911", "name_hint": "Bestttt", "mixed": true}
+     ]},
+    {"campaign_id": "2144893995", "name_hint": "VN_MA_Duongpa_brand 13/3", "market": "VN", "type": "BRAND", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "2151902564", "name_hint": "brand"}
+     ]},
+    {"campaign_id": "2144894693", "name_hint": "VN_MA_Duongpa_Competitors_28/09", "market": "VN", "type": "COMPETITOR", "mixed": true, "_type_why": "loại khớp tên camp. mixed: chi keyword COMPETITOR 62% · CATEGORY 38% — hai loại ≥ 25%",
+     "ad_groups": [
+      {"ad_group_id": "2151900564", "name_hint": "Competitors VN"}
+     ]},
+    {"campaign_id": "1806772006", "name_hint": "VN_MA_brand 13/3", "market": "VN", "type": "BRAND", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "1806759133", "name_hint": "brand"}
+     ]},
+    {"campaign_id": "2144767763", "name_hint": "VN_MA_Duongpa_Competitors_2809", "market": "VN", "type": "COMPETITOR", "mixed": true, "_type_why": "loại khớp tên camp. mixed: chi keyword COMPETITOR 67% · CATEGORY 33% — hai loại ≥ 25%",
+     "ad_groups": [
+      {"ad_group_id": "2151424759", "name_hint": "Competitors VN"}
+     ]},
+    {"campaign_id": "2145055324", "name_hint": "VN_MA_Duongpa_Broad_JLPT_0511", "market": "VN", "type": "CATEGORY", "key_content": "jlpt", "_type_why": "loại khớp tên camp và keyword bên trong",
+     "ad_groups": [
+      {"ad_group_id": "2152550351", "name_hint": "JLPT Generic"},
+      {"ad_group_id": "2152549514", "name_hint": "JLPT cấp độ"}
+     ]}
+  ],
+  "_campaigns_source": "products/MA/Raw Data/UA/Paid Ads/Cleaned/asa_campaign_daily_usd_MA_* + asa_adgroup_daily_usd_MA_* + asa_api_keywords_MA_* (90 ngày tới 06/11/2026) + ASA/asa_change_history_173550_MA_* — bản nháp đã rà ma_structure_draft.json (SPEC v3 §E.1 E1-d). Bộ dựng nháp xếp loại theo tỉ trọng chi keyword còn đánh dấu 'trộn' (≥ 2 loại cùng ≥ 25% chi) cho 1537126102, 2144895087, 2144894048, 1552026758, 2144683550, 1472499744, 2144894493, 1755558580, 2144894693, 2144767763 — 14/11/2026 (vá phản biện structure R1) đã khai `mixed: true` cho đủ 10 camp này theo số đo chi keyword (đọc lại bằng `scripts/autopilot_structure_draft.py --product MA --network asa --diff --today 2026-11-07`): lệnh tăng ngân sách / bid ở camp trộn phải qua LEADER duyệt, máy chỉ tự giảm; camp trộn không nhận keyword hái (S1) và không bị khử trùng (S12). Hai camp US (2144894493, 1755558580) loại KHÔNG RÕ (CATEGORY chỉ 6–9% chi) — 'CATEGORY' chỉ là ô giữ chỗ. Đây vẫn là bản DRAFT: người duyệt (leader ASA) xem lại từng camp; muốn camp nào được máy tự tăng thì bỏ `mixed` của camp đó.",
+  "structure": {
+    "markets": {
+      "JP": {"allow_create": true, "allow_split": true, "allow_cross_negative": true},
+      "VN": {"allow_create": true, "allow_split": true, "allow_cross_negative": true},
+      "TW": {"allow_create": true, "allow_split": true, "allow_cross_negative": true},
+      "US": {"allow_create": true, "allow_split": true, "allow_cross_negative": true},
+      "ID": {"allow_create": true, "allow_split": true, "allow_cross_negative": true},
+      "_todo": "14/11/2026 (R2/D7 — quyền thật nằm ở CHÌA ghi trên từng máy): mở dựng khuôn / tách camp trộn / negative chéo cho cả 5 thị trường. Đổi file = mã khoá control đổi → máy đang giữ khoá ASA MA tự gửi thư KICHHOAT 1/2 + 2/2; LuongTD xác nhận lần cuối qua thư. Mở = máy được tạo camp (PAUSED rồi bật), tiêu quỹ trong trần; muốn đóng một thị trường thì đặt lại false.",
+      "_out_of_scope": "HK: camp HK_MA_search dừng 26/10/2026; HK không có trong markets của sản phẩm"
+    },
+    "template_default": {"BRAND": "required", "COMPETITOR": "required", "CATEGORY": "required", "ADVANTAGE": "required", "DISCOVERY": "required"},
+    "_template_why": "Khuôn 5 nhóm × thị trường (SPEC v3 §C.4.2) theo bản nháp: COMPETITOR required vì MA đang chi cho keyword đối thủ ở JP / VN / TW / US. Chỉ có hiệu lực ở thị trường allow_create = true (14/11/2026: cả 5 thị trường).",
+    "competitor_markets": "auto",
+    "allow_test": true,
+    "_allow_test_why": "LuongTD yêu cầu cơ chế test key content khi người yêu cầu (11/11/2026); mỗi test vẫn phải có thư TEST + người xác nhận DUYET, ngân sách ≤ quỹ chung 20% của thị trường.",
+    "rebuild_after_human_pause": false
+  },
+  "hold": [],
+  "bot_user_ids": [],
+  "_bot_user_ids_note": "Điền modifiedBy (userId Apple Ads) của user API ghi riêng cho bot khi có chìa — đối soát tách máy ↔ người dựa vào đây. Từ 14/11/2026 (D7) KHÔNG bắt buộc: bot_user_ids hiệu lực = danh sách này ∪ userId chìa ghi của máy đang giữ khoá (GET /me, cache .autopilot-runtime/asa/bot_user_ids.json) ∪ bot máy giữ khoá trước (dòng IMPORT khi bàn giao sổ).",
+  "approvers": {"leader": ["AnhBTN"], "owner": ["LuongTD"]},
+  "report_recipients": ["TrungDT", "DuongPA", "AnhBTN"],
+  "recipients": {"to": ["TrungDT", "DuongPA", "AnhBTN"], "cc": ["NinhLT", "LuongTD"]},
+  "notes": "Người duyệt và người nhận lấy theo config/team-roster.md (Leader MKT + UA phụ trách MA; tên camp ASA của MA mang tên TrungDT/DuongPA). Quy tắc thư (LuongTD 11/11/2026): To người phụ trách UA + Leader MKT, Cc NinhLT + LuongTD; LuongTD còn được Cc mọi thư và duyệt mọi thứ qua khối approval_people của config/autopilot_core.json. LuongTD đổi được trước khi KICHHOAT.",
+  "value_guard": {
+    "_doc": "LTV/CAC cấp thị trường (SPEC v2 §C, rep_37) — BẢN NHÁP dựng 11/11/2026. LTV/CAC = Σ Re ÷ Σ ME tổng (= 1 ÷ Me/Re) của thị trường, cửa sổ 28 ngày kết thúc D−3. Mục tiêu suy từ Me/Re KPI: 1 ÷ (Me/Re KPI × ads_share) vì Me KPI gồm Lương NS/Tool/Booking/Branding/Thuế còn ME BusMetrics theo nền tảng chỉ gồm quảng cáo + thuế.",
+    "_disabled_reason": "Bản nháp chờ LuongTD chốt: (1) Me/Re KPI theo thị trường ở bản Ver2 chỉ có số cả năm, không có theo tháng; (2) ads_share lấy từ cơ cấu chi bản V1 (§3), bản Ver2 không có cơ cấu chi theo thị trường; (3) với số T10/2026, bật ngay sẽ siết trần chi JP và VN về mức thấp nhất vì doanh thu hụt kế hoạch — cần chốt KPI nào thắng khi Me/Re và volume mâu thuẫn; (4) cần 2–4 tuần chỉ tính để xem độ nhiễu.",
+    "_sources": [
+      "me_re_kpi: products/MA/product-info/kpi-targets-2026.md §0A, bảng 'Theo thị trường — Re KPI T7–T12 và cả năm', cột 'Me/Re cả năm' (tab Final KPI 2026 Ver2, đọc 28/10/2026): JP 19,1% · VN 18,6% · TW 52,5% · ID 46,2% · US 60,3%",
+      "ads_share: products/MA/product-info/kpi-targets-2026.md §3, bảng 'Cơ cấu chi phí theo thị trường' (bản V1): ME Ads + Thuế = JP 67,7+5,2 · VN 40,0+3,8 · TW 73,9+5,5 · ID 59,6+3,9 · US 90,8+3,1 (%)",
+      "kpi_re_basis 're': Re KPI gồm Admob (§3 'Cơ cấu doanh thu theo thị trường' có cột Admob)"
+    ],
+    "enabled": false,
+    "metric": "ltv_cac",
+    "scope": "market",
+    "revenue_basis": "re",
+    "cost_basis": "ads_only",
+    "platforms": ["iOS", "Adr", "Web"],
+    "derive_from_me_re": {
+      "me_re_kpi": {"JP": {"2026": 0.191}, "VN": {"2026": 0.186}, "TW": {"2026": 0.525}, "ID": {"2026": 0.462}, "US": {"2026": 0.603}},
+      "kpi_me_basis": "total_me",
+      "kpi_re_basis": "re",
+      "ads_share": {"JP": 0.729, "VN": 0.438, "TW": 0.794, "ID": 0.635, "US": 0.939},
+      "source": "products/MA/product-info/kpi-targets-2026.md §0A (Me/Re cả năm theo thị trường, tab Final KPI 2026 Ver2) + §3 (cơ cấu chi phí theo thị trường, bản V1: ME Ads + Thuế)"
+    }
+  }
+}

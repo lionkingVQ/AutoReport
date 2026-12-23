@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOPIK Monthly Review — Tháng 4/2026</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; font-size: 14px; color: #1e293b; background: #f8fafc; line-height: 1.5; }
+  .header { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,.15); flex-wrap: wrap; gap: 10px; }
+  .header-left h1 { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+  .header-left p { font-size: 12px; opacity: .8; }
+  .status-badge { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.3); }
+  .tab-nav { background: white; border-bottom: 2px solid #e2e8f0; padding: 0 16px; display: flex; gap: 0; overflow-x: auto; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 4px rgba(0,0,0,.06); }
+  .tab-btn { padding: 12px 16px; border: none; background: none; cursor: pointer; font-size: 13px; font-weight: 500; color: #64748b; border-bottom: 3px solid transparent; white-space: nowrap; transition: color .15s, border-color .15s; }
+  .tab-btn:hover { color: #3b82f6; }
+  .tab-btn.active { color: #1e40af; border-bottom-color: #1e40af; font-weight: 700; }
+  .tab-content { display: none; padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+  .card { background: white; border-radius: 10px; border: 1px solid #e2e8f0; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .card-title { font-size: 14px; font-weight: 700; color: #1e293b; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #f1f5f9; }
+  .table-wrapper { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: #f8fafc; padding: 8px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+  td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fafc; }
+  .tr { text-align: right; } .tc { text-align: center; }
+  .tg { color: #16a34a; font-weight: 700; } .ty { color: #d97706; font-weight: 700; } .tr2 { color: #dc2626; font-weight: 700; } .tb { color: #2563eb; font-weight: 600; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .bg { background: #dcfce7; color: #15803d; } .by { background: #fef9c3; color: #a16207; } .br { background: #fee2e2; color: #b91c1c; } .bo { background: #ffedd5; color: #c2410c; } .bb { background: #dbeafe; color: #1d4ed8; } .bgy { background: #f1f5f9; color: #475569; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi-card { background: white; border-radius: 10px; border: 1px solid #e2e8f0; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .kpi-label { font-size: 11px; color: #64748b; font-weight: 500; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi-value { font-size: 20px; font-weight: 800; margin-bottom: 2px; }
+  .kpi-meta { font-size: 11px; color: #94a3b8; }
+  .kpi-vs { font-size: 12px; font-weight: 600; margin-top: 4px; }
+  .chart-box { background: white; border-radius: 10px; border: 1px solid #e2e8f0; padding: 16px; margin-bottom: 16px; }
+  .chart-title { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+  .platform-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .platform-card { background: #f8fafc; border-radius: 8px; padding: 12px 14px; border: 1px solid #e2e8f0; text-align: center; }
+  .platform-name { font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 6px; }
+  .platform-users { font-size: 18px; font-weight: 800; color: #1e40af; }
+  .platform-stat { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .insight-list { list-style: none; }
+  .insight-item { display: flex; gap: 10px; padding: 10px 12px; margin-bottom: 8px; background: #f8fafc; border-radius: 8px; border-left: 4px solid #3b82f6; }
+  .insight-num { font-size: 12px; font-weight: 700; color: #3b82f6; min-width: 20px; }
+  .insight-text { font-size: 13px; color: #334155; }
+  .disc-item { display: flex; gap: 10px; padding: 10px 12px; margin-bottom: 8px; background: #f0fdf4; border-radius: 8px; border-left: 4px solid #22c55e; }
+  .disc-icon { font-size: 16px; min-width: 24px; }
+  .issue-card { border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid; }
+  .ic-cr { background: #fff1f2; border-color: #fecaca; }
+  .ic-hi { background: #fff7ed; border-color: #fed7aa; }
+  .ic-me { background: #fffbeb; border-color: #fde68a; }
+  .ic-lo { background: #f0fdf4; border-color: #bbf7d0; }
+  .issue-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .issue-title { font-size: 13px; font-weight: 700; }
+  .issue-body { font-size: 12px; color: #475569; line-height: 1.6; }
+  .issue-fix { margin-top: 6px; font-size: 12px; color: #0f766e; font-weight: 500; }
+  .plan-hdr { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 10px; padding: 8px 12px; border-radius: 8px; }
+  .p1h { background: #fee2e2; color: #b91c1c; } .p2h { background: #fef9c3; color: #a16207; } .p3h { background: #dbeafe; color: #1d4ed8; }
+  .plan-item { display: flex; gap: 10px; padding: 10px 12px; margin-bottom: 6px; background: white; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 13px; }
+  .plan-item-body .title { font-weight: 600; color: #1e293b; } .plan-item-body .desc { color: #64748b; font-size: 12px; margin-top: 2px; }
+  .funnel { display: flex; flex-direction: column; gap: 8px; max-width: 500px; }
+  .funnel-step { display: flex; align-items: center; gap: 10px; }
+  .funnel-bar-wrap { flex: 1; height: 28px; background: #f1f5f9; border-radius: 4px; overflow: hidden; }
+  .funnel-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; min-width: 20px; }
+  .funnel-lbl { font-size: 11px; font-weight: 600; color: white; }
+  .funnel-meta { font-size: 11px; color: #64748b; min-width: 120px; text-align: right; }
+  .filter-grp { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filter-btn { padding: 4px 12px; border-radius: 16px; border: 1px solid #e2e8f0; background: white; font-size: 12px; cursor: pointer; color: #475569; transition: all .15s; }
+  .filter-btn.active { background: #1e40af; color: white; border-color: #1e40af; }
+  .divider { height: 1px; background: #e2e8f0; margin: 16px 0; }
+  .review-quote { background: #f8fafc; border-left: 3px solid #3b82f6; padding: 10px 12px; border-radius: 0 6px 6px 0; margin-bottom: 8px; font-size: 12px; color: #334155; font-style: italic; }
+  .review-meta { font-size: 11px; color: #94a3b8; margin-top: 4px; font-style: normal; }
+  .store-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .store-card { background: white; border-radius: 10px; border: 1px solid #e2e8f0; padding: 14px; }
+  .store-name { font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+  .store-rating { font-size: 28px; font-weight: 800; color: #f59e0b; }
+  .stars { color: #f59e0b; font-size: 14px; }
+  .ctx-card { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; }
+  .ctx-title { font-size: 13px; font-weight: 700; color: #1e40af; margin-bottom: 8px; }
+  @media (max-width:640px) { .header { flex-direction: column; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } .store-grid, .platform-grid { grid-template-columns: 1fr; } }
+  @media print { .tab-nav { display:none; } .tab-content { display:block !important; page-break-before: always; } .tab-content:first-child { page-break-before: auto; } body { background: white; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>📊 Migii TOPIK — Review Tháng 4/2026</h1>
+    <p>Cập nhật: 2026-05-05 · GA4 TOPIK property (Apr 1–30) + Quarterly Report Excel + Google Play</p>
+  </div>
+  <div class="status-badge">🟡 Trung bình</div>
+</div>
+
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('metrics',this)">📊 Metrics</button>
+  <button class="tab-btn" onclick="switchTab('actions',this)">✅ Review Actions</button>
+  <button class="tab-btn" onclick="switchTab('user',this)">👥 User</button>
+  <button class="tab-btn" onclick="switchTab('insights',this)">💡 Insights</button>
+  <button class="tab-btn" onclick="switchTab('discovery',this)">🔍 Discovery</button>
+  <button class="tab-btn" onclick="switchTab('issues',this)">⚠️ Issues</button>
+  <button class="tab-btn" onclick="switchTab('plan',this)">📅 Plan</button>
+</nav>
+
+<!-- TAB 1: METRICS -->
+<div id="tab-metrics" class="tab-content active">
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Doanh thu</div><div class="kpi-value ty">505.3M</div><div class="kpi-meta">Target: 534.8M VND</div><div class="kpi-vs ty">94.5% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">CR</div><div class="kpi-value tg">2.50%</div><div class="kpi-meta">Target: 1.65%</div><div class="kpi-vs tg">✅ 151.5% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">MAU (GA4)</div><div class="kpi-value tb">65,518</div><div class="kpi-meta">T3: 67,101</div><div class="kpi-vs ty">-2.4% MoM · +3.5% YoY</div></div>
+    <div class="kpi-card"><div class="kpi-label">ARPPU</div><div class="kpi-value ty">693K</div><div class="kpi-meta">Target: 717K VND</div><div class="kpi-vs ty">96.6% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">D30 Retention</div><div class="kpi-value tr2">1.80%</div><div class="kpi-meta">Target: 3.0%</div><div class="kpi-vs tr2">60% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">D7 Retention</div><div class="kpi-value tr2">4.92%</div><div class="kpi-meta">Target: 7.0%</div><div class="kpi-vs tr2">70.3% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">D1 Retention</div><div class="kpi-value tr2">17.93%</div><div class="kpi-meta">Target: 25%</div><div class="kpi-vs tr2">71.7% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">TOS</div><div class="kpi-value tr2">13.18 phút</div><div class="kpi-meta">Target: 18 phút</div><div class="kpi-vs tr2">73.2% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">LTV/CAC</div><div class="kpi-value tr2">3.82</div><div class="kpi-meta">Target: 5.0</div><div class="kpi-vs tr2">76.4% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg Session (GA4)</div><div class="kpi-value tb">31m46s</div><div class="kpi-meta">T3: 31m49s</div><div class="kpi-vs tg">-0.1% MoM · ổn định</div></div>
+    <div class="kpi-card"><div class="kpi-label">App Rating</div><div class="kpi-value ty">4.5 ⭐</div><div class="kpi-meta">Target: 4.6 (Android: 5,440 reviews)</div><div class="kpi-vs ty">97.8% target</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total User mới</div><div class="kpi-value tr2">28,476</div><div class="kpi-meta">Target: 44,035</div><div class="kpi-vs tr2">64.7% target · -16% YoY</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Chi tiết KPI — vs Target / MoM / YoY</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Chỉ số</th><th class="tr">Mục tiêu</th><th class="tr">Thực đạt</th><th class="tr">T3/2026</th><th class="tr">T4/2025</th><th class="tc">vs Target</th><th class="tc">MoM</th><th class="tc">YoY</th></tr></thead>
+        <tbody>
+          <tr><td>Doanh thu (VND)</td><td class="tr">534,763,905</td><td class="tr"><b>505,256,598</b></td><td class="tr">644,041,014</td><td class="tr">396,171,099</td><td class="tc"><span class="badge by">94.5%</span></td><td class="tc">-21.5%</td><td class="tc tg">+27.5%</td></tr>
+          <tr><td>Total User mới</td><td class="tr">44,035</td><td class="tr"><b>28,476</b></td><td class="tr">29,755</td><td class="tr">33,880</td><td class="tc"><span class="badge br">64.7%</span></td><td class="tc">-4.3%</td><td class="tc tr2">-16.0%</td></tr>
+          <tr><td>CR</td><td class="tr">1.65%</td><td class="tr"><b>2.50%</b></td><td class="tr">2.92%</td><td class="tr">1.42%</td><td class="tc"><span class="badge bg">✅ 151.5%</span></td><td class="tc">-14.4%</td><td class="tc tg">+76.1%</td></tr>
+          <tr><td>ARPPU (VND)</td><td class="tr">717,125</td><td class="tr"><b>692,957</b></td><td class="tr">741,129</td><td class="tr">789,801</td><td class="tc"><span class="badge by">96.6%</span></td><td class="tc">-6.5%</td><td class="tc tr2">-12.3%</td></tr>
+          <tr><td>LTV/CAC</td><td class="tr">5.0</td><td class="tr"><b>3.82</b></td><td class="tr">4.49</td><td class="tr">3.16</td><td class="tc"><span class="badge br">76.4%</span></td><td class="tc">-14.9%</td><td class="tc tg">+20.9%</td></tr>
+          <tr><td>D1 Retention</td><td class="tr">25%</td><td class="tr"><b>17.93%</b></td><td class="tr">18.77%</td><td class="tr">16.72%</td><td class="tc"><span class="badge br">71.7%</span></td><td class="tc">-4.5%</td><td class="tc tg">+7.2%</td></tr>
+          <tr><td>D7 Retention</td><td class="tr">7%</td><td class="tr"><b>4.92%</b></td><td class="tr">5.67%</td><td class="tr">4.34%</td><td class="tc"><span class="badge br">70.3%</span></td><td class="tc">-13.2%</td><td class="tc tg">+13.4%</td></tr>
+          <tr><td>D30 Retention</td><td class="tr">3%</td><td class="tr"><b>1.80%</b></td><td class="tr">2.33%</td><td class="tr">1.84%</td><td class="tc"><span class="badge br">60.0%</span></td><td class="tc">-22.7%</td><td class="tc tr2">-2.2%</td></tr>
+          <tr><td>TOS (phút)</td><td class="tr">18</td><td class="tr"><b>13.18</b></td><td class="tr">13.76</td><td class="tr">14.63</td><td class="tc"><span class="badge br">73.2%</span></td><td class="tc">-4.2%</td><td class="tc tr2">-9.9%</td></tr>
+          <tr><td>MAU (GA4)</td><td class="tr">—</td><td class="tr"><b>65,518</b></td><td class="tr">67,101</td><td class="tr">63,311</td><td class="tc"><span class="badge bb">—</span></td><td class="tc">-2.4%</td><td class="tc tg">+3.5%</td></tr>
+          <tr><td>Avg Session (GA4)</td><td class="tr">—</td><td class="tr"><b>31m46s</b></td><td class="tr">31m49s</td><td class="tr">—</td><td class="tc">—</td><td class="tc tg">-0.1%</td><td class="tc">—</td></tr>
+          <tr><td>App Rating</td><td class="tr">4.6</td><td class="tr"><b>4.5 ⭐</b></td><td class="tr">4.52</td><td class="tr">4.54</td><td class="tc"><span class="badge by">97.8%</span></td><td class="tc">-0.4%</td><td class="tc tr2">-0.9%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Feature Engagement Summary (% of 65,518 MAU)</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Feature</th><th class="tc">Adoption % MAU</th><th class="tc">Benchmark</th><th class="tc">Đánh giá</th><th>Nhận xét</th></tr></thead>
+        <tbody>
+          <tr><td>Home Screen</td><td class="tc"><b>73.6%</b></td><td class="tc">—</td><td class="tc">🟢</td><td>Baseline — ổn định</td></tr>
+          <tr><td>Theory / Vocabulary</td><td class="tc"><b>39.9%</b></td><td class="tc">>35%</td><td class="tc">🟢</td><td>Core engagement loop. click_explain_of_kind 24.9x/user</td></tr>
+          <tr><td>Roadmap</td><td class="tc"><b>23.2%</b></td><td class="tc">>20%</td><td class="tc">🟡</td><td>Adoption ok nhưng daily depth chỉ 5.3%</td></tr>
+          <tr><td>Exam / Mock Test</td><td class="tc"><b>25.7%</b></td><td class="tc">>35% (JLPT 60%)</td><td class="tc">🔴</td><td>Adoption thấp hơn benchmark đáng kể</td></tr>
+          <tr><td>Practice (Luyện tập)</td><td class="tc"><b>~20%</b></td><td class="tc">>25%</td><td class="tc">🟡</td><td>Click home cao nhưng drop ~50% khi start</td></tr>
+          <tr><td>Premium Interest</td><td class="tc"><b>16.3%</b></td><td class="tc">>15%</td><td class="tc">🟡</td><td>Interest ok, drop 36% trước payment screen</td></tr>
+          <tr><td>Video Learning</td><td class="tc"><b>14.4%</b></td><td class="tc">—</td><td class="tc">🟡</td><td>Đang grow — tháng 3 đạt 21.6%, T4 dip nhẹ (off-season)</td></tr>
+          <tr><td>TOPIK Arena</td><td class="tc"><b>16.5%</b></td><td class="tc">—</td><td class="tc">🔴</td><td>Click cao, 0 conversion 2 tháng liên tiếp</td></tr>
+          <tr><td>EPS Module</td><td class="tc"><b>7.3%</b></td><td class="tc">>10%</td><td class="tc">🟡</td><td>Tăng sau tách gói, activation còn thấp</td></tr>
+          <tr><td>miA bundle (pre-launch)</td><td class="tc"><b>2.8%</b></td><td class="tc">—</td><td class="tc">🟡</td><td>1,818 users thấy màn pre-launch — warm audience</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: REVIEW ACTIONS -->
+<div id="tab-actions" class="tab-content">
+  <div class="filter-grp">
+    <button class="filter-btn active" onclick="filterActions('all',this)">Tất cả (8)</button>
+    <button class="filter-btn" onclick="filterActions('done',this)">✅ Done (7)</button>
+    <button class="filter-btn" onclick="filterActions('cancel',this)">❌ Cancel (1)</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Review Actions tháng 4/2026 — 7/8 Done · 2/7 đạt kết quả</div>
+    <div class="table-wrapper">
+      <table id="actions-table">
+        <thead><tr><th>#</th><th>Task</th><th>Nhóm KPI</th><th class="tc">Status</th><th>Kết quả</th><th>Review</th><th>Next Steps</th></tr></thead>
+        <tbody>
+          <tr data-status="done"><td>1</td><td><b>Thay UI app Ver 1</b> (Pro5, Theory)</td><td><span class="badge bb">Retention</span></td><td class="tc">✅ Done</td><td>Chưa đo lường — live từ 09/04</td><td>Cần đợi đủ data 2 tháng để đánh giá impact lên RR và TOS</td><td>Theo dõi D1/D7 và TOS tháng 5–6</td></tr>
+          <tr data-status="done"><td>2</td><td><b>Đề dự đoán kỳ 106</b></td><td><span class="badge bg">CR</span></td><td class="tc">✅ Done</td><td>❌ 27 đơn (target 32)</td><td>Kỳ 106 có seasonality thấp hơn kỳ 105. User thi tập trung T1 và T3</td><td>Tiếp tục kỳ 107 (T7), mở bán gần ngày thi hơn</td></tr>
+          <tr data-status="done"><td>3</td><td><b>Đấu trường TOPIK phase 2</b></td><td><span class="badge bg">CR</span></td><td class="tc">✅ Done</td><td>❌ 1,300 lượt · <b>0 conversion</b></td><td>Đã bỏ chặn flow nhưng vẫn không tạo FOMO/urgency push purchase</td><td>Thêm CTA mạnh ở màn end. Pause feature</td></tr>
+          <tr data-status="done"><td>4</td><td><b>Gói bán AI học qua video</b></td><td><span class="badge bg">CR</span></td><td class="tc">✅ Done</td><td>❌ <b>1 lượt bán</b></td><td>Seeding chưa đủ, value prop chưa rõ với user</td><td>Cân nhắc gộp vào gói miA thay vì standalone</td></tr>
+          <tr data-status="done"><td>5</td><td><b>Tách gói bán EPS</b></td><td><span class="badge bg">CR</span></td><td class="tc">✅ Done</td><td>⚠️ <b>10 đơn EPS</b> sau nửa tháng</td><td>Tách gói giúp EPS visible hơn. 4,775 users engage với EPS (GA4)</td><td>MKT push traffic vào EPS. Product check onboarding EPS</td></tr>
+          <tr data-status="done"><td>6</td><td><b>Refactor code</b></td><td><span class="badge bgy">Tech</span></td><td class="tc">✅ Done</td><td>—</td><td>Tech task hoàn thành</td><td>Theo dõi ANRs, crash rate Firebase/Play Console T5</td></tr>
+          <tr data-status="done"><td>7</td><td><b>Update câu bản quyền Yonsei</b></td><td><span class="badge bgy">Quality</span></td><td class="tc">✅ Done</td><td>✅ <b>130 → 0 câu vi phạm</b></td><td>Hoàn thành sạch</td><td>Thiết lập checklist bản quyền cho content mới</td></tr>
+          <tr data-status="cancel"><td>8</td><td><b>Sổ tay từ vựng</b></td><td><span class="badge br">TOS</span></td><td class="tc">❌ Cancel</td><td>—</td><td>Cancel do ưu tiên resource</td><td>Đánh giá lại Q3 nếu TOS vẫn là vấn đề</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Tổng tasks</div><div class="kpi-value">8</div></div>
+    <div class="kpi-card"><div class="kpi-label">Done</div><div class="kpi-value tg">7</div></div>
+    <div class="kpi-card"><div class="kpi-label">Cancel</div><div class="kpi-value tr2">1</div></div>
+    <div class="kpi-card"><div class="kpi-label">Đạt kết quả</div><div class="kpi-value ty">2/7</div><div class="kpi-meta">Yonsei ✅ · EPS tín hiệu ⚠️</div></div>
+  </div>
+</div>
+
+<!-- TAB 3: USER -->
+<div id="tab-user" class="tab-content">
+  <div class="card">
+    <div class="card-title">Platform Split — Device Category (GA4 April 2026)</div>
+    <div class="platform-grid">
+      <div class="platform-card"><div class="platform-name">📱 Mobile</div><div class="platform-users">53,310</div><div class="platform-stat">81.4% MAU · 78% engagement</div><div class="platform-stat" style="font-weight:700;color:#1e293b">31m33s avg session</div></div>
+      <div class="platform-card" style="border-color:#22c55e;background:#f0fdf4"><div class="platform-name">📟 Tablet ⭐</div><div class="platform-users" style="color:#16a34a">6,375</div><div class="platform-stat">9.7% MAU · 85% engagement</div><div class="platform-stat" style="font-weight:700;color:#15803d">49m2s avg session</div></div>
+      <div class="platform-card" style="border-color:#fecaca"><div class="platform-name">🖥️ Desktop</div><div class="platform-users" style="color:#dc2626">5,823</div><div class="platform-stat">8.9% MAU · 62% engagement</div><div class="platform-stat" style="font-weight:700;color:#dc2626">11m36s avg session ⚠️</div></div>
+    </div>
+    <p style="font-size:12px;color:#64748b;margin-top:10px;">iOS: 35,158 users (82% eng · 40m6s) · Android: 21,027 (77% · 26m29s) · Web: 9,471 (60% · 9m56s)</p>
+  </div>
+
+  <!-- DAU Trend Chart -->
+  <div class="chart-box">
+    <div class="chart-title">Daily Active Users — Tháng 4/2026 · Peak: 5,482 (Apr 7) → End: 3,545 (Apr 30) = -35.3%</div>
+    <svg viewBox="0 0 760 185" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+      <!-- Grid lines -->
+      <line x1="45" y1="15" x2="745" y2="15" stroke="#f1f5f9" stroke-width="1"/>
+      <line x1="45" y1="47" x2="745" y2="47" stroke="#f1f5f9" stroke-width="1"/>
+      <line x1="45" y1="80" x2="745" y2="80" stroke="#f1f5f9" stroke-width="1"/>
+      <line x1="45" y1="112" x2="745" y2="112" stroke="#f1f5f9" stroke-width="1"/>
+      <line x1="45" y1="145" x2="745" y2="145" stroke="#e2e8f0" stroke-width="1"/>
+      <!-- Y axis labels -->
+      <text x="40" y="18" text-anchor="end" font-size="10" fill="#94a3b8">5,500</text>
+      <text x="40" y="50" text-anchor="end" font-size="10" fill="#94a3b8">5,000</text>
+      <text x="40" y="83" text-anchor="end" font-size="10" fill="#94a3b8">4,500</text>
+      <text x="40" y="115" text-anchor="end" font-size="10" fill="#94a3b8">4,000</text>
+      <text x="40" y="148" text-anchor="end" font-size="10" fill="#94a3b8">3,500</text>
+      <!-- Area fill -->
+      <path d="M45,145 L45,22 L69,21 L93,72 L117,78 L142,62 L166,26 L190,15 L214,21 L238,22 L262,35 L286,40 L310,75 L334,57 L359,39 L383,36 L407,57 L431,73 L455,100 L479,82 L503,72 L527,86 L551,84 L576,94 L600,106 L624,127 L648,110 L672,98 L696,80 L720,109 L744,145 Z"
+        fill="#dbeafe" opacity="0.6"/>
+      <!-- Line -->
+      <polyline points="45,22 69,21 93,72 117,78 142,62 166,26 190,15 214,21 238,22 262,35 286,40 310,75 334,57 359,39 383,36 407,57 431,73 455,100 479,82 503,72 527,86 551,84 576,94 600,106 624,127 648,110 672,98 696,80 720,109 744,145"
+        fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <!-- Peak dot and label -->
+      <circle cx="190" cy="15" r="5" fill="#ef4444"/>
+      <text x="195" y="12" font-size="10" fill="#ef4444" font-weight="bold">Peak 5,482 (Apr 7)</text>
+      <!-- End dot and label -->
+      <circle cx="744" cy="145" r="5" fill="#dc2626"/>
+      <text x="705" y="162" font-size="10" fill="#dc2626" font-weight="bold">End 3,545 (Apr 30)</text>
+      <!-- X axis labels -->
+      <text x="45" y="165" text-anchor="middle" font-size="10" fill="#94a3b8">Apr 1</text>
+      <text x="166" y="165" text-anchor="middle" font-size="10" fill="#94a3b8">Apr 6</text>
+      <text x="310" y="165" text-anchor="middle" font-size="10" fill="#94a3b8">Apr 12</text>
+      <text x="455" y="165" text-anchor="middle" font-size="10" fill="#94a3b8">Apr 18</text>
+      <text x="600" y="165" text-anchor="middle" font-size="10" fill="#94a3b8">Apr 24</text>
+      <text x="744" y="165" text-anchor="middle" font-size="10" fill="#94a3b8">Apr 30</text>
+      <!-- Week boundaries -->
+      <line x1="213" y1="15" x2="213" y2="145" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="382" y1="15" x2="382" y2="145" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+      <line x1="551" y1="15" x2="551" y2="145" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>
+      <text x="130" y="178" text-anchor="middle" font-size="9" fill="#94a3b8">W1 ~5,077</text>
+      <text x="297" y="178" text-anchor="middle" font-size="9" fill="#94a3b8">W2 ~5,089</text>
+      <text x="466" y="178" text-anchor="middle" font-size="9" fill="#94a3b8">W3 ~4,626</text>
+      <text x="647" y="178" text-anchor="middle" font-size="9" fill="#94a3b8">W4 ~4,128</text>
+    </svg>
+  </div>
+
+  <!-- Retention Funnel -->
+  <div class="card">
+    <div class="card-title">Retention Funnel vs Target</div>
+    <div class="funnel">
+      <div class="funnel-step">
+        <div style="min-width:60px;font-size:12px;font-weight:600;color:#475569">D1</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:71.7%;background:#3b82f6"><span class="funnel-lbl">17.93%</span></div></div>
+        <div class="funnel-meta">Target 25% · <span class="tr2">71.7%</span></div>
+      </div>
+      <div class="funnel-step">
+        <div style="min-width:60px;font-size:12px;font-weight:600;color:#475569">D7</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:70.3%;background:#6366f1"><span class="funnel-lbl">4.92%</span></div></div>
+        <div class="funnel-meta">Target 7% · <span class="tr2">70.3%</span></div>
+      </div>
+      <div class="funnel-step">
+        <div style="min-width:60px;font-size:12px;font-weight:600;color:#475569">D30</div>
+        <div class="funnel-bar-wrap"><div class="funnel-bar" style="width:60%;background:#ef4444"><span class="funnel-lbl">1.80%</span></div></div>
+        <div class="funnel-meta">Target 3% · <span class="tr2">60%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Store -->
+  <div class="card">
+    <div class="card-title">App Store Ratings</div>
+    <div class="store-grid">
+      <div class="store-card"><div class="store-name">🤖 Google Play</div><div class="store-rating">4.5</div><div class="stars">★★★★½</div><div style="font-size:11px;color:#64748b;margin-top:4px">5,440 reviews · Target 4.6</div></div>
+      <div class="store-card"><div class="store-name">🍎 App Store (US market)</div><div class="store-rating">4.4</div><div class="stars">★★★★</div><div style="font-size:11px;color:#64748b;margin-top:4px">9 ratings (US only — thị trường nhỏ)</div></div>
+    </div>
+    <p style="font-size:12px;color:#64748b">⚠️ Cần capture VN App Store rating thủ công trong monthly review — đây mới là thị trường chính.</p>
+  </div>
+
+  <!-- Country -->
+  <div class="card">
+    <div class="card-title">Geographic Distribution (Top 5)</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Quốc gia</th><th class="tr">Users</th><th class="tr">% MAU</th><th class="tr">Sessions</th></tr></thead>
+        <tbody>
+          <tr><td>🇻🇳 Việt Nam</td><td class="tr">32,769</td><td class="tr"><b>50.0%</b></td><td class="tr">96,796</td></tr>
+          <tr><td>🇰🇷 Hàn Quốc</td><td class="tr">20,860</td><td class="tr"><b>31.8%</b></td><td class="tr">66,892</td></tr>
+          <tr><td>🇮🇩 Indonesia</td><td class="tr">2,799</td><td class="tr">4.3%</td><td class="tr">5,966</td></tr>
+          <tr><td>🇵🇭 Philippines</td><td class="tr">1,215</td><td class="tr">1.9%</td><td class="tr">2,114</td></tr>
+          <tr><td>🇳🇵 Nepal</td><td class="tr">826</td><td class="tr">1.3%</td><td class="tr">2,261</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: INSIGHTS -->
+<div id="tab-insights" class="tab-content">
+  <div class="ctx-card">
+    <div class="ctx-title">📋 Context tháng 4/2026</div>
+    <p style="font-size:13px;color:#1e3a8a">Tháng 4 là off-season sau kỳ TOPIK 105 (tháng 3). User thi xong → giảm động lực học → DAU/MAU giảm là bình thường. Cần so sánh YoY thay vì MoM để đánh giá đúng sức khỏe sản phẩm. YoY tất cả GA4 behavioral metrics đều positive (+3.5% MAU, +76% CR YoY). Các tính năng mới trong tháng: UI refresh (live Apr 9), tách gói EPS. Tháng 5 có kế hoạch launch gói miA và dev Score Prediction.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💡 Key Insights — 7 điểm quan trọng nhất tháng 4</div>
+    <ul class="insight-list">
+      <li class="insight-item"><span class="insight-num">01</span><span class="insight-text"><strong>Revenue 94.5% target nhưng YoY +27.5% — off-season cần calibrate target.</strong> Giảm -21.5% MoM sau peak kỳ TOPIK 105 là bình thường. Tháng 4 lịch sử luôn thấp hơn T3. YoY +27.5% cho thấy tăng trưởng bền vững. Cần xây dựng seasonality model cho targets.</span></li>
+      <li class="insight-item"><span class="insight-num">02</span><span class="insight-text"><strong>CR 151.5% target — quality user đang tốt hơn nhưng quantity giảm mạnh.</strong> CR 2.5% vs target 1.65% (+76.1% YoY) là điểm sáng. Tuy nhiên Total User mới chỉ 64.7% target và -16% YoY — pool user đang thu hẹp. Nếu trend này kéo dài >3 tháng, revenue sẽ bị ảnh hưởng dù CR tốt.</span></li>
+      <li class="insight-item"><span class="insight-num">03</span><span class="insight-text"><strong>GA4 confirms: Engagement ổn định MoM — DAU downtrend là seasonal, không phải structural.</strong> MAU -2.4% MoM nhưng avg session 31m46s (-0.1%), engagement rate 77% (flat). YoY MAU +3.5%. Downtrend DAU từ 5,482 → 3,545 (-35%) là off-season effect sau kỳ 105, không phải product issue.</span></li>
+      <li class="insight-item"><span class="insight-num">04</span><span class="insight-text"><strong>Signup loop bug: 2,047 users bị kẹt 48.5x/user — ảnh hưởng trực tiếp D1 retention.</strong> GA4 xác nhận: signup_scr_view 99,370 events / 2,047 users = 48.5x. Signin_scr_view chỉ 1.48x (bình thường). Bug này là nguyên nhân trực tiếp kéo D1 xuống 17.93% (target 25%). Mỗi ngày trễ fix = tiếp tục mất user.</span></li>
+      <li class="insight-item"><span class="insight-num">05</span><span class="insight-text"><strong>Stale content alert: 34,147 users (52.1% MAU!) vẫn thấy TOPIK 105 banner đã hết hạn.</strong> Kỳ TOPIK 105 qua từ tháng 3, nhưng GA4 tháng 4 ghi nhận topik105_home_card_view 153,777 events / 34,147 users. Đây là finding mới không có trong báo cáo trước. Cần remove ngay.</span></li>
+      <li class="insight-item"><span class="insight-num">06</span><span class="insight-text"><strong>Retention vẫn là vấn đề hệ thống: D30 60% target, TOS 73% target, LTV/CAC 76% target.</strong> Ba metrics liên quan đến retention đều đỏ và chưa có cải thiện. Signup loop bug góp phần, nhưng vấn đề gốc là thiếu habit-forming loop không phụ thuộc kỳ thi. Score Prediction + Wrong Answer Re-drill (dev T5) là lever gần nhất.</span></li>
+      <li class="insight-item"><span class="insight-num">07</span><span class="insight-text"><strong>EPS tín hiệu tích cực: 10 đơn sau nửa tháng, 4,775 GA4 users engage — tách gói đúng hướng.</strong> EPS events 47,312 / 4,775 users = 7.3% MAU engage. 10 đơn mua sau tách gói cho thấy segment EPS có nhu cầu thực. Cần MKT push traffic riêng và cải thiện onboarding EPS activation.</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Feature Flow Highlights</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Feature</th><th>Highlight</th><th class="tc">Signal</th></tr></thead>
+        <tbody>
+          <tr><td>Theory/Vocab</td><td>click_explain_of_kind 222K events / 8,911 users = 24.9x — user "nghiền" giải thích chi tiết. Đây là deepest engagement trong app.</td><td class="tc">🟢 Tốt</td></tr>
+          <tr><td>Exam</td><td>Adoption 25.7% thấp hơn benchmark JLPT 60%. TOPIK I completion funnel: 7,423 view → 2,972 doing = 40%. Cần improve onboarding exam.</td><td class="tc">🔴 Cần cải thiện</td></tr>
+          <tr><td>Premium funnel</td><td>Drop lớn nhất: Interest (10,665) → Payment screen (6,780) = -36.4%. Bottleneck ở bước này cần investigate UX.</td><td class="tc">🟡 Investigate</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: DISCOVERY -->
+<div id="tab-discovery" class="tab-content">
+  <div class="card">
+    <div class="card-title">🔍 Discovery — Unexpected Patterns tháng 4/2026</div>
+    <p style="font-size:12px;color:#64748b;margin-bottom:12px">Những findings MỚI và không dự đoán được từ data tháng này — cơ hội hoặc patterns chưa từng thấy.</p>
+
+    <div class="disc-item"><span class="disc-icon">📟</span><div><strong>Tablet poweruser segment: 49m avg session — gần gấp đôi mobile</strong><br><span style="font-size:12px;color:#374151">6,375 tablet users (9.7% MAU) có avg session 49m2s vs mobile 31m33s. Engagement rate 85% (cao nhất trong 3 device types). Đây rất likely là "power learner" segment — người học nghiêm túc, session dài, LTV cao tiềm năng. Câu hỏi: Tablet users có CR cao hơn không? Cần segment analysis riêng.</span></div></div>
+
+    <div class="disc-item"><span class="disc-icon">🇰🇷</span><div><strong>Korea 31.8% MAU — international segment lớn hơn tưởng</strong><br><span style="font-size:12px;color:#374151">20,860 Korean users chiếm 31.8% MAU trong tháng 4 — off-season không có kỳ thi nhưng Korean users vẫn active. Cần điều tra: Korean users có phải là người Việt học tiếng Hàn, hay người Hàn dùng app? Segment này có willingness-to-pay khác nhau. Nếu là người Hàn bản địa thì đây là cơ hội mở rộng thị trường.</span></div></div>
+
+    <div class="disc-item"><span class="disc-icon">🔍</span><div><strong>Stale TOPIK 105 banner: 34,147 users (52.1% MAU) vẫn thấy — chưa từng phát hiện trước đây</strong><br><span style="font-size:12px;color:#374151">topik105_home_card_view 153,777 events / 34,147 users = 52.1% MAU trong tháng 4. Kỳ 105 qua từ tháng 3. Đây là finding hoàn toàn mới từ GA4 deep-dive. Cho thấy process quản lý nội dung theo kỳ thi chưa có auto-expire mechanism.</span></div></div>
+
+    <div class="disc-item"><span class="disc-icon">💬</span><div><strong>click_explain_of_kind: 24.9x events/user — deepest engagement signal trong app</strong><br><span style="font-size:12px;color:#374151">222,131 events / 8,911 users = 24.9x/user. Đây là event có engagement depth cao nhất trong toàn bộ 871 event types. User xem giải thích câu hỏi trung bình gần 25 lần/tháng. "Explanation quality" là differentiator cực mạnh của Migii TOPIK — cần invest thêm vào feature này.</span></div></div>
+
+    <div class="disc-item"><span class="disc-icon">📱</span><div><strong>Auto-sale dialog CTR 94.5% — có thể đang count dismiss as click</strong><br><span style="font-size:12px;color:#374151">dialog_popup_auto_sale_scr_view: 14,383 users · dialog_popup_auto_sale_click: 13,590 users = 94.5% CTR. Tỷ lệ này cực kỳ cao và bất thường. Cần investigate: event click có đang track cả "dismiss" không? Nếu vậy CTR thực sự thấp hơn nhiều và data đang misleading.</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚀 Cơ hội chưa được khai thác</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Cơ hội</th><th>Evidence từ data</th><th>Đề xuất action</th></tr></thead>
+        <tbody>
+          <tr><td><b>Tablet-optimized UX</b></td><td>6,375 users · 49m session · 85% engagement</td><td>Investigate CR của tablet segment. Nếu LTV cao hơn, ưu tiên landscape mode và tablet-specific layouts.</td></tr>
+          <tr><td><b>Explanation deep-dive feature</b></td><td>222K events click_explain, 24.9x/user</td><td>Expand giải thích chi tiết cho tất cả câu hỏi. Build "Explanation library" as premium feature.</td></tr>
+          <tr><td><b>Korea market expansion</b></td><td>20,860 KR users (31.8% MAU)</td><td>Research segment: người Việt ở Hàn hay người Hàn? Customize onboarding và content language.</td></tr>
+          <tr><td><b>Video learning momentum</b></td><td>9,425 users (14.4%) click vào video</td><td>Tháng 3 đạt 21.6% — dip T4 do off-season. Maintain feature để capture T5 bounce-back.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 6: ISSUES -->
+<div id="tab-issues" class="tab-content">
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+    <span class="badge br">🔴 CRITICAL: 1</span>
+    <span class="badge bo">🟠 HIGH: 2</span>
+    <span class="badge by">🟡 MEDIUM: 3</span>
+    <span class="badge bgy">⚪ LOW: 1</span>
+  </div>
+
+  <div class="issue-card ic-cr">
+    <div class="issue-hdr"><span class="badge br">🔴 CRITICAL</span><span class="issue-title">Signup Loop Bug</span></div>
+    <div class="issue-body">
+      <b>Hiện tượng (GA4):</b> signup_scr_view — 99,370 events / 2,047 users = <b>48.5x/user</b> (vs signin_scr_view chỉ 1.48x bình thường)<br>
+      <b>Nguyên nhân:</b> App force-redirect về màn signup thay vì remember session hoặc allow guest flow<br>
+      <b>Impact:</b> 2,047 users stuck trong loop mỗi ngày → ảnh hưởng trực tiếp D1 retention và DAU. Mỗi ngày trễ fix = tiếp tục mất user.
+    </div>
+    <div class="issue-fix">→ FIX: Investigate và fix trong tuần 1 tháng 5 — <b>highest priority</b></div>
+  </div>
+
+  <div class="issue-card ic-hi">
+    <div class="issue-hdr"><span class="badge bo">🟠 HIGH</span><span class="issue-title">Stale Content — TOPIK 105 Banner</span></div>
+    <div class="issue-body">
+      <b>Hiện tượng (GA4 new finding):</b> topik105_home_card_view — 153,777 events / <b>34,147 users = 52.1% MAU</b><br>
+      <b>Context:</b> Kỳ TOPIK 105 kết thúc tháng 3/2026 — banner vẫn đang hiển thị cho >50% MAU suốt tháng 4<br>
+      <b>Impact:</b> Giảm trust, screen estate lãng phí với irrelevant content
+    </div>
+    <div class="issue-fix">→ FIX: Remove banner ngay. Setup auto-expire mechanism cho content kỳ thi theo ngày thi.</div>
+  </div>
+
+  <div class="issue-card ic-hi">
+    <div class="issue-hdr"><span class="badge bo">🟠 HIGH</span><span class="issue-title">Retention Crisis — D30 60% target</span></div>
+    <div class="issue-body">
+      <b>Hiện tượng:</b> D30 = 1.80% (target 3%, 60% đạt). D7 = 4.92% (70%). D1 = 17.93% (71.7%)<br>
+      <b>Nguyên nhân:</b> Thiếu habit-forming loop không phụ thuộc kỳ thi; signup bug góp phần; TOS 13.18 min chưa đủ sâu<br>
+      <b>Impact:</b> LTV/CAC 3.82 vs target 5 → unit economics chưa sustainable
+    </div>
+    <div class="issue-fix">→ FIX: Score Prediction + Wrong Answer Re-drill (PRD signed-off, dev T5) là lever gần nhất. Fix signup loop trước.</div>
+  </div>
+
+  <div class="issue-card ic-me">
+    <div class="issue-hdr"><span class="badge by">🟡 MEDIUM</span><span class="issue-title">DAU Downtrend -35% Trong Tháng</span></div>
+    <div class="issue-body">
+      <b>Hiện tượng:</b> DAU peak 5,482 (Apr 7) → 3,545 (Apr 30) = -35.3%<br>
+      <b>Context:</b> Off-season sau kỳ TOPIK 105. YoY MAU vẫn +3.5% — structural growth ổn<br>
+      <b>Impact:</b> Thiếu engagement loop không phụ thuộc kỳ thi — user học burst trước thi rồi churn
+    </div>
+    <div class="issue-fix">→ FIX: Score Prediction System (T5) tạo motivation học liên tục. Content evergreen cho off-season.</div>
+  </div>
+
+  <div class="issue-card ic-me">
+    <div class="issue-hdr"><span class="badge by">🟡 MEDIUM</span><span class="issue-title">Notification Overload</span></div>
+    <div class="issue-body">
+      <b>Hiện tượng:</b> 895,246 notifications / tháng, dismiss rate <b>49.8%</b> (eventCount)<br>
+      <b>Impact:</b> Gần 50% notifications bị bỏ qua → kênh marketing đang mất hiệu quả
+    </div>
+    <div class="issue-fix">→ FIX: Giảm xuống ≤1 push/ngày. Personalize theo kỳ thi target. Target dismiss rate ≤35%.</div>
+  </div>
+
+  <div class="issue-card ic-me">
+    <div class="issue-hdr"><span class="badge by">🟡 MEDIUM</span><span class="issue-title">Arena 0 Conversion — 2 tháng liên tiếp</span></div>
+    <div class="issue-body">
+      <b>Hiện tượng:</b> 10,827 users click Arena (16.5% MAU) trong tháng 4, nhưng 0 chuyển đổi (cả T3 và T4)<br>
+      <b>Nguyên nhân:</b> End screen CTA yếu, chưa tạo FOMO đủ mạnh để push purchase
+    </div>
+    <div class="issue-fix">→ FIX: Thêm CTA mạnh ở màn kết thúc: "Luyện thêm với Premium — xem top 10 làm đúng bao nhiêu". Pause đầu tư mới.</div>
+  </div>
+
+  <div class="issue-card ic-lo">
+    <div class="issue-hdr"><span class="badge bgy">⚪ LOW</span><span class="issue-title">Desktop UX Lag</span></div>
+    <div class="issue-body">
+      <b>Hiện tượng:</b> Desktop avg session 11m36s vs Mobile 31m33s (chỉ 37%); Desktop engagement rate 62% vs Mobile 78%<br>
+      <b>Impact:</b> 5,823 desktop users (8.9% MAU) underserved
+    </div>
+    <div class="issue-fix">→ FIX: Audit desktop UX. Prioritize exam và practice flow trên desktop.</div>
+  </div>
+</div>
+
+<!-- TAB 7: PLAN -->
+<div id="tab-plan" class="tab-content">
+  <div class="plan-priority">
+    <div class="plan-hdr p1h">🔴 Priority 1 — Fix ngay (tuần 1 tháng 5)</div>
+    <div class="plan-item">
+      <div style="min-width:24px">🔴</div>
+      <div class="plan-item-body"><div class="title">Fix Signup Loop Bug</div><div class="desc">2,047 users bị stuck 48.5x/user. Investigate root cause và fix trong tuần đầu. Expect D1 cải thiện ngay sau fix. Highest priority vì mỗi ngày trễ = tiếp tục mất user.</div></div>
+    </div>
+    <div class="plan-item">
+      <div style="min-width:24px">🔴</div>
+      <div class="plan-item-body"><div class="title">Remove TOPIK 105 Stale Banner</div><div class="desc">52.1% MAU đang thấy banner kỳ thi đã qua. Remove ngay và thay bằng content evergreen hoặc đề dự đoán kỳ 107. Setup auto-expire mechanism cho content theo kỳ thi.</div></div>
+    </div>
+  </div>
+
+  <div class="plan-priority">
+    <div class="plan-hdr p2h">🟡 Priority 2 — Cải thiện trong tháng 5</div>
+    <div class="plan-item">
+      <div style="min-width:24px">⭐</div>
+      <div class="plan-item-body"><div class="title">Launch gói miA (Premium+AI) — Lever ARPPU</div><div class="desc">ARPPU -12.3% YoY. miA là lever chính để đảo ngược trend. 1,818 users đã thấy màn pre-launch (warm audience). Đảm bảo PRD sign-off và dev đúng timeline.</div></div>
+    </div>
+    <div class="plan-item">
+      <div style="min-width:24px">🔔</div>
+      <div class="plan-item-body"><div class="title">Tối ưu Notification Strategy</div><div class="desc">Dismiss rate 49.8%. Giảm tần suất xuống ≤1 push/ngày. Personalize theo kỳ thi user target và behavior (inactive >3 ngày mới send). Target dismiss rate ≤35%.</div></div>
+    </div>
+    <div class="plan-item">
+      <div style="min-width:24px">⚡</div>
+      <div class="plan-item-body"><div class="title">Dev Score Prediction + Wrong Answer Re-drill</div><div class="desc">PRD đã signed-off. Ensure dev team track đúng timeline T5. Đây là lever retention quan trọng nhất cho Q2. Target: 30% users trigger re-drill feature.</div></div>
+    </div>
+  </div>
+
+  <div class="plan-priority">
+    <div class="plan-hdr p3h">🔵 Priority 3 — Capitalize trong tháng/quý</div>
+    <div class="plan-item">
+      <div style="min-width:24px">📟</div>
+      <div class="plan-item-body"><div class="title">Explore Tablet Poweruser Segment</div><div class="desc">6,375 users · 49m session · 85% engagement. Investigate CR và ARPPU của segment này. Nếu LTV cao hơn mobile, ưu tiên landscape mode và tablet UX improvements.</div></div>
+    </div>
+    <div class="plan-item">
+      <div style="min-width:24px">📝</div>
+      <div class="plan-item-body"><div class="title">Plan TOPIK 107 — Đề dự đoán (T7)</div><div class="desc">Kỳ 107 tháng 7 — peak preparation window T5-T6. Bắt đầu content prep ngay. Rút kinh nghiệm từ kỳ 106: mở bán gần ngày thi hơn.</div></div>
+    </div>
+    <div class="plan-item">
+      <div style="min-width:24px">🇰🇷</div>
+      <div class="plan-item-body"><div class="title">EPS Activation + Korea Segment Research</div><div class="desc">EPS: 10 đơn đầu sau tách gói — tín hiệu tốt. Product improve onboarding EPS activation. Research Korea users (31.8% MAU): người Việt ở Hàn hay người Hàn bản địa?</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Trạng thái tính năng tháng 4/2026</div>
+    <div class="table-wrapper">
+      <table>
+        <thead><tr><th>Feature</th><th class="tc">Status</th><th>Shipped</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>UI/UX Refresh (Pro5, Theory)</td><td class="tc">✅ Live</td><td>2026-04-09</td><td>Chờ đo impact D1/TOS sau 2 tháng</td></tr>
+          <tr><td>Update bản quyền Yonsei</td><td class="tc">✅ Done</td><td>T4/2026</td><td>130→0 câu vi phạm</td></tr>
+          <tr><td>Refactor code</td><td class="tc">✅ Done</td><td>T4/2026</td><td>Monitor crash rate T5</td></tr>
+          <tr><td>Đề dự đoán kỳ 106</td><td class="tc">✅ Done</td><td>T4/2026</td><td>27 đơn, miss target 32</td></tr>
+          <tr><td>Đấu trường TOPIK phase 2</td><td class="tc">⏸ Pause</td><td>T4/2026</td><td>0 conversion — pause đầu tư mới</td></tr>
+          <tr><td>Tách gói EPS</td><td class="tc">✅ Done</td><td>T4/2026</td><td>10 đơn đầu, tín hiệu tích cực</td></tr>
+          <tr><td>AI học qua video (standalone)</td><td class="tc">⏸ Evaluate</td><td>T4/2026</td><td>1 lượt — cân nhắc gộp vào miA</td></tr>
+          <tr><td>Sổ tay từ vựng</td><td class="tc">❌ Cancel</td><td>—</td><td>Đánh giá lại Q3</td></tr>
+          <tr><td>Score Prediction System</td><td class="tc">🚧 Dev T5</td><td>—</td><td>PRD signed-off</td></tr>
+          <tr><td>Wrong Answer Re-drill</td><td class="tc">🚧 Dev T5</td><td>—</td><td>Target: 30% users trigger</td></tr>
+          <tr><td>Gói miA (Premium+AI)</td><td class="tc">📋 PRD draft</td><td>Launch T5</td><td>Lever chính tăng ARPPU</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:14px 18px">
+    <div style="font-size:13px;font-weight:700;color:#15803d;margin-bottom:6px">🎯 Focus tháng 5/2026</div>
+    <p style="font-size:13px;color:#166534">Fix signup loop và remove stale content ngay tuần 1 để recover D1 retention. Launch gói miA để kéo ARPPU. Đảm bảo Score Prediction + Re-drill dev đúng timeline — đây là lever retention dài hạn quan trọng nhất của Q2.</p>
+  </div>
+</div>
+
+<script>
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+  function filterActions(status, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#actions-table tbody tr').forEach(row => {
+      row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+﻿Status,Screen name,Check,,Event_Name (≤35 ký tự),Đếm,Triggered,Param_Type,Params,Param_Value,Description,App Version,Note,Dev Note
+,,Android,iOS,[tên màn]_[function]_[final action],,,Event / User,,,,,,
+Thêm mới,AI Coach — Bong bóng trên shell (mọi tab),TRUE,TRUE,coach_bubble_view,17,Bong bóng Coach hiện ra trên shell,Event Property,entry,"home
+lesson",Bong bóng AI Coach xuất hiện ở góc màn; đây là mẫu số của phễu vào Coach,1.6.1 (156),has_dot = có chấm đỏ nhắc; has_teaser = có bong bóng lời mời kèm chữ,coach_bubble_host.dart
+,,,,,,,Event Property,has_dot,"true
+false",,,,
+,,,,,,,Event Property,has_teaser,"true
+false",,,,
+Thêm mới,,,,coach_bubble_click,18,Nhấn vào bong bóng Coach,Event Property,entry,"home
+lesson",Mở phiên Coach từ bong bóng — tử số của phễu vào Coach,1.6.1 (156),,coach_bubble_host.dart
+,,,,,,,Event Property,has_dot,"true
+false",,,,
+Thêm mới,AI Coach — Màn mời sau khi học xong keypoint (luồng ①),TRUE,TRUE,coach_invite_scr_view,21,Màn mời trò chuyện với Coach hiện ra sau keypoint,Event Property,lesson_id,,Lời mời sau bài học; chỉ hiện khi vừa thêm habit mới,1.6.1 (156),,coach_keypoint_invite.dart
+,,,,,,,Event Property,keypoint_id,,,,,
+,,,,,,,Event Property,course_id,,,,,
+,,,,,,,Event Property,is_course_done,"true
+false",,,,
+Thêm mới,,,,coach_invite_accept,19,Nhấn đồng ý trò chuyện,Event Property,lesson_id,,Nhận lời mời — đi tiếp vào phiên Coach,1.6.1 (156),,coach_keypoint_invite.dart
+,,,,,,,Event Property,keypoint_id,,,,,
+,,,,,,,Event Property,course_id,,,,,
+,,,,,,,Event Property,is_course_done,"true
+false",,,,
+Thêm mới,,,,coach_invite_later,18,Nhấn để sau,Event Property,lesson_id,,"Từ chối lời mời, quay về lộ trình",1.6.1 (156),,coach_keypoint_invite.dart
+,,,,,,,Event Property,keypoint_id,,,,,
+,,,,,,,Event Property,course_id,,,,,
+,,,,,,,Event Property,is_course_done,"true
+false",,,,
+Thêm mới,AI Coach — Phiên trò chuyện (bottom sheet),TRUE,TRUE,coach_scr_view,14,Server trả về lượt đầu tiên và phiên hiện ra,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),"Phiên MỞ ĐƯỢC thật, không phải lúc bấm nút — cửa im lặng và lỗi có event riêng bên dưới",1.6.1 (156),is_resumed = nối tiếp phiên đang dở; is_reopen = tự mở lại sau khi phiên hết hạn 48h → lọc khỏi phễu để không đếm thành một lần chủ động mở,coach_cubit.dart:142
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,"bước phiên đang đứng khi bắn event
+(mood · pickNew · intent · story · depth · tellOnce · sceneFeeling · sceneStage2 · sceneMet · invite · sceneScore · planAsk · plan · schedule · quizRun · loop · courseCard · moodEnd · rating · nextSession · end · safety …)",,,,
+,,,,,,,Event Property,is_resumed,"true
+false",,,,
+,,,,,,,Event Property,is_reopen,"true
+false",,,,
+Thêm mới,,,,coach_open_silent,17,Bấm mở nhưng server bảo im lặng,Event Property,entry,"home
+lesson",Coach chủ động không mở phiên (đủ điều kiện chặn) — không phải lỗi,1.6.1 (156),,coach_cubit.dart:117
+,,,,,,,Event Property,reason_key,"coach.silent.tooManyPending
+coach.silent.alreadyShownThisLesson
+coach.silent.noNewHabit
+coach.silent.disabled",,,,
+Thêm mới,,,,coach_open_failed,17,Mở phiên lỗi (mạng / server),Event Property,entry,"home
+lesson",Bấm mở nhưng không vào được phiên — đo tỉ lệ hỏng của cửa vào,1.6.1 (156),,coach_cubit.dart:112
+Thêm mới,,,,coach_scr_exit,14,Đóng bottom sheet Coach,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Kết thúc một lần mở phiên; đo độ dài phiên và tỉ lệ đi hết đường,1.6.1 (156),is_ended = server đã khép phiên (đi hết đường); false = tự đóng giữa chừng,coach_cubit.dart:407
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,turn_count,số lượt người dùng đã gửi trong lần mở này,,,,
+,,,,,,,Event Property,duration_sec,số giây từ lúc mở tới lúc đóng,,,,
+,,,,,,,Event Property,is_ended,"true
+false",,,,
+Thêm mới,AI Coach — Mỗi lượt người dùng gửi lên,,,coach_turn_send,15,"Người dùng gửi một lượt (bấm chip, gửi chữ, chọn giờ nhắc…)",Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Event xương sống của phiên: bắn từ đúng một chỗ nghẽn CoachCubit._send nên mọi tương tác đều được đếm mà không cần event riêng cho từng nút,1.6.1 (156),"QUY TẮC RIÊNG: KHÔNG BAO GIỜ gửi chữ người dùng gõ. text / planContext / planAction / ratingNote / label bị chặn bằng ALLOW-list, chỉ ra ngoài dưới dạng text_len. Param nào không thuộc kind của lượt đó thì vắng mặt, không gửi rỗng.",coach_tracking.dart:_answerParams — thêm kind mới phải thêm key vào allow-list thì param mới ra ngoài
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,kind,mood · moodEnd · intent · text · pick · task · skip · ack · depth · shrink · checkin · quizAnswer · quizDone · sceneMet · sceneAgain · sceneScore · invite · planAsk · plan · schedule · loop · course · rating · nextSession · pickNew · changeHabit · rejectDraft · stop,,,,
+,,,,,,,Event Property,text_len,"độ dài chữ người dùng gõ (SỐ KÝ TỰ, không gửi nội dung)",,,,
+,,,,,,,Event Property,mood,1-5,,,,
+,,,,,,,Event Property,answer,id lựa chọn (kind=intent),,,,
+,,,,,,,Event Property,value,id lựa chọn (kind=pick),,,,
+,,,,,,,Event Property,task,id việc đã chọn,,,,
+,,,,,,,Event Property,accept,"true
+false",,,,
+,,,,,,,Event Property,deep,"true
+false",,,,
+,,,,,,,Event Property,again,"true
+false",,,,
+,,,,,,,Event Property,met,"true
+false",,,,
+,,,,,,,Event Property,done,"true
+false",,,,
+,,,,,,,Event Property,retry,"true
+false",,,,
+,,,,,,,Event Property,keep_going,"true
+false",,,,
+,,,,,,,Event Property,course_action,hành động trên card khoá học,,,,
+,,,,,,,Event Property,quiz_answer,đáp án đã chọn (kind=quizAnswer),,,,
+,,,,,,,Event Property,quiz_count,số câu quiz đã trả lời (kind=quizDone),,,,
+,,,,,,,Event Property,quiz_passed,số câu đúng (kind=quizDone),,,,
+,,,,,,,Event Property,thumb,"up
+down",,,,
+,,,,,,,Event Property,rating_skipped,"true
+false",,,,
+,,,,,,,Event Property,chip_count,số chip lý do đã chọn khi 👎,,,,
+,,,,,,,Event Property,chip_list,"missed_the_point
+too_generic
+too_long
+voice_mismatch
+imposed_thinking
+(nối bằng dấu phẩy)",,,,
+,,,,,,,Event Property,reminder_enabled,"true
+false",,,,
+,,,,,,,Event Property,reminder_hour,0-23,,,,
+,,,,,,,Event Property,reminder_days,mã ngày lặp của nhắc hẹn,,,,
+Thêm mới,,,,coach_turn_failed,17,Gửi lượt nhưng lỗi,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Lượt gửi lên hỏng (mạng/server) — đo độ ổn định giữa phiên,1.6.1 (156),,coach_cubit.dart:462
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,kind,mood · moodEnd · intent · text · pick · task · skip · ack · depth · shrink · checkin · quizAnswer · quizDone · sceneMet · sceneAgain · sceneScore · invite · planAsk · plan · schedule · loop · course · rating · nextSession · pickNew · changeHabit · rejectDraft · stop,,,,
+,,,,,,,Event Property,error_type,mã lỗi trả về,,,,
+Thêm mới,,,,coach_session_expired,21,Phiên hết hạn 48h khi đang gửi lượt,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Phiên đã quá hạn dưới tay người dùng; app tự mở lại phiên mới (kèm coach_scr_view is_reopen=true),1.6.1 (156),,coach_cubit.dart:449
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,kind,mood · moodEnd · intent · text · pick · task · skip · ack · depth · shrink · checkin · quizAnswer · quizDone · sceneMet · sceneAgain · sceneScore · invite · planAsk · plan · schedule · loop · course · rating · nextSession · pickNew · changeHabit · rejectDraft · stop,,,,
+Thêm mới,AI Coach — Các bề mặt bên trong phiên,,,coach_course_card_view,22,Card gợi ý khoá học hiện trong phiên,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Coach gợi ý một khoá học — đo tỉ lệ hiện/nhấn của kênh gợi ý này,1.6.1 (156),,coach_sheet.dart:282
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,course_id,,,,,
+Thêm mới,,,,coach_rating_view,17,Toast đánh giá phiên hiện ra,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Mẫu số của tỉ lệ đánh giá (so với kind=rating ở coach_turn_send),1.6.1 (156),,coach_sheet.dart:284
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+Thêm mới,,,,coach_safety_view,17,Màn an toàn hiện ra,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Phiên chạm chủ đề nhạy cảm và Coach chuyển sang thông điệp an toàn — cần theo dõi riêng,1.6.1 (156),Chỉ số cần báo động khi tăng bất thường,coach_sheet.dart:286
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+Thêm mới,,,,coach_scene_score_view,22,Card chấm điểm tình huống hiện ra,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Hiện rubric sau khi người dùng xử lý tình huống,1.6.1 (156),,coach_sheet.dart:288
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,retry_available,"true
+false",,,,
+Thêm mới,,,,coach_quiz_run,14,Quiz trong phiên bắt đầu chạy,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Người dùng vào bộ câu hỏi ngay trong phiên Coach,1.6.1 (156),,coach_sheet.dart:305
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,question_count,số câu của quiz,,,,
+Thêm mới,,,,coach_mic_start,15,Nhấn nút mic để nói,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Bắt đầu nhập bằng giọng nói; granted=false nghĩa là bị từ chối quyền mic,1.6.1 (156),,coach_composer.dart:542
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,granted,"true
+false",,,,
+Thêm mới,,,,coach_mic_done,14,Kết thúc nhập bằng giọng nói,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Dừng mic; has_text=false nghĩa là nói xong nhưng không ra chữ (đo chất lượng nhận dạng),1.6.1 (156),,coach_composer.dart:529
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+,,,,,,,Event Property,has_text,"true
+false",,,,
+Thêm mới,AI Coach — Lời níu khi đóng giữa chừng (luồng ⑥),,,coach_exit_plea_view,20,"Người dùng bấm đóng giữa phiên, lời níu hiện ra",Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Popup giữ chân khi thoát phiên chưa xong,1.6.1 (156),,coach_sheet.dart:243
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+Thêm mới,,,,coach_exit_stay,15,Chọn ở lại phiên,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Lời níu có tác dụng — quay lại cuộc trò chuyện,1.6.1 (156),,coach_cubit.dart:48
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+Thêm mới,,,,coach_exit_leave,16,Chọn rời phiên,Event Property,session_id,id phiên do server cấp (join được với coach_sessions bên API),Vẫn thoát sau khi thấy lời níu,1.6.1 (156),,coach_cubit.dart:50
+,,,,,,,Event Property,entry,"home
+lesson",,,,
+,,,,,,,Event Property,step,bước phiên khi bắn event — danh sách giá trị xem ở coach_scr_view,,,,
+Thêm mới,AI Coach — User Property,,,coach_persona,13,Đặt khi phiên mở ra và mỗi lần người dùng đổi giọng Coach ở header,User Property,coach_persona,"friend
+direct
+guide","Giọng Coach người dùng đang chọn — cắt được cohort ở MỌI report khác, không riêng các event coach_*",1.6.1 (156),,coach_tracking.dart:profile()
+Thêm mới,,,,coach_last_session_at,21,Đặt khi phiên mở ra thành công,User Property,coach_last_session_at,yyyy-MM-dd,Ngày gần nhất người dùng có phiên Coach (yyyy-MM-dd) — dùng để tách nhóm còn dùng / đã bỏ Coach,1.6.1 (156),,coach_tracking.dart:profile()

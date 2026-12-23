@@ -1,0 +1,54 @@
+<!doctype html>
+<!--
+  designer-aso · frame.html.tmpl — skeleton 1 screenshot ASO.
+  frame_compose.py thay các {{PLACEHOLDER}} dưới đây (giá trị brand từ brand.json,
+  giá trị bố cục từ manifest entry). KHÔNG hex/tên app/tên font cứng ở file này.
+
+  Placeholder bắt buộc:
+    {{FONT_FACE_BLOCK}}  — các @font-face (file:/// tuyệt đối; Montserrat [wght] → %5Bwght%5D)
+    {{ROOT_VARS}}        — nội dung :root{...}: --frame-w/h, --safe, --bg/bg2/accent/ink/paper,
+                           --band-h, --app-zone-h, --headline-size, --sub-size,
+                           --headline-font, --sub-font, (--ai-bg nếu nền AI)
+    {{FRAME_CSS}}        — nội dung frame.css (inline)
+    {{FRAME_CLASS}}      — "band-top"|"band-bottom" [+ " layout-overlay"]
+    {{BG_CLASS}}         — "" | "halftone" | "ai"
+    {{DEVICE_CLASS}}     — "" | "tablet" | "none"
+    APP_IMAGE_HTML       — <img class="app-image" src="file:///..."> HOẶC
+                           <div class="app-image placeholder">APP UI — chờ ảnh thật</div>
+    {{HEADLINE_PRE_HTML}}— dòng trên headline (style Kanji 2 tầng; "" nếu không dùng)
+    {{HEADLINE_HTML}}    — text headline (cho phép <span class="hl-accent">…</span>, \n → <br>; style Kanji → <span class="hl-block">…</span>)
+    {{SUBCAPTION_HTML}}  — text subcaption ("" nếu không có)
+    {{SCRIM_HTML}}       — <div class="scrim"></div> nếu layout-overlay, else ""
+    {{DECOR_HTML}}       — markup decor tùy chọn ("" nếu không có)
+-->
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<style>
+{{FONT_FACE_BLOCK}}
+:root { {{ROOT_VARS}} }
+{{FRAME_CSS}}
+</style>
+</head>
+<body>
+  <div class="frame {{FRAME_CLASS}}">
+    <div class="bg-layer {{BG_CLASS}}"></div>
+    {{SCRIM_HTML}}
+    <div class="caption-band">
+      <div class="headline-pre">{{HEADLINE_PRE_HTML}}</div>
+      <div class="headline">{{HEADLINE_HTML}}</div>
+      <div class="subcaption">{{SUBCAPTION_HTML}}</div>
+    </div>
+    <div class="app-zone">
+      <div class="device-frame {{DEVICE_CLASS}}">
+        <span class="device-btn btn-mute"></span>
+        <span class="device-btn btn-vol-up"></span>
+        <span class="device-btn btn-vol-down"></span>
+        <span class="device-btn btn-power"></span>
+        {{APP_IMAGE_HTML}}
+      </div>
+    </div>
+    {{DECOR_HTML}}
+  </div>
+</body>
+</html>

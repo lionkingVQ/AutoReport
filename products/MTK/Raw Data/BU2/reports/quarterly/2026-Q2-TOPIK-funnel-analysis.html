@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migii TOPIK — Funnel Analysis</title>
+<style>
+:root{--bg:#0f172a;--surface:#1e293b;--surface2:#334155;--text:#e2e8f0;--muted:#94a3b8;--accent:#38bdf8;--green:#4ade80;--yellow:#fbbf24;--red:#f87171;--orange:#fb923c;--purple:#a78bfa;--pink:#f472b6;--cyan:#22d3ee;--border:#475569}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sidebar-logo{padding:20px;font-size:15px;font-weight:700;border-bottom:1px solid var(--border);color:var(--accent)}
+.sidebar-logo small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.nav-item{padding:12px 20px;font-size:13px;cursor:pointer;border-left:3px solid transparent;transition:all .15s;color:var(--muted);display:flex;align-items:center;gap:10px}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(56,189,248,.08);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+.nav-icon{width:18px;text-align:center;font-size:15px}
+
+/* Main */
+.main{flex:1;overflow-y:auto;padding:28px 36px}
+.page{display:none}
+.page.active{display:block}
+
+/* Filter bar */
+.filter-bar{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.filter-btn{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .15s}
+.filter-btn:hover{border-color:var(--accent);color:var(--text)}
+.filter-btn.active{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+
+/* Cards */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;margin-bottom:28px}
+.card{background:var(--surface);border-radius:12px;padding:20px;border:1px solid var(--border)}
+.card h3{font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card[data-level]{transition:opacity .2s,transform .2s}
+.card.hidden{display:none}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px}
+.kpi{background:var(--surface);border-radius:12px;padding:18px;text-align:center;border:1px solid var(--border)}
+.kpi .label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:4px}
+.kpi .value{font-size:26px;font-weight:700}
+.kpi .sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* Section title */
+.page-title{font-size:22px;font-weight:700;margin-bottom:6px}
+.page-desc{color:var(--muted);font-size:13px;margin-bottom:20px}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--surface2);color:var(--muted);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.5px;padding:9px 12px;text-align:left}
+td{padding:9px 12px;border-bottom:1px solid var(--border)}
+tr:hover td{background:rgba(56,189,248,.03)}
+.num{text-align:right;font-variant-numeric:tabular-nums;font-family:'SF Mono','Fira Code',monospace}
+.pct{font-weight:600}
+.pct-high{color:var(--green)}.pct-mid{color:var(--yellow)}.pct-low{color:var(--orange)}.pct-critical{color:var(--red)}
+
+/* Tags */
+.tag{display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600}
+.tag-green{background:rgba(74,222,128,.15);color:var(--green)}
+.tag-yellow{background:rgba(251,191,36,.15);color:var(--yellow)}
+.tag-orange{background:rgba(251,146,60,.15);color:var(--orange)}
+.tag-red{background:rgba(248,113,113,.15);color:var(--red)}
+
+/* Funnel bar */
+.fb-wrap{position:relative;height:22px;background:var(--surface2);border-radius:5px;overflow:hidden;min-width:80px}
+.fb{height:100%;border-radius:5px}
+
+/* Horizontal bars */
+.hbar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.hbar-label{width:110px;font-size:12px;text-align:right;color:var(--muted);flex-shrink:0}
+.hbar-track{flex:1;height:22px;background:var(--surface2);border-radius:5px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:10px;font-weight:700;color:var(--bg);min-width:30px}
+.hbar-value{width:65px;font-size:12px;font-variant-numeric:tabular-nums;font-family:monospace;flex-shrink:0}
+
+/* Insights */
+.insight-list{list-style:none;margin-top:20px}
+.insight-list li{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:13px 16px;margin-bottom:10px;font-size:13px;line-height:1.7}
+.insight-list li strong{color:var(--accent)}
+.insight-list li.warn{border-left-color:var(--red)}.insight-list li.warn strong{color:var(--red)}
+.insight-list li.ok{border-left-color:var(--green)}.insight-list li.ok strong{color:var(--green)}
+
+/* Level cards in roadmap */
+.level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.level-card{background:var(--surface);border-radius:10px;padding:16px;border:1px solid var(--border)}
+.level-card h4{font-size:14px;margin-bottom:8px}
+.level-card .big-num{font-size:30px;font-weight:700}
+.level-card .pct-label{font-size:11px;color:var(--muted)}
+
+/* Data note */
+.data-note{margin-top:14px;padding:10px 14px;background:var(--surface);border-radius:8px;border-left:3px solid var(--orange);font-size:12px;color:var(--muted)}
+.data-note strong{color:var(--orange)}
+
+/* Footer */
+.footer{text-align:center;color:var(--muted);font-size:11px;padding:28px 0;border-top:1px solid var(--border);margin-top:36px}
+
+@media(max-width:900px){
+  .sidebar{width:56px}.sidebar-logo small,.nav-text{display:none}.sidebar-logo{padding:14px 10px;text-align:center;font-size:12px}.nav-item{padding:14px 0;justify-content:center}
+  .card-grid{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.main{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">Migii TOPIK<small>Funnel Analysis</small></div>
+  <div class="nav-item active" data-page="overview"><span class="nav-icon">&#9776;</span><span class="nav-text">Tổng quan</span></div>
+  <div class="nav-item" data-page="exam"><span class="nav-icon">&#9997;</span><span class="nav-text">Đề thi</span></div>
+  <div class="nav-item" data-page="listening"><span class="nav-icon">&#9835;</span><span class="nav-text">Listening</span></div>
+  <div class="nav-item" data-page="reading"><span class="nav-icon">&#9998;</span><span class="nav-text">Reading</span></div>
+  <div class="nav-item" data-page="writing"><span class="nav-icon">&#9999;</span><span class="nav-text">Writing</span></div>
+  <div class="nav-item" data-page="theory"><span class="nav-icon">&#9733;</span><span class="nav-text">Lý thuyết</span></div>
+  <div class="nav-item" data-page="roadmap"><span class="nav-icon">&#9654;</span><span class="nav-text">Lộ trình</span></div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+<!-- ==================== PAGE: TỔNG QUAN ==================== -->
+<section class="page active" id="page-overview">
+  <div class="page-title">Tổng quan</div>
+  <div class="page-desc">Dữ liệu 30 ngày gần nhất (tính đến 07/04/2026) — Nguồn: GA4 + eUp Docs Event Tracking</div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="label">Home Users</div><div class="value" style="color:var(--accent)">48.970</div><div class="sub">home_scr_view</div></div>
+    <div class="kpi"><div class="label">Xem đề thi</div><div class="value" style="color:var(--purple)">18.146</div><div class="sub">37,1% từ Home</div></div>
+    <div class="kpi"><div class="label">Bắt đầu làm đề</div><div class="value" style="color:var(--yellow)">6.193</div><div class="sub">Full test (3 levels)</div></div>
+    <div class="kpi"><div class="label">Nộp bài</div><div class="value" style="color:var(--green)">2.064</div><div class="sub">33,3% completion</div></div>
+    <div class="kpi"><div class="label">Module tốt nhất</div><div class="value" style="color:var(--green);font-size:16px">Reading T.II</div><div class="sub">62,1% completion</div></div>
+    <div class="kpi"><div class="label">Module yếu nhất</div><div class="value" style="color:var(--red);font-size:16px">Lộ trình</div><div class="sub">10% overall</div></div>
+  </div>
+
+  <h3 style="font-size:15px;margin-bottom:14px">Home → Các tính năng chính</h3>
+  <div class="hbar"><div class="hbar-label">Tab Đề thi</div><div class="hbar-track"><div class="hbar-fill" style="width:34.8%;background:var(--purple)">34,8%</div></div><div class="hbar-value num">17.059</div></div>
+  <div class="hbar"><div class="hbar-label">Tab Lộ trình</div><div class="hbar-track"><div class="hbar-fill" style="width:31.6%;background:var(--cyan)">31,6%</div></div><div class="hbar-value num">15.469</div></div>
+  <div class="hbar"><div class="hbar-label">Luyện nghe</div><div class="hbar-track"><div class="hbar-fill" style="width:29.5%;background:var(--accent)">29,5%</div></div><div class="hbar-value num">14.427</div></div>
+  <div class="hbar"><div class="hbar-label">Luyện đọc</div><div class="hbar-track"><div class="hbar-fill" style="width:26.8%;background:var(--green)">26,8%</div></div><div class="hbar-value num">13.121</div></div>
+  <div class="hbar"><div class="hbar-label">Lý thuyết</div><div class="hbar-track"><div class="hbar-fill" style="width:26.6%;background:var(--yellow)">26,6%</div></div><div class="hbar-value num">13.047</div></div>
+  <div class="hbar"><div class="hbar-label">Luyện viết</div><div class="hbar-track"><div class="hbar-fill" style="width:6.8%;background:var(--orange)">6,8%</div></div><div class="hbar-value num">3.354</div></div>
+  <div class="hbar"><div class="hbar-label">Luyện nói</div><div class="hbar-track"><div class="hbar-fill" style="width:3.5%;background:var(--red)">3,5%</div></div><div class="hbar-value num">1.731</div></div>
+
+  <h3 style="font-size:15px;margin:28px 0 14px">Xếp hạng Completion Rate (Start → Submit)</h3>
+  <div class="hbar"><div class="hbar-label">Reading T.II</div><div class="hbar-track"><div class="hbar-fill" style="width:62.1%;background:var(--green)">62,1%</div></div><div class="hbar-value num">4.280→2.656</div></div>
+  <div class="hbar"><div class="hbar-label">AI Writing</div><div class="hbar-track"><div class="hbar-fill" style="width:61.7%;background:var(--green)">61,7%</div></div><div class="hbar-value num">974→601</div></div>
+  <div class="hbar"><div class="hbar-label">EPS Listening</div><div class="hbar-track"><div class="hbar-fill" style="width:54.8%;background:var(--green)">54,8%</div></div><div class="hbar-value num">314→172</div></div>
+  <div class="hbar"><div class="hbar-label">Reading T.I</div><div class="hbar-track"><div class="hbar-fill" style="width:50.6%;background:var(--green)">50,6%</div></div><div class="hbar-value num">5.430→2.747</div></div>
+  <div class="hbar"><div class="hbar-label">Roadmap T.II</div><div class="hbar-track"><div class="hbar-fill" style="width:49.3%;background:var(--yellow)">49,3%</div></div><div class="hbar-value num">205→101</div></div>
+  <div class="hbar"><div class="hbar-label">Roadmap T.I</div><div class="hbar-track"><div class="hbar-fill" style="width:46.1%;background:var(--yellow)">46,1%</div></div><div class="hbar-value num">581→268</div></div>
+  <div class="hbar"><div class="hbar-label">Listening T.I</div><div class="hbar-track"><div class="hbar-fill" style="width:43.3%;background:var(--yellow)">43,3%</div></div><div class="hbar-value num">7.070→3.059</div></div>
+  <div class="hbar"><div class="hbar-label">Exam T.I Full</div><div class="hbar-track"><div class="hbar-fill" style="width:40.5%;background:var(--yellow)">40,5%</div></div><div class="hbar-value num">3.243→1.315</div></div>
+  <div class="hbar"><div class="hbar-label">Listening T.II</div><div class="hbar-track"><div class="hbar-fill" style="width:40.6%;background:var(--yellow)">40,6%</div></div><div class="hbar-value num">3.180→1.290</div></div>
+  <div class="hbar"><div class="hbar-label">Exam EPS</div><div class="hbar-track"><div class="hbar-fill" style="width:37%;background:var(--orange)">37,0%</div></div><div class="hbar-value num">408→151</div></div>
+  <div class="hbar"><div class="hbar-label">Writing thường</div><div class="hbar-track"><div class="hbar-fill" style="width:25.6%;background:var(--orange)">25,6%</div></div><div class="hbar-value num">1.365→349</div></div>
+  <div class="hbar"><div class="hbar-label">Exam T.II Full</div><div class="hbar-track"><div class="hbar-fill" style="width:23.5%;background:var(--red)">23,5%</div></div><div class="hbar-value num">2.542→598</div></div>
+  <div class="hbar"><div class="hbar-label">Roadmap (all)</div><div class="hbar-track"><div class="hbar-fill" style="width:10%;background:var(--red)">10,0%</div></div><div class="hbar-value num">7.002→703</div></div>
+
+  <ul class="insight-list">
+    <li class="warn"><strong>Lộ trình là điểm yếu nghiêm trọng nhất</strong> — 15K+ users vào tab nhưng chỉ 703 hoàn thành (10% overall). Khoảng cách giữa "Started" (7.002) và "Start thực sự chọn level" (794) cho thấy 88,7% users bị mất ở bước setup. Cần đơn giản hoá quy trình khởi tạo lộ trình.</li>
+    <li class="ok"><strong>AI Writing vượt trội gấp 2,4 lần</strong> (61,7% vs 25,6%) — Phản hồi tức thì là yếu tố then chốt tăng completion. Validate việc mở rộng AI chấm viết câu 51, 52 trong Q2.</li>
+    <li class="warn"><strong>Exam TOPIK II completion chỉ 23,5%</strong> — Đề full quá dài, users bỏ giữa chừng. Cần tính năng "lưu & tiếp tục" hoặc chia nhỏ đề thành từng phần.</li>
+    <li><strong>Writing & Speaking có traffic thấp nhất</strong> — Chỉ 6,8% và 3,5% home users. Đây là module underserved nhưng AI Writing cho thấy tiềm năng lớn nếu mở rộng đúng hướng.</li>
+  </ul>
+
+  <div class="footer">Migii TOPIK Funnel Analysis &bull; GA4 (30 ngày) + eUp Docs Event Tracking &bull; 07/04/2026</div>
+</section>
+
+<!-- ==================== PAGE: ĐỀ THI ==================== -->
+<section class="page" id="page-exam">
+  <div class="page-title">Đề thi — Funnel Analysis</div>
+  <div class="page-desc">Luồng: View danh sách đề → Chọn đề → Bắt đầu → Nộp bài → Xem kết quả</div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Tổng</button>
+    <button class="filter-btn" data-filter="topikI">TOPIK I</button>
+    <button class="filter-btn" data-filter="topikII">TOPIK II</button>
+    <button class="filter-btn" data-filter="eps">EPS</button>
+  </div>
+
+  <div class="card-grid">
+    <!-- TOPIK I Full -->
+    <div class="card" data-level="topikI">
+      <h3>TOPIK I — Full Test <span class="tag tag-yellow">40,5% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">8.247</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--accent)"></div></div></td></tr>
+        <tr><td>Chọn đề</td><td class="num">5.895</td><td class="num pct pct-mid">71,5%</td><td><div class="fb-wrap"><div class="fb" style="width:71.5%;background:var(--accent)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">3.243</td><td class="num pct pct-low">39,3%</td><td><div class="fb-wrap"><div class="fb" style="width:39.3%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">1.315</td><td class="num pct pct-critical">15,9%</td><td><div class="fb-wrap"><div class="fb" style="width:15.9%;background:var(--orange)"></div></div></td></tr>
+        <tr><td>Xem kết quả</td><td class="num">1.350</td><td class="num pct pct-critical">16,4%</td><td><div class="fb-wrap"><div class="fb" style="width:16.4%;background:var(--red)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <!-- TOPIK I Mini -->
+    <div class="card" data-level="topikI">
+      <h3>TOPIK I — Mini Test <span class="tag tag-orange">27,2% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">3.806</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--accent)"></div></div></td></tr>
+        <tr><td>Chọn đề</td><td class="num">2.127</td><td class="num pct pct-mid">55,9%</td><td><div class="fb-wrap"><div class="fb" style="width:55.9%;background:var(--accent)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">1.938</td><td class="num pct pct-mid">50,9%</td><td><div class="fb-wrap"><div class="fb" style="width:50.9%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">527</td><td class="num pct pct-critical">13,8%</td><td><div class="fb-wrap"><div class="fb" style="width:13.8%;background:var(--orange)"></div></div></td></tr>
+        <tr><td>Xem kết quả</td><td class="num">530</td><td class="num pct pct-critical">13,9%</td><td><div class="fb-wrap"><div class="fb" style="width:13.9%;background:var(--red)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <!-- TOPIK II Full -->
+    <div class="card" data-level="topikII">
+      <h3>TOPIK II — Full Test <span class="tag tag-orange">23,5% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">5.878</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--purple)"></div></div></td></tr>
+        <tr><td>Chọn đề</td><td class="num">3.984</td><td class="num pct pct-mid">67,8%</td><td><div class="fb-wrap"><div class="fb" style="width:67.8%;background:var(--purple)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">2.542</td><td class="num pct pct-low">43,3%</td><td><div class="fb-wrap"><div class="fb" style="width:43.3%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">598</td><td class="num pct pct-critical">10,2%</td><td><div class="fb-wrap"><div class="fb" style="width:10.2%;background:var(--orange)"></div></div></td></tr>
+        <tr><td>Xem kết quả</td><td class="num">624</td><td class="num pct pct-critical">10,6%</td><td><div class="fb-wrap"><div class="fb" style="width:10.6%;background:var(--red)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <!-- TOPIK II Mini -->
+    <div class="card" data-level="topikII">
+      <h3>TOPIK II — Mini Test <span class="tag tag-orange">15,8% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">2.716</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--purple)"></div></div></td></tr>
+        <tr><td>Chọn đề</td><td class="num">1.281</td><td class="num pct pct-low">47,2%</td><td><div class="fb-wrap"><div class="fb" style="width:47.2%;background:var(--purple)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">1.102</td><td class="num pct pct-low">40,6%</td><td><div class="fb-wrap"><div class="fb" style="width:40.6%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">174</td><td class="num pct pct-critical">6,4%</td><td><div class="fb-wrap"><div class="fb" style="width:6.4%;background:var(--orange)"></div></div></td></tr>
+        <tr><td>Xem kết quả</td><td class="num">178</td><td class="num pct pct-critical">6,6%</td><td><div class="fb-wrap"><div class="fb" style="width:6.6%;background:var(--red)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <!-- EPS Full -->
+    <div class="card" data-level="eps">
+      <h3>EPS — Full Test <span class="tag tag-orange">37,0% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">1.697</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--cyan)"></div></div></td></tr>
+        <tr><td>Chọn đề</td><td class="num">882</td><td class="num pct pct-mid">52,0%</td><td><div class="fb-wrap"><div class="fb" style="width:52%;background:var(--cyan)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">408</td><td class="num pct pct-low">24,0%</td><td><div class="fb-wrap"><div class="fb" style="width:24%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">151</td><td class="num pct pct-critical">8,9%</td><td><div class="fb-wrap"><div class="fb" style="width:8.9%;background:var(--orange)"></div></div></td></tr>
+        <tr><td>Xem kết quả</td><td class="num">161</td><td class="num pct pct-critical">9,5%</td><td><div class="fb-wrap"><div class="fb" style="width:9.5%;background:var(--red)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <!-- EPS Mini -->
+    <div class="card" data-level="eps">
+      <h3>EPS — Mini Test <span class="tag tag-red">51,9% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">479</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--cyan)"></div></div></td></tr>
+        <tr><td>Chọn đề</td><td class="num">193</td><td class="num pct pct-low">40,3%</td><td><div class="fb-wrap"><div class="fb" style="width:40.3%;background:var(--cyan)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">106</td><td class="num pct pct-low">22,1%</td><td><div class="fb-wrap"><div class="fb" style="width:22.1%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">55</td><td class="num pct pct-critical">11,5%</td><td><div class="fb-wrap"><div class="fb" style="width:11.5%;background:var(--orange)"></div></div></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <ul class="insight-list">
+    <li class="warn"><strong>Drop lớn nhất ở bước "Chọn đề → Bắt đầu"</strong> — Hơn nửa users xem danh sách đề nhưng không bắt đầu làm. Nguyên nhân có thể: paywall chặn, chưa sẵn sàng, hoặc UX chưa tối ưu.</li>
+    <li class="warn"><strong>TOPIK II completion thấp nhất (23,5%)</strong> — Đề dài và khó hơn nhiều so với TOPIK I. Mini test cũng không cải thiện (15,8%). Cần tính năng "lưu & tiếp tục" hoặc chia nhỏ phần thi.</li>
+    <li><strong>EPS Full có completion khá (37%)</strong> nhưng traffic thấp (1.697 users). Sau khi tách gói EPS riêng (Q2), cần theo dõi xem traffic có tăng không.</li>
+  </ul>
+</section>
+
+<!-- ==================== PAGE: LISTENING ==================== -->
+<section class="page" id="page-listening">
+  <div class="page-title">Listening — Luyện nghe</div>
+  <div class="page-desc">Luồng: View danh sách dạng → Chọn dạng bài → Bắt đầu → Nộp bài</div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Tổng</button>
+    <button class="filter-btn" data-filter="topikI">TOPIK I</button>
+    <button class="filter-btn" data-filter="topikII">TOPIK II</button>
+    <button class="filter-btn" data-filter="eps">EPS</button>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" data-level="topikI">
+      <h3>TOPIK I <span class="tag tag-yellow">43,3% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">11.537</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--accent)"></div></div></td></tr>
+        <tr><td>Chọn dạng bài</td><td class="num">8.004</td><td class="num pct pct-mid">69,4%</td><td><div class="fb-wrap"><div class="fb" style="width:69.4%;background:var(--accent)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">7.070</td><td class="num pct pct-mid">61,3%</td><td><div class="fb-wrap"><div class="fb" style="width:61.3%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">3.059</td><td class="num pct pct-low">26,5%</td><td><div class="fb-wrap"><div class="fb" style="width:26.5%;background:var(--orange)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <div class="card" data-level="topikII">
+      <h3>TOPIK II <span class="tag tag-yellow">40,6% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">5.824</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--purple)"></div></div></td></tr>
+        <tr><td>Chọn dạng bài</td><td class="num">3.610</td><td class="num pct pct-mid">62,0%</td><td><div class="fb-wrap"><div class="fb" style="width:62%;background:var(--purple)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">3.180</td><td class="num pct pct-mid">54,6%</td><td><div class="fb-wrap"><div class="fb" style="width:54.6%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">1.290</td><td class="num pct pct-low">22,2%</td><td><div class="fb-wrap"><div class="fb" style="width:22.2%;background:var(--orange)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <div class="card" data-level="eps">
+      <h3>EPS <span class="tag tag-green">54,8% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">659</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--cyan)"></div></div></td></tr>
+        <tr><td>Chọn dạng bài</td><td class="num">349</td><td class="num pct pct-mid">53,0%</td><td><div class="fb-wrap"><div class="fb" style="width:53%;background:var(--cyan)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">314</td><td class="num pct pct-low">47,6%</td><td><div class="fb-wrap"><div class="fb" style="width:47.6%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">172</td><td class="num pct pct-low">26,1%</td><td><div class="fb-wrap"><div class="fb" style="width:26.1%;background:var(--orange)"></div></div></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <ul class="insight-list">
+    <li><strong>Drop lớn nhất: Bắt đầu → Nộp bài</strong> — Mất ~55-60% users ở bước này. Bài nghe cần tập trung liên tục nên users dễ bỏ giữa chừng hơn bài đọc.</li>
+    <li class="ok"><strong>EPS Listening có completion cao nhất (54,8%)</strong> — Bài ngắn hơn nên users dễ hoàn thành. Đây là insight hữu ích cho việc thiết kế bài luyện: bài ngắn = completion cao.</li>
+    <li><strong>TOPIK I có traffic gấp đôi TOPIK II</strong> (11.537 vs 5.824) — Phần lớn users là beginner. Cần đảm bảo trải nghiệm listening TOPIK I thật tốt vì đây là nhóm đông nhất.</li>
+  </ul>
+</section>
+
+<!-- ==================== PAGE: READING ==================== -->
+<section class="page" id="page-reading">
+  <div class="page-title">Reading — Luyện đọc</div>
+  <div class="page-desc">Luồng: View danh sách dạng → Chọn dạng bài → Bắt đầu → Nộp bài</div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Tổng</button>
+    <button class="filter-btn" data-filter="topikI">TOPIK I</button>
+    <button class="filter-btn" data-filter="topikII">TOPIK II</button>
+    <button class="filter-btn" data-filter="eps">EPS</button>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" data-level="topikI">
+      <h3>TOPIK I <span class="tag tag-green">50,6% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">9.035</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--accent)"></div></div></td></tr>
+        <tr><td>Chọn dạng bài</td><td class="num">6.250</td><td class="num pct pct-mid">69,2%</td><td><div class="fb-wrap"><div class="fb" style="width:69.2%;background:var(--accent)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">5.430</td><td class="num pct pct-mid">60,1%</td><td><div class="fb-wrap"><div class="fb" style="width:60.1%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">2.747</td><td class="num pct pct-low">30,4%</td><td><div class="fb-wrap"><div class="fb" style="width:30.4%;background:var(--orange)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <div class="card" data-level="topikII">
+      <h3>TOPIK II <span class="tag tag-green">62,1% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">6.232</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--purple)"></div></div></td></tr>
+        <tr><td>Chọn dạng bài</td><td class="num">5.014</td><td class="num pct pct-high">80,5%</td><td><div class="fb-wrap"><div class="fb" style="width:80.5%;background:var(--purple)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">4.280</td><td class="num pct pct-mid">68,7%</td><td><div class="fb-wrap"><div class="fb" style="width:68.7%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">2.656</td><td class="num pct pct-low">42,6%</td><td><div class="fb-wrap"><div class="fb" style="width:42.6%;background:var(--green)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <div class="card" data-level="eps">
+      <h3>EPS <span class="tag tag-yellow">44,3% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs View</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View danh sách</td><td class="num">450</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--cyan)"></div></div></td></tr>
+        <tr><td>Chọn dạng bài</td><td class="num">282</td><td class="num pct pct-mid">62,7%</td><td><div class="fb-wrap"><div class="fb" style="width:62.7%;background:var(--cyan)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">253</td><td class="num pct pct-mid">56,2%</td><td><div class="fb-wrap"><div class="fb" style="width:56.2%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">112</td><td class="num pct pct-low">24,9%</td><td><div class="fb-wrap"><div class="fb" style="width:24.9%;background:var(--orange)"></div></div></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <ul class="insight-list">
+    <li class="ok"><strong>Reading TOPIK II là module tốt nhất toàn app (62,1%)</strong> — Users TOPIK II nghiêm túc hơn, và format đọc dễ hoàn thành hơn nghe. Có thể dùng làm benchmark cho các module khác.</li>
+    <li class="ok"><strong>Reading có completion cao hơn Listening đáng kể</strong> — TOPIK II Reading 62,1% vs Listening 40,6%. Users tự chủ tốc độ đọc, không phụ thuộc audio.</li>
+    <li><strong>EPS Reading traffic thấp nhất (450 users)</strong> — Cần tăng visibility cho module reading EPS, đặc biệt sau khi tách gói EPS riêng.</li>
+  </ul>
+</section>
+
+<!-- ==================== PAGE: WRITING ==================== -->
+<section class="page" id="page-writing">
+  <div class="page-title">Writing — Luyện viết</div>
+  <div class="page-desc">So sánh Writing thường vs AI Writing (TOPIK II only)</div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Tổng</button>
+    <button class="filter-btn" data-filter="normal">Writing thường</button>
+    <button class="filter-btn" data-filter="ai">AI Writing</button>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" data-level="normal">
+      <h3>Writing thường <span class="tag tag-orange">25,6% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">%</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View màn chính</td><td class="num">3.846</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--orange)"></div></div></td></tr>
+        <tr><td>Xem hướng dẫn</td><td class="num">2.572</td><td class="num pct pct-mid">66,9%</td><td><div class="fb-wrap"><div class="fb" style="width:66.9%;background:var(--orange)"></div></div></td></tr>
+        <tr><td>Bắt đầu làm</td><td class="num">1.365</td><td class="num pct pct-low">35,5%</td><td><div class="fb-wrap"><div class="fb" style="width:35.5%;background:var(--yellow)"></div></div></td></tr>
+        <tr><td>Nộp bài</td><td class="num">349</td><td class="num pct pct-critical">9,1%</td><td><div class="fb-wrap"><div class="fb" style="width:9.1%;background:var(--red)"></div></div></td></tr>
+        <tr><td>Xem kết quả</td><td class="num">63</td><td class="num pct pct-critical">1,6%</td><td><div class="fb-wrap"><div class="fb" style="width:1.6%;background:var(--red)"></div></div></td></tr>
+      </table>
+    </div>
+
+    <div class="card" data-level="ai">
+      <h3>AI Writing <span class="tag tag-green">61,7% completion</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">%</th><th style="width:110px">Funnel</th></tr>
+        <tr><td>View AI Writing</td><td class="num">971</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--green)"></div></div></td></tr>
+        <tr><td>Click AI chấm</td><td class="num">974</td><td class="num pct pct-high">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--green)"></div></div></td></tr>
+        <tr><td>AI chấm điểm</td><td class="num">601</td><td class="num pct pct-mid">61,7%</td><td><div class="fb-wrap"><div class="fb" style="width:61.7%;background:var(--green)"></div></div></td></tr>
+        <tr><td>Xem kết quả</td><td class="num">601</td><td class="num pct pct-mid">61,7%</td><td><div class="fb-wrap"><div class="fb" style="width:61.7%;background:var(--green)"></div></div></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <ul class="insight-list">
+    <li class="ok"><strong>AI Writing vượt trội gấp 2,4 lần</strong> (61,7% vs 25,6%) — Phản hồi tức thì từ AI là yếu tố quyết định. Users hoàn thành bài khi biết sẽ được chấm ngay lập tức.</li>
+    <li class="warn"><strong>Writing thường chỉ 1,6% users xem kết quả</strong> — Gần như không ai xem lại bài sau khi nộp. Flow thiếu phản hồi khiến users không có motivation hoàn thành.</li>
+    <li><strong>Traffic Writing thấp nhất (3.354 = 6,8% home)</strong> — Module này underserved. Nhưng AI Writing cho thấy tiềm năng lớn → ưu tiên mở rộng AI chấm câu 51, 52 trong Q2.</li>
+  </ul>
+</section>
+
+<!-- ==================== PAGE: LÝ THUYẾT ==================== -->
+<section class="page" id="page-theory">
+  <div class="page-title">Lý thuyết — Theory</div>
+  <div class="page-desc">3 nhánh: Từ vựng, Ngữ pháp, Nâng cao</div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Tổng</button>
+    <button class="filter-btn" data-filter="vocab">Từ vựng</button>
+    <button class="filter-btn" data-filter="grammar">Ngữ pháp</button>
+    <button class="filter-btn" data-filter="advanced">Nâng cao</button>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" data-level="vocab">
+      <h3>Từ vựng (Vocabulary) <span class="tag tag-orange">12,5% test rate</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">%</th></tr>
+        <tr><td>View màn chính</td><td class="num">28.225</td><td class="num">100%</td></tr>
+        <tr><td>Chọn dạng/kind</td><td class="num">14.356</td><td class="num pct pct-mid">50,9%</td></tr>
+        <tr><td>Chọn level</td><td class="num">9.910</td><td class="num pct pct-low">35,1%</td></tr>
+        <tr><td>Xem từ vựng</td><td class="num">6.695</td><td class="num pct pct-low">23,7%</td></tr>
+        <tr><td>Flashcard</td><td class="num">4.165</td><td class="num pct pct-critical">14,8%</td></tr>
+        <tr><td>Làm test</td><td class="num">3.524</td><td class="num pct pct-critical">12,5%</td></tr>
+        <tr><td>Xem kết quả test</td><td class="num">3.792</td><td class="num pct pct-critical">13,4%</td></tr>
+      </table>
+    </div>
+
+    <div class="card" data-level="grammar">
+      <h3>Ngữ pháp (Grammar) <span class="tag tag-yellow">20,0% exercise rate</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">%</th></tr>
+        <tr><td>View màn chính</td><td class="num">18.001</td><td class="num">100%</td></tr>
+        <tr><td>Chọn bài</td><td class="num">6.592</td><td class="num pct pct-low">36,6%</td></tr>
+        <tr><td>Đang làm</td><td class="num">10.107</td><td class="num pct pct-mid">56,1%</td></tr>
+        <tr><td>Làm exercise</td><td class="num">3.602</td><td class="num pct pct-low">20,0%</td></tr>
+      </table>
+    </div>
+
+    <div class="card" data-level="advanced">
+      <h3>Nâng cao (Advanced) <span class="tag tag-orange">9,4% test rate</span></h3>
+      <table>
+        <tr><th>Bước</th><th class="num">Users</th><th class="num">%</th></tr>
+        <tr><td>View màn chính</td><td class="num">7.489</td><td class="num">100%</td></tr>
+        <tr><td>Chọn dạng</td><td class="num">4.932</td><td class="num pct pct-mid">65,9%</td></tr>
+        <tr><td>Xem từ vựng</td><td class="num">4.352</td><td class="num pct pct-mid">58,1%</td></tr>
+        <tr><td>Làm test</td><td class="num">701</td><td class="num pct pct-critical">9,4%</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <ul class="insight-list">
+    <li class="warn"><strong>Theory có lượng users cao nhưng test rate rất thấp</strong> — 28K users Vocab nhưng chỉ 12,5% làm test. Phần lớn users chỉ xem lý thuyết mà không luyện tập. Cần tích hợp quiz/practice trực tiếp vào flow lý thuyết (không yêu cầu chuyển màn hình).</li>
+    <li><strong>Grammar engagement tốt hơn Vocab</strong> (20% exercise rate vs 12,5% test rate) — Grammar có format "đang làm" tích hợp sẵn trong nội dung, nên users tự nhiên chuyển sang exercise hơn.</li>
+    <li><strong>Advanced test rate thấp nhất (9,4%)</strong> — 7.489 users vào nhưng chỉ 701 làm test. Module nâng cao cần redesign UX để khuyến khích thực hành.</li>
+  </ul>
+</section>
+
+<!-- ==================== PAGE: LỘ TRÌNH ==================== -->
+<section class="page" id="page-roadmap">
+  <div class="page-title">Lộ trình — Roadmap</div>
+  <div class="page-desc">Tổng quan + Phân bổ theo level TOPIK (1-6) và EPS</div>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" data-filter="all">Tổng</button>
+    <button class="filter-btn" data-filter="topikI">TOPIK I</button>
+    <button class="filter-btn" data-filter="topikII">TOPIK II</button>
+    <button class="filter-btn" data-filter="eps">EPS</button>
+  </div>
+
+  <!-- Overall funnel - always visible -->
+  <div class="card" data-level="all" style="margin-bottom:20px">
+    <h3>Tổng quan Lộ trình <span class="tag tag-red">10,0% overall completion</span></h3>
+    <table>
+      <tr><th>Bước</th><th class="num">Users</th><th class="num">% vs Tab</th><th style="width:120px">Funnel</th></tr>
+      <tr><td>Tab Lộ trình</td><td class="num">15.469</td><td class="num">100%</td><td><div class="fb-wrap"><div class="fb" style="width:100%;background:var(--cyan)"></div></div></td></tr>
+      <tr><td>View lộ trình</td><td class="num">12.838</td><td class="num pct pct-high">83,0%</td><td><div class="fb-wrap"><div class="fb" style="width:83%;background:var(--cyan)"></div></div></td></tr>
+      <tr><td>Started (click)</td><td class="num">7.002</td><td class="num pct pct-low">45,3%</td><td><div class="fb-wrap"><div class="fb" style="width:45.3%;background:var(--yellow)"></div></div></td></tr>
+      <tr><td>Start thực sự (chọn level)</td><td class="num">794</td><td class="num pct pct-critical">5,1%</td><td><div class="fb-wrap"><div class="fb" style="width:5.1%;background:var(--red)"></div></div></td></tr>
+      <tr><td>Đang làm</td><td class="num">5.488</td><td class="num pct pct-low">35,5%</td><td><div class="fb-wrap"><div class="fb" style="width:35.5%;background:var(--yellow)"></div></div></td></tr>
+      <tr><td>Submit</td><td class="num">703</td><td class="num pct pct-critical">4,5%</td><td><div class="fb-wrap"><div class="fb" style="width:4.5%;background:var(--red)"></div></div></td></tr>
+      <tr><td>Xem kết quả</td><td class="num">2.550</td><td class="num pct pct-critical">16,5%</td><td><div class="fb-wrap"><div class="fb" style="width:16.5%;background:var(--orange)"></div></div></td></tr>
+    </table>
+  </div>
+
+  <!-- Level breakdown -->
+  <h3 style="font-size:15px;margin-bottom:14px;color:var(--muted)">Phân bổ users theo level (roadmap_start_click — 100% attribution)</h3>
+  <div class="level-grid">
+    <div class="level-card" data-level="topikI">
+      <h4 style="color:var(--accent)">TOPIK I (Level 1-2)</h4>
+      <div class="big-num" style="color:var(--accent)">581</div>
+      <div class="pct-label">73,2% tổng users</div>
+      <table style="margin-top:10px">
+        <tr><td>Level 1</td><td class="num">521 (65,6%)</td></tr>
+        <tr><td>Level 2</td><td class="num">60 (7,6%)</td></tr>
+      </table>
+      <div style="margin-top:8px;padding:8px;background:var(--surface2);border-radius:6px;font-size:12px">
+        Start → Submit: <strong style="color:var(--yellow)">46,1%</strong>
+      </div>
+    </div>
+    <div class="level-card" data-level="topikII">
+      <h4 style="color:var(--purple)">TOPIK II (Level 3-6)</h4>
+      <div class="big-num" style="color:var(--purple)">205</div>
+      <div class="pct-label">25,8% tổng users</div>
+      <table style="margin-top:10px">
+        <tr><td>Level 3</td><td class="num">103 (13,0%)</td></tr>
+        <tr><td>Level 4</td><td class="num">60 (7,6%)</td></tr>
+        <tr><td>Level 5</td><td class="num">23 (2,9%)</td></tr>
+        <tr><td>Level 6</td><td class="num">19 (2,4%)</td></tr>
+      </table>
+      <div style="margin-top:8px;padding:8px;background:var(--surface2);border-radius:6px;font-size:12px">
+        Start → Submit: <strong style="color:var(--yellow)">49,3%</strong>
+      </div>
+    </div>
+    <div class="level-card" data-level="eps">
+      <h4 style="color:var(--cyan)">EPS</h4>
+      <div class="big-num" style="color:var(--cyan)">8</div>
+      <div class="pct-label">1,0% tổng users</div>
+      <div style="margin-top:30px;padding:8px;background:var(--surface2);border-radius:6px;font-size:12px">
+        Start → Submit: <strong style="color:var(--green)">62,5%</strong> <span style="color:var(--muted)">(mẫu nhỏ)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sub-tasks -->
+  <h3 style="font-size:15px;margin:20px 0 14px;color:var(--muted)">Sub-tasks trong lộ trình (users có level attribution)</h3>
+  <div class="card" style="margin-bottom:20px">
+    <table>
+      <tr><th>Task</th><th class="num">TOPIK I</th><th class="num">TOPIK II</th><th class="num">EPS</th><th class="num">Tổng</th></tr>
+      <tr><td>Practice (luyện tập)</td><td class="num">250</td><td class="num">141</td><td class="num">19</td><td class="num">410</td></tr>
+      <tr><td>Assessment (kiểm tra)</td><td class="num">149</td><td class="num">81</td><td class="num">5</td><td class="num">235</td></tr>
+      <tr><td>Exam (đề thi)</td><td class="num">41</td><td class="num">29</td><td class="num">1</td><td class="num">71</td></tr>
+      <tr style="background:var(--surface2)">
+        <td><strong>Practice → Exam rate</strong></td>
+        <td class="num pct pct-critical"><strong>16,4%</strong></td>
+        <td class="num pct pct-critical"><strong>20,6%</strong></td>
+        <td class="num pct pct-critical"><strong>5,3%</strong></td>
+        <td class="num pct pct-critical"><strong>17,3%</strong></td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="data-note">
+    <strong>Cảnh báo data quality:</strong> Chỉ <code>roadmap_start_click</code> có 100% level attribution. Các events downstream có 50-87% là "(not set)". Cần bổ sung param <code>level</code> cho tất cả roadmap events.
+  </div>
+
+  <ul class="insight-list">
+    <li class="warn"><strong>Khoảng cách "Started" vs "Start thực sự" rất lớn</strong> — 7.002 users click Started nhưng chỉ 794 thực sự chọn level và bắt đầu (11,3%). 88,7% users bị mất ở bước setup. Cần đơn giản hoá quy trình khởi tạo lộ trình.</li>
+    <li class="warn"><strong>TOPIK I chiếm 73% lộ trình</strong> — Users beginner là nhóm chính. Level 1 một mình chiếm 65,6%. Cần tối ưu trải nghiệm roadmap cho nhóm mới bắt đầu.</li>
+    <li class="warn"><strong>EPS gần như không dùng lộ trình</strong> (8 users) — Module EPS cần roadmap riêng hoặc promotion mạnh hơn, đặc biệt khi chuẩn bị tách gói EPS.</li>
+    <li><strong>Practice → Exam rate chỉ 17,3%</strong> — Chỉ 1/6 users luyện tập đi đến làm đề thi trong lộ trình. Lộ trình quá dài hoặc users mất động lực giữa chừng.</li>
+  </ul>
+</section>
+
+</div><!-- /main -->
+
+<script>
+// Navigation
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + item.dataset.page).classList.add('active');
+  });
+});
+
+// Filter logic
+document.querySelectorAll('.filter-bar').forEach(bar => {
+  bar.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      bar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.dataset.filter;
+      const page = bar.closest('.page');
+      page.querySelectorAll('[data-level]').forEach(card => {
+        if (filter === 'all' || card.dataset.level === 'all' || card.dataset.level === filter) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    });
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;padding:0;background:#E9EDF2;font-family:'Manrope',system-ui,sans-serif;color:#1F2328;-webkit-font-smoothing:antialiased}
+  *{box-sizing:border-box}
+  a{color:#1A73E8;text-decoration:none}
+  a:hover{color:#1557B0}
+  input{font-family:'Manrope',sans-serif}
+  @keyframes pulse{0%,100%{opacity:0.4}50%{opacity:1}}
+  @keyframes pop{0%{transform:translate(-50%,10px);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+</style>
+</helmet>
+
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;flex-direction:column;gap:14px">
+  <div style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#5F6368;font-weight:700">Translii · Prototype tương tác — bấm thử mọi nút</div>
+
+  <div style="width:390px;height:800px;background:#111;border-radius:48px;padding:10px;box-shadow:0 40px 80px -24px rgba(31,64,104,0.35);position:relative;flex-shrink:0">
+    <div style="{{innerStyle}}">
+      <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:28px;background:#111;border-radius:20px;z-index:40"></div>
+      <div style="height:44px;padding:14px 28px 0;display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>9:41</span><span style="opacity:0.7">••• ▲ ▮</span></div>
+
+      <!-- ============ ONBOARDING ============ -->
+      <sc-if value="{{showOb}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 0;background:#FFF;z-index:25;display:flex;flex-direction:column;padding:12px 22px 26px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+            <sc-if value="{{obCanBack}}" hint-placeholder-val="{{false}}">
+              <div onClick="{{obBack}}" style="width:32px;height:32px;border-radius:50%;background:#F8F9FA;display:grid;place-items:center;cursor:pointer;font-size:16px;color:#5F6368" style-hover="background:#EEF1F5">‹</div>
+            </sc-if>
+            <div style="flex:1;height:4px;background:#F1F3F4;border-radius:2px;overflow:hidden"><div style="{{obBarStyle}}"></div></div>
+            <div onClick="{{obSkip}}" style="font-size:12px;color:#9AA0A6;cursor:pointer;font-weight:600" style-hover="color:#1A73E8">Bỏ qua</div>
+          </div>
+          <div style="font-size:11px;color:#1A73E8;text-transform:uppercase;letter-spacing:0.1em;font-weight:700;margin-bottom:6px">Bước {{obStepNum}} / 5</div>
+          <div style="font-size:24px;font-weight:800;letter-spacing:-0.01em;line-height:1.2;margin-bottom:6px;text-wrap:balance">{{obTitle}}</div>
+          <div style="font-size:13px;color:#5F6368;line-height:1.5;margin-bottom:20px">{{obSub}}</div>
+          <sc-if value="{{obIsName}}" hint-placeholder-val="{{false}}">
+            <input value="{{userName}}" onChange="{{onName}}" placeholder="Tên của bạn…" style="width:100%;border:none;border-bottom:2px solid #1A73E8;outline:none;background:transparent;font-size:22px;font-weight:700;color:#1F2328;padding:8px 0" />
+          </sc-if>
+          <sc-if value="{{obHasOpts}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;flex-direction:column;gap:8px;overflow-y:auto">
+              <sc-for list="{{obOpts}}" as="o" hint-placeholder-count="4">
+                <div onClick="{{o.on}}" style="{{o.style}}" style-hover="border-color:#1A73E8">
+                  <div style="font-size:14px;font-weight:600">{{o.label}}</div>
+                  <div style="font-size:11px;color:#5F6368">{{o.sub}}</div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="margin-top:auto">
+            <sc-if value="{{obIsGoals}}" hint-placeholder-val="{{false}}">
+              <div style="font-size:11px;color:#9AA0A6;text-align:center;margin-bottom:8px">chọn được nhiều mục tiêu</div>
+            </sc-if>
+            <div onClick="{{obNext}}" style="{{obNextStyle}}" style-hover="opacity:0.9">{{obNextLabel}}</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ HOME ============ -->
+      <sc-if value="{{showHome}}" hint-placeholder-val="{{true}}">
+        <div style="position:absolute;inset:44px 0 76px;overflow-y:auto;padding:10px 20px 20px">
+          <div style="display:flex;align-items:center;margin-bottom:16px">
+            <div onClick="{{toastSettings}}" style="width:34px;height:34px;border-radius:50%;background:#F8F9FA;border:1px solid #E4E7EB;display:grid;place-items:center;color:#5F6368;margin-right:10px;cursor:pointer" style-hover="background:#EEF1F5">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"></path><circle cx="15" cy="8" r="2"></circle><circle cx="9" cy="16" r="2"></circle></svg>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:19px;font-weight:700;white-space:nowrap">Xin chào {{userName}}</div>
+              <div style="font-size:12px;color:#5F6368">{{dueLabel}}</div>
+            </div>
+            <div style="width:34px;height:34px;border-radius:50%;background:#1A73E8;color:#FFF;display:grid;place-items:center;font-weight:700;font-size:13px">C</div>
+          </div>
+
+          <div style="background:#F8F9FA;border:1px solid #E4E7EB;border-radius:20px;padding:16px;margin-bottom:16px">
+            <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+              <sc-for list="{{toolChips}}" as="tc" hint-placeholder-count="5">
+                <div onClick="{{tc.on}}" style="{{tc.style}}" style-hover="opacity:0.85">{{tc.label}}</div>
+              </sc-for>
+            </div>
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 10px;background:#E8F0FE;border-radius:100px;font-size:11px;font-weight:700;color:#1A73E8;margin-bottom:10px;cursor:pointer" onClick="{{swapLang}}">
+              <span>{{langFrom}}</span><span>→</span><span>{{langTo}}</span><span style="opacity:0.6">⇅</span>
+            </div>
+            <input value="{{input}}" onChange="{{onInput}}" placeholder="Nhập, dán, hoặc chạm mic…" style="width:100%;border:none;outline:none;background:transparent;font-size:15px;color:#1F2328;margin-bottom:14px" />
+            <div style="display:flex;gap:8px;justify-content:flex-end;align-items:center">
+              <div onClick="{{toastMic}}" style="width:34px;height:34px;border-radius:10px;background:#FFF;border:1px solid #E4E7EB;display:grid;place-items:center;color:#5F6368;cursor:pointer" style-hover="border-color:#1A73E8;color:#1A73E8"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v4"></path></svg></div>
+              <div onClick="{{toastCam}}" style="width:34px;height:34px;border-radius:10px;background:#FFF;border:1px solid #E4E7EB;display:grid;place-items:center;color:#5F6368;cursor:pointer" style-hover="border-color:#1A73E8;color:#1A73E8"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="12.5" r="3.5"></circle></svg></div>
+              <div onClick="{{doTranslate}}" style="padding:9px 20px;border-radius:12px;background:#1A73E8;color:#FFF;font-weight:700;font-size:13px;cursor:pointer" style-hover="background:#1557B0">Dịch</div>
+            </div>
+          </div>
+
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">AI trích cho bạn</div>
+          <div style="padding:14px;border-radius:16px;background:#E8F0FE;border:1px solid rgba(26,115,232,0.2)">
+            <div style="font-size:11px;color:#1A73E8;margin-bottom:4px;font-weight:700">20 từ về Marketing bạn hay tra</div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:10px">leverage · churn rate · CAC · funnel …</div>
+            <div onClick="{{saveBundle}}" style="display:inline-flex;padding:7px 14px;background:#1A73E8;color:#FFF;border-radius:100px;font-size:11px;font-weight:700;cursor:pointer" style-hover="background:#1557B0">+ Save cả bộ</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ TOOL MODES ============ -->
+      <sc-if value="{{showTool}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 0;background:#FFF;z-index:14;display:flex;flex-direction:column;padding:10px 20px 24px;overflow-y:auto">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+            <div onClick="{{closeTool}}" style="width:32px;height:32px;border-radius:50%;background:#F8F9FA;display:grid;place-items:center;cursor:pointer;font-size:16px;color:#5F6368" style-hover="background:#EEF1F5">‹</div>
+            <div style="font-size:13px;font-weight:700">{{toolTitle}}</div>
+          </div>
+
+          <sc-if value="{{showToolVoice}}" hint-placeholder-val="{{false}}">
+            <div style="text-align:center;font-size:12px;color:#5F6368;margin-bottom:20px">Giữ nút mic, nói một câu, thả để dịch</div>
+            <div style="display:flex;justify-content:center;margin:20px 0">
+              <div onPointerDown="{{vDown}}" onPointerUp="{{vUp}}" style="{{vMicStyle}}">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v4"></path></svg>
+              </div>
+            </div>
+            <div style="text-align:center;font-size:11px;color:#9AA0A6;margin-bottom:16px">{{vHint}}</div>
+            <sc-if value="{{vDone}}" hint-placeholder-val="{{false}}">
+              <div style="padding:14px;background:#F8F9FA;border-radius:14px;margin-bottom:12px">
+                <div style="font-size:10px;color:#5F6368;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Bạn vừa nói</div>
+                <div style="font-size:14px;font-style:italic;color:#3C4043">"We can leverage our network to close this deal."</div>
+              </div>
+              <div onClick="{{doTranslate}}" style="padding:14px;border-radius:14px;background:#1A73E8;color:#FFF;text-align:center;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#1557B0">Xem bản dịch →</div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{showToolScan}}" hint-placeholder-val="{{false}}">
+            <div style="background:#1F2328;border-radius:18px;padding:24px 18px;position:relative;margin-bottom:14px">
+              <div style="position:absolute;top:10px;left:10px;width:20px;height:20px;border-top:2px solid #FFF;border-left:2px solid #FFF;border-radius:4px 0 0 0"></div>
+              <div style="position:absolute;top:10px;right:10px;width:20px;height:20px;border-top:2px solid #FFF;border-right:2px solid #FFF;border-radius:0 4px 0 0"></div>
+              <div style="position:absolute;bottom:10px;left:10px;width:20px;height:20px;border-bottom:2px solid #FFF;border-left:2px solid #FFF;border-radius:0 0 0 4px"></div>
+              <div style="position:absolute;bottom:10px;right:10px;width:20px;height:20px;border-bottom:2px solid #FFF;border-right:2px solid #FFF;border-radius:0 0 4px 0"></div>
+              <div style="font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.1em;font-weight:700;margin-bottom:10px;text-align:center;animation:pulse 2s infinite">● đang quét realtime</div>
+              <div style="font-size:14px;color:#FFF;line-height:1.6;margin-bottom:8px">We can <span onClick="{{tapLeverage}}" style="background:#1A73E8;padding:1px 5px;border-radius:4px;cursor:pointer;font-weight:600">leverage</span> our network to close this deal.</div>
+              <div style="font-size:13px;color:#8AB4F8;line-height:1.5;border-top:1px dashed rgba(255,255,255,0.2);padding-top:8px">Chúng ta có thể tận dụng mạng lưới để chốt thương vụ này.</div>
+            </div>
+            <div style="text-align:center;font-size:11px;color:#1A73E8;background:#E8F0FE;border-radius:100px;padding:5px 12px;display:inline-block;font-weight:600;margin:0 auto">chạm từ highlight để tra &amp; lưu</div>
+          </sc-if>
+
+          <sc-if value="{{showToolPdf}}" hint-placeholder-val="{{false}}">
+            <sc-if value="{{pdfEmpty}}" hint-placeholder-val="{{false}}">
+              <div onClick="{{pickPdf}}" style="border:2px dashed #C6CBD2;border-radius:18px;padding:36px 20px;text-align:center;cursor:pointer" style-hover="border-color:#1A73E8">
+                <div style="font-size:28px;margin-bottom:8px">📄</div>
+                <div style="font-size:13px;font-weight:700;margin-bottom:4px">Chọn PDF / DOCX</div>
+                <div style="font-size:11px;color:#9AA0A6">chạm để chọn file demo</div>
+              </div>
+            </sc-if>
+            <sc-if value="{{pdfPicked}}" hint-placeholder-val="{{false}}">
+              <div style="padding:12px;background:#F8F9FA;border-radius:14px;display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                <div style="width:34px;height:34px;background:#D93025;color:#FFF;border-radius:8px;display:grid;place-items:center;font-size:9px;font-weight:800">PDF</div>
+                <div style="flex:1"><div style="font-size:12px;font-weight:700">Marketing Report Q3.pdf</div><div style="font-size:10px;color:#5F6368">24 trang · đã dịch xong</div></div>
+                <div style="color:#188038;font-size:14px">✓</div>
+              </div>
+              <div style="padding:14px;background:#E8F0FE;border:1px solid rgba(26,115,232,0.25);border-radius:14px;margin-bottom:12px">
+                <div style="font-size:12px;font-weight:700;color:#1A73E8;margin-bottom:8px">AI đã trích 34 từ + 12 câu đáng học</div>
+                <div style="font-size:12px;color:#3C4043;margin-bottom:10px">leverage · churn rate · acquisition cost · funnel …</div>
+                <div style="display:flex;gap:8px">
+                  <div onClick="{{saveBundle}}" style="flex:1;padding:10px;background:#1A73E8;color:#FFF;border-radius:12px;text-align:center;font-size:12px;font-weight:700;cursor:pointer" style-hover="background:#1557B0">Save cả bộ</div>
+                  <div onClick="{{doTranslate}}" style="padding:10px 14px;background:#FFF;border:1px solid #E4E7EB;border-radius:12px;font-size:12px;cursor:pointer" style-hover="border-color:#1A73E8">Xem bản dịch</div>
+                </div>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{showToolWeb}}" hint-placeholder-val="{{false}}">
+            <div style="display:flex;gap:8px;margin-bottom:14px">
+              <input value="{{webUrl}}" onChange="{{onWebUrl}}" style="flex:1;border:1px solid #E4E7EB;border-radius:12px;padding:10px 12px;font-size:12px;outline:none;color:#1F2328" />
+              <div onClick="{{goWeb}}" style="padding:10px 16px;background:#1A73E8;color:#FFF;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer" style-hover="background:#1557B0">Dịch trang</div>
+            </div>
+            <sc-if value="{{webDone}}" hint-placeholder-val="{{false}}">
+              <div style="border:1px solid #E4E7EB;border-radius:14px;overflow:hidden">
+                <div style="padding:8px 12px;background:#F8F9FA;font-size:10px;color:#5F6368;font-family:monospace;border-bottom:1px solid #E4E7EB">{{webUrl}} · đã dịch song ngữ</div>
+                <div style="padding:14px">
+                  <div style="font-size:14px;font-weight:800;margin-bottom:8px">How SaaS teams cut churn in half</div>
+                  <div style="font-size:12px;color:#3C4043;line-height:1.6;margin-bottom:6px">Most teams fail because they don't <span onClick="{{tapLeverage}}" style="border-bottom:2px dashed #1A73E8;color:#1A73E8;font-weight:600;cursor:pointer">leverage</span> their existing users.</div>
+                  <div style="font-size:12px;color:#5F6368;line-height:1.6;font-style:italic;border-left:2px solid #1A73E8;padding-left:8px">Hầu hết các team thất bại vì không tận dụng người dùng sẵn có.</div>
+                </div>
+              </div>
+            </sc-if>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <!-- ============ SETTINGS ============ -->
+      <sc-if value="{{showSettings}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 0;background:#FFF;z-index:16;overflow-y:auto;padding:10px 20px 24px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+            <div onClick="{{closeSettings}}" style="width:32px;height:32px;border-radius:50%;background:#F8F9FA;display:grid;place-items:center;cursor:pointer;font-size:16px;color:#5F6368" style-hover="background:#EEF1F5">‹</div>
+            <div style="font-size:16px;font-weight:700">Cài đặt</div>
+          </div>
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Ngôn ngữ</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
+            <div onClick="{{openNatPick}}" style="padding:13px 14px;background:#F8F9FA;border-radius:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" style-hover="background:#EEF1F5">
+              <div style="font-size:13px;font-weight:600">Ngôn ngữ của tôi</div>
+              <div style="font-size:12px;color:#1A73E8;font-weight:700">{{natLang}} ⌄</div>
+            </div>
+            <div onClick="{{openLrnPick}}" style="padding:13px 14px;background:#F8F9FA;border-radius:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" style-hover="background:#EEF1F5">
+              <div style="font-size:13px;font-weight:600">Ngôn ngữ học</div>
+              <div style="font-size:12px;color:#1A73E8;font-weight:700">{{lrnLang}} ⌄</div>
+            </div>
+          </div>
+          <div onClick="{{restartOb}}" style="padding:13px;border:1px dashed #C6CBD2;border-radius:14px;text-align:center;font-size:12px;color:#5F6368;cursor:pointer;margin-top:16px" style-hover="border-color:#1A73E8;color:#1A73E8">↺ Làm lại onboarding</div>
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Chung</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <sc-for list="{{setToggles}}" as="st" hint-placeholder-count="4">
+              <div onClick="{{st.on}}" style="padding:12px 14px;background:#F8F9FA;border-radius:12px;display:flex;align-items:center;gap:10px;cursor:pointer" style-hover="background:#EEF1F5">
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13px;font-weight:600">{{st.label}}</div>
+                  <div style="font-size:10px;color:#5F6368">{{st.sub}}</div>
+                </div>
+                <div style="{{st.trackStyle}}"><div style="{{st.knobStyle}}"></div></div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ RESULT ============ -->
+      <sc-if value="{{showResult}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 0;background:#FFF;z-index:10;overflow-y:auto;padding:10px 20px 20px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+            <div onClick="{{goHomeView}}" style="width:32px;height:32px;border-radius:50%;background:#F8F9FA;display:grid;place-items:center;cursor:pointer;font-size:16px;color:#5F6368" style-hover="background:#EEF1F5">‹</div>
+            <div style="font-size:12px;color:#5F6368">Kết quả dịch</div>
+          </div>
+          <div style="border:1px solid #E4E7EB;border-radius:16px;overflow:hidden;margin-bottom:10px">
+            <div style="padding:12px 14px;background:#FFF">
+              <div style="font-size:9px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">{{srcLabel}} · gốc</div>
+              <div style="font-size:15px;line-height:1.6;color:#1F2328">{{input}}</div>
+            </div>
+            <div style="height:1px;background:#E4E7EB;position:relative">
+              <div onClick="{{swapLang}}" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;background:#FFF;border:1px solid #E4E7EB;display:grid;place-items:center;color:#1A73E8;box-shadow:0 2px 6px rgba(0,0,0,0.08);cursor:pointer"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v14M7 17l-3-3M7 17l3-3"></path><path d="M17 21V7M17 7l-3 3M17 7l3 3"></path></svg></div>
+            </div>
+            <div style="padding:14px;background:#F8F9FA">
+              <div style="font-size:9px;color:#1A73E8;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">{{tgtLabel}} · dịch</div>
+              <div style="font-size:15px;line-height:1.7;color:#3C4043">Chúng ta có thể <span onClick="{{tapLeverage}}" style="border-bottom:2px dashed #1A73E8;color:#1A73E8;font-weight:600;cursor:pointer" style-hover="background:#E8F0FE">tận dụng</span> <span onClick="{{tapNetwork}}" style="border-bottom:2px dashed rgba(26,115,232,0.4);cursor:pointer" style-hover="background:#E8F0FE">mạng lưới</span> để chốt thương vụ này.</div>
+            </div>
+          </div>
+          <div style="text-align:center;font-size:10px;color:#1A73E8;background:#E8F0FE;border-radius:100px;padding:4px 10px;display:inline-block;font-weight:600;margin-bottom:16px">chạm từ gạch dưới để tra &amp; lưu ↑</div>
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Phân tích</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="padding:12px;background:#F8F9FA;border-radius:12px">
+              <div style="font-size:12px;font-weight:700;margin-bottom:2px">leverage <span style="font-weight:500;color:#5F6368">· verb · B2</span></div>
+              <div style="font-size:12px;color:#3C4043">tận dụng, đòn bẩy — collocation: <b>leverage a network</b></div>
+            </div>
+            <div style="padding:12px;background:#F8F9FA;border-radius:12px">
+              <div style="font-size:12px;font-weight:700;margin-bottom:2px">close a deal <span style="font-weight:500;color:#5F6368">· idiom</span></div>
+              <div style="font-size:12px;color:#3C4043">chốt thương vụ — sắc thái business, trang trọng vừa</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ LEARN ============ -->
+      <sc-if value="{{showLearn}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 76px;overflow-y:auto;padding:10px 20px 20px">
+          <div style="font-size:19px;font-weight:700;margin-bottom:14px">Learn</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div onClick="{{openDeck}}" style="padding:16px;border-radius:16px;background:#E8F0FE;border:1px solid rgba(26,115,232,0.25);cursor:pointer" style-hover="box-shadow:0 4px 14px rgba(26,115,232,0.15)">
+              <div style="width:32px;height:32px;background:#1A73E8;color:#FFF;border-radius:9px;display:grid;place-items:center;font-weight:800;margin-bottom:10px">M</div>
+              <div style="font-size:14px;font-weight:700">Marketing Q3</div>
+              <div style="font-size:11px;color:#5F6368;margin-bottom:8px">{{deckCount}} từ · EN–VI</div>
+              <div style="height:4px;background:rgba(26,115,232,0.15);border-radius:2px;overflow:hidden"><div style="{{deckBarStyle}}"></div></div>
+              <div style="font-size:10px;color:#1A73E8;font-weight:700;margin-top:4px">{{deckPct}}% master</div>
+            </div>
+            <div onClick="{{toastQuick}}" style="padding:16px;border-radius:16px;background:#F8F9FA;border:1px solid #E4E7EB;cursor:pointer" style-hover="border-color:#1A73E8">
+              <div style="width:32px;height:32px;background:#5F6368;color:#FFF;border-radius:9px;display:grid;place-items:center;font-weight:800;margin-bottom:10px">Q</div>
+              <div style="font-size:14px;font-weight:700">Quick saves</div>
+              <div style="font-size:11px;color:#5F6368;margin-bottom:8px">{{quickCount}} từ · EN–VI</div>
+              <div style="height:4px;background:#EEF0F3;border-radius:2px;overflow:hidden"><div style="width:20%;height:100%;background:#5F6368"></div></div>
+              <div style="font-size:10px;color:#5F6368;font-weight:700;margin-top:4px">20% master</div>
+            </div>
+            <sc-for list="{{extraDecks}}" as="xd" hint-placeholder-count="0">
+              <div onClick="{{xd.on}}" style="padding:16px;border-radius:16px;background:#F8F9FA;border:1px solid #E4E7EB;cursor:pointer" style-hover="border-color:#1A73E8">
+                <div style="width:32px;height:32px;background:#188038;color:#FFF;border-radius:9px;display:grid;place-items:center;font-weight:800;margin-bottom:10px">{{xd.initial}}</div>
+                <div style="font-size:14px;font-weight:700">{{xd.name}}</div>
+                <div style="font-size:11px;color:#5F6368;margin-bottom:8px">{{xd.count}} từ · EN–VI</div>
+                <div style="height:4px;background:#EEF0F3;border-radius:2px;overflow:hidden"></div>
+                <div style="font-size:10px;color:#5F6368;font-weight:700;margin-top:4px">0% master</div>
+              </div>
+            </sc-for>
+          </div>
+          <div onClick="{{toastNewDeck}}" style="margin-top:10px;padding:13px;border:1px dashed #C6CBD2;border-radius:14px;text-align:center;font-size:12px;color:#5F6368;cursor:pointer" style-hover="border-color:#1A73E8;color:#1A73E8">+ Tạo bộ mới</div>
+        </div>
+      </sc-if>
+
+      <!-- ============ DECK DETAIL ============ -->
+      <sc-if value="{{showDeck}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 0;background:#FFF;z-index:10;overflow-y:auto;padding:10px 20px 20px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+            <div onClick="{{goLearn}}" style="width:32px;height:32px;border-radius:50%;background:#F8F9FA;display:grid;place-items:center;cursor:pointer;font-size:16px;color:#5F6368" style-hover="background:#EEF1F5">‹</div>
+            <div style="font-size:12px;color:#5F6368">Từ vựng</div>
+          </div>
+          <div style="font-size:11px;color:#1A73E8;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;margin-bottom:2px">Marketing Q3</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:6px">{{deckCount}} từ · <span style="color:#5F6368;font-weight:500">{{deckPct}}% master</span></div>
+          <div style="height:6px;background:#EEF0F3;border-radius:3px;margin-bottom:16px;overflow:hidden"><div style="{{deckBar6Style}}"></div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px">
+            <div onClick="{{toastView}}" style="padding:12px 8px;border-radius:14px;background:#F8F9FA;text-align:center;cursor:pointer;font-size:11px;font-weight:600" style-hover="background:#EEF1F5">Xem</div>
+            <div onClick="{{startCards}}" style="padding:12px 8px;border-radius:14px;background:#1A73E8;color:#FFF;text-align:center;cursor:pointer;font-size:11px;font-weight:700" style-hover="background:#1557B0">Học</div>
+            <div onClick="{{goCoachFromDeck}}" style="padding:12px 8px;border-radius:14px;background:#E8F0FE;border:1px solid rgba(26,115,232,0.3);text-align:center;cursor:pointer;font-size:11px;color:#1A73E8;font-weight:700" style-hover="background:#DBE8FC">Coach</div>
+          </div>
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Danh sách</div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{words}}" as="w" hint-placeholder-count="4">
+              <div style="padding:12px;border-radius:12px;background:#F8F9FA;display:flex;align-items:center;gap:10px">
+                <div style="{{w.dotStyle}}"></div>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:14px;font-weight:700">{{w.t}}</div>
+                  <div style="font-size:11px;color:#5F6368">{{w.m}} · {{w.pos}}</div>
+                </div>
+                <div style="{{w.pctStyle}}">{{w.pct}}%</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ FLASHCARDS ============ -->
+      <sc-if value="{{showCards}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 0;background:#FFF;z-index:12;display:flex;flex-direction:column;padding:10px 20px 24px">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div onClick="{{openDeck}}" style="width:32px;height:32px;border-radius:50%;background:#F8F9FA;display:grid;place-items:center;cursor:pointer;color:#5F6368" style-hover="background:#EEF1F5">✕</div>
+            <div style="flex:1;height:3px;background:#F1F3F4;border-radius:2px;overflow:hidden"><div style="{{cardBarStyle}}"></div></div>
+            <div style="font-size:12px;color:#5F6368;font-family:monospace">{{cardNum}}/{{cardTotal}}</div>
+          </div>
+          <div onClick="{{flipCard}}" style="flex:1;position:relative;cursor:pointer;margin:8px 0">
+            <div style="position:absolute;inset:20px 8px;transform:rotate(5deg);background:rgba(255,255,255,0.6);border:1px solid #E4E7EB;border-radius:22px"></div>
+            <div style="position:absolute;inset:10px 3px;transform:rotate(-3deg);background:rgba(255,255,255,0.8);border:1px solid #E4E7EB;border-radius:22px"></div>
+            <div style="position:absolute;inset:0;transform:rotate(-1deg);background:linear-gradient(135deg,rgba(255,255,255,0.9),rgba(232,240,254,0.8));backdrop-filter:blur(20px);border:1px solid #FFF;border-radius:22px;box-shadow:0 20px 44px rgba(26,115,232,0.16),inset 0 1px 0 #FFF;padding:20px;display:flex;flex-direction:column;overflow:hidden">
+              <div style="font-size:10px;color:#1A73E8;text-transform:uppercase;letter-spacing:0.08em;font-weight:700">{{cardPos}}</div>
+              <sc-if value="{{cardFront}}" hint-placeholder-val="{{true}}">
+                <div style="text-align:center;margin:auto 0">
+                  <div style="font-size:36px;font-weight:800;letter-spacing:-0.02em;margin-bottom:8px">{{cardWord}}</div>
+                  <div style="font-size:13px;color:#5F6368">{{cardPron}}</div>
+                </div>
+              </sc-if>
+              <sc-if value="{{cardBack}}" hint-placeholder-val="{{false}}">
+                <div style="margin:auto 0;overflow-y:auto">
+                  <div style="text-align:center;margin-bottom:10px">
+                    <div style="font-size:24px;font-weight:800;color:#1A73E8;margin-bottom:2px">{{cardMeaning}}</div>
+                    <div style="font-size:12px;color:#5F6368">{{cardPron}}</div>
+                  </div>
+                  <div style="font-size:12px;color:#3C4043;font-style:italic;line-height:1.5;text-align:center;margin-bottom:10px">"{{cardExample}}"</div>
+                  <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;line-height:1.5">
+                    <div><b style="color:#5F6368">Ngữ pháp:</b> {{cardGram}}</div>
+                    <div><b style="color:#5F6368">Dạng khác:</b> {{cardForms}}</div>
+                    <div><b style="color:#188038">Đồng nghĩa:</b> {{cardSyn}}</div>
+                    <div><b style="color:#D93025">Trái nghĩa:</b> {{cardAnt}}</div>
+                  </div>
+                  <div onClick="{{goDeckFromCard}}" style="margin-top:10px;padding:8px 10px;background:#E8F0FE;border-radius:10px;text-align:center;font-size:11px;color:#1A73E8;font-weight:700;cursor:pointer">Trong bộ Marketing Q3 · học ngay →</div>
+                </div>
+              </sc-if>
+              <div style="text-align:center;font-size:10px;color:#9AA0A6">chạm để lật</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px">
+            <div onClick="{{gradeAgain}}" style="padding:11px 22px;border-radius:100px;background:#FCE8E6;border:1px solid rgba(217,48,37,0.2);color:#D93025;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#F9DCD9">← Lại</div>
+            <div style="font-size:10px;color:#5F6368;text-align:center">vuốt hoặc bấm<br>để chấm</div>
+            <div onClick="{{gradeGood}}" style="padding:11px 22px;border-radius:100px;background:#E6F4EA;border:1px solid rgba(24,128,56,0.2);color:#188038;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#D8EEDF">Nhớ →</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ COACH ============ -->
+      <sc-if value="{{showCoach}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 76px;overflow-y:auto;padding:10px 20px 20px">
+          <div style="font-size:12px;color:#5F6368;margin-bottom:2px">Translii Coach</div>
+          <div style="font-size:20px;font-weight:700;line-height:1.2;margin-bottom:16px">Hôm nay bạn muốn luyện gì?</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+            <sc-for list="{{modes}}" as="md" hint-placeholder-count="4">
+              <div onClick="{{md.on}}" style="{{md.style}}" style-hover="box-shadow:0 4px 12px rgba(26,115,232,0.12)">
+                <div style="font-size:13px;font-weight:700;margin-bottom:2px">{{md.name}}</div>
+                <div style="font-size:10px;color:#5F6368;line-height:1.3">{{md.desc}}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Bộ nguồn</div>
+          <div style="padding:12px;background:#F8F9FA;border:1px solid #E4E7EB;border-radius:14px;display:flex;align-items:center;gap:10px;margin-bottom:14px">
+            <div style="width:30px;height:30px;background:#1A73E8;color:#FFF;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px">M</div>
+            <div style="flex:1"><div style="font-size:12px;font-weight:700">Marketing Q3</div><div style="font-size:10px;color:#5F6368">ưu tiên từ yếu nhất</div></div>
+          </div>
+
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Độ dài</div>
+          <div style="display:flex;gap:6px;margin-bottom:18px">
+            <sc-for list="{{durs}}" as="d" hint-placeholder-count="3">
+              <div onClick="{{d.on}}" style="{{d.style}}">{{d.label}}</div>
+            </sc-for>
+          </div>
+          <div onClick="{{startSession}}" style="padding:15px;border-radius:14px;background:#1A73E8;color:#FFF;text-align:center;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#1557B0">Bắt đầu · {{mode}} · {{dur}} phút</div>
+        </div>
+      </sc-if>
+
+      <!-- ============ SESSION ============ -->
+      <sc-if value="{{showSession}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 0;background:linear-gradient(180deg,#F5F9FF,#FFF 40%);z-index:12;display:flex;flex-direction:column;padding:10px 20px 22px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <div onClick="{{endSession}}" style="width:32px;height:32px;border-radius:50%;background:#F8F9FA;display:grid;place-items:center;cursor:pointer;color:#5F6368" style-hover="background:#EEF1F5">✕</div>
+            <div style="text-align:center">
+              <div style="font-size:10px;color:#1A73E8;text-transform:uppercase;letter-spacing:0.08em;font-weight:700">● live · {{mode}}</div>
+              <div style="font-size:12px;font-weight:600;color:#5F6368;font-family:monospace">{{timerStr}} / {{durStr}}</div>
+            </div>
+            <div onClick="{{toggleSettings}}" style="{{settingsBtnStyle}}" style-hover="background:#EEF1F5"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"></path><circle cx="15" cy="8" r="2"></circle><circle cx="9" cy="16" r="2"></circle></svg></div>
+          </div>
+          <sc-if value="{{settingsOn}}" hint-placeholder-val="{{false}}">
+            <div style="position:absolute;top:52px;right:20px;z-index:5;background:#FFF;border:1px solid #E4E7EB;border-radius:14px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,0.14);display:flex;flex-direction:column;gap:6px">
+              <div onClick="{{cycleSpeed}}" style="padding:7px 12px;border-radius:100px;background:#F8F9FA;border:1px solid #EEF0F3;font-size:11px;color:#5F6368;cursor:pointer;white-space:nowrap" style-hover="border-color:#1A73E8">Tốc độ <b style="color:#1F2328">{{speed}}×</b></div>
+              <div onClick="{{cycleVoice}}" style="padding:7px 12px;border-radius:100px;background:#F8F9FA;border:1px solid #EEF0F3;font-size:11px;color:#5F6368;cursor:pointer;white-space:nowrap" style-hover="border-color:#1A73E8">Giọng <b style="color:#1F2328">{{voice}}</b></div>
+            </div>
+          </sc-if>
+          <sc-if value="{{hintOn}}" hint-placeholder-val="{{false}}">
+            <div style="padding:10px 14px;background:#FEF7E0;border:1px solid rgba(232,160,60,0.3);border-radius:12px;font-size:12px;color:#7A5C0B;margin-bottom:10px;line-height:1.4">💡 Gợi ý: thử nói về cách bạn <b>leverage</b> mạng lưới trong dự án gần nhất.</div>
+          </sc-if>
+          <div style="font-size:10px;color:#1A73E8;font-weight:700;letter-spacing:0.05em;margin-bottom:4px">COACH · Sarah</div>
+          <div onClick="{{tapSessionWord}}" style="font-size:15px;line-height:1.55;color:#1F2328;margin-bottom:2px;cursor:pointer" style-hover="background:#F5F9FF">{{coachLine}}</div>
+          <div style="font-size:9px;color:#1A73E8;margin-bottom:8px">chạm câu để tra từ khoá · lưu vào bộ</div>
+          <sc-if value="{{hasUserLine}}" hint-placeholder-val="{{false}}">
+            <div style="font-size:10px;color:#5F6368;font-weight:700;letter-spacing:0.05em;margin-bottom:4px">YOU</div>
+            <div style="font-size:14px;line-height:1.5;font-style:italic;margin-bottom:8px"><span dangerouslySetInnerHTML="{{userLineHtml}}"></span></div>
+          </sc-if>
+          <sc-if value="{{showScore}}" hint-placeholder-val="{{false}}">
+            <div style="{{scoreStyle}}">Điểm phát âm: <b>{{lastScore}}</b> · {{scoreNote}}</div>
+          </sc-if>
+          <div style="margin-top:auto">
+            <div style="font-size:10px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Từ cần dùng · {{usedCount}}/4</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px">
+              <sc-for list="{{targetChips}}" as="tg" hint-placeholder-count="4">
+                <div style="{{tg.style}}">{{tg.label}}</div>
+              </sc-for>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:18px">
+              <div style="width:44px"></div>
+              <div onPointerDown="{{micDown}}" onPointerUp="{{micUp}}" style="{{micStyle}}">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v4"></path></svg>
+              </div>
+              <div onClick="{{toggleHint}}" style="{{hintBtnStyle}}" style-hover="background:#FDF0CC"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6"></path><path d="M10 22h4"></path><path d="M12 2a7 7 0 0 1 4 12.7c-.6.5-1 1.4-1 2.3h-6c0-.9-.4-1.8-1-2.3A7 7 0 0 1 12 2z"></path></svg></div>
+            </div>
+            <div style="text-align:center;font-size:11px;color:#5F6368;margin-top:10px">{{micHint}}</div>
+            <div onClick="{{endSession}}" style="margin-top:14px;padding:12px;border-radius:14px;background:#FCE8E6;color:#D93025;text-align:center;font-weight:700;font-size:13px;cursor:pointer" style-hover="background:#F9DCD9">Kết thúc phiên</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ RECAP ============ -->
+      <sc-if value="{{showRecap}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 0;background:#FFF;z-index:12;overflow-y:auto;padding:14px 20px 24px">
+          <div style="text-align:center;margin-bottom:18px">
+            <div style="font-size:11px;color:#1A73E8;text-transform:uppercase;letter-spacing:0.12em;font-weight:700;margin-bottom:6px">Well done, Chris</div>
+            <div style="font-size:44px;font-weight:800;letter-spacing:-0.02em;font-family:monospace;color:#1A73E8">{{usedCount}}/4</div>
+            <div style="font-size:12px;color:#5F6368">từ đã dùng trong {{timerStr}}</div>
+          </div>
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Cập nhật mastery</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
+            <sc-for list="{{recapItems}}" as="ri" hint-placeholder-count="4">
+              <div style="{{ri.rowStyle}}">
+                <div style="font-size:12px;font-weight:600">{{ri.t}}</div>
+                <div style="{{ri.deltaStyle}}">{{ri.delta}}</div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="padding:14px;background:#E8F0FE;border:1px solid rgba(26,115,232,0.2);border-radius:14px;margin-bottom:14px">
+            <div style="font-size:10px;color:#1A73E8;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:4px">Gợi ý tiếp theo</div>
+            <div style="font-size:13px;font-weight:600">Shadowing các từ chưa dùng · 3 phút</div>
+          </div>
+          <div style="display:flex;gap:10px">
+            <div onClick="{{goCoach}}" style="flex:1;padding:13px;border-radius:14px;background:#F8F9FA;text-align:center;font-size:13px;font-weight:600;cursor:pointer" style-hover="background:#EEF1F5">Xong</div>
+            <div onClick="{{startSession}}" style="flex:1;padding:13px;border-radius:14px;background:#1A73E8;color:#FFF;text-align:center;font-size:13px;font-weight:700;cursor:pointer" style-hover="background:#1557B0">Luyện tiếp</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ ME ============ -->
+      <sc-if value="{{showMe}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;inset:44px 0 76px;overflow-y:auto;padding:10px 20px 20px">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:16px">
+            <div style="width:52px;height:52px;border-radius:50%;background:#1A73E8;color:#FFF;display:grid;place-items:center;font-size:20px;font-weight:800">{{userInitial}}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:17px;font-weight:700">{{userName}}</div>
+              <div style="font-size:11px;color:#5F6368"><span style="padding:1px 7px;background:#E8F0FE;color:#1A73E8;border-radius:100px;font-weight:700;font-size:10px">{{levelLabel}}</span> {{lrnLang}} → {{natLang}}</div>
+            </div>
+            <div onClick="{{toastSettings}}" style="width:34px;height:34px;border-radius:50%;background:#F8F9FA;border:1px solid #E4E7EB;display:grid;place-items:center;color:#5F6368;cursor:pointer" style-hover="color:#1A73E8">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h9M17 8h3M4 16h3M11 16h9"></path><circle cx="15" cy="8" r="2"></circle><circle cx="9" cy="16" r="2"></circle></svg>
+            </div>
+          </div>
+          <div style="padding:14px;background:#F8F9FA;border-radius:14px;margin-bottom:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <div style="display:flex;align-items:center;gap:6px;color:#E8A03C"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c2.5 3 5 5.5 5 9.5a5 5 0 0 1-10 0c0-2 .8-3.7 2-5 .3 1.3 1 2.2 2 2.8C10.5 8 11 5.5 12 3z"></path></svg><span style="font-size:13px;font-weight:800;color:#1F2328">7 ngày liên tiếp</span></div>
+              <div style="font-size:10px;color:#9AA0A6">Tháng 7</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center">
+              <sc-for list="{{calDays}}" as="cd" hint-placeholder-count="7">
+                <div><div style="{{cd.lblStyle}}">{{cd.lbl}}</div><div style="{{cd.cellStyle}}">{{cd.mark}}</div></div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+            <div style="padding:13px;background:#F8F9FA;border-radius:14px"><div style="font-size:10px;color:#5F6368;font-weight:600;margin-bottom:2px">TỪ ĐÃ LƯU</div><div style="font-size:22px;font-weight:800;font-family:monospace">{{savedTotal}}</div></div>
+            <div style="padding:13px;background:#F8F9FA;border-radius:14px"><div style="font-size:10px;color:#5F6368;font-weight:600;margin-bottom:2px">PHÚT COACH</div><div style="font-size:22px;font-weight:800;font-family:monospace">{{coachMin}}</div></div>
+          </div>
+          <div style="font-size:11px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Mục tiêu</div>
+          <div style="padding:13px;background:#F8F9FA;border-radius:14px;margin-bottom:10px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px"><div style="font-size:13px;font-weight:600">{{goalLabel}}</div><div style="font-size:11px;color:#1A73E8;font-family:monospace">{{levelLabel}} → {{nextLevel}}</div></div>
+            <div style="height:4px;background:#EEF0F3;border-radius:2px;overflow:hidden"><div style="width:38%;height:100%;background:#1A73E8"></div></div>
+          </div>
+
+        </div>
+      </sc-if>
+
+      <!-- ============ SAVE SHEET ============ -->
+      <sc-if value="{{showSheet}}" hint-placeholder-val="{{false}}">
+        <div onClick="{{closeSheet}}" style="position:absolute;inset:0;background:rgba(15,20,30,0.4);z-index:20;border-radius:38px"></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:#FFF;border-radius:28px 28px 38px 38px;padding:18px 20px 26px;z-index:21;box-shadow:0 -16px 40px rgba(0,0,0,0.18)">
+          <div style="width:36px;height:4px;background:#DADCE0;border-radius:2px;margin:0 auto 14px"></div>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px">
+            <div style="font-size:22px;font-weight:800">{{sheetWord}}</div>
+            <div style="font-size:12px;color:#5F6368;font-family:monospace">{{sheetPron}}</div>
+          </div>
+          <div style="font-size:11px;color:#1A73E8;font-style:italic;margin-bottom:8px">{{sheetPos}}</div>
+          <div style="font-size:14px;color:#1F2328;font-weight:700;margin-bottom:10px;line-height:1.4">{{sheetMeaning}}</div>
+          <div style="max-height:230px;overflow-y:auto;margin-bottom:12px">
+            <div style="padding:10px 12px;background:#F8F9FA;border-radius:12px;margin-bottom:6px">
+              <div style="font-size:9px;color:#5F6368;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;margin-bottom:3px">Ví dụ</div>
+              <div style="font-size:12px;color:#3C4043;font-style:italic;line-height:1.5">"{{sheetExample}}"</div>
+            </div>
+            <div style="padding:10px 12px;background:#F8F9FA;border-radius:12px;margin-bottom:6px">
+              <div style="font-size:9px;color:#5F6368;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;margin-bottom:3px">Ngữ pháp đi kèm</div>
+              <div style="font-size:12px;color:#3C4043;line-height:1.5">{{sheetGram}}</div>
+            </div>
+            <div style="padding:10px 12px;background:#F8F9FA;border-radius:12px;margin-bottom:6px">
+              <div style="font-size:9px;color:#5F6368;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;margin-bottom:3px">Các dạng khác</div>
+              <div style="font-size:12px;color:#3C4043;line-height:1.5">{{sheetForms}}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px">
+              <div style="padding:10px 12px;background:#E6F4EA;border-radius:12px">
+                <div style="font-size:9px;color:#188038;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;margin-bottom:3px">Đồng nghĩa</div>
+                <div style="font-size:12px;color:#3C4043;line-height:1.4">{{sheetSyn}}</div>
+              </div>
+              <div style="padding:10px 12px;background:#FCE8E6;border-radius:12px">
+                <div style="font-size:9px;color:#D93025;text-transform:uppercase;letter-spacing:0.06em;font-weight:700;margin-bottom:3px">Trái nghĩa</div>
+                <div style="font-size:12px;color:#3C4043;line-height:1.4">{{sheetAnt}}</div>
+              </div>
+            </div>
+            <sc-if value="{{sheetInDeck}}" hint-placeholder-val="{{false}}">
+              <div onClick="{{goDeckFromSheet}}" style="padding:10px 12px;background:#E8F0FE;border:1px solid rgba(26,115,232,0.25);border-radius:12px;display:flex;align-items:center;gap:8px;cursor:pointer" style-hover="background:#DBE8FC">
+                <div style="width:24px;height:24px;background:#1A73E8;color:#FFF;border-radius:7px;display:grid;place-items:center;font-weight:800;font-size:11px">M</div>
+                <div style="flex:1;font-size:12px;font-weight:600;color:#1A73E8">Có trong bộ Marketing Q3</div>
+                <div style="font-size:11px;color:#1A73E8;font-weight:700">Học ngay →</div>
+              </div>
+            </sc-if>
+          </div>
+          <div style="font-size:10px;color:#5F6368;text-transform:uppercase;letter-spacing:0.08em;font-weight:700;margin-bottom:8px">Lưu vào bộ</div>
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+            <sc-for list="{{sheetDecks}}" as="sd" hint-placeholder-count="3">
+              <div onClick="{{sd.on}}" style="{{sd.style}}">{{sd.label}}</div>
+            </sc-for>
+          </div>
+          <div style="display:flex;gap:10px">
+            <div onClick="{{doSave}}" style="flex:1;padding:13px;border-radius:14px;background:#1A73E8;color:#FFF;text-align:center;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#1557B0">Lưu</div>
+            <div onClick="{{closeSheet}}" style="padding:13px 18px;border-radius:14px;background:#F8F9FA;font-size:14px;cursor:pointer;color:#5F6368" style-hover="background:#EEF1F5">Huỷ</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ LANGUAGE PICKER ============ -->
+      <sc-if value="{{showLangPick}}" hint-placeholder-val="{{false}}">
+        <div onClick="{{closeLangPick}}" style="position:absolute;inset:0;background:rgba(15,20,30,0.4);z-index:24;border-radius:38px"></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:#FFF;border-radius:28px 28px 38px 38px;padding:18px 20px 26px;z-index:25;box-shadow:0 -16px 40px rgba(0,0,0,0.18)">
+          <div style="width:36px;height:4px;background:#DADCE0;border-radius:2px;margin:0 auto 14px"></div>
+          <div style="font-size:16px;font-weight:800;margin-bottom:12px">{{langPickTitle}}</div>
+          <div style="display:flex;align-items:center;gap:8px;border:1px solid #E4E7EB;border-radius:12px;padding:10px 12px;margin-bottom:12px">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9AA0A6" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.5-4.5"></path></svg>
+            <input value="{{langQuery}}" onChange="{{onLangQuery}}" placeholder="Tìm ngôn ngữ…" style="flex:1;border:none;outline:none;font-size:13px;color:#1F2328;background:transparent" />
+          </div>
+          <div style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:4px">
+            <sc-for list="{{langOpts}}" as="lo" hint-placeholder-count="5">
+              <div onClick="{{lo.on}}" style="{{lo.style}}" style-hover="background:#EEF1F5">
+                <div style="font-size:13px;font-weight:600">{{lo.name}}</div>
+                <div style="font-size:11px;color:#5F6368">{{lo.sub}}</div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ NEW DECK SHEET ============ -->
+      <sc-if value="{{showNewDeck}}" hint-placeholder-val="{{false}}">
+        <div onClick="{{closeNewDeck}}" style="position:absolute;inset:0;background:rgba(15,20,30,0.4);z-index:22;border-radius:38px"></div>
+        <div style="position:absolute;bottom:0;left:0;right:0;background:#FFF;border-radius:28px 28px 38px 38px;padding:18px 20px 26px;z-index:23;box-shadow:0 -16px 40px rgba(0,0,0,0.18)">
+          <div style="width:36px;height:4px;background:#DADCE0;border-radius:2px;margin:0 auto 14px"></div>
+          <div style="font-size:17px;font-weight:800;margin-bottom:4px">Tạo bộ mới</div>
+          <div style="font-size:12px;color:#5F6368;margin-bottom:14px">AI sẽ tự gắn tag chủ đề khi bạn lưu từ vào bộ.</div>
+          <input value="{{newDeckName}}" onChange="{{onNewDeckName}}" placeholder="Tên bộ, VD: Phỏng vấn IT…" style="width:100%;border:1px solid #E4E7EB;border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600;outline:none;color:#1F2328;margin-bottom:14px" />
+          <div style="display:flex;gap:10px">
+            <div onClick="{{createDeck}}" style="flex:1;padding:13px;border-radius:14px;background:#1A73E8;color:#FFF;text-align:center;font-weight:700;font-size:14px;cursor:pointer" style-hover="background:#1557B0">Tạo bộ</div>
+            <div onClick="{{closeNewDeck}}" style="padding:13px 18px;border-radius:14px;background:#F8F9FA;font-size:14px;cursor:pointer;color:#5F6368" style-hover="background:#EEF1F5">Huỷ</div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ============ TAB BAR ============ -->
+      <sc-if value="{{showTabs}}" hint-placeholder-val="{{true}}">
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:10px 20px 24px;background:rgba(255,255,255,0.95);backdrop-filter:blur(16px);border-top:1px solid #EEF0F3;display:flex;justify-content:space-around;font-size:10px;z-index:15;border-radius:0 0 38px 38px">
+          <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="4">
+            <div onClick="{{tb.on}}" style="{{tb.style}}">
+              <div style="margin-bottom:3px;display:flex;justify-content:center"><span dangerouslySetInnerHTML="{{tb.icon}}"></span></div>{{tb.label}}
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <!-- ============ TOAST ============ -->
+      <sc-if value="{{toastOn}}" hint-placeholder-val="{{false}}">
+        <div style="position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:#1F2328;color:#FFF;padding:10px 18px;border-radius:100px;font-size:12px;font-weight:600;z-index:30;white-space:nowrap;animation:pop 0.25s ease;box-shadow:0 8px 24px rgba(0,0,0,0.25)">{{toast}}</div>
+      </sc-if>
+
+    </div>
+  </div>
+  <div style="font-size:11px;color:#9AA0A6;max-width:390px;text-align:center;line-height:1.5">Luồng thử: Onboarding 5 bước → Dịch → chạm "tận dụng" → Lưu → Learn → Học (lật thẻ) → Coach → giữ mic → Recap · Làm lại onboarding trong tab Me</div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:460,&quot;height&quot;:920}}">
+class Component extends DCLogic {
+  state = {
+    tab: 'home', view: 'ob', obStep: 0, userName: 'Chris', natLang: 'Tiếng Việt', lrnLang: 'English', level: 'B2', goals: ['Công việc'],
+    input: 'We can leverage our network to close this deal.',
+    sheet: null, deckSel: 0, toast: '', handsFree: true, langSwapped: false,
+    mode: 'Roleplay', dur: 5, sec: 0, used: 0, listening: false, userLine: '',
+    flip: false, ci: 0, saved: 0, quick: 12, hintOn: false, settingsOn: false, speedIdx: 1, voiceIdx: 0,
+    dark: false, noti: true, micAllow: true, toolKind: '', vListening: false, vDone: false,
+    pdfPicked: false, webUrl: 'saasweekly.com/blog/churn', webDone: false,
+    extraDecks: [], newDeck: false, newDeckName: '', lastScore: 0,
+    langPick: '', langQuery: '',
+    words: [
+      { t: 'leverage', m: 'tận dụng', pos: 'verb', pron: '/ˈlɛvərɪdʒ/', pct: 30, ex: 'We can leverage our network to close this deal.', gram: 'leverage sth (to do sth) · thường đi với: network, data, resources', forms: 'n. leverage (đòn bẩy) · adj. leveraged · v. leverage', syn: 'utilize, exploit, harness', ant: 'waste, squander' },
+      { t: 'churn rate', m: 'tỷ lệ khách rời', pos: 'noun', pron: '/tʃɜːrn reɪt/', pct: 10, ex: 'Reducing churn rate is our top priority.', gram: 'reduce / lower / cut churn rate · churn rate of X%', forms: 'v. churn (rời bỏ) · n. churn · adj. churned', syn: 'attrition rate, turnover', ant: 'retention rate' },
+      { t: 'funnel', m: 'phễu (marketing)', pos: 'noun', pron: '/ˈfʌnl/', pct: 50, ex: 'Leads drop off at the middle of the funnel.', gram: 'top / middle / bottom of the funnel · move down the funnel', forms: 'v. funnel (dồn vào) · n. funnel', syn: 'pipeline, flow', ant: '—' },
+      { t: 'onboarding', m: 'quá trình làm quen', pos: 'noun', pron: '/ˈɒnbɔːdɪŋ/', pct: 80, ex: 'Good onboarding cuts churn in half.', gram: 'onboarding flow / process · during onboarding', forms: 'v. onboard (đưa vào) · adj. onboarded', syn: 'orientation, induction', ant: 'offboarding' }
+    ]
+  };
+  componentWillUnmount() { clearInterval(this._int); this._clearToast(); }
+  _clearToast() { clearTimeout(this._tt); }
+  showToast(msg) { this._clearToast(); this.setState({ toast: msg }); this._tt = setTimeout(() => this.setState({ toast: '' }), 2200); }
+  startTimer() { clearInterval(this._int); this._int = setInterval(() => this.setState(s => ({ sec: s.sec + 1 })), 1000); }
+  renderVals() {
+    const s = this.state, B = '#1A73E8';
+    const set = (p) => this.setState(p);
+    const speeds = ['0.75', '1.0', '1.25'], voices = ['Sarah · US', 'James · UK', 'Mai · VI'];
+    // nội dung Coach theo trình độ từ onboarding
+    const tier = s.level.startsWith('A') ? 'A' : s.level.startsWith('C') ? 'C' : 'B';
+    const linesByTier = {
+      A: {
+        'Roleplay': [
+          '"Hi! Easy question first: what is your job? You can answer with a short sentence — try to use \'leverage\'."',
+          '"Good! Now — do customers stop using your product? That is called \'churn rate\'. Tell me about it."',
+          '"OK! Where do people stop buying? Think about the \'funnel\'. Use simple words."',
+          '"Last one: how do new users start? That is \'onboarding\'. One or two sentences is fine."',
+          '"Very good today! End the session to see your recap."'
+        ],
+        'Q&A drill': [
+          '"Từ \'leverage\' nghĩa là gì? Trả lời bằng tiếng Việt cũng được nhé."',
+          '"Nói 1 câu NGẮN có \'churn rate\'. Ví dụ: Churn rate is high."',
+          '"Điền từ: Leads drop at the ___. (gợi ý: cái phễu)"',
+          '"Dịch đơn giản sang tiếng Anh: làm quen cho người mới."',
+          '"Hết câu hỏi — kết thúc để xem recap nhé."'
+        ],
+        'Shadowing': [
+          'Câu 1 (chậm): "We use our network." — nghe rồi nhại lại.',
+          'Câu 2 (chậm): "Churn rate is high." — thử câu này.',
+          'Câu 3: "Leads drop at the funnel."',
+          'Câu 4: "Onboarding helps new users."',
+          'Hoàn thành 4 câu — kết thúc để xem recap.'
+        ],
+        'Free talk': [
+          '"Hello! What did you do today? Short answer is OK."',
+          '"Nice! Do you like your work? Why?"',
+          '"How do new people learn at your company?"',
+          '"Almost done — one last thing you want to say?"',
+          '"Great talk! End the session to see your recap."'
+        ]
+      },
+      B: {
+        'Roleplay': [
+          '"So, tell me — what\'s the biggest marketing win you\'ve had recently? I\'m curious how you\'d leverage that here."',
+          '"Interesting! And when customers started leaving — how did you measure the churn rate?"',
+          '"Nice. Walk me through your funnel — where do most leads drop off?"',
+          '"Last one: how would you redesign onboarding to keep new users engaged?"',
+          '"Great answers. Feel free to wrap up — or end the session to see your recap."'
+        ],
+        'Q&A drill': [
+          '"Từ \'leverage\' nghĩa là gì? Trả lời bằng tiếng Việt nhé."',
+          '"Hãy đặt 1 câu dùng \'churn rate\' trong ngữ cảnh SaaS."',
+          '"Điền vào chỗ trống: Leads drop off at the middle of the ___."',
+          '"Dịch sang tiếng Anh: quá trình làm quen cho người dùng mới."',
+          '"Hết bộ câu hỏi — kết thúc để xem recap nhé."'
+        ],
+        'Shadowing': [
+          'Câu 1: "We can leverage our network to close this deal." — nghe rồi nhại lại.',
+          'Câu 2: "Reducing churn rate is our top priority." — thử câu này.',
+          'Câu 3: "Leads drop off at the middle of the funnel."',
+          'Câu 4: "Good onboarding cuts churn in half."',
+          'Hoàn thành 4 câu — kết thúc để xem recap.'
+        ],
+        'Free talk': [
+          '"So, what did you work on this week? Anything you could leverage later?"',
+          '"Interesting! Do you track numbers like churn rate in your team?"',
+          '"Nice — and how do new people get up to speed? What\'s onboarding like?"',
+          '"We\'re almost out of time — one last thing before we go?"',
+          '"Great chat! End the session to see your recap."'
+        ]
+      },
+      C: {
+        'Roleplay': [
+          '"Let\'s dive in. Suppose your board questions your growth strategy — how would you leverage existing partnerships to defend it, and what trade-offs would you concede?"',
+          '"Compelling. Yet churn rate often masks cohort effects — how did you disaggregate voluntary vs. involuntary churn?"',
+          '"Push further: if mid-funnel drop-off persisted despite optimization, what structural hypothesis would you test next?"',
+          '"Finally — argue the contrarian case: when is heavier onboarding actually detrimental to activation?"',
+          '"Sharp thinking throughout. End the session to see your recap."'
+        ],
+        'Q&A drill': [
+          '"Paraphrase \'leverage\' in English using at least two registers — casual and formal."',
+          '"Construct a sentence with \'churn rate\' that includes a concessive clause."',
+          '"Fill in idiomatically: Leads haemorrhage at the middle of the ___."',
+          '"Render into natural English: quá trình làm quen — nhưng với sắc thái phê phán."',
+          '"Drill complete — end the session for your recap."'
+        ],
+        'Shadowing': [
+          'Câu 1: "Had we leveraged our network earlier, the deal would have closed by Q2." — nhại đúng ngữ điệu.',
+          'Câu 2: "Notwithstanding seasonal effects, churn rate remains stubbornly elevated." — chú ý trọng âm.',
+          'Câu 3: "Mid-funnel attrition undermines otherwise robust acquisition."',
+          'Câu 4: "Streamlined onboarding demonstrably halves early-stage churn."',
+          'Hoàn thành 4 câu — kết thúc để xem recap.'
+        ],
+        'Free talk': [
+          '"What\'s occupied your thinking this week — anything you might leverage down the line?"',
+          '"Curious — how does your team reason about churn rate beyond the headline number?"',
+          '"And onboarding — ritual or genuine lever? Defend your view."',
+          '"We\'re nearly out of time — any parting thought?"',
+          '"A pleasure as always. End the session to see your recap."'
+        ]
+      }
+    };
+    const linesByMode = linesByTier[tier];
+    const userLinesByMode = {
+      'Roleplay': ['Well, at my last role we managed to leverage our partnerships…', 'We tracked churn rate weekly and it dropped from 8% to 5%…', 'Most leads dropped at the middle of the funnel, so we…', 'I\'d make onboarding shorter — three steps, one clear win…'],
+      'Q&A drill': ['Nghĩa là tận dụng, kiểu như đòn bẩy…', 'Our churn rate spiked after the price change…', '…the funnel!', 'Onboarding — the process of getting new users started.'],
+      'Shadowing': ['"We can leverage our network to close this deal."', '"Reducing churn rate is our top priority."', '"Leads drop off at the middle of the funnel."', '"Good onboarding cuts churn in half."'],
+      'Free talk': ['This week I mostly worked on our partner program…', 'Yeah, churn rate is on our weekly dashboard…', 'Honestly our onboarding is too long right now…', 'That\'s all from me — thanks Sarah!']
+    };
+    const coachLines = linesByMode[s.mode] || linesByMode['Roleplay'];
+    const userLines = userLinesByMode[s.mode] || userLinesByMode['Roleplay'];
+    const mkTab = (label, key, icon) => ({
+      label, icon: { __html: icon },
+      style: `text-align:center;cursor:pointer;color:${s.tab === key && !s.view ? B : '#9AA0A6'};font-weight:${s.tab === key && !s.view ? '700' : '500'}`,
+      on: () => { clearInterval(this._int); set({ tab: key, view: '', sheet: null }); }
+    });
+    const ic = (p) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+    const deckPct = Math.round(s.words.reduce((a, w) => a + w.pct, 0) / s.words.length);
+    const chipStyle = (on) => `padding:6px 12px;border-radius:100px;font-size:11px;font-weight:${on ? '700' : '500'};cursor:pointer;background:${on ? B : '#FFF'};color:${on ? '#FFF' : '#5F6368'};border:1px solid ${on ? B : '#E4E7EB'};white-space:nowrap`;
+    const openSheet = (w) => set({ sheet: w, deckSel: 0 });
+    const card = s.words[s.ci] || s.words[0];
+    const nextCard = (msg) => {
+      if (s.ci + 1 >= s.words.length) { set({ view: 'deck', ci: 0, flip: false }); this.showToast('Hoàn thành phiên ôn ✓'); }
+      else { set({ ci: s.ci + 1, flip: false }); if (msg) this.showToast(msg); }
+    };
+    const fmt = (n) => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
+    // onboarding
+    const obTitles = [
+      ['Bạn tên là gì?', 'Coach sẽ gọi bạn bằng tên này trong các phiên luyện nói.'],
+      ['Ngôn ngữ của bạn', 'Ngôn ngữ mẹ đẻ — dùng cho nghĩa từ và giải thích.'],
+      ['Bạn muốn học gì?', 'Chọn ngôn ngữ mục tiêu. Có thể thêm sau.'],
+      ['Trình độ hiện tại', 'AI sẽ tinh chỉnh lại sau vài phiên Coach đầu tiên.'],
+      ['Mục tiêu học tập', 'Coach dùng mục tiêu để chọn tình huống roleplay và từ vựng.']
+    ];
+    const obData = [
+      null,
+      [['Tiếng Việt', 'Vietnamese'], ['English', 'Tiếng Anh'], ['日本語', 'Tiếng Nhật'], ['한국어', 'Tiếng Hàn']],
+      [['English', 'phổ biến nhất'], ['日本語', 'JLPT · du học Nhật'], ['中文', 'HSK'], ['Español', 'DELE'], ['Français', 'DELF']],
+      [['A1–A2', 'Mới bắt đầu · câu đơn giản'], ['B1', 'Giao tiếp cơ bản tự tin'], ['B2', 'Thảo luận trôi chảy đa chủ đề'], ['C1–C2', 'Gần như người bản xứ']],
+      [['Công việc', 'họp, email, thuyết trình'], ['Thi chứng chỉ', 'IELTS · JLPT · TOEIC'], ['Du học', 'học thuật + đời sống'], ['Du lịch', 'tình huống thực tế'], ['Giao tiếp hằng ngày', 'trò chuyện tự nhiên']]
+    ];
+    const obSel = [null, s.natLang, s.lrnLang, s.level, s.goals];
+    const obKeys = [null, 'natLang', 'lrnLang', 'level', 'goals'];
+    const obOptStyle = (on) => `padding:13px 16px;border-radius:14px;cursor:pointer;background:${on ? '#E8F0FE' : '#F8F9FA'};border:1.5px solid ${on ? B : '#E4E7EB'}`;
+    const obNextOk = s.obStep === 0 ? !!s.userName.trim() : s.obStep === 4 ? s.goals.length > 0 : true;
+    // visibility below
+    return {
+      // onboarding
+      showOb: s.view === 'ob',
+      obStepNum: s.obStep + 1,
+      obBarStyle: `width:${((s.obStep + 1) / 5) * 100}%;height:100%;background:${B};transition:width 0.25s`,
+      obCanBack: s.obStep > 0,
+      obBack: () => set({ obStep: s.obStep - 1 }),
+      obSkip: () => { set({ view: '', tab: 'home' }); this.showToast('Có thể làm lại trong tab Me'); },
+      obTitle: obTitles[s.obStep][0], obSub: obTitles[s.obStep][1],
+      obIsName: s.obStep === 0, obHasOpts: s.obStep > 0, obIsGoals: s.obStep === 4,
+      onName: (e) => set({ userName: e.target.value }),
+      obOpts: (obData[s.obStep] || []).map(([label, sub]) => {
+        const on = s.obStep === 4 ? s.goals.includes(label) : obSel[s.obStep] === label;
+        return {
+          label: on ? label + '  ✓' : label, sub,
+          style: obOptStyle(on),
+          on: () => s.obStep === 4
+            ? set({ goals: on ? s.goals.filter(g => g !== label) : [...s.goals, label] })
+            : set({ [obKeys[s.obStep]]: label })
+        };
+      }),
+      obNextLabel: s.obStep === 4 ? 'Hoàn tất · vào Translii' : 'Tiếp tục',
+      obNextStyle: `padding:15px;border-radius:14px;text-align:center;font-weight:700;font-size:14px;cursor:pointer;background:${obNextOk ? B : '#E4E7EB'};color:${obNextOk ? '#FFF' : '#9AA0A6'}`,
+      obNext: () => {
+        if (!obNextOk) { this.showToast(s.obStep === 0 ? 'Nhập tên trước nhé' : 'Chọn ít nhất 1 mục tiêu'); return; }
+        if (s.obStep < 4) set({ obStep: s.obStep + 1 });
+        else { set({ view: '', tab: 'home' }); this.showToast(`Chào ${s.userName.trim()}! Hồ sơ đã sẵn sàng ✓`); }
+      },
+      restartOb: () => set({ view: 'ob', obStep: 0 }),
+      userName: s.userName, userInitial: (s.userName.trim()[0] || 'C').toUpperCase(),
+      natLang: s.natLang, lrnLang: s.lrnLang,
+      goalLabel: s.goals[0] || 'Giao tiếp', levelLabel: s.level,
+      nextLevel: ({ 'A1–A2': 'B1', 'B1': 'B2', 'B2': 'C1', 'C1–C2': 'C2' })[s.level] || 'C1',
+      // visibility
+      showHome: s.tab === 'home' && !s.view, showLearn: s.tab === 'learn' && !s.view,
+      showCoach: s.tab === 'coach' && !s.view, showMe: s.tab === 'me' && !s.view,
+      showResult: s.view === 'result', showDeck: s.view === 'deck', showCards: s.view === 'cards',
+      showSession: s.view === 'session', showRecap: s.view === 'recap',
+      showSheet: !!s.sheet, showTabs: !s.view || s.view === 'result',
+      toastOn: !!s.toast, toast: s.toast,
+      // home
+      dueLabel: `${12 - s.used} từ cần ôn hôm nay`, input: s.input,
+      onInput: (e) => set({ input: e.target.value }),
+      langFrom: s.langSwapped ? 'VI' : 'EN', langTo: s.langSwapped ? 'EN' : 'VI',
+      srcLabel: s.langSwapped ? 'Tiếng Việt' : 'English', tgtLabel: s.langSwapped ? 'English' : 'Tiếng Việt',
+      swapLang: () => { set({ langSwapped: !s.langSwapped }); this.showToast('Đã đổi chiều dịch'); },
+      handsFree: s.handsFree,
+      toggleHandsFree: () => { set({ handsFree: !s.handsFree }); this.showToast(s.handsFree ? 'Rảnh tay: TẮT' : 'Rảnh tay: BẬT · nói "Hey Translii"'); },
+      hfTrackStyle: `width:36px;height:20px;border-radius:100px;background:${s.handsFree ? B : '#DADCE0'};position:relative;flex-shrink:0;transition:background 0.2s`,
+      hfKnobStyle: `position:absolute;top:2px;${s.handsFree ? 'right:2px' : 'left:2px'};width:16px;height:16px;border-radius:50%;background:#FFF;transition:all 0.2s`,
+      toolChips: ['Text', 'Voice', 'Scan', 'PDF', 'Web'].map((t, i) => ({
+        label: t, style: chipStyle(i === 0),
+        on: () => i === 0 ? null : set({ view: 'tool', toolKind: t, vDone: false, vListening: false, pdfPicked: false, webDone: false })
+      })),
+      doTranslate: () => { if (!s.input.trim()) { this.showToast('Nhập gì đó để dịch nhé'); return; } set({ view: 'result' }); },
+      toastMic: () => set({ view: 'tool', toolKind: 'Voice', vDone: false, vListening: false }),
+      toastCam: () => set({ view: 'tool', toolKind: 'Scan' }),
+      toastSettings: () => set({ view: 'settings' }),
+      // settings
+      showSettings: s.view === 'settings',
+      closeSettings: () => set({ view: '' }),
+      openNatPick: () => set({ langPick: 'nat', langQuery: '' }),
+      openLrnPick: () => set({ langPick: 'lrn', langQuery: '' }),
+      showLangPick: !!s.langPick,
+      langPickTitle: s.langPick === 'nat' ? 'Ngôn ngữ của tôi' : 'Ngôn ngữ học',
+      closeLangPick: () => set({ langPick: '' }),
+      langQuery: s.langQuery, onLangQuery: (e) => set({ langQuery: e.target.value }),
+      langOpts: [['Tiếng Việt', 'Vietnamese'], ['English', 'Tiếng Anh'], ['日本語', 'Tiếng Nhật'], ['한국어', 'Tiếng Hàn'], ['中文', 'Tiếng Trung'], ['Español', 'Tây Ban Nha'], ['Français', 'Tiếng Pháp'], ['Deutsch', 'Tiếng Đức'], ['Português', 'Bồ Đào Nha'], ['ไทย', 'Tiếng Thái']]
+        .filter(([n, sub]) => !s.langQuery.trim() || (n + ' ' + sub).toLowerCase().includes(s.langQuery.trim().toLowerCase()))
+        .map(([n, sub]) => {
+          const cur = s.langPick === 'nat' ? s.natLang : s.lrnLang;
+          return {
+            name: n + (cur === n ? '  ✓' : ''), sub,
+            style: `padding:11px 14px;border-radius:12px;cursor:pointer;background:${cur === n ? '#E8F0FE' : '#F8F9FA'};border:1px solid ${cur === n ? 'rgba(26,115,232,0.4)' : 'transparent'}`,
+            on: () => { set(s.langPick === 'nat' ? { natLang: n, langPick: '' } : { lrnLang: n, langPick: '' }); this.showToast('Đã đổi ngôn ngữ ✓'); }
+          };
+        }),
+      setToggles: [
+        ['Thông báo', 'nhắc ôn từ · recap phiên Coach', 'noti'],
+        ['Cho phép microphone', 'cần cho Coach và dịch giọng nói', 'micAllow'],
+        ['Chế độ rảnh tay', 'Hey Translii · tai nghe Bluetooth', 'handsFree'],
+        ['Dark mode', 'giao diện tối (demo)', 'dark']
+      ].map(([label, sub, key]) => ({
+        label, sub,
+        trackStyle: `width:36px;height:20px;border-radius:100px;background:${s[key] ? B : '#DADCE0'};position:relative;flex-shrink:0;transition:background 0.2s`,
+        knobStyle: `position:absolute;top:2px;${s[key] ? 'right:2px' : 'left:2px'};width:16px;height:16px;border-radius:50%;background:#FFF;transition:all 0.2s`,
+        on: () => set({ [key]: !s[key] })
+      })),
+      innerStyle: `width:100%;height:100%;background:#FFFFFF;border-radius:38px;overflow:hidden;position:relative;transition:filter 0.3s;${s.dark ? 'filter:invert(0.93) hue-rotate(180deg)' : ''}`,
+      // tool modes
+      showTool: s.view === 'tool',
+      closeTool: () => set({ view: '', tab: 'home' }),
+      toolTitle: ({ Voice: 'Dịch giọng nói realtime', Scan: 'Camera scan', PDF: 'Dịch tài liệu', Web: 'Dịch trang web' })[s.toolKind] || '',
+      showToolVoice: s.toolKind === 'Voice', showToolScan: s.toolKind === 'Scan',
+      showToolPdf: s.toolKind === 'PDF', showToolWeb: s.toolKind === 'Web',
+      vMicStyle: `width:92px;height:92px;border-radius:50%;display:grid;place-items:center;cursor:pointer;user-select:none;touch-action:none;transition:all 0.15s;background:${s.vListening ? '#D93025' : B};color:#FFF;box-shadow:0 0 ${s.vListening ? '40px rgba(217,48,37,0.45)' : '26px rgba(26,115,232,0.35)'};transform:scale(${s.vListening ? '1.08' : '1'})`,
+      vHint: s.vListening ? 'đang nghe… thả để dịch' : 'giữ để nói',
+      vDown: () => set({ vListening: true }),
+      vUp: () => { if (s.vListening) set({ vListening: false, vDone: true, input: 'We can leverage our network to close this deal.' }); },
+      vDone: s.vDone,
+      pdfEmpty: !s.pdfPicked, pdfPicked: s.pdfPicked,
+      pickPdf: () => { set({ pdfPicked: true }); this.showToast('Đã dịch 24 trang ✓'); },
+      webUrl: s.webUrl, onWebUrl: (e) => set({ webUrl: e.target.value }),
+      webDone: s.webDone, goWeb: () => set({ webDone: true }),
+      // new deck
+      showNewDeck: s.newDeck, newDeckName: s.newDeckName,
+      onNewDeckName: (e) => set({ newDeckName: e.target.value }),
+      closeNewDeck: () => set({ newDeck: false }),
+      createDeck: () => {
+        const n = s.newDeckName.trim();
+        if (!n) { this.showToast('Nhập tên bộ trước nhé'); return; }
+        set({ extraDecks: [...s.extraDecks, { name: n, count: 0 }], newDeck: false, newDeckName: '' });
+        this.showToast(`Đã tạo bộ "${n}" ✓`);
+      },
+      extraDecks: s.extraDecks.map(d => ({
+        name: d.name, count: d.count, initial: (d.name[0] || 'B').toUpperCase(),
+        on: () => this.showToast('Bộ trống — lưu từ để thêm vào')
+      })),
+      saveBundle: () => { set({ quick: s.quick + 20 }); this.showToast('Đã lưu 20 từ vào Quick saves ✓'); },
+      // result
+      goHomeView: () => set({ view: '', tab: 'home' }),
+      tapLeverage: () => openSheet(s.words[0]),
+      tapNetwork: () => openSheet({ t: 'network', m: 'mạng lưới (quan hệ)', pos: 'noun', pron: '/ˈnetwɜːk/', pct: 0, ex: s.input, gram: 'build / expand / leverage a network', forms: 'v. network (kết nối) · n. networking · adj. networked', syn: 'connections, web', ant: 'isolation', noDeck: true }),
+      // sheet
+      sheetWord: s.sheet ? s.sheet.t : '', sheetPron: s.sheet ? s.sheet.pron : '',
+      sheetPos: s.sheet ? `${s.sheet.pos} · B2 · marketing` : '', sheetMeaning: s.sheet ? s.sheet.m : '',
+      sheetExample: s.sheet ? s.sheet.ex : '', sheetGram: s.sheet ? (s.sheet.gram || '—') : '',
+      sheetForms: s.sheet ? (s.sheet.forms || '—') : '', sheetSyn: s.sheet ? (s.sheet.syn || '—') : '', sheetAnt: s.sheet ? (s.sheet.ant || '—') : '',
+      sheetInDeck: !!s.sheet && !s.sheet.noDeck,
+      goDeckFromSheet: () => set({ sheet: null, view: 'deck', tab: 'learn', ci: 0, flip: false }),
+      sheetDecks: ['Marketing Q3', 'Quick saves', ...s.extraDecks.map(d => d.name), '+ Bộ mới'].map((d, i, arr) => ({
+        label: i === s.deckSel ? d + ' ✓' : d, style: chipStyle(i === s.deckSel),
+        on: () => i === arr.length - 1 ? set({ newDeck: true, newDeckName: '' }) : set({ deckSel: i })
+      })),
+      
+      closeSheet: () => set({ sheet: null }),
+      doSave: () => {
+        const names = ['Marketing Q3', 'Quick saves', ...s.extraDecks.map(d => d.name)];
+        const name = names[s.deckSel] || 'Marketing Q3';
+        const extraDecks = s.extraDecks.map((d, i) => i === s.deckSel - 2 ? { ...d, count: d.count + 1 } : d);
+        set({ sheet: null, saved: s.saved + 1, quick: s.deckSel === 1 ? s.quick + 1 : s.quick, extraDecks });
+        this.showToast(`Đã lưu "${s.sheet.t}" vào ${name} ✓`);
+      },
+      // learn
+      deckCount: 45 + s.saved, quickCount: s.quick, deckPct,
+      deckBarStyle: `width:${deckPct}%;height:100%;background:${B}`,
+      deckBar6Style: `width:${deckPct}%;height:100%;background:linear-gradient(to right,#66A5F2,${B})`,
+      openDeck: () => set({ view: 'deck', ci: 0, flip: false }),
+      goLearn: () => set({ view: '', tab: 'learn' }),
+      toastQuick: () => this.showToast('Demo: bộ Quick saves'),
+      toastNewDeck: () => set({ newDeck: true, newDeckName: '' }),
+      toastView: () => this.showToast('Demo: xem danh sách đầy đủ'),
+      words: s.words.map(w => ({
+        ...w,
+        dotStyle: `width:4px;height:30px;border-radius:2px;background:${w.pct < 25 ? '#D93025' : w.pct < 60 ? '#E8A03C' : '#188038'}`,
+        pctStyle: `font-size:11px;font-family:monospace;font-weight:700;color:${w.pct < 25 ? '#D93025' : w.pct < 60 ? '#E8A03C' : '#188038'}`
+      })),
+      // cards
+      startCards: () => set({ view: 'cards', ci: 0, flip: false }),
+      cardNum: s.ci + 1, cardTotal: s.words.length,
+      cardBarStyle: `width:${((s.ci + 1) / s.words.length) * 100}%;height:100%;background:${B}`,
+      cardFront: !s.flip, cardBack: s.flip,
+      cardWord: card.t, cardPron: card.pron, cardMeaning: card.m, cardExample: card.ex, cardPos: `${card.pos} · B2`,
+      cardGram: card.gram || '—', cardForms: card.forms || '—', cardSyn: card.syn || '—', cardAnt: card.ant || '—',
+      goDeckFromCard: (e) => { e.stopPropagation(); set({ view: 'deck', tab: 'learn', ci: 0, flip: false }); },
+      flipCard: () => set({ flip: !s.flip }),
+      gradeAgain: () => nextCard('Sẽ ôn lại sau 1 phút'),
+      gradeGood: () => {
+        const words = s.words.map((w, i) => i === s.ci ? { ...w, pct: Math.min(100, w.pct + 10) } : w);
+        this.setState({ words }); nextCard('+10 mastery ✓');
+      },
+      // coach
+      mode: s.mode, dur: s.dur,
+      modes: [['Roleplay', 'Đóng vai tình huống'], ['Q&A drill', 'Hỏi đáp nhanh'], ['Shadowing', 'Nghe · nhại · chấm'], ['Free talk', 'Trò chuyện tự do']].map(([name, desc]) => ({
+        name, desc,
+        style: `padding:14px;border-radius:14px;cursor:pointer;background:${s.mode === name ? '#E8F0FE' : '#F8F9FA'};border:1px solid ${s.mode === name ? 'rgba(26,115,232,0.4)' : '#E4E7EB'}`,
+        on: () => set({ mode: name })
+      })),
+      durs: [3, 5, 10].map(d => ({
+        label: d + ' phút', style: `flex:1;padding:9px;border-radius:100px;text-align:center;font-size:12px;cursor:pointer;font-weight:${s.dur === d ? '700' : '500'};background:${s.dur === d ? B : '#F8F9FA'};color:${s.dur === d ? '#FFF' : '#5F6368'}`,
+        on: () => set({ dur: d })
+      })),
+      goCoach: () => { clearInterval(this._int); set({ view: '', tab: 'coach' }); },
+      goCoachFromDeck: () => set({ view: '', tab: 'coach' }),
+      startSession: () => { set({ view: 'session', sec: 0, used: 0, userLine: '', hintOn: false, settingsOn: false, listening: false }); this.startTimer(); },
+      // session
+      timerStr: fmt(s.sec), durStr: String(s.dur).padStart(2, '0') + ':00',
+      speed: speeds[s.speedIdx], voice: voices[s.voiceIdx],
+      cycleSpeed: () => set({ speedIdx: (s.speedIdx + 1) % speeds.length }),
+      cycleVoice: () => set({ voiceIdx: (s.voiceIdx + 1) % voices.length }),
+      settingsOn: s.settingsOn,
+      toggleSettings: () => set({ settingsOn: !s.settingsOn }),
+      settingsBtnStyle: `width:32px;height:32px;border-radius:10px;display:grid;place-items:center;cursor:pointer;background:${s.settingsOn ? '#E8F0FE' : '#F8F9FA'};border:1px solid ${s.settingsOn ? 'rgba(26,115,232,0.4)' : '#EEF0F3'};color:${s.settingsOn ? '#1A73E8' : '#5F6368'}`,
+      hintBtnStyle: `width:44px;height:44px;border-radius:14px;display:grid;place-items:center;cursor:pointer;background:${s.hintOn ? '#FDF0CC' : '#FEF7E0'};border:1px solid rgba(232,160,60,0.35);color:#B8860B;visibility:${s.mode === 'Shadowing' ? 'hidden' : 'visible'}`,
+      hintOn: s.hintOn, toggleHint: () => set({ hintOn: !s.hintOn }),
+      coachLine: coachLines[Math.min(s.used, coachLines.length - 1)],
+      tapSessionWord: () => openSheet(s.words[Math.min(Math.max(s.used - 1, 0), 3)]),
+      hasUserLine: !!s.userLine, userLine: s.userLine,
+      userLineHtml: (() => {
+        const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        let h = esc(s.userLine);
+        if (s.mode === 'Shadowing' && s.lastScore) {
+          const kw = ['leverage', 'churn rate', 'funnel', 'onboarding'][Math.max(s.used - 1, 0)];
+          if (s.lastScore >= 85) h = `<span style="color:#188038;background:#E6F4EA;border-radius:4px;padding:1px 4px">${h}</span>`;
+          else if (s.lastScore < 72) h = h.replace(kw, `<span style="color:#D93025;background:#FCE8E6;border-radius:4px;padding:1px 4px;text-decoration:underline wavy #D93025">${kw}</span>`);
+        }
+        return { __html: h ? `<span style="color:#5F6368">${h}</span>` : '' };
+      })(),
+      usedCount: s.used,
+      targetChips: s.words.map((w, i) => ({
+        label: i < s.used ? w.t + ' ✓' : w.t,
+        style: `padding:5px 12px;border-radius:100px;font-size:11px;font-weight:600;background:${i < s.used ? '#E6F4EA' : '#F8F9FA'};color:${i < s.used ? '#188038' : '#9AA0A6'};border:1px solid ${i < s.used ? 'rgba(24,128,56,0.3)' : '#EEF0F3'}`
+      })),
+      micStyle: `width:76px;height:76px;border-radius:50%;display:grid;place-items:center;cursor:pointer;user-select:none;touch-action:none;transition:all 0.15s;background:${s.listening ? '#D93025' : B};color:#FFF;box-shadow:0 0 ${s.listening ? '34px rgba(217,48,37,0.45)' : '22px rgba(26,115,232,0.35)'};transform:scale(${s.listening ? '1.08' : '1'})`,
+      micHint: s.listening ? 'đang nghe… thả để gửi' : (s.mode === 'Shadowing' ? 'giữ mic · nhại lại câu trên' : 'giữ để nói · thả để Coach phản hồi'),
+      micDown: () => set({ listening: true }),
+      micUp: () => {
+        if (!s.listening) return;
+        const done = Math.min(s.used + 1, 4);
+        const score = 62 + ((s.used * 13 + 7) % 33);
+        set({ listening: false, used: done, userLine: userLines[Math.min(s.used, 3)], hintOn: false, lastScore: score });
+        if (done === 4) this.showToast(s.mode === 'Shadowing' ? 'Hoàn thành 4/4 câu 🎉' : 'Đã dùng đủ 4/4 từ mục tiêu 🎉');
+      },
+      showScore: s.mode === 'Shadowing' && !!s.userLine,
+      lastScore: s.lastScore,
+      scoreNote: s.lastScore >= 85 ? 'rất tự nhiên' : s.lastScore >= 72 ? 'tốt, chú ý /v/' : 'thử lại chậm hơn',
+      scoreStyle: `display:inline-block;padding:6px 12px;border-radius:100px;font-size:11px;margin-bottom:8px;background:${s.lastScore >= 85 ? '#E6F4EA' : s.lastScore >= 72 ? '#FEF7E0' : '#FCE8E6'};color:${s.lastScore >= 85 ? '#188038' : s.lastScore >= 72 ? '#B8860B' : '#D93025'}`,
+      endSession: () => { clearInterval(this._int); set({ view: 'recap', listening: false }); },
+      // recap
+      recapItems: s.words.map((w, i) => {
+        const ok = i < s.used;
+        return {
+          t: w.t, delta: ok ? `${w.pct} → ${w.pct + 15}  +15` : `${w.pct} → ${Math.max(0, w.pct - 5)}  −5`,
+          rowStyle: `padding:9px 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;background:${ok ? '#E6F4EA' : '#FCE8E6'}`,
+          deltaStyle: `font-size:11px;font-family:monospace;font-weight:700;color:${ok ? '#188038' : '#D93025'}`
+        };
+      }),
+      // me
+      savedTotal: 128 + s.saved + s.quick - 12, coachMin: 62 + Math.round(s.sec / 60),
+      calDays: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d, i) => ({
+        lbl: d, mark: i === 6 ? '20' : '✓',
+        lblStyle: `font-size:8px;font-weight:${i === 6 ? '800' : '600'};color:${i === 6 ? B : '#9AA0A6'};margin-bottom:4px`,
+        cellStyle: i === 6
+          ? `width:24px;height:24px;margin:0 auto;border-radius:50%;background:${B};color:#FFF;font-size:10px;font-weight:800;display:grid;place-items:center`
+          : 'width:24px;height:24px;margin:0 auto;border-radius:50%;background:#FEF7E0;border:1px solid rgba(232,160,60,0.5);display:grid;place-items:center;color:#E8A03C;font-size:10px'
+      })),
+      tabs: [
+        mkTab('Home', 'home', ic('<path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10"></path>')),
+        mkTab('Learn', 'learn', ic('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 19a2 2 0 0 1 2-2h13"></path>')),
+        mkTab('Coach', 'coach', ic('<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"></path>')),
+        mkTab('Me', 'me', ic('<circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"></path>'))
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,779 @@
+{
+  "_doc": "Đặc tính cốt lõi của sản phẩm cho UAC + ASA Autopilot (scripts/autopilot_core/product_core.py). BẢN NHÁP do máy dựng từ dữ liệu thật — người chốt rà từng mục rồi đổi status sang FINAL. Sửa file này làm đổi mã băm kích hoạt của cả hai engine (về SHADOW, phải KICHHOAT lại).",
+  "_drafted": {
+    "by": "scripts/product_core_draft.py",
+    "date": "2026-11-10",
+    "asa_window": [
+      "2026-08-13",
+      "2026-11-10"
+    ],
+    "asa_files": [
+      "asa_api_keywords_MA_2025-06-01_2026-08-15.csv",
+      "asa_api_keywords_MA_2026-08-16_2026-09-15.csv",
+      "asa_api_keywords_MA_2026-09-10_2026-10-09.csv",
+      "asa_api_keywords_MA_2026-10-01_2026-10-31.csv",
+      "asa_api_keywords_MA_2026-10-31_2026-11-06.csv",
+      "asa_api_keywords_MA_2026-11-01_2026-11-30.csv"
+    ],
+    "candidate_rule": {
+      "window_days": 90,
+      "min_installs_per_market": 20.0
+    },
+    "dropped_terms": [
+      "jisho (keyword_taxonomy: tên đối thủ/app anh em)"
+    ],
+    "skipped_rules": [
+      {
+        "id": "dictionary-ja-id",
+        "why": "không thị trường nào đủ ngưỡng",
+        "evidence": {}
+      },
+      {
+        "id": "dictionary-ja-ko",
+        "why": "không thị trường nào đủ ngưỡng",
+        "evidence": {}
+      },
+      {
+        "id": "dictionary-ja-ja",
+        "why": "không thị trường nào đủ ngưỡng",
+        "evidence": {
+          "JP": {
+            "installs": 4,
+            "spend_usd": 5.16,
+            "keywords": {
+              "日本語辞書": 4
+            }
+          }
+        }
+      },
+      {
+        "id": "dictionary-ja-zh-hans",
+        "why": "mọi keyword khớp đã nằm trong mẫu bảo vệ trước (chữ viết khác, cùng keyword)",
+        "evidence": {
+          "JP": {
+            "installs": 0,
+            "spend_usd": 0.21,
+            "keywords": {
+              "日文字典": 0
+            }
+          },
+          "TW": {
+            "installs": 549,
+            "spend_usd": 208.04,
+            "keywords": {
+              "日文字典": 549
+            }
+          }
+        }
+      },
+      {
+        "id": "dictionary-ja-th",
+        "why": "không thị trường nào đủ ngưỡng",
+        "evidence": {}
+      }
+    ]
+  },
+  "product": "MA",
+  "schema_version": 2,
+  "status": "DRAFT",
+  "_v3_changes": "13/11/2026 (SPEC v3 §E.2, gói E): lên schema_version 2 — thêm content_themes (9 chủ đề, CHỈ thuật ngữ có bằng chứng trong dữ liệu của MA; thuật ngữ chưa có bằng chứng nằm ở _unverified_terms, bị bỏ qua khi kiểm), content_theme_rules, protected_keywords[].seeds (keyword nguyên văn có chi + install 90 ngày khớp pattern). Nguồn: scripts/autopilot_structure_draft.py --product MA (structure_draft.json cùng thư mục). Vẫn DRAFT. Sửa file này đổi mã băm → MA về SHADOW ở cả UAC và ASA, cần KICHHOAT lại.",
+  "_sources": [
+    "config/projects.json: MA",
+    "config/product_core_seeds.json",
+    "config/asa_portfolio.json",
+    "products/MA/Raw Data/UA/Paid Ads/Cleaned/ (6 file, 2026-08-13..2026-11-10)",
+    "products/MA/knowledge-base/brand/brand-safety.md",
+    "config/content_theme_seeds.json + scripts/autopilot_structure_draft.py (content_themes, seeds — 13/11/2026)"
+  ],
+  "protected_keywords": [
+    {
+      "id": "dictionary-ja-en",
+      "pattern": "(?<!\\w)(?:japanese|nihongo|japan)(?:[\\s\\-]+[\\w\\-]+){0,2}?[\\s\\-]+(?:dictionaries|dictionary)(?!\\w)|(?<!\\w)(?:dictionaries|dictionary)(?:[\\s\\-]+[\\w\\-]+){0,1}?[\\s\\-]+(?:japanese|nihongo|japan)(?!\\w)",
+      "match": "regex",
+      "markets": [
+        "JP",
+        "US"
+      ],
+      "theme": "dictionary",
+      "never": [
+        "pause",
+        "negative",
+        "campaign_pause",
+        "adgroup_pause"
+      ],
+      "min_enabled_per_market": 1,
+      "bid_floor": {
+        "x_cpt28": 1.0,
+        "min_usd": null
+      },
+      "max_spend_share_cell": 0.35,
+      "escalate_cpi_x_kpi": 2.0,
+      "seeds": {
+        "JP": [
+          "japanese dictionary",
+          "nihongo dictionary",
+          "japan dictionary"
+        ],
+        "US": [
+          "japanese dictionary",
+          "japan dictionary",
+          "nihongo dictionary",
+          "dictionary japanese"
+        ]
+      },
+      "_source": [
+        "config/product_core_seeds.json: language_names.ja.en × lines.dictionary.terms.en",
+        "products/MA/Raw Data/UA/Paid Ads/Cleaned/ (6 file, 2026-08-13..2026-11-10)"
+      ],
+      "_evidence_asa_90d": {
+        "JP": {
+          "installs": 867,
+          "spend_usd": 589.68,
+          "keywords": {
+            "japanese dictionary": 614,
+            "nihongo dictionary": 211,
+            "japan dictionary": 42
+          }
+        },
+        "US": {
+          "installs": 265,
+          "spend_usd": 178.75,
+          "keywords": {
+            "japanese dictionary": 159,
+            "japan dictionary": 52,
+            "nihongo dictionary": 29,
+            "dictionary japanese": 25
+          }
+        }
+      },
+      "_excluded_keywords_installs": {
+        "jisho japanese dictionary (đối thủ)": 332
+      }
+    },
+    {
+      "id": "dictionary-ja-vi",
+      "pattern": "(?<!\\w)(?:tra\\s+cứu|tu\\s+dien|từ\\s+điển|tra\\s+từ)(?:[\\s\\-]+[\\w\\-]+){0,1}?[\\s\\-]+(?:tieng\\s+nhat|tiếng\\s+nhật|nhat|nhật)(?!\\w)",
+      "match": "regex",
+      "markets": [
+        "JP",
+        "VN"
+      ],
+      "theme": "dictionary",
+      "never": [
+        "pause",
+        "negative",
+        "campaign_pause",
+        "adgroup_pause"
+      ],
+      "min_enabled_per_market": 1,
+      "bid_floor": {
+        "x_cpt28": 1.0,
+        "min_usd": null
+      },
+      "max_spend_share_cell": 0.35,
+      "escalate_cpi_x_kpi": 2.0,
+      "seeds": {
+        "JP": [
+          "từ điển nhật việt",
+          "từ điển việt nhật"
+        ],
+        "VN": [
+          "từ điển tiếng nhật",
+          "từ điển nhật việt",
+          "tra từ điển tiếng nhật"
+        ]
+      },
+      "_source": [
+        "config/product_core_seeds.json: language_names.ja.vi × lines.dictionary.terms.vi",
+        "products/MA/Raw Data/UA/Paid Ads/Cleaned/ (6 file, 2026-08-13..2026-11-10)"
+      ],
+      "_evidence_asa_90d": {
+        "JP": {
+          "installs": 66,
+          "spend_usd": 33.13,
+          "keywords": {
+            "từ điển nhật việt": 64,
+            "từ điển việt nhật": 2
+          }
+        },
+        "VN": {
+          "installs": 253,
+          "spend_usd": 20.01,
+          "keywords": {
+            "từ điển tiếng nhật": 170,
+            "từ điển nhật việt": 72,
+            "tra từ điển tiếng nhật": 11
+          }
+        }
+      }
+    },
+    {
+      "id": "dictionary-ja-zh-hant",
+      "pattern": "(?:日文|日語|日语).{0,3}?(?:字典|詞典|辞典|辭典)",
+      "match": "regex",
+      "markets": [
+        "TW"
+      ],
+      "theme": "dictionary",
+      "never": [
+        "pause",
+        "negative",
+        "campaign_pause",
+        "adgroup_pause"
+      ],
+      "min_enabled_per_market": 1,
+      "bid_floor": {
+        "x_cpt28": 1.0,
+        "min_usd": null
+      },
+      "max_spend_share_cell": 0.35,
+      "escalate_cpi_x_kpi": 2.0,
+      "seeds": {
+        "TW": [
+          "日文字典",
+          "日語字典"
+        ]
+      },
+      "_source": [
+        "config/product_core_seeds.json: language_names.ja.zh-Hant × lines.dictionary.terms.zh-Hant",
+        "products/MA/Raw Data/UA/Paid Ads/Cleaned/ (6 file, 2026-08-13..2026-11-10)"
+      ],
+      "_evidence_asa_90d": {
+        "HK": {
+          "installs": 10,
+          "spend_usd": 2.19,
+          "keywords": {
+            "日語字典": 10
+          }
+        },
+        "JP": {
+          "installs": 0,
+          "spend_usd": 0.21,
+          "keywords": {
+            "日文字典": 0
+          }
+        },
+        "TW": {
+          "installs": 785,
+          "spend_usd": 328.12,
+          "keywords": {
+            "日文字典": 549,
+            "日語字典": 236
+          }
+        }
+      },
+      "_markets_not_protected": {
+        "HK": "không có trong config/projects.json markets",
+        "JP": "install 0 < ngưỡng 20"
+      },
+      "_excluded_keywords_installs": {
+        "mazii辞書日語學習詞典 (brand chủ — đã bảo vệ qua asa_portfolio)": 46
+      }
+    }
+  ],
+  "core_themes": [
+    {
+      "name": "dictionary",
+      "terms": {
+        "en": [
+          "dictionary",
+          "dictionaries"
+        ],
+        "ja": [
+          "辞書",
+          "辞典"
+        ],
+        "zh-Hant": [
+          "字典",
+          "辭典",
+          "辞典",
+          "詞典"
+        ],
+        "zh-Hans": [
+          "词典",
+          "字典",
+          "辞典"
+        ],
+        "vi": [
+          "từ điển",
+          "tu dien",
+          "tra từ",
+          "tra cứu"
+        ],
+        "id": [
+          "kamus"
+        ],
+        "ko": [
+          "사전"
+        ],
+        "th": [
+          "พจนานุกรม"
+        ],
+        "de": [
+          "wörterbuch"
+        ],
+        "fr": [
+          "dictionnaire"
+        ],
+        "es": [
+          "diccionario"
+        ]
+      },
+      "uac": {
+        "min_text_assets": {
+          "HEADLINE": 1,
+          "DESCRIPTION": 1
+        },
+        "per": "campaign"
+      },
+      "asa": {
+        "min_enabled_keywords_per_market": 1
+      },
+      "_label": "Từ điển / tra cứu",
+      "_source": [
+        "config/projects.json: MA.taxonomy.line=dictionary",
+        "config/product_core_seeds.json: lines.dictionary",
+        "config/keyword_taxonomy.json: MA.themes['TuDien'] (đối chiếu) — bỏ jisho: tên đối thủ/app anh em, không bao giờ bảo vệ",
+        "products/MA/product-info/product-features.md:19",
+        "products/MA/product-info/product-features.md:53",
+        "products/MA/product-info/product-features.md:55",
+        "products/MA/knowledge-base/strategy/positioning-global.md:11",
+        "products/MA/knowledge-base/strategy/positioning-global.md:15",
+        "products/MA/knowledge-base/strategy/positioning-global.md:20"
+      ],
+      "_evidence_asa_90d": {
+        "HK": {
+          "keywords_with_installs": 2,
+          "installs": 56
+        },
+        "JP": {
+          "keywords_with_installs": 10,
+          "installs": 948
+        },
+        "TW": {
+          "keywords_with_installs": 3,
+          "installs": 793
+        },
+        "US": {
+          "keywords_with_installs": 4,
+          "installs": 265
+        },
+        "VN": {
+          "keywords_with_installs": 7,
+          "installs": 1648
+        }
+      },
+      "_evidence_uac_text": {
+        "files": [
+          "products/MA/Raw Data/UA/Paid Ads/Google Ads/google_ads_asset_content_4318252161_MA_2026-11-09.csv",
+          "products/MA/Raw Data/UA/Paid Ads/Google Ads/google_ads_asset_content_6047750482_MA_2026-11-09.csv",
+          "products/MA/Raw Data/UA/Paid Ads/Google Ads/google_ads_asset_content_6370387918_MA_2026-11-09.csv"
+        ],
+        "per_campaign": {
+          "24380296981": {
+            "HEADLINE": "4/57",
+            "DESCRIPTION": "7/55"
+          },
+          "19925808462": {
+            "HEADLINE": "10/55",
+            "DESCRIPTION": "11/55"
+          },
+          "19934013094": {
+            "HEADLINE": "7/54",
+            "DESCRIPTION": "7/59"
+          },
+          "21129942194": {
+            "HEADLINE": "4/35",
+            "DESCRIPTION": "3/35"
+          },
+          "21140370429": {
+            "HEADLINE": "4/35",
+            "DESCRIPTION": "0/35"
+          }
+        },
+        "_doc": "số dòng chữ đang bật mang chủ đề / tổng dòng chữ đang bật, theo camp đang khai trong control UAC"
+      }
+    }
+  ],
+  "content_themes": [
+    {
+      "name": "kanji",
+      "label": "Kanji / Hán tự",
+      "terms": {
+        "en": [
+          "kanji"
+        ],
+        "vi": [
+          "kanji",
+          "hán tự"
+        ],
+        "ja": [
+          "漢字"
+        ],
+        "zh-Hant": [
+          "漢字"
+        ],
+        "id": [
+          "kanji"
+        ]
+      },
+      "compatible_with": [
+        "dictionary",
+        "jlpt",
+        "notebook"
+      ],
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (21): 'VN - Kanji' · 'Kanji' · 'Tiếng Anh - Kanji' · 'KW Kanji'",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (964 dòng): 11.000 chữ kanji có ví dụ · 8.000 chữ kanji kèm ví dụ",
+        "structure_draft 13/11/2026 —keyword ASA có chi (83): kanji · kanji lookup · kanji study · kanji to hiragana"
+      ],
+      "_unverified_terms": {
+        "vi": [
+          "chữ hán"
+        ]
+      }
+    },
+    {
+      "name": "jlpt",
+      "label": "Luyện thi JLPT",
+      "terms": {
+        "*": [
+          "jlpt"
+        ],
+        "vi": [
+          "luyện thi"
+        ],
+        "zh-Hant": [
+          "日檢"
+        ]
+      },
+      "compatible_with": [
+        "kanji",
+        "dictionary",
+        "notebook"
+      ],
+      "number_whitelist": [
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "N5"
+      ],
+      "season_events": [
+        "JLPT kỳ 2 năm 2026",
+        "JLPT đợt 2 tháng 12/2026 tại Việt Nam",
+        "JLPT kỳ 2 năm 2026 tại Đài Loan",
+        "JLPT kỳ 1 năm 2027 tại Đài Loan",
+        "JLPT kỳ tháng 12/2026 tại Indonesia"
+      ],
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (21): 'EN - JLPT' · 'ID - JLPT' · 'TW - JLPT' · 'JLPT T12/2026'",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (335 dòng): Flashcard, list JLPT words, test free · Japanese jlpt vocabulary list · 日檢題庫練習",
+        "structure_draft 13/11/2026 —keyword ASA có chi (44): jlpt n3 · jlpt learn · jlpt test · jlpt n5",
+        "season_events: mốc khớp chủ đề trong season_events của google_uac_control.json (config/seasonal_calendar.json)"
+      ],
+      "_unverified_terms": {
+        "ja": [
+          "日本語能力試験"
+        ]
+      }
+    },
+    {
+      "name": "ssw",
+      "label": "SSW / Kỹ năng đặc định (từ vựng chuyên ngành)",
+      "terms": {
+        "*": [
+          "ssw"
+        ]
+      },
+      "compatible_with": [
+        "dictionary"
+      ],
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (5): 'EN - SSW' · 'SSW' · 'SSW Chuyên ngành - zh-TW' · 'SSW Chuyên ngành ID'",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (37 dòng): SSW mudah dipelajari sendiri · Stop cari kata SSW yang sama berulang"
+      ],
+      "_unverified_terms": {
+        "en": [
+          "specified skilled worker",
+          "tokutei ginou"
+        ],
+        "vi": [
+          "kỹ năng đặc định",
+          "tokutei"
+        ],
+        "ja": [
+          "特定技能"
+        ],
+        "zh-Hant": [
+          "特定技能"
+        ],
+        "id": [
+          "tokutei ginou"
+        ]
+      }
+    },
+    {
+      "name": "ai",
+      "label": "AI (giải thích / hội thoại / luyện nói)",
+      "terms": {
+        "*": [
+          "AI"
+        ]
+      },
+      "case_sensitive": true,
+      "compatible_with": [
+        "learn",
+        "translate"
+      ],
+      "_why_case_sensitive": "'ai' là từ thường trong tiếng Việt ('Ai cũng học được') — so khớp không phân biệt hoa thường sẽ đếm nhầm là chủ đề AI",
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (6): 'EN - AI' · 'AI Luyện nói' · 'Hội thoại AI' · 'AI Learn'",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (60 dòng): Smart AI translation tool · AI Dictionary for Japanese"
+      ]
+    },
+    {
+      "name": "learn",
+      "label": "Học tiếng Nhật",
+      "terms": {
+        "en": [
+          "learn japanese",
+          "learning japanese"
+        ],
+        "vi": [
+          "học tiếng nhật"
+        ],
+        "zh-Hant": [
+          "學日文"
+        ],
+        "id": [
+          "belajar bahasa jepang"
+        ],
+        "ja": [
+          "日本語学習"
+        ]
+      },
+      "compatible_with": [
+        "ai",
+        "kanji",
+        "jlpt",
+        "hiragana"
+      ],
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (5): 'EN - Learn Japanese' · 'Learn Japanese' · 'Học tiếng Nhật' · 'Kw học tiếng nhật'",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (156 dòng): Learn Japanese online · 日檢必備 學日文好幫手 · Belajar bahasa Jepang di rumah · 日本語学習辞書",
+        "structure_draft 13/11/2026 —keyword ASA có chi (25): learn japanese · learn japanese easily · learning japanese"
+      ],
+      "_unverified_terms": {
+        "en": [
+          "japanese lessons"
+        ],
+        "zh-Hans": [
+          "学日语"
+        ],
+        "ko": [
+          "일본어 공부"
+        ]
+      }
+    },
+    {
+      "name": "translate",
+      "label": "Dịch",
+      "terms": {
+        "en": [
+          "translate",
+          "translator",
+          "translation"
+        ],
+        "vi": [
+          "dịch tiếng nhật",
+          "phiên dịch",
+          "bản dịch",
+          "dịch câu",
+          "dịch thuật",
+          "biên dịch"
+        ],
+        "ja": [
+          "翻訳"
+        ],
+        "zh-Hant": [
+          "翻譯"
+        ],
+        "zh-Hans": [
+          "翻译"
+        ],
+        "id": [
+          "terjemah"
+        ],
+        "ko": [
+          "번역"
+        ]
+      },
+      "compatible_with": [
+        "dictionary",
+        "ai"
+      ],
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (12): 'EN - Translate & Dict' · 'Translate' · 'Dictionary & Translate' · 'Real life Translate'",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (347 dòng): Translate Bahasa jepang · Translate japanese · 일본어 번역가",
+        "structure_draft 13/11/2026 —keyword ASA có chi (23): translate japanese · translate japan · translate · japanese translator",
+        "vòng chốt v3.1 14/11/2026 — vi: bỏ từ đơn 'dịch' (khớp ranh giới từ trúng cả 'Dịch vụ …' → dòng chủ đề khác bị xếp ngoại, copygen bị cấm 'dịch vụ'); chỉ giữ cụm có nghĩa dịch"
+      ],
+      "_unverified_terms": {
+        "id": [
+          "penerjemah"
+        ]
+      }
+    },
+    {
+      "name": "notebook",
+      "label": "Sổ tay từ vựng",
+      "terms": {
+        "en": [
+          "notebook",
+          "flashcard",
+          "flashcards"
+        ],
+        "vi": [
+          "sổ tay"
+        ],
+        "id": [
+          "kosakata"
+        ],
+        "zh-Hant": [
+          "筆記"
+        ]
+      },
+      "compatible_with": [
+        "dictionary",
+        "kanji",
+        "jlpt"
+      ],
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (3): 'Sổ tay từ vựng' · 'Sổ tay' · 'Sổ tay từ vựng - ID'",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (93 dòng): Japanese vocabulary notebook · Daftar Kosakata Jepang · 建立個人詞彙筆記本",
+        "structure_draft 13/11/2026 —keyword ASA có chi (2): japanese flashcards"
+      ],
+      "_unverified_terms": {
+        "zh-Hant": [
+          "單字本"
+        ]
+      }
+    },
+    {
+      "name": "hiragana",
+      "label": "Bảng chữ cái Hiragana / Katakana",
+      "terms": {
+        "en": [
+          "hiragana",
+          "katakana"
+        ],
+        "vi": [
+          "hiragana",
+          "katakana"
+        ],
+        "ja": [
+          "ひらがな",
+          "カタカナ"
+        ],
+        "zh-Hant": [
+          "平假名",
+          "片假名",
+          "五十音"
+        ],
+        "id": [
+          "hiragana",
+          "katakana"
+        ]
+      },
+      "compatible_with": [
+        "learn",
+        "dictionary"
+      ],
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (3): 'Hiragana'",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (254 dòng): Dictionary kanji, hiragana, romaji. Easy to use, free, offline",
+        "structure_draft 13/11/2026 —keyword ASA có chi (26): hiragana and katakana · kanji to hiragana · từ điển hiragana · từ điển katakana"
+      ],
+      "_unverified_terms": {
+        "vi": [
+          "bảng chữ cái"
+        ]
+      }
+    },
+    {
+      "name": "jft",
+      "label": "JFT-Basic",
+      "terms": {
+        "*": [
+          "jft"
+        ]
+      },
+      "compatible_with": [
+        "ssw",
+        "kanji"
+      ],
+      "_source": [
+        "structure_draft 13/11/2026 —tên ad group (1): 'JFT' (camp ID, mở 05/11/2026)",
+        "structure_draft 13/11/2026 —chữ asset UAC đang bật (10 dòng): Latihan Soal JFT-Basic · Tryout JFT-Basic & Cek Jawaban"
+      ]
+    }
+  ],
+  "content_theme_rules": {
+    "exclusive_default": true,
+    "core_terms_allowed_in_content_lines": true
+  },
+  "forbidden_terms": [
+    {
+      "pattern": "\\bhijab\\b|\\bsholat\\b|\\bshalat\\b|\\bhalal\\b|\\bharam\\b|ramadh?an|idul\\s*fitri|\\blebaran\\b|\\bmasjid\\b|\\bmosque\\b|\\bchurch\\b|\\breligio|\\bislam|\\bchristian|\\bbuddhis|tôn giáo|đạo phật|công giáo|thiên chúa|\\bagama\\b|宗教|礼拝|禮拜|ép\\s+thờ\\s+cúng",
+      "scope": [
+        "uac_text",
+        "asa_harvest"
+      ],
+      "why": "Brand safety toàn cục: không đưa tôn giáo vào nội dung/keyword ở mọi thị trường",
+      "_group": "religion",
+      "_source": [
+        "CLAUDE.md §Dữ liệu & chất lượng đầu ra (brand safety toàn cục)",
+        "products/MA/knowledge-base/brand/brand-safety.md:12 (bảng nhóm cấm; thêm: ép thờ cúng)"
+      ]
+    },
+    {
+      "pattern": "lgbt|\\bqueer\\b|\\bgay\\b|lesbian|transgender|sexual\\s+orientation|gender\\s+identity|đồng tính|chuyển giới|\\bwaria\\b|同性|性的指向|性別認同|marriage\\s+rights\\s+escape",
+      "scope": [
+        "uac_text",
+        "asa_harvest"
+      ],
+      "why": "Brand safety toàn cục: không đưa LGBTQ+ vào nội dung/keyword ở mọi thị trường",
+      "_group": "lgbtq",
+      "_source": [
+        "CLAUDE.md §Dữ liệu & chất lượng đầu ra (brand safety toàn cục)",
+        "products/MA/knowledge-base/brand/brand-safety.md:13 (bảng nhóm cấm; thêm: marriage rights escape)"
+      ]
+    },
+    {
+      "pattern": "kapan\\s*nikah|\\bnikah\\b|\\bmenikah\\b|pernikahan|\\bjodoh\\b|lấy chồng|lấy vợ|ép cưới|kết hôn|hôn nhân|\\bmarriage\\b|\\bmarry\\b|\\bmarried\\b|\\bwedding\\b|結婚|婚活|婚姻",
+      "scope": [
+        "uac_text",
+        "asa_harvest"
+      ],
+      "why": "Brand safety toàn cục: không đưa hôn nhân vào nội dung/keyword ở mọi thị trường",
+      "_group": "marriage",
+      "_source": [
+        "CLAUDE.md §Dữ liệu & chất lượng đầu ra (brand safety toàn cục)",
+        "products/MA/knowledge-base/brand/brand-safety.md:14 (bảng nhóm cấm; đã phủ bởi bộ từ chung)"
+      ]
+    },
+    {
+      "pattern": "\\bporn|\\bsex\\b|\\bxxx\\b|hentai|\\bjav\\b|\\bbokep\\b|\\bnsfw\\b|色情|エロ",
+      "scope": [
+        "uac_text",
+        "asa_harvest"
+      ],
+      "why": "Nội dung người lớn — không bao giờ gắn thương hiệu, không thu hoạch thành keyword",
+      "_group": "adult",
+      "_source": [
+        "Chuẩn an toàn thương hiệu chung (nội dung người lớn)"
+      ]
+    }
+  ]
+}

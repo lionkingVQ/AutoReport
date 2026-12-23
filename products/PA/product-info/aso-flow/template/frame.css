@@ -1,0 +1,214 @@
+/* Panji · frame.css — bố cục ảnh cửa hàng RIÊNG của Panji.
+   Dùng thay cho bố cục dùng chung của engine (canh giữa) bằng cách trỏ
+   `--template-dir` vào thư mục này.
+
+   Mọi con số dưới đây ĐO TỪ 5 khung mẫu của Panji trong
+   `products/PA/product-info/aso-screenshot-examples/`, tính theo % khung nên
+   đúng ở mọi kích thước gian hàng:
+
+     lề chữ            8,4% bề rộng
+     đỉnh chữ          7,1% chiều cao
+     vạch vàng         15,0% chiều cao · rộng 11,4% bề rộng · dày 0,5% chiều cao
+     phụ đề            ~17% chiều cao
+     đỉnh điện thoại   30,3% chiều cao
+     bề rộng máy       81,7% bề rộng (tràn khỏi mép dưới — cố ý)
+
+   Màu, phông, cỡ chữ vẫn lấy từ brand pack qua var(--...). KHÔNG gõ cứng mã màu
+   hay tên phông ở đây.
+*/
+
+:root {
+  /* Canh lề dải chữ — ba biến phải đổi CÙNG NHAU, nếu không chữ canh một bên mà
+     vạch vàng nằm bên kia. `build.py --align` ghi lại cả ba dòng này.
+       left   → left  · flex-start · 0    auto
+       right  → right · flex-end   · auto 0
+       center → center· center     · auto auto */
+  --band-align: left;
+  --band-items: flex-start;
+  --rule-ml: 0;
+  --rule-mr: auto;
+
+  /* Đơn vị phải quy về --frame-w/--frame-h: phần trăm của padding tính theo BỀ RỘNG,
+     còn phần trăm của width/height con tính theo hộp cha (không phải khung ảnh) —
+     dùng % trực tiếp là ra vạch mảnh 4px và chữ dính mép trên. */
+  --panji-margin: calc(var(--frame-w) * 0.084);
+  --panji-band-h: 30.3%;                          /* của chiều cao khung — đúng ngữ nghĩa */
+  --panji-band-top: calc(var(--frame-h) * 0.064);
+  --panji-rule-w: calc(var(--frame-w) * 0.114);
+  --panji-rule-h: calc(var(--frame-h) * 0.005);
+  --panji-device-w: 81.7%;                        /* của bề rộng khung — đúng ngữ nghĩa */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { width: var(--frame-w); height: var(--frame-h); }
+
+.frame {
+  position: relative;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  overflow: hidden;              /* điện thoại tràn mép dưới bị cắt ở đây */
+  background: var(--bg);
+}
+
+/* ── nền ──────────────────────────────────────────────────────────────────── */
+.bg-layer { position: absolute; inset: 0; z-index: 0; }
+.bg-layer.ai { background: center/cover no-repeat var(--ai-bg); }
+.bg-layer.solid { background: var(--bg); }
+.bg-layer.flat {
+  background: radial-gradient(circle at 50% 68%, var(--bg2, var(--bg)) 0%, var(--bg) 78%);
+}
+
+/* ── dải chữ ──────────────────────────────────────────────────────────────── */
+.caption-band {
+  position: absolute; z-index: 3;
+  top: 0; left: 0; right: 0;
+  height: var(--panji-band-h);
+  padding: var(--panji-band-top) var(--panji-margin) 0;
+  display: flex; flex-direction: column;
+  align-items: var(--band-items);
+  text-align: var(--band-align);
+}
+
+.headline-pre:empty { display: none; }
+.headline-pre {
+  font-family: var(--sub-font);
+  font-size: var(--sub-size);
+  font-weight: 700;
+  color: var(--text-color, var(--paper));
+  opacity: 0.9;
+  margin-bottom: calc(var(--frame-h) * 0.008);
+  white-space: pre-line;
+}
+
+.headline {
+  font-family: var(--headline-font);
+  font-size: var(--headline-size);
+  line-height: 1.06;
+  /* Cao CỐ ĐỊNH hai dòng, kể cả khi tiêu đề chỉ có một dòng. Bộ chữ lấy nguyên
+     văn từ sheet nên trong cùng một bộ có khung 1 dòng, khung 2 dòng; không ghim
+     chiều cao thì vạch hổ phách và phụ đề của từng khung nằm ở độ cao khác nhau,
+     xem cả bộ cạnh nhau là thấy so le ngay. `--headline-lines` do bộ dựng ghi. */
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--headline-size) * 1.06 * var(--headline-lines, 2) + var(--frame-h) * 0.006);
+  font-weight: 800;
+  color: var(--text-color, var(--paper));
+  letter-spacing: -0.015em;
+  white-space: pre-line;         /* tôn trọng \n để ngắt dòng có chủ ý */
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  /* KHÔNG viền chữ — bóng rất mềm, đủ tách chữ khỏi nền mà không nhìn ra bóng */
+  text-shadow: 0 calc(var(--frame-h) * 0.004) calc(var(--frame-h) * 0.010) var(--text-shadow-color, rgba(0,0,0,0.16));
+}
+.headline .hl-accent { color: var(--accent); }
+
+/* vạch vàng — điểm nhấn duy nhất của dải chữ */
+.headline::after {
+  content: "";
+  display: block;
+  width: var(--panji-rule-w);
+  height: var(--panji-rule-h);
+  /* `auto` đẩy vạch xuống đáy hộp tiêu đề đã ghim chiều cao → mọi khung trong bộ
+     có vạch và phụ đề ở cùng một độ cao, dù tiêu đề 1 hay 2 dòng. Khoảng cách
+     0,6% giữa chữ và vạch nằm trong `min-height` của .headline. */
+  margin-top: auto;
+  margin-left: var(--rule-ml);
+  margin-right: var(--rule-mr);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.subcaption {
+  font-family: var(--sub-font);
+  font-size: var(--sub-size);
+  line-height: 1.32;
+  font-weight: 600;
+  color: var(--text-color, var(--paper));
+  opacity: 0.92;
+  margin-top: calc(var(--frame-h) * 0.010);
+  white-space: pre-line;
+}
+.subcaption:empty { display: none; }
+
+/* ── điện thoại ───────────────────────────────────────────────────────────── */
+.app-zone {
+  position: absolute; z-index: 1;
+  top: var(--panji-band-h); left: 0; right: 0;
+  height: calc(100% - var(--panji-band-h));
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 0;
+}
+
+.device-frame {
+  position: relative;
+  width: var(--panji-device-w);
+  height: auto;
+  aspect-ratio: 1170 / 2532;
+  border-radius: calc(var(--frame-w) * 0.08);
+  background: linear-gradient(152deg, #2b3340 0%, #1f2530 40%, #141920 75%, #090b0f 100%);
+  padding: calc(var(--frame-w) * 0.012);
+  box-shadow:
+    inset 0 0 0 calc(var(--frame-w) * 0.0012) rgba(255,255,255,0.30),
+    inset 0 calc(var(--frame-w) * 0.002) calc(var(--frame-w) * 0.01) rgba(255,255,255,0.18),
+    0 calc(var(--frame-h) * 0.012) calc(var(--frame-h) * 0.040) rgba(20, 24, 21, 0.28);
+  overflow: visible;
+}
+.device-frame.tablet { aspect-ratio: 2064 / 2752; border-radius: calc(var(--frame-w) * 0.035); }
+.device-frame.none { background: transparent; padding: 0; box-shadow: none; border-radius: 0; }
+
+/* khung máy thật (ảnh bezel chính thức) — engine ghép sẵn ảnh app vào bezel */
+.device-frame.realistic {
+  background: transparent; padding: 0; box-shadow: none; border-radius: 0;
+  width: var(--panji-device-w); height: auto;
+  aspect-ratio: auto; max-width: none;
+  isolation: isolate;
+  filter: drop-shadow(0 calc(var(--frame-h) * 0.010) calc(var(--frame-h) * 0.030) rgba(20, 24, 21, 0.26));
+}
+.device-frame.realistic .device-btn { display: none; }
+.device-frame.realistic .device-composed { width: 100%; height: auto; display: block; }
+.device-frame.realistic .app-image {
+  position: absolute; z-index: 1;
+  left: calc(var(--screen-x) - var(--screen-bleed, 0%));
+  top: calc(var(--screen-y) - var(--screen-bleed, 0%));
+  width: calc(var(--screen-w) + var(--screen-bleed, 0%) * 2);
+  height: calc(var(--screen-h) + var(--screen-bleed, 0%) * 2);
+  border-radius: var(--screen-radius);
+  object-fit: cover; object-position: top center;
+}
+.device-bezel { position: relative; z-index: 2; display: block; width: 100%; height: auto; pointer-events: none; }
+
+.app-image {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  border-radius: calc(var(--frame-w) * 0.065);
+  display: block;
+}
+.device-frame.none .app-image { border-radius: calc(var(--frame-w) * 0.02); }
+
+.device-btn {
+  position: absolute;
+  background: linear-gradient(90deg, #4a5568, #6b7684);
+  border-radius: calc(var(--frame-w) * 0.006);
+  z-index: 1;
+}
+.btn-mute     { left: calc(var(--frame-w) * -0.007); top: 15.5%; width: calc(var(--frame-w) * 0.009); height: 2.6%; }
+.btn-vol-up   { left: calc(var(--frame-w) * -0.007); top: 20.5%; width: calc(var(--frame-w) * 0.009); height: 4.4%; }
+.btn-vol-down { left: calc(var(--frame-w) * -0.007); top: 26.5%; width: calc(var(--frame-w) * 0.009); height: 4.4%; }
+.btn-power    { right: calc(var(--frame-w) * -0.007); top: 19%; width: calc(var(--frame-w) * 0.009); height: 6.5%; }
+.device-frame.tablet .device-btn,
+.device-frame.none .device-btn { display: none; }
+
+/* ảnh giả lập khi chưa có ảnh giao diện thật — KHÔNG dùng cho bản chốt */
+.app-image.placeholder {
+  display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(45deg, #efeae1 0 24px, #e6e0d5 24px 48px);
+  color: #6b6357; font-family: var(--sub-font);
+  font-size: calc(var(--frame-w) * 0.035); text-align: center; padding: 8%;
+}
+.device-frame.realistic .app-image.placeholder { position: absolute; }
+
+/* ── không dùng ở bố cục Panji, giữ để tương thích engine ─────────────────── */
+.frame.layout-overlay .scrim,
+.scrim { display: none; }
+.decor { position: absolute; z-index: 4; }

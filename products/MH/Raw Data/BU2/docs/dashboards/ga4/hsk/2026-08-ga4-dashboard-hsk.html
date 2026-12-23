@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migii HSK — GA4 Dashboard | August & YTD 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0f1117; --surface: #1a1d27; --surface2: #242836; --border: #2e3345;
+  --text: #e4e6f0; --text-secondary: #8b90a5;
+  --accent: #6366f1; --accent-light: #818cf8;
+  --green: #22c55e; --green-bg: rgba(34,197,94,0.12);
+  --red: #ef4444; --red-bg: rgba(239,68,68,0.12);
+  --yellow: #f59e0b; --yellow-bg: rgba(245,158,11,0.12);
+  --cyan: #06b6d4; --pink: #ec4899; --orange: #f97316;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.header{background:linear-gradient(135deg,#1e1b4b,#312e81,#4338ca);padding:24px 40px;border-bottom:1px solid var(--border)}
+.header h1{font-size:26px;font-weight:700;margin-bottom:2px}
+.header .subtitle{color:rgba(255,255,255,0.7);font-size:13px}
+.header .meta{display:flex;gap:24px;margin-top:8px;font-size:12px;color:rgba(255,255,255,0.45)}
+.header .nav-links{margin-top:10px;display:flex;gap:16px}
+.header .nav-links a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:12px;padding:4px 12px;border:1px solid rgba(255,255,255,0.2);border-radius:6px;transition:all 0.2s}
+.header .nav-links a:hover{color:#fff;border-color:rgba(255,255,255,0.5)}
+.header .nav-links a.active{color:#fff;border-color:var(--accent);background:rgba(99,102,241,0.2)}
+.main-tabs{display:flex;background:var(--surface2);border-bottom:2px solid var(--border);padding:0 40px;overflow-x:auto;position:sticky;top:0;z-index:50}
+.main-tab{padding:14px 28px;background:none;border:none;color:var(--text-secondary);font-size:14px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s;white-space:nowrap}
+.main-tab.active{color:var(--accent-light);border-bottom-color:var(--accent);font-weight:600;background:rgba(99,102,241,0.08)}
+.main-tab:hover{color:var(--text);background:rgba(99,102,241,0.05)}
+.main-tab .flag{margin-right:6px;font-size:16px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.container{max-width:1400px;margin:0 auto;padding:24px 40px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;transition:transform 0.2s}
+.kpi-card:hover{transform:translateY(-2px)}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-secondary);margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:700;margin-bottom:6px}
+.kpi-deltas{display:flex;gap:8px;flex-wrap:wrap}
+.delta{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:600}
+.delta.up{color:var(--green);background:var(--green-bg)}
+.delta.down{color:var(--red);background:var(--red-bg)}
+.delta.flat{color:var(--yellow);background:var(--yellow-bg)}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.section-header{padding:14px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;background:var(--surface2);border-bottom:1px solid var(--border)}
+.section-header h2{font-size:16px;font-weight:600}
+.section-header .toggle{font-size:18px;transition:transform 0.3s;color:var(--text-secondary)}
+.section-header.collapsed .toggle{transform:rotate(-90deg)}
+.section-body{padding:20px}
+.section-body.hidden{display:none}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.chart-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;cursor:pointer;transition:border-color 0.2s}
+.chart-box:hover{border-color:var(--accent)}
+.chart-box h3{font-size:13px;color:var(--text-secondary);margin-bottom:10px}
+.chart-box canvas{max-height:280px}
+.chart-full{grid-column:1/-1}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:9px 12px;background:var(--bg);color:var(--text-secondary);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--border)}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--border)}
+.data-table tr:hover{background:rgba(99,102,241,0.05)}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.insight-box{background:rgba(99,102,241,0.08);border-left:3px solid var(--accent);padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:14px;font-size:13px;line-height:1.7}
+.insight-box strong{color:var(--accent-light)}
+.insight-box.warning{border-left-color:var(--yellow);background:rgba(245,158,11,0.08)}
+.insight-box.danger{border-left-color:var(--red);background:rgba(239,68,68,0.08)}
+.insight-box.success{border-left-color:var(--green);background:rgba(34,197,94,0.08)}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.sub-header{font-size:14px;font-weight:600;color:var(--accent-light);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.mini-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.mini-kpi{background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--border)}
+.mini-kpi .label{font-size:10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px}
+.mini-kpi .value{font-size:22px;font-weight:700;margin:3px 0}
+.mini-kpi .deltas{display:flex;gap:6px;flex-wrap:wrap}
+.lightbox-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.88);z-index:1000;justify-content:center;align-items:center;cursor:pointer}
+.lightbox-overlay.active{display:flex}
+.lightbox-content{width:85vw;max-height:85vh;background:var(--surface);border-radius:12px;padding:28px;position:relative}
+.lightbox-close{position:absolute;top:8px;right:14px;font-size:28px;color:var(--text-secondary);cursor:pointer;background:none;border:none}
+@media(max-width:1000px){.chart-row{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.container{padding:16px}.mini-kpi-row{grid-template-columns:1fr 1fr}.insight-grid{grid-template-columns:1fr}.main-tabs{padding:0 16px}}
+@media print{body{background:#fff;color:#000}.section-body.hidden{display:block!important}.header{background:#4338ca}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Migii HSK — GA4 Performance Dashboard</h1>
+  <div class="subtitle">Acquisition, Engagement & Retention Analysis — Vietnam (Primary Market)</div>
+  <div class="meta">
+    <span>Period: August 2026 (01/08 – 31/08) & YTD (01/01 – 31/08)</span>
+    <span>Generated: 03 Sep 2026</span>
+    <span>Property: Migii HSK (283900292)</span>
+  </div>
+  <div class="nav-links">
+    <a href="../ga4-portal.html">← Portal</a>
+    <a href="../jlpt/2026-08-ga4-dashboard-jlpt.html">JLPT</a>
+    <a href="../topik/2026-08-ga4-dashboard-topik.html">TOPIK</a>
+    <a class="active" href="#">HSK</a>
+    <a href="../ga4-glossary.html">Glossary</a>
+  </div>
+</div>
+
+<div class="main-tabs">
+  <button class="main-tab active" onclick="switchMain(this,'panel-overview')">Overview</button>
+  <button class="main-tab" onclick="switchMain(this,'panel-vn')"><span class="flag">🇻🇳</span>Vietnam</button>
+</div>
+
+<!-- ==================== OVERVIEW TAB ============================== -->
+<div id="panel-overview" class="tab-panel active">
+<div class="container">
+
+<h2 style="font-size:18px;margin-bottom:16px;color:var(--accent-light);">Executive Summary — August 2026</h2>
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Active Users</div><div class="kpi-value">83.6K</div><div class="kpi-deltas"><span class="delta up">YOY +9.0%</span><span class="delta up">MOM +9.5%</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">New Users</div><div class="kpi-value">47.0K</div><div class="kpi-deltas"><span class="delta up">YOY +31.2%</span><span class="delta up">MOM +15.5%</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">Sessions</div><div class="kpi-value">187.6K</div><div class="kpi-deltas"><span class="delta down">YOY -5.4%</span><span class="delta up">MOM +2.8%</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">Engagement Rate</div><div class="kpi-value">79%</div><div class="kpi-deltas"><span class="delta up">YOY +7.0%</span><span class="delta down">MOM -1%</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">Sessions / User</div><div class="kpi-value">2.24</div><div class="kpi-deltas"><span class="delta down">YOY -13.3%</span><span class="delta down">MOM -6.3%</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">Eng. Time / User</div><div class="kpi-value">15.3 min</div><div class="kpi-deltas"><span class="delta down">YOY -22.6%</span><span class="delta down">MOM -5.0%</span></div></div>
+</div>
+<div class="insight-box"><strong>Điểm chính:</strong> Tháng 8 đánh dấu lần đầu HSK vượt mốc 80K AU (83.6K, +9.0% YoY, +9.5% MoM) — được thúc đẩy bởi đợt bùng nổ bất ngờ từ Indonesia (+776% MoM lên 3,863 AU) và Thailand (+218% MoM lên 1,935 AU), nhiều khả năng do chiến dịch ASO/quảng cáo hoặc sự kiện viral. VN tiếp tục tháng thứ ba liên tiếp dương YoY (+5.0%), MoM +3.8% lên 71.3K — bước ngoặt cấu trúc được củng cố thêm. New users 47K (+31.2% YoY) là mức cao nhất từ trước đến nay. Japan giảm -16.5% MoM do hiệu ứng hậu kỳ thi — đúng kỳ vọng mùa vụ. Sessions YoY giảm -5.4% vẫn phản ánh SDK session inflation 2025. ER duy trì 80%, tất cả thị trường cải thiện YoY.</div>
+
+<!-- Acquisition -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Acquisition — User Growth Analysis</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartAcqUsersM8H')"><h3>Active Users — Top Markets Aug 2026 vs 2025</h3><canvas id="chartAcqUsersM8H"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartNewUsersM8H')"><h3>New Users — Top Markets Aug 2026 vs 2025</h3><canvas id="chartNewUsersM8H"></canvas></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box chart-full" onclick="openLightbox('chartMonthlyTrendM8H')"><h3>Monthly Active Users — Jan-Aug 2026 vs 2025</h3><canvas id="chartMonthlyTrendM8H"></canvas></div>
+    </div>
+    <h3 class="sub-header">Acquisition by Market — August 2026 (YOY)</h3>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">Active Users</th><th class="num">YOY</th><th class="num">New Users</th><th class="num">YOY</th><th class="num">Sessions</th><th class="num">YOY</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam</td><td class="num">71,309</td><td class="num" style="color:var(--green)">+5.0%</td><td class="num">38,476</td><td class="num" style="color:var(--green)">+18.5%</td><td class="num">164,309</td><td class="num" style="color:var(--red)">-5.9%</td></tr>
+        <tr><td>🇮🇩 Indonesia</td><td class="num">3,863</td><td class="num" style="color:var(--green)">+492.6%</td><td class="num">3,626</td><td class="num" style="color:var(--green)">+976.0%</td><td class="num">6,712</td><td class="num" style="color:var(--green)">+286.4%</td></tr>
+        <tr><td>🇹🇭 Thailand</td><td class="num">1,935</td><td class="num" style="color:var(--green)">+190.5%</td><td class="num">1,599</td><td class="num" style="color:var(--green)">+433.0%</td><td class="num">3,977</td><td class="num" style="color:var(--green)">+151.1%</td></tr>
+        <tr><td>🇯🇵 Japan</td><td class="num">903</td><td class="num" style="color:var(--green)">+2.1%</td><td class="num">370</td><td class="num" style="color:var(--red)">-14.4%</td><td class="num">2,228</td><td class="num" style="color:var(--red)">-7.4%</td></tr>
+        <tr><td>🇨🇳 China</td><td class="num">889</td><td class="num" style="color:var(--green)">+51.4%</td><td class="num">492</td><td class="num" style="color:var(--green)">+165.9%</td><td class="num">1,565</td><td class="num" style="color:var(--green)">+9.8%</td></tr>
+        <tr><td>🇹🇼 Taiwan</td><td class="num">586</td><td class="num" style="color:var(--green)">+3.7%</td><td class="num">265</td><td class="num" style="color:var(--green)">+48.9%</td><td class="num">1,063</td><td class="num" style="color:var(--red)">-19.2%</td></tr>
+      </tbody>
+    </table>
+    <h3 class="sub-header">MOM — August vs July 2026</h3>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">Aug AU</th><th class="num">Jul AU</th><th class="num">MOM</th><th class="num">Sessions MOM</th><th class="num">ER MOM</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam</td><td class="num">71,309</td><td class="num">68,717</td><td class="num" style="color:var(--green)">+3.8%</td><td class="num" style="color:var(--red)">-0.6%</td><td class="num" style="color:var(--red)">-2.5%</td></tr>
+        <tr><td>🇮🇩 Indonesia</td><td class="num">3,863</td><td class="num">441</td><td class="num" style="color:var(--green)">+776%</td><td class="num" style="color:var(--green)">+638%</td><td class="num" style="color:var(--green)">+12.7%</td></tr>
+        <tr><td>🇹🇭 Thailand</td><td class="num">1,935</td><td class="num">608</td><td class="num" style="color:var(--green)">+218%</td><td class="num" style="color:var(--green)">+219%</td><td class="num" style="color:var(--green)">+9.9%</td></tr>
+        <tr><td>🇯🇵 Japan</td><td class="num">903</td><td class="num">1,082</td><td class="num" style="color:var(--red)">-16.5%</td><td class="num" style="color:var(--red)">-13.9%</td><td class="num" style="color:var(--yellow)">0%</td></tr>
+        <tr><td>🇨🇳 China</td><td class="num">889</td><td class="num">869</td><td class="num" style="color:var(--green)">+2.3%</td><td class="num" style="color:var(--red)">-5.6%</td><td class="num" style="color:var(--green)">+2.6%</td></tr>
+        <tr><td>🇹🇼 Taiwan</td><td class="num">586</td><td class="num">558</td><td class="num" style="color:var(--green)">+5.0%</td><td class="num" style="color:var(--red)">-1.7%</td><td class="num" style="color:var(--green)">+1.3%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box success" style="margin-top:14px"><strong>Acquisition Insights:</strong><ul style="margin-top:6px;padding-left:18px"><li><strong>Vietnam</strong> (85.3% users) tăng trưởng tháng thứ ba liên tiếp YoY (+5.0%), MoM +3.8% lên 71.3K. New users +18.5% YoY tiếp tục đà acquisition organic mạnh.</li><li><strong>Indonesia bùng nổ bất ngờ</strong> — AU tăng từ 441 (Jul) lên 3,863 (+776% MoM, +493% YoY). Cần xác minh nguồn: chiến dịch ASO, paid campaign, hoặc sự kiện viral. ER cao 89% cho thấy chất lượng users tốt.</li><li><strong>Thailand cũng tăng mạnh</strong> — AU 1,935 (+218% MoM, +191% YoY). Cùng pattern với Indonesia, có thể từ chiến dịch cùng thời điểm.</li><li><strong>Japan giảm -16.5% MoM</strong> (1,082 → 903) — hiệu ứng hậu kỳ thi điển hình. Vẫn +2.1% YoY, cho thấy base cao hơn năm ngoái.</li><li><strong>China +51.4% YoY</strong> — ổn định MoM (+2.3%), phục hồi tốt sau mùa thi.</li></ul></div>
+  </div>
+</div>
+
+<!-- Stickiness -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Stickiness — DAU/MAU & WAU/MAU</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="mini-kpi-row">
+      <div class="mini-kpi"><div class="label">DAU/MAU (VN)</div><div class="value">5.74%</div><div class="deltas"><span class="delta down">YOY -7.8%</span><span class="delta down">MOM -1.1%</span></div></div>
+      <div class="mini-kpi"><div class="label">WAU/MAU (VN)</div><div class="value">30.87%</div><div class="deltas"><span class="delta down">YOY -3.5%</span><span class="delta up">MOM +1.8%</span></div></div>
+      <div class="mini-kpi"><div class="label">DAU/MAU (Total)</div><div class="value">5.90%</div><div class="deltas"><span class="delta down">YOY -4.2%</span><span class="delta up">MOM +2.8%</span></div></div>
+      <div class="mini-kpi"><div class="label">WAU/MAU (Total)</div><div class="value">31.45%</div><div class="deltas"><span class="delta down">YOY -1.1%</span><span class="delta up">MOM +4.2%</span></div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartDauMauM8H')"><h3>DAU/MAU — Top Markets Aug 2026 vs 2025</h3><canvas id="chartDauMauM8H"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartWauMauM8H')"><h3>WAU/MAU — Top Markets Aug 2026 vs 2025</h3><canvas id="chartWauMauM8H"></canvas></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">DAU/MAU 2026</th><th class="num">DAU/MAU 2025</th><th class="num">YOY</th><th class="num">WAU/MAU 2026</th><th class="num">WAU/MAU 2025</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam</td><td class="num">5.74%</td><td class="num">6.23%</td><td class="num" style="color:var(--red)">-7.8%</td><td class="num">30.87%</td><td class="num">32.00%</td></tr>
+        <tr><td>🇯🇵 Japan</td><td class="num">5.87%</td><td class="num">7.35%</td><td class="num" style="color:var(--red)">-20.2%</td><td class="num">29.03%</td><td class="num">34.26%</td></tr>
+        <tr><td>🇨🇳 China</td><td class="num">4.94%</td><td class="num">5.35%</td><td class="num" style="color:var(--red)">-7.8%</td><td class="num">28.06%</td><td class="num">28.16%</td></tr>
+        <tr><td>🇹🇼 Taiwan</td><td class="num">5.26%</td><td class="num">5.39%</td><td class="num" style="color:var(--red)">-2.4%</td><td class="num">29.45%</td><td class="num">29.58%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box warning" style="margin-top:14px"><strong>Đánh giá Stickiness:</strong> DAU/MAU VN tiếp tục giảm nhẹ từ 5.81% xuống 5.74% (-1.1% MoM, -7.8% YoY) — xu hướng hậu kỳ thi vẫn chưa chạm đáy. Tuy nhiên WAU/MAU đã phục hồi nhẹ (+1.8% MoM lên 30.87%), cho thấy users bắt đầu quay lại theo tuần. Japan DAU/MAU vẫn cao nhất (5.87%) nhưng giảm mạnh nhất YoY (-20.2%, từ 7.35%); Taiwan ổn định nhất (-2.4% YoY). Cần theo dõi tháng 9 để xác định sàn stickiness — nếu ổn định ở ~5.7% là tín hiệu tích cực cho giai đoạn post-exam.</div>
+    <div style="margin-top:8px;font-size:12px;color:var(--text-secondary,#888)">Đã chuẩn hóa: DAU/MAU = trung bình theo ngày (giá trị GA4 gộp cả tháng chia cho 31 ngày); WAU/MAU chuẩn hóa tương tự.</div>
+  </div>
+</div>
+
+<!-- Engagement -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Engagement — User Depth & Quality</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartEngRateM8H')"><h3>Engagement Rate (%) — Aug 2026 vs 2025</h3><canvas id="chartEngRateM8H"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartEngTimeM8H')"><h3>Engagement Time per User (min) — Aug 2026 vs 2025</h3><canvas id="chartEngTimeM8H"></canvas></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartSessUserM8H')"><h3>Sessions per User — Aug 2026 vs 2025</h3><canvas id="chartSessUserM8H"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartBounceM8H')"><h3>Bounce Rate (%) — Aug 2026 vs 2025</h3><canvas id="chartBounceM8H"></canvas></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">Eng. Rate</th><th class="num">YOY</th><th class="num">Eng. Time/User</th><th class="num">YOY</th><th class="num">Sess/User</th><th class="num">YOY</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam</td><td class="num">79%</td><td class="num" style="color:var(--green)">+5.3%</td><td class="num">15.7 min</td><td class="num" style="color:var(--red)">-21.3%</td><td class="num">2.30</td><td class="num" style="color:var(--red)">-10.5%</td></tr>
+        <tr><td>🇮🇩 Indonesia</td><td class="num">89%</td><td class="num" style="color:var(--green)">+30.9%</td><td class="num">9.4 min</td><td class="num" style="color:var(--red)">-30.9%</td><td class="num">1.74</td><td class="num" style="color:var(--red)">-34.6%</td></tr>
+        <tr><td>🇹🇭 Thailand</td><td class="num">89%</td><td class="num" style="color:var(--green)">+15.6%</td><td class="num">16.6 min</td><td class="num" style="color:var(--red)">-9.3%</td><td class="num">2.06</td><td class="num" style="color:var(--red)">-13.4%</td></tr>
+        <tr><td>🇯🇵 Japan</td><td class="num">82%</td><td class="num" style="color:var(--green)">+5.1%</td><td class="num">20.9 min</td><td class="num" style="color:var(--red)">-5.9%</td><td class="num">2.47</td><td class="num" style="color:var(--red)">-9.2%</td></tr>
+        <tr><td>🇨🇳 China</td><td class="num">79%</td><td class="num" style="color:var(--green)">+23.4%</td><td class="num">12.7 min</td><td class="num" style="color:var(--red)">-12.4%</td><td class="num">1.76</td><td class="num" style="color:var(--red)">-27.6%</td></tr>
+        <tr><td>🇹🇼 Taiwan</td><td class="num">76%</td><td class="num" style="color:var(--green)">+15.2%</td><td class="num">8.4 min</td><td class="num" style="color:var(--red)">-43.2%</td><td class="num">1.81</td><td class="num" style="color:var(--red)">-22.3%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box success" style="margin-top:14px"><strong>Engagement Insights:</strong> ER cải thiện toàn diện YoY — Indonesia +30.9% (68→89%), China +23.4% (64→79%), Thailand +15.6% (77→89%). ER 80% tổng thể duy trì ổn định. Eng. Time/User giảm YoY ở tất cả thị trường — baseline 2025 bị phồng do SDK session counting. Indonesia và Thailand có Eng. Time/User thấp (9.4 và 16.6 min) nhưng ER cao (89%), cho thấy users mới tương tác ngắn nhưng chất lượng. Sessions/User giảm đồng loạt YoY do cùng nguyên nhân SDK — bounce rate cải thiện mạnh (VN: 25%→21%, ID: 32%→11%, CN: 36%→21%) xác nhận chất lượng engagement thực tế tăng.</div>
+  </div>
+</div>
+
+<!-- Retention -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Retention Proxy — New vs Returning Users</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="mini-kpi-row">
+      <div class="mini-kpi"><div class="label">Returning %</div><div class="value">53.2%</div><div class="deltas"><span class="delta down">MOM -1.8%</span></div></div>
+      <div class="mini-kpi"><div class="label">ER Returning</div><div class="value">82%</div><div class="deltas"><span class="delta up">vs 75% LY</span></div></div>
+      <div class="mini-kpi"><div class="label">ER New</div><div class="value">89%</div><div class="deltas"><span class="delta up">Strong onboarding</span></div></div>
+      <div class="mini-kpi"><div class="label">ER Gap</div><div class="value">-7pp</div><div class="deltas"><span class="delta flat">New > Returning</span></div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartRetDoughnutM8H')"><h3>New vs Returning Users — VN Aug 2026</h3><canvas id="chartRetDoughnutM8H"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartRetBarM8H')"><h3>Returning User % — VN Aug 2026</h3><canvas id="chartRetBarM8H"></canvas></div>
+    </div>
+    <div class="insight-box" style="margin-top:14px"><strong>Retention Insight:</strong> Returning% giảm nhẹ từ 54.2% (Jul) xuống 53.2% (Aug) tại VN (47,345 / 89,068). Đây là hệ quả tự nhiên khi new users tăng mạnh (+3.9% MoM) — pha loãng returning base. Số tuyệt đối returning users giữ gần như đi ngang (47,395 → 47,345). ER gap thu hẹp từ -8pp xuống -7pp (New 89% vs Returning 82%) — chất lượng onboarding vẫn mạnh. Câu hỏi quan trọng cho tháng 9: liệu cohort 38K new users tháng 8 có chuyển đổi thành returning users?</div>
+  </div>
+</div>
+
+<!-- Platform -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Platform — Device & OS Analysis</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartPlatDoughnutM8H')"><h3>Platform Split — Aug 2026</h3><canvas id="chartPlatDoughnutM8H"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartPlatBarM8H')"><h3>Platform Metrics Comparison — Aug 2026</h3><canvas id="chartPlatBarM8H"></canvas></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Platform</th><th class="num">Active Users</th><th class="num">Share</th><th class="num">YOY</th><th class="num">MOM</th><th class="num">Eng. Rate</th></tr></thead>
+      <tbody>
+        <tr><td>📱 iOS</td><td class="num">41,706</td><td class="num">49.9%</td><td class="num" style="color:var(--red)">-3.4%</td><td class="num" style="color:var(--green)">+5.8%</td><td class="num">82%</td></tr>
+        <tr><td>🤖 Android</td><td class="num">35,713</td><td class="num">42.7%</td><td class="num" style="color:var(--green)">+19.5%</td><td class="num" style="color:var(--green)">+12.4%</td><td class="num">81%</td></tr>
+        <tr><td>🌐 Web/Other</td><td class="num">~6,160</td><td class="num">7.4%</td><td class="num" style="color:var(--green)">n/a (mới 2026)</td><td class="num">—</td><td class="num">~69%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box" style="margin-top:14px"><strong>Platform Insights:</strong> Android tiếp tục là nền tảng tăng trưởng mạnh nhất (+19.5% YoY, +12.4% MoM) — tháng đầu tiên Android vượt 35K AU. iOS giảm -3.4% YoY nhưng phục hồi MoM (+5.8%). Tỷ trọng iOS giảm từ 51.1% (Jul) xuống 49.9% — lần đầu tiên Android+Web chiếm đa số (50.1%). Web (7.4% AU) không có baseline YoY (ra mắt 2026). Lưu ý: session counts 2025 bị phồng do SDK session counting — mức giảm session YoY theo platform một phần là artifact đo lường.</div>
+  </div>
+</div>
+
+<!-- iOS Deep Dive -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>📱 iOS — Deep Dive August 2026</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="mini-kpi-row">
+      <div class="mini-kpi"><div class="label">Active Users</div><div class="value" style="color:var(--accent)">41,706</div><div class="deltas"><span class="delta down">YOY -3.4%</span><span class="delta up">MOM +5.8%</span></div></div>
+      <div class="mini-kpi"><div class="label">Engagement Rate</div><div class="value" style="color:var(--green)">82%</div><div class="deltas"><span class="delta up">YOY +5.1%</span></div></div>
+      <div class="mini-kpi"><div class="label">Eng. Time/User</div><div class="value">18.2 min</div><div class="deltas"><span class="delta up">+45% vs Android</span></div></div>
+      <div class="mini-kpi"><div class="label">AU Share</div><div class="value">49.9%</div><div class="deltas"><span class="delta flat">Primary platform</span></div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartM8IosCountryH')"><h3>iOS — Top Countries by Active Users Aug 2026</h3><canvas id="chartM8IosCountryH"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartM8IosTrendH')"><h3>iOS — AU Monthly Trend (Feb 25 – Aug 26)</h3><canvas id="chartM8IosTrendH"></canvas></div>
+    </div>
+    <div class="insight-box"><strong>iOS Insights:</strong> iOS AU phục hồi mạnh MoM (+5.8%, 39,422→41,706) đạt mức cao nhất 2026. VN iOS 37,055 giảm -6.8% YoY nhưng tăng +3.0% MoM. Thailand iOS 1,286 là điểm sáng — tăng mạnh nhất trong các thị trường iOS. ER 82% (+5.1% YoY) duy trì vị thế platform engagement cao nhất. Eng. Time/User 18.2 min vẫn cao hơn Android 45%, xác nhận iOS là phân khúc engagement sâu nhất.</div>
+  </div>
+</div>
+
+<!-- Android Deep Dive -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>🤖 Android — Deep Dive August 2026</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="mini-kpi-row">
+      <div class="mini-kpi"><div class="label">Active Users</div><div class="value" style="color:var(--orange)">35,713</div><div class="deltas"><span class="delta up">YOY +19.5%</span><span class="delta up">MOM +12.4%</span></div></div>
+      <div class="mini-kpi"><div class="label">Engagement Rate</div><div class="value" style="color:var(--green)">81%</div><div class="deltas"><span class="delta up">YOY +15.7%</span></div></div>
+      <div class="mini-kpi"><div class="label">Sessions/User</div><div class="value">2.19</div><div class="deltas"><span class="delta flat">Growing frequency</span></div></div>
+      <div class="mini-kpi"><div class="label">AU Share</div><div class="value">42.7%</div><div class="deltas"><span class="delta up">+3.1pp vs Jul</span></div></div>
+    </div>
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartM8AndCountryH')"><h3>Android — Top Countries by Active Users Aug 2026</h3><canvas id="chartM8AndCountryH"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartM8AndTrendH')"><h3>Android — AU Monthly Trend (Feb 25 – Aug 26)</h3><canvas id="chartM8AndTrendH"></canvas></div>
+    </div>
+    <div class="insight-box"><strong>Android Insights:</strong> Android tăng trưởng mạnh nhất toàn portfolio — AU 35,713 (+19.5% YoY, +12.4% MoM), mức cao nhất kể từ tháng 3/2025. Indonesia Android 3,414 là nguyên nhân chính (+776% MoM) — chiếm 88.4% tổng Indonesia AU, cho thấy đợt bùng nổ chủ yếu đến từ Android users. VN Android 28,500 (+15.3% YoY) tiếp tục vượt trội so với iOS VN (-6.8% YoY) — phân hóa platform duy trì nhất quán cả năm. ER 81% (+15.7% YoY) thu hẹp khoảng cách với iOS (chỉ 1pp).</div>
+  </div>
+</div>
+
+<!-- Traffic Sources -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Traffic Sources — Acquisition Channels</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box chart-full" onclick="openLightbox('chartSourcesM8H')"><h3>Top Traffic Sources — Sessions & Engagement Rate (Aug 2026)</h3><canvas id="chartSourcesM8H"></canvas></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Source / Medium</th><th class="num">Sessions</th><th class="num">Share</th><th class="num">Eng. Rate</th></tr></thead>
+      <tbody>
+        <tr><td>(direct) / (none)</td><td class="num">89,644</td><td class="num">47.8%</td><td class="num">80%</td></tr>
+        <tr><td>Firebase / notification</td><td class="num">36,312</td><td class="num">19.4%</td><td class="num">84%</td></tr>
+        <tr><td>google / cpc</td><td class="num">22,153</td><td class="num">11.8%</td><td class="num">87%</td></tr>
+        <tr><td>google-play / organic</td><td class="num">14,168</td><td class="num">7.5%</td><td class="num">85%</td></tr>
+        <tr><td>Facebook</td><td class="num">9,471</td><td class="num">5.0%</td><td class="num">76%</td></tr>
+        <tr><td>google / organic</td><td class="num">6,058</td><td class="num">3.2%</td><td class="num">76%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box" style="margin-top:14px"><strong>Channel Insights:</strong> Cơ cấu kênh duy trì ổn định. Google CPC vẫn là kênh chất lượng cao nhất (87% ER). Firebase push 84% ER với 19.4% session share — đòn bẩy retention chính. Direct 47.8% cho thấy nhận diện thương hiệu mạnh. Google Play organic tăng nhẹ lên 14,168 sessions (+0.8% vs Jul). AI traffic tiếp tục tăng: chatgpt.com (9 sessions) + gemini.google.com (8 sessions) — tín hiệu khám phá qua AI đang mở rộng.</div>
+  </div>
+</div>
+
+<!-- YTD Comparison -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>YTD Comparison — Jan-Aug 2026 vs Jan-Aug 2025</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <table class="data-table">
+      <thead><tr><th>Metric</th><th class="num">YTD 2026</th><th class="num">YTD 2025</th><th class="num">YOY</th></tr></thead>
+      <tbody>
+        <tr><td>Active Users (VN)</td><td class="num">315,891</td><td class="num">298,589</td><td class="num" style="color:var(--green)">+5.8%</td></tr>
+        <tr><td>Sessions (VN)</td><td class="num">1,118,849</td><td class="num">1,349,441</td><td class="num" style="color:var(--red)">-17.1%</td></tr>
+        <tr><td>Eng. Rate (VN)</td><td class="num">80%</td><td class="num">75%</td><td class="num" style="color:var(--green)">+6.7%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box" style="margin-top:14px"><strong>YTD Insights:</strong> VN YTD AU +5.8% — tháng 8 đóng góp đáng kể với +5.0% YoY (3 tháng liên tiếp dương). Sessions YTD -17.1% — chủ yếu là artifact đo lường từ SDK inflation 2025; ER cải thiện 75% → 80% xác nhận chất lượng thực sự tăng. Xu hướng rõ ràng: HSK đang tăng trưởng users trong khi engagement quality cải thiện đều đặn.</div>
+  </div>
+</div>
+
+<!-- Strategic Note -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Strategic Note — HSK Growth Momentum</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="insight-box success"><strong>HSK vượt 80K AU lần đầu:</strong> Tháng 8 là tháng tăng trưởng mạnh nhất 2026 — AU 83.6K (+9.0% YoY, +9.5% MoM). VN duy trì 3 tháng liên tiếp dương YoY, xác nhận bước ngoặt cấu trúc. Ưu tiên: (1) <strong>Xác minh nguồn tăng trưởng Indonesia/Thailand</strong> — nếu từ paid campaign, đánh giá ROI và retention D7/D30; nếu organic, nghiên cứu và nhân rộng. (2) <strong>Giữ chân 47K new users tháng 8</strong> — re-engagement qua Firebase push (84% ER). (3) <strong>Theo dõi stickiness tháng 9</strong> — DAU/MAU tiếp tục giảm (5.74%), cần xác định sàn post-exam. (4) Android vượt 35K AU (+19.5% YoY) — xem xét ưu tiên feature parity Android-first cho HSK.</div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ==================== VIETNAM TAB ============================== -->
+<div id="panel-vn" class="tab-panel">
+<div class="container">
+<h2 style="font-size:18px;margin-bottom:16px;color:var(--accent-light);">🇻🇳 Vietnam — Market Deep Dive</h2>
+<div class="mini-kpi-row">
+  <div class="mini-kpi"><div class="label">Active Users</div><div class="value">71.3K</div><div class="deltas"><span class="delta up">YOY +5.0%</span><span class="delta up">MOM +3.8%</span></div></div>
+  <div class="mini-kpi"><div class="label">Engagement Rate</div><div class="value">79%</div><div class="deltas"><span class="delta up">YOY +5.3%</span><span class="delta down">MOM -2.5%</span></div></div>
+  <div class="mini-kpi"><div class="label">Eng. Time / User</div><div class="value">15.7 min</div><div class="deltas"><span class="delta down">YOY -21.3%</span></div></div>
+  <div class="mini-kpi"><div class="label">Sessions / User</div><div class="value">2.30</div><div class="deltas"><span class="delta down">YOY -10.5%</span></div></div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box" onclick="openLightbox('chartVnYoyM8H')"><h3>YOY Change by Metric (%) — Vietnam</h3><canvas id="chartVnYoyM8H"></canvas></div>
+  <div class="chart-box" onclick="openLightbox('chartVnPlatM8H')"><h3>Platform Split — Vietnam Aug 2026</h3><canvas id="chartVnPlatM8H"></canvas></div>
+</div>
+
+<h3 class="sub-header">August 2026 Metrics (YOY + MOM)</h3>
+<table class="data-table">
+  <thead><tr><th>Metric</th><th class="num">Aug 2026</th><th class="num">Aug 2025</th><th class="num">YOY</th><th class="num">Jul 2026</th><th class="num">MOM</th></tr></thead>
+  <tbody>
+    <tr><td>Active Users</td><td class="num">71,309</td><td class="num">67,928</td><td class="num" style="color:var(--green)">+5.0%</td><td class="num">68,717</td><td class="num" style="color:var(--green)">+3.8%</td></tr>
+    <tr><td>New Users</td><td class="num">38,476</td><td class="num">32,468</td><td class="num" style="color:var(--green)">+18.5%</td><td class="num">37,047</td><td class="num" style="color:var(--green)">+3.9%</td></tr>
+    <tr><td>Sessions</td><td class="num">164,309</td><td class="num">174,566</td><td class="num" style="color:var(--red)">-5.9%</td><td class="num">165,372</td><td class="num" style="color:var(--red)">-0.6%</td></tr>
+    <tr><td>Engagement Rate</td><td class="num">79%</td><td class="num">75%</td><td class="num" style="color:var(--green)">+5.3%</td><td class="num">81%</td><td class="num" style="color:var(--red)">-2.5%</td></tr>
+    <tr><td>Sessions/User</td><td class="num">2.30</td><td class="num">2.57</td><td class="num" style="color:var(--red)">-10.5%</td><td class="num">2.41</td><td class="num" style="color:var(--red)">-4.6%</td></tr>
+    <tr><td>Eng. Time/User</td><td class="num">15.7 min</td><td class="num">19.9 min</td><td class="num" style="color:var(--red)">-21.3%</td><td class="num">16.2 min</td><td class="num" style="color:var(--red)">-3.1%</td></tr>
+    <tr><td>DAU/MAU</td><td class="num">5.74%</td><td class="num">6.23%</td><td class="num" style="color:var(--red)">-7.8%</td><td class="num">5.81%</td><td class="num" style="color:var(--red)">-1.1%</td></tr>
+    <tr><td>WAU/MAU</td><td class="num">30.87%</td><td class="num">32.00%</td><td class="num" style="color:var(--red)">-3.5%</td><td class="num">30.32%</td><td class="num" style="color:var(--green)">+1.8%</td></tr>
+    <tr><td>Returning%</td><td class="num">53.2%</td><td class="num">~56%</td><td class="num" style="color:var(--red)">-5.0%</td><td class="num">54.2%</td><td class="num" style="color:var(--red)">-1.8%</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-header">Platform Distribution — Vietnam Aug 2026</h3>
+<table class="data-table">
+  <thead><tr><th>Metric</th><th class="num">iOS</th><th class="num">Android</th><th class="num">Web/Other</th></tr></thead>
+  <tbody>
+    <tr><td>Active Users</td><td class="num">37,055</td><td class="num">28,500</td><td class="num">5,754</td></tr>
+    <tr><td>YOY</td><td class="num" style="color:var(--red)">-6.8%</td><td class="num" style="color:var(--green)">+15.3%</td><td class="num" style="color:var(--green)">n/a (mới 2026)</td></tr>
+    <tr><td>Eng. Rate</td><td class="num">82%</td><td class="num">81%</td><td class="num">~70%</td></tr>
+    <tr><td>Sessions/User</td><td class="num">2.26</td><td class="num">2.26</td><td class="num">~2.7</td></tr>
+    <tr><td>Eng. Time/User</td><td class="num">18.2 min</td><td class="num">12.6 min</td><td class="num">~15 min</td></tr>
+  </tbody>
+</table>
+
+<div class="insight-box success" style="margin-top:14px"><strong>Tháng thứ ba liên tiếp tăng trưởng dương YoY</strong> (+5.0%) — bước ngoặt cấu trúc được xác nhận mạnh mẽ. AU tăng lên 71.3K (+3.8% MoM) — cao nhất kể từ đầu năm. New users 38.5K (+18.5% YoY) cho thấy acquisition organic mạnh. Android VN +15.3% YoY tiếp tục vượt trội so với iOS VN (-6.8% YoY). WAU/MAU phục hồi nhẹ (30.32% → 30.87%) cho tín hiệu tích cực — users bắt đầu quay lại sau giai đoạn hậu kỳ thi. Sessions giảm nhẹ -0.6% MoM nhưng vẫn trong phạm vi ổn định. Kế hoạch tháng 9: tập trung retention 47K returning users hiện tại và convert 38K new users tháng 8 thành returning users.</div>
+</div>
+</div>
+
+<!-- ==================== LIGHTBOX ============================== -->
+<div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightbox(event)">
+  <div class="lightbox-content" onclick="event.stopPropagation()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <img id="lightboxImg" style="max-width:100%;max-height:72vh;border-radius:8px;display:block;margin:0 auto" alt="Chart zoom">
+  </div>
+</div>
+
+<script>
+// ============ CHART.JS GLOBAL CONFIG ============
+Chart.defaults.color='#8b90a5';
+Chart.defaults.borderColor='rgba(46,51,69,0.5)';
+Chart.defaults.font.family="'Segoe UI',sans-serif";
+
+const MC=['rgba(99,102,241,0.7)','rgba(249,115,22,0.7)','rgba(34,197,94,0.7)','rgba(6,182,212,0.7)','rgba(236,72,153,0.7)','rgba(245,158,11,0.7)'];
+const MCB=['rgba(99,102,241,1)','rgba(249,115,22,1)','rgba(34,197,94,1)','rgba(6,182,212,1)','rgba(236,72,153,1)','rgba(245,158,11,1)'];
+const GREY='rgba(139,144,165,0.3)';
+const INTERACT={interaction:{mode:'index',intersect:false},plugins:{tooltip:{enabled:true,backgroundColor:'rgba(26,29,39,0.95)',titleColor:'#e4e6f0',bodyColor:'#e4e6f0',borderColor:'#6366f1',borderWidth:1,padding:10,cornerRadius:8,displayColors:true}}};
+
+function barOpts(){return{responsive:true,...INTERACT,scales:{y:{beginAtZero:true,grid:{color:'rgba(46,51,69,0.3)'}},x:{grid:{display:false}}}}}
+
+// ============ DATA ============
+const MKTS_ACQ=['Vietnam','Indonesia','Thailand','Japan','China','Taiwan'];
+const MKTS_ENG=['Vietnam','Indonesia','Thailand','Japan','China','Taiwan'];
+
+// ============ OVERVIEW: ACQUISITION ============
+new Chart(document.getElementById('chartAcqUsersM8H'),{type:'bar',data:{labels:MKTS_ACQ,datasets:[
+  {label:'Aug 2026',data:[71309,3863,1935,903,889,586],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Aug 2025',data:[67928,652,666,884,587,565],backgroundColor:[GREY,GREY,GREY,GREY,GREY,GREY],borderRadius:4}
+]},options:barOpts()});
+
+new Chart(document.getElementById('chartNewUsersM8H'),{type:'bar',data:{labels:MKTS_ACQ,datasets:[
+  {label:'Aug 2026',data:[38476,3626,1599,370,492,265],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Aug 2025',data:[32468,337,300,432,185,178],backgroundColor:[GREY,GREY,GREY,GREY,GREY,GREY],borderRadius:4}
+]},options:barOpts()});
+
+// Monthly trend
+const MONTHS_8=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug'];
+const monthly26=[67296,48637,67010,66304,66205,76967,76320,83579];
+const monthly25=[66764,73174,78198,74496,78396,78901,77540,76707];
+new Chart(document.getElementById('chartMonthlyTrendM8H'),{type:'line',data:{labels:MONTHS_8,datasets:[
+  {label:'2026',data:monthly26,borderColor:'rgba(99,102,241,1)',backgroundColor:'rgba(99,102,241,0.08)',fill:true,tension:0.35,pointRadius:4,pointHitRadius:10,borderWidth:2,pointBackgroundColor:'rgba(99,102,241,1)'},
+  {label:'2025',data:monthly25,borderColor:'rgba(156,163,175,1)',backgroundColor:'rgba(156,163,175,0.05)',fill:true,tension:0.35,pointRadius:4,pointHitRadius:10,borderWidth:2,borderDash:[5,3],pointBackgroundColor:'rgba(156,163,175,1)'}
+]},options:{...INTERACT,responsive:true,scales:{y:{beginAtZero:false,title:{display:true,text:'Active Users'}},x:{grid:{display:false}}},plugins:{...INTERACT.plugins,legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:6}}}}});
+
+// ============ STICKINESS ============
+const stickyMkts=['Vietnam','Japan','China','Taiwan'];
+new Chart(document.getElementById('chartDauMauM8H'),{type:'bar',data:{labels:stickyMkts,datasets:[
+  {label:'Aug 2026',data:[5.74,5.87,4.94,5.26],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Aug 2025',data:[6.23,7.35,5.35,5.39],backgroundColor:[GREY,GREY,GREY,GREY],borderRadius:4}
+]},options:{...barOpts(),scales:{y:{beginAtZero:true,max:10,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('chartWauMauM8H'),{type:'bar',data:{labels:stickyMkts,datasets:[
+  {label:'Aug 2026',data:[30.87,29.03,28.06,29.45],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Aug 2025',data:[32.00,34.26,28.16,29.58],backgroundColor:[GREY,GREY,GREY,GREY],borderRadius:4}
+]},options:{...barOpts(),scales:{y:{beginAtZero:true,max:40,ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+
+// ============ ENGAGEMENT ============
+new Chart(document.getElementById('chartEngRateM8H'),{type:'bar',data:{labels:MKTS_ENG,datasets:[
+  {label:'Aug 2026',data:[79,89,89,82,79,76],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Aug 2025',data:[75,68,77,78,64,66],backgroundColor:[GREY,GREY,GREY,GREY,GREY,GREY],borderRadius:4}
+]},options:{...barOpts(),scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+
+new Chart(document.getElementById('chartEngTimeM8H'),{type:'bar',data:{labels:['VN','ID','TH','JP','CN','TW'],datasets:[
+  {label:'Aug 2026',data:[15.7,9.4,16.6,20.9,12.7,8.4],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Aug 2025',data:[19.9,13.6,18.3,22.2,14.5,14.8],backgroundColor:[GREY,GREY,GREY,GREY,GREY,GREY],borderRadius:4}
+]},options:{...barOpts(),scales:{y:{beginAtZero:true,title:{display:true,text:'Minutes'}}}}});
+
+new Chart(document.getElementById('chartSessUserM8H'),{type:'bar',data:{labels:MKTS_ENG,datasets:[
+  {label:'Aug 2026',data:[2.30,1.74,2.06,2.47,1.76,1.81],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Aug 2025',data:[2.57,2.66,2.38,2.72,2.43,2.33],backgroundColor:[GREY,GREY,GREY,GREY,GREY,GREY],borderRadius:4}
+]},options:barOpts()});
+
+new Chart(document.getElementById('chartBounceM8H'),{type:'bar',data:{labels:MKTS_ENG,datasets:[
+  {label:'Aug 2026',data:[21,11,11,18,21,24],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Aug 2025',data:[25,32,23,22,36,34],backgroundColor:[GREY,GREY,GREY,GREY,GREY,GREY],borderRadius:4}
+]},options:{...barOpts(),scales:{y:{beginAtZero:true,max:50,ticks:{callback:v=>v+'%'}}}}});
+
+// ============ RETENTION ============
+new Chart(document.getElementById('chartRetDoughnutM8H'),{type:'doughnut',data:{labels:['Returning','New'],datasets:[{data:[47345,41723],backgroundColor:['rgba(99,102,241,0.8)','rgba(249,115,22,0.6)'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:ctx=>ctx.label+': '+ctx.parsed.toLocaleString()+' ('+Math.round(ctx.parsed/(47345+41723)*100)+'%)'}}}}});
+
+new Chart(document.getElementById('chartRetBarM8H'),{type:'bar',data:{labels:['VN Aug 2026'],datasets:[
+  {label:'Returning %',data:[53.2],backgroundColor:'rgba(99,102,241,0.7)',borderColor:'rgba(99,102,241,1)',borderWidth:1,borderRadius:4},
+  {label:'New %',data:[46.8],backgroundColor:'rgba(249,115,22,0.7)',borderColor:'rgba(249,115,22,1)',borderWidth:1,borderRadius:4}
+]},options:{...barOpts(),scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+
+// ============ PLATFORM ============
+new Chart(document.getElementById('chartPlatDoughnutM8H'),{type:'doughnut',data:{labels:['iOS','Android','Web/Other'],datasets:[{data:[41706,35713,6160],backgroundColor:['rgba(99,102,241,0.8)','rgba(249,115,22,0.7)','rgba(34,197,94,0.7)'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+
+new Chart(document.getElementById('chartPlatBarM8H'),{type:'bar',data:{labels:['iOS','Android','Web/Other'],datasets:[
+  {label:'Active Users',data:[41706,35713,6160],backgroundColor:['rgba(99,102,241,0.7)','rgba(249,115,22,0.7)','rgba(34,197,94,0.7)'],borderRadius:4}
+]},options:{...barOpts(),plugins:{...INTERACT.plugins,legend:{display:false}}}});
+
+// ============ iOS & ANDROID DEEP DIVE ============
+const MONTHS19=['Feb 25','Mar 25','Apr 25','May 25','Jun 25','Jul 25','Aug 25','Sep 25','Oct 25','Nov 25','Dec 25','Jan 26','Feb 26','Mar 26','Apr 26','May 26','Jun 26','Jul 26','Aug 26'];
+const LINE_OPTS={pointRadius:2.5,pointHitRadius:14,pointHoverRadius:6,tension:0.3,fill:true,borderWidth:2};
+
+// iOS Country bar
+new Chart(document.getElementById('chartM8IosCountryH'),{type:'bar',data:{labels:['Vietnam','Thailand','Japan','Taiwan','Indonesia'],datasets:[
+  {label:'Aug 2026',data:[37055,1286,652,412,387],backgroundColor:'rgba(99,102,241,0.8)',borderRadius:4}
+]},options:barOpts()});
+
+// iOS 19-month trend
+const IOS_TREND=[39806,42792,42136,44881,45431,43475,43172,43548,40478,38035,37038,38608,25841,36917,35312,35250,39374,39422,41706];
+new Chart(document.getElementById('chartM8IosTrendH'),{type:'line',data:{labels:MONTHS19,datasets:[
+  {label:'iOS AU',data:IOS_TREND,borderColor:'rgba(99,102,241,1)',backgroundColor:'rgba(99,102,241,0.08)',fill:true,...LINE_OPTS,pointBackgroundColor:'rgba(99,102,241,1)'}
+]},options:{...INTERACT,responsive:true,scales:{y:{beginAtZero:false,title:{display:true,text:'Active Users'}},x:{grid:{display:false},ticks:{maxRotation:45}}},plugins:{...INTERACT.plugins,legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:6}}}}});
+
+// Android Country bar
+new Chart(document.getElementById('chartM8AndCountryH'),{type:'bar',data:{labels:['Vietnam','Indonesia','Thailand','China','United States'],datasets:[
+  {label:'Aug 2026',data:[28500,3414,639,482,217],backgroundColor:'rgba(249,115,22,0.8)',borderRadius:4}
+]},options:barOpts()});
+
+// Android 19-month trend
+const AND_TREND=[33775,35009,32927,33688,32322,30697,29890,26932,25351,23278,24370,24898,21089,26987,27724,27329,31926,31781,35713];
+new Chart(document.getElementById('chartM8AndTrendH'),{type:'line',data:{labels:MONTHS19,datasets:[
+  {label:'Android AU',data:AND_TREND,borderColor:'rgba(249,115,22,1)',backgroundColor:'rgba(249,115,22,0.08)',fill:true,...LINE_OPTS,pointBackgroundColor:'rgba(249,115,22,1)'}
+]},options:{...INTERACT,responsive:true,scales:{y:{beginAtZero:false,title:{display:true,text:'Active Users'}},x:{grid:{display:false},ticks:{maxRotation:45}}},plugins:{...INTERACT.plugins,legend:{position:'top',labels:{usePointStyle:true,pointStyle:'circle',boxWidth:6}}}}});
+
+// ============ SOURCES MIXED CHART ============
+new Chart(document.getElementById('chartSourcesM8H'),{type:'bar',data:{labels:['Direct','Firebase','Google CPC','Play Organic','Facebook','Google Organic'],datasets:[
+  {label:'Sessions',data:[89644,36312,22153,14168,9471,6058],backgroundColor:'rgba(99,102,241,0.7)',borderRadius:4,yAxisID:'y'},
+  {label:'Engagement Rate',data:[80,84,87,85,76,76],type:'line',borderColor:'rgba(249,115,22,1)',backgroundColor:'rgba(249,115,22,0.1)',yAxisID:'y1',tension:0.3,pointRadius:4,pointBackgroundColor:'rgba(249,115,22,1)'}
+]},options:{...INTERACT,responsive:true,scales:{y:{beginAtZero:true,position:'left',title:{display:true,text:'Sessions'}},y1:{beginAtZero:true,max:100,position:'right',grid:{display:false},title:{display:true,text:'Eng. Rate %'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+
+// ============ VN TAB CHARTS ============
+function mkYoy(id,data){
+  new Chart(document.getElementById(id),{type:'bar',data:{labels:['Active Users','New Users','Sessions','Eng. Rate','Eng. Time/User','Sessions/User'],datasets:[{data:data,backgroundColor:data.map(v=>v>=0?'rgba(34,197,94,0.7)':'rgba(239,68,68,0.7)'),borderRadius:4}]},options:{...INTERACT,indexAxis:'y',responsive:true,plugins:{...INTERACT.plugins,legend:{display:false}},scales:{x:{title:{display:true,text:'YOY Change %'},grid:{color:'rgba(46,51,69,0.3)'}},y:{grid:{display:false}}}}})
+}
+mkYoy('chartVnYoyM8H',[5.0,18.5,-5.9,5.3,-21.3,-10.5]);
+
+// VN Platform
+new Chart(document.getElementById('chartVnPlatM8H'),{type:'bar',data:{labels:['iOS','Android','Web/Other'],datasets:[
+  {label:'Aug 2026',data:[37055,28500,5754],backgroundColor:['rgba(99,102,241,0.7)','rgba(249,115,22,0.7)','rgba(34,197,94,0.7)'],borderRadius:4}
+]},options:{...barOpts(),plugins:{...INTERACT.plugins,legend:{display:false}}}});
+
+// ============ INTERACTIVITY ============
+function switchMain(btn,panelId){document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.getElementById(panelId).classList.add('active');window.scrollTo(0,0)}
+function toggleSection(h){h.nextElementSibling.classList.toggle('hidden');h.classList.toggle('collapsed')}
+
+function openLightbox(canvasId){
+  const srcCanvas=document.getElementById(canvasId);
+  if(!srcCanvas) return;
+  const overlay=document.getElementById('lightboxOverlay');
+  const img=document.getElementById('lightboxImg');
+  img.src=srcCanvas.toDataURL('image/png');
+  overlay.classList.add('active');
+}
+function closeLightbox(e){
+  if(e && e.target!==document.getElementById('lightboxOverlay')) return;
+  document.getElementById('lightboxOverlay').classList.remove('active');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape') closeLightbox()});
+</script>
+
+<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:11px;border-top:1px solid var(--border);margin-top:16px">
+  Generated by Claude Code | Migii HSK GA4 Dashboard | Data: 01/08 – 31/08/2026 & YTD Jan-Aug 2026<br>
+  Source: Google Analytics 4 (Property: 283900292) | Report: 03 Sep 2026<br>
+  <a href="../ga4-glossary.html" style="color:var(--accent-light);text-decoration:none;font-size:12px">📖 Glossary — Definitions of metrics</a>
+</div>
+</body>
+</html>

@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migii TOPIK — Product Plan T5-T12/2026</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --primary-light: #eff6ff;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --yellow: #d97706;
+    --yellow-light: #fffbeb;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --bg: #ffffff;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.05);
+    --shadow: 0 1px 3px rgba(0,0,0,.1), 0 1px 2px rgba(0,0,0,.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+    --shadow-lg: 0 10px 15px rgba(0,0,0,.1), 0 4px 6px rgba(0,0,0,.05);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-900);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── Top Nav ─── */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 32px;
+  }
+  .topnav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 56px;
+  }
+  .topnav-brand {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .topnav-brand span { color: var(--gray-400); font-weight: 400; margin: 0 6px; }
+
+  /* ─── Tab Bar ─── */
+  .tab-bar {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray-500);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all .15s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--gray-700); background: var(--gray-50); }
+  .tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+  }
+
+  /* ─── Container ─── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 24px 32px 80px; }
+
+  /* ─── Tab content ─── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── Header card ─── */
+  .hero {
+    background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+    color: #fff;
+    padding: 40px 48px;
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60%;
+    right: -5%;
+    width: 400px;
+    height: 400px;
+    background: rgba(255,255,255,.06);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40%;
+    left: 20%;
+    width: 250px;
+    height: 250px;
+    background: rgba(255,255,255,.04);
+    border-radius: 50%;
+  }
+  .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -.3px; }
+  .hero .sub { font-size: 15px; opacity: .85; margin-top: 6px; }
+  .hero-meta { display: flex; gap: 20px; margin-top: 16px; flex-wrap: wrap; }
+  .hero-meta .chip {
+    background: rgba(255,255,255,.15);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ─── Card ─── */
+  .card {
+    background: var(--bg);
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 20px 24px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .card-header .icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .card-header h2 { font-size: 17px; font-weight: 700; }
+  .card-header p { font-size: 13px; color: var(--gray-500); margin-top: 1px; }
+  .card-body { padding: 0 24px 24px; }
+
+  /* ─── Metric grid ─── */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .metric {
+    padding: 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--gray-200);
+    background: var(--gray-50);
+  }
+  .metric .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--gray-500); }
+  .metric .value { font-size: 26px; font-weight: 800; margin: 4px 0 2px; line-height: 1.2; }
+  .metric .note { font-size: 11px; color: var(--gray-500); }
+  .metric.good { border-color: #bbf7d0; background: var(--green-light); }
+  .metric.good .value { color: var(--green); }
+  .metric.bad { border-color: #fecaca; background: var(--red-light); }
+  .metric.bad .value { color: var(--red); }
+  .metric.warn { border-color: #fde68a; background: var(--yellow-light); }
+  .metric.warn .value { color: var(--yellow); }
+
+  /* ─── Tables ─── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--gray-50);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--gray-200);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--gray-600);
+    white-space: nowrap;
+    position: sticky;
+    top: 56px;
+    z-index: 2;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--gray-100); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--gray-50); }
+
+  /* ─── Tags ─── */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .t-green { background: #dcfce7; color: #15803d; }
+  .t-red { background: #fee2e2; color: #b91c1c; }
+  .t-yellow { background: #fef3c7; color: #b45309; }
+  .t-blue { background: #dbeafe; color: #1d4ed8; }
+  .t-purple { background: #ede9fe; color: #6d28d9; }
+  .t-gray { background: var(--gray-100); color: var(--gray-600); }
+  .t-teal { background: #ccfbf1; color: #0f766e; }
+
+  .p0 { background: #fee2e2; color: #b91c1c; font-weight: 700; }
+  .p1 { background: #fef3c7; color: #b45309; }
+  .p2 { background: var(--gray-100); color: var(--gray-500); }
+
+  /* ─── Pillar cards ─── */
+  .pillar-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  .pillar {
+    border-radius: var(--radius-sm);
+    padding: 22px;
+    border: 1px solid;
+  }
+  .pillar h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .pillar .target { font-size: 22px; font-weight: 800; margin: 6px 0 10px; }
+  .pillar ul { list-style: none; font-size: 12.5px; }
+  .pillar ul li { padding: 2px 0; padding-left: 14px; position: relative; }
+  .pillar ul li::before { content: ''; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; }
+  .pl-ret { background: #f0fdf4; border-color: #86efac; }
+  .pl-ret h3, .pl-ret .target { color: #15803d; }
+  .pl-ret ul li::before { background: #15803d; }
+  .pl-cr { background: #eff6ff; border-color: #93c5fd; }
+  .pl-cr h3, .pl-cr .target { color: #1d4ed8; }
+  .pl-cr ul li::before { background: #1d4ed8; }
+  .pl-mkt { background: #fff7ed; border-color: #fdba74; }
+  .pl-mkt h3, .pl-mkt .target { color: #c2410c; }
+  .pl-mkt ul li::before { background: #c2410c; }
+
+  /* ─── Feature Overview Grid ─── */
+  .feat-overview {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    font-size: 11px;
+    margin: 16px 0;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+  }
+  .feat-overview .fo-head {
+    background: var(--gray-800);
+    color: #fff;
+    padding: 10px 6px;
+    font-weight: 700;
+    text-align: center;
+    font-size: 12px;
+  }
+  .fo-cell {
+    padding: 6px;
+    text-align: center;
+    background: var(--bg);
+    border-bottom: 1px solid var(--gray-100);
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+  }
+  .fo-cell.launch { background: #fef2f2; font-weight: 700; color: var(--red); }
+  .fo-cell.dev { background: #eff6ff; color: var(--primary-dark); }
+  .fo-cell.research { background: #f5f3ff; color: var(--purple); }
+  .fo-cell.design { background: #fefce8; color: #a16207; }
+  .fo-cell.empty { background: var(--gray-50); color: var(--gray-300); }
+  .fo-feature {
+    background: var(--gray-50);
+    padding: 8px 8px;
+    font-weight: 600;
+    text-align: left;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+  }
+
+  /* ─── Month cards ─── */
+  .month {
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .month-head {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 700;
+    font-size: 15px;
+    transition: background .15s;
+  }
+  .month-head:hover { filter: brightness(.97); }
+  .month-head .arrow { transition: transform .2s; font-size: 12px; }
+  .month-head.open .arrow { transform: rotate(180deg); }
+  .month-body { display: none; border-top: 1px solid var(--gray-200); }
+  .month-body.open { display: block; }
+  .month-alert { padding: 10px 20px; font-size: 12px; background: #fef2f2; color: var(--red); border-top: 1px solid #fecaca; }
+  .m5 .month-head { background: #f0fdf4; color: #15803d; }
+  .m6 .month-head { background: #eff6ff; color: #1d4ed8; }
+  .m7 .month-head { background: #fef2f2; color: #b91c1c; }
+  .m8 .month-head { background: #f5f3ff; color: #6d28d9; }
+  .m9 .month-head { background: #fff7ed; color: #c2410c; }
+  .m10 .month-head { background: #fef2f2; color: #b91c1c; }
+  .m11 .month-head { background: #f0fdfa; color: #0f766e; }
+  .m12 .month-head { background: #fefce8; color: #a16207; }
+
+  /* ─── Heatmap ─── */
+  .heat { text-align: center !important; font-weight: 600; font-size: 12px; }
+  .h-low { background: #f0fdf4; color: #15803d; }
+  .h-med { background: #fffbeb; color: #b45309; }
+  .h-high { background: #fff7ed; color: #c2410c; }
+  .h-peak { background: #fef2f2; color: #b91c1c; font-weight: 700; }
+
+  /* ─── Revenue bars ─── */
+  .rev-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+    align-items: flex-end;
+    height: 220px;
+    padding-bottom: 28px;
+    border-bottom: 2px solid var(--gray-200);
+    margin-bottom: 8px;
+  }
+  .rev-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+  }
+  .rev-bar .rv { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+  .rev-bar .bar {
+    width: 100%;
+    max-width: 56px;
+    border-radius: 6px 6px 0 0;
+    transition: all .2s;
+  }
+  .rev-bar .bar:hover { filter: brightness(.9); }
+  .rev-labels { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; text-align: center; font-size: 12px; font-weight: 600; color: var(--gray-600); }
+
+  /* ─── Risk ─── */
+  .risk {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .risk:last-child { border-bottom: none; }
+  .risk-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+  }
+  .rd-crit { background: var(--red); }
+  .rd-high { background: var(--yellow); }
+  .rd-med { background: var(--gray-400); }
+
+  /* ─── Proposal ─── */
+  .prop {
+    display: flex;
+    gap: 16px;
+    padding: 18px;
+    border-radius: var(--radius-sm);
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    margin-bottom: 10px;
+  }
+  .prop-num {
+    width: 36px;
+    height: 36px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .prop h4 { font-size: 14px; font-weight: 700; }
+  .prop p { font-size: 13px; color: var(--gray-600); margin-top: 2px; }
+
+  /* ─── Dep chain ─── */
+  .dep-box {
+    background: var(--gray-800);
+    color: #a5f3fc;
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 11.5px;
+    line-height: 1.9;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 768px) {
+    .container { padding: 16px; }
+    .pillar-row { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: repeat(2, 1fr); }
+    .feat-overview { font-size: 9px; }
+    .hero { padding: 28px 24px; }
+    .hero h1 { font-size: 22px; }
+    .topnav { padding: 0 16px; }
+    .rev-grid { height: 160px; }
+  }
+
+  /* ─── Print ─── */
+  @media print {
+    .topnav { position: static; }
+    .tab-content { display: block !important; page-break-inside: avoid; }
+    .card { box-shadow: none; border: 1px solid #ddd; }
+    .month-body { display: block !important; }
+  }
+
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP NAV ═══ -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="topnav-brand">Migii TOPIK <span>|</span> Product Plan T5-T12</div>
+    <div class="tab-bar" id="tabBar">
+      <button class="tab-btn active" data-tab="overview">T&#7893;ng quan</button>
+      <button class="tab-btn" data-tab="market">Th&#7883; tr&#432;&#7901;ng</button>
+      <button class="tab-btn" data-tab="strategy">Chi&#7871;n l&#432;&#7907;c</button>
+      <button class="tab-btn" data-tab="features">T&#237;nh n&#259;ng</button>
+      <button class="tab-btn" data-tab="monthly">K&#7871; ho&#7841;ch th&#225;ng</button>
+      <button class="tab-btn" data-tab="team">Ngu&#7891;n l&#7921;c</button>
+      <button class="tab-btn" data-tab="finance">T&#224;i ch&#237;nh</button>
+      <button class="tab-btn" data-tab="risk">R&#7911;i ro</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ CONTAINER ═══ -->
+<div class="container">
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB 1: T&#7892;NG QUAN                       -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content active" id="tab-overview">
+
+  <div class="hero">
+    <h1>Product Plan T5-T12/2026</h1>
+    <div class="sub">K&#7871; ho&#7841;ch s&#7843;n ph&#7849;m Migii TOPIK &mdash; Th&#225;ng 5 &#273;&#7871;n Th&#225;ng 12 n&#259;m 2026</div>
+    <div class="hero-meta">
+      <span class="chip">&#9733; STAR trong BCG</span>
+      <span class="chip">Niche Share: 39% (#1)</span>
+      <span class="chip">Target: 5.4B VND/n&#259;m</span>
+      <span class="chip">13 t&#237;nh n&#259;ng launch</span>
+      <span class="chip">08/04/2026 &bull; v1.0</span>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dbeafe; color:#1d4ed8;">&#128202;</div>
+      <div><h2>Ch&#7881; s&#7889; hi&#7879;n t&#7841;i &mdash; Q1/2026</h2><p>So s&#225;nh v&#7899;i m&#7909;c ti&#234;u n&#259;m 2026</p></div>
+    </div>
+    <div class="card-body">
+      <div class="metric-grid">
+        <div class="metric good">
+          <div class="label">Doanh thu Q1</div>
+          <div class="value">1.386B</div>
+          <div class="note">+6.8% YoY &bull; +5.6% vs target</div>
+        </div>
+        <div class="metric good">
+          <div class="label">T&#7927; l&#7879; chuy&#7875;n &#273;&#7893;i (CR)</div>
+          <div class="value">2.47%</div>
+          <div class="note">+145% vs target 1.7%</div>
+        </div>
+        <div class="metric good">
+          <div class="label">ARPPU</div>
+          <div class="value">798K</div>
+          <div class="note">Target 850K &bull; +4.4% YoY</div>
+        </div>
+        <div class="metric bad">
+          <div class="label">D30 Retention</div>
+          <div class="value">1.96%</div>
+          <div class="note">Target 3.0% &bull; V&#7845;n &#273;&#7873; s&#7889; 1</div>
+        </div>
+        <div class="metric bad">
+          <div class="label">TOS (ph&#250;t/phi&#234;n)</div>
+          <div class="value">12.26</div>
+          <div class="note">Target 18 ph&#250;t &bull; -8.5% YoY</div>
+        </div>
+        <div class="metric bad">
+          <div class="label">Adoption luy&#7879;n thi</div>
+          <div class="value">30%</div>
+          <div class="note">Target 60% &bull; Th&#7845;p nh&#7845;t 3 SP</div>
+        </div>
+        <div class="metric bad">
+          <div class="label">Organic Vi&#7879;t Nam</div>
+          <div class="value">-11.5%</div>
+          <div class="note">C&#7847;n ph&#7909;c h&#7891;i</div>
+        </div>
+        <div class="metric bad">
+          <div class="label">Organic H&#224;n Qu&#7889;c</div>
+          <div class="value">-53.5%</div>
+          <div class="note">S&#7909;t gi&#7843;m nghi&#234;m tr&#7885;ng</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick summary table -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dcfce7; color:#15803d;">&#9889;</div>
+      <div><h2>T&#243;m t&#7855;t k&#7871; ho&#7841;ch T5-T12</h2></div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>Th&#225;ng</th><th>S&#7889; t&#237;nh n&#259;ng</th><th>Launch</th><th>Focus ch&#237;nh</th><th>Revenue d&#7921; ki&#7871;n</th></tr></thead>
+        <tbody>
+          <tr><td><strong>T5</strong></td><td>8</td><td><span class="tag t-green">2 ship</span></td><td>S&#7893; tay t&#7915; v&#7921;ng + Flashcard, Research Community</td><td>~480M</td></tr>
+          <tr><td><strong>T6</strong></td><td>6</td><td><span class="tag t-blue">3 ship</span></td><td>Leaderboard + Widget + Quick Action, Prep T7</td><td>~490M</td></tr>
+          <tr style="background:#fef2f2;"><td><strong>T7</strong></td><td>4</td><td><span class="tag t-red">2 launch</span></td><td>&#128640; Community Hub + &#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 107</td><td><strong>~550M</strong></td></tr>
+          <tr><td><strong>T8</strong></td><td>4</td><td><span class="tag t-purple">1 launch</span></td><td>&#128640; AI bi&#234;n phi&#234;n d&#7883;ch, Dev Practice UX</td><td>~500M</td></tr>
+          <tr><td><strong>T9</strong></td><td>4</td><td><span class="tag t-teal">1 launch</span></td><td>&#128640; Practice UX redesign, Dev Dashboard</td><td>~500M</td></tr>
+          <tr style="background:#fef2f2;"><td><strong>T10</strong></td><td>4</td><td><span class="tag t-red">2 launch</span></td><td>&#128640; Dashboard + &#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 108</td><td><strong>~560M</strong></td></tr>
+          <tr><td><strong>T11</strong></td><td>4</td><td><span class="tag t-teal">1 launch</span></td><td>&#128640; Gen &#273;&#7873; theo l&#7895;i sai, Dev AI Chatbot</td><td>~540M</td></tr>
+          <tr><td><strong>T12</strong></td><td>4</td><td><span class="tag t-blue">1 launch</span></td><td>&#128640; AI Chatbot + Event t&#7893;ng k&#7871;t n&#259;m</td><td>~440M</td></tr>
+          <tr style="font-weight:700; background:var(--gray-50);"><td colspan="4">T&#7893;ng T5-T12 &mdash; 13 launches</td><td>~4.06B</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB 2: TH&#7882; TR&#431;&#7900;NG                      -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" id="tab-market">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dbeafe; color:#1d4ed8;">&#127758;</div>
+      <div><h2>T&#7893;ng quan th&#7883; tr&#432;&#7901;ng app h&#7885;c ti&#7871;ng H&#224;n</h2><p>83 app t&#7841;i H&#224;n Qu&#7889;c &mdash; 3 d&#242;ng s&#7843;n ph&#7849;m</p></div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>D&#242;ng s&#7843;n ph&#7849;m</th><th>S&#7889; app</th><th>T&#7927; tr&#7885;ng</th><th>Doanh thu R2023 (USD)</th><th>T&#259;ng tr&#432;&#7903;ng R2023/R2022</th><th>Xu h&#432;&#7899;ng</th></tr></thead>
+        <tbody>
+          <tr><td><strong>H&#7885;c c&#417; b&#7843;n</strong></td><td>41</td><td>50%</td><td>~60K</td><td>+142%</td><td><span class="tag t-green">T&#259;ng</span></td></tr>
+          <tr><td><strong>T&#7915; &#273;i&#7875;n</strong></td><td>17</td><td>20.7%</td><td>~17K</td><td>-14%</td><td><span class="tag t-red">Gi&#7843;m</span></td></tr>
+          <tr><td><strong>Luy&#7879;n thi</strong></td><td>25</td><td>29.3%</td><td>~12K</td><td><strong>+181%</strong></td><td><span class="tag t-blue">T&#259;ng m&#7841;nh nh&#7845;t</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:16px; padding:14px 16px; background:var(--primary-light); border-radius:var(--radius-xs); font-size:13px; border-left:3px solid var(--primary);">
+        <strong>Nh&#7853;n &#273;&#7883;nh:</strong> D&#242;ng <strong>Luy&#7879;n thi</strong> t&#259;ng tr&#432;&#7903;ng m&#7841;nh nh&#7845;t (+181%), th&#7883; tr&#432;&#7901;ng &#273;ang m&#7903; r&#7897;ng. Migii TOPIK &#273;ang &#7903; v&#7883; th&#7871; thu&#7853;n l&#7907;i &#273;&#7875; scale.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dcfce7; color:#15803d;">&#128200;</div>
+      <div><h2>V&#7883; th&#7871; Migii TOPIK t&#7841;i H&#224;n Qu&#7889;c</h2><p>D&#242;ng Luy&#7879;n thi &mdash; Revenue ranking</p></div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>N&#259;m</th><th>Revenue (USD)</th><th>X&#7871;p h&#7841;ng</th><th>YoY</th><th>Ghi ch&#250;</th></tr></thead>
+        <tbody>
+          <tr><td>2022</td><td>1,306</td><td>&mdash;</td><td>&mdash;</td><td>M&#7899;i gia nh&#7853;p</td></tr>
+          <tr><td>2023</td><td><strong>8,154</strong></td><td><span class="tag t-green">#1</span></td><td><strong>+624%</strong></td><td>T&#259;ng tr&#432;&#7903;ng &#273;&#7897;t ph&#225;</td></tr>
+          <tr><td>2024</td><td>4,934</td><td><span class="tag t-green">#1</span></td><td style="color:var(--red);">-61%</td><td>C&#7847;n &#273;&#7843;o ng&#432;&#7907;c trong 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#fee2e2; color:#b91c1c;">&#9876;&#65039;</div>
+      <div><h2>&#272;&#7889;i th&#7911; c&#7841;nh tranh</h2></div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>&#272;&#7889;i th&#7911;</th><th>Th&#7883; tr&#432;&#7901;ng</th><th>&#272;i&#7875;m m&#7841;nh</th><th>&#272;&#7897;ng th&#225;i 2026</th><th>M&#7913;c &#273;e d&#7885;a</th></tr></thead>
+        <tbody>
+          <tr><td><strong>FunPik</strong></td><td>KR/Global</td><td>Support Features, Learning Path, Pricing, In-app Network</td><td>D&#7851;n &#273;&#7847;u feature scoring (3.375 vs 2.9375)</td><td><span class="tag t-red">Cao</span></td></tr>
+          <tr><td><strong>masterTOPIK</strong></td><td>KR</td><td>T&#259;ng tr&#432;&#7903;ng nhanh (+159%)</td><td>&#272;ang scale l&#234;n</td><td><span class="tag t-yellow">TB</span></td></tr>
+          <tr><td><strong>TOPIK &#54620;&#44397;&#50612;&#45733;&#47141;&#49884;&#54744;</strong></td><td>KR</td><td>ASO #1 KR, rating 4.7</td><td>C&#7853;p nh&#7853;t li&#234;n t&#7909;c</td><td><span class="tag t-yellow">TB</span></td></tr>
+          <tr><td><strong>TOPIK Writing Easy6</strong></td><td>KR</td><td>Luy&#7879;n &#273;&#7885;c th&#244;ng minh + IBT mode</td><td>M&#7903; r&#7897;ng scope</td><td><span class="tag t-yellow">TB</span></td></tr>
+          <tr><td><strong>My TOPIK</strong></td><td>VN</td><td>&#272;&#225;nh ASA keyword "migii topik"</td><td>&#272;&#7889;i &#273;&#7847;u tr&#7921;c ti&#7871;p</td><td><span class="tag t-yellow">TB</span></td></tr>
+          <tr><td><strong>hanjahero.com</strong></td><td>VN</td><td>Mi&#7877;n ph&#237;, core t&#432;&#417;ng t&#7921; Migii</td><td>M&#7899;i gia nh&#7853;p</td><td><span class="tag t-yellow">TB</span></td></tr>
+          <tr><td><strong>topik.go.kr</strong></td><td>Global</td><td>Mi&#7877;n ph&#237; ch&#237;nh th&#7889;ng t&#7915; BTC</td><td>C&#7841;nh tranh ph&#7847;n l&#224;m &#273;&#7873;</td><td><span class="tag t-yellow">TB</span></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin:20px 0 10px; font-size:14px; font-weight:700;">Feature Scoring Gap &mdash; Migii vs FunPik</h3>
+      <table>
+        <thead><tr><th>Ti&#234;u ch&#237;</th><th>FunPik</th><th>Migii</th><th>K&#7871;t qu&#7843;</th></tr></thead>
+        <tbody>
+          <tr><td>Support Features</td><td>Cao</td><td>Trung b&#236;nh</td><td><span class="tag t-red">Migii thua</span></td></tr>
+          <tr><td>Learning Path</td><td>Cao</td><td>Trung b&#236;nh</td><td><span class="tag t-red">Migii thua</span></td></tr>
+          <tr><td>Pricing Structure</td><td>Cao</td><td>Trung b&#236;nh</td><td><span class="tag t-red">Migii thua</span></td></tr>
+          <tr><td>In-app Network</td><td>Cao</td><td>Ch&#432;a c&#243;</td><td><span class="tag t-red">Migii thua</span></td></tr>
+          <tr><td><strong>AI Features</strong></td><td>Kh&#244;ng c&#243;</td><td><strong>Cao</strong></td><td><span class="tag t-green">Migii th&#7855;ng</span></td></tr>
+          <tr><td><strong>Gamification</strong></td><td>C&#417; b&#7843;n</td><td><strong>&#272;ang ph&#225;t tri&#7875;n</strong></td><td><span class="tag t-green">Migii th&#7855;ng</span></td></tr>
+          <tr><td><strong>Test Library</strong></td><td>Trung b&#236;nh</td><td><strong>Cao</strong></td><td><span class="tag t-green">Migii th&#7855;ng</span></td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:16px; padding:14px 16px; background:#f0fdf4; border-radius:var(--radius-xs); font-size:13px; border-left:3px solid var(--green);">
+        <strong>C&#417; h&#7897;i chi&#7871;n l&#432;&#7907;c:</strong> Kh&#244;ng &#273;&#7889;i th&#7911; n&#224;o c&#243; combo <strong>Community + AI Writing + Gamification</strong> &#273;&#7891;ng th&#7901;i. &#272;&#226;y l&#224; moat ti&#7873;m n&#259;ng n&#7871;u Migii launch &#273;&#7891;ng b&#7897; trong H2/2026.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB 3: CHI&#7870;N L&#431;&#7906;C                     -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" id="tab-strategy">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#ede9fe; color:#6d28d9;">&#127919;</div>
+      <div><h2>3 Tr&#7909; c&#7897;t chi&#7871;n l&#432;&#7907;c 2026</h2></div>
+    </div>
+    <div class="card-body">
+      <div class="pillar-row">
+        <div class="pillar pl-ret">
+          <h3>Tr&#7909; c&#7897;t 1: T&#259;ng Retention</h3>
+          <div class="target">D30: 1.96% &#8594; 3.0%</div>
+          <ul>
+            <li>Community Hub (T7 launch)</li>
+            <li>Gamification: Leaderboard + Widget</li>
+            <li>Practice UX redesign (T8-T9)</li>
+            <li>Dashboard c&#225; nh&#226;n h&#243;a (T10)</li>
+            <li>Flashcard + S&#7893; tay t&#7915; v&#7921;ng (T5)</li>
+          </ul>
+        </div>
+        <div class="pillar pl-cr">
+          <h3>Tr&#7909; c&#7897;t 2: T&#259;ng CR & ARPU</h3>
+          <div class="target">ARPPU: 798K &#8594; 850K</div>
+          <ul>
+            <li>&#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 107 (T7), k&#7923; 108 (T10)</li>
+            <li>AI bi&#234;n phi&#234;n d&#7883;ch (T8)</li>
+            <li>AI Chatbot (T12)</li>
+            <li>Gen &#273;&#7873; theo l&#7895;i sai (T11)</li>
+            <li>Premium+ bundle</li>
+          </ul>
+        </div>
+        <div class="pillar pl-mkt">
+          <h3>Tr&#7909; c&#7897;t 3: M&#7903; r&#7897;ng th&#7883; tr&#432;&#7901;ng</h3>
+          <div class="target">Organic VN +5%</div>
+          <ul>
+            <li>Ph&#7909;c h&#7891;i organic VN (-11.5%)</li>
+            <li>&#7892;n &#273;&#7883;nh organic KR (-53.5%)</li>
+            <li>QC n&#7897;i dung ti&#7871;ng Anh (T11)</li>
+            <li>Community Hub &#273;a ng&#244;n ng&#7919;</li>
+            <li>ASO KR l&#234;n top 2</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#fef3c7; color:#b45309;">&#128197;</div>
+      <div><h2>L&#7883;ch thi TOPIK & Seasonality</h2><p>&#272;&#7873; d&#7921; &#273;o&#225;n l&#224; lever proven m&#7841;nh nh&#7845;t &mdash; T3 burst +25% vs target</p></div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>K&#7923; thi</th><th>Th&#7901;i gian</th><th>Chu&#7849;n b&#7883; &#273;&#7873;</th><th>Release &#273;&#7873;</th><th>Revenue d&#7921; ki&#7871;n</th><th>Tr&#7841;ng th&#225;i</th></tr></thead>
+        <tbody>
+          <tr><td>TOPIK 105</td><td>T3/2026</td><td>T2</td><td>T3</td><td>644M (+25%)</td><td><span class="tag t-green">&#272;&#227; xong</span></td></tr>
+          <tr><td>TOPIK 106</td><td>T4/2026</td><td>T4</td><td>T4</td><td>&#272;ang &#273;o</td><td><span class="tag t-yellow">&#272;ang tri&#7875;n khai</span></td></tr>
+          <tr style="background:#eff6ff;"><td><strong>TOPIK 107</strong></td><td><strong>T7/2026</strong></td><td><strong>T6</strong></td><td><strong>T7</strong></td><td><strong>~550M</strong></td><td><span class="tag t-blue">K&#7871; ho&#7841;ch</span></td></tr>
+          <tr style="background:#eff6ff;"><td><strong>TOPIK 108</strong></td><td><strong>T10/2026</strong></td><td><strong>T9</strong></td><td><strong>T10</strong></td><td><strong>~560M</strong></td><td><span class="tag t-blue">K&#7871; ho&#7841;ch</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px; padding:12px 16px; background:#fffbeb; border-radius:var(--radius-xs); font-size:12px; border-left:3px solid var(--yellow);">
+        M&#7895;i k&#7923; c&#7847;n lock BA + Content <strong>3 tu&#7847;n tr&#432;&#7899;c</strong> ng&#224;y thi. Gamification + Community gi&#7919; user gi&#7919;a c&#225;c k&#7923; thi &#273;&#7875; gi&#7843;m ph&#7909; thu&#7897;c seasonal.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB 4: T&#205;NH N&#258;NG                        -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" id="tab-features">
+
+  <!-- Feature Overview Matrix -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dbeafe; color:#1d4ed8;">&#128506;</div>
+      <div><h2>B&#7843;n &#273;&#7891; t&#237;nh n&#259;ng T5-T12</h2><p>T&#7893;ng quan t&#7845;t c&#7843; t&#237;nh n&#259;ng theo th&#225;ng &mdash; nh&#7845;n &#273;&#7875; xem chi ti&#7871;t t&#7915;ng giai &#273;o&#7841;n</p></div>
+    </div>
+    <div class="card-body" style="overflow-x:auto;">
+      <div class="feat-overview" style="min-width:800px;">
+        <!-- Header row -->
+        <div class="fo-head" style="grid-column:1; background:var(--gray-700);">T&#237;nh n&#259;ng</div>
+        <div class="fo-head">T5</div><div class="fo-head">T6</div><div class="fo-head">T7</div><div class="fo-head">T8</div><div class="fo-head">T9</div><div class="fo-head">T10</div><div class="fo-head">T11</div>
+
+        <!-- Row 1 -->
+        <div class="fo-feature">&#128218; S&#7893; tay t&#7915; v&#7921;ng</div>
+        <div class="fo-cell launch">&#128640; Ship</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 2 -->
+        <div class="fo-feature">&#127183; T&#7921; t&#7841;o Flashcard</div>
+        <div class="fo-cell launch">&#128640; Ship</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 3 -->
+        <div class="fo-feature">&#127942; Leaderboard</div>
+        <div class="fo-cell design">Design</div>
+        <div class="fo-cell launch">&#128640; Ship</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 4 -->
+        <div class="fo-feature">&#128241; Home Widget</div>
+        <div class="fo-cell design">Design</div>
+        <div class="fo-cell launch">&#128640; Ship</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 5 -->
+        <div class="fo-feature">&#9889; Quick Action</div>
+        <div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell launch">&#128640; Ship</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 6 -->
+        <div class="fo-feature">&#128483; Community Hub</div>
+        <div class="fo-cell research">Research</div>
+        <div class="fo-cell dev">Content + BE</div>
+        <div class="fo-cell launch">&#128640; Launch</div>
+        <div class="fo-cell dev">Iteration</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell dev">Iter 2</div>
+
+        <!-- Row 7 -->
+        <div class="fo-feature">&#127891; &#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 107</div>
+        <div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell dev">Prep &#273;&#7873;</div>
+        <div class="fo-cell launch">&#128640; Release</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 8 -->
+        <div class="fo-feature">&#129302; AI bi&#234;n phi&#234;n d&#7883;ch</div>
+        <div class="fo-cell research">Research</div>
+        <div class="fo-cell dev">T&#237;ch h&#7907;p</div>
+        <div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell launch">&#128640; Launch</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 9 -->
+        <div class="fo-feature">&#128260; Practice UX Redesign &#11088;</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell research">Research</div>
+        <div class="fo-cell dev">Dev</div>
+        <div class="fo-cell launch">&#128640; Launch</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 10 -->
+        <div class="fo-feature">&#128202; Dashboard c&#225; nh&#226;n</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell research">Research</div>
+        <div class="fo-cell design">Spec</div>
+        <div class="fo-cell dev">Dev</div>
+        <div class="fo-cell launch">&#128640; Launch</div>
+        <div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 11 -->
+        <div class="fo-feature">&#127891; &#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 108</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell dev">Prep &#273;&#7873;</div>
+        <div class="fo-cell launch">&#128640; Release</div>
+        <div class="fo-cell empty">&mdash;</div>
+
+        <!-- Row 12 -->
+        <div class="fo-feature">&#127922; Gen &#273;&#7873; theo l&#7895;i sai</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell research">Research</div>
+        <div class="fo-cell dev">Dev</div>
+        <div class="fo-cell launch">&#128640; Launch</div>
+
+        <!-- Row 13 -->
+        <div class="fo-feature">&#128172; AI Chatbot</div>
+        <div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div><div class="fo-cell empty">&mdash;</div>
+        <div class="fo-cell research">Research</div>
+        <div class="fo-cell dev">Dev</div>
+      </div>
+
+      <div style="display:flex; gap:16px; margin-top:12px; font-size:11px; color:var(--gray-500); flex-wrap:wrap;">
+        <span><span style="display:inline-block;width:10px;height:10px;background:#fef2f2;border:1px solid #fca5a5;border-radius:2px;vertical-align:middle;margin-right:3px;"></span>Launch/Ship</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#eff6ff;border:1px solid #93c5fd;border-radius:2px;vertical-align:middle;margin-right:3px;"></span>Dev/Tích hợp</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#f5f3ff;border:1px solid #c4b5fd;border-radius:2px;vertical-align:middle;margin-right:3px;"></span>Research</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#fefce8;border:1px solid #fde047;border-radius:2px;vertical-align:middle;margin-right:3px;"></span>Design/Spec</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RICE Scoring -->
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#fef3c7; color:#b45309;">&#9878;&#65039;</div>
+      <div><h2>&#272;&#225;nh gi&#225; t&#237;nh n&#259;ng &mdash; RICE Scoring</h2><p>Score = Reach &times; Impact &times; Confidence / Effort &bull; S = 1, M = 2, L = 3, XL = 4</p></div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>R</th><th>I</th><th>C</th><th>Effort</th><th>Score</th><th>&#431;u ti&#234;n</th><th>Timeline</th></tr></thead>
+        <tbody>
+          <tr style="background:#fef2f2;"><td><strong>&#272;&#7873; d&#7921; &#273;o&#225;n (k&#7923; 107/108)</strong></td><td>CR</td><td>5</td><td>5</td><td>5</td><td>M</td><td><strong>62.5</strong></td><td><span class="tag p0">P0</span></td><td>T7, T10</td></tr>
+          <tr><td><strong>Quick Action</strong></td><td>Retention</td><td>3</td><td>3</td><td>4</td><td>S</td><td><strong>36.0</strong></td><td><span class="tag p1">P1</span></td><td>T6</td></tr>
+          <tr><td><strong>T&#7921; t&#7841;o Flashcard</strong></td><td>Retention</td><td>4</td><td>4</td><td>4</td><td>M</td><td><strong>32.0</strong></td><td><span class="tag p0">P0</span></td><td>T5</td></tr>
+          <tr><td><strong>S&#7893; tay t&#7915; v&#7921;ng</strong></td><td>Retention</td><td>4</td><td>3</td><td>5</td><td>M</td><td><strong>30.0</strong></td><td><span class="tag p0">P0</span></td><td>T5</td></tr>
+          <tr style="background:#fff7ed;"><td><strong>Practice UX Redesign</strong> &#11088;</td><td>Retention</td><td>4</td><td>5</td><td>4</td><td>L</td><td><strong>26.7</strong></td><td><span class="tag p0">P0</span></td><td>T7-T9</td></tr>
+          <tr><td><strong>Community Hub</strong></td><td>Retention</td><td>5</td><td>5</td><td>4</td><td>XL</td><td><strong>25.0</strong></td><td><span class="tag p0">P0</span></td><td>T5-T7</td></tr>
+          <tr><td><strong>Leaderboard</strong></td><td>Retention</td><td>3</td><td>3</td><td>4</td><td>M</td><td><strong>18.0</strong></td><td><span class="tag p1">P1</span></td><td>T5-T6</td></tr>
+          <tr><td><strong>Home Widget</strong></td><td>Retention</td><td>3</td><td>4</td><td>3</td><td>M</td><td><strong>18.0</strong></td><td><span class="tag p1">P1</span></td><td>T5-T6</td></tr>
+          <tr><td><strong>Dashboard c&#225; nh&#226;n h&#243;a</strong></td><td>Retention</td><td>4</td><td>4</td><td>3</td><td>XL</td><td><strong>12.0</strong></td><td><span class="tag p0">P0</span></td><td>T7-T10</td></tr>
+          <tr><td><strong>AI bi&#234;n phi&#234;n d&#7883;ch</strong></td><td>CR/ARPU</td><td>2</td><td>4</td><td>4</td><td>L</td><td><strong>10.7</strong></td><td><span class="tag p1">P1</span></td><td>T5-T8</td></tr>
+          <tr><td><strong>Gen &#273;&#7873; theo l&#7895;i sai</strong></td><td>CR</td><td>3</td><td>4</td><td>3</td><td>XL</td><td><strong>9.0</strong></td><td><span class="tag p1">P1</span></td><td>T9-T11</td></tr>
+          <tr><td><strong>AI Chatbot</strong></td><td>CR/ARPU</td><td>3</td><td>3</td><td>3</td><td>XL</td><td><strong>6.75</strong></td><td><span class="tag p1">P1</span></td><td>T10-T12</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB 5: K&#7870; HO&#7840;CH TH&#193;NG                  -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" id="tab-monthly">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dbeafe; color:#1d4ed8;">&#128198;</div>
+      <div><h2>K&#7871; ho&#7841;ch chi ti&#7871;t theo th&#225;ng</h2><p>Nh&#7845;n v&#224;o t&#7915;ng th&#225;ng &#273;&#7875; m&#7903; r&#7897;ng &mdash; Mapping theo 8 b&#7897; ph&#7853;n</p></div>
+    </div>
+    <div class="card-body">
+
+      <!-- T5 -->
+      <div class="month m5">
+        <div class="month-head" onclick="toggleMonth(this)">
+          Th&#225;ng 5 &mdash; Ship & Research
+          <span style="display:flex;align-items:center;gap:8px;"><span class="tag t-green" style="font-size:11px;">2 ship, 2 research</span><span class="arrow">&#9660;</span></span>
+        </div>
+        <div class="month-body">
+          <table>
+            <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>PO</th><th>BA</th><th>FE</th><th>BE</th><th>AI</th><th>Content</th><th>QA</th><th>Design</th><th>Metric</th><th>Pri</th></tr></thead>
+            <tbody>
+              <tr><td><strong>S&#7893; tay t&#7915; v&#7921;ng</strong></td><td>Retention</td><td>Spec</td><td>User stories</td><td>Dev UI</td><td>API</td><td>&mdash;</td><td>Data QC</td><td>Test</td><td>UI review</td><td>TOS +1p</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td><strong>T&#7921; t&#7841;o Flashcard</strong></td><td>Retention</td><td>Spec</td><td>Requirements</td><td>Dev UI</td><td>API + sync</td><td>&mdash;</td><td>Template</td><td>Test</td><td>UX flow</td><td>D7 +1%</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>Bi&#234;n phi&#234;n d&#7883;ch (research)</td><td>CR</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Research + POC</td><td>Research</td><td>&mdash;</td><td>&mdash;</td><td>Feasibility</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td><strong>Community Hub</strong> (research)</td><td>Retention</td><td>Strategy</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Content plan</td><td>&mdash;</td><td>UX research</td><td>Report</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>Leaderboard (design)</td><td>Retention</td><td>Review</td><td>Spec</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Design system</td><td>Design ready</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td>Home Widget (design)</td><td>Retention</td><td>Brief</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Widget design</td><td>Design ready</td><td><span class="tag p2">P2</span></td></tr>
+              <tr style="background:#fef2f2;"><td><strong>&#272;i&#7873;u tra Web VN -46.8%</strong></td><td>All</td><td>Owner</td><td>&mdash;</td><td>&mdash;</td><td>Check SEO/bug</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Root cause</td><td><span class="tag p0">P0</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- T6 -->
+      <div class="month m6">
+        <div class="month-head" onclick="toggleMonth(this)">
+          Th&#225;ng 6 &mdash; Integration & Prep Launch
+          <span style="display:flex;align-items:center;gap:8px;"><span class="tag t-blue" style="font-size:11px;">3 ship, prep T7</span><span class="arrow">&#9660;</span></span>
+        </div>
+        <div class="month-body">
+          <table>
+            <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>PO</th><th>BA</th><th>FE</th><th>BE</th><th>AI</th><th>Content</th><th>QA</th><th>Design</th><th>Metric</th><th>Pri</th></tr></thead>
+            <tbody>
+              <tr><td><strong>AI bi&#234;n phi&#234;n d&#7883;ch</strong> (t&#237;ch h&#7907;p)</td><td>CR</td><td>Review</td><td>Spec</td><td>Dev UI</td><td>API</td><td>AI model</td><td>Review</td><td>Test</td><td>UI module</td><td>CR adv</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td><strong>Community Hub</strong> (content + BE)</td><td>Retention</td><td>Strategy</td><td>Req.</td><td>&mdash;</td><td>Schema</td><td>&mdash;</td><td>T&#7841;o content</td><td>&mdash;</td><td>Final</td><td>Ready T7</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>Leaderboard l&#234;n app</td><td>Retention</td><td>Review</td><td>&mdash;</td><td>Dev UI</td><td>API</td><td>&mdash;</td><td>&mdash;</td><td>Test</td><td>&mdash;</td><td>DAU +5%</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td>Home Widget (dev)</td><td>Retention</td><td>Review</td><td>&mdash;</td><td>Dev</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Test</td><td>&mdash;</td><td>D1 +3%</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td>Quick Action</td><td>Retention</td><td>Review</td><td>&mdash;</td><td>Dev UI</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Test</td><td>&mdash;</td><td>Session</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td><strong>&#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 107</strong> (prep)</td><td>CR</td><td>Planning</td><td>So&#7841;n &#273;&#7873;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>So&#7841;n &#273;&#7873;</td><td>&mdash;</td><td>&mdash;</td><td>Burst T7</td><td><span class="tag p0">P0</span></td></tr>
+            </tbody>
+          </table>
+          <div class="month-alert">&#9888;&#65039; <strong>Bottleneck:</strong> FE Peak (3 features song song). &#431;u ti&#234;n: Leaderboard > Widget > Quick Action. Content Peak (Community + Bi&#234;n phi&#234;n d&#7883;ch + &#272;&#7873; d&#7921; &#273;o&#225;n).</div>
+        </div>
+      </div>
+
+      <!-- T7 -->
+      <div class="month m7">
+        <div class="month-head" onclick="toggleMonth(this)">
+          Th&#225;ng 7 &mdash; Double Launch &#128640;
+          <span style="display:flex;align-items:center;gap:8px;"><span class="tag t-red" style="font-size:11px;">2 launch + revenue burst</span><span class="arrow">&#9660;</span></span>
+        </div>
+        <div class="month-body">
+          <table>
+            <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>PO</th><th>BA</th><th>FE</th><th>BE</th><th>AI</th><th>Content</th><th>QA</th><th>Design</th><th>Metric</th><th>Pri</th></tr></thead>
+            <tbody>
+              <tr style="background:#fef2f2;"><td><strong>&#128640; Community Hub</strong></td><td>Retention</td><td>GTM</td><td>Monitor</td><td>Bug fix</td><td>Scale</td><td>&mdash;</td><td>Moderation</td><td>Full test</td><td>&mdash;</td><td>D30 +0.5%</td><td><span class="tag p0">P0</span></td></tr>
+              <tr style="background:#fef2f2;"><td><strong>&#128640; &#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 107</strong></td><td>CR</td><td>GTM</td><td>Release</td><td>Release</td><td>&mdash;</td><td>&mdash;</td><td>Release &#273;&#7873;</td><td>Test</td><td>&mdash;</td><td>DT burst</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>Practice UX (research)</td><td>Retention</td><td>Spec</td><td>User research</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>UX audit</td><td>30%&#8594;45%</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>Dashboard (research)</td><td>Retention</td><td>Research</td><td>Discovery</td><td>&mdash;</td><td>&mdash;</td><td>AI scoring</td><td>&mdash;</td><td>&mdash;</td><td>Concept</td><td>Report</td><td><span class="tag p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- T8 -->
+      <div class="month m8">
+        <div class="month-head" onclick="toggleMonth(this)">
+          Th&#225;ng 8 &mdash; AI Launch & UX Dev
+          <span style="display:flex;align-items:center;gap:8px;"><span class="tag t-purple" style="font-size:11px;">1 launch</span><span class="arrow">&#9660;</span></span>
+        </div>
+        <div class="month-body">
+          <table>
+            <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>PO</th><th>BA</th><th>FE</th><th>BE</th><th>AI</th><th>Content</th><th>QA</th><th>Design</th><th>Metric</th><th>Pri</th></tr></thead>
+            <tbody>
+              <tr style="background:#fef2f2;"><td><strong>&#128640; AI bi&#234;n phi&#234;n d&#7883;ch</strong></td><td>CR</td><td>GTM</td><td>Monitor</td><td>Polish</td><td>&mdash;</td><td>Tuning</td><td>Review</td><td>Test AI</td><td>&mdash;</td><td>CR adv</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td><strong>Practice UX</strong> (dev)</td><td>Retention</td><td>Review</td><td>Spec</td><td>Dev UX</td><td>API</td><td>&mdash;</td><td>Restructure</td><td>Test</td><td>New design</td><td>Adopt 45%</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>Community Hub iter</td><td>Retention</td><td>Data</td><td>&mdash;</td><td>Improve</td><td>&mdash;</td><td>&mdash;</td><td>Moderation</td><td>&mdash;</td><td>&mdash;</td><td>D30</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td>Dashboard (spec)</td><td>Retention</td><td>Spec</td><td>Req.</td><td>&mdash;</td><td>Arch.</td><td>AI spec</td><td>&mdash;</td><td>&mdash;</td><td>UI design</td><td>Spec ready</td><td><span class="tag p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- T9 -->
+      <div class="month m9">
+        <div class="month-head" onclick="toggleMonth(this)">
+          Th&#225;ng 9 &mdash; Practice Launch & Dashboard Dev
+          <span style="display:flex;align-items:center;gap:8px;"><span class="tag t-yellow" style="font-size:11px;">1 launch + prep k&#7923; 108</span><span class="arrow">&#9660;</span></span>
+        </div>
+        <div class="month-body">
+          <table>
+            <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>PO</th><th>BA</th><th>FE</th><th>BE</th><th>AI</th><th>Content</th><th>QA</th><th>Design</th><th>Metric</th><th>Pri</th></tr></thead>
+            <tbody>
+              <tr style="background:#fef2f2;"><td><strong>&#128640; Practice UX</strong></td><td>Retention</td><td>GTM</td><td>Monitor</td><td>Polish</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Regress</td><td>&mdash;</td><td>Adopt 45%</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td><strong>Dashboard</strong> (dev)</td><td>Retention</td><td>Review</td><td>&mdash;</td><td>Dev UI</td><td>API + pipe</td><td>AI scoring</td><td>&mdash;</td><td>Test</td><td>&mdash;</td><td>Retention</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td><strong>&#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 108</strong> (prep)</td><td>CR</td><td>Planning</td><td>So&#7841;n &#273;&#7873;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>So&#7841;n &#273;&#7873;</td><td>&mdash;</td><td>&mdash;</td><td>Burst T10</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>Gen &#273;&#7873; (research)</td><td>CR</td><td>Research</td><td>Discovery</td><td>&mdash;</td><td>&mdash;</td><td>AI labeling</td><td>Labeling</td><td>&mdash;</td><td>Concept</td><td>Report</td><td><span class="tag p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- T10 -->
+      <div class="month m10">
+        <div class="month-head" onclick="toggleMonth(this)">
+          Th&#225;ng 10 &mdash; Double Launch &#128640;
+          <span style="display:flex;align-items:center;gap:8px;"><span class="tag t-red" style="font-size:11px;">2 launch + revenue burst</span><span class="arrow">&#9660;</span></span>
+        </div>
+        <div class="month-body">
+          <table>
+            <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>PO</th><th>BA</th><th>FE</th><th>BE</th><th>AI</th><th>Content</th><th>QA</th><th>Design</th><th>Metric</th><th>Pri</th></tr></thead>
+            <tbody>
+              <tr style="background:#fef2f2;"><td><strong>&#128640; Dashboard</strong></td><td>Retention</td><td>GTM</td><td>Monitor</td><td>Polish</td><td>Server</td><td>&mdash;</td><td>&mdash;</td><td>Full test</td><td>&mdash;</td><td>D30, TOS</td><td><span class="tag p0">P0</span></td></tr>
+              <tr style="background:#fef2f2;"><td><strong>&#128640; &#272;&#7873; d&#7921; &#273;o&#225;n k&#7923; 108</strong></td><td>CR</td><td>GTM</td><td>Release</td><td>Release</td><td>&mdash;</td><td>&mdash;</td><td>Release &#273;&#7873;</td><td>Test</td><td>&mdash;</td><td>DT burst</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td><strong>Gen &#273;&#7873;</strong> (dev)</td><td>CR</td><td>Review</td><td>Spec</td><td>Dev UI</td><td>API gen</td><td>AI gen</td><td>Labeling</td><td>Test</td><td>UX flow</td><td>&mdash;</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td>AI Chatbot (research)</td><td>CR/ARPU</td><td>Research</td><td>Req.</td><td>&mdash;</td><td>&mdash;</td><td>Arch.</td><td>&mdash;</td><td>&mdash;</td><td>Concept</td><td>Feasibility</td><td><span class="tag p1">P1</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- T11 -->
+      <div class="month m11">
+        <div class="month-head" onclick="toggleMonth(this)">
+          Th&#225;ng 11 &mdash; Personalization
+          <span style="display:flex;align-items:center;gap:8px;"><span class="tag t-teal" style="font-size:11px;">1 launch + chatbot dev</span><span class="arrow">&#9660;</span></span>
+        </div>
+        <div class="month-body">
+          <table>
+            <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>PO</th><th>BA</th><th>FE</th><th>BE</th><th>AI</th><th>Content</th><th>QA</th><th>Design</th><th>Metric</th><th>Pri</th></tr></thead>
+            <tbody>
+              <tr style="background:#fef2f2;"><td><strong>&#128640; Gen &#273;&#7873;</strong></td><td>CR</td><td>GTM</td><td>Monitor</td><td>Polish</td><td>&mdash;</td><td>Tuning</td><td>&mdash;</td><td>Full test</td><td>&mdash;</td><td>CR pers.</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td><strong>AI Chatbot</strong> (dev)</td><td>CR/ARPU</td><td>Review</td><td>Spec</td><td>Dev chat</td><td>API</td><td>AI model</td><td>Training</td><td>Test</td><td>Chat UX</td><td>&mdash;</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>Community Hub iter 2</td><td>Retention</td><td>Review</td><td>&mdash;</td><td>Features</td><td>&mdash;</td><td>&mdash;</td><td>Event prep</td><td>&mdash;</td><td>&mdash;</td><td>D30</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td><strong>QC ti&#7871;ng Anh</strong></td><td>Market</td><td>Review</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>QC + edit</td><td>&mdash;</td><td>&mdash;</td><td>PH/TH/ID</td><td><span class="tag p1">P1</span></td></tr>
+            </tbody>
+          </table>
+          <div class="month-alert">&#9888;&#65039; <strong>Bottleneck:</strong> FE Peak (Gen &#273;&#7873; polish + AI Chatbot dev song song). C&#226;n nh&#7855;c h&#7895; tr&#7907; FE t&#7915; team kh&#225;c.</div>
+        </div>
+      </div>
+
+      <!-- T12 -->
+      <div class="month m12">
+        <div class="month-head" onclick="toggleMonth(this)">
+          Th&#225;ng 12 &mdash; AI Launch & Year End
+          <span style="display:flex;align-items:center;gap:8px;"><span class="tag t-yellow" style="font-size:11px;">1 launch + review</span><span class="arrow">&#9660;</span></span>
+        </div>
+        <div class="month-body">
+          <table>
+            <thead><tr><th>T&#237;nh n&#259;ng</th><th>Tr&#7909; c&#7897;t</th><th>PO</th><th>BA</th><th>FE</th><th>BE</th><th>AI</th><th>Content</th><th>QA</th><th>Design</th><th>Metric</th><th>Pri</th></tr></thead>
+            <tbody>
+              <tr style="background:#fef2f2;"><td><strong>&#128640; AI Chatbot</strong></td><td>CR/ARPU</td><td>GTM</td><td>Monitor</td><td>Polish</td><td>Server</td><td>Final</td><td>&mdash;</td><td>Full test</td><td>&mdash;</td><td>ARPPU +10%</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td><strong>Event t&#7893;ng k&#7871;t n&#259;m</strong></td><td>Retention</td><td>Event plan</td><td>&mdash;</td><td>Dev UI</td><td>Event API</td><td>&mdash;</td><td>Event content</td><td>Test</td><td>Event design</td><td>Engage</td><td><span class="tag p1">P1</span></td></tr>
+              <tr><td>Year review + 2027</td><td>All</td><td>H2 review</td><td>Data</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Planning</td><td><span class="tag p0">P0</span></td></tr>
+              <tr><td>H&#7885;c+Luy&#7879;n TOPIK prep</td><td>Strategy</td><td>Research</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td><td>Concept</td><td>Gate check</td><td><span class="tag p2">P2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB 6: NGU&#7890;N L&#7920;C                       -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" id="tab-team">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#ede9fe; color:#6d28d9;">&#128101;</div>
+      <div><h2>Ma tr&#7853;n c&#432;&#7901;ng &#273;&#7897; c&#244;ng vi&#7879;c</h2><p>8 b&#7897; ph&#7853;n &times; 8 th&#225;ng &mdash; Heatmap</p></div>
+    </div>
+    <div class="card-body">
+      <table class="heatmap" style="text-align:center;">
+        <thead><tr><th style="text-align:left;">B&#7897; ph&#7853;n</th><th>T5</th><th>T6</th><th>T7</th><th>T8</th><th>T9</th><th>T10</th><th>T11</th><th>T12</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left;"><strong>PO</strong></td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-peak">Peak</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-peak">Peak</td><td class="heat h-high">High</td><td class="heat h-med">Med</td></tr>
+          <tr><td style="text-align:left;"><strong>BA</strong></td><td class="heat h-med">Med</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-med">Med</td><td class="heat h-high">High</td><td class="heat h-med">Med</td><td class="heat h-low">Low</td></tr>
+          <tr><td style="text-align:left;"><strong>FE (Flutter)</strong></td><td class="heat h-high">High</td><td class="heat h-peak">Peak</td><td class="heat h-high">High</td><td class="heat h-peak">Peak</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-peak">Peak</td><td class="heat h-med">Med</td></tr>
+          <tr><td style="text-align:left;"><strong>BE (Backend)</strong></td><td class="heat h-med">Med</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-med">Med</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-med">Med</td></tr>
+          <tr><td style="text-align:left;"><strong>AI Engineer</strong></td><td class="heat h-low">Low</td><td class="heat h-med">Med</td><td class="heat h-low">Low</td><td class="heat h-med">Med</td><td class="heat h-high">High</td><td class="heat h-med">Med</td><td class="heat h-peak">Peak</td><td class="heat h-high">High</td></tr>
+          <tr><td style="text-align:left;"><strong>Content</strong></td><td class="heat h-high">High</td><td class="heat h-peak">Peak</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-med">Med</td><td class="heat h-med">Med</td><td class="heat h-med">Med</td><td class="heat h-high">High</td></tr>
+          <tr><td style="text-align:left;"><strong>QA/Tester</strong></td><td class="heat h-med">Med</td><td class="heat h-high">High</td><td class="heat h-peak">Peak</td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-peak">Peak</td><td class="heat h-high">High</td><td class="heat h-high">High</td></tr>
+          <tr><td style="text-align:left;"><strong>UI/UX Design</strong></td><td class="heat h-high">High</td><td class="heat h-high">High</td><td class="heat h-low">Low</td><td class="heat h-med">Med</td><td class="heat h-low">Low</td><td class="heat h-low">Low</td><td class="heat h-med">Med</td><td class="heat h-med">Med</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#fee2e2; color:#b91c1c;">&#9888;&#65039;</div>
+      <div><h2>Bottleneck & Gi&#7843;i ph&#225;p</h2></div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>V&#7845;n &#273;&#7873;</th><th>Th&#225;ng</th><th>Chi ti&#7871;t</th><th>Gi&#7843;i ph&#225;p &#273;&#7873; xu&#7845;t</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag t-red">FE Peak</span></td><td>T6</td><td>3 features song song (Leaderboard + Widget + Quick Action)</td><td>&#431;u ti&#234;n: Leaderboard > Widget > Quick Action</td></tr>
+          <tr><td><span class="tag t-red">FE Peak</span></td><td>T8</td><td>AI bi&#234;n phi&#234;n d&#7883;ch polish + Practice UX dev</td><td>Chia phase, front-end thu&#7847;n UI</td></tr>
+          <tr><td><span class="tag t-red">FE Peak</span></td><td>T11</td><td>Gen &#273;&#7873; + AI Chatbot</td><td>Xin h&#7895; tr&#7907; FE t&#7915; team kh&#225;c</td></tr>
+          <tr><td><span class="tag t-red">Content Peak</span></td><td>T6</td><td>Community + Bi&#234;n phi&#234;n d&#7883;ch + &#272;&#7873; d&#7921; &#273;o&#225;n c&#249;ng l&#250;c</td><td><strong>Thu&#234; CTV content T5-T7</strong></td></tr>
+          <tr><td><span class="tag t-yellow">AI idle</span></td><td>T5-T7</td><td>AI Engineer ch&#7881; c&#243; research nh&#7865;</td><td>Front-load: POC Dashboard + Gen &#273;&#7873; + Chatbot</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB 7: T&#192;I CH&#205;NH                        -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" id="tab-finance">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dcfce7; color:#15803d;">&#127919;</div>
+      <div><h2>L&#7897; tr&#236;nh KPI theo qu&#253;</h2><p>T&#7915; hi&#7879;n t&#7841;i &#273;&#7871;n target cu&#7889;i n&#259;m</p></div>
+    </div>
+    <div class="card-body">
+      <table>
+        <thead><tr><th>KPI</th><th>Hi&#7879;n t&#7841;i (Q1)</th><th>Target Q2</th><th>Target Q3</th><th>Target Q4</th><th>Driver ch&#237;nh</th></tr></thead>
+        <tbody>
+          <tr><td><strong>D30 Retention</strong></td><td style="color:var(--red);">1.96%</td><td>2.2%</td><td>2.5%</td><td style="font-weight:800;">3.0% &#127919;</td><td>Community + Dashboard + Gamification</td></tr>
+          <tr><td><strong>TOS (ph&#250;t)</strong></td><td style="color:var(--red);">12.26</td><td>14</td><td>15</td><td style="font-weight:800;">18 &#127919;</td><td>Dashboard + AI Chatbot + Practice UX</td></tr>
+          <tr><td><strong>Practice adoption</strong></td><td style="color:var(--red);">30%</td><td>35%</td><td>45%</td><td style="font-weight:800;">55%</td><td>Practice UX redesign + Gen &#273;&#7873;</td></tr>
+          <tr><td><strong>ARPPU</strong></td><td>798K</td><td>810K</td><td>830K</td><td style="font-weight:800;">850K &#127919;</td><td>AI Chatbot + Premium+ mature</td></tr>
+          <tr><td><strong>CR</strong></td><td style="color:var(--green);">2.47%</td><td>>2.0%</td><td>>2.0%</td><td style="font-weight:800;">>2.2%</td><td>&#272;&#7873; d&#7921; &#273;o&#225;n + AI features</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dbeafe; color:#1d4ed8;">&#128200;</div>
+      <div><h2>D&#7921; b&#225;o doanh thu T5-T12</h2><p>T&#7893;ng ~4.06B VND &bull; C&#7843; n&#259;m 2026: ~5.45B (target 5.4B)</p></div>
+    </div>
+    <div class="card-body">
+      <div class="rev-grid">
+        <div class="rev-bar"><div class="rv" style="color:var(--primary);">480M</div><div class="bar" style="height:65%; background:linear-gradient(180deg,#3b82f6,#60a5fa);"></div></div>
+        <div class="rev-bar"><div class="rv" style="color:var(--primary);">490M</div><div class="bar" style="height:68%; background:linear-gradient(180deg,#3b82f6,#60a5fa);"></div></div>
+        <div class="rev-bar"><div class="rv" style="color:var(--red); font-weight:800;">550M</div><div class="bar" style="height:82%; background:linear-gradient(180deg,#dc2626,#f87171);"></div></div>
+        <div class="rev-bar"><div class="rv" style="color:var(--primary);">500M</div><div class="bar" style="height:72%; background:linear-gradient(180deg,#3b82f6,#60a5fa);"></div></div>
+        <div class="rev-bar"><div class="rv" style="color:var(--primary);">500M</div><div class="bar" style="height:72%; background:linear-gradient(180deg,#3b82f6,#60a5fa);"></div></div>
+        <div class="rev-bar"><div class="rv" style="color:var(--red); font-weight:800;">560M</div><div class="bar" style="height:85%; background:linear-gradient(180deg,#dc2626,#f87171);"></div></div>
+        <div class="rev-bar"><div class="rv" style="color:var(--primary);">540M</div><div class="bar" style="height:78%; background:linear-gradient(180deg,#3b82f6,#60a5fa);"></div></div>
+        <div class="rev-bar"><div class="rv" style="color:var(--gray-400);">440M</div><div class="bar" style="height:55%; background:linear-gradient(180deg,#9ca3af,#d1d5db);"></div></div>
+      </div>
+      <div class="rev-labels">
+        <div>T5</div><div>T6</div><div>T7 &#128640;</div><div>T8</div><div>T9</div><div>T10 &#128640;</div><div>T11</div><div>T12</div>
+      </div>
+      <div style="display:flex; gap:20px; justify-content:center; margin-top:16px; font-size:12px; color:var(--gray-500);">
+        <span><span style="display:inline-block;width:10px;height:10px;background:#dc2626;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>Burst months (k&#7923; thi TOPIK)</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>Th&#225;ng b&#236;nh th&#432;&#7901;ng</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:#9ca3af;border-radius:2px;vertical-align:middle;margin-right:4px;"></span>Seasonal th&#7845;p</span>
+      </div>
+      <div style="text-align:center; margin-top:20px; font-size:18px; font-weight:800; color:var(--primary);">
+        T&#7893;ng T5-T12: ~4.06B &bull; C&#7843; n&#259;m 2026: ~5.45B VND
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- TAB 8: R&#7910;I RO                          -->
+<!-- ═══════════════════════════════════════ -->
+<div class="tab-content" id="tab-risk">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#fee2e2; color:#b91c1c;">&#9888;&#65039;</div>
+      <div><h2>R&#7911;i ro & Gi&#7843;i ph&#225;p</h2></div>
+    </div>
+    <div class="card-body">
+      <div class="risk"><div class="risk-dot rd-crit"></div><div><strong>Community Hub ch&#7853;m tr&#7877; &#8594; D30 kh&#244;ng &#273;&#7841;t</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">Hard deadline T7. B&#7855;t &#273;&#7847;u content prep T5, design T5, backend T6. Qu&#7843;n l&#253; dependency ng&#432;&#7907;c. Kh&#244;ng ch&#7845;p nh&#7853;n delay.</p></div></div>
+      <div class="risk"><div class="risk-dot rd-crit"></div><div><strong>&#272;&#7873; d&#7921; &#273;o&#225;n tr&#7877; deadline &#8594; M&#7845;t ~100M+/k&#7923;</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">Lock BA + Content 3 tu&#7847;n tr&#432;&#7899;c ng&#224;y thi. Deadline kh&#244;ng th&#7875; th&#432;&#417;ng l&#432;&#7907;ng.</p></div></div>
+      <div class="risk"><div class="risk-dot rd-high"></div><div><strong>FE bottleneck T6, T8, T11</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">&#431;u ti&#234;n features theo priority. Widget c&#243; th&#7875; tr&#432;&#7907;t T7. Xin h&#7895; tr&#7907; FE t&#7915; team kh&#225;c n&#7871;u c&#7847;n T11.</p></div></div>
+      <div class="risk"><div class="risk-dot rd-high"></div><div><strong>Content Editor qu&#225; t&#7843;i T6</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">Community + Bi&#234;n phi&#234;n d&#7883;ch + &#272;&#7873; d&#7921; &#273;o&#225;n c&#249;ng l&#250;c. <strong>Thu&#234; CTV content T5-T7.</strong></p></div></div>
+      <div class="risk"><div class="risk-dot rd-high"></div><div><strong>Practice adoption v&#7851;n 30%</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">&#272;&#227; b&#7893; sung Practice UX redesign T7-T8. Feature m&#7899;i tr&#234;n module luy&#7879;n thi s&#7869; b&#7883; h&#7841;n ch&#7871; impact n&#7871;u kh&#244;ng fix.</p></div></div>
+      <div class="risk"><div class="risk-dot rd-high"></div><div><strong>Organic H&#224;n Qu&#7889;c ti&#7871;p t&#7909;c gi&#7843;m (-53.5%)</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">Community Hub c&#7847;n localization KR. Ph&#7889;i h&#7907;p MKT &#273;&#7847;u t&#432; ASO KR l&#234;n top 2.</p></div></div>
+      <div class="risk"><div class="risk-dot rd-high"></div><div><strong>Web Vi&#7879;t Nam -46.8% ch&#432;a r&#245; nguy&#234;n nh&#226;n</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">&#272;i&#7873;u tra T5 (PO + BE). N&#7871;u SEO &#8594; fix T6. N&#7871;u bug &#8594; hotfix ngay.</p></div></div>
+      <div class="risk"><div class="risk-dot rd-med"></div><div><strong>AI Engineer qu&#225; t&#7843;i T9-T12</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">Front-load research T5-T6. C&#226;n nh&#7855;c contract AI h&#7895; tr&#7907; Q4.</p></div></div>
+      <div class="risk"><div class="risk-dot rd-med"></div><div><strong>API refactoring ch&#432;a xong (60-70% API c&#361;)</strong><p style="font-size:13px; color:var(--gray-600); margin-top:2px;">BE ho&#224;n th&#224;nh critical API refactor tr&#432;&#7899;c cu&#7889;i T6.</p></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#f0fdfa; color:#0f766e;">&#128279;</div>
+      <div><h2>Chu&#7895;i ph&#7909; thu&#7897;c (Dependency Chain)</h2></div>
+    </div>
+    <div class="card-body">
+      <div class="dep-box">T4: UI remake &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9488;
+                                &#9660;
+T5: Community research &#9472;&#9472;> T6: Content + Backend &#9472;&#9472;> T7: &#128640; LAUNCH
+T5: Bi&#234;n phi&#234;n d&#7883;ch research &#9472;> T6: AI t&#237;ch h&#7907;p &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;> T8: &#128640; LAUNCH
+T5: Leaderboard design &#9472;&#9472;> T6: Dev &#9472;&#9472;&#9472;&#9472;> T6: &#128640; SHIP
+T5: Widget design &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;> T6: Dev &#9472;&#9472;&#9472;&#9472;> T6-T7: &#128640; SHIP
+
+T6: &#272;&#7873; d&#7921; &#273;o&#225;n 107 prep &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;> T7: &#128640; RELEASE
+T7: Practice UX research &#9472;&#9472;> T8: Dev &#9472;&#9472;&#9472;&#9472;> T9: &#128640; LAUNCH
+T7: Dashboard research &#9472;&#9472;&#9472;> T8: Spec &#9472;&#9472;> T9: Dev &#9472;&#9472;> T10: &#128640; LAUNCH
+
+T9: &#272;&#7873; d&#7921; &#273;o&#225;n 108 prep &#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;> T10: &#128640; RELEASE
+T9: Gen &#273;&#7873; research &#9472;&#9472;&#9472;&#9472;&#9472;> T10: Dev &#9472;&#9472;&#9472;> T11: &#128640; LAUNCH
+T10: AI Chatbot research &#9472;&#9472;> T11: Dev &#9472;&#9472;&#9472;> T12: &#128640; LAUNCH</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dbeafe; color:#1d4ed8;">&#128161;</div>
+      <div><h2>5 &#272;&#7873; xu&#7845;t b&#7893; sung</h2><p>Kh&#244;ng c&#243; trong pipeline g&#7889;c &mdash; &#273;&#7873; xu&#7845;t m&#7899;i t&#7915; ph&#226;n t&#237;ch</p></div>
+    </div>
+    <div class="card-body">
+      <div class="prop"><div class="prop-num">1</div><div><h4>Practice Module UX Redesign (T7-T8)</h4><p>Adoption 30% &#273;ang block m&#7885;i feature m&#7899;i tr&#234;n module luy&#7879;n thi. C&#7847;n redesign UX TR&#431;&#7898;C khi th&#234;m feature. Target: 30% &#8594; 45% (T9) &#8594; 55% (T12).</p></div></div>
+      <div class="prop"><div class="prop-num">2</div><div><h4>Front-load AI Research T5-T6</h4><p>AI Engineer idle T5-T7 r&#7891;i peak T9-T12. N&#234;n d&#249;ng T5-T6 cho POC Dashboard scoring, Gen &#273;&#7873; labeling, v&#224; Chatbot architecture.</p></div></div>
+      <div class="prop"><div class="prop-num">3</div><div><h4>&#272;i&#7873;u tra Web VN -46.8% ngay T5</h4><p>Ch&#432;a c&#243; owner trong b&#7845;t k&#7923; document n&#224;o. C&#243; th&#7875; l&#224; bug, SEO, ho&#7863;c UX paywall. PO + BE c&#7847;n &#273;i&#7873;u tra v&#224; fix ngay.</p></div></div>
+      <div class="prop"><div class="prop-num">4</div><div><h4>Thu&#234; CTV Content T5-T7</h4><p>Content Editor b&#7883; overload T5-T7 (Community Hub + Bi&#234;n phi&#234;n d&#7883;ch + &#272;&#7873; d&#7921; &#273;o&#225;n). C&#7847;n 1 CTV part-time &#273;&#7875; gi&#7843;m bottleneck.</p></div></div>
+      <div class="prop"><div class="prop-num">5</div><div><h4>Community Hub Hard Deadline T7</h4><p>Non-negotiable. L&#224; bet l&#7899;n nh&#7845;t cho D30 Retention. M&#7885;i dependency qu&#7843;n l&#253; ng&#432;&#7907;c t&#7915; T7. Kh&#244;ng ch&#7845;p nh&#7853;n delay.</p></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="icon" style="background:#dcfce7; color:#15803d;">&#9654;&#65039;</div>
+      <div><h2>H&#224;nh &#273;&#7897;ng ti&#7871;p theo</h2></div>
+    </div>
+    <div class="card-body">
+      <h3 style="font-size:14px; margin-bottom:10px; color:var(--gray-700);">Tu&#7847;n cu&#7889;i T4/2026 (ngay)</h3>
+      <table>
+        <thead><tr><th>H&#224;nh &#273;&#7897;ng</th><th>Ph&#7909; tr&#225;ch</th><th>Deadline</th></tr></thead>
+        <tbody>
+          <tr><td>PO brief Community Hub cho Design</td><td>PO</td><td>30/04</td></tr>
+          <tr><td>AI Engineer b&#7855;t &#273;&#7847;u POC bi&#234;n phi&#234;n d&#7883;ch</td><td>AI</td><td>30/04</td></tr>
+          <tr><td>&#272;i&#7873;u tra Web VN -46.8%</td><td>PO + BE</td><td>30/04</td></tr>
+          <tr><td>Tuy&#7875;n CTV Content</td><td>PO</td><td>30/04</td></tr>
+        </tbody>
+      </table>
+      <h3 style="font-size:14px; margin:20px 0 10px; color:var(--gray-700);">&#272;&#7847;u T5/2026</h3>
+      <table>
+        <thead><tr><th>H&#224;nh &#273;&#7897;ng</th><th>Ph&#7909; tr&#225;ch</th><th>Deadline</th></tr></thead>
+        <tbody>
+          <tr><td>FE b&#7855;t &#273;&#7847;u dev S&#7893; tay t&#7915; v&#7921;ng + Flashcard</td><td>FE</td><td>W1 T5</td></tr>
+          <tr><td>Design b&#7855;t &#273;&#7847;u UX research Community Hub + Leaderboard</td><td>Design</td><td>W1 T5</td></tr>
+          <tr><td>Content so&#7841;n n&#7897;i dung bi&#234;n phi&#234;n d&#7883;ch</td><td>Content</td><td>W1 T5</td></tr>
+          <tr><td>BA so&#7841;n user stories S&#7893; tay + Flashcard</td><td>BA</td><td>W1 T5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<div style="text-align:center; padding:40px 0 20px; color:var(--gray-400); font-size:12px;">
+  <p>Migii TOPIK Product Plan T5-T12/2026 &bull; Version 1.0 &bull; 08/04/2026</p>
+  <p>Owner: Product Owner (PO) &bull; Review cycle: Monthly</p>
+  <p style="margin-top:4px;">Source: operations/2026-product-plan-topik-may-dec.md</p>
+</div>
+
+</div><!-- /container -->
+
+<!-- ═══ SCRIPTS ═══ -->
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Month accordion
+function toggleMonth(el) {
+  const body = el.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.month-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.month-head').forEach(h => h.classList.remove('open'));
+  // Toggle this
+  if (!isOpen) {
+    body.classList.add('open');
+    el.classList.add('open');
+  }
+}
+</script>
+
+</body>
+</html>

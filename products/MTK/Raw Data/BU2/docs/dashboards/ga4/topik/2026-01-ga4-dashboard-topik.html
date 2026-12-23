@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migii TOPIK — GA4 Dashboard | January 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0f1117; --surface: #1a1d27; --surface2: #242836; --border: #2e3345;
+  --text: #e4e6f0; --text-secondary: #8b90a5;
+  --accent: #6366f1; --accent-light: #818cf8;
+  --green: #22c55e; --green-bg: rgba(34,197,94,0.12);
+  --red: #ef4444; --red-bg: rgba(239,68,68,0.12);
+  --yellow: #f59e0b; --yellow-bg: rgba(245,158,11,0.12);
+  --cyan: #06b6d4; --pink: #ec4899; --orange: #f97316;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.header{background:linear-gradient(135deg,#1e1b4b,#312e81,#4338ca);padding:24px 40px;border-bottom:1px solid var(--border)}
+.header h1{font-size:26px;font-weight:700;margin-bottom:2px}
+.header .subtitle{color:rgba(255,255,255,0.7);font-size:13px}
+.header .meta{display:flex;gap:24px;margin-top:8px;font-size:12px;color:rgba(255,255,255,0.45)}
+.header .nav-links{margin-top:10px;display:flex;gap:16px}
+.header .nav-links a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:12px;padding:4px 12px;border:1px solid rgba(255,255,255,0.2);border-radius:6px;transition:all 0.2s}
+.header .nav-links a:hover{color:#fff;border-color:rgba(255,255,255,0.5)}
+.header .nav-links a.active{color:#fff;border-color:var(--accent);background:rgba(99,102,241,0.2)}
+.main-tabs{display:flex;background:var(--surface2);border-bottom:2px solid var(--border);padding:0 40px;overflow-x:auto;position:sticky;top:0;z-index:50}
+.main-tab{padding:14px 28px;background:none;border:none;color:var(--text-secondary);font-size:14px;font-weight:500;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s;white-space:nowrap}
+.main-tab.active{color:var(--accent-light);border-bottom-color:var(--accent);font-weight:600;background:rgba(99,102,241,0.08)}
+.main-tab:hover{color:var(--text);background:rgba(99,102,241,0.05)}
+.main-tab .flag{margin-right:6px;font-size:16px}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.container{max-width:1400px;margin:0 auto;padding:24px 40px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:28px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;transition:transform 0.2s}
+.kpi-card:hover{transform:translateY(-2px)}
+.kpi-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-secondary);margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:700;margin-bottom:6px}
+.kpi-deltas{display:flex;gap:8px;flex-wrap:wrap}
+.delta{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:600}
+.delta.up{color:var(--green);background:var(--green-bg)}
+.delta.down{color:var(--red);background:var(--red-bg)}
+.delta.flat{color:var(--yellow);background:var(--yellow-bg)}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:12px;margin-bottom:20px;overflow:hidden}
+.section-header{padding:14px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;background:var(--surface2);border-bottom:1px solid var(--border)}
+.section-header h2{font-size:16px;font-weight:600}
+.section-header .toggle{font-size:18px;transition:transform 0.3s;color:var(--text-secondary)}
+.section-header.collapsed .toggle{transform:rotate(-90deg)}
+.section-body{padding:20px}
+.section-body.hidden{display:none}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px}
+.chart-box{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px;cursor:pointer;transition:border-color 0.2s}
+.chart-box:hover{border-color:var(--accent)}
+.chart-box h3{font-size:13px;color:var(--text-secondary);margin-bottom:10px}
+.chart-box canvas{max-height:280px}
+.chart-full{grid-column:1/-1}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{text-align:left;padding:9px 12px;background:var(--bg);color:var(--text-secondary);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--border)}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--border)}
+.data-table tr:hover{background:rgba(99,102,241,0.05)}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.insight-box{background:rgba(99,102,241,0.08);border-left:3px solid var(--accent);padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:14px;font-size:13px;line-height:1.7}
+.insight-box strong{color:var(--accent-light)}
+.insight-box.warning{border-left-color:var(--yellow);background:rgba(245,158,11,0.08)}
+.insight-box.danger{border-left-color:var(--red);background:rgba(239,68,68,0.08)}
+.insight-box.success{border-left-color:var(--green);background:rgba(34,197,94,0.08)}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.sub-header{font-size:14px;font-weight:600;color:var(--accent-light);margin:20px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.mini-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.mini-kpi{background:var(--bg);padding:14px;border-radius:8px;border:1px solid var(--border)}
+.mini-kpi .label{font-size:10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.5px}
+.mini-kpi .value{font-size:22px;font-weight:700;margin:3px 0}
+.mini-kpi .deltas{display:flex;gap:6px;flex-wrap:wrap}
+.lightbox-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.88);z-index:1000;justify-content:center;align-items:center;cursor:pointer}
+.lightbox-overlay.active{display:flex}
+.lightbox-content{width:85vw;max-height:85vh;background:var(--surface);border-radius:12px;padding:28px;position:relative}
+.lightbox-content canvas{max-height:70vh!important}
+.lightbox-close{position:absolute;top:8px;right:14px;font-size:28px;color:var(--text-secondary);cursor:pointer;background:none;border:none}
+.lightbox-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--text-secondary)}
+@media(max-width:1000px){.chart-row{grid-template-columns:1fr}.kpi-grid{grid-template-columns:repeat(2,1fr)}.container{padding:16px}.mini-kpi-row{grid-template-columns:1fr 1fr}.insight-grid{grid-template-columns:1fr}.main-tabs{padding:0 16px}}
+@media print{body{background:#fff;color:#000}.section-body.hidden{display:block!important}.header{background:#4338ca}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Migii TOPIK — GA4 Performance Dashboard</h1>
+  <div class="subtitle">Acquisition, Engagement & Retention Analysis — 2 Key Markets (Vietnam & South Korea)</div>
+  <div class="meta">
+    <span>Period: January 2026 (01/01 – 31/01)</span>
+    <span>Generated: 07 Apr 2026</span>
+    <span>Property: Migii TOPIK</span>
+  </div>
+  <div class="nav-links">
+    <a href="../ga4-portal.html">← Portal</a>
+    <a href="../jlpt/2026-01-ga4-dashboard-jlpt.html">JLPT</a>
+    <a class="active" href="#">TOPIK</a>
+    <a href="../hsk/2026-01-ga4-dashboard-hsk.html">HSK</a>
+    <a href="../ga4-glossary.html">Glossary</a>
+  </div>
+</div>
+
+<div class="main-tabs">
+  <button class="main-tab active" onclick="switchMain(this,'panel-overview')">Overview</button>
+  <button class="main-tab" onclick="switchMain(this,'panel-vn')"><span class="flag">🇻🇳</span>Vietnam</button>
+  <button class="main-tab" onclick="switchMain(this,'panel-kr')"><span class="flag">🇰🇷</span>S. Korea</button>
+</div>
+
+<!-- ==================== OVERVIEW TAB ============================== -->
+<div id="panel-overview" class="tab-panel active">
+<div class="container">
+
+<h2 style="font-size:18px;margin-bottom:16px;color:var(--accent-light);">Executive Summary — January 2026</h2>
+<div class="kpi-grid">
+  <div class="kpi-card"><div class="kpi-label">Active Users</div><div class="kpi-value">~59K</div><div class="kpi-deltas"><span class="delta up">YOY +20.8% VN</span><span class="delta up">YOY +16.6% KR</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">New Users</div><div class="kpi-value">37.2K</div><div class="kpi-deltas"><span class="delta up">MOM +11.4% VN</span><span class="delta up">MOM +17.0% KR</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">Sessions</div><div class="kpi-value">~164K</div><div class="kpi-deltas"><span class="delta up">Strong start</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">Engagement Rate</div><div class="kpi-value">~76%</div><div class="kpi-deltas"><span class="delta up">Healthy</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">Returning Users</div><div class="kpi-value">42.4K</div><div class="kpi-deltas"><span class="delta up">53.3% Ret%</span></div></div>
+  <div class="kpi-card"><div class="kpi-label">Platform Split</div><div class="kpi-value">iOS 57%</div><div class="kpi-deltas"><span class="delta flat">And 26% | Web 17%</span></div></div>
+</div>
+<div class="insight-box success"><strong>Key Insight:</strong> Tháng 1 năm 2026 khởi đầu năm mới với tăng trưởng YOY mạnh ở cả hai thị trường — Vietnam +20.8% và South Korea +16.6%. Tăng trưởng MOM so với tháng 12 năm 2025 cũng tích cực (VN +11.4%, KR +17.0%), cho thấy đà tăng trưởng lành mạnh bước vào năm 2026. Returning users chiếm đa số so với new users (tỷ lệ retention 53.3%), cho thấy độ gắn kết tốt với sản phẩm. iOS chiếm ưu thế với 57% thị phần, cùng với sự hiện diện web đang tăng lên ở mức 17%.</div>
+
+<!-- Acquisition -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Acquisition — User Growth Analysis</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartM1TAcqUsers')"><h3>Active Users by Market — Jan 2026 vs Jan 2025</h3><canvas id="chartM1TAcqUsers"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartM1TNewUsers')"><h3>New Users by Market — Jan 2026 vs Jan 2025</h3><canvas id="chartM1TNewUsers"></canvas></div>
+    </div>
+    <h3 class="sub-header">Acquisition by Market — January 2026 (YOY)</h3>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">Active Users</th><th class="num">YOY</th><th class="num">New Users</th><th class="num">Sessions</th><th class="num">Eng. Rate</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam (mobile)</td><td class="num">28,320</td><td class="num" style="color:var(--green)">+20.8%</td><td class="num">13,350</td><td class="num">73,324</td><td class="num">~75%</td></tr>
+        <tr><td>🇰🇷 S. Korea (mobile)</td><td class="num">18,125</td><td class="num" style="color:var(--green)">+16.6%</td><td class="num">6,093</td><td class="num">51,468</td><td class="num">~77%</td></tr>
+      </tbody>
+    </table>
+    <h3 class="sub-header">Platform Breakdown — January 2026</h3>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">iOS AU</th><th class="num">Android AU</th><th class="num">iOS New</th><th class="num">Android New</th><th class="num">iOS Sessions</th><th class="num">Android Sessions</th><th class="num">iOS ER</th><th class="num">Android ER</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam</td><td class="num">18,112</td><td class="num">10,208</td><td class="num">7,892</td><td class="num">5,458</td><td class="num">46,640</td><td class="num">26,684</td><td class="num">77%</td><td class="num">73%</td></tr>
+        <tr><td>🇰🇷 S. Korea</td><td class="num">13,825</td><td class="num">4,300</td><td class="num">4,664</td><td class="num">1,429</td><td class="num">38,902</td><td class="num">12,566</td><td class="num">79%</td><td class="num">73%</td></tr>
+      </tbody>
+    </table>
+    <h3 class="sub-header">MOM — January 2026 vs December 2025</h3>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">Jan Active</th><th class="num">Dec Active</th><th class="num">MOM</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam</td><td class="num">28,320</td><td class="num">25,419</td><td class="num" style="color:var(--green)">+11.4%</td></tr>
+        <tr><td>🇰🇷 S. Korea</td><td class="num">18,125</td><td class="num">15,487</td><td class="num" style="color:var(--green)">+17.0%</td></tr>
+      </tbody>
+    </table>
+    <h3 class="sub-header">YOY — January 2026 vs January 2025</h3>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">Jan 2026</th><th class="num">Jan 2025</th><th class="num">YOY</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam</td><td class="num">28,320</td><td class="num">23,454</td><td class="num" style="color:var(--green)">+20.8%</td></tr>
+        <tr><td>🇰🇷 S. Korea</td><td class="num">18,125</td><td class="num">15,542</td><td class="num" style="color:var(--green)">+16.6%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box success" style="margin-top:14px"><strong>Acquisition Insights:</strong><ul style="margin-top:6px;padding-left:18px"><li><strong>Cả hai thị trường đều tăng trưởng YOY</strong> — VN +20.8%, KR +16.6% — khởi đầu năm 2026 mạnh mẽ</li><li><strong>Tăng trưởng MOM tích cực</strong> so với tháng 12 năm 2025 — VN +11.4%, KR +17.0%</li><li><strong>Vietnam</strong> vẫn là thị trường lớn hơn (28.3K mobile AU so với 18.1K của KR)</li><li><strong>VN Windows users</strong> (2,646 AU) bổ sung sự hiện diện web đáng kể ngoài kênh mobile</li></ul></div>
+  </div>
+</div>
+
+<!-- Engagement -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Engagement — User Depth & Stickiness</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartM1TEngRate')"><h3>Engagement Rate by Market & Platform — Jan 2026</h3><canvas id="chartM1TEngRate"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartM1TSessionsMarket')"><h3>Sessions by Market & Platform — Jan 2026</h3><canvas id="chartM1TSessionsMarket"></canvas></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th class="num">iOS ER</th><th class="num">Android ER</th><th class="num">iOS Sessions</th><th class="num">Android Sessions</th><th class="num">Total Sessions</th></tr></thead>
+      <tbody>
+        <tr><td>🇻🇳 Vietnam</td><td class="num">77%</td><td class="num">73%</td><td class="num">46,640</td><td class="num">26,684</td><td class="num">73,324</td></tr>
+        <tr><td>🇰🇷 S. Korea</td><td class="num">79%</td><td class="num">73%</td><td class="num">38,902</td><td class="num">12,566</td><td class="num">51,468</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box" style="margin-top:14px"><strong>Engagement Insights:</strong><ul style="margin-top:6px;padding-left:18px"><li><strong>iOS luôn có ER cao hơn</strong> Android ở cả hai thị trường (77-79% so với 73%)</li><li><strong>S. Korea iOS</strong> có ER cao nhất ở mức 79% — tệp người dùng chất lượng cao, gắn kết tốt</li><li><strong>~164K total sessions</strong> trên tất cả các nền tảng — khối lượng engagement lành mạnh</li><li>Android ER đồng đều ở cả hai thị trường (73%) — có thể tồn tại khoảng cách UX ở cấp nền tảng cần điều tra</li></ul></div>
+  </div>
+</div>
+
+<!-- Retention -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Retention — New vs Returning Users</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartM1TRetDoughnut')"><h3>New vs Returning Users — January 2026</h3><canvas id="chartM1TRetDoughnut"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartM1TRetBar')"><h3>Retention Breakdown — Jan 2026</h3><canvas id="chartM1TRetBar"></canvas></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Metric</th><th class="num">Value</th><th class="num">Share</th></tr></thead>
+      <tbody>
+        <tr><td>New Users</td><td class="num">37,197</td><td class="num">46.7%</td></tr>
+        <tr><td>Returning Users</td><td class="num">42,439</td><td class="num">53.3%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box success" style="margin-top:14px"><strong>Retention Insight:</strong> Returning users chiếm 53.3% tổng số người dùng — tín hiệu retention lành mạnh cho đầu năm. Phần lớn người dùng quay lại sau lần acquisition đầu tiên, cho thấy độ gắn kết tốt với sản phẩm.</div>
+  </div>
+</div>
+
+<!-- Platform -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Platform — Device & OS Analysis</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box" onclick="openLightbox('chartM1TPlatDoughnut')"><h3>Platform Split — January 2026</h3><canvas id="chartM1TPlatDoughnut"></canvas></div>
+      <div class="chart-box" onclick="openLightbox('chartM1TPlatBar')"><h3>Platform by Market — Active Users Jan 2026</h3><canvas id="chartM1TPlatBar"></canvas></div>
+    </div>
+    <div class="insight-box" style="margin-top:14px"><strong>Platform Insights:</strong><ul style="margin-top:6px;padding-left:18px"><li><strong>iOS chiếm ưu thế với 57%</strong> (~31.9K AU) — nền tảng chính của người dùng TOPIK</li><li><strong>Android ở mức 26%</strong> (~14.5K AU) — nhỏ hơn nhưng vẫn đáng kể</li><li><strong>Web ở mức 17%</strong> (~5K AU, bao gồm VN Windows 2,646) — lượng sử dụng desktop để học tập đáng chú ý</li><li><strong>S. Korea nghiêng mạnh về iOS</strong> (76.3%) trong khi Vietnam cân bằng hơn (63.9% iOS)</li></ul></div>
+  </div>
+</div>
+
+<!-- Traffic Sources -->
+<div class="section">
+  <div class="section-header" onclick="toggleSection(this)"><h2>Traffic Sources — Acquisition Channels</h2><span class="toggle">&#9660;</span></div>
+  <div class="section-body">
+    <div class="chart-row">
+      <div class="chart-box chart-full" onclick="openLightbox('chartM1TSources')"><h3>Top Traffic Sources — Sessions & Engagement Rate (January 2026)</h3><canvas id="chartM1TSources"></canvas></div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Source</th><th class="num">Active Users</th><th class="num">Sessions</th><th class="num">Eng. Rate</th></tr></thead>
+      <tbody>
+        <tr><td>Direct</td><td class="num">35,294</td><td class="num">84,703</td><td class="num">79%</td></tr>
+        <tr><td>Firebase</td><td class="num">13,860</td><td class="num">32,576</td><td class="num">73%</td></tr>
+        <tr><td>Google CPC</td><td class="num">6,174</td><td class="num">12,977</td><td class="num">79%</td></tr>
+        <tr><td>Play Organic</td><td class="num">4,274</td><td class="num">11,699</td><td class="num">83%</td></tr>
+        <tr><td>Google Organic</td><td class="num">1,980</td><td class="num">4,104</td><td class="num">69%</td></tr>
+      </tbody>
+    </table>
+    <div class="insight-box" style="margin-top:14px"><strong>Channel Insights:</strong><ul style="margin-top:6px;padding-left:18px"><li><strong>Direct = 51.6%</strong> sessions — nhận diện thương hiệu mạnh và lượng quay lại tự nhiên cao</li><li><strong>Firebase notifications</strong> thúc đẩy 19.9% sessions — kênh retention quan trọng không thể bỏ qua</li><li><strong>Google CPC</strong> đạt ER 79% — traffic trả phí chất lượng cao, ngang ngửa kênh Direct</li><li><strong>Play Organic</strong> có ER cao nhất ở mức 83% — tối ưu hóa app store đang phát huy hiệu quả</li><li><strong>Google Organic</strong> có ER thấp hơn (69%) — phễu web cần được tối ưu thêm</li></ul></div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ==================== VIETNAM TAB ============================== -->
+<div id="panel-vn" class="tab-panel">
+<div class="container">
+<h2 style="font-size:18px;margin-bottom:16px;color:var(--accent-light);">🇻🇳 Vietnam — Market Deep Dive</h2>
+<div class="mini-kpi-row">
+  <div class="mini-kpi"><div class="label">Active Users (mobile)</div><div class="value">28.3K</div><div class="deltas"><span class="delta up">YOY +20.8%</span><span class="delta up">MOM +11.4%</span></div></div>
+  <div class="mini-kpi"><div class="label">iOS Engagement Rate</div><div class="value">77%</div><div class="deltas"><span class="delta up">Healthy</span></div></div>
+  <div class="mini-kpi"><div class="label">Android Engagement Rate</div><div class="value">73%</div><div class="deltas"><span class="delta flat">Stable</span></div></div>
+  <div class="mini-kpi"><div class="label">Windows AU</div><div class="value">2,646</div><div class="deltas"><span class="delta up">Web presence</span></div></div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box" onclick="openLightbox('chartVnYoy')"><h3>YOY Change — Vietnam (Jan 2026 vs Jan 2025)</h3><canvas id="chartVnYoy"></canvas></div>
+  <div class="chart-box" onclick="openLightbox('chartVnPlat')"><h3>Platform Split — Vietnam Jan 2026</h3><canvas id="chartVnPlat"></canvas></div>
+</div>
+
+<h3 class="sub-header">January 2026 Platform Metrics</h3>
+<table class="data-table">
+  <thead><tr><th>Metric</th><th class="num">iOS</th><th class="num">Android</th><th class="num">Total (mobile)</th></tr></thead>
+  <tbody>
+    <tr><td>Active Users</td><td class="num">18,112</td><td class="num">10,208</td><td class="num">28,320</td></tr>
+    <tr><td>New Users</td><td class="num">7,892</td><td class="num">5,458</td><td class="num">13,350</td></tr>
+    <tr><td>Sessions</td><td class="num">46,640</td><td class="num">26,684</td><td class="num">73,324</td></tr>
+    <tr><td>Engagement Rate</td><td class="num">77%</td><td class="num">73%</td><td class="num">~75%</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-header">YOY — January 2026 vs January 2025</h3>
+<table class="data-table">
+  <thead><tr><th>Metric</th><th class="num">Jan 2026</th><th class="num">Jan 2025</th><th class="num">YOY</th></tr></thead>
+  <tbody>
+    <tr><td>Active Users (total)</td><td class="num">28,320</td><td class="num">23,454</td><td class="num" style="color:var(--green)">+20.8%</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-header">MOM — January 2026 vs December 2025</h3>
+<table class="data-table">
+  <thead><tr><th>Metric</th><th class="num">Jan 2026</th><th class="num">Dec 2025</th><th class="num">MOM</th></tr></thead>
+  <tbody>
+    <tr><td>Active Users (total)</td><td class="num">28,320</td><td class="num">25,419</td><td class="num" style="color:var(--green)">+11.4%</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-header">Platform Distribution — Vietnam Jan 2026</h3>
+<div class="chart-row">
+  <div class="chart-box" onclick="openLightbox('chartVnPlatDistM1T')"><h3>iOS vs Android Share (%)</h3><canvas id="chartVnPlatDistM1T"></canvas></div>
+  <div class="chart-box"><h3>Platform Metrics Comparison</h3>
+    <table class="data-table" style="margin:0">
+      <thead><tr><th>Metric</th><th class="num">iOS</th><th class="num">Android</th><th class="num">iOS Share</th></tr></thead>
+      <tbody>
+        <tr><td>Active Users</td><td class="num">18,112</td><td class="num">10,208</td><td class="num">63.9%</td></tr>
+        <tr><td>Sessions</td><td class="num">46,640</td><td class="num">26,684</td><td class="num">63.6%</td></tr>
+        <tr><td>Engagement Rate</td><td class="num">77%</td><td class="num">73%</td><td class="num">—</td></tr>
+        <tr><td>New Users</td><td class="num">7,892</td><td class="num">5,458</td><td class="num">59.1%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="insight-box" style="margin-top:10px"><strong>Platform Insight:</strong> iOS dẫn đầu tại Vietnam với 63.9% mobile AU và ER cao hơn 4pp (77% so với 73%). Android duy trì thị phần đáng kể 36.1%. Windows bổ sung 2,646 AU cho nhu cầu học tập trên desktop.</div>
+
+<div class="insight-box success" style="margin-top:14px">
+  <strong>Strategic Assessment — STRONG GROWTH:</strong>
+  <ul style="margin-top:6px;padding-left:18px">
+    <li>Vietnam tăng trưởng +20.8% YOY — tốc độ tăng trưởng YOY mạnh nhất, khởi đầu năm 2026 xuất sắc</li>
+    <li>MOM +11.4% so với tháng 12 năm 2025 — đà tăng trưởng đang được củng cố bước vào năm mới</li>
+    <li>iOS chiếm ưu thế (63.9%) với chất lượng engagement cao hơn</li>
+    <li>Windows AU (2,646) cho thấy nhu cầu sử dụng desktop đáng kể cho công cụ học tiếng Hàn</li>
+    <li><strong>Action:</strong> Tận dụng đà tăng trưởng YOY; tối ưu Android ER để thu hẹp khoảng cách 4pp so với iOS</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<!-- ==================== SOUTH KOREA TAB ============================== -->
+<div id="panel-kr" class="tab-panel">
+<div class="container">
+<h2 style="font-size:18px;margin-bottom:16px;color:var(--accent-light);">🇰🇷 South Korea — Market Deep Dive</h2>
+<div class="mini-kpi-row">
+  <div class="mini-kpi"><div class="label">Active Users (mobile)</div><div class="value">18.1K</div><div class="deltas"><span class="delta up">YOY +16.6%</span><span class="delta up">MOM +17.0%</span></div></div>
+  <div class="mini-kpi"><div class="label">iOS Engagement Rate</div><div class="value">79%</div><div class="deltas"><span class="delta up">Highest ER</span></div></div>
+  <div class="mini-kpi"><div class="label">Android Engagement Rate</div><div class="value">73%</div><div class="deltas"><span class="delta flat">Stable</span></div></div>
+  <div class="mini-kpi"><div class="label">iOS Share</div><div class="value">76.3%</div><div class="deltas"><span class="delta up">iOS-dominant</span></div></div>
+</div>
+
+<div class="chart-row">
+  <div class="chart-box" onclick="openLightbox('chartKrYoy')"><h3>YOY Change — S. Korea (Jan 2026 vs Jan 2025)</h3><canvas id="chartKrYoy"></canvas></div>
+  <div class="chart-box" onclick="openLightbox('chartKrPlat')"><h3>Platform Split — S. Korea Jan 2026</h3><canvas id="chartKrPlat"></canvas></div>
+</div>
+
+<h3 class="sub-header">January 2026 Platform Metrics</h3>
+<table class="data-table">
+  <thead><tr><th>Metric</th><th class="num">iOS</th><th class="num">Android</th><th class="num">Total (mobile)</th></tr></thead>
+  <tbody>
+    <tr><td>Active Users</td><td class="num">13,825</td><td class="num">4,300</td><td class="num">18,125</td></tr>
+    <tr><td>New Users</td><td class="num">4,664</td><td class="num">1,429</td><td class="num">6,093</td></tr>
+    <tr><td>Sessions</td><td class="num">38,902</td><td class="num">12,566</td><td class="num">51,468</td></tr>
+    <tr><td>Engagement Rate</td><td class="num">79%</td><td class="num">73%</td><td class="num">~77%</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-header">YOY — January 2026 vs January 2025</h3>
+<table class="data-table">
+  <thead><tr><th>Metric</th><th class="num">Jan 2026</th><th class="num">Jan 2025</th><th class="num">YOY</th></tr></thead>
+  <tbody>
+    <tr><td>Active Users (total)</td><td class="num">18,125</td><td class="num">15,542</td><td class="num" style="color:var(--green)">+16.6%</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-header">MOM — January 2026 vs December 2025</h3>
+<table class="data-table">
+  <thead><tr><th>Metric</th><th class="num">Jan 2026</th><th class="num">Dec 2025</th><th class="num">MOM</th></tr></thead>
+  <tbody>
+    <tr><td>Active Users (total)</td><td class="num">18,125</td><td class="num">15,487</td><td class="num" style="color:var(--green)">+17.0%</td></tr>
+  </tbody>
+</table>
+
+<h3 class="sub-header">Platform Distribution — South Korea Jan 2026</h3>
+<div class="chart-row">
+  <div class="chart-box" onclick="openLightbox('chartKrPlatDistM1T')"><h3>iOS vs Android Share (%)</h3><canvas id="chartKrPlatDistM1T"></canvas></div>
+  <div class="chart-box"><h3>Platform Metrics Comparison</h3>
+    <table class="data-table" style="margin:0">
+      <thead><tr><th>Metric</th><th class="num">iOS</th><th class="num">Android</th><th class="num">iOS Share</th></tr></thead>
+      <tbody>
+        <tr><td>Active Users</td><td class="num">13,825</td><td class="num">4,300</td><td class="num">76.3%</td></tr>
+        <tr><td>Sessions</td><td class="num">38,902</td><td class="num">12,566</td><td class="num">75.6%</td></tr>
+        <tr><td>Engagement Rate</td><td class="num">79%</td><td class="num">73%</td><td class="num">—</td></tr>
+        <tr><td>New Users</td><td class="num">4,664</td><td class="num">1,429</td><td class="num">76.5%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="insight-box" style="margin-top:10px"><strong>Platform Insight:</strong> Nghiêng mạnh về iOS với 76.3% thị phần AU và ER cao hơn Android 6pp. S. Korea là thị trường iOS mạnh nhất của TOPIK. Ưu tiên tối ưu iOS UX và Apple Search Ads.</div>
+
+<div class="insight-box success" style="margin-top:14px">
+  <strong>Strategic Assessment — HEALTHY GROWTH:</strong>
+  <ul style="margin-top:6px;padding-left:18px">
+    <li>South Korea tăng trưởng +16.6% YOY và +17.0% MOM — mạnh mẽ và đang tăng tốc</li>
+    <li>Chất lượng engagement cao nhất: iOS 79% ER — tệp người dùng cao cấp</li>
+    <li>Nghiêng mạnh về iOS (76.3%) — tập trung phát triển iOS-first và marketing trên Apple</li>
+    <li>Android ở mức 23.7% thị phần với ER 73% — còn nhiều dư địa để cải thiện trải nghiệm Android</li>
+    <li><strong>Action:</strong> Mở rộng quy mô acquisition tại thị trường KR. Cân nhắc tăng Apple Search Ads và content marketing bằng tiếng Hàn.</li>
+  </ul>
+</div>
+</div>
+</div>
+
+<!-- ==================== LIGHTBOX ============================== -->
+<div id="lightbox" class="lightbox-overlay" onclick="closeLightbox(event)">
+  <div class="lightbox-content" onclick="event.stopPropagation()">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <canvas id="lightboxCanvas"></canvas>
+    <div class="lightbox-hint">Press Escape or click outside to close</div>
+  </div>
+</div>
+
+<script>
+// ============ CHART.JS GLOBAL CONFIG ============
+Chart.defaults.color='#8b90a5';
+Chart.defaults.borderColor='rgba(46,51,69,0.5)';
+Chart.defaults.font.family="'Segoe UI',sans-serif";
+
+const MC=['rgba(99,102,241,0.7)','rgba(249,115,22,0.7)'];
+const MCB=['rgba(99,102,241,1)','rgba(249,115,22,1)'];
+const GREY='rgba(139,144,165,0.3)';
+const INTERACT={interaction:{mode:'index',intersect:false},plugins:{tooltip:{enabled:true,backgroundColor:'rgba(26,29,39,0.95)',titleColor:'#e4e6f0',bodyColor:'#e4e6f0',borderColor:'#6366f1',borderWidth:1,padding:10,cornerRadius:8,displayColors:true}}};
+
+function barOpts(){return{responsive:true,...INTERACT,scales:{y:{beginAtZero:true,grid:{color:'rgba(46,51,69,0.3)'}},x:{grid:{display:false}}}}}
+
+// ============ OVERVIEW CHARTS ============
+const MKTS=['Vietnam','S. Korea'];
+
+// Acquisition: Active Users bar (Jan 2026 vs Jan 2025)
+new Chart(document.getElementById('chartM1TAcqUsers'),{type:'bar',data:{labels:MKTS,datasets:[
+  {label:'Jan 2026',data:[28320,18125],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Jan 2025',data:[23454,15542],backgroundColor:[GREY,GREY],borderRadius:4}
+]},options:barOpts()});
+
+// Acquisition: New Users bar
+new Chart(document.getElementById('chartM1TNewUsers'),{type:'bar',data:{labels:MKTS,datasets:[
+  {label:'Jan 2026',data:[13350,6093],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4},
+  {label:'Jan 2025',data:[13350/1.208|0,6093/1.166|0],backgroundColor:[GREY,GREY],borderRadius:4}
+]},options:barOpts()});
+
+// Engagement Rate by Market & Platform
+new Chart(document.getElementById('chartM1TEngRate'),{type:'bar',data:{labels:MKTS,datasets:[
+  {label:'iOS ER',data:[77,79],backgroundColor:'rgba(99,102,241,0.8)',borderRadius:4},
+  {label:'Android ER',data:[73,73],backgroundColor:'rgba(249,115,22,0.8)',borderRadius:4}
+]},options:{...barOpts(),scales:{y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+
+// Sessions by Market & Platform
+new Chart(document.getElementById('chartM1TSessionsMarket'),{type:'bar',data:{labels:MKTS,datasets:[
+  {label:'iOS Sessions',data:[46640,38902],backgroundColor:'rgba(99,102,241,0.8)',borderRadius:4},
+  {label:'Android Sessions',data:[26684,12566],backgroundColor:'rgba(249,115,22,0.8)',borderRadius:4}
+]},options:barOpts()});
+
+// Retention: Doughnut
+new Chart(document.getElementById('chartM1TRetDoughnut'),{type:'doughnut',data:{labels:['Returning','New'],datasets:[{data:[42439,37197],backgroundColor:['rgba(99,102,241,0.8)','rgba(249,115,22,0.6)'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:ctx=>ctx.label+': '+ctx.parsed.toLocaleString()+' ('+Math.round(ctx.parsed/(42439+37197)*100)+'%)'}}}}});
+
+// Retention: Bar
+new Chart(document.getElementById('chartM1TRetBar'),{type:'bar',data:{labels:['New Users','Returning Users'],datasets:[
+  {label:'Jan 2026',data:[37197,42439],backgroundColor:MC,borderColor:MCB,borderWidth:1,borderRadius:4}
+]},options:barOpts()});
+
+// Platform: Doughnut
+new Chart(document.getElementById('chartM1TPlatDoughnut'),{type:'doughnut',data:{labels:['iOS','Android','Web'],datasets:[{data:[31937,14508,5000],backgroundColor:['rgba(99,102,241,0.8)','rgba(249,115,22,0.7)','rgba(34,197,94,0.7)'],borderWidth:0}]},options:{responsive:true,plugins:{legend:{position:'bottom'}}}});
+
+// Platform: Bar by market
+new Chart(document.getElementById('chartM1TPlatBar'),{type:'bar',data:{labels:['iOS','Android'],datasets:[
+  {label:'Vietnam',data:[18112,10208],backgroundColor:MC[0],borderRadius:4},
+  {label:'S. Korea',data:[13825,4300],backgroundColor:MC[1],borderRadius:4}
+]},options:barOpts()});
+
+// Sources: Mixed chart
+new Chart(document.getElementById('chartM1TSources'),{type:'bar',data:{labels:['Direct','Firebase','Google CPC','Play Organic','Google Organic'],datasets:[
+  {label:'Sessions',data:[84703,32576,12977,11699,4104],backgroundColor:'rgba(99,102,241,0.7)',borderRadius:4,yAxisID:'y'},
+  {label:'Engagement Rate',data:[79,73,79,83,69],type:'line',borderColor:'rgba(249,115,22,1)',backgroundColor:'rgba(249,115,22,0.1)',yAxisID:'y1',tension:0.3,pointRadius:4,pointBackgroundColor:'rgba(249,115,22,1)'}
+]},options:{...INTERACT,responsive:true,scales:{y:{beginAtZero:true,position:'left',title:{display:true,text:'Sessions'}},y1:{beginAtZero:true,max:100,position:'right',grid:{display:false},title:{display:true,text:'Eng. Rate %'},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}}});
+
+// ============ PER-MARKET YOY HORIZONTAL BAR ============
+function mkYoy(id,data){
+  new Chart(document.getElementById(id),{type:'bar',data:{labels:['Active Users','Sessions','Engagement Rate'],datasets:[{data:data,backgroundColor:data.map(v=>v>=0?'rgba(34,197,94,0.7)':'rgba(239,68,68,0.7)'),borderRadius:4}]},options:{...INTERACT,indexAxis:'y',responsive:true,plugins:{...INTERACT.plugins,legend:{display:false}},scales:{x:{title:{display:true,text:'YOY Change %'},grid:{color:'rgba(46,51,69,0.3)'}},y:{grid:{display:false}}}}})
+}
+mkYoy('chartVnYoy',[20.8,11.4,4.0]);
+mkYoy('chartKrYoy',[16.6,17.0,6.0]);
+
+// ============ PER-MARKET PLATFORM BAR ============
+function mkPlat(id,labels,d26,d25){
+  new Chart(document.getElementById(id),{type:'bar',data:{labels:labels,datasets:[
+    {label:'Jan 2026',data:d26,backgroundColor:'rgba(99,102,241,0.7)',borderRadius:4},
+    {label:'Dec 2025',data:d25,backgroundColor:GREY,borderRadius:4}
+  ]},options:barOpts()})
+}
+mkPlat('chartVnPlat',['iOS','Android'],[18112,10208],[16666,8753]);
+mkPlat('chartKrPlat',['iOS','Android'],[13825,4300],[11293,4194]);
+
+// ============ PLATFORM DISTRIBUTION — VIETNAM ============
+new Chart(document.getElementById('chartVnPlatDistM1T'),{type:'bar',data:{labels:['Active Users','Sessions','ER (%)','New Users'],datasets:[{label:'iOS',data:[63.9,63.6,77,59.1],backgroundColor:'rgba(99,102,241,0.8)'},{label:'Android',data:[36.1,36.4,73,40.9],backgroundColor:'rgba(249,115,22,0.8)'}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{position:'top',labels:{color:'#94a3b8'}}},scales:{x:{max:100,ticks:{color:'#64748b',callback:function(v){return v+'%'}},grid:{color:'rgba(148,163,184,0.1)'}},y:{ticks:{color:'#94a3b8'},grid:{color:'rgba(148,163,184,0.1)'}}}}});
+
+// ============ PLATFORM DISTRIBUTION — SOUTH KOREA ============
+new Chart(document.getElementById('chartKrPlatDistM1T'),{type:'bar',data:{labels:['Active Users','Sessions','ER (%)','New Users'],datasets:[{label:'iOS',data:[76.3,75.6,79,76.5],backgroundColor:'rgba(99,102,241,0.8)'},{label:'Android',data:[23.7,24.4,73,23.5],backgroundColor:'rgba(249,115,22,0.8)'}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{position:'top',labels:{color:'#94a3b8'}}},scales:{x:{max:100,ticks:{color:'#64748b',callback:function(v){return v+'%'}},grid:{color:'rgba(148,163,184,0.1)'}},y:{ticks:{color:'#94a3b8'},grid:{color:'rgba(148,163,184,0.1)'}}}}});
+
+// ============ INTERACTIVITY ============
+function switchMain(btn,panelId){document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));document.getElementById(panelId).classList.add('active');window.scrollTo(0,0)}
+function toggleSection(h){h.nextElementSibling.classList.toggle('hidden');h.classList.toggle('collapsed')}
+
+let lbChart=null;
+function extractVal(v){try{if(v===null||v===undefined)return v;if(typeof v==='number'||typeof v==='boolean'||typeof v==='string')return v;if(Array.isArray(v))return v.map(extractVal);return String(v)}catch(e){return undefined}}
+function copyDatasets(datasets){return datasets.map(ds=>{const d={data:Array.from(ds.data),label:ds.label||''};['backgroundColor','borderColor','borderWidth','borderRadius','borderDash','type','tension','fill','pointRadius','pointHitRadius','pointHoverRadius','pointBackgroundColor','yAxisID','hoverBackgroundColor'].forEach(p=>{if(ds[p]!==undefined)try{d[p]=Array.isArray(ds[p])?ds[p].map(extractVal):extractVal(ds[p])}catch(e){}});return d})}
+function copyScales(src){if(!src)return undefined;const out={};for(const k of Object.keys(src)){try{out[k]=JSON.parse(JSON.stringify(src[k]))}catch(e){out[k]={}}}return out}
+function openLightbox(id){const s=document.getElementById(id);const c=Chart.getChart(s);if(!c)return;document.getElementById('lightbox').classList.add('active');const cv=document.getElementById('lightboxCanvas');cv.style.width='80vw';cv.style.height='65vh';if(lbChart){lbChart.destroy();lbChart=null}const data={labels:Array.from(c.data.labels),datasets:copyDatasets(c.data.datasets)};const opts={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{tooltip:{enabled:true,backgroundColor:'rgba(26,29,39,0.95)',titleColor:'#e4e6f0',bodyColor:'#e4e6f0',borderColor:'#6366f1',borderWidth:1,padding:12,cornerRadius:8,titleFont:{size:14},bodyFont:{size:13}},legend:{position:'bottom'}}};if(c.options.indexAxis)opts.indexAxis=c.options.indexAxis;const sc=copyScales(c.options.scales);if(sc){opts.scales=sc;if(sc.y&&sc.y.ticks)sc.y.ticks.callback=v=>typeof v==='number'?v+'%':v}setTimeout(()=>{try{lbChart=new Chart(cv,{type:c.config.type,data:data,options:opts})}catch(e){console.error('Lightbox chart error:',e)}},50)}
+function closeLightbox(e){if(e&&e.target!==document.getElementById('lightbox'))return;document.getElementById('lightbox').classList.remove('active');if(lbChart){lbChart.destroy();lbChart=null}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLightbox()});
+</script>
+
+<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:11px;border-top:1px solid var(--border);margin-top:16px">
+  Generated by Claude Code | Migii TOPIK GA4 Dashboard | Data: 01/01 – 31/01/2026<br>
+  Source: Google Analytics 4 | Report: 07 Apr 2026<br>
+  <a href="../ga4-glossary.html" style="color:var(--accent-light);text-decoration:none;font-size:12px">Glossary — Metric Definitions</a>
+</div>
+</body>
+</html>
