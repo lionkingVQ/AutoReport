@@ -875,6 +875,13 @@ def install(group: str) -> None:
                            capture_output=True, text=True)
         if r.returncode != 0:
             raise SystemExit(f"Đặt lịch lỗi: {r.stderr.strip()}")
+        # Mặc định Windows dừng tác vụ khi máy rút sạc: lượt đang chờ số Power BI (có thể tới 15:00) bị giết giữa
+        # chừng và báo cáo hôm đó không gửi (sự cố 23/12/2026). Cho chạy cả khi dùng pin + chạy bù khi máy thức dậy.
+        ps = (f"$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable "
+              f"-ExecutionTimeLimit (New-TimeSpan -Hours 12); Set-ScheduledTask -TaskName '{lbl}' -Settings $s | Out-Null")
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit(f"Chỉnh cài đặt lịch lỗi: {r.stderr.strip()}")
     elif sys.platform == "darwin":
         import os
         import plistlib
