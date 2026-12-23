@@ -1,0 +1,678 @@
+<title>Sổ Chi Marketing Mazii</title>
+<style>
+:root{
+  --bg:#F2F4F7; --surface:#FFFFFF; --surface-2:#FAFBFC;
+  --ink:#111823; --ink-2:#39424F; --muted:#68737F; --line:#D9DFE6; --line-2:#EAEEF2;
+  --brass:#96651B; --brass-soft:#F0E4CC;
+  --teal:#14615D; --teal-soft:#D8EAE7;
+  --clay:#9A3D2B; --clay-soft:#F4DCD6;
+  --amber:#96700C; --amber-soft:#F6E8C4;
+  --grid:#E4E9EF; --shadow:0 1px 2px rgba(17,24,35,.05), 0 8px 24px -16px rgba(17,24,35,.18);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Segoe UI Mono",Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1117; --surface:#141B24; --surface-2:#101720;
+    --ink:#E6EBF1; --ink-2:#C0C9D4; --muted:#8B97A5; --line:#232E3A; --line-2:#1B242E;
+    --brass:#D9A94F; --brass-soft:#3A2E14;
+    --teal:#57C0B5; --teal-soft:#0F2E2C;
+    --clay:#E08A72; --clay-soft:#331A14;
+    --amber:#E3B44F; --amber-soft:#33280E;
+    --grid:#1F2833; --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1117; --surface:#141B24; --surface-2:#101720;
+  --ink:#E6EBF1; --ink-2:#C0C9D4; --muted:#8B97A5; --line:#232E3A; --line-2:#1B242E;
+  --brass:#D9A94F; --brass-soft:#3A2E14;
+  --teal:#57C0B5; --teal-soft:#0F2E2C;
+  --clay:#E08A72; --clay-soft:#331A14;
+  --amber:#E3B44F; --amber-soft:#33280E;
+  --grid:#1F2833; --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1120px; margin:0 auto; padding:0 24px 96px}
+@media(max-width:640px){ .wrap{padding:0 16px 64px} }
+
+/* ---- masthead ---- */
+.mast{padding:56px 0 28px; border-bottom:2px solid var(--ink)}
+.eyebrow{font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+h1{font-family:var(--serif); font-weight:600; font-size:clamp(30px,5vw,50px); line-height:1.08; margin:12px 0 14px; text-wrap:balance; letter-spacing:-.01em}
+.dek{max-width:64ch; color:var(--ink-2); font-size:17px; margin:0}
+.meta{display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:20px; font-family:var(--mono); font-size:11.5px; color:var(--muted); letter-spacing:.02em}
+.meta b{color:var(--ink-2); font-weight:600}
+
+/* ---- verdict strip ---- */
+.verdict{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin:28px 0 8px; border-radius:3px; overflow:hidden}
+.vcell{background:var(--surface); padding:16px 18px}
+.vlab{font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted)}
+.vnum{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:clamp(22px,3.2vw,29px); font-weight:600; margin-top:6px; letter-spacing:-.02em}
+.vsub{font-family:var(--mono); font-size:11.5px; font-variant-numeric:tabular-nums; color:var(--muted); margin-top:3px}
+.dn{color:var(--clay)} .up{color:var(--teal)} .fl{color:var(--amber)}
+
+/* ---- sections ---- */
+section{padding-top:52px}
+.shead{display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:22px; flex-wrap:wrap}
+.snum{font-family:var(--mono); font-size:11px; color:var(--brass); letter-spacing:.12em; font-weight:600}
+h2{font-family:var(--serif); font-weight:600; font-size:clamp(21px,2.8vw,27px); margin:0; letter-spacing:-.01em}
+.stag{font-family:var(--mono); font-size:11px; color:var(--muted); margin-left:auto}
+.lede{max-width:70ch; color:var(--ink-2); margin:0 0 20px; font-size:15.5px}
+
+.card{background:var(--surface); border:1px solid var(--line); border-radius:4px; padding:20px; box-shadow:var(--shadow)}
+.grid2{display:grid; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); gap:16px}
+.scroll{overflow-x:auto; -webkit-overflow-scrolling:touch}
+
+/* ---- tables ---- */
+table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:560px}
+th,td{padding:9px 12px; text-align:right; border-bottom:1px solid var(--line-2); white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--mono); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); vertical-align:bottom}
+tbody td{font-family:var(--mono); font-variant-numeric:tabular-nums}
+tbody td:first-child{font-family:var(--sans); font-weight:600}
+tbody tr:last-child td{border-bottom:none}
+tr.total td{border-top:1px solid var(--line); font-weight:700; background:var(--surface-2)}
+
+/* ---- chips ---- */
+.chip{display:inline-flex; align-items:center; gap:5px; font-family:var(--mono); font-size:10.5px; font-weight:600; letter-spacing:.04em; padding:2px 7px; border-radius:2px; text-transform:uppercase}
+.c-good{background:var(--teal-soft); color:var(--teal)}
+.c-watch{background:var(--amber-soft); color:var(--amber)}
+.c-act{background:var(--clay-soft); color:var(--clay)}
+.c-flat{background:var(--line-2); color:var(--muted)}
+
+/* ---- controls ---- */
+.ctrls{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px}
+button.seg{font-family:var(--mono); font-size:11.5px; letter-spacing:.05em; padding:6px 12px; border:1px solid var(--line); background:var(--surface); color:var(--ink-2); border-radius:2px; cursor:pointer; transition:background .12s,border-color .12s,color .12s}
+button.seg:hover{border-color:var(--brass); color:var(--ink)}
+button.seg[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink)}
+button.seg:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+
+/* ---- charts ---- */
+.chartbox{position:relative}
+svg{display:block; width:100%; height:auto; overflow:visible}
+.axl{font-family:var(--mono); font-size:9.5px; fill:var(--muted)}
+.gl{stroke:var(--grid); stroke-width:1}
+.zl{stroke:var(--muted); stroke-width:1; stroke-dasharray:2 3}
+.ct{font-family:var(--mono); font-size:10px; fill:var(--ink-2)}
+
+/* small multiples */
+.sm{display:grid; grid-template-columns:repeat(auto-fit,minmax(238px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:4px; overflow:hidden}
+.smc{background:var(--surface); padding:14px 14px 10px}
+.smh{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:2px}
+.smt{font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:.03em}
+.smb{font-family:var(--mono); font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.smn{font-family:var(--mono); font-size:10px; color:var(--muted); margin-top:4px; display:flex; justify-content:space-between}
+
+/* heat */
+.heat td.h{color:var(--ink); font-weight:600; border-radius:2px}
+
+/* legend */
+.leg{display:flex; gap:16px; flex-wrap:wrap; font-family:var(--mono); font-size:10.5px; color:var(--muted); margin-top:12px}
+.leg i{display:inline-block; width:10px; height:10px; border-radius:1px; margin-right:5px; vertical-align:-1px}
+
+.note{font-family:var(--mono); font-size:11.5px; color:var(--muted); line-height:1.65; margin-top:12px}
+.callout{border-left:3px solid var(--brass); background:var(--surface-2); padding:14px 16px; margin:18px 0; border-radius:0 3px 3px 0}
+.callout p{margin:0; font-size:14.5px; color:var(--ink-2)}
+.callout b{color:var(--ink)}
+footer{margin-top:64px; padding-top:20px; border-top:1px solid var(--line); font-family:var(--mono); font-size:11px; color:var(--muted); line-height:1.8}
+@media (prefers-reduced-motion:reduce){*{transition:none !important; animation:none !important}}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">Mazii · Báo cáo nội bộ · 17/08/2026 · bản 2</div>
+  <h1>Bơm thêm tiền vào quảng cáo, tiền có quay lại không</h1>
+  <p class="dek">19 tháng chi tiêu và doanh thu của bốn thị trường lõi. Bản 1 đo hiệu quả bằng giá mỗi lượt cài đặt; bản này đo bằng doanh thu — vì chính dữ liệu cho thấy hai thứ đó không đi cùng nhau.</p>
+  <div class="meta">
+    <span><b>Kỳ</b> 01/01/2025 → 08/08/2026</span>
+    <span><b>Thị trường</b> JP · VN · TW · ID (92,1% doanh thu)</span>
+    <span><b>Doanh thu</b> Transfer only — loại Admob và Web</span>
+    <span><b>Yêu cầu bởi</b> Leader MKT · LuongTD</span>
+  </div>
+</header>
+
+<div class="verdict" id="verdict"></div>
+<p class="note">So với cùng kỳ năm trước (T1–T7/2025). Tiền: triệu VND.</p>
+
+<section id="s1">
+  <div class="shead"><span class="snum">01</span><h2>Đợt scale gần nhất mua được gì</h2><span class="stag">T1/2026 → T7/2026</span></div>
+  <p class="lede">Đọc từ trên xuống là đi hết phễu: tiền vào, lượt cài đặt, giá mỗi lượt, tỷ lệ chuyển đổi, giá trị mỗi đơn, số đơn, doanh thu. Ô xanh là cải thiện, ô đỏ là đi xuống. Điều đáng chú ý không nằm ở hàng đầu mà ở khoảng cách giữa hàng đầu và hàng cuối.</p>
+  <div class="card scroll"><table id="t-funnel"></table></div>
+  <div class="callout" id="cal-funnel"></div>
+</section>
+
+<section id="s2">
+  <div class="shead"><span class="snum">02</span><h2>Loại trừ mùa vụ</h2><span class="stag">T1–T3 → T4–T7, năm nay so năm ngoái</span></div>
+  <p class="lede">Doanh thu có nhịp mùa riêng ở từng thị trường — JLPT tháng 7 ở Nhật, Tết ở Việt Nam. Cách kiểm sạch nhất là so cùng một bước chuyển mùa của năm nay với năm ngoái. Cột cuối là phần doanh thu chênh so với quy luật.</p>
+  <div class="card chartbox"><div id="seasonchart"></div></div>
+  <div class="card scroll" style="margin-top:16px"><table id="t-season"></table></div>
+</section>
+
+<section id="s3">
+  <div class="shead"><span class="snum">03</span><h2>Tiền mới thực ra chảy vào đâu</h2><span class="stag">chia theo mục tiêu chiến dịch</span></div>
+  <p class="lede">Không phải mọi đồng quảng cáo đều đi mua lượt cài đặt. Phần tăng nhiều nhất trong bảy tháng qua nằm ở nhóm chiến dịch <b>không đặt mục tiêu cài đặt</b> — TikTok toàn bộ, Meta phần lớn. Đây đúng là khoản không nối được với doanh thu bằng bất kỳ cách nào.</p>
+  <div class="sm" id="objsplit"></div>
+  <div class="callout" id="cal-obj"></div>
+</section>
+
+<section id="s3b">
+  <div class="shead"><span class="snum">04</span><h2>Chiến dịch gắn link store — đường đi thật, đo tới nơi</h2><span class="stag">iOS · theo tháng 2026</span></div>
+  <p class="lede">Các chiến dịch mục tiêu tương tác và traffic đều gắn link store, nên chúng <b>có</b> đẩy người vào trang app. Cửa hàng iOS ghi nhận riêng nguồn “từ app khác” và “từ trình duyệt”, theo ngày và tách theo thị trường — nên đường đi này đo được, không phải suy đoán.</p>
+  <div class="card chartbox"><div id="flowchart"></div></div>
+  <div class="card scroll" style="margin-top:16px"><table id="t-flow"></table></div>
+  <div class="callout" id="cal-flow"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="card scroll"><div class="smt" style="margin-bottom:12px">Giá mỗi lượt cài đặt theo hai đường</div><table id="t-costcmp"></table></div>
+    <div class="card scroll"><div class="smt" style="margin-bottom:12px">Trong nhóm không mua cài đặt, loại mục tiêu quyết định tất cả</div><table id="t-objmix"></table></div>
+  </div>
+  <div class="card scroll" style="margin-top:16px"><div class="smt" style="margin-bottom:12px">Điểm phải công bằng — khoản này lại bám doanh thu tốt hơn</div><table id="t-corr2"></table></div>
+  <p class="note">Giới hạn: chỉ đo được phía iOS. TikTok tại Nhật tạo 149.518 lượt bấm trong khi cửa hàng iOS chỉ ghi 85.800 lượt vào từ link ngoài cho cả 7 tháng — phần lớn lưu lượng đổ về Android, mà Google Play gộp “quảng cáo và giới thiệu” thành một rổ chung, không tách theo thị trường. Phần Android chưa đo được.</p>
+</section>
+
+<section id="s4">
+  <div class="shead"><span class="snum">05</span><h2>Gán doanh thu cho từng kênh — làm được tới đâu</h2><span class="stag">tuần · n=60–79</span></div>
+  <p class="lede">Đã thử ba cách độc lập. Cột bên phải là phần biến động doanh thu mà mô hình giải thích được — con số này mới là câu trả lời thật, và nó nói rằng hiện chưa gán được.</p>
+  <div class="card scroll"><table id="t-attrib"></table></div>
+  <div class="callout"><p><b>Nguyên nhân gốc:</b> đơn hàng trong sổ <b>không mang nhãn nguồn thu hút</b>. Không có nhãn đó thì mọi con số theo kênh chỉ là suy từ tương quan, mà tương quan ở mức tuần bị nhiễu áp đảo. Đây không phải “thiếu data” chung chung — nó chỉ đúng một thứ cụ thể, và có hai đường lấp: Product gắn nguồn vào đơn hàng, hoặc chạy test tắt chi có đối chứng (mục 10).</p></div>
+</section>
+
+<section id="s5">
+  <div class="shead"><span class="snum">06</span><h2>Install có kéo theo tiền không</h2><span class="stag">tuần · n=65 mỗi thị trường</span></div>
+  <p class="lede">Tiền mua được lượt cài đặt ở cả bốn thị trường. Nhưng lượt cài đặt không kéo theo doanh thu ở bất kỳ mốc trễ nào trong 12 tuần — kể cả khi gộp 8 tuần để bắt quyết định mua chậm của gói Vĩnh viễn.</p>
+  <div class="card scroll"><table class="heat" id="t-corr"></table></div>
+  <div class="leg">
+    <span><i style="background:var(--teal)"></i>quan hệ thuận</span>
+    <span><i style="background:var(--line-2)"></i>không có quan hệ</span>
+    <span><i style="background:var(--clay)"></i>quan hệ nghịch</span>
+  </div>
+  <div class="callout"><p><b>Đọc ra:</b> chuỗi “chi → lượt cài đặt” chắc chắn (0,61–0,83). Chuỗi “lượt cài đặt → tiền” đứt. Ở Đài Loan và Indonesia, tăng lượt cài đặt trả phí còn kéo tỷ lệ chuyển đổi xuống (−0,44 và −0,39). <b>Không thấy dấu hiệu quảng cáo ăn thịt organic</b> — hệ số đều dương nhẹ.<br><br><b>Cách đọc thận trọng với các ô âm:</b> hệ số âm không có nghĩa quảng cáo làm giảm doanh thu — nhiều khả năng phản ánh việc ngân sách được giữ hoặc tăng đúng lúc doanh thu đang đi xuống. Kết luận rút ra là <b>không tìm thấy quan hệ dương</b>, không phải quảng cáo phản tác dụng.</p></div>
+</section>
+
+<section id="s6">
+  <div class="shead"><span class="snum">07</span><h2>Bơm thêm tiền thì được thêm bao nhiêu lượt cài đặt</h2><span class="stag">tuần · đã khử thời gian</span></div>
+  <p class="lede">Bản 1 xếp hạng kênh bằng độ dốc tính trên mức chi tuyệt đối — cách đó lẫn với thời gian, vì các tuần chi thấp hầu hết nằm ở 2025 còn tuần chi cao nằm ở 2026, mà mặt bằng giá 2026 vốn đã đắt hơn 16,9%. Bảng dưới chỉ dùng biến thiên trong cùng một tháng.</p>
+  <div class="sm" id="curves"></div>
+  <p class="note">Chấm là một tuần. Đường liền là độ dốc sau khi khử thời gian, đường đứt là mốc “chi gấp đôi được gấp đôi lượt cài đặt”. Khoảng trong ngoặc là khoảng tin cậy 80%.</p>
+  <div class="callout"><p><b>Sau khi khử thời gian, chỉ còn một kết luận đứng vững:</b> Apple Search Ads tại Đài Loan bão hoà thật (0,36, khoảng tin cậy 0,29–0,42, trên 79 tuần). Ba khuyến nghị của bản 1 đã bị gỡ: Apple Search Ads tại Nhật thực ra 0,69 — ngang Google; Google Indonesia 0,79; và kết luận “Meta Việt Nam bão hoà” là đọc nhầm hai tuần máy học ngay sau khi bật lại chiến dịch đã tắt 13 tháng — từ 16/06/2026 giá mỗi lượt cài đặt ổn định ở 2.969–6.737đ.</p></div>
+</section>
+
+<section id="s7">
+  <div class="shead"><span class="snum">08</span><h2>Booking và Branding</h2><span class="stag">76 quan sát tháng × thị trường</span></div>
+  <p class="lede">Hai khoản này không có gắn thẻ chuyển đổi nên chỉ đo được gián tiếp. Với cách ghi nhận hiện tại — ngày ghi sổ là ngày chứng từ, không phải ngày chiến dịch chạy — Booking cho tín hiệu dương yếu, Branding không cho tín hiệu dương nào.</p>
+  <div class="grid2">
+    <div class="card"><div class="smt" style="margin-bottom:12px">Quy mô so với chi quảng cáo</div><div id="bkbar"></div></div>
+    <div class="card scroll"><div class="smt" style="margin-bottom:12px">Tương quan với kết quả</div><table id="t-bk"></table></div>
+  </div>
+  <div class="callout"><p><b>Không kết luận Branding gây hại.</b> Hai cách đọc khác chưa loại trừ được: ngày ghi sổ lệch khỏi ngày chạy thật, và Branding thường được bơm vào đúng tháng chỉ số đang xuống. Điều kết luận được: khoản này <b>không đo được</b> với dữ liệu hiện có, trong khi đã tăng 96,1% so với nửa cuối 2025.</p></div>
+</section>
+
+<section id="s8">
+  <div class="shead"><span class="snum">09</span><h2>Tiền thực sự đang đến từ đâu</h2><span class="stag">ngoài quảng cáo</span></div>
+  <p class="lede">Cả kỳ, thứ duy nhất kéo doanh thu lên là giá trị mỗi đơn (+17,5% so với năm trước), không phải lượng user (−26,5%). Nguồn gốc là cơ cấu gói — và đây là đòn bẩy không tốn thêm đồng ngân sách nào.</p>
+  <div class="grid2">
+    <div class="card scroll"><div class="smt" style="margin-bottom:12px">Nếu nâng tỷ trọng gói Vĩnh viễn lên bằng Việt Nam</div><table id="t-packup"></table></div>
+    <div class="card"><div class="smt" style="margin-bottom:12px">Phần user mất đi đến từ đâu</div><div id="orgchart"></div></div>
+  </div>
+  <div class="sm" id="packmix" style="margin-top:16px"></div>
+  <p class="note">Chỉ hiện các gói chiếm từ 3% số đơn trở lên. Gói AI đang lên rõ nhất ở Đài Loan: gói 1 năm + AI từ 6,1% lên 12,5% số đơn.</p>
+</section>
+
+<section id="s9">
+  <div class="shead"><span class="snum">10</span><h2>Test cần chạy để lần đầu đo được</h2><span class="stag">3 tuần</span></div>
+  <p class="lede">Đây là việc duy nhất phá được thế bế tắc ở mục 05. Không có nó thì mọi con số theo kênh vẫn chỉ là suy đoán, dù dữ liệu có nhiều thêm bao nhiêu.</p>
+  <div class="card scroll"><table id="t-test"></table></div>
+</section>
+
+<section id="s10">
+  <div class="shead"><span class="snum">11</span><h2>Cảnh báo đo lường</h2><span class="stag">kênh tự báo ÷ sổ sách</span></div>
+  <p class="lede">Trước khi dùng bất kỳ số chi tiêu theo kênh nào, đọc biểu đồ này. Tỷ lệ bằng 1 nghĩa là số nền tảng tự báo khớp sổ. Từ tháng 4/2026 xuất hiện chênh lệch hệ thống 13–17%, toàn bộ nằm ở Meta.</p>
+  <div class="card chartbox"><div id="recon"></div></div>
+  <div class="callout"><p><b>Hệ quả:</b> mọi phép tính chi phí và hiệu quả theo kênh từ tháng 4/2026 trở đi phải lấy sổ sách làm chuẩn. Xu hướng nội bộ trong dữ liệu Meta vẫn dùng được vì sai lệch mang tính tỷ lệ. Google Ads khớp sổ tuyệt đối — kiểm chứng ở Indonesia, lệch dưới 0,01%.</p></div>
+</section>
+
+<section id="s11">
+  <div class="shead"><span class="snum">12</span><h2>Việc cần chốt</h2><span class="stag">xếp theo độ chắc của bằng chứng</span></div>
+  <p class="lede">Mỗi việc kèm thước đo nghiệm thu bằng doanh thu, và điều kiện để biết mình đã kết luận sai.</p>
+  <div class="card scroll"><table id="t-act"></table></div>
+</section>
+
+<footer>
+  Nguồn: BusMetrics theo ngày 8 cặp thị trường×nền tảng (01/01/2025–08/08/2026) · paid_ads_all_cleaned (tới 08/08/2026) · Sales Package Structure.<br>
+  Phạm vi: Transfer = IAP + Purchase Mobile, loại Admob và Web. Booking/Branding lấy một lần mỗi thị trường (sổ ghi lặp trên từng nền tảng).<br>
+  Bản 2 — viết lại sau phản biện nội bộ: gỡ 3/7 khuyến nghị của bản 1, đổi toàn bộ thước đo nghiệm thu từ giá mỗi lượt cài đặt sang doanh thu.<br>
+  Báo cáo chữ kèm theo: Reports/Business/global/2026/08/global_business_all_20260817_cost-effectiveness_2025-2026YTD.md
+</footer>
+</div>
+
+<script id="D" type="application/json">__DATA__</script>
+<script>
+(function(){
+"use strict";
+const D=JSON.parse(document.getElementById("D").textContent);
+const MK=["JP","VN","TW","ID"];
+const MKN={JP:"Nhật Bản",VN:"Việt Nam",TW:"Đài Loan",ID:"Indonesia"};
+const CHN={facebook:"Meta",google:"Google Ads","apple search":"Apple Search Ads",tiktok:"TikTok"};
+const nf=(v,d=1)=>v==null||isNaN(v)?"—":v.toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const ni=v=>v==null||isNaN(v)?"—":Math.round(v).toLocaleString("vi-VN");
+const pct=v=>v==null||isNaN(v)?"—":(v>0?"+":"")+nf(v,1)+"%";
+const NS="http://www.w3.org/2000/svg";
+const svgTags=new Set(["svg","g","rect","line","circle","text","path","polyline","title"]);
+const el=(t,a,h)=>{const e=svgTags.has(t)?document.createElementNS(NS,t):document.createElement(t);
+  for(const k in a||{})e.setAttribute(k,a[k]); if(h!=null)e.textContent=h; return e;};
+const SVG=(w,h)=>el("svg",{viewBox:`0 0 ${w} ${h}`,preserveAspectRatio:"xMidYMid meet",role:"img"});
+const tint=(v,cap,pos)=>{const a=Math.min(Math.abs(v)/cap,1);
+  return `color-mix(in srgb, var(${pos?"--teal":"--clay"}) ${Math.round(a*42)}%, transparent)`;};
+
+/* ---------- verdict ---------- */
+const inR=(p,a,b)=>p>=a&&p<=b;
+const agg=r=>r.reduce((o,x)=>{for(const k of["tr","ads","bk","br","me","ua","uo","u","don"])o[k]+=x[k];return o;},
+  {tr:0,ads:0,bk:0,br:0,me:0,ua:0,uo:0,u:0,don:0});
+const sel=(w,mk)=>D.monthly.filter(r=>inR(r.p,w[0],w[1])&&(!mk||r.m===mk));
+const Y25=["2025-01","2025-07"],POP=["2025-06","2025-12"],Y26=["2026-01","2026-07"];
+const A26=agg(sel(Y26)),APOP=agg(sel(POP)),A25=agg(sel(Y25));
+const chg=(a,b)=>b?(a/b-1)*100:null;
+(function(){
+  const g=document.getElementById("verdict");
+  const net26=A26.tr-A26.me,net25=A25.tr-A25.me;
+  const ltv26=A26.tr*1e6/A26.u,ltv25=A25.tr*1e6/A25.u;
+  [["Doanh thu",nf(A26.tr,0),chg(A26.tr,A25.tr),"triệu VND",false,false],
+   ["Chi marketing",nf(A26.me,0),chg(A26.me,A25.me),"triệu VND",false,true],
+   ["Lợi nhuận ròng",nf(net26,0),chg(net26,net25),"triệu VND",false,false],
+   ["Me/Re",nf(A26.me/A26.tr*100,1)+"%",(A26.me/A26.tr-A25.me/A25.tr)*100,"điểm phần trăm",true,true],
+   ["Giá trị mỗi user",ni(ltv26),chg(ltv26,ltv25),"VND",false,false]
+  ].forEach(([lab,val,d,unit,ppt,inv])=>{
+    const c=el("div",{class:"vcell"});
+    c.appendChild(el("div",{class:"vlab"},lab));
+    c.appendChild(el("div",{class:"vnum"},val));
+    const good=inv?d<0:d>0;
+    c.appendChild(el("div",{class:"vsub "+(inv&&d>0?"fl":good?"up":"dn")},
+      (ppt?((d>0?"+":"")+nf(d,1)+" ppt"):pct(d))+" so năm trước · "+unit));
+    g.appendChild(c);
+  });
+})();
+
+/* ---------- 01 funnel ---------- */
+(function(){
+  const R=[["Chi mua lượt cài đặt (triệu)","chi_inst",0,false,1],
+           ["Lượt cài đặt trả phí","ua",0,false,0],
+           ["Giá mỗi lượt cài đặt (VND)","cpi",0,true,0],
+           ["Tổng lượt cài đặt","u",0,false,0],
+           ["— trong đó organic","uo",0,false,0],
+           ["Tỷ lệ chuyển đổi","cr",0,false,2],
+           ["Giá trị mỗi đơn (VND)","arppu",0,false,0],
+           ["Số đơn","don",0,false,0],
+           ["Doanh thu (triệu)","tr",0,false,1]];
+  let h="<thead><tr><th>T1/2026 → T7/2026</th>"+MK.map(m=>`<th>${MKN[m]}</th>`).join("")+"</tr></thead><tbody>";
+  R.forEach(([lab,k,,inv,dec])=>{
+    const big=lab==="Số đơn"||lab==="Doanh thu (triệu)";
+    h+=`<tr${big?' class="total"':''}><td>${lab}</td>`;
+    MK.forEach(m=>{
+      const f=D.funnel.find(x=>x.m===m), [a,b]=f[k], d=chg(b,a);
+      const good=inv?d<0:d>0;
+      const cell=(k==="cr")?`${nf(a,2)}% → ${nf(b,2)}%`:(dec===1?`${nf(a,1)} → ${nf(b,1)}`:`${ni(a)} → ${ni(b)}`);
+      h+=`<td style="background:${Math.abs(d)<3?"transparent":tint(d,60,good)}">${cell}<br><span style="font-size:11px;color:var(--muted)">${pct(d)}</span></td>`;
+    });
+    h+="</tr>";
+  });
+  document.getElementById("t-funnel").innerHTML=h+"</tbody>";
+  const vn=D.funnel.find(x=>x.m==="VN"),jp=D.funnel.find(x=>x.m==="JP"),id=D.funnel.find(x=>x.m==="ID");
+  document.getElementById("cal-funnel").innerHTML=
+   `<p><b>Việt Nam là ca rõ nhất:</b> chi mua lượt cài đặt ${pct(chg(vn.chi_inst[1],vn.chi_inst[0]))}, lượt cài đặt trả phí ${pct(chg(vn.ua[1],vn.ua[0]))} — nhưng tỷ lệ chuyển đổi ${pct(chg(vn.cr[1],vn.cr[0]))}, giá trị mỗi đơn ${pct(chg(vn.arppu[1],vn.arppu[0]))}, số đơn ${pct(chg(vn.don[1],vn.don[0]))} và doanh thu <b>${pct(chg(vn.tr[1],vn.tr[0]))}</b>. Tiền mua thêm được người dùng, người dùng thêm không mua gì.<br><br>
+   <b>Nhật Bản khác kiểu:</b> chi mua lượt cài đặt ${pct(chg(jp.chi_inst[1],jp.chi_inst[0]))} nhưng lượt cài đặt trả phí <b>đứng yên tuyệt đối</b> (${ni(jp.ua[0])} → ${ni(jp.ua[1])}). Toàn bộ tiền tăng thêm bị hấp thụ vào giá thầu. Tổng lượt cài đặt vẫn giảm ${pct(chg(jp.u[1],jp.u[0]))} vì phần organic mất ${pct(chg(jp.uo[1],jp.uo[0]))} — tỷ lệ chuyển đổi Nhật “tăng” 48,7% chỉ vì mẫu số co lại, không phải cải thiện thật.<br><br>
+   <b>Indonesia:</b> lượt cài đặt ${pct(chg(id.u[1],id.u[0]))} với giá rẻ nhất hệ thống (911đ) nhưng số đơn ${pct(chg(id.don[1],id.don[0]))} — nút thắt nằm trong ứng dụng, không nằm ở nguồn người dùng.</p>`;
+})();
+
+/* ---------- 02 season ---------- */
+(function(){
+  const W=940,H=210,L=112,R=150,T=16,B=28;
+  const s=SVG(W,H); s.setAttribute("aria-label","So sánh bước chuyển mùa năm nay và năm ngoái");
+  const vals=D.season.flatMap(r=>[r.g25,r.g26]);
+  const lo=Math.min(...vals,-30),hi=Math.max(...vals,45);
+  const x=v=>L+(W-L-R)*(v-lo)/(hi-lo), rowH=(H-T-B)/4;
+  s.appendChild(el("line",{x1:x(0),x2:x(0),y1:T,y2:H-B,class:"zl"}));
+  [-30,-15,0,15,30,45].filter(v=>v>=lo&&v<=hi).forEach(v=>{
+    s.appendChild(el("text",{x:x(v),y:H-10,"text-anchor":"middle",class:"axl"},(v>0?"+":"")+v+"%"));});
+  D.season.forEach((r,i)=>{
+    const y=T+rowH*i+8;
+    s.appendChild(el("text",{x:L-12,y:y+18,"text-anchor":"end",class:"ct"},MKN[r.m]));
+    [[r.g25,"var(--line)","quy luật 2025"],[r.g26,r.ppt<0?"var(--clay)":"var(--teal)","thực tế 2026"]].forEach(([v,col],k)=>{
+      const x0=Math.min(x(0),x(v)),w=Math.abs(x(v)-x(0));
+      s.appendChild(el("rect",{x:x0,y:y+k*14,width:Math.max(w,1.5),height:11,fill:col,rx:1}));
+      s.appendChild(el("text",{x:(v>=0?x(v)+5:x0-5),y:y+k*14+9,"text-anchor":v>=0?"start":"end",class:"ct"},(v>0?"+":"")+nf(v,1)+"%"));});
+    s.appendChild(el("text",{x:W-R+58,y:y+18,class:"ct",fill:r.ppt<0?"var(--clay)":"var(--teal)",
+      "font-weight":"700"},(r.ppt>0?"+":"")+nf(r.ppt,1)+" ppt"));
+  });
+  document.getElementById("seasonchart").appendChild(s);
+  const leg=el("div",{class:"leg"});
+  leg.innerHTML='<span><i style="background:var(--line)"></i>quy luật cùng bước chuyển năm 2025</span><span><i style="background:var(--clay)"></i>thực tế 2026</span><span>cột phải: chênh lệch, tính bằng điểm phần trăm</span>';
+  document.getElementById("seasonchart").appendChild(leg);
+
+  let h="<thead><tr><th>Thị trường</th><th>Δ chi quảng cáo</th><th>Δ Booking+Branding</th><th>Quy luật 2025</th><th>Thực tế 2026</th><th>Chênh</th><th>Doanh thu chênh so quy luật</th></tr></thead><tbody>";
+  [...D.season].sort((a,b)=>a.ppt-b.ppt).forEach(r=>{
+    h+=`<tr><td>${MKN[r.m]}</td><td>${r.dads>0?"+":""}${nf(r.dads,1)}</td><td>${r.dbk>0?"+":""}${nf(r.dbk,1)}</td>
+    <td>${pct(r.g25)}</td><td>${pct(r.g26)}</td>
+    <td style="background:${tint(r.ppt,50,r.ppt>0)};font-weight:700">${(r.ppt>0?"+":"")+nf(r.ppt,1)} ppt</td>
+    <td style="background:${tint(r.lift,130,r.lift>0)};font-weight:700">${(r.lift>0?"+":"")+nf(r.lift,1)} tr/tháng</td></tr>`;});
+  document.getElementById("t-season").innerHTML=h+"</tbody>";
+})();
+
+/* ---------- 03 objective split ---------- */
+(function(){
+  const host=document.getElementById("objsplit");
+  const max=Math.max(...D.objsplit.map(r=>r.inst+r.non));
+  MK.forEach(m=>{
+    const c=el("div",{class:"smc"});
+    c.appendChild(el("div",{class:"smt",style:"margin-bottom:10px"},MKN[m]));
+    const chs=[...new Set(D.objsplit.filter(r=>r.m===m).map(r=>r.c))];
+    const W=250,H=Math.max(chs.length*34+24,60),L=76,R=8;
+    const s=SVG(W,H);
+    chs.forEach((ch,i)=>{
+      const y=i*34+4;
+      s.appendChild(el("text",{x:L-8,y:y+16,"text-anchor":"end",class:"ct"},CHN[ch]||ch));
+      ["T1","T7"].forEach((t,k)=>{
+        const r=D.objsplit.find(z=>z.m===m&&z.c===ch&&z.t===t)||{inst:0,non:0};
+        const sc=(W-L-R)/max, yy=y+k*13;
+        s.appendChild(el("rect",{x:L,y:yy,width:Math.max(r.inst*sc,r.inst>0?1.5:0),height:10,fill:"var(--ink-2)",rx:1}));
+        s.appendChild(el("rect",{x:L+r.inst*sc,y:yy,width:Math.max(r.non*sc,r.non>0?1.5:0),height:10,fill:"var(--clay)",rx:1}));
+        s.appendChild(el("text",{x:L+(r.inst+r.non)*sc+5,y:yy+9,class:"ct"},t+" "+nf(r.inst+r.non,1)));
+      });
+    });
+    c.appendChild(s);
+    host.appendChild(c);
+  });
+  const leg=el("div",{class:"leg",style:"padding:0 14px 12px"});
+  leg.innerHTML='<span><i style="background:var(--ink-2)"></i>mục tiêu cài đặt</span><span><i style="background:var(--clay)"></i>không đặt mục tiêu cài đặt</span><span>triệu VND/tháng · hàng trên T1/2026, hàng dưới T7/2026</span>';
+  host.appendChild(leg);
+  const jp=D.funnel.find(x=>x.m==="JP"),vn=D.funnel.find(x=>x.m==="VN");
+  document.getElementById("cal-obj").innerHTML=
+   `<p>Chi <b>không đặt mục tiêu cài đặt</b> ở Nhật đi từ ${nf(jp.chi_non[0],1)} lên ${nf(jp.chi_non[1],1)} triệu/tháng, ở Việt Nam từ ${nf(vn.chi_non[0],1)} lên ${nf(vn.chi_non[1],1)} triệu/tháng. Cộng với Booking và Branding, Việt Nam đang có khoảng <b>32 triệu/tháng</b> và Nhật <b>33 triệu/tháng</b> chi marketing không nối được với bất kỳ kết quả đo được nào. Đài Loan và Indonesia không có khoản này — toàn bộ chi đều đặt mục tiêu cài đặt.</p>`;
+})();
+
+/* ---------- 04 store flow ---------- */
+(function(){
+  const F=D.storeflow, months=[...new Set(F.map(r=>r.t))].sort();
+  const host=document.getElementById("flowchart");
+  const W=980,H=260,L=52,R=62,T=18,B=30, half=(W-L-R)/2-24;
+  const s=SVG(W,H); s.setAttribute("aria-label","Chi khong mua cai dat va luot vao trang store");
+  const jp=F.filter(r=>r.m==="JP"), vn=F.filter(r=>r.m==="VN");
+  [[jp,"Nhật Bản",0],[vn,"Việt Nam",1]].forEach(function(g){
+    const rows=g[0],lab=g[1],k=g[2];
+    const ox=L+k*(half+48);
+    const maxPv=Math.max.apply(null,rows.map(function(r){return r.pv;}))*1.12;
+    const maxChi=Math.max.apply(null,rows.map(function(r){return r.chi;}))*1.18;
+    const bw=half/months.length*0.5;
+    s.appendChild(el("text",{x:ox,y:T-4,class:"ct","font-weight":"700"},lab));
+    rows.forEach(function(r,i){
+      const x=ox+half*i/months.length+6;
+      const hp=(H-T-B-14)*r.pv/maxPv;
+      const rect=el("rect",{x:x,y:H-B-hp,width:bw,height:Math.max(hp,1),fill:"var(--brass)",opacity:".85"});
+      rect.appendChild(el("title",null,r.t+" · "+ni(r.pv)+" lượt vào store · "+nf(r.chi,1)+" triệu chi · tỷ lệ cài "+nf(r.cr,2)+"%"));
+      s.appendChild(rect);
+      s.appendChild(el("text",{x:x+bw/2,y:H-14,"text-anchor":"middle",class:"axl"},"T"+(+r.t.slice(5))));
+    });
+    const pts=rows.map(function(r,i){var x=ox+half*i/months.length+6+bw/2; return x+","+(H-B-(H-T-B-14)*r.chi/maxChi);}).join(" ");
+    s.appendChild(el("polyline",{points:pts,fill:"none",stroke:"var(--clay)","stroke-width":"2","stroke-linejoin":"round"}));
+    rows.forEach(function(r,i){var x=ox+half*i/months.length+6+bw/2;
+      s.appendChild(el("circle",{cx:x,cy:H-B-(H-T-B-14)*r.chi/maxChi,r:"2.6",fill:"var(--clay)"}));});
+    const last=rows[rows.length-1];
+    s.appendChild(el("text",{x:ox+half+4,y:H-B-(H-T-B-14)*last.pv/maxPv-4,class:"ct",fill:"var(--brass)"},ni(last.pv)));
+  });
+  host.appendChild(s);
+  const leg=el("div",{class:"leg"});
+  leg.innerHTML='<span><i style="background:var(--brass)"></i>lượt vào trang store từ link ngoài (cột)</span><span><i style="background:var(--clay)"></i>chi không mua cài đặt (đường)</span><span>hai trục chia thang riêng — hình để đọc hình dạng, số đọc ở bảng dưới</span>';
+  host.appendChild(leg);
+
+  let h="<thead><tr><th>Tháng 2026</th><th>Chi không mua cài đặt<br>(triệu VND)</th><th>Lượt vào trang store<br>từ link ngoài</th><th>Đồng mỗi lượt<br>vào store</th><th>Lượt cài đặt</th><th>Tỷ lệ xem → cài</th></tr></thead><tbody>";
+  ["JP","VN"].forEach(function(mk){
+    h+='<tr class="total"><td colspan="6" style="text-align:left">'+MKN[mk]+' · iOS</td></tr>';
+    F.filter(function(r){return r.m===mk;}).forEach(function(r){
+      const bad=r.cr!=null&&r.cr<2;
+      h+="<tr><td>T"+(+r.t.slice(5))+"</td><td>"+nf(r.chi,1)+"</td><td>"+ni(r.pv)+"</td><td>"+(r.per==null?"—":ni(r.per))+"</td><td>"+ni(r.iv)+"</td>"+
+      '<td style="background:'+(r.cr==null?"transparent":tint(bad?-1:1,1,!bad))+';font-weight:600">'+(r.cr==null?"—":nf(r.cr,2)+"%")+"</td></tr>";});
+  });
+  document.getElementById("t-flow").innerHTML=h+"</tbody>";
+
+  const j7=F.find(function(r){return r.m==="JP"&&r.t==="2026-07";}),j5=F.find(function(r){return r.m==="JP"&&r.t==="2026-05";});
+  document.getElementById("cal-flow").innerHTML=
+   "<p><b>Cơ chế có thật:</b> ở Nhật, chi tăng 16 lần thì lượt vào trang store từ link ngoài tăng <b>230 lần</b> ("+ni(j5.pv)+" lên "+ni(j7.pv)+" mỗi tháng). Ở Việt Nam, tương quan tuần giữa chi và lượt vào store là <b>+0,61</b>. Đây là bằng chứng trực tiếp rằng nhóm chiến dịch này đẩy được người vào trang app.<br><br>"+
+   "<b>Nhưng lưu lượng đó gần như không chuyển đổi:</b> tỷ lệ xem trang rồi cài đặt ở Nhật sụp từ <b>"+nf(j5.cr,1)+"%</b> xuống <b>"+nf(j7.cr,1)+"%</b> đúng lúc quy mô lên. Mua một lượt vào store chỉ tốn "+ni(j7.per)+"đ — nhưng người vào không cài.</p>";
+
+  let h2="<thead><tr><th>Thị trường</th><th>Qua chiến dịch<br>mua cài đặt</th><th>Qua link store của<br>chiến dịch khác</th><th>Chênh</th></tr></thead><tbody>";
+  D.costcmp.forEach(function(r){h2+="<tr><td>"+MKN[r.m]+"</td><td>"+ni(r.inst)+"đ</td><td style=\"color:var(--clay);font-weight:700\">"+ni(r.ext)+"đ</td><td style=\"font-weight:700\">đắt "+nf(r.ext/r.inst,1)+" lần</td></tr>";});
+  document.getElementById("t-costcmp").innerHTML=h2+"</tbody>";
+
+  let h3="<thead><tr><th>Loại mục tiêu</th><th>Chi (triệu)</th><th>Lượt bấm link</th><th>Đồng mỗi lượt bấm</th></tr></thead><tbody>";
+  D.objmix.forEach(function(r){const bad=r.per>10000;
+    h3+="<tr><td>"+r.o+"</td><td>"+nf(r.spend,1)+"</td><td>"+ni(r.clicks)+"</td><td style=\"background:"+tint(bad?-1:1,1,!bad)+";font-weight:700\">"+ni(r.per)+"đ</td></tr>";});
+  document.getElementById("t-objmix").innerHTML=h3+"</tbody>";
+
+  let h4="<thead><tr><th>Thị trường</th><th>Loại chi</th><th>→ Doanh thu<br>cùng tuần</th><th>→ Doanh thu<br>trễ 1 tuần</th><th>→ Doanh thu<br>trễ 2 tuần</th><th>→ Số đơn<br>trễ 1 tuần</th></tr></thead><tbody>";
+  D.corr2.forEach(function(r){
+    h4+='<tr><td rowspan="2">'+MKN[r.m]+'</td><td style="font-family:var(--sans)">mua cài đặt</td>'+
+      r.inst.map(function(v){return '<td style="background:'+tint(v,0.4,v>0)+'">'+nf(v,2)+"</td>";}).join("")+
+      '<td style="background:'+tint(r.inst_don,0.4,r.inst_don>0)+'">'+nf(r.inst_don,2)+"</td></tr>";
+    h4+='<tr><td style="font-family:var(--sans);font-weight:700">KHÔNG mua cài đặt</td>'+
+      r.non.map(function(v){return '<td style="background:'+tint(v,0.4,v>0)+';font-weight:700">'+nf(v,2)+"</td>";}).join("")+
+      '<td style="background:'+tint(r.non_don,0.4,r.non_don>0)+';font-weight:700">'+nf(r.non_don,2)+"</td></tr>";});
+  document.getElementById("t-corr2").innerHTML=h4+"</tbody>";
+})();
+
+/* ---------- 05 attribution attempts ---------- */
+(function(){
+  const rows=[
+    ["Hồi quy doanh thu 5 tuần theo chi từng kênh, riêng từng thị trường",
+     "Chỉ Google Việt Nam và Google/Meta Indonesia có khoảng tin cậy không chứa 0 — nhưng Google Việt Nam chi chỉ ~1 triệu/tuần nên hệ số rất không ổn định",
+     "1–12%","Không dùng được","c-act"],
+    ["Gộp 4 thị trường, khử yếu tố chung",
+     "Apple Search Ads +2,78đ trên mỗi đồng (có tín hiệu); Google −1,33đ, Meta −0,59đ, TikTok +0,57đ đều không phân biệt được với 0",
+     "20%","Hệ số Apple Search Ads nhiều khả năng chỉ phản ánh việc kênh này gắn với Nhật, thị trường biến động doanh thu lớn nhất","c-watch"],
+    ["So sánh trước–sau ở các tháng chỉ một kênh đổi hơn 30%",
+     "Cắt Apple Search Ads (3 lần): doanh thu −14,2% so với 3 thị trường còn lại. Meta tăng (10 lần): +4,5%; Meta cắt (7 lần): −3,5% — nhất quán hai chiều. Google tăng (5 lần): −10,9%",
+     "—","Số lần quan sát quá ít, chỉ dùng làm gợi ý","c-watch"]];
+  let h="<thead><tr><th>Cách làm</th><th>Kết quả</th><th>Giải thích được<br>bao nhiêu biến động</th><th>Dùng được không</th></tr></thead><tbody>";
+  rows.forEach(r=>{h+=`<tr>
+    <td style="white-space:normal;min-width:230px">${r[0]}</td>
+    <td style="font-family:var(--sans);white-space:normal;text-align:left;min-width:300px;color:var(--ink-2)">${r[1]}</td>
+    <td style="font-weight:700">${r[2]}</td>
+    <td style="font-family:var(--sans);white-space:normal;text-align:left;min-width:180px"><span class="chip ${r[4]}" style="margin-right:6px">${r[4]==="c-act"?"không":"gợi ý"}</span>${r[3]}</td></tr>`;});
+  document.getElementById("t-attrib").innerHTML=h+"</tbody>";
+})();
+
+/* ---------- 05 correlation heat ---------- */
+(function(){
+  const cols=[["Chi → lượt cài đặt trả phí","spend_ua"],["Lượt cài đặt trả phí → user organic","ua_org"],
+    ["Chi → doanh thu, cùng tuần","s_tr0"],["Chi → doanh thu, trễ 1 tuần","s_tr1"],
+    ["Chi → doanh thu, trễ 2 tuần","s_tr2"],["Chi → doanh thu, trễ 4 tuần","s_tr4"],
+    ["Chi → doanh thu, trễ 8 tuần","s_tr8"],["Chi → doanh thu, trễ 12 tuần","s_tr12"],
+    ["Chi gộp 8 tuần → doanh thu 8 tuần sau","s_agg8"],
+    ["Lượt cài đặt trả phí → tỷ lệ chuyển đổi","ua_cr"],["Tổng user → doanh thu","u_tr"]];
+  let h="<thead><tr><th>Quan hệ</th>"+MK.map(m=>`<th>${MKN[m]}</th>`).join("")+"</tr></thead><tbody>";
+  cols.forEach(([lab,k])=>{
+    h+=`<tr><td style="font-family:var(--sans);font-weight:500">${lab}</td>`;
+    MK.forEach(m=>{const v=D.corr.find(r=>r.m===m)[k];
+      h+=`<td class="h" style="background:${tint(v,0.85,v>0)}">${nf(v,2)}</td>`;});
+    h+="</tr>";});
+  document.getElementById("t-corr").innerHTML=h+"</tbody>";
+})();
+
+/* ---------- 06 curves ---------- */
+(function(){
+  const host=document.getElementById("curves");
+  [...D.elasticity].sort((a,b)=>a.beta_fe-b.beta_fe).forEach(e=>{
+    const pts=D.chan_weekly.filter(r=>r.c===e.c&&r.m===e.m);
+    if(pts.length<8)return;
+    const b=e.beta_fe;
+    const band=e.hi<0.6?["c-act","var(--clay)"]:e.lo>=0.85?["c-good","var(--teal)"]:["c-watch","var(--amber)"];
+    const c=el("div",{class:"smc"});
+    const hd=el("div",{class:"smh"});
+    hd.appendChild(el("div",{class:"smt"},(CHN[e.c]||e.c)+" · "+e.m));
+    hd.appendChild(el("span",{class:"chip "+band[0]},e.hi<0.6?"bão hoà":e.lo>=0.85?"chịu scale":"dốc vừa"));
+    c.appendChild(hd);
+    const bb=el("div",{class:"smb",style:"color:"+band[1]},"β "+nf(b,2));
+    bb.appendChild(el("span",{style:"font-size:11.5px;font-weight:600;color:var(--muted);margin-left:8px"},
+      `[${nf(e.lo,2)} – ${nf(e.hi,2)}]`));
+    c.appendChild(bb);
+    const W=240,H=104,L=6,R=6,T=8,B=6;
+    const lx=pts.map(p=>Math.log(p.s)),ly=pts.map(p=>Math.log(p.i));
+    const x0=Math.min(...lx),x1=Math.max(...lx),y0=Math.min(...ly),y1=Math.max(...ly);
+    const sx=v=>L+(W-L-R)*((v-x0)/((x1-x0)||1)), sy=v=>H-B-(H-T-B)*((v-y0)/((y1-y0)||1));
+    const s=SVG(W,H); s.setAttribute("aria-label",`Quan hệ chi và lượt cài đặt, ${CHN[e.c]||e.c} ${e.m}`);
+    for(let i=0;i<=3;i++)s.appendChild(el("line",{x1:L,x2:W-R,y1:T+(H-T-B)*i/3,y2:T+(H-T-B)*i/3,class:"gl"}));
+    const mx=lx.reduce((a,v)=>a+v,0)/lx.length,my=ly.reduce((a,v)=>a+v,0)/ly.length;
+    s.appendChild(el("line",{x1:sx(x0),y1:sy(my+1*(x0-mx)),x2:sx(x1),y2:sy(my+1*(x1-mx)),class:"zl"}));
+    s.appendChild(el("line",{x1:sx(x0),y1:sy(my+b*(x0-mx)),x2:sx(x1),y2:sy(my+b*(x1-mx)),stroke:band[1],"stroke-width":2,"stroke-linecap":"round",opacity:.9}));
+    pts.forEach(p=>{const ci=el("circle",{cx:sx(Math.log(p.s)),cy:sy(Math.log(p.i)),r:2.3,fill:"var(--ink)",opacity:.4});
+      ci.appendChild(el("title",null,`Tuần ${p.p} · ${nf(p.s,2)} triệu · ${ni(p.i)} lượt · ${ni(p.cpi)}đ mỗi lượt`)); s.appendChild(ci);});
+    c.appendChild(s);
+    const n=el("div",{class:"smn"});
+    n.appendChild(el("span",null,"tuần chi thấp "+ni(e.cpi_lo)+"đ → chi cao "+ni(e.cpi_hi)+"đ"));
+    n.appendChild(el("span",null,e.n+" tuần"));
+    c.appendChild(n);
+    host.appendChild(c);
+  });
+})();
+
+/* ---------- 07 booking/branding ---------- */
+(function(){
+  const SHARE={JP:[9,0.5],VN:[46,40],TW:[4,0.5],ID:[18,5]};
+  const host=document.getElementById("bkbar"); const W=420,H=170,L=80,R=44,T=6,B=6;
+  const s=SVG(W,H); s.setAttribute("aria-label","Booking và Branding so với chi quảng cáo");
+  const max=50,rowH=(H-T-B)/4;
+  MK.forEach((m,i)=>{
+    const [bk,br]=SHARE[m],y=T+rowH*i+6;
+    s.appendChild(el("text",{x:L-10,y:y+16,"text-anchor":"end",class:"ct"},MKN[m]));
+    [[bk,"var(--teal)",0],[br,"var(--clay)",13]].forEach(([v,col,dy])=>{
+      const w=(W-L-R)*Math.min(v,max)/max;
+      s.appendChild(el("rect",{x:L,y:y+dy,width:Math.max(w,1.5),height:10,fill:col,rx:1}));
+      s.appendChild(el("text",{x:L+w+6,y:y+dy+9,class:"ct"},nf(v,0)+"%"));});
+  });
+  host.appendChild(s);
+  const leg=el("div",{class:"leg"});
+  leg.innerHTML='<span><i style="background:var(--teal)"></i>Booking</span><span><i style="background:var(--clay)"></i>Branding</span><span>tỷ lệ trên chi quảng cáo, T1/2025–T7/2026</span>';
+  host.appendChild(leg);
+  const rows=[["Booking",0.18,-0.01,0.09,0.02],["Branding",-0.09,-0.32,-0.37,-0.33]];
+  let h="<thead><tr><th>Cường độ chi</th><th>Doanh thu<br>cùng kỳ</th><th>Doanh thu<br>kỳ sau</th><th>User organic<br>cùng kỳ</th><th>User organic<br>kỳ sau</th></tr></thead><tbody>";
+  rows.forEach(r=>{h+=`<tr><td>${r[0]}</td>`+r.slice(1).map(v=>`<td style="background:${tint(v,0.4,v>0)}">${nf(v,2)}</td>`).join("")+"</tr>";});
+  document.getElementById("t-bk").innerHTML=h+"</tbody>";
+})();
+
+/* ---------- 08 pack upside + organic ---------- */
+(function(){
+  let h="<thead><tr><th>Thị trường</th><th>Vĩnh viễn<br>hiện tại</th><th>Giá trị mỗi đơn<br>gói Vĩnh viễn</th><th>Giá trị mỗi đơn<br>gói khác</th><th>Doanh thu tăng thêm<br>trong 7 tháng</th></tr></thead><tbody>";
+  let tot=0;
+  D.packup.forEach(r=>{tot+=r.gain;
+    h+=`<tr><td>${MKN[r.m]}</td><td>${nf(r.cur,1)}%</td><td>${ni(r.life)}</td><td>${ni(r.other)}</td><td style="font-weight:700;color:var(--teal)">+${ni(r.gain)} tr</td></tr>`;});
+  h+=`<tr class="total"><td>Tổng</td><td>→ 72,8% (mức Việt Nam)</td><td></td><td></td><td style="color:var(--teal)">+${ni(tot)} tr</td></tr>`;
+  document.getElementById("t-packup").innerHTML=h+"</tbody>";
+
+  const o=D.orgloss,dAds=o.ads_25-o.ads_26,dOrg=o.org_25-o.org_26,tt=dAds+dOrg;
+  const host=document.getElementById("orgchart");
+  const W=420,H=150,L=8,R=8,T=10;
+  const s=SVG(W,H); s.setAttribute("aria-label","Phần user mất đi chia theo nguồn");
+  const bw=W-L-R,wa=bw*dAds/tt,wo=bw*dOrg/tt;
+  s.appendChild(el("rect",{x:L,y:T,width:wa,height:34,fill:"var(--ink-2)",rx:2}));
+  s.appendChild(el("rect",{x:L+wa,y:T,width:wo,height:34,fill:"var(--clay)",rx:2}));
+  s.appendChild(el("text",{x:L+wa/2,y:T+22,"text-anchor":"middle",class:"ct",fill:"var(--bg)","font-weight":"700"},"Trả phí "+Math.round(dAds/tt*100)+"%"));
+  s.appendChild(el("text",{x:L+wa+wo/2,y:T+22,"text-anchor":"middle",class:"ct",fill:"var(--bg)","font-weight":"700"},"Organic "+Math.round(dOrg/tt*100)+"%"));
+  s.appendChild(el("text",{x:L,y:T+58,class:"ct"},"Mất "+ni(tt)+" lượt cài đặt so với cùng kỳ năm trước"));
+  s.appendChild(el("text",{x:L,y:T+76,class:"ct"},"trong đó "+ni(dOrg)+" lượt là organic"));
+  s.appendChild(el("text",{x:L,y:T+104,class:"ct",fill:"var(--clay)","font-weight":"700"},
+    "Mua lại bằng quảng cáo sẽ tốn "+ni(dOrg*o.cpi/1e6)+" triệu VND"));
+  s.appendChild(el("text",{x:L,y:T+120,class:"ct"},"— gấp 2,2 lần toàn bộ mức giảm chi năm nay"));
+  host.appendChild(s);
+
+  const pm=document.getElementById("packmix");
+  const LBL={"Lifetime":"Vĩnh viễn","1Y":"1 năm","1Y_AI":"1 năm + AI","1M":"1 tháng","1M_AI":"1 tháng + AI","3M":"3 tháng","3M_AI":"3 tháng + AI","6M":"6 tháng"};
+  MK.forEach(m=>{
+    const rows=D.packmix.filter(r=>r.m===m);
+    const pkgs=[...new Set(rows.map(r=>r.pkg))].filter(p=>rows.some(r=>r.pkg===p&&r.sh>=3))
+      .sort((a,b)=>(rows.find(r=>r.pkg===b&&r.y===2026)?.sh||0)-(rows.find(r=>r.pkg===a&&r.y===2026)?.sh||0));
+    const c=el("div",{class:"smc"});
+    c.appendChild(el("div",{class:"smt",style:"margin-bottom:10px"},MKN[m]));
+    const W2=250,H2=Math.max(pkgs.length*26+8,40),L2=84,R2=52;
+    const s2=SVG(W2,H2);
+    pkgs.forEach((p,i)=>{
+      const a=rows.find(r=>r.pkg===p&&r.y===2025)?.sh||0,b=rows.find(r=>r.pkg===p&&r.y===2026)?.sh||0;
+      const y=i*26+6,wa2=(W2-L2-R2)*a/100,wb=(W2-L2-R2)*b/100;
+      s2.appendChild(el("text",{x:L2-8,y:y+13,"text-anchor":"end",class:"ct"},LBL[p]||p));
+      s2.appendChild(el("rect",{x:L2,y:y+1,width:Math.max(wa2,1),height:7,fill:"var(--line)",rx:1}));
+      s2.appendChild(el("rect",{x:L2,y:y+11,width:Math.max(wb,1),height:7,fill:b>=a?"var(--brass)":"var(--muted)",rx:1}));
+      s2.appendChild(el("text",{x:W2-R2+6,y:y+15,class:"ct"},nf(a,1)+" → "+nf(b,1)));
+    });
+    c.appendChild(s2); pm.appendChild(c);
+  });
+  const leg2=el("div",{class:"leg",style:"padding:0 14px 12px"});
+  leg2.innerHTML='<span><i style="background:var(--line)"></i>2025</span><span><i style="background:var(--brass)"></i>2026</span><span>tỷ trọng số đơn, T1–T7</span>';
+  pm.appendChild(leg2);
+})();
+
+/* ---------- 09 test design ---------- */
+(function(){
+  const R=[["Chọn đối tượng","Việt Nam trước — biên độ tín hiệu lớn nhất: nhóm chiến dịch không đặt mục tiêu cài đặt của Meta và TikTok, đang tốn khoảng 15 triệu/tháng","—"],
+    ["Thiết kế","Tắt hoàn toàn nhóm đó ở Việt Nam. Giữ nguyên mọi thứ khác. Nhật giữ nguyên làm nhóm đối chứng","3 tuần"],
+    ["Đo","Doanh thu, số đơn và user organic mỗi tuần của Việt Nam, so với chính Việt Nam 3 tuần trước và so với Nhật cùng kỳ","tuần 1–3 + 2 tuần đuôi"],
+    ["Ngưỡng quyết","Doanh thu tụt hơn 10% so với dự báo mùa → khoản đó có giá trị thật, khôi phục và mở rộng. Tụt dưới 3% → cắt vĩnh viễn, chuyển 15 triệu/tháng sang cơ cấu gói","—"],
+    ["Rủi ro","Mất doanh thu tối đa khoảng 45 triệu trong 3 tuần nếu khoản đó thực sự hiệu quả. Đổi lại là câu trả lời dùng được cho cả bốn thị trường","—"],
+    ["Sau đó","Lặp lại với Nhật (TikTok 19,9 triệu/tháng) và Đài Loan (Apple Search Ads bậc chi cao)","—"]];
+  let h="<thead><tr><th>Bước</th><th>Nội dung</th><th>Thời gian</th></tr></thead><tbody>";
+  R.forEach(r=>{h+=`<tr><td>${r[0]}</td><td style="font-family:var(--sans);white-space:normal;text-align:left;min-width:420px;color:var(--ink-2)">${r[1]}</td><td style="text-align:left">${r[2]}</td></tr>`;});
+  document.getElementById("t-test").innerHTML=h+"</tbody>";
+})();
+
+/* ---------- 10 reconcile ---------- */
+(function(){
+  const host=document.getElementById("recon");
+  const d=D.reconcile,n=d.length,W=1000,H=200,L=48,R=90,T=14,B=30;
+  const s=SVG(W,H); s.setAttribute("aria-label","Tỷ lệ chi kênh tự báo trên chi trong sổ");
+  const lo=0.85,hi=1.20,sy=v=>H-B-(H-T-B)*(v-lo)/(hi-lo),sx=i=>L+(W-L-R)*i/(n-1);
+  [0.9,1.0,1.1,1.2].forEach(v=>{
+    s.appendChild(el("line",{x1:L,x2:W-R,y1:sy(v),y2:sy(v),class:v===1?"zl":"gl"}));
+    s.appendChild(el("text",{x:L-8,y:sy(v)+3,"text-anchor":"end",class:"axl"},nf(v,2)));});
+  const i0=d.findIndex(r=>r.p==="2026-04");
+  if(i0>0)s.appendChild(el("rect",{x:sx(i0)-4,y:T,width:(W-R)-sx(i0)+4,height:H-T-B,fill:"var(--clay)",opacity:.09}));
+  s.appendChild(el("polyline",{points:d.map((r,i)=>`${sx(i)},${sy(Math.min(Math.max(r.r,lo),hi))}`).join(" "),fill:"none",stroke:"var(--ink)","stroke-width":2,"stroke-linejoin":"round"}));
+  d.forEach((r,i)=>{
+    const col=r.r>1.05?"var(--clay)":r.r<0.96?"var(--amber)":"var(--teal)";
+    const c=el("circle",{cx:sx(i),cy:sy(Math.min(Math.max(r.r,lo),hi)),r:3.2,fill:col});
+    c.appendChild(el("title",null,`${r.p} · ${nf(r.r,3)}`)); s.appendChild(c);
+    if(["01","04","07","10"].includes(r.p.slice(5)))
+      s.appendChild(el("text",{x:sx(i),y:H-10,"text-anchor":"middle",class:"axl"},"T"+(+r.p.slice(5))+"/"+r.p.slice(2,4)));});
+  s.appendChild(el("text",{x:W-R+8,y:sy(1.15),class:"ct",fill:"var(--clay)"},"kênh báo"));
+  s.appendChild(el("text",{x:W-R+8,y:sy(1.15)+13,class:"ct",fill:"var(--clay)"},"cao hơn sổ"));
+  s.appendChild(el("text",{x:W-R+8,y:sy(0.99),class:"ct",fill:"var(--teal)"},"khớp sổ"));
+  host.appendChild(s);
+})();
+
+/* ---------- 11 actions ---------- */
+(function(){
+  const A=[
+    ["1","Chạy test tắt chi có đối chứng 3 tuần","Việt Nam → Nhật","Doanh thu và số đơn của nhóm tắt so với nhóm giữ","Nhóm tắt tụt doanh thu hơn 10% → kênh đó có giá trị thật","🟡 Likely","UA + Leader MKT","act"],
+    ["2","Đóng băng chi không đặt mục tiêu cài đặt và Booking/Branding ở mức T4/2026","Việt Nam, Nhật","Lợi nhuận ròng theo tháng","Lợi nhuận ròng tụt sau khi đóng băng → khoản này có giá trị","🟡 Likely","UA + MKT","act"],
+    ["3","Cắt khoảng 30% bậc chi cao Apple Search Ads","Đài Loan","Số lượt cài đặt và giá mỗi lượt sau 3 tuần","Lượt cài đặt giảm hơn 20% → khôi phục ngay","🟡 Likely","UA","act"],
+    ["4","Dừng bơm thêm lượt cài đặt, chuyển trọng tâm sang phễu chuyển đổi","Indonesia","Tỷ lệ chuyển đổi","Tỷ lệ chuyển đổi không nhích sau 6 tuần → vấn đề nằm ở chất lượng nguồn, quay lại UA","🟡 Likely","Performance","act"],
+    ["5","Nâng tỷ trọng gói Vĩnh viễn lên bằng Việt Nam","Nhật, Đài Loan, Indonesia","Giá trị mỗi đơn và doanh thu","Số đơn tổng giảm hơn 10% → gói dài đang cản quyết định mua","🟡 Likely · +133 triệu/7 tháng","Performance + Monetization","act"],
+    ["6","Route phần mất user organic sang Product/QA và ASO","Nhật trước","User organic theo tháng","—","🟢 Verified về quy mô","Leader MKT","act"],
+    ["7","Đối chiếu chênh lệch chi Meta T4–T8/2026 với Kế toán","Toàn bộ","Tỷ lệ kênh trên sổ về 1,00","—","🟢 Verified","UA + Finance","act"],
+    ["8","Không cắt Meta Việt Nam — bản 1 kết luận sai","Việt Nam","Giá mỗi lượt cài đặt","—","🟡 Likely","UA","watch"],
+    ["9","Đổi mục tiêu chiến dịch từ tương tác sang traffic cho mọi camp có gắn link store","Việt Nam, Nhật","Lượt bấm link store trên mỗi triệu chi","Lượt bấm không tăng ít nhất 5 lần sau 2 tuần → giữ nguyên","🟢 Verified","UA","act"],
+    ["10","Sửa trang store hoặc bước sau cú bấm trước khi mở rộng nhóm không mua cài đặt","Nhật trước","Tỷ lệ xem → cài từ link ngoài (đang 0,4%)","Tỷ lệ không lên ít nhất 5% sau 4 tuần → đường này không dùng để lấy lượt cài, chỉ tính là brand","🟡 Likely","ASO + Product","act"]
+  ];
+  let h="<thead><tr><th>#</th><th>Hành động</th><th>Thị trường</th><th>Thước đo nghiệm thu</th><th>Điều kiện bác bỏ</th><th>Độ chắc</th><th>Ai làm</th></tr></thead><tbody>";
+  A.forEach(r=>{h+=`<tr><td style="font-family:var(--mono);font-weight:700;color:var(--brass)">${r[0]}</td>
+    <td style="font-family:var(--sans);white-space:normal;min-width:220px"><span class="chip c-${r[7]}" style="margin-right:8px">${r[7]==="act"?"làm ngay":"ghi nhận"}</span>${r[1]}</td>
+    <td style="font-family:var(--sans);text-align:left">${r[2]}</td>
+    <td style="font-family:var(--sans);white-space:normal;text-align:left;min-width:200px;color:var(--ink-2)">${r[3]}</td>
+    <td style="font-family:var(--sans);white-space:normal;text-align:left;min-width:230px;color:var(--muted)">${r[4]}</td>
+    <td style="font-family:var(--mono);text-align:left;white-space:nowrap">${r[5]}</td>
+    <td style="font-family:var(--mono);text-align:left">${r[6]}</td></tr>`;});
+  document.getElementById("t-act").innerHTML=h+"</tbody>";
+})();
+})();
+</script>

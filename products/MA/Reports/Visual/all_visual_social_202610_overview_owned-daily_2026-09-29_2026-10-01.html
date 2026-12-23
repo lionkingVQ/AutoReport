@@ -1,0 +1,2468 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="report-register" content="nghiep-vu">
+<meta name="theme-color" content="#0C0C0D">
+<title>Dashboard kênh owned Mazii — theo dõi hằng ngày</title>
+<style>
+  :root{
+    color-scheme: light dark;
+    --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"Liberation Mono",Menlo,monospace;
+    /* light (default) */
+    --bg:#FAF9F6; --surface:#FFFFFF; --surface-2:#F3F1EB;
+    --ink:#17171A; --ink-2:#55555E; --ink-3:rgba(23,23,26,.46);
+    --hairline:#E7E3DB; --hairline-2:rgba(23,23,26,.16);
+    --accent:#1566D6; --accent-soft:rgba(21,102,214,.10);
+    --pos:#2E9E5B; --neg:#D64545;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0C0C0D; --surface:#141417; --surface-2:#1B1B20;
+      --ink:#ECECEE; --ink-2:#A2A2AB; --ink-3:rgba(236,236,238,.42);
+      --hairline:#262629; --hairline-2:rgba(255,255,255,.10);
+      --accent:#5BA3FF; --accent-soft:rgba(91,163,255,.14);
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#FAF9F6; --surface:#FFFFFF; --surface-2:#F3F1EB;
+    --ink:#17171A; --ink-2:#55555E; --ink-3:rgba(23,23,26,.46);
+    --hairline:#E7E3DB; --hairline-2:rgba(23,23,26,.16);
+    --accent:#1566D6; --accent-soft:rgba(21,102,214,.10);
+    --pos:#2E9E5B; --neg:#D64545;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0C0C0D; --surface:#141417; --surface-2:#1B1B20;
+    --ink:#ECECEE; --ink-2:#A2A2AB; --ink-3:rgba(236,236,238,.42);
+    --hairline:#262629; --hairline-2:rgba(255,255,255,.10);
+    --accent:#5BA3FF; --accent-soft:rgba(91,163,255,.14);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-sans); font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased; letter-spacing:0;
+  }
+  .num{font-family:"SF Mono",ui-monospace,"Cascadia Code",Consolas,Menlo,monospace; font-variant-numeric:tabular-nums}
+  .reveal{transition:opacity .45s cubic-bezier(.22,1,.36,1), transform .45s cubic-bezier(.22,1,.36,1)}
+  .js .reveal{opacity:0; transform:translateY(10px)}
+  .js .reveal.in{opacity:1; transform:none}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px}
+  a{color:inherit}
+  a.src{color:var(--accent); text-decoration:none; border-bottom:1px solid transparent}
+  a.src:hover{border-bottom-color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
+
+  /* top bar */
+  .topbar{display:flex; align-items:center; justify-content:space-between; gap:16px;
+    padding:18px 0 10px; border-bottom:1px solid var(--hairline)}
+  .eyebrow{font-size:12px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-3)}
+  .eyebrow b{color:var(--accent)}
+  .theme-btn{font:inherit; font-size:13px; color:var(--ink-2); background:var(--surface);
+    border:1px solid var(--hairline-2); border-radius:6px; padding:6px 12px; cursor:pointer; min-height:32px;
+    transition:color .2s ease, border-color .2s ease}
+  .theme-btn:hover{color:var(--ink); border-color:var(--accent)}
+
+  /* hero */
+  .hero{padding:44px 0 10px}
+  .hero h1,.hero .hero-h2{font-size:clamp(30px,4.6vw,52px); font-weight:800; line-height:1.04;
+    letter-spacing:-.02em; margin:0 0 14px; max-width:16ch; text-wrap:balance}
+  .hero h1 em,.hero .hero-h2 em{font-style:normal; color:var(--accent)}
+  .hero .lead{font-size:18px; color:var(--ink-2); max-width:60ch; margin:0}
+  .tagchips{display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 0}
+  .chip{font-size:12px; font-weight:500; color:var(--ink-2); background:var(--surface);
+    border:1px solid var(--hairline); border-radius:999px; padding:4px 11px}
+
+  /* KPI row */
+  .kpirow{display:flex; flex-wrap:wrap; gap:0;
+    border:1px solid var(--hairline); border-radius:8px; margin:34px 0 10px; overflow:hidden; background:var(--surface)}
+  .kpi{flex:1 1 190px; padding:18px 20px; border-right:1px solid var(--hairline); min-width:0}
+  .kpi:last-child{border-right:0}
+  .kpi .k-label{font-size:12.5px; color:var(--ink-3); letter-spacing:.02em; margin-bottom:8px}
+  .kpi .k-val{font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-size:clamp(24px,2.5vw,34px); font-weight:600; line-height:1; color:var(--ink)}
+  .kpi .k-val.accent{color:var(--accent)}
+  .kpi .k-cmp{font-size:13px; margin-top:9px; color:var(--ink-2); display:flex; align-items:center; gap:6px}
+  .delta{font-family:var(--font-mono); font-weight:600; font-variant-numeric:tabular-nums}
+  .delta.up{color:var(--pos)} .delta.down{color:var(--neg)} .delta.flat{color:var(--ink-3)}
+
+  /* controls */
+  .controls{display:flex; flex-wrap:wrap; gap:22px; align-items:flex-end;
+    padding:20px 0; margin-top:28px; border-top:1px solid var(--hairline)}
+  .ctl-grp{display:flex; flex-direction:column; gap:7px}
+  .ctl-grp > span{font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3)}
+  .seg{display:inline-flex; border:1px solid var(--hairline-2); border-radius:7px; overflow:hidden; background:var(--surface)}
+  .seg button{font:inherit; font-size:13px; color:var(--ink-2); background:transparent; border:0;
+    border-right:1px solid var(--hairline); padding:7px 13px; cursor:pointer; min-height:34px; white-space:nowrap}
+  .seg button:last-child{border-right:0}
+  .seg button:hover{color:var(--ink); background:var(--surface-2)}
+  .seg button{transition:background .15s ease, color .15s ease}
+  .seg button[aria-pressed="true"]{background:var(--accent); color:#FFFFFF; font-weight:600}
+  @media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{color:var(--bg)} }
+  :root[data-theme="dark"] .seg button[aria-pressed="true"]{color:var(--bg)}
+  :root[data-theme="light"] .seg button[aria-pressed="true"]{color:#FFFFFF}
+  .day-select{font:inherit; font-size:13px; font-weight:600; color:var(--ink); background:var(--surface);
+    border:1px solid var(--hairline-2); border-radius:7px; padding:7px 13px; cursor:pointer; min-height:34px}
+  .day-select:hover{border-color:var(--accent)}
+  .day-select:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+
+  /* layout grid */
+  .sec-title{font-size:20px; font-weight:700; letter-spacing:-.01em; margin:30px 0 4px}
+  .grid{display:grid; grid-template-columns:1fr; gap:18px; margin:6px 0 20px}
+  @media (min-width:900px){ .grid{grid-template-columns:1.25fr 1fr} }
+  .panel{background:var(--surface); border:1px solid var(--hairline); border-radius:8px; padding:20px}
+  .chart-title{font-size:17px; font-weight:700; line-height:1.25; margin:0 0 4px; letter-spacing:-.01em; text-wrap:balance}
+  .chart-sub{font-size:12.5px; color:var(--ink-3); margin:0 0 16px}
+
+  /* trend svg */
+  .trend svg{width:100%; height:auto; display:block; overflow:visible}
+
+  /* market bars */
+  .mkt{display:flex; flex-direction:column; gap:13px; margin-top:4px}
+  .mkt-row{display:grid; grid-template-columns:38px 1fr auto; gap:10px; align-items:center}
+  .mkt-name{font-size:13px; font-weight:600; color:var(--ink-2)}
+  .mkt-track{height:12px; background:var(--surface-2); border-radius:3px; overflow:hidden}
+  .mkt-fill{height:100%; background:var(--accent); border-radius:3px; min-width:2px; transition:opacity .3s ease}
+  .mkt-val{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:13px; color:var(--ink); min-width:62px; text-align:right}
+  .mkt-val small{color:var(--ink-3); font-size:11px}
+
+  /* table */
+  .tbl-head{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:26px 0 12px; flex-wrap:wrap}
+  .tbl-head h2{font-size:20px; font-weight:700; margin:0; letter-spacing:-.01em}
+  .tbl-head .cnt{font-size:13px; color:var(--ink-3)}
+  .tablewrap{overflow-x:auto; border:1px solid var(--hairline); border-radius:8px; background:var(--surface)}
+  table{width:100%; border-collapse:collapse; min-width:620px}
+  th,td{text-align:left; padding:12px 16px; border-bottom:1px solid var(--hairline); font-size:14px; white-space:nowrap}
+  th{font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); background:var(--surface-2)}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr.zero td{color:var(--ink-3)}
+  td.r,th.r{text-align:right}
+  .pf-tag{font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px; border:1px solid var(--hairline-2); color:var(--ink-2)}
+  .cov{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:600; color:var(--ink)}
+  .cov.pending{font-weight:500; font-style:italic; color:var(--ink-3)}
+  .ctype{font-size:11px; color:var(--ink-3)}
+  .pending-note{font-size:12.5px; color:var(--ink-3); margin:8px 0 0}
+  .tfoot-row td{font-weight:700; background:var(--surface-2); border-top:2px solid var(--hairline-2)}
+  .tfoot-row .cov{color:var(--accent)}
+  tr[data-day-row].row-active{background:var(--accent-soft)}
+  tr[data-day-row].row-active td:first-child{font-weight:700; color:var(--accent)}
+
+  /* alert */
+  .alert{display:flex; gap:10px; align-items:flex-start; margin:16px 0 0; padding:13px 16px;
+    border:1px solid var(--hairline-2); border-radius:8px; background:var(--surface); font-size:14px; color:var(--ink-2)}
+  .alert b{color:var(--ink)}
+  .alert .dot{flex:0 0 auto; width:8px; height:8px; border-radius:50%; background:var(--neg); margin-top:6px}
+
+  /* status banner (tom tat bat thuong dau tab) */
+  .status-banner{display:flex; gap:14px; align-items:flex-start; padding:16px 18px; border-radius:8px;
+    border:1px solid var(--hairline-2); margin:22px 0 0}
+  .status-banner .status-dot{flex:0 0 auto; width:12px; height:12px; border-radius:50%; margin-top:3px}
+  .status-banner.ok{background:rgba(46,158,91,.08)} .status-banner.ok .status-dot{background:var(--pos)}
+  .status-banner.warn{background:var(--surface-2); border-color:var(--hairline-2)} .status-banner.warn .status-dot{background:var(--ink-2)}
+  .status-banner.bad{background:rgba(214,69,69,.08)} .status-banner.bad .status-dot{background:var(--neg)}
+  .status-banner.na{background:var(--surface-2)} .status-banner.na .status-dot{background:var(--ink-3)}
+  .status-banner b{display:block; font-size:15px; color:var(--ink); margin-bottom:4px}
+  .status-banner span{font-size:13.5px; color:var(--ink-2); line-height:1.5}
+  .flag-pill{font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; margin-left:6px; white-space:nowrap}
+  .flag-pill.ok{background:rgba(46,158,91,.14); color:var(--pos)}
+  .flag-pill.warn{background:var(--surface-2); color:var(--ink-2); border:1px solid var(--hairline-2)}
+  .flag-pill.bad{background:rgba(214,69,69,.14); color:var(--neg)}
+  .flag-pill.na{background:var(--surface-2); color:var(--ink-3); border:1px solid var(--hairline-2)}
+
+  /* channel breakdown + GG input */
+  .gg-form{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .gg-form input{font:inherit; font-family:var(--font-mono); font-size:13px; width:100px; padding:6px 8px;
+    border:1px solid var(--hairline-2); border-radius:6px; background:var(--surface); color:var(--ink)}
+  .gg-form input:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  .gg-form button{font:inherit; font-size:12.5px; font-weight:600; color:#fff; background:var(--accent);
+    border:0; border-radius:6px; padding:7px 12px; cursor:pointer; min-height:30px}
+  .gg-form button:hover{opacity:.9}
+  .gg-saved-tag{font-size:11px; color:var(--pos); font-weight:600}
+
+  /* o nhap Ghi chu ngay trong bang */
+  .ua-assess{font-size:13px; color:var(--ink-2); white-space:normal; max-width:220px}
+  /* To mau chi so can luu y trong bang PFM — dung lai mau neg co san, chi doi do dam/nhat
+     va do day net de phan tang (theo doi vs bien dong manh), khong them hue moi. */
+  .m-watch{color:var(--neg); opacity:.78; font-weight:700}
+  .m-alert{color:var(--neg); font-weight:800}
+  .m-watch-up{color:var(--pos); opacity:.78; font-weight:700}
+  .m-alert-up{color:var(--pos); font-weight:800}
+  .ch-delta{display:block; font-size:11px; margin-top:2px; font-weight:600}
+  .ch-delta.ch-delta-mute{color:var(--ink-3); font-weight:500}
+  textarea.ua-note-input{font:inherit; font-size:12.5px; color:var(--ink); width:100%; min-width:180px;
+    padding:6px 8px; border:1px solid var(--hairline-2); border-radius:6px; background:var(--surface);
+    resize:vertical; white-space:normal; line-height:1.4}
+  textarea.ua-note-input:focus-visible{outline:2px solid var(--accent); outline-offset:1px}
+  textarea.ua-note-input::placeholder{color:var(--ink-3)}
+
+  /* note + footer */
+  .note{margin:30px 0 0; padding:18px 20px; border:1px solid var(--hairline); border-radius:8px; background:var(--surface-2)}
+  .note h3{font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-3); margin:0 0 10px}
+  .note ul{margin:0; padding-left:18px; color:var(--ink-2); font-size:13.5px}
+  .note li{margin:5px 0}
+  footer{margin:40px 0 60px; padding-top:20px; border-top:1px solid var(--hairline)}
+  footer dl{display:grid; grid-template-columns:auto 1fr; gap:6px 20px; margin:0; font-size:13px; max-width:620px}
+  footer dt{color:var(--ink-3)} footer dd{margin:0; color:var(--ink-2)}
+  .live-day{color:var(--accent); font-weight:600}
+
+  /* department tabs (top level) */
+  .dept-tabs{display:flex; gap:6px; flex-wrap:wrap; padding:16px 0 0}
+  .dept-btn{font:inherit; font-size:14px; font-weight:700; color:var(--ink-2); background:var(--surface);
+    border:1px solid var(--hairline-2); border-radius:999px; padding:9px 18px; cursor:pointer;
+    transition:color .15s ease, background .15s ease, border-color .15s ease}
+  .dept-btn:hover{border-color:var(--accent)}
+  .dept-btn[aria-pressed="true"]{background:var(--accent); color:#FFFFFF; border-color:var(--accent)}
+  @media (prefers-color-scheme: dark){ .dept-btn[aria-pressed="true"]{color:var(--bg)} }
+  :root[data-theme="dark"] .dept-btn[aria-pressed="true"]{color:var(--bg)}
+  :root[data-theme="light"] .dept-btn[aria-pressed="true"]{color:#FFFFFF}
+  .dept{display:block}
+  .js .dept{display:none}
+  .js .dept.active{display:block}
+  .data-note{font-size:12px; color:var(--ink-3); margin:4px 0 0}
+
+  /* tabs */
+  .tabs{display:flex; gap:4px; padding:14px 0 0}
+  .tab-btn{font:inherit; font-size:14px; font-weight:600; color:var(--ink-3); background:transparent;
+    border:0; border-bottom:2px solid transparent; padding:8px 4px; margin-right:22px; cursor:pointer;
+    transition:color .15s ease, border-color .15s ease}
+  .tab-btn:hover{color:var(--ink)}
+  .tab-btn[aria-pressed="true"]{color:var(--ink); border-bottom-color:var(--accent)}
+  .view{display:block}
+  .js .view{display:none}
+  .js .view.active{display:block}
+
+  /* content spotlight */
+  .spot{display:grid; grid-template-columns:auto 1fr; gap:16px; align-items:flex-start}
+  .spot-reach{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:clamp(26px,3vw,36px);
+    font-weight:700; color:var(--accent); line-height:1; white-space:nowrap}
+  .spot-reach small{display:block; font-size:11px; font-weight:500; color:var(--ink-3); margin-top:6px; white-space:normal}
+  .spot-cap{font-size:14.5px; color:var(--ink); line-height:1.5; margin:0 0 10px}
+  .spot-tag{font-size:13px; color:var(--ink-2); background:var(--surface-2); border-radius:6px; padding:8px 12px; margin:0}
+  .spot-meta{display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap}
+  @media (max-width:560px){ .spot{grid-template-columns:1fr} }
+
+  /* market review table (weekly) */
+  .rate{font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; white-space:nowrap}
+  .rate-good{background:rgba(46,158,91,.14); color:var(--pos)}
+  .rate-mid{background:var(--surface-2); color:var(--ink-2); border:1px solid var(--hairline-2)}
+  .rate-bad{background:rgba(214,69,69,.14); color:var(--neg)}
+
+  /* review grid (content tot / chua tot) */
+  .review-grid{display:grid; grid-template-columns:1fr; gap:18px; margin-top:6px}
+  @media (min-width:800px){ .review-grid{grid-template-columns:1fr 1fr} }
+  .review-col h4{font-size:14px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; gap:8px}
+  .review-col.good h4{color:var(--pos)} .review-col.bad h4{color:var(--neg)}
+  .review-dot{width:8px; height:8px; border-radius:50%; flex:0 0 auto}
+  .review-dot.good{background:var(--pos)} .review-dot.bad{background:var(--neg)}
+  .review-item{padding:12px 0; border-top:1px solid var(--hairline)}
+  .review-item:first-of-type{border-top:0; padding-top:0}
+  .review-item b{display:block; font-size:13.5px; color:var(--ink); margin-bottom:4px}
+  .review-item span{font-size:13px; color:var(--ink-2); line-height:1.5}
+
+  @media (max-width:720px){
+    .kpirow{grid-template-columns:repeat(2,1fr)}
+    .kpi:nth-child(2){border-right:0}
+    .kpi:nth-child(1),.kpi:nth-child(2){border-bottom:1px solid var(--hairline)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important}
+  }
+  @media print{
+    body{background:#fff; color:#000}
+    .controls,.theme-btn{display:none}
+    .panel,.kpirow,.tablewrap{break-inside:avoid}
+  }
+
+  /* ===== "Sân node" — vay ngôn ngữ thị giác của báo cáo danh mục UA (node the vuong + day noi
+     day theo ti trong, mau theo muc do bien dong). Ban TINH (khong keo-tha/phong to) vi chi co
+     1 goc + 8 la, khong can co che chong chen cua ban portfolio (216 o). */
+  .nvwrap{position:relative; border:1px solid var(--hairline); border-radius:8px; background:var(--surface); overflow:visible}
+  .nvedges{position:absolute; left:0; top:0; overflow:visible; pointer-events:none}
+  .nvedge{fill:none; stroke:var(--hairline-2); stroke-linecap:round}
+  .nvedge.bad3{stroke:var(--neg)}
+  .nvedge.bad2{stroke:color-mix(in srgb, var(--neg) 62%, var(--hairline-2))}
+  .nvedge.good{stroke:var(--pos)}
+  .nvnode{width:214px; display:flex; flex-direction:column; gap:3px;
+    background:var(--surface); border:1px solid var(--hairline-2); border-radius:8px;
+    padding:10px 13px; color:var(--ink)}
+  .nvnode.root{background:var(--surface-2); border-color:var(--accent)}
+  .nvnode{border-left-width:3px}
+  .nvnode[data-sev="bad3"]{border-left-color:var(--neg); background:color-mix(in srgb, var(--neg) 12%, var(--surface))}
+  .nvnode[data-sev="bad2"]{border-left-color:color-mix(in srgb, var(--neg) 70%, var(--hairline-2)); background:color-mix(in srgb, var(--neg) 6%, var(--surface))}
+  .nvnode[data-sev="bad1"]{border-left-color:color-mix(in srgb, var(--neg) 35%, var(--hairline-2))}
+  .nvnode[data-sev="good"]{border-left-color:var(--pos); background:color-mix(in srgb, var(--pos) 8%, var(--surface))}
+  .nvnode[data-sev="flat"]{border-left-color:var(--hairline-2)}
+  .nvnode.other{border-style:dashed}
+  .nvnode.unattr{border-style:dotted}
+  .nvnode .xname{font-size:13px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .nvnode .xvalrow{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap}
+  .nvnode .xval{font-family:var(--font-mono); font-size:17px; font-weight:700; letter-spacing:-.01em; color:var(--ink)}
+  .nvnode .xdelta{font-family:var(--font-mono); font-size:13px; font-weight:600}
+  .nvnode .xdelta.good{color:var(--pos)} .nvnode .xdelta.bad{color:var(--neg)} .nvnode .xdelta.flat{color:var(--ink-3)}
+  .nvnode .xd{font-family:var(--font-mono); font-size:11.5px; color:var(--ink-3)}
+  .nvnode .xchips{display:flex; flex-wrap:wrap; gap:4px; margin-top:2px}
+  .nvnode .chip{padding:2px 8px; font-size:11px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="eyebrow">BÁO CÁO NGÀY MAZII · CẬP NHẬT <b>04/10/2026</b></div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Đổi nền sáng/tối">◐ Sáng/Tối</button>
+  </div>
+
+  <nav class="dept-tabs" aria-label="Chọn bộ phận" id="deptTabs">
+    <button type="button" class="dept-btn" data-dept="ua" aria-pressed="true">UA</button>
+    <button type="button" class="dept-btn" data-dept="performance" aria-pressed="false">Performance</button>
+    <button type="button" class="dept-btn" data-dept="social" aria-pressed="false">Social</button>
+    <button type="button" class="dept-btn" data-dept="campaign" aria-pressed="false">Campaign</button>
+  </nav>
+
+  <section class="dept active" id="deptUA">
+
+  <nav class="tabs" aria-label="Chọn chế độ xem UA" id="uaViewTabs">
+    <button type="button" class="tab-btn" data-view="daily" aria-pressed="true">Theo ngày</button>
+    <button type="button" class="tab-btn" data-view="weekly" aria-pressed="false">Theo tuần</button>
+    <button type="button" class="tab-btn" data-view="market" aria-pressed="false">Theo thị trường</button>
+  </nav>
+
+  <section class="view active" id="uaViewDaily">
+
+  <nav class="controls" aria-label="Chọn ngày UA" style="margin-top:14px">
+    <div class="ctl-grp">
+      <span>Ngày (giờ VN)</span>
+      <select class="day-select" id="segDayUA" aria-label="Chọn ngày">
+        <option value="29/09">29/09</option>
+        <option value="30/09">30/09</option>
+        <option value="01/10">01/10</option>
+        <option value="02/10">02/10</option>
+        <option value="03/10">03/10</option>
+        <option value="04/10">04/10</option>
+        <option value="05/10">05/10</option>
+        <option value="06/10">06/10</option>
+        <option value="07/10">07/10</option>
+        <option value="08/10">08/10</option>
+        <option value="09/10">09/10</option>
+        <option value="10/10">10/10</option>
+        <option value="11/10" selected>11/10</option>
+      </select>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow" style="margin-bottom:12px">UA · THEO DÕI HẰNG NGÀY</div>
+    <h1 id="uaHeroTitle">Ngày 05/10: Install 1.040, CPI 4.488đ</h1>
+    <p class="lead">Install/CPI/Spend gộp 4 kênh quảng cáo (Google Ads, Meta, ASA, TikTok), quy đổi VND theo tỉ giá ngày. Meta/ASA/TikTok tự kéo mỗi ngày; Google Ads do chị cập nhật (thiếu key API trên máy này).</p>
+    <div class="tagchips">
+      <span class="chip">4 kênh: Google Ads · Meta · ASA · TikTok</span>
+      <span class="chip">Đơn vị: VND</span>
+    </div>
+  </header>
+
+  <div class="status-banner" id="uaStatusBanner" role="status">
+    <span class="status-dot"></span>
+    <div><b id="uaStatusTitle">Đang tải…</b><span id="uaStatusBody"></span></div>
+  </div>
+
+  <section class="kpirow reveal" id="uaKpiRow" aria-label="Chỉ số UA ngày đang chọn">
+    <div class="kpi"><div class="k-label">Install</div><div class="k-val accent num" id="uaKpiInstall">1.040</div><div class="k-cmp" id="uaKpiInstallNote">4 kênh (đủ Google Ads)</div></div>
+    <div class="kpi"><div class="k-label">CPI</div><div class="k-val num" id="uaKpiCPI">4.488đ</div><div class="k-cmp" id="uaKpiCPINote">tính trên 4 kênh</div></div>
+    <div class="kpi"><div class="k-label">Spend</div><div class="k-val num" id="uaKpiSpend">4.666.471đ</div><div class="k-cmp" id="uaKpiSpendNote">tính trên 4 kênh</div></div>
+    <div class="kpi"><div class="k-label">Ghi chú</div><div class="k-val" id="uaKpiIssue" style="font-size:15px; line-height:1.4; font-weight:400">(chưa có)</div></div>
+  </section>
+
+  <h2 class="sec-title">Xu hướng Spend & CPI</h2>
+  <div class="grid">
+    <div class="panel trend reveal">
+      <h3 class="chart-title" id="trendUATitle">Spend giảm dần từ 29/09, 3 ngày gần nhất còn thiếu Google Ads</h3>
+      <p class="chart-sub">Tổng chi (VND) theo ngày (giờ VN) · gộp 4 kênh Google Ads, Meta, ASA, TikTok</p>
+      <div id="trendUA"></div>
+    </div>
+    <div class="panel trend reveal">
+      <h3 class="chart-title" id="trendUACPITitle">CPI dao động 4.100–7.000đ, chưa có cảnh báo rõ rệt</h3>
+      <p class="chart-sub">CPI = Spend ÷ Install theo ngày (giờ VN) · gộp 4 kênh Google Ads, Meta, ASA, TikTok</p>
+      <div id="trendUACPI"></div>
+    </div>
+  </div>
+
+  <h2 class="sec-title">Chi tiết theo kênh</h2>
+  <div class="panel reveal" style="margin-bottom:28px">
+    <h3 class="chart-title" id="chbreakTitle">Chi tiết theo kênh — 04/10</h3>
+    <p class="chart-sub">Spend / Install / CPI từng kênh, ngày đang chọn — Đánh giá so với baseline mục tiêu (ASA, Google Ads)</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Kênh</th><th class="r">Spend</th><th class="r">Install</th><th class="r">CPI</th><th>Cờ</th><th style="min-width:220px">Đánh giá</th></tr></thead>
+        <tbody id="chbreakBody"></tbody>
+      </table>
+    </div>
+    <p class="data-note" style="margin-top:10px">Baseline mục tiêu: ASA 400 install/ngày · CPI 0,25 USD (quy đổi VND theo tỷ giá ngày) — UAC (Google Ads) 950 install/ngày · CPI 3.500đ. % dưới mỗi chỉ số là mức lệch so với mục tiêu riêng chỉ số đó (xanh = tốt, đỏ = cần chú ý). Cờ theo mức lệch lớn nhất trong 3 chỉ số: ≤10% bình thường, 10–20% theo dõi, &gt;20% bất thường. Cột Đánh giá chỉ ghi khi có chỉ số lệch &gt;10%; bình thường thì để trống. Meta/TikTok chưa có baseline mục tiêu nên chưa gắn cờ. Kênh chi dưới 1 triệu đ (cả hôm nay lẫn baseline) không bị tính là "thủ phạm" dù % lệch lớn — tiền quá nhỏ để là tín hiệu thật.</p>
+    <p class="data-note">Ngày mới nhất trong bảng: số Meta/ASA có thể còn tăng thêm 1–3 ngày sau do nền tảng báo cáo trễ (đã ghi nhận lệch tới ~67% ở lần kiểm gần nhất) — Cờ/Đánh giá của ngày đó có thể đổi khi số liệu ổn định.</p>
+  </div>
+
+  <h2 class="sec-title">Từng ngày</h2>
+  <div class="tablewrap" style="margin-bottom:10px">
+    <table>
+      <thead>
+        <tr><th>Ngày</th><th class="r">Install</th><th class="r">CPI</th><th class="r">Spend</th><th>Cờ</th><th>Đánh giá</th><th style="min-width:220px">Ghi chú</th></tr>
+      </thead>
+      <tbody>
+        <tr data-day-row="29/09">
+          <td>29/09</td><td class="r num">1.407</td><td class="r num">4.149đ</td><td class="r num">5.837.722đ</td>
+          <td><span class="flag-pill ok">🟢 Bình thường</span></td>
+          <td class="ua-assess">Spend +3,6% · Install -0,3% so TB 7 ngày trước</td>
+          <td><textarea class="ua-note-input" data-day="29/09" data-field="problem" rows="2" placeholder="Nhập ghi chú…">Ko có bất thường</textarea></td>
+        </tr>
+        <tr data-day-row="30/09">
+          <td>30/09</td><td class="r num">1.189</td><td class="r num">4.849đ</td><td class="r num">5.766.036đ</td>
+          <td><span class="flag-pill warn">🟡 Theo dõi</span></td>
+          <td class="ua-assess">Install -15,6% so TB 7 ngày trước (Spend +2,7%)</td>
+          <td><textarea class="ua-note-input" data-day="30/09" data-field="problem" rows="2" placeholder="Nhập ghi chú…">Tối ưu text UAC · Meta chỉ giữ TW iOS (asset cũ, hiệu quả chưa tốt) · ASA tăng nhẹ CPI camp scale</textarea></td>
+        </tr>
+        <tr data-day-row="01/10">
+          <td>01/10</td><td class="r num">747</td><td class="r num">5.558đ</td><td class="r num">4.151.984đ</td>
+          <td><span class="flag-pill bad">🔴 Bất thường</span></td>
+          <td class="ua-assess">Spend -25,3% · Install -45,5% so TB 7 ngày trước</td>
+          <td><textarea class="ua-note-input" data-day="01/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…">UAC bị hold tiền nên spend thấp hơn ngày thường</textarea></td>
+        </tr>
+        <tr data-day-row="02/10">
+          <td>02/10</td><td class="r num">388*</td><td class="r num">5.841đ</td><td class="r num">2.266.334đ</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Chưa gồm Google Ads, không so được với baseline đầy đủ</td>
+          <td><textarea class="ua-note-input" data-day="02/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="03/10">
+          <td>03/10</td><td class="r num">395*</td><td class="r num">7.014đ</td><td class="r num">2.770.341đ</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Chưa gồm Google Ads, không so được với baseline đầy đủ</td>
+          <td><textarea class="ua-note-input" data-day="03/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="04/10">
+          <td>04/10</td><td class="r num">423*</td><td class="r num">6.608đ</td><td class="r num">2.795.446đ</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Chưa gồm Google Ads, không so được với baseline đầy đủ</td>
+          <td><textarea class="ua-note-input" data-day="04/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="05/10">
+          <td>05/10</td><td class="r num">—</td><td class="r num">—</td><td class="r num">—</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Đang tải…</td>
+          <td><textarea class="ua-note-input" data-day="05/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="06/10">
+          <td>06/10</td><td class="r num">—</td><td class="r num">—</td><td class="r num">—</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Đang tải…</td>
+          <td><textarea class="ua-note-input" data-day="06/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="07/10">
+          <td>07/10</td><td class="r num">—</td><td class="r num">—</td><td class="r num">—</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Đang tải…</td>
+          <td><textarea class="ua-note-input" data-day="07/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="08/10">
+          <td>08/10</td><td class="r num">—</td><td class="r num">—</td><td class="r num">—</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Đang tải…</td>
+          <td><textarea class="ua-note-input" data-day="08/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="09/10">
+          <td>09/10</td><td class="r num">—</td><td class="r num">—</td><td class="r num">—</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Đang tải…</td>
+          <td><textarea class="ua-note-input" data-day="09/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="10/10">
+          <td>10/10</td><td class="r num">—</td><td class="r num">—</td><td class="r num">—</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Đang tải…</td>
+          <td><textarea class="ua-note-input" data-day="10/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+        <tr data-day-row="11/10">
+          <td>11/10</td><td class="r num">—</td><td class="r num">—</td><td class="r num">—</td>
+          <td><span class="flag-pill na">— Chưa đủ data</span></td>
+          <td class="ua-assess">Đang tải…</td>
+          <td><textarea class="ua-note-input" data-day="11/10" data-field="problem" rows="2" placeholder="Nhập ghi chú…"></textarea></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="data-note">* 02–11/10: Install/Spend/CPI mới gồm Meta + ASA + TikTok (đã xác nhận TikTok chi 0đ từ 13/08). Google Ads cần chị cập nhật thủ công mỗi ngày (máy này không có key API) — em cộng ngay khi có số.</p>
+  <p class="data-note">% dưới Install/CPI/Spend là mức lệch so với trung bình rolling 7 ngày liền trước của CHÍNH chỉ số đó (xanh = tốt, đỏ = cần chú ý). Cờ theo mức lệch CPI (hiệu quả thực — đúng ngưỡng ở tab "Quy ước & Chẩn đoán": ≤10% bình thường, 10–20% theo dõi, &gt;20% bất thường) — Spend/Install cùng tăng/giảm theo tỷ lệ (tăng/giảm quy mô, giá không đổi) KHÔNG bị gắn cờ, chỉ khi giá mỗi lượt cài thực sự đắt/rẻ đi mới tính là bất thường. "Đánh giá" chỉ hiện khi có bất thường, nêu THẲNG kênh nào kéo CPI đi (so baseline riêng từng kênh) thay vì nhắc lại % đã thấy ở cột số; bình thường thì để trống. "Ghi chú" chị tự gõ — lưu trên trình duyệt đang dùng.</p>
+
+  </section>
+
+  <section class="view" id="uaViewWeekly">
+
+  <nav class="controls" aria-label="Chọn tuần UA" style="margin-top:14px">
+    <div class="ctl-grp">
+      <span>Tuần</span>
+      <select class="day-select" id="segWeekUA" aria-label="Chọn tuần">
+        <option value="w1">Tuần 1 (29/09–04/10)</option>
+        <option value="w2" selected>Tuần 2 (05/10–11/10)</option>
+      </select>
+    </div>
+  </nav>
+
+  <header class="hero" style="padding-top:22px">
+    <div class="eyebrow" style="margin-bottom:12px" id="uaWeekEyebrow">UA · BÁO CÁO TUẦN</div>
+    <h2 class="hero-h2" id="uaWeekHeroTitle">Đang tải…</h2>
+    <p class="lead" id="uaWeekLead"></p>
+  </header>
+
+  <section class="kpirow reveal" id="uaWeekKpiRow" aria-label="Chỉ số UA cả tuần"></section>
+
+  <h2 class="sec-title">Chi tiêu theo kênh — cả tuần</h2>
+  <div class="panel reveal" style="margin-bottom:28px">
+    <p class="chart-sub" id="uaWeekBarsSub">Tổng Spend từng kênh (VND)</p>
+    <div class="mkt" id="uaWeekChannelBars"></div>
+  </div>
+
+  <h2 class="sec-title">Từng ngày trong tuần</h2>
+  <div class="tablewrap" style="margin-bottom:10px">
+    <table>
+      <thead>
+        <tr><th>Ngày</th><th class="r">Install</th><th class="r">CPI</th><th class="r">Spend</th><th>Cờ</th></tr>
+      </thead>
+      <tbody id="uaWeekTbody"></tbody>
+    </table>
+  </div>
+  <p class="data-note">Số có dấu * là ngày chưa gồm Google Ads — tổng tuần sẽ tự cộng thêm khi chị nhập đủ.</p>
+
+  <div class="note reveal" id="uaWeekNote" style="margin-top:20px"></div>
+
+  <div class="note reveal" style="margin-top:20px">
+    <h3>Nhận định (29/09–11/10)</h3>
+    <ul>
+      <li><b>CPI ổn định hầu hết tuần</b> — chỉ 01/10 thật sự bất thường (CPI +36,3% so TB 7 ngày, do Google Ads bị hold ngân sách nên cả Spend lẫn Install cùng giảm mạnh). Các ngày 02–04/10 Spend/Install tăng nhưng CPI gần như không đổi — tăng quy mô, không phải tăng chi phí.</li>
+      <li><b>ASA là kênh dao động nhiều nhất</b> — giảm mạnh 05/10 (install -65% so baseline riêng kênh, nghi do ngân sách/bid bị giảm) rồi tăng vượt baseline 06/10 (install +25,6%, CPI gần như không đổi).</li>
+      <li><b>Google Ads vẫn cần chị nhập tay mỗi ngày</b> (máy chưa có key API) — đã nhập đủ tới 06/10.</li>
+    </ul>
+  </div>
+
+  </section>
+
+  <footer>
+    <dl>
+      <dt>Kỳ dữ liệu</dt><dd>29/09 – 11/10/2026 (giờ VN)</dd>
+      <dt>Nguồn</dt><dd>Meta/ASA/TikTok API + BusMetrics</dd>
+      <dt>Phân tích</dt><dd>Claude Code</dd>
+      <dt>Yêu cầu bởi</dt><dd>Campaign Holder – AnhBTN</dd>
+    </dl>
+  </footer>
+
+  <section class="view" id="uaViewMarket">
+
+  <header class="hero" style="padding-top:22px">
+    <div class="eyebrow" style="margin-bottom:12px">UA · DOANH THU THEO THỊ TRƯỜNG</div>
+    <h2 class="hero-h2">8 thị trường, kỳ 29/09–06/10 so liền kỳ 21/09–28/09</h2>
+    <p class="lead">Phân rã Doanh thu/Số đơn/Chi phí Marketing theo quốc gia (gộp Android+iOS+Web, nguồn Business Metrics) — độ dày dây = tỉ trọng doanh thu, màu = hướng biến động so liền kỳ (xanh tăng, đỏ giảm).</p>
+  </header>
+
+  <section class="kpirow reveal" id="uaMktKpiRow" aria-label="Chỉ số thị trường kỳ 29/09–06/10"></section>
+
+  <h2 class="sec-title">Dòng doanh thu theo thị trường</h2>
+  <div class="panel reveal" style="margin-bottom:28px">
+    <p class="chart-sub">Mazii → thị trường — độ dày dây nối = tỉ trọng doanh thu, màu dây/viền trái thẻ = mức biến động so liền kỳ (đỏ đậm giảm &gt;15%, đỏ nhạt giảm 5–15%, xám giảm &lt;5%, xanh tăng)</p>
+    <p class="legend-key" style="display:flex;flex-wrap:wrap;gap:16px;margin:0 0 14px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-3)">
+      <span>▭ nét đứt = gộp nhiều thị trường nhỏ (Khác)</span>
+      <span>▭ nét chấm = chưa gắn được thị trường ở nguồn</span>
+    </p>
+    <div id="uaMktSankey"></div>
+  </div>
+
+  <h2 class="sec-title">Chi tiết từng thị trường</h2>
+  <div class="tablewrap" style="margin-bottom:10px">
+    <table>
+      <thead>
+        <tr><th>Thị trường</th><th class="r">Doanh thu</th><th class="r">So liền kỳ</th><th class="r">Số đơn</th><th class="r">Chi phí ME</th><th class="r">% tổng DT</th></tr>
+      </thead>
+      <tbody id="uaMktTbody"></tbody>
+    </table>
+  </div>
+  <p class="data-note">Nguồn: Business Metrics theo quốc gia (Android+iOS+Web) — tổng Doanh thu khớp đúng "Tổng tuần" ở tab Theo tuần (259.199.234đ, lệch làm tròn &lt;1đ) nên dùng được để phân theo thị trường. "Khác" gộp CN/DE/FR/KR/TH (mỗi thị trường dưới 1% doanh thu, không chi Marketing). "Chi phí ME" (Marketing Expense) gồm cả chi booking/branding — KHÁC với Spend quảng cáo thuần ở tab Theo ngày/Theo tuần, không cộng chung hai số này.</p>
+  <p class="data-note">Không tách được theo Platform (Android/iOS) hay Total User ở mức thị trường cho kỳ gần nhất — field User tổng (nguồn GA4) có độ trễ nạp liệu khác nhau theo từng thị trường (có thị trường trễ cả tuần), dùng sẽ ra số sai nên đã bỏ, thay bằng ARPPU (Doanh thu/Số đơn) ở KPI trên.</p>
+
+  </section>
+
+  </section>
+
+  <section class="dept" id="deptPerformance">
+
+  <nav class="tabs" aria-label="Chọn chế độ xem Performance" id="pfmViewTabs">
+    <button type="button" class="tab-btn" data-view="daily" aria-pressed="true">Theo ngày</button>
+    <button type="button" class="tab-btn" data-view="weekly" aria-pressed="false">Theo tuần</button>
+  </nav>
+
+  <section class="view active" id="pfmViewDaily">
+
+  <nav class="controls" aria-label="Chọn ngày Performance" style="margin-top:14px">
+    <div class="ctl-grp">
+      <span>Ngày (giờ VN)</span>
+      <select class="day-select" id="segDayPFM" aria-label="Chọn ngày">
+        <option value="29/09">29/09</option>
+        <option value="30/09">30/09</option>
+        <option value="01/10">01/10</option>
+        <option value="02/10">02/10</option>
+        <option value="03/10">03/10</option>
+        <option value="04/10">04/10</option>
+        <option value="05/10">05/10</option>
+        <option value="06/10">06/10</option>
+        <option value="07/10">07/10</option>
+        <option value="08/10">08/10</option>
+        <option value="09/10">09/10</option>
+        <option value="10/10">10/10</option>
+        <option value="11/10" selected>11/10</option>
+      </select>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow" style="margin-bottom:12px">PERFORMANCE · RETENTION & DOANH THU</div>
+    <h2 class="hero-h2" id="pfmHeroTitle">Ngày 04/10: D1 20,3%, DAU 85.531 — thấp nhất tuần</h2>
+    <p class="lead">Phần I — Retention & Engagement: D1/D3/D7/D30, DAU/New user/Event-per-user (GA4) + Time on site (Power BI), so với trung bình tháng 9. Phần II — Business: Doanh thu, Doanh thu chuyển khoản theo ngày.</p>
+  </header>
+
+  <h2 class="sec-title" style="margin-top:8px">I. Retention & Engagement</h2>
+  <p class="chart-sub">Dấu +/− trong các ô là tăng/giảm bao nhiêu % so với trung bình tháng 9/2026 — D1 19,6% · D7 8,4% · D30 4,6% · DAU 106.288 · Time on site 6,3 ph · New user 2.730. D3 và Event/User chưa có số tháng (nguồn Power BI không theo dõi 2 chỉ số này).</p>
+
+  <section class="kpirow reveal" id="pfmRetKpiRow" aria-label="Retention ngày đang chọn">
+    <div class="kpi"><div class="k-label">D1</div><div class="k-val accent num" id="pfmKpiD1">20,3%</div><div class="k-cmp" id="pfmKpiD1Cmp"></div></div>
+    <div class="kpi"><div class="k-label">D3</div><div class="k-val num" id="pfmKpiD3">11,8%</div><div class="k-cmp" id="pfmKpiD3Cmp"></div></div>
+    <div class="kpi"><div class="k-label">D7</div><div class="k-val num" id="pfmKpiD7">8,6%</div><div class="k-cmp" id="pfmKpiD7Cmp"></div></div>
+    <div class="kpi"><div class="k-label">D30</div><div class="k-val num" id="pfmKpiD30">4,2%</div><div class="k-cmp" id="pfmKpiD30Cmp"></div></div>
+  </section>
+
+  <section class="kpirow reveal" id="pfmEngKpiRow" aria-label="Engagement ngày đang chọn" style="margin-top:14px">
+    <div class="kpi"><div class="k-label">DAU</div><div class="k-val num" id="pfmKpiDAU">85.531</div><div class="k-cmp" id="pfmKpiDAUCmp"></div></div>
+    <div class="kpi"><div class="k-label">Time on site</div><div class="k-val num" id="pfmKpiTime">6,5 ph</div><div class="k-cmp" id="pfmKpiTimeCmp"></div></div>
+    <div class="kpi"><div class="k-label">New user</div><div class="k-val num" id="pfmKpiNewUser">2.706</div><div class="k-cmp" id="pfmKpiNewUserCmp"></div></div>
+    <div class="kpi"><div class="k-label">Event/User</div><div class="k-val num" id="pfmKpiEvent">76,9</div><div class="k-cmp" id="pfmKpiEventCmp"></div></div>
+  </section>
+
+  <h2 class="sec-title">Xu hướng Retention — D1 · D3 · D7 · D30</h2>
+  <div class="panel trend reveal" style="margin-bottom:10px">
+    <h3 class="chart-title">D1 đậm nhất, D30 nhạt nhất — cùng 1 màu, chỉ khác độ đậm</h3>
+    <p class="chart-sub">Retention theo ngày (giờ VN), đo trên ngày T — GA4</p>
+    <div id="trendPFM"></div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--ink-2)">
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:18px;height:3px;background:var(--accent);opacity:1;display:inline-block;border-radius:2px"></span>D1</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:18px;height:2px;background:var(--accent);opacity:.62;display:inline-block;border-radius:2px"></span>D3</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:18px;height:2px;background:var(--accent);opacity:.4;display:inline-block;border-radius:2px"></span>D7</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:18px;height:2px;background:var(--accent);opacity:.24;display:inline-block;border-radius:2px"></span>D30</span>
+    </div>
+  </div>
+  <p class="data-note" style="margin-bottom:28px">D3/D7/D30 không vẽ vùng tô nền (chỉ D1) để tránh chồng màu khó đọc; giá trị chính xác xem bảng bên dưới.</p>
+
+  <h2 class="sec-title">Từng ngày — Retention & Engagement</h2>
+  <div class="tablewrap" style="margin-bottom:10px">
+    <table>
+      <thead>
+        <tr><th>Ngày</th><th class="r">D1</th><th class="r">D3</th><th class="r">D7</th><th class="r">D30</th><th class="r">Time on site</th><th class="r">DAU</th><th class="r">New user</th><th class="r">Event/User</th><th>Tình trạng</th><th>Đánh giá</th></tr>
+      </thead>
+      <tbody>
+        <tr data-day-row="29/09"><td>29/09</td><td class="r num m-watch-up">21,5%</td><td class="r num">11,4%</td><td class="r num">8,9%</td><td class="r num m-watch">3,9%</td><td class="r num">6,2 ph</td><td class="r num">110.434</td><td class="r num">2.904</td><td class="r num">75,9</td><td><span class="flag-pill warn">🟡 Theo dõi</span></td><td class="ua-assess">D1 tăng 9,3%, D30 giảm 16,3% so TB T9 — chưa tới mức biến động mạnh</td></tr>
+        <tr data-day-row="30/09"><td>30/09</td><td class="r num">21,0%</td><td class="r num">10,4%</td><td class="r num">9,1%</td><td class="r num">5,2%</td><td class="r num">6,1 ph</td><td class="r num">112.918</td><td class="r num">2.759</td><td class="r num">78,6</td><td><span class="flag-pill ok">🟢 Bình thường</span></td><td class="ua-assess">Không có chỉ số nào lệch đáng kể so với TB tháng 9</td></tr>
+        <tr data-day-row="01/10"><td>01/10</td><td class="r num m-alert-up">23,0%</td><td class="r num">13,0%</td><td class="r num m-alert-up">9,9%</td><td class="r num">4,9%</td><td class="r num">6,0 ph</td><td class="r num">112.979</td><td class="r num m-alert">2.312</td><td class="r num">85,5</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D1 tăng 17,2%, D7 tăng 17,9%, New user giảm 15,3% so TB T9 — cả 3 đều vượt ngưỡng biến động mạnh</td></tr>
+        <tr data-day-row="02/10"><td>02/10</td><td class="r num">20,6%</td><td class="r num">12,7%</td><td class="r num m-watch-up">9,5%</td><td class="r num">4,8%</td><td class="r num m-watch">5,6 ph</td><td class="r num">107.146</td><td class="r num">2.594</td><td class="r num">91,5</td><td><span class="flag-pill warn">🟡 Theo dõi</span></td><td class="ua-assess">D7 tăng 13,0%, Time on site giảm 10,8% so TB T9 — chưa tới mức biến động mạnh</td></tr>
+        <tr data-day-row="03/10"><td>03/10</td><td class="r num">18,3%</td><td class="r num">10,0%</td><td class="r num m-watch">7,6%</td><td class="r num m-watch">3,8%</td><td class="r num m-watch">5,7 ph</td><td class="r num m-watch">88.344</td><td class="r num">2.593</td><td class="r num">75,2</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D7, D30, DAU, Time on site cùng giảm (-9,9% / -17,8% / -16,9% / -9,2% so TB T9) — không chỉ số nào tự nó vượt ngưỡng, nhưng 4 chỉ số cùng lệch hướng trong 1 ngày</td></tr>
+        <tr data-day-row="04/10"><td>04/10</td><td class="r num">20,3%</td><td class="r num">11,8%</td><td class="r num">8,6%</td><td class="r num">4,2%</td><td class="r num">6,5 ph</td><td class="r num m-watch">85.531</td><td class="r num">2.706</td><td class="r num">76,9</td><td><span class="flag-pill warn">🟡 Theo dõi</span></td><td class="ua-assess">DAU giảm 19,5% so TB T9 — gần ngưỡng biến động mạnh, các chỉ số khác bình thường</td></tr>
+        <tr data-day-row="05/10"><td>05/10</td><td class="r num">18,7%</td><td class="r num">13,0%</td><td class="r num m-alert-up">10,0%</td><td class="r num">4,9%</td><td class="r num">6,4 ph</td><td class="r num">108.461</td><td class="r num">2.759</td><td class="r num">79,7</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D7 tăng 18,9% so TB T9 — vượt ngưỡng biến động mạnh, các chỉ số khác bình thường</td></tr>
+        <tr data-day-row="06/10"><td>06/10</td><td class="r num m-alert-up">23,1%</td><td class="r num">12,9%</td><td class="r num m-watch-up">9,9%</td><td class="r num m-watch-up">5,3%</td><td class="r num">6,4 ph</td><td class="r num">110.743</td><td class="r num m-watch-up">2.951</td><td class="r num">95,3</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D1 tăng 17,6%, D7 tăng 17,5%, D30 tăng 15,1% so TB T9 — D1 vượt ngưỡng biến động mạnh; New user cũng tăng nhẹ (+8,1%), DAU/Time on site bình thường</td></tr>
+        <tr data-day-row="07/10"><td>07/10</td><td class="r num m-watch-up">22,6%</td><td class="r num">11,4%</td><td class="r num m-alert-up">10,9%</td><td class="r num m-watch-up">5,3%</td><td class="r num">6,4 ph</td><td class="r num">111.335</td><td class="r num">2.865</td><td class="r num">96,3</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D7 tăng 30,2% so TB T9 — vượt xa ngưỡng biến động mạnh; D1 tăng 15,1%, D30 tăng 14,1% ở mức theo dõi</td></tr>
+        <tr data-day-row="08/10"><td>08/10</td><td class="r num m-watch-up">22,4%</td><td class="r num">13,3%</td><td class="r num m-alert-up">11,3%</td><td class="r num m-watch-up">5,2%</td><td class="r num">6,3 ph</td><td class="r num">109.504</td><td class="r num">2.833</td><td class="r num">88,3</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D7 tăng 34,7% so TB T9 — vượt xa ngưỡng biến động mạnh, còn cao hơn cả 07/10; D1 tăng 14,3%, D30 tăng 11,9% ở mức theo dõi</td></tr>
+        <tr data-day-row="09/10"><td>09/10</td><td class="r num">21,5%</td><td class="r num">11,5%</td><td class="r num m-alert-up">10,2%</td><td class="r num">4,5%</td><td class="r num m-watch">5,6 ph</td><td class="r num">106.726</td><td class="r num">2.571</td><td class="r num">95,0</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D7 tăng 22,2% so TB T9 — vượt ngưỡng biến động mạnh; Time on site giảm 10,5%, ở mức theo dõi</td></tr>
+        <tr data-day-row="10/10"><td>10/10</td><td class="r num m-watch">17,7%</td><td class="r num">10,6%</td><td class="r num">8,7%</td><td class="r num m-watch">3,9%</td><td class="r num m-watch">5,6 ph</td><td class="r num m-watch">88.344</td><td class="r num">2.556</td><td class="r num">97,1</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D1, D30, DAU, Time on site cùng giảm (-9,9% / -15,2% / -16,9% / -11,5% so TB T9) — không chỉ số nào tự nó vượt ngưỡng, nhưng 4 chỉ số cùng lệch hướng trong 1 ngày</td></tr>
+        <tr data-day-row="11/10"><td>11/10</td><td class="r num">19,4%</td><td class="r num">9,8%</td><td class="r num">7,9%</td><td class="r num m-alert">3,4%</td><td class="r num">6,3 ph</td><td class="r num m-alert">83.202</td><td class="r num">2.904</td><td class="r num">92,3</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">D30 giảm 25,9%, DAU giảm 21,7% so TB T9 — cả 2 đều vượt ngưỡng biến động mạnh</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="data-note">"Tình trạng"/"Đánh giá" soi CẢ 6 chỉ số có TB tháng 9 (D1, D7, D30, DAU, Time on site, New user — D3/Event-User chưa có TB nên không soi được). Ngưỡng tính riêng từng chỉ số theo độ lệch chuẩn tháng 9 của chính nó (vd D1 lệch chuẩn 7,8%, DAU 9,9%, Time on site 5,9%…): 🟢 Bình thường ≤1 lần độ lệch chuẩn · 🟡 Theo dõi 1–2 lần · 🔴 Biến động mạnh &gt;2 lần MỘT chỉ số, HOẶC ≥3 chỉ số cùng lệch hướng trong 1 ngày dù chưa chỉ số nào vượt ngưỡng riêng (trường hợp 03/10). Cả 6 chỉ số này đều "cao hơn = tốt hơn", nên ô lệch đáng kể được tô theo chiều: <b style="color:var(--pos)">xanh lá = tăng</b> (tín hiệu tốt), <b style="color:var(--neg)">đỏ = giảm</b> (cần chú ý) — nhạt là theo dõi, đậm là biến động mạnh.</p>
+
+  <h2 class="sec-title" style="margin-top:40px; padding-top:26px; border-top:1px solid var(--hairline)">II. Business</h2>
+  <p class="chart-sub" id="bizCmpSub">Dấu +/− là tăng/giảm bao nhiêu % so với trung bình tháng 9/2026 — ngày thường 29,6tr/49,8 đơn (21 ngày, loại 9 ngày sale) · ngày sale 44,5tr/80,3 đơn (9 ngày: 03–04/09, 08–09/09, 16–17/09, 23–24/09, 30/09).</p>
+
+  <section class="kpirow reveal" id="bizKpiRow" aria-label="Doanh thu/Số đơn ngày đang chọn"></section>
+
+  <div class="grid" style="margin-bottom:10px; margin-top:20px">
+    <div class="panel trend reveal">
+      <h3 class="chart-title">Doanh thu đỉnh 56,3tr ngày 01/10, thấp nhất 25,3tr ngày 02/10</h3>
+      <p class="chart-sub">Doanh thu (VND) theo ngày (giờ VN)</p>
+      <div id="trendRevenue"></div>
+    </div>
+    <div class="panel trend reveal">
+      <h3 class="chart-title">Xu hướng Doanh thu chuyển khoản</h3>
+      <p class="chart-sub">Doanh thu CK (VND) theo ngày (giờ VN)</p>
+      <div id="trendRevenueCK"></div>
+    </div>
+  </div>
+
+  <h2 class="sec-title">Từng ngày — Business</h2>
+  <div class="tablewrap" style="margin-bottom:10px">
+    <table>
+      <thead>
+        <tr><th>Ngày</th><th class="r">Doanh thu</th><th class="r">Số đơn</th><th class="r">Doanh thu CK</th><th class="r">Số đơn CK</th><th>Tình trạng</th><th>Đánh giá</th></tr>
+      </thead>
+      <tbody id="bizDailyTbody">
+        <tr data-day-row="29/09"><td>29/09</td><td class="r num">33.626.319đ</td><td class="r num">61</td><td class="r num">13.601.809đ</td><td class="r num">27</td><td><span class="flag-pill ok">🟢 Bình thường</span></td><td class="ua-assess">Không có chỉ số nào lệch đáng kể so với TB ngày thường T9</td></tr>
+        <tr data-day-row="30/09"><td>30/09</td><td class="r num m-watch">32.984.723đ</td><td class="r num m-watch">61</td><td class="r num">10.442.424đ</td><td class="r num">23</td><td><span class="flag-pill warn">🟡 Theo dõi</span></td><td class="ua-assess">Ngày sale: Doanh thu giảm 25,8%, Số đơn giảm 24,0% so TB ngày sale T9 — chưa tới mức biến động mạnh</td></tr>
+        <tr data-day-row="01/10"><td>01/10</td><td class="r num m-alert-up">56.255.083đ</td><td class="r num m-alert-up">110</td><td class="r num">25.584.559đ</td><td class="r num">56</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">Doanh thu tăng 90,1%, Số đơn tăng 120,9% so TB ngày thường T9 — cả 2 đều vượt xa ngưỡng biến động mạnh</td></tr>
+        <tr data-day-row="02/10"><td>02/10</td><td class="r num">25.319.205đ</td><td class="r num">51</td><td class="r num">8.698.588đ</td><td class="r num">17</td><td><span class="flag-pill ok">🟢 Bình thường</span></td><td class="ua-assess">Không có chỉ số nào lệch đáng kể so với TB ngày thường T9</td></tr>
+        <tr data-day-row="03/10"><td>03/10</td><td class="r num m-watch">20.468.747đ</td><td class="r num m-watch">33</td><td class="r num">8.066.135đ</td><td class="r num">14</td><td><span class="flag-pill warn">🟡 Theo dõi</span></td><td class="ua-assess">Doanh thu giảm 30,8%, Số đơn giảm 33,7% so TB ngày thường T9 — chưa tới mức biến động mạnh</td></tr>
+        <tr data-day-row="04/10"><td>04/10</td><td class="r num">25.812.791đ</td><td class="r num">40</td><td class="r num">9.213.980đ</td><td class="r num">17</td><td><span class="flag-pill ok">🟢 Bình thường</span></td><td class="ua-assess">Không có chỉ số nào lệch đáng kể so với TB ngày thường T9</td></tr>
+        <tr data-day-row="05/10"><td>05/10</td><td class="r num">29.681.542đ</td><td class="r num">57</td><td class="r num">13.656.587đ</td><td class="r num">31</td><td><span class="flag-pill ok">🟢 Bình thường</span></td><td class="ua-assess">Không có chỉ số nào lệch đáng kể so với TB ngày thường T9</td></tr>
+        <tr data-day-row="06/10"><td>06/10</td><td class="r num m-alert">35.050.824đ</td><td class="r num m-alert">66</td><td class="r num">10.963.152đ</td><td class="r num">24</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">Ngày sale 50%: Doanh thu giảm 21,2%, Số đơn giảm 17,8% so TB ngày sale T9 — ngày sale hụt quá 5% tính là bất thường dù chưa tới 2 lần độ lệch chuẩn</td></tr>
+        <tr data-day-row="07/10"><td>07/10</td><td class="r num m-alert-up">41.786.345đ</td><td class="r num m-alert-up">75</td><td class="r num">13.049.453đ</td><td class="r num">27</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">Doanh thu tăng 41,2%, Số đơn tăng 50,6% so TB ngày thường T9 — cả 2 đều vượt ngưỡng biến động mạnh</td></tr>
+        <tr data-day-row="08/10"><td>08/10</td><td class="r num m-alert">21.733.971đ</td><td class="r num m-alert">35</td><td class="r">—</td><td class="r">—</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">Doanh thu giảm 26,6%, Số đơn giảm 29,7% so TB ngày thường T9 — cả 2 đều vượt ngưỡng biến động mạnh</td></tr>
+        <tr data-day-row="09/10"><td>09/10</td><td class="r num m-watch">24.134.075đ</td><td class="r num">48</td><td class="r">—</td><td class="r">—</td><td><span class="flag-pill warn">🟡 Theo dõi</span></td><td class="ua-assess">Doanh thu giảm 18,4% so TB ngày thường T9 — chưa tới mức biến động mạnh, Số đơn bình thường</td></tr>
+        <tr data-day-row="10/10"><td>10/10</td><td class="r num m-alert-up">39.711.765đ</td><td class="r num m-alert-up">91</td><td class="r">—</td><td class="r">—</td><td><span class="flag-pill bad">🔴 Biến động mạnh</span></td><td class="ua-assess">Doanh thu tăng 34,2%, Số đơn tăng 82,7% so TB ngày thường T9 — cả 2 đều vượt ngưỡng biến động mạnh</td></tr>
+        <tr data-day-row="11/10"><td>11/10</td><td class="r num">31.416.422đ*</td><td class="r num">69*</td><td class="r">—</td><td class="r">—</td><td><span class="flag-pill na">— Chưa đủ data</span></td><td class="ua-assess">Số liệu mới 1 ngày, Power BI thường còn tăng thêm đáng kể trong 2-3 ngày sau (đo thực tế: 08/10 đã tăng từ 13,9tr lên 21,7tr sau 3 ngày) — chưa so baseline để tránh báo bất thường giả.</td></tr>
+        <tr class="tfoot-row">
+          <td>Tổng tuần</td><td class="r"><span class="cov">417.981.812đ*</span></td><td class="r num">797*</td><td class="r"><span class="cov">113.276.687đ*</span></td><td class="r num">236*</td><td></td><td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="data-note">"Doanh thu CK"/"Số đơn CK" mới cộng được 9/13 ngày (thiếu 08/10, 09/10, 10/10, 11/10 — chọn ngày ở ô "Theo ngày" phía trên, điền vào ô KPI "Doanh thu CK &amp; Số đơn CK" khi có số).</p>
+  <p class="data-note">"Tình trạng"/"Đánh giá" so Doanh thu/Số đơn với TB tháng 9 tương ứng (ngày thường hoặc ngày sale), ngưỡng theo độ lệch chuẩn riêng từng rổ: 🟢 ≤1 lần · 🟡 1–2 lần · 🔴 &gt;2 lần độ lệch chuẩn. Tăng tô xanh lá (tốt), giảm tô đỏ (cần chú ý) — nhạt là theo dõi, đậm là biến động mạnh. <b>Riêng ngày sale:</b> giảm quá 5% so TB ngày sale T9 đã tính là 🔴 biến động mạnh, dù chưa đủ 2 lần độ lệch chuẩn — ngày đã bỏ ngân sách khuyến mãi mà hụt là vấn đề cần soi ngay, không chờ ngưỡng thống kê. Doanh thu CK/Số đơn CK vẫn chưa có TB đáng tin (xem ghi chú dưới), chưa đưa vào đánh giá.</p>
+  <p class="data-note">Doanh thu CK (nguồn admin2.mazii.net) — em chưa có tài khoản đăng nhập trang này, đang chờ chị gửi thông tin đăng nhập hoặc số liệu để đối chiếu; những ngày đã có "Doanh thu CK" trong bảng là số chị đã nhập trước đó hoặc qua ô nhập ở trên.</p>
+
+  <div class="note reveal" style="margin-top:20px">
+    <h3>Nhận định (29/09–11/10)</h3>
+    <ul>
+      <li><b>D7 retention tăng mạnh 4 ngày liền (05–09/10)</b> — vượt ngưỡng biến động mạnh so TB T9 mỗi ngày, đỉnh điểm 08/10 (+34,7%). Đáng mừng nhưng cũng bất thường kéo dài, nên theo dõi xem có bền không.</li>
+      <li><b>10–11/10 đảo chiều giảm</b> — D30/DAU/Time on site cùng giảm 10/10, D30 (-25,9%) và DAU (-21,7%) giảm mạnh riêng lẻ 11/10. Chưa rõ nguyên nhân (không trùng ngày sale/sự kiện đã biết trong kỳ).</li>
+      <li><b>Doanh thu dao động mạnh 07–10/10</b> — tăng 07/10 (+41,2%) và 10/10 (+34,2%), giảm 08/10 (-26,6%); 09/10 giảm nhẹ (-18,4%, chưa tới ngưỡng mạnh). 11/10 còn sơ bộ, có thể còn tăng tiếp như 08/10 đã từng (13,9tr→21,7tr sau 3 ngày).</li>
+      <li><b>Product</b> — release màn Home: Android 79%, iOS 27%. Tỉ lệ crash đã về mức ổn định ≤0,24%/ngày.</li>
+      <li><b>Product</b> — release màn Home: Android 79%, iOS 27%. Tỉ lệ crash đã về mức ổn định ≤0,24%/ngày.</li>
+    </ul>
+  </div>
+
+  </section>
+
+  <section class="view" id="pfmViewWeekly">
+
+  <nav class="controls" aria-label="Chọn tuần Performance" style="margin-top:14px">
+    <div class="ctl-grp">
+      <span>Tuần</span>
+      <select class="day-select" id="segWeekPFM" aria-label="Chọn tuần">
+        <option value="w1">Tuần 1 (29/09–04/10)</option>
+        <option value="w2" selected>Tuần 2 (05/10–11/10)</option>
+      </select>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="eyebrow" style="margin-bottom:12px">PERFORMANCE · BÁO CÁO TUẦN</div>
+    <h2 class="hero-h2" id="pfmWeekHeroTitle">Đang tải…</h2>
+    <p class="lead" id="pfmWeekLead">Trung bình/tổng 6 ngày (29/09–04/10), so với trung bình tháng 9/2026.</p>
+  </header>
+
+  <h2 class="sec-title" style="margin-top:8px">I. Retention & Engagement — trung bình tuần</h2>
+  <section class="kpirow reveal" id="pfmWeekRetKpiRow" aria-label="Retention trung bình tuần"></section>
+  <section class="kpirow reveal" id="pfmWeekEngKpiRow" aria-label="Engagement trung bình tuần" style="margin-top:14px"></section>
+
+  <h2 class="sec-title" style="margin-top:28px">II. Business — tổng tuần</h2>
+  <section class="kpirow reveal" id="pfmWeekBizKpiRow" aria-label="Business tổng tuần"></section>
+
+  <h2 class="sec-title" style="margin-top:28px">Từng ngày trong tuần</h2>
+  <div class="tablewrap" style="margin-bottom:10px">
+    <table>
+      <thead>
+        <tr><th>Ngày</th><th class="r">D1</th><th class="r">DAU</th><th class="r">Doanh thu</th><th>Tình trạng Retention</th><th>Tình trạng Business</th></tr>
+      </thead>
+      <tbody id="pfmWeekTbody"></tbody>
+    </table>
+  </div>
+
+  <div class="note reveal" id="pfmWeekNote" style="margin-top:20px"></div>
+
+  </section>
+
+  <footer>
+    <dl>
+      <dt>Kỳ dữ liệu</dt><dd>29/09 – 11/10/2026 (giờ VN)</dd>
+      <dt>Nguồn</dt><dd>GA4 BigQuery + Power BI</dd>
+      <dt>Phân tích</dt><dd>Claude Code</dd>
+      <dt>Yêu cầu bởi</dt><dd>Campaign Holder – AnhBTN</dd>
+    </dl>
+  </footer>
+
+  </section>
+
+  <section class="dept" id="deptCampaign">
+
+  <header class="hero">
+    <div class="eyebrow" style="margin-bottom:12px">CAMPAIGN · KẾT NỐI CỘNG ĐỒNG</div>
+    <h2 class="hero-h2" id="campHeroTitle">29/09: 11 bài, 58.081 reach</h2>
+    <p class="lead">Số post/reach + Action của campaign "Kết nối cộng đồng" (gồm cả owned post gắn campaign + seeding/booking), đồng bộ từ sheet "Báo cáo daily" riêng của campaign.</p>
+  </header>
+
+  <nav class="controls" aria-label="Chọn ngày Campaign" style="margin-top:0">
+    <div class="ctl-grp">
+      <span>Ngày (giờ VN)</span>
+      <select class="day-select" id="segDayCamp" aria-label="Chọn ngày">
+        <option value="29/09" selected>29/09</option>
+        <option value="30/09">30/09</option>
+        <option value="01/10">01/10</option>
+        <option value="02/10">02/10</option>
+        <option value="03/10">03/10</option>
+        <option value="04/10">04/10</option>
+        <option value="05/10">05/10</option>
+      </select>
+    </div>
+  </nav>
+
+  <section class="kpirow reveal" id="campKpiRow" aria-label="Chỉ số Campaign ngày đang chọn">
+    <div class="kpi"><div class="k-label">Số post</div><div class="k-val accent num" id="campKpiPosts">11</div><div class="k-cmp">ngày đang chọn</div></div>
+    <div class="kpi"><div class="k-label">Reach</div><div class="k-val num" id="campKpiReach">58.081</div><div class="k-cmp">ngày đang chọn</div></div>
+    <div class="kpi" style="flex:2 1 320px"><div class="k-label">Action</div><div class="k-val" id="campKpiAction" style="font-size:14.5px; font-weight:400; line-height:1.5">Chốt plan xây kênh TikTok community · Booking cần thêm: EN 3 vid TW + 1 vid KOL, VN 5 vid · Đang hoàn thiện: EN 2, VN 2</div></div>
+  </section>
+
+  <div class="tablewrap" style="margin-bottom:10px">
+    <table>
+      <thead>
+        <tr><th>Ngày</th><th class="r">Số post</th><th class="r">Reach</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr data-day-row="29/09"><td>29/09</td><td class="r num">11</td><td class="r num">58.081</td><td>Chốt plan xây kênh TikTok community · Booking cần thêm: EN 3 vid TW + 1 vid KOL, VN 5 vid · Đang hoàn thiện: EN 2, VN 2</td></tr>
+        <tr data-day-row="30/09"><td>30/09</td><td class="r num">15</td><td class="r num">28.337</td><td>Tiến hành lập kênh TikTok comm inapp, warm up · Booking cần thêm: EN 3 vid TW · Đã đăng: EN 1 vid Nepal · Đang hoàn thiện: EN 2, VN 2</td></tr>
+        <tr class="zero" data-day-row="01/10"><td>01/10</td><td class="r">—</td><td class="r">—</td><td>Chưa cập nhật ở sheet nguồn</td></tr>
+        <tr class="zero" data-day-row="02/10"><td>02/10</td><td class="r">—</td><td class="r">—</td><td>Chưa cập nhật ở sheet nguồn</td></tr>
+        <tr class="zero" data-day-row="03/10"><td>03/10</td><td class="r">—</td><td class="r">—</td><td>Chưa cập nhật ở sheet nguồn</td></tr>
+        <tr class="zero" data-day-row="04/10"><td>04/10</td><td class="r">—</td><td class="r">—</td><td>Chưa cập nhật ở sheet nguồn</td></tr>
+        <tr data-day-row="05/10"><td>05/10</td><td class="r num">11</td><td class="r num">83.161</td><td>Đang chuẩn bị video để air TikTok cộng đồng · Lên xong plan challenge · Hoàn thành SL booking EN · Đăng tải thêm 1 vid booking EN · Tiếp tục tìm kiếm liên hệ booking VN</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="data-note">Nguồn: sheet "[Mazii] Campaign Kết nối cộng đồng" · tab "Báo cáo daily" — có dữ liệu 29/09, 30/09, 05/10; 01–04/10 chưa được team campaign cập nhật.</p>
+
+  <footer>
+    <dl>
+      <dt>Kỳ dữ liệu</dt><dd>29/09 – 05/10/2026 (giờ VN)</dd>
+      <dt>Nguồn</dt><dd>sheet "Kết nối cộng đồng"</dd>
+      <dt>Phân tích</dt><dd>Claude Code</dd>
+      <dt>Yêu cầu bởi</dt><dd>Campaign Holder – AnhBTN</dd>
+    </dl>
+  </footer>
+
+  </section>
+
+  <section class="dept" id="deptSocial">
+
+  <nav class="tabs" aria-label="Chọn chế độ xem" id="viewTabs">
+    <button type="button" class="tab-btn" data-view="daily" aria-pressed="true">Theo ngày</button>
+    <button type="button" class="tab-btn" data-view="weekly" aria-pressed="false">Theo tuần</button>
+    <button type="button" class="tab-btn" data-view="baseline" aria-pressed="false">Baseline</button>
+  </nav>
+
+  <section class="view active" id="viewDaily">
+
+  <nav class="controls" aria-label="Bộ lọc dữ liệu" style="margin-top:14px">
+    <div class="ctl-grp">
+      <span>Ngày (giờ VN)</span>
+      <select class="day-select" id="segDay" aria-label="Chọn ngày">
+        <option value="29/09">29/09</option>
+        <option value="30/09">30/09</option>
+        <option value="01/10">01/10</option>
+        <option value="02/10">02/10</option>
+        <option value="03/10">03/10</option>
+        <option value="04/10">04/10</option>
+        <option value="05/10">05/10</option>
+        <option value="06/10">06/10</option>
+        <option value="07/10">07/10</option>
+        <option value="08/10">08/10</option>
+        <option value="09/10">09/10</option>
+        <option value="10/10">10/10</option>
+        <option value="11/10" selected>11/10</option>
+      </select>
+    </div>
+    <div class="ctl-grp">
+      <span>Thị trường</span>
+      <div class="seg" id="segMkt" role="group">
+        <button type="button" data-mkt="All" aria-pressed="true">Tất cả</button>
+        <button type="button" data-mkt="VN">VN</button>
+        <button type="button" data-mkt="TW">TW</button>
+        <button type="button" data-mkt="EN">EN</button>
+        <button type="button" data-mkt="ID">ID</button>
+      </div>
+    </div>
+    <div class="ctl-grp">
+      <span>Nền tảng</span>
+      <div class="seg" id="segPf" role="group">
+        <button type="button" data-pf="All" aria-pressed="true">Tất cả</button>
+        <button type="button" data-pf="FB">Facebook</button>
+        <button type="button" data-pf="IG">Instagram</button>
+        <button type="button" data-pf="TikTok">TikTok</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h2 class="hero-h2" id="heroTitle">Ngày 04/10: độ phủ <em>33.306</em>, bằng 63% ngày trước</h2>
+    <p class="lead">Theo dõi hằng ngày số bài đăng và độ phủ của hệ thống kênh owned Mazii theo giờ VN. Chọn ngày, thị trường, nền tảng ở thanh lọc bên dưới.</p>
+    <p class="pending-note" id="pendingNote" hidden></p>
+    <div class="tagchips">
+      <span class="chip">7 kênh owned</span>
+      <span class="chip">4 thị trường: VN · TW · EN · ID</span>
+      <span class="chip">FB · IG · TikTok</span>
+    </div>
+  </header>
+
+  <section class="kpirow reveal" id="kpirow" aria-label="Chỉ số tổng ngày đang chọn">
+    <!-- JS fills; static fallback = 04/10 -->
+    <div class="kpi"><div class="k-label">Tổng độ phủ</div><div class="k-val accent num">33.306</div><div class="k-cmp"><span class="delta down">▼37%</span> so 03/10</div></div>
+    <div class="kpi"><div class="k-label">Số bài đăng</div><div class="k-val num">6</div><div class="k-cmp"><span class="delta flat">0</span> so 03/10</div></div>
+    <div class="kpi"><div class="k-label">Kênh có bài</div><div class="k-val num">6/7</div><div class="k-cmp">1 kênh không đăng</div></div>
+    <div class="kpi"><div class="k-label">Thị trường dẫn đầu</div><div class="k-val">Đài Loan</div><div class="k-cmp">85% tổng độ phủ</div></div>
+  </section>
+  <p class="data-note">TB 3 tháng (122.642 độ phủ/ngày · 7,5 bài/ngày) tính từ 92 ngày (01/07–30/09/2026), nguồn Power BI "All Channel Overview" — bao phủ cả Facebook/Instagram/TikTok/Threads, chi tiết xem tab "Baseline". So sánh theo ngày dùng đúng baseline này (JS tính lại theo bộ lọc Kênh/Thị trường đang bật).</p>
+
+  <h2 class="sec-title">Tổng quan — ngày đang chọn</h2>
+  <div class="grid">
+    <div class="panel trend reveal">
+      <h3 class="chart-title" id="trendTitle">Độ phủ hạ nhiệt còn 33.306 ngày 04/10, sau đỉnh 01/10</h3>
+      <p class="chart-sub">Tổng độ phủ theo ngày (giờ VN), 29/09–04/10/2026 · gộp reach + view + traffic · cập nhật đến hết ngày 04/10/2026</p>
+      <div id="trend"></div>
+    </div>
+    <div class="panel reveal">
+      <h3 class="chart-title" id="mktTitle">Đài Loan gánh 85% độ phủ ngày 04/10</h3>
+      <p class="chart-sub">Độ phủ theo thị trường, ngày đang chọn · đơn vị gộp reach + view + traffic</p>
+      <div class="mkt" id="mkt"></div>
+    </div>
+  </div>
+
+  <div class="panel reveal" style="margin-bottom:20px">
+    <h3 class="chart-title" id="spotTitle">Content tốt nhất ngày 04/10</h3>
+    <p class="chart-sub">Bài đạt độ phủ cao nhất trong ngày đang chọn · reach lũy kế tính đến thời điểm xem (có thể cao hơn số khoá của ngày đăng)</p>
+    <div class="spot" id="spotBody"></div>
+  </div>
+
+  <div class="tbl-head">
+    <h2>Từng kênh · <span class="live-day" id="tblDay">04/10/2026</span></h2>
+    <span class="cnt" id="tblCnt"></span>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Kênh</th><th>Nền tảng</th><th>Thị trường</th>
+          <th class="r">Bài</th><th class="r">Độ phủ</th><th>Loại</th><th class="r">So ngày trước</th><th class="r">Tương tác</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="alert" id="alert" hidden><span class="dot"></span><div id="alertText"></div></div>
+
+  <noscript>
+    <div class="note" style="margin-top:20px">
+      <h3>Xem nhanh 04/10/2026 (bật JavaScript để dùng bộ lọc)</h3>
+      <ul>
+        <li>Tổng: 6 bài · độ phủ 33.306 (gộp reach+view+traffic).</li>
+        <li>FB Mazii (mazii.net): 1 bài · 1.290 — FB Mazii辞書 (TW): 1 bài · 16.071 — FB Mazii Việt Nam: 1 bài · 253.</li>
+        <li>IG @mazii.tw: 1 bài · 12.335 — IG @mazii.indonesia: 1 bài · 601 (reach) — IG @mazii.japanese: 0 bài.</li>
+        <li>TikTok @mazii.japanese: 1 video · 2.756 (view).</li>
+        <li>Không đăng: @mazii.japanese (IG).</li>
+        <li>Content tốt nhất ngày: "耐子回來啦" (video nhắc nhân vật anime quen thuộc) trên Mazii TW — 16.136 reach lũy kế.</li>
+      </ul>
+    </div>
+  </noscript>
+
+  <div class="note reveal">
+    <h3>Cách đọc số</h3>
+    <ul>
+      <li><b>Độ phủ = gộp reach (FB, IG) + traffic (IG Indonesia) + view (TikTok).</b> Ba loại đo khác nhau; gộp để có một con số độ phủ, không đọc là số người.</li>
+      <li><b>Số daily đo đúng trong ngày (giờ VN), giữ nguyên.</b> Reach một bài còn tăng vài ngày sau khi đăng nên không đo lại ngày cũ.</li>
+      <li><b>Reach IG @mazii.indonesia</b> đọc tay từ Business Suite; các kênh còn lại kéo tự động.</li>
+      <li><b>Tương tác (like+comment+share) mới thêm cho FB + IG</b> (chưa có nguồn cho TikTok) — là số <b>lũy kế tính đến thời điểm kéo</b>, không khoá tại ngày đo như cột Độ phủ, nên KHÔNG chia Tương tác/Độ phủ để ra "ER" (hai số đo ở hai thời điểm khác nhau).</li>
+      <li><b>Page "Learn Japanese with Maziiko"</b> chưa đưa vào hệ thống (chờ xác nhận).</li>
+    </ul>
+  </div>
+
+  </section>
+
+  <section class="view" id="viewWeekly">
+
+  <nav class="controls" aria-label="Chọn tuần" style="margin-top:14px">
+    <div class="ctl-grp">
+      <span>Tuần</span>
+      <select class="day-select" id="segWeekSocial" aria-label="Chọn tuần">
+        <option value="w1" selected>Tuần 1 (29/09–04/10)</option>
+      </select>
+    </div>
+  </nav>
+  <p class="data-note">Mới có dữ liệu + nhận định tổng hợp cho Tuần 1 (29/09–04/10) — 05–11/10 đã có số theo ngày (xem tab "Theo ngày"), nhận định tổng hợp cho Tuần 2 sẽ bổ sung khi đủ phân tích.</p>
+
+  <header class="hero" style="padding-top:36px">
+    <div class="eyebrow" style="margin-bottom:12px">BÁO CÁO TUẦN · 29/09 – 04/10/2026</div>
+    <h2 class="hero-h2">Đài Loan gánh 54% độ phủ tuần, kéo bởi 2 bài trend ngôn ngữ viral</h2>
+    <p class="lead">Tổng độ phủ 6 ngày (giờ VN), gộp reach FB/IG + traffic IG Indonesia + view TikTok. Ngày tốt nhất: 01/10 (76.197) — nhờ bài về phương ngữ Aomori đạt 205K reach lũy kế.</p>
+  </header>
+
+  <section class="kpirow reveal" aria-label="Chỉ số tổng tuần">
+    <div class="kpi"><div class="k-label">Tổng độ phủ tuần</div><div class="k-val accent num">288.955</div><div class="k-cmp">6 ngày · 54 bài</div></div>
+    <div class="kpi"><div class="k-label">Trung bình / ngày</div><div class="k-val num">48.159</div><div class="k-cmp">dao động 28.060 – 76.197</div></div>
+    <div class="kpi"><div class="k-label">Ngày tốt nhất</div><div class="k-val">01/10</div><div class="k-cmp">76.197 — cao nhất tuần</div></div>
+    <div class="kpi"><div class="k-label">Ngày yếu nhất</div><div class="k-val">02/10</div><div class="k-cmp">28.060 — không có content nổi bật</div></div>
+  </section>
+
+  <h2 class="sec-title">Xu hướng độ phủ cả tuần</h2>
+  <div class="panel trend reveal" style="margin-bottom:28px">
+    <h3 class="chart-title">01/10 là đỉnh tuần; 04/10 hạ nhiệt sau khi sửa số liệu IG TW</h3>
+    <p class="chart-sub">Tổng độ phủ theo ngày (giờ VN), 29/09–04/10/2026</p>
+    <div id="trendWeek"></div>
+  </div>
+
+  <h2 class="sec-title">Hiệu quả theo thị trường</h2>
+  <div class="tablewrap" style="margin-bottom:28px">
+    <table>
+      <thead>
+        <tr><th>Thị trường</th><th class="r">Bài</th><th class="r">Tổng độ phủ</th><th class="r">TB/bài</th><th class="r">% tổng</th><th>Đánh giá</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Đài Loan (TW)</td><td class="r num">22</td><td class="r num">155.358</td><td class="r num">7.063</td><td class="r num">53,8%</td>
+          <td><span class="rate rate-good">Tốt</span></td>
+        </tr>
+        <tr>
+          <td>Việt Nam (VN)</td><td class="r num">11</td><td class="r num">85.552</td><td class="r num">7.777</td><td class="r num">29,6%</td>
+          <td><span class="rate rate-mid">Khá — lệch giữa 2 trang</span></td>
+        </tr>
+        <tr>
+          <td>Global EN</td><td class="r num">18</td><td class="r num">36.356</td><td class="r num">2.020</td><td class="r num">12,6%</td>
+          <td><span class="rate rate-bad">Cần cải thiện</span></td>
+        </tr>
+        <tr>
+          <td>Indonesia (ID)</td><td class="r num">3</td><td class="r num">11.689</td><td class="r num">3.896</td><td class="r num">4,0%</td>
+          <td><span class="rate rate-mid">Dữ liệu còn mỏng</span></td>
+        </tr>
+        <tr class="tfoot-row">
+          <td>Tổng</td><td class="r num">54</td><td class="r"><span class="cov">288.955</span></td><td class="r"></td><td class="r num">100%</td><td></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note" style="margin:0 0 28px">
+    <h3>Đọc bảng này thế nào</h3>
+    <ul>
+      <li><b>TW tốt nhờ 2 "cú nổ"</b>, không phải nhờ đều tay — gỡ 2 bài trend ngôn ngữ (チンポジ 29/09, け phương ngữ Aomori 01/10) thì TB/bài TW rơi về mức ngang VN.</li>
+      <li><b>VN "lệch giữa 2 trang":</b> Mazii (mazii.net) TB ~12.000/bài; Mazii Việt Nam (mazii.vn) TB chỉ ~340/bài suốt tuần — gộp chung che mất khoảng cách này.</li>
+      <li><b>EN thấp nhất</b> vì gồm cả TikTok (view thấp hơn reach theo bản chất) và IG japanese có nhiều bài hỏi-đáp tĩnh yếu; xem Content chưa tốt bên dưới.</li>
+      <li><b>ID n=3</b> — mẫu quá nhỏ để kết luận chắc, chỉ nêu làm gợi ý tăng tần suất đăng.</li>
+    </ul>
+  </div>
+
+  <h2 class="sec-title">Content tốt — chưa tốt trong tuần</h2>
+  <div class="review-grid">
+    <div class="review-col good panel">
+      <h4><span class="review-dot good"></span>Content tốt</h4>
+      <div class="review-item">
+        <b>Trend tiếng lóng / phương ngữ Nhật (TW)</b>
+        <span>2 bài, reach 67.450 và 205.258 — cú hích lớn nhất tuần. Ví dụ: giải nghĩa từ lóng "チンポジ" (29/09) và cách dùng "け" trong phương ngữ Aomori (01/10).</span>
+      </div>
+      <div class="review-item">
+        <b>Ảnh "khám phá đời sống lạ ở Nhật" (VN — mazii.net)</b>
+        <span>Lặp lại 3 lần trong tuần, luôn đạt 40–50K: sóc bay lùn (30/09), ảnh kỷ niệm tình bạn (01/10), tàu Hankyu x Chiikawa (03/10). Công thức ổn định nhất của trang chính.</span>
+      </div>
+      <div class="review-item">
+        <b>Đăng song song FB + IG cùng nội dung (TW)</b>
+        <span>Cùng một bài, bản FB luôn đạt reach cao hơn bản IG rõ rệt — ưu tiên FB làm kênh chính khi tung content mới ở thị trường này.</span>
+      </div>
+    </div>
+    <div class="review-col bad panel">
+      <h4><span class="review-dot bad"></span>Content chưa tốt</h4>
+      <div class="review-item">
+        <b>Bài quảng bá tính năng app (TW)</b>
+        <span>"Luyện AI nói", "tạo sổ từ vựng" — thấp nhất mỗi lần đăng (305–531 reach), cả trên FB lẫn IG. Nội dung văn hoá/trend đang ăn khách hơn quảng bá tính năng rất nhiều lần.</span>
+      </div>
+      <div class="review-item">
+        <b>Trang Mazii Việt Nam (mazii.vn)</b>
+        <span>Không bài nào vượt 520 reach suốt tuần, kể cả chủ đề từng thắng ở trang chính (nhân vật anime, ảnh Nhật Bản). Vấn đề nằm ở kênh/lượng theo dõi, không phải nội dung.</span>
+      </div>
+      <div class="review-item">
+        <b>Bài hỏi-đáp tĩnh (IG japanese)</b>
+        <span>Dạng FEED "one question a day" chỉ 600–750 reach, thấp hơn nhiều so với Reels cùng kênh (tới 5.671). Format Reels đang vượt trội rõ rệt trên kênh này.</span>
+      </div>
+      <div class="review-item">
+        <b>Ngày 02/10 và 04/10</b>
+        <span>Hai ngày thấp nhất tuần — caption chỉ gắn hashtag, không có góc hài hước/trend rõ ràng như các ngày đỉnh.</span>
+      </div>
+    </div>
+  </div>
+
+  </section>
+
+  <section class="view" id="viewBaseline">
+
+  <header class="hero" style="padding-top:36px">
+    <div class="eyebrow" style="margin-bottom:12px">BASELINE · TRUNG BÌNH 3 THÁNG GẦN ĐÂY</div>
+    <h2 class="hero-h2">TB 3 tháng (07–09/2026): 122.642 độ phủ/ngày, 7,5 bài/ngày</h2>
+    <p class="lead">Nguồn: Power BI "All Channel Overview" (92 ngày, 01/07–30/09/2026) — gồm TẤT CẢ kênh (Facebook, Instagram, TikTok, Threads), khác với baseline IG-only dùng tạm ở bản trước. Các chỉ số ở tab "Theo ngày" nay so với đúng baseline tương ứng (tổng/kênh/thị trường đang lọc), không còn so với ngày hôm trước.</p>
+  </header>
+
+  <section class="kpirow reveal" aria-label="Baseline tổng — toàn Social">
+    <div class="kpi"><div class="k-label">Tổng độ phủ 3 tháng</div><div class="k-val accent num">11.283.038</div><div class="k-cmp">689 bài · 92 ngày</div></div>
+    <div class="kpi"><div class="k-label">TB độ phủ/ngày</div><div class="k-val num">122.642</div><div class="k-cmp">dùng làm baseline so sánh ngày</div></div>
+    <div class="kpi"><div class="k-label">TB bài đăng/ngày</div><div class="k-val num">7,5</div><div class="k-cmp">689 bài / 92 ngày</div></div>
+    <div class="kpi"><div class="k-label">Reach/Post trung bình</div><div class="k-val num">16.377</div><div class="k-cmp">toàn kênh, 3 tháng</div></div>
+  </section>
+
+  <h2 class="sec-title">Baseline theo từng kênh</h2>
+  <div class="tablewrap" style="margin-bottom:28px">
+    <table>
+      <thead>
+        <tr><th>Kênh</th><th class="r">Tổng độ phủ 3 tháng</th><th class="r">TB độ phủ/ngày</th><th class="r">Tổng bài</th><th class="r">TB bài/ngày</th><th class="r">Reach/Post</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Facebook</td><td class="r num">7.617.690</td><td class="r num">82.801</td><td class="r num">315</td><td class="r num">3,42</td><td class="r num">24.183</td></tr>
+        <tr><td>Instagram</td><td class="r num">3.484.544</td><td class="r num">37.875</td><td class="r num">273</td><td class="r num">2,97</td><td class="r num">12.764</td></tr>
+        <tr><td>TikTok</td><td class="r num">174.074</td><td class="r num">1.892</td><td class="r num">93</td><td class="r num">1,01</td><td class="r num">1.872</td></tr>
+        <tr><td>Threads</td><td class="r num">6.730</td><td class="r num">73</td><td class="r num">8</td><td class="r num">0,09</td><td class="r num">841</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="data-note">Facebook/TikTok/Threads lấy được qua Power BI (nguồn tổng hợp nội bộ) dù Graph API đã gỡ metric reach của Facebook và TikTok chưa có công cụ pull tự động trong repo — Power BI là nguồn baseline duy nhất bao phủ đủ 3 kênh.</p>
+
+  <h2 class="sec-title">Baseline theo từng thị trường</h2>
+  <div class="tablewrap" style="margin-bottom:10px">
+    <table>
+      <thead>
+        <tr><th>Thị trường</th><th class="r">Tổng độ phủ 3 tháng</th><th class="r">TB độ phủ/ngày</th><th class="r">Tổng bài</th><th class="r">TB bài/ngày</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Việt Nam (VN)</td><td class="r num">5.869.607</td><td class="r num">63.800</td><td class="r num">246</td><td class="r num">2,67</td></tr>
+        <tr><td>Đài Loan (TW)</td><td class="r num">4.351.381</td><td class="r num">47.298</td><td class="r num">144</td><td class="r num">1,57</td></tr>
+        <tr><td>Global EN</td><td class="r num">821.604</td><td class="r num">8.930</td><td class="r num">255</td><td class="r num">2,77</td></tr>
+        <tr><td>Indonesia (ID)</td><td class="r num">240.446</td><td class="r num">2.614</td><td class="r num">44</td><td class="r num">0,48</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="data-note">Thị trường đọc từ field "country/language" gắn trên từng page/kênh trong Power BI — khớp đúng 4 thị trường đang theo dõi (VN/TW/EN/ID). Tổng 4 thị trường = tổng toàn Social (11.283.038) — không có page nào thiếu gán thị trường.</p>
+
+  </section>
+
+  <footer>
+    <dl>
+      <dt>Kỳ dữ liệu</dt><dd>29/09 – 11/10/2026 (giờ VN)</dd>
+      <dt>Nguồn</dt><dd><a class="src" href="../../knowledge-base/resources/owned-channels-snapshots.md">owned-channels-snapshots.md</a> (Meta Graph API, yt-dlp, Business Suite)</dd>
+      <dt>Phân tích</dt><dd>Claude Code</dd>
+      <dt>Yêu cầu bởi</dt><dd>Campaign Holder – AnhBTN</dd>
+    </dl>
+  </footer>
+
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  document.documentElement.classList.add("js");
+  var DAYS=["29/09","30/09","01/10","02/10","03/10","04/10","05/10","06/10","07/10","08/10","09/10","10/10","11/10"];
+  // UA co rieng mang ngay (them 05/10) vi Performance/Social CHUA co du lieu ngay nay —
+  // dung chung DAYS se lam 2 tab do vo (truy cap PFM_DATA["05/10"]/CH..v["05/10"] = undefined).
+  var UA_DAYS=["29/09","30/09","01/10","02/10","03/10","04/10","05/10","06/10","07/10","08/10","09/10","10/10","11/10"];
+  var MK_NAME={VN:"Việt Nam",TW:"Đài Loan",EN:"Global EN",ID:"Indonesia"};
+  // Baseline TB 3 thang gan day (07-09/2026, 92 ngay) — kéo tu Power BI "All Channel Overview"
+  // (report cd60bc79-..., model dedicated-capacity QES), GOM DU ca Facebook/TikTok/Threads —
+  // nguon duy nhat bao phu du vi Graph API da go metric reach FB, TikTok chua co cong cu pull.
+  // Doi chieu khop CHINH XAC voi so hien tren UI report (vd Facebook 315 bai/7.617.690 reach/
+  // 24.183 Reach-Post) nen tin duoc. channel dung ten theo CH.pf (FB/IG/TikTok); market dung
+  // dung ten theo CH.mk (VN/TW/EN/ID, trung voi field "country/language" cua Power BI).
+  var SOCIAL_BASELINE_3MO={
+    days:92,
+    overall:{reach:11283038,posts:689},
+    byChannel:{FB:{reach:7617690,posts:315},IG:{reach:3484544,posts:273},TikTok:{reach:174074,posts:93}},
+    byMarket:{VN:{reach:5869607,posts:246},TW:{reach:4351381,posts:144},EN:{reach:821604,posts:255},ID:{reach:240446,posts:44}}
+  };
+  // Chon dung baseline theo bo loc dang bat — uu tien Channel neu co loc ca Channel lan Market
+  // (chua co so cheo kenh x thi truong, day la gioi han da biet, ghi ro trong nhan).
+  function currentBaseline(){
+    if(state.pf!=="All" && SOCIAL_BASELINE_3MO.byChannel[state.pf]) return {b:SOCIAL_BASELINE_3MO.byChannel[state.pf],label:state.pf};
+    if(state.mkt!=="All" && SOCIAL_BASELINE_3MO.byMarket[state.mkt]) return {b:SOCIAL_BASELINE_3MO.byMarket[state.mkt],label:MK_NAME[state.mkt]||state.mkt};
+    return {b:SOCIAL_BASELINE_3MO.overall,label:"toàn Social"};
+  }
+  function baselineCmpHTML(cur,baseTotal,label){
+    if(!baseTotal) return "";
+    var baseDaily=baseTotal/SOCIAL_BASELINE_3MO.days;
+    var p=Math.round((cur-baseDaily)/baseDaily*100);
+    var cls=p>0?"up":(p<0?"down":"flat");
+    return '<span class="delta '+cls+'">'+(p>0?"▲":(p<0?"▼":""))+Math.abs(p)+'%</span> so TB 3 tháng ('+label+')';
+  }
+  // Facebook gop ca 3 trang, keo qua Power BI (08/10/2026) — Graph API khong con tra reach FB
+  // (metric bi Meta go, xac nhan tu 03/09/2026). PBI CHI cho tong All-FB/ngay, KHONG tach duoc
+  // theo tung trang (dim_page trong report la ten TAB bao cao, khong phai ten Trang FB that).
+  // 07/10 PBI cung chua co so (do tre nap lieu, giong GA4) nen van de "pending" nhu cu.
+  var FB_TOTAL_PBI={"05/10":{reach:93578,posts:3},"06/10":{reach:65015,posts:3},"07/10":{reach:21499,posts:3},"08/10":{reach:66794,posts:4},"09/10":{reach:48464,posts:3}};
+  function fbPbiAdjust(day,rowsForDay){
+    var pbi=FB_TOTAL_PBI[day];
+    if(!pbi) return 0;
+    var fbPending=rowsForDay.some(function(c){return c.pf==="FB"&&isPending(c.v[day]);});
+    return fbPending?pbi.reach:0;
+  }
+  // ch | pf | mk | type ; vals per day [posts,cov] — cov=0 kèm phần tử thứ 3 "pending" = chưa đo được (không phải 0 thật)
+  // e = tương tác (like+comment+share) LŨY KẾ tính đến thời điểm kéo 06/10/2026 — cùng quy ước "lũy kế" như reach ở content
+  // spotlight; KHÔNG so ngang với cột Độ phủ (số đó khoá tại thời điểm đo trong ngày). TikTok chưa có nguồn tương tác tự động.
+  var CH=[
+    {ch:"Mazii (mazii.net)",pf:"FB",mk:"VN",type:"reach",v:{"29/09":[2,9839],"30/09":[2,22855],"01/10":[1,7136],"02/10":[0,0],"03/10":[1,43071],"04/10":[1,1290],"05/10":[2,45080],"06/10":[1,18854],"07/10":[1,1599],"08/10":[2,50322],"09/10":[2,5414],"10/10":[0,0],"11/10":[1,0,"pending"]},e:{"29/09":78,"30/09":806,"01/10":469,"03/10":113,"04/10":10,"05/10":146,"06/10":53,"07/10":12,"08/10":314,"09/10":69,"11/10":20}},
+    {ch:"Mazii Việt Nam (mazii.vn)",pf:"FB",mk:"VN",type:"reach",v:{"29/09":[0,0],"30/09":[1,175],"01/10":[0,0],"02/10":[1,520],"03/10":[1,413],"04/10":[1,253],"05/10":[0,0],"06/10":[1,342],"07/10":[1,1516],"08/10":[1,123387],"09/10":[0,0],"10/10":[1,1357],"11/10":[1,0,"pending"]},e:{"30/09":4,"02/10":3,"03/10":5,"04/10":4,"06/10":3,"07/10":4,"08/10":1037,"10/10":23,"11/10":12}},
+    {ch:"Mazii辞書 (MaziiTaiWan)",pf:"FB",mk:"TW",type:"reach",v:{"29/09":[2,27446],"30/09":[3,3929],"01/10":[2,39032],"02/10":[2,7510],"03/10":[1,2143],"04/10":[1,16071],"05/10":[1,1974],"06/10":[1,25191],"07/10":[1,2126],"08/10":[1,2215],"09/10":[1,778],"10/10":[0,0],"11/10":[0,0]},e:{"29/09":790,"30/09":95,"01/10":2449,"02/10":38,"03/10":9,"04/10":348,"05/10":19,"06/10":338,"07/10":13,"08/10":17,"09/10":5}},
+    {ch:"@mazii.japanese",pf:"IG",mk:"EN",type:"reach",v:{"29/09":[3,3905],"30/09":[2,1969],"01/10":[3,3641],"02/10":[2,8243],"03/10":[1,3154],"04/10":[0,0],"05/10":[2,6165],"06/10":[1,860],"07/10":[3,5806],"08/10":[2,4583],"09/10":[2,6437],"10/10":[1,1516],"11/10":[0,0]},e:{"29/09":45,"30/09":78,"01/10":102,"02/10":147,"03/10":24,"05/10":212,"06/10":8,"07/10":66,"08/10":41,"09/10":76,"10/10":14}},
+    {ch:"@mazii.tw",pf:"IG",mk:"TW",type:"reach",v:{"29/09":[2,8293],"30/09":[3,5006],"01/10":[2,23289],"02/10":[2,9775],"03/10":[1,529],"04/10":[1,12335],"05/10":[2,7257],"06/10":[1,6695],"07/10":[1,3006],"08/10":[2,45001],"09/10":[1,2963],"10/10":[0,0],"11/10":[0,0]},e:{"29/09":409,"30/09":543,"01/10":1610,"02/10":299,"03/10":6,"04/10":679,"05/10":189,"06/10":228,"07/10":48,"08/10":333,"09/10":52}},
+    {ch:"@mazii.indonesia",pf:"IG",mk:"ID",type:"traffic",v:{"29/09":[1,9045],"30/09":[0,0],"01/10":[1,2043],"02/10":[0,0],"03/10":[0,0],"04/10":[1,601],"05/10":[0,0],"06/10":[1,0,"pending"],"07/10":[0,0],"08/10":[0,0],"09/10":[0,0],"10/10":[0,0],"11/10":[0,0]},e:{"29/09":46,"01/10":0,"04/10":0,"06/10":54}},
+    {ch:"@mazii.japanese",pf:"TikTok",mk:"EN",type:"view",v:{"29/09":[2,4546],"30/09":[1,1854],"01/10":[1,1056],"02/10":[1,2012],"03/10":[1,3220],"04/10":[1,2756],"05/10":[0,0,"pending"],"06/10":[0,0,"pending"],"07/10":[0,0,"pending"],"08/10":[0,0,"pending"],"09/10":[0,0,"pending"],"10/10":[0,0,"pending"],"11/10":[0,0,"pending"]}}
+  ];
+  var TYPE_LABEL={reach:"reach",traffic:"traffic",view:"view"};
+  var state={day:"11/10",mkt:"All",pf:"All"};
+
+  // Content tốt nhất mỗi ngày — reach lũy kế tại thời điểm soát (05/10/2026), KHÔNG phải số khoá của ngày đăng
+  var CONTENT={
+    "29/09":{ch:"Mazii TW",pf:"FB",type:"Video",reach:67450,cap:"Đặt tên hài cho một tư thế khó nói — giới thiệu từ lóng “チンポジ” và cách dùng trong câu.",tag:"Trend tiếng lóng Nhật hài hước — định dạng ăn khách nhất tuần.",url:"https://www.facebook.com/reel/1090916896918510/"},
+    "30/09":{ch:"Mazii (mazii.net)",pf:"FB",type:"Album",reach:49791,cap:"“Siêu cấp đáng yêu đến từ vị trí của sóc bay lùn Nhật Bản” — ảnh động vật dễ thương.",tag:"Khám phá đời sống/vật lạ ở Nhật — công thức ổn định của trang chính.",url:"https://www.facebook.com/1500141208797264/posts/1565586945586023"},
+    "01/10":{ch:"Mazii TW",pf:"FB",type:"Video",reach:205258,cap:"Học một chữ “け” ở phương ngữ Aomori là đủ nghi ngờ vốn tiếng Nhật của mình — “け” có thể mang nhiều nghĩa khác nhau tuỳ ngữ cảnh.",tag:"Bài viral nhất tuần — trend phương ngữ hiếm, giải thích vui.",url:"https://www.facebook.com/reel/1543816834096565/"},
+    "02/10":{ch:"IG tw",pf:"IG",type:"Reel",reach:7124,cap:"#mazii #jlpt #日語 #日文 #nihongo (không có caption nội dung, chỉ gắn hashtag).",tag:"Không có content nổi bật — thiếu hook/trend rõ ràng, ngày thấp nhất tuần cùng 04/10.",url:"https://www.instagram.com/reel/Dd-g9QUs9eD/"},
+    "03/10":{ch:"Mazii (mazii.net)",pf:"FB",type:"Album",reach:43105,cap:"“Hãng tàu Hankyu ở Nhật dành cho các fan cuồng Chiikawa” — kết hợp địa điểm thật với nhân vật hoạt hình nổi tiếng.",tag:"Khám phá đời sống/vật lạ ở Nhật — lặp lại công thức thắng của trang chính.",url:"https://www.facebook.com/1500141208797264/posts/1569312241880160"},
+    "04/10":{ch:"Mazii TW",pf:"FB",type:"Video",reach:16136,cap:"“Nại tử quay lại rồi” — nhắc đến nhân vật hoạt hình quen thuộc (Instagram/YouTube 耐え子の日常).",tag:"Nhắc nhân vật anime quen thuộc — ổn nhưng không bùng nổ như các ngày có trend ngôn ngữ.",url:"https://www.facebook.com/reel/1058004007064681/"},
+    "05/10":{ch:"Mazii (mazii.net)",pf:"FB",type:"2 bài",reach:45080,cap:"“Đang viral: Hình ảnh cậu vàng Nhật Bản đang bay cực kỳ đáng iuuu” + “Người dân Nhật Bản dạo này sao vậy các sốp, đòi bỏ quốc tịch hàng loạt luôn” — reach gộp 2 bài trong ngày, không tách được theo từng bài.",tag:"Facebook trang chính — reach cao nhất ngày (qua Power BI, gộp 2 bài), vượt xa IG (5.324).",url:"https://www.facebook.com/1500141208797264/posts/1570952271716157"},
+    "06/10":{ch:"Mazii辞書 (MaziiTaiWan)",pf:"FB",type:"Image",reach:25191,cap:"“日本的狗狗打卡區，但這隻狗狗怎麼怪怪的啦” — ảnh khu check-in cho chó ở Nhật, có một chú trông hơi khác lạ.",tag:"Ảnh thú cưng hài hước — reach cao nhất ngày (qua Power BI), vượt xa IG (6.695).",url:"https://www.facebook.com/122227468388340942/posts/122236663868340942"},
+    "07/10":{ch:"@mazii.tw",pf:"IG",type:"Image",reach:3006,cap:"“老師：我沒有問是誰要付錢” — meme hài hước lớp học tiếng Nhật.",tag:"Meme học tiếng Nhật — reach cao nhất ngày dù chỉ 1 ảnh đơn.",url:"https://www.instagram.com/p/DeMSnUBjAT9/"},
+    "08/10":{ch:"Mazii Việt Nam (mazii.vn)",pf:"FB",type:"Image",reach:123387,cap:"“Sinh viên Nhật: Vì quá thích Jojo nên 'đắp' lun một anh” cre: riri___1019.",tag:"Bài viral nhất tuần — reach cao gấp gần 3 lần bài IG đứng thứ nhì cùng ngày (44.056), phát hiện qua Power BI.",url:"https://www.facebook.com/122167385252818981/posts/122175180944818981"},
+    "09/10":{ch:"Mazii (mazii.net)",pf:"FB",type:"2 bài",reach:5414,cap:"“Cặp đôi khó nhất tiếng Nhật, sốp đã biết phân biệt chưa?” (は vs が) + “Nghe đến câu này là biết lại mất 7sen5 nữa rồii” — reach gộp 2 bài trong ngày, không tách được theo từng bài.",tag:"Facebook trang chính — reach cao nhất ngày (qua Power BI, gộp 2 bài), nhỉnh hơn IG (3.370).",url:"https://www.facebook.com/1500141208797264/posts/1574973754647342"},
+    "10/10":{ch:"@mazii.japanese",pf:"IG",type:"Carousel",reach:1516,cap:"“The ultimate golden experience” — ảnh trải nghiệm, cre riri___1019.",tag:"Ngày ít bài nhất tuần (chỉ 2 kênh có bài, FB/TikTok/IG Indonesia đều không đăng) — đây là bài duy nhất đo được reach.",url:"https://www.instagram.com/p/DeTHSvDkz-L/"}
+  };
+
+  // fmt() luon lam tron truoc khi chen dau cham ngan nghin — truyen thang so le (vd baseline
+  // la trung binh chia 7) se bi regex tach nham ca phan thap phan thanh nhom 3 so.
+  function fmt(n){return Math.round(n||0).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+  function isPending(d){return d[2]==="pending";}
+  function prevDay(d){var i=DAYS.indexOf(d);return i>0?DAYS[i-1]:null;}
+  function match(c){return (state.mkt==="All"||c.mk===state.mkt)&&(state.pf==="All"||c.pf===state.pf);}
+  function deltaHTML(cur,prev){
+    if(prev===null) return '<span class="delta flat">—</span>';
+    if(prev===0&&cur===0) return '<span class="delta flat">—</span>';
+    if(prev===0&&cur>0) return '<span class="delta up">mới</span>';
+    if(cur===0) return '<span class="delta down">▼100%</span>';
+    var p=Math.round((cur-prev)/prev*100);
+    if(p===0) return '<span class="delta flat">0%</span>';
+    var up=p>0;
+    return '<span class="delta '+(up?'up':'down')+'">'+(up?'▲':'▼')+Math.abs(p)+'%</span>';
+  }
+
+  function render(){
+    var day=state.day, pv=prevDay(day);
+    var rows=CH.filter(match);
+    var totCov=0,totPosts=0,active=0,hasPending=false;
+    rows.forEach(function(c){var d=c.v[day];totCov+=d[1];totPosts+=d[0];if(d[0]>0)active++;if(isPending(d))hasPending=true;});
+    totCov+=fbPbiAdjust(day,rows); // cac dong FB "pending" dang cong 0 reach — bu bang tong that tu Power BI
+    var prevCov=0; if(pv){rows.forEach(function(c){prevCov+=c.v[pv][1];});prevCov+=fbPbiAdjust(pv,rows);}
+    // tuong tac: chi cong kenh CO nguon (FB+IG), TikTok chua co nguon tu dong — dem rieng de ghi ro mau so
+    var totEng=0, engTracked=0;
+    rows.forEach(function(c){ if(c.e){ engTracked++; if(c.e[day]!=null) totEng+=c.e[day]; } });
+    // market totals
+    var mkt={}; rows.forEach(function(c){var cov=c.v[day][1]; mkt[c.mk]=(mkt[c.mk]||0)+cov;});
+    var mktArr=Object.keys(mkt).map(function(k){return {mk:k,cov:mkt[k]};}).sort(function(a,b){return b.cov-a.cov;});
+    var topMkt=mktArr[0]||{mk:"—",cov:0};
+    var topShare=totCov>0?Math.round(topMkt.cov/totCov*100):0;
+
+    // KPIs — so voi BASELINE 3 thang tuong ung bo loc dang bat, KHONG con so ngay hom truoc
+    // (chot cua AnhBTN 08/10/2026: ngay thuong dao dong qua lon, so ngay truoc de gay nhieu).
+    var kpi=document.getElementById("kpirow");
+    var bl=currentBaseline();
+    kpi.innerHTML=
+      '<div class="kpi"><div class="k-label">Tổng độ phủ</div><div class="k-val accent num">'+fmt(totCov)+(hasPending?'+':'')+'</div><div class="k-cmp">'+baselineCmpHTML(totCov,bl.b.reach,bl.label)+'</div></div>'+
+      '<div class="kpi"><div class="k-label">Số bài đăng</div><div class="k-val num">'+totPosts+'</div><div class="k-cmp">'+baselineCmpHTML(totPosts,bl.b.posts,bl.label)+'</div></div>'+
+      '<div class="kpi"><div class="k-label">Kênh có bài</div><div class="k-val num">'+active+'/'+rows.length+'</div><div class="k-cmp">'+(rows.length-active)+' kênh không đăng</div></div>'+
+      '<div class="kpi"><div class="k-label">Thị trường dẫn đầu</div><div class="k-val">'+(MK_NAME[topMkt.mk]||topMkt.mk||"—")+'</div><div class="k-cmp">'+topShare+'% tổng độ phủ</div></div>'+
+      '<div class="kpi"><div class="k-label">Tổng tương tác</div><div class="k-val num">'+fmt(totEng)+'</div><div class="k-cmp">FB+IG, '+engTracked+'/'+rows.length+' kênh — lũy kế đến 11/10</div></div>';
+
+    // trend (filtered total per day)
+    var series=DAYS.map(function(dd){var s=0;rows.forEach(function(c){s+=c.v[dd][1];});return s+fbPbiAdjust(dd,rows);});
+    document.getElementById("trend").innerHTML=trendSVG(DAYS,series,day);
+    var tt=document.getElementById("trendTitle");
+    var cur=series[DAYS.indexOf(day)];
+    tt.textContent='Độ phủ ngày '+day+': '+fmt(cur)+' (gộp reach+view+traffic)';
+
+    // market bars
+    var mx=mktArr.length?mktArr[0].cov:1; if(mx<=0)mx=1;
+    var mh=mktArr.map(function(m){
+      var w=Math.round(m.cov/mx*100);
+      var sh=totCov>0?Math.round(m.cov/totCov*100):0;
+      return '<div class="mkt-row"><span class="mkt-name">'+m.mk+'</span>'+
+        '<div class="mkt-track"><div class="mkt-fill" style="width:'+w+'%"></div></div>'+
+        '<span class="mkt-val">'+fmt(m.cov)+' <small>'+sh+'%</small></span></div>';
+    }).join("");
+    document.getElementById("mkt").innerHTML=mh || '<p class="chart-sub">Không có dữ liệu cho bộ lọc này.</p>';
+    document.getElementById("mktTitle").textContent = topMkt.cov>0
+      ? (MK_NAME[topMkt.mk]||topMkt.mk)+' dẫn đầu '+topShare+'% độ phủ ngày '+day
+      : 'Không có độ phủ ngày '+day;
+
+    // table
+    var tb=document.getElementById("tbody"); tb.innerHTML="";
+    rows.forEach(function(c){
+      var d=c.v[day]; var pd=pv?c.v[pv][1]:null; var pending=isPending(d);
+      var tr=document.createElement("tr"); if(d[0]===0)tr.className="zero";
+      var covCell = pending ? '<span class="cov pending">chờ</span>' : '<span class="cov">'+(d[1]?fmt(d[1]):'—')+'</span>';
+      var deltaCell = pending ? '<span class="delta flat">—</span>' : deltaHTML(d[1],pd);
+      var engVal = c.e ? c.e[day] : null;
+      var engCell = engVal!=null ? '<span class="cov">'+fmt(engVal)+'</span>' : '<span class="cov pending">—</span>';
+      tr.innerHTML='<td>'+c.ch+'</td>'+
+        '<td><span class="pf-tag">'+c.pf+'</span></td>'+
+        '<td>'+c.mk+'</td>'+
+        '<td class="r num">'+d[0]+'</td>'+
+        '<td class="r">'+covCell+'</td>'+
+        '<td><span class="ctype">'+TYPE_LABEL[c.type]+'</span></td>'+
+        '<td class="r">'+deltaCell+'</td>'+
+        '<td class="r">'+engCell+'</td>';
+      tb.appendChild(tr);
+    });
+    var tf=document.createElement("tr"); tf.className="tfoot-row";
+    tf.innerHTML='<td>Tổng</td><td></td><td></td><td class="r num">'+totPosts+'</td>'+
+      '<td class="r"><span class="cov">'+fmt(totCov)+'</span></td><td></td><td class="r">'+(pv?deltaHTML(totCov,prevCov):'<span class="delta flat">—</span>')+'</td>'+
+      '<td class="r"><span class="cov">'+fmt(totEng)+'</span></td>';
+    tb.appendChild(tf);
+
+    document.getElementById("tblDay").textContent=day+"/2026";
+    document.getElementById("tblCnt").textContent=rows.length+" kênh trong bộ lọc · "+active+" có bài";
+
+    // content spotlight (không đổi theo bộ lọc thị trường/nền tảng — luôn là bài tốt nhất CẢ NGÀY)
+    var sp=CONTENT[day];
+    document.getElementById("spotTitle").textContent="Content tốt nhất ngày "+day;
+    var spBody=document.getElementById("spotBody");
+    if(sp){
+      spBody.innerHTML=
+        '<div class="spot-reach">'+fmt(sp.reach)+'<small>reach lũy kế</small></div>'+
+        '<div><div class="spot-meta"><span class="pf-tag">'+sp.pf+'</span><span class="ctype">'+sp.ch+' · '+sp.type+'</span></div>'+
+        '<p class="spot-cap">“'+sp.cap+'”</p>'+
+        '<p class="spot-tag">'+sp.tag+'</p>'+
+        (sp.url?'<p style="margin:8px 0 0"><a class="src" href="'+sp.url+'" target="_blank" rel="noopener">Xem bài gốc ↗</a></p>':'')+'</div>';
+    } else {
+      spBody.innerHTML='<p class="chart-sub">Chưa có dữ liệu content cho ngày này.</p>';
+    }
+
+    // alert
+    var zero=rows.filter(function(c){return c.v[day][0]===0;}).map(function(c){return c.ch;});
+    var al=document.getElementById("alert"), at=document.getElementById("alertText");
+    if(zero.length){al.hidden=false; at.innerHTML='<b>'+zero.length+' kênh không đăng ngày '+day+':</b> '+zero.join(", ")+'.';}
+    else{al.hidden=true;}
+
+    // pending note
+    var pn=document.getElementById("pendingNote");
+    if(hasPending){pn.hidden=false; pn.textContent='* Độ phủ ngày '+day+' chưa đủ — TikTok và/hoặc IG Indonesia (chỉ đọc được qua Business Suite/video riêng) đang chờ cập nhật tay. Facebook: Graph API không còn trả reach (Meta gỡ metric từ 03/09/2026) nên từ 05/10 lấy qua Power BI (bảng "Facebook Post Performance", đã tách đúng theo từng trang) — đủ số tới 10/10, riêng 11/10 cả 3 trang Facebook đều chưa có số.';}
+    else{pn.hidden=true;}
+
+    // hero (only full view)
+    var hero=document.getElementById("heroTitle");
+    var sfx=hasPending?'+':'';
+    if(state.mkt==="All"&&state.pf==="All"){
+      var blDaily=SOCIAL_BASELINE_3MO.overall.reach/SOCIAL_BASELINE_3MO.days;
+      var ratio = blDaily>0 ? (totCov/blDaily) : null;
+      hero.innerHTML = ratio
+        ? 'Ngày '+day+': độ phủ <em>'+fmt(totCov)+sfx+'</em>, '+(ratio>=1?('gấp '+ratio.toFixed(1).replace('.',',')+' lần TB 3 tháng'):('bằng '+Math.round(ratio*100)+'% TB 3 tháng'))
+        : 'Ngày '+day+': độ phủ <em>'+fmt(totCov)+sfx+'</em> trên '+rows.length+' kênh owned';
+    } else {
+      hero.innerHTML='Ngày '+day+': độ phủ <em>'+fmt(totCov)+sfx+'</em> · lọc '+(state.mkt==="All"?"mọi thị trường":state.mkt)+' · '+(state.pf==="All"?"mọi nền tảng":state.pf);
+    }
+  }
+
+  function trendSVG(labels,vals,activeDay,baseline){
+    var W=560,H=180,padL=8,padR=12,padT=22,padB=28;
+    var maxV=Math.max.apply(null,vals.concat([1,baseline||0]));
+    var innerW=W-padL-padR, innerH=H-padT-padB, n=labels.length;
+    function x(i){return padL + (n===1?innerW/2:innerW*i/(n-1));}
+    function y(v){return padT + innerH*(1 - v/maxV);}
+    var pts=vals.map(function(v,i){return [x(i),y(v)];});
+    var line=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ');
+    var area=line+' L'+x(n-1).toFixed(1)+' '+(padT+innerH)+' L'+x(0).toFixed(1)+' '+(padT+innerH)+' Z';
+    var dots=pts.map(function(p,i){
+      var on=labels[i]===activeDay;
+      var lbl='<text x="'+p[0].toFixed(1)+'" y="'+(p[1]-10).toFixed(1)+'" text-anchor="middle" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="'+(on?'var(--accent)':'var(--ink-3)')+'">'+fmt(vals[i])+'</text>';
+      return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(on?5:3.5)+'" fill="'+(on?'var(--accent)':'var(--surface)')+'" stroke="var(--accent)" stroke-width="2"/>'+lbl;
+    }).join('');
+    var xlab=labels.map(function(l,i){return '<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink-3)">'+l+'</text>';}).join('');
+    // Chi ve duong net dut lam moc — SO TB ghi trong chart-title (JS set) de khong de len nhan
+    // diem du lieu khi duong moc gan trung voi diem cuoi.
+    var baseLine="";
+    if(baseline){
+      var by=y(baseline).toFixed(1);
+      baseLine='<line x1="'+padL+'" y1="'+by+'" x2="'+(W-padR)+'" y2="'+by+'" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    }
+    return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Xu hướng theo '+labels.length+' ngày">'+
+      '<path d="'+area+'" fill="var(--accent-soft)"/>'+
+      baseLine+
+      '<path d="'+line+'" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+      dots+xlab+'</svg>';
+  }
+
+  // Nhieu duong tren CUNG mot bieu do (vd D1/D3/D7/D30) — dung CHUNG 1 mau accent, chi doi
+  // do mo (opacity) + net dut de phan biet, tranh pha vo tran mau toi da 3 hue cua he thong.
+  // Click vao diem de hien gia tri (khong ve san nhan chu tren bieu do vi 4 duong chong
+  // nhau se roi) — moi diem co vong tron trong suot lon hon de bam de tren mobile, cong them
+  // <title> de hover tren desktop cung thay ngay.
+  function trendMultiSVG(labels,series,activeDay,svgId){
+    var W=560,H=200,padL=8,padR=12,padT=16,padB=28;
+    var allVals=[]; series.forEach(function(s){allVals=allVals.concat(s.vals);});
+    var maxV=Math.max.apply(null,allVals.concat([1]));
+    var innerW=W-padL-padR, innerH=H-padT-padB, n=labels.length;
+    function x(i){return padL + (n===1?innerW/2:innerW*i/(n-1));}
+    function y(v){return padT + innerH*(1 - (v||0)/maxV);}
+    var activeIdx=labels.indexOf(activeDay);
+    var tips=[];
+    var body=series.map(function(s,si){
+      var pts=s.vals.map(function(v,i){return [x(i),y(v)];});
+      var d=pts.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' ');
+      var dash=s.dash?(' stroke-dasharray="'+s.dash+'"'):'';
+      var dots=pts.map(function(p,i){
+        var r=(i===activeIdx)?(s.width>=3?5:4):(s.width>=3?3.5:2.5);
+        var disp=(s.disp&&s.disp[i]!=null)?s.disp[i]:s.vals[i];
+        var label=s.name+" "+labels[i]+": "+disp;
+        var tipId="t"+si+"_"+i;
+        var anchor = i===0 ? "start" : (i===labels.length-1 ? "end" : "middle");
+        var tx=p[0], ty=p[1]-12;
+        var tw=Math.max(44, label.length*6.3+14);
+        var rectX = anchor==="start" ? tx-6 : (anchor==="end" ? tx-tw+6 : tx-tw/2);
+        if(svgId){
+          tips.push('<g class="pfm-tip" data-tip-id="'+tipId+'" style="display:none" pointer-events="none">'+
+            '<rect x="'+rectX.toFixed(1)+'" y="'+(ty-18).toFixed(1)+'" width="'+tw.toFixed(1)+'" height="20" rx="5" fill="var(--ink)"/>'+
+            '<text x="'+(anchor==="start"?tx:(anchor==="end"?tx:tx)).toFixed(1)+'" y="'+(ty-4).toFixed(1)+'" text-anchor="'+anchor+'" font-family="var(--font-mono)" font-size="10.5" font-weight="700" fill="var(--surface)">'+label+'</text>'+
+            '</g>');
+        }
+        var onclick=svgId?(' onclick="pfmPointClick(\''+svgId+'\',\''+tipId+'\')" style="cursor:pointer"'):'';
+        return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="10" fill="transparent"'+onclick+'><title>'+label+'</title></circle>'+
+          '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+r+'" fill="var(--accent)" fill-opacity="'+s.opacity+'" pointer-events="none"/>';
+      }).join('');
+      return '<path d="'+d+'" fill="none" stroke="var(--accent)" stroke-opacity="'+s.opacity+'" stroke-width="'+s.width+'"'+dash+' stroke-linecap="round" stroke-linejoin="round"/>'+dots;
+    }).join('');
+    var xlab=labels.map(function(l,i){return '<text x="'+x(i).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink-3)">'+l+'</text>';}).join('');
+    return '<svg'+(svgId?(' id="'+svgId+'"'):'')+' viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Xu hướng D1/D3/D7/D30 theo '+labels.length+' ngày">'+body+xlab+tips.join('')+'</svg>';
+  }
+  // Gan vao window vi day la handler onclick inline trong SVG (chay o scope toan cuc,
+  // khong thay duoc ham khai bao ben trong IIFE nay). Chi 1 tooltip hien tai 1 thoi diem.
+  window.pfmPointClick=function(svgId,tipId){
+    var svg=document.getElementById(svgId);
+    if(!svg) return;
+    Array.prototype.forEach.call(svg.querySelectorAll(".pfm-tip"),function(g){g.style.display="none";});
+    var tip=svg.querySelector('[data-tip-id="'+tipId+'"]');
+    if(tip) tip.style.display="";
+  };
+
+  // wire controls
+  function wireSeg(id,key){
+    document.getElementById(id).addEventListener("click",function(e){
+      var b=e.target.closest("button"); if(!b)return;
+      state[key]=b.getAttribute("data-day")||b.getAttribute("data-mkt")||b.getAttribute("data-pf");
+      Array.prototype.forEach.call(this.querySelectorAll("button"),function(x){x.setAttribute("aria-pressed", x===b?"true":"false");});
+      render();
+    });
+  }
+  // bo chon ngay dung <select> (sẽ dài khi phủ cả tháng) thay vì day day hang nut
+  function wireDaySelect(id,cb){
+    document.getElementById(id).addEventListener("change",function(){ cb(this.value); });
+  }
+  wireDaySelect("segDay",function(v){ state.day=v; render(); });
+  wireSeg("segMkt","mkt"); wireSeg("segPf","pf");
+
+  // tab switcher (Theo ngày / Theo tuần)
+  document.getElementById("viewTabs").addEventListener("click",function(e){
+    var b=e.target.closest(".tab-btn"); if(!b) return;
+    var view=b.getAttribute("data-view");
+    Array.prototype.forEach.call(this.querySelectorAll(".tab-btn"),function(x){x.setAttribute("aria-pressed", x===b?"true":"false");});
+    document.getElementById("viewDaily").classList.toggle("active", view==="daily");
+    document.getElementById("viewWeekly").classList.toggle("active", view==="weekly");
+    document.getElementById("viewBaseline").classList.toggle("active", view==="baseline");
+  });
+
+  // trend tuan (tong khong loc, dung lai trendSVG)
+  (function(){
+    var seriesWeek=DAYS.map(function(dd){var s=0;CH.forEach(function(c){s+=c.v[dd][1];});return s;});
+    var elWeek=document.getElementById("trendWeek");
+    if(elWeek) elWeek.innerHTML=trendSVG(DAYS,seriesWeek,null);
+  })();
+
+  // department tab switcher (UA / Performance / Social / Campaign) — moi dept tu co footer rieng
+  // o cuoi section cua no (Ky du lieu/Nguon/Phan tich/Yeu cau boi), khong can doi dong theo JS nua.
+  document.getElementById("deptTabs").addEventListener("click",function(e){
+    var b=e.target.closest(".dept-btn"); if(!b) return;
+    var dept=b.getAttribute("data-dept");
+    Array.prototype.forEach.call(this.querySelectorAll(".dept-btn"),function(x){x.setAttribute("aria-pressed", x===b?"true":"false");});
+    var DEPT_ID={ua:"deptUA",performance:"deptPerformance",social:"deptSocial",campaign:"deptCampaign"};
+    Object.keys(DEPT_ID).forEach(function(k){
+      var el=document.getElementById(DEPT_ID[k]);
+      if(el) el.classList.toggle("active", k===dept);
+    });
+  });
+
+  // ===== UA: du lieu theo ngay + chon ngay =====
+  var UA_DATA={
+    "29/09":{install:"1.407",cpi:"4.149đ",spend:"5.837.722đ",spendRaw:5837722,installRaw:1407,cpiRaw:4149,issue:"",full:true,flag:"na"},
+    "30/09":{install:"1.189",cpi:"4.849đ",spend:"5.766.036đ",spendRaw:5766036,installRaw:1189,cpiRaw:4849,issue:"",full:true,flag:"na"},
+    "01/10":{install:"747",cpi:"5.558đ",spend:"4.151.984đ",spendRaw:4151984,installRaw:747,cpiRaw:5558,issue:"",full:true,flag:"na"},
+    "02/10":{install:"388*",cpi:"5.841đ",spend:"2.266.334đ",spendRaw:2266334,installRaw:388,cpiRaw:5841,issue:"Chưa gồm Google Ads",full:false,flag:"na"},
+    "03/10":{install:"395*",cpi:"7.014đ",spend:"2.770.341đ",spendRaw:2770341,installRaw:395,cpiRaw:7014,issue:"Chưa gồm Google Ads",full:false,flag:"na"},
+    "04/10":{install:"423*",cpi:"6.608đ",spend:"2.795.446đ",spendRaw:2795446,installRaw:423,cpiRaw:6608,issue:"Chưa gồm Google Ads",full:false,flag:"na"},
+    "05/10":{install:"",cpi:"",spend:"",spendRaw:0,installRaw:0,cpiRaw:0,issue:"",full:false,flag:"na"},
+    "06/10":{install:"",cpi:"",spend:"",spendRaw:0,installRaw:0,cpiRaw:0,issue:"",full:false,flag:"na"},
+    "07/10":{install:"",cpi:"",spend:"",spendRaw:0,installRaw:0,cpiRaw:0,issue:"",full:false,flag:"na"},
+    "08/10":{install:"",cpi:"",spend:"",spendRaw:0,installRaw:0,cpiRaw:0,issue:"",full:false,flag:"na"},
+    "09/10":{install:"",cpi:"",spend:"",spendRaw:0,installRaw:0,cpiRaw:0,issue:"",full:false,flag:"na"},
+    "10/10":{install:"",cpi:"",spend:"",spendRaw:0,installRaw:0,cpiRaw:0,issue:"",full:false,flag:"na"},
+    "11/10":{install:"",cpi:"",spend:"",spendRaw:0,installRaw:0,cpiRaw:0,issue:"",full:false,flag:"na"}
+  };
+  var UA_FLAG_LABEL={ok:"🟢 Bình thường",warn:"🟡 Theo dõi",bad:"🔴 Bất thường",na:"— Chưa đủ data"};
+  function fmt1(n){var s=n<0?"-":"+"; return s+Math.abs(n).toFixed(1).replace(".",",")+"%";}
+
+  // Chi tiet theo kenh. gg=null nghia la chua co (cho nhap tay); cac ngay 29/09-01/10 la GG suy tu
+  // tong BusMetrics da chot (gg derived = tong BM - fb - asa - tiktok), ghi ro de khong lam nham voi so goc.
+  var UA_CHANNELS={
+    "29/09":{fb:[186673,15],asa:[2280550,423],tt:[0,0],gg:[3370499,969],ggDerived:true},
+    "30/09":{fb:[192142,12],asa:[1905401,294],tt:[0,0],gg:[3668493,883],ggDerived:true},
+    "01/10":{fb:[170182,10],asa:[2439963,413],tt:[0,0],gg:[1541839,324],ggDerived:true},
+    "02/10":{fb:[198716,19],asa:[2067618,369],tt:[0,0],gg:[3767756,1078],ggDerived:true},
+    "03/10":{fb:[159896,16],asa:[2610405,379],tt:[0,0],gg:[3552440,1041],ggDerived:true},
+    "04/10":{fb:[255515,21],asa:[2538934,402],tt:[0,0],gg:[4140643,1033],ggDerived:true},
+    "05/10":{fb:[62287,1],asa:[1124605,139],tt:[0,0],gg:null,ggDerived:false},
+    "06/10":{fb:[268718,9],asa:[2810848,434],tt:[0,0],gg:null,ggDerived:false},
+    "07/10":{fb:[175397,9],asa:[2767152,465],tt:[0,0],gg:null,ggDerived:false},
+    "08/10":{fb:[352765,20],asa:[2241088,431],tt:[0,0],gg:null,ggDerived:false},
+    "09/10":{fb:[173490,13],asa:[1963873,353],tt:[0,0],gg:null,ggDerived:false},
+    "10/10":{fb:[715513,4],asa:[2032502,360],tt:[0,0],gg:null,ggDerived:false},
+    "11/10":{fb:[765472,12],asa:[2479726,474],tt:[0,0],gg:null,ggDerived:false}
+  };
+  // 7 ngay chot truoc 29/09 (22-28/09), da du 4 kenh, dung lam "mo neo" cho baseline rolling.
+  var UA_SETTLED_HISTORY=[
+    {spend:5991895,install:1415,cpi:4235},{spend:6136397,install:1466,cpi:4186},
+    {spend:5616351,install:1448,cpi:3879},{spend:5015672,install:1325,cpi:3785},
+    {spend:5621240,install:1349,cpi:4167},{spend:6101976,install:1414,cpi:4315},
+    {spend:4962948,install:1458,cpi:3404}
+  ];
+  // Baseline = TB rolling 7 ngay LIEN TRUOC ngay dang xet, chi tinh tren cac ngay DA DU 4 kenh trong
+  // cua so do. Dong nghia: ngay nao duoc nhap Google Ads thi tro thanh diem du lieu that cho baseline
+  // cua NHUNG NGAY SAU no — khong con dung mot baseline "dung chung" co dinh nua (se bi lech khi co
+  // ngay Install cao/thap dot bien that duoc nhap vao).
+  function computeBaseline(day){
+    var idx=UA_DAYS.indexOf(day);
+    var seq=UA_SETTLED_HISTORY.map(function(h){return {full:true,spend:h.spend,install:h.install,cpi:h.cpi};});
+    for(var i=0;i<idx;i++){
+      var dd=UA_DATA[UA_DAYS[i]];
+      seq.push({full:!!dd.full,spend:dd.spendRaw,install:dd.installRaw,cpi:dd.cpiRaw});
+    }
+    var win=seq.slice(-7);
+    var full=win.filter(function(p){return p.full;});
+    if(full.length<5) return null; // duoi 5/7 diem that thi chua du tin cay de bao bat thuong
+    // Lam tron NGAY O DAY — fmt() dung de hien thi so nguyen (dau cham ngan nghin), truyen
+    // thang so le vao se bi tach nham dau phay thanh dau cham (vd 1308,43 -> "1.308.4...3").
+    var avg=function(k){return Math.round(full.reduce(function(s,p){return s+p[k];},0)/full.length);};
+    return {spend:avg("spend"),install:avg("install"),cpi:avg("cpi"),n:full.length};
+  }
+
+  // Luu Google Ads qua DB chung cua Artifact — localStorage cu CHI luu tren trinh duyet
+  // dang go, Claude khong doc tu xa duoc; chuyen sang day de so chi nhap tren dashboard
+  // cung doc duoc tu phia Claude (va moi nguoi mo link cung thay, khong rieng may ai).
+  var DAY_ISO={"29/09":"2026-09-29","30/09":"2026-09-30","01/10":"2026-10-01","02/10":"2026-10-02","03/10":"2026-10-03","04/10":"2026-10-04","05/10":"2026-10-05","06/10":"2026-10-06","07/10":"2026-10-07","08/10":"2026-10-08","09/10":"2026-10-09","10/10":"2026-10-10","11/10":"2026-10-11"};
+  var dbPromise=null;
+  function getDB(){
+    if(!dbPromise){
+      dbPromise=(window.claude && window.claude.use) ? window.claude.use("db").catch(function(){return null;}) : Promise.resolve(null);
+    }
+    return dbPromise;
+  }
+  function ggDocPath(day){ return "gg_ads/"+(DAY_ISO[day]||day.replace("/","-")); }
+  function saveGGToDB(day,spend,install){
+    return getDB().then(function(db){
+      if(!db) return false;
+      return db.doc(ggDocPath(day)).set({day:day,spend:spend,install:install,updatedAt:Date.now()})
+        .then(function(){return true;}).catch(function(){return false;});
+    });
+  }
+  function deleteGGFromDB(day){
+    return getDB().then(function(db){
+      if(!db) return false;
+      return db.doc(ggDocPath(day)).delete().then(function(){return true;}).catch(function(){return false;});
+    });
+  }
+  function loadAllGGFromDB(){
+    return getDB().then(function(db){
+      if(!db) return {};
+      return db.collection("gg_ads").get().then(function(snap){
+        var out={};
+        snap.docs.forEach(function(docSnap){
+          var data=docSnap.data();
+          if(data && data.day) out[data.day]={spend:data.spend,install:data.install};
+        });
+        return out;
+      }).catch(function(){return {};});
+    });
+  }
+
+  // Tra ve {spend,install,full,ggSource} da gop ca Google Ads (derived/nhap qua dashboard/chua co)
+  function effectiveUA(day){
+    var ch=UA_CHANNELS[day];
+    var fbSp=ch.fb[0],fbIn=ch.fb[1], asaSp=ch.asa[0],asaIn=ch.asa[1], ttSp=ch.tt[0],ttIn=ch.tt[1];
+    var gg=ch.gg, ggSource=ch.ggDerived?"derived":(gg?"entered":"none");
+    var spend=fbSp+asaSp+ttSp+(gg?gg[0]:0);
+    var install=fbIn+asaIn+ttIn+(gg?gg[1]:0);
+    return {spend:spend,install:install,full:!!gg,ggSource:ggSource,gg:gg,fb:ch.fb,asa:ch.asa,tt:ch.tt};
+  }
+
+  // Xac dinh KENH NAO gay ra phan lon muc lech CPI cua tong 4 kenh so voi baseline —
+  // chi nhin "cao/thap hon baseline" la hien tuong, con "do kenh nao" moi la nguyen nhan chi can.
+  // Baseline rieng tung kenh = TB cac ngay TRUOC do trong UA_DAYS da co du lieu kenh (it nhat 2
+  // diem) — ngan hon baseline tong (co the dung them UA_SETTLED_HISTORY vi history do khong co
+  // tach kenh), nen chi dung de XEP HANG kenh nao lech nhieu nhat, khong dung lam con so chinh.
+  var UA_CHANNEL_LABEL={fb:"Meta",asa:"ASA",tt:"TikTok",gg:"Google Ads"};
+  // fieldIdx 0=spend, 1=install — can rieng ca 2 de sau do tach duoc "do Install" hay "do CPI"
+  // (CPI = spend/install, khong luu truc tiep nen phai suy tu 2 baseline nay).
+  function channelFieldAvgBefore(day,chKey,fieldIdx){
+    var idx=UA_DAYS.indexOf(day);
+    var vals=[];
+    for(var i=0;i<idx;i++){
+      var dd=UA_DAYS[i];
+      var ch=UA_CHANNELS[dd];
+      if(!ch) continue;
+      if(chKey==="gg"){
+        var e=effectiveUA(dd);
+        if(e.gg) vals.push(e.gg[fieldIdx]);
+      } else if(ch[chKey]){
+        vals.push(ch[chKey][fieldIdx]);
+      }
+    }
+    if(vals.length<2) return null;
+    return vals.reduce(function(a,b){return a+b;},0)/vals.length;
+  }
+  // Tinh ca 3 do lech (Spend/Install/CPI) rieng cua 1 kenh so baseline rieng kenh do — dung lam
+  // nguyen lieu chung cho ca buoc XEP HANG kenh lan buoc GIAI THICH vi sao kenh do doi.
+  function channelDeltas(day,chKey,todaySpend,todayInstall){
+    var avgSpend=channelFieldAvgBefore(day,chKey,0);
+    var avgInstall=channelFieldAvgBefore(day,chKey,1);
+    if(avgSpend==null||avgInstall==null||avgInstall===0||!todayInstall) return null;
+    var dSpend=(todaySpend-avgSpend)/avgSpend*100;
+    var dInstall=(todayInstall-avgInstall)/avgInstall*100;
+    var baseCPI=avgSpend/avgInstall;
+    var dCPI=baseCPI?((todaySpend/todayInstall)-baseCPI)/baseCPI*100:0;
+    return {dSpend:dSpend,dInstall:dInstall,dCPI:dCPI};
+  }
+  // Install = Spend/CPI va Spend = Install*CPI, nen de giai thich 1 chi so doi, chi can so 2 chi
+  // so con lai: Install doi thi nhin Spend vs CPI; Spend doi thi nhin Install vs CPI.
+  function explainVia(dA,labelA,dB,labelB){
+    var absA=Math.abs(dA), absB=Math.abs(dB);
+    if(absA<5 && absB<5) return "";
+    if(absA>=absB*1.5) return "do "+labelA+" "+(dA>0?"tăng":"giảm");
+    if(absB>=absA*1.5) return "do "+labelB+" "+(dB>0?"tăng":"giảm");
+    return "do cả "+labelA+" "+(dA>0?"tăng":"giảm")+" và "+labelB+" "+(dB>0?"tăng":"giảm");
+  }
+  // Danh gia bat thuong theo CPI (hieu qua thuc) — Spend/Install cung tang ty le (tang quy mo,
+  // gia khong doi) KHONG phai van de. Chi kenh nao thuc su keo CPI blended di (ty trong chi x
+  // muc lech CPI rieng kenh do, xap xi muc "keo") moi duoc goi la nguyen nhan.
+  function channelDriverText(day){
+    var ch=UA_CHANNELS[day]; if(!ch) return "";
+    var eff=effectiveUA(day);
+    // Cong trong so chi phi (dung nguyen van ua-paid-ads-specialist: spend share <5% VA spend
+    // tuyet doi <1 trieu d — ca hai dieu kien, khong phai 1) — kenh qua nho so TONG chi hom nay
+    // thi khong duoc goi la "thu pham" du CPI rieng no lech the nao.
+    var MATERIALITY_VND=1000000, MATERIALITY_SHARE=5;
+    var totalSpendToday=eff.spend;
+    var contribs=[];
+    ["fb","asa","tt","gg"].forEach(function(k){
+      var todaySpend = k==="gg" ? (eff.gg?eff.gg[0]:null) : ch[k][0];
+      var todayInstall = k==="gg" ? (eff.gg?eff.gg[1]:null) : ch[k][1];
+      if(todaySpend==null||todayInstall==null) return;
+      var spendShare=totalSpendToday?todaySpend/totalSpendToday*100:0;
+      if(spendShare<MATERIALITY_SHARE && todaySpend<MATERIALITY_VND) return;
+      var bd=channelDeltas(day,k,todaySpend,todayInstall);
+      if(!bd) return;
+      // trong so = ty trong chi hom nay x do lech CPI rieng kenh — xap xi muc kenh nay "keo" CPI
+      // blended di bao nhieu, dung de XEP HANG (khong phai so dong gop tuyet doi chinh xac).
+      contribs.push({k:k,bd:bd,weighted:(spendShare/100)*bd.dCPI});
+    });
+    if(contribs.length<2) return "";
+    var totalAbs=contribs.reduce(function(s,c){return s+Math.abs(c.weighted);},0);
+    if(totalAbs<=0) return "";
+    contribs.sort(function(a,b){return Math.abs(b.weighted)-Math.abs(a.weighted);});
+    var top=contribs[0];
+    var share=Math.abs(top.weighted)/totalAbs*100;
+    if(share>=55){
+      var dir = top.bd.dCPI>0 ? "tăng mạnh" : "giảm mạnh";
+      var detail=explainVia(top.bd.dSpend,"Spend",top.bd.dInstall,"Install");
+      return UA_CHANNEL_LABEL[top.k]+" CPI "+dir+(detail?" — "+detail:"");
+    }
+    return "Biến động trải đều nhiều kênh, không kênh nào chiếm ưu thế rõ";
+  }
+
+  function applyGGForDay(day){
+    var eff=effectiveUA(day);
+    var cpi=eff.install?Math.round(eff.spend/eff.install):0;
+    var d=UA_DATA[day];
+    d.install=fmt(eff.install)+(eff.full?"":"*");
+    d.cpi=fmt(cpi)+"đ";
+    d.cpiRaw=cpi;
+    d.spend=fmt(eff.spend)+"đ";
+    d.spendRaw=eff.spend;
+    d.installRaw=eff.install;
+    d.full=eff.full;
+    var hasBase=false;
+    if(eff.full){
+      var base=computeBaseline(day);
+      if(base){
+        hasBase=true;
+        d.dSpend=(eff.spend-base.spend)/base.spend*100;
+        d.dInstall=(eff.install-base.install)/base.install*100;
+        d.dCPI=(cpi-base.cpi)/base.cpi*100;
+        // Gan co theo CPI (hieu qua thuc), KHONG theo Spend/Install — Spend va Install cung tang
+        // ty le (tang quy mo, gia/hieu qua khong doi) thi KHONG phai bat thuong can bao.
+        var worst=Math.abs(d.dCPI);
+        d.flag=worst<=10?"ok":(worst<=20?"warn":"bad");
+        d.baseSpend=base.spend; d.baseInstall=base.install; d.baseCPI=base.cpi; d.baseN=base.n;
+        // Khong nhac lai "Spend/Install cao/thap hon baseline" trong Danh gia — % mau da hien ngay
+        // duoi moi chi so roi, chi la hien tuong chi tu doc duoc. Danh gia phai di thang vao NGUYEN
+        // NHAN (kenh nao gay ra), chi hien khi co bat thuong that su (flag != ok).
+        d.issue=d.flag==="ok"?"":(channelDriverText(day)||"Chưa đủ dữ liệu kênh để xác định nguyên nhân cụ thể");
+      } else {
+        d.flag="na"; d.baseSpend=null;
+        d.issue="Đã có đủ 4 kênh nhưng chưa đủ ngày liền trước để tính baseline đáng tin";
+      }
+    } else {
+      d.flag="na"; d.baseSpend=null; d.issue="Chưa gồm Google Ads, không so được với baseline đầy đủ";
+    }
+    // cap nhat dong bang tinh cho ngay nay (du dang xem ngay nao) - CHI cot 1-5, khong dung vao o Ghi chu
+    var tr=document.querySelector('#deptUA tr[data-day-row="'+day+'"]');
+    if(tr){
+      var tds=tr.querySelectorAll("td");
+      tds[1].innerHTML=d.install+(hasBase?deltaSpan(d.dInstall,true):"");
+      tds[2].innerHTML=d.cpi+(hasBase?deltaSpan(d.dCPI,false):"");
+      tds[3].innerHTML=d.spend+(hasBase?deltaSpan(d.dSpend,null):"");
+      tds[4].innerHTML='<span class="flag-pill '+d.flag+'">'+UA_FLAG_LABEL[d.flag]+'</span>';
+      tds[5].textContent=d.issue;
+    }
+  }
+
+  // ===== Ghi chu: nhap tay, luu localStorage theo tung ngay (field "problem" giu nguyen de
+  // khong mat ghi chu cu da luu tren may chi, chi doi nhan hien thi tu "Van de" sang "Ghi chu") =====
+  function noteStorageKey(day,field){return "mazii-ua-note-"+field+"-"+day.replace("/","");}
+  function getNoteValue(day,field){
+    var ta=document.querySelector('.ua-note-input[data-day="'+day+'"][data-field="'+field+'"]');
+    return ta?ta.value:"";
+  }
+  function wireNoteInputs(){
+    Array.prototype.forEach.call(document.querySelectorAll(".ua-note-input"),function(ta){
+      var day=ta.getAttribute("data-day"), field=ta.getAttribute("data-field");
+      var saved=null;
+      try{saved=localStorage.getItem(noteStorageKey(day,field));}catch(e){}
+      if(saved!==null) ta.value=saved;
+      ta.addEventListener("input",function(){
+        try{localStorage.setItem(noteStorageKey(day,field),ta.value);}catch(e){}
+        if(field==="problem" && day===state_uaDay){
+          document.getElementById("uaKpiIssue").textContent=ta.value||"(chưa có)";
+          updateUABanner(day);
+        }
+      });
+    });
+  }
+  var state_uaDay="04/10";
+  function selectRow(tableScopeId, day){
+    var scope=document.getElementById(tableScopeId);
+    if(!scope) return;
+    Array.prototype.forEach.call(scope.querySelectorAll("tr[data-day-row]"),function(tr){
+      tr.classList.toggle("row-active", tr.getAttribute("data-day-row")===day);
+    });
+  }
+  function renderUA(day){
+    var d=UA_DATA[day]; if(!d) return;
+    state_uaDay=day;
+    document.getElementById("uaKpiInstall").textContent=d.install;
+    document.getElementById("uaKpiInstallNote").textContent=d.full?"4 kênh (đủ Google Ads)":"3 kênh — chưa gồm Google Ads";
+    document.getElementById("uaKpiCPI").textContent=d.cpi;
+    document.getElementById("uaKpiCPINote").textContent=d.full?"tính trên 4 kênh":"tính trên 3 kênh đã đo";
+    document.getElementById("uaKpiSpend").textContent=d.spend;
+    document.getElementById("uaKpiSpendNote").textContent=d.full?"tính trên 4 kênh":"tính trên 3 kênh đã đo";
+    var problemNow=getNoteValue(day,"problem");
+    document.getElementById("uaKpiIssue").textContent=problemNow||"(chưa có)";
+    document.getElementById("uaHeroTitle").innerHTML="Ngày "+day+": Install "+d.install+", CPI "+d.cpi+(d.full?"":" — chưa gồm Google Ads");
+    selectRow("deptUA", day);
+    var vals=UA_DAYS.map(function(dd){return UA_DATA[dd].spendRaw;});
+    document.getElementById("trendUA").innerHTML=trendSVG(UA_DAYS,vals,day,d.baseSpend);
+    var cpiVals=UA_DAYS.map(function(dd){return UA_DATA[dd].cpiRaw;});
+    document.getElementById("trendUACPI").innerHTML=trendSVG(UA_DAYS,cpiVals,day,d.baseCPI);
+    document.getElementById("trendUATitle").textContent="Spend ngày "+day+": "+d.spend+(d.baseSpend?" (TB 7 ngày: "+fmt(d.baseSpend)+"đ)":"");
+    document.getElementById("trendUACPITitle").textContent="CPI ngày "+day+": "+d.cpi+(d.baseCPI?" (TB 7 ngày: "+fmt(d.baseCPI)+"đ)":"");
+
+    updateUABanner(day);
+    renderChannelBreakdown(day);
+  }
+
+  function updateUABanner(day){
+    var d=UA_DATA[day];
+    var banner=document.getElementById("uaStatusBanner");
+    var titleEl=document.getElementById("uaStatusTitle");
+    var bodyEl=document.getElementById("uaStatusBody");
+    banner.className="status-banner "+(d.flag==="ok"?"ok":d.flag==="warn"?"warn":d.flag==="bad"?"bad":"na");
+    var problemText=getNoteValue(day,"problem");
+    var problemClause=problemText?(" Ghi chú: "+problemText+"."):"";
+    if(d.flag==="na"){
+      titleEl.textContent="Ngày "+day+": chưa đủ dữ liệu để đánh giá bất thường";
+      bodyEl.textContent="Thiếu Google Ads (3/4 kênh) nên không so được với trung bình 7 ngày trước một cách công bằng."+problemClause;
+    } else {
+      var label=d.flag==="ok"?"Không có bất thường":(d.flag==="warn"?"Có dấu hiệu cần theo dõi":"CÓ BẤT THƯỜNG");
+      titleEl.textContent="Ngày "+day+": "+label+" ("+UA_FLAG_LABEL[d.flag]+")";
+      if(d.flag==="ok"){
+        bodyEl.textContent="Không có chỉ số nào lệch đáng kể."+problemClause;
+      } else {
+        var driver=channelDriverText(day)||"Chưa đủ dữ liệu kênh để xác định nguyên nhân cụ thể";
+        bodyEl.textContent=driver+"."+problemClause;
+      }
+    }
+  }
+
+  // Ty gia USD/VND theo tung ngay (Raw Data/FX/usdvnd_daily.csv) — dung de quy doi baseline
+  // CPI ASA (cho bang USD) sang VND dung ty gia cua NGAY dang xem, dong nhat voi cach spend
+  // ASA trong file da duoc quy doi.
+  var FX_USDVND={"29/09":25947.77,"30/09":25934.41,"01/10":25954.29,"02/10":26024.14,"03/10":26002.64,"04/10":25987.04,"05/10":26013.91,"06/10":25995.37,"07/10":26011.16,"08/10":25921.60,"09/10":25834.79,"10/10":25781.10,"11/10":25868.45};
+  // Baseline muc tieu do chi dua ra (khong phai baseline rolling 7 ngay cua tong 4 kenh o bang
+  // "Tung ngay") — ASA tinh bang USD/ngay nen can quy doi, Google Ads (UAC) da la VND.
+  var UA_BASELINE_TARGET={asa:{install:400,cpiUSD:0.25},gg:{install:950,cpiVND:3500}};
+  var CH_FLAG_LABEL={ok:"🟢 Bình thường",warn:"🟡 Theo dõi",bad:"🔴 Bất thường",na:"— Chưa có baseline"};
+  function baselineFor(day,channel){
+    if(channel==="asa"){
+      var cpiVND=UA_BASELINE_TARGET.asa.cpiUSD*(FX_USDVND[day]||26000);
+      return {install:UA_BASELINE_TARGET.asa.install,cpi:cpiVND,spend:UA_BASELINE_TARGET.asa.install*cpiVND};
+    }
+    if(channel==="gg"){
+      var g=UA_BASELINE_TARGET.gg;
+      return {install:g.install,cpi:g.cpiVND,spend:g.install*g.cpiVND};
+    }
+    return null;
+  }
+  // So Install/CPI/Spend thuc te voi baseline muc tieu, lay muc lech lon nhat trong 3 chi so
+  // lam cong — dung nguong ≤10/10-20/>20% nhu cot "Co" o bang Tung ngay cho dong bo. "issues" chi
+  // liet ke chi so nao TU THAN lech >10% (khong kem so) de cot Danh gia neu van de, khong nhac lai %.
+  function assessChannel(day,install,spend,cpi,base){
+    if(!base) return null;
+    var dInstall=base.install?(install-base.install)/base.install*100:0;
+    var dCPI=base.cpi?(cpi-base.cpi)/base.cpi*100:0;
+    var dSpend=base.spend?(spend-base.spend)/base.spend*100:0;
+    var worst=Math.max(Math.abs(dInstall),Math.abs(dCPI),Math.abs(dSpend));
+    var flag=worst<=10?"ok":(worst<=20?"warn":"bad");
+    var issues=[];
+    if(Math.abs(dInstall)>10) issues.push("Install "+(dInstall>0?"cao hơn":"thấp hơn")+" baseline"+(Math.abs(dInstall)>20?" nhiều":""));
+    if(Math.abs(dCPI)>10) issues.push("CPI "+(dCPI>0?"cao hơn":"thấp hơn")+" baseline"+(Math.abs(dCPI)>20?" nhiều":""));
+    if(Math.abs(dSpend)>10) issues.push("Spend "+(dSpend>0?"cao hơn":"thấp hơn")+" baseline"+(Math.abs(dSpend)>20?" nhiều":""));
+    return {flag:flag,dInstall:dInstall,dCPI:dCPI,dSpend:dSpend,issues:issues};
+  }
+  // Hien % lech ngay duoi gia tri cua chinh chi so do. goodWhenUp=true: tang la tot (Install,
+  // mau xanh khi tang) — false: giam la tot (CPI, mau xanh khi giam) — null: khong gan mau tot/xau
+  // (Spend chiu anh huong tu ca Install lan CPI nen khong co huong "tot" rieng).
+  function deltaSpan(delta,goodWhenUp){
+    if(delta==null) return "";
+    var abs=Math.abs(delta);
+    var cls;
+    if(goodWhenUp===null || abs<=10){
+      cls="ch-delta-mute";
+    } else {
+      var favorable=goodWhenUp?delta>=0:delta<=0;
+      cls=abs<=20?(favorable?"m-watch-up":"m-watch"):(favorable?"m-alert-up":"m-alert");
+    }
+    return '<span class="ch-delta '+cls+'">'+fmt1(delta)+'</span>';
+  }
+  function chRow(name,sp,inst,cpi,assess,provenance){
+    var pillFlag=assess?assess.flag:"na";
+    var pill='<span class="flag-pill '+pillFlag+'">'+CH_FLAG_LABEL[pillFlag]+'</span>';
+    var spendDelta=deltaSpan(assess?assess.dSpend:null,null);
+    var instDelta=deltaSpan(assess?assess.dInstall:null,true);
+    var cpiDelta=deltaSpan(assess?assess.dCPI:null,false);
+    var assessText=assess?assess.issues.join(" · "):"";
+    if(provenance) assessText=assessText?assessText+" · "+provenance:provenance;
+    return '<tr><td>'+name+'</td>'+
+      '<td class="r num">'+fmt(sp)+'đ'+spendDelta+'</td>'+
+      '<td class="r num">'+fmt(inst)+instDelta+'</td>'+
+      '<td class="r num">'+fmt(cpi)+'đ'+cpiDelta+'</td>'+
+      '<td>'+pill+'</td><td class="ua-assess">'+assessText+'</td></tr>';
+  }
+  function renderChannelBreakdown(day){
+    var eff=effectiveUA(day);
+    document.getElementById("chbreakTitle").textContent="Chi tiết theo kênh — "+day;
+    var html="";
+    var fbCPI=eff.fb[1]?Math.round(eff.fb[0]/eff.fb[1]):0;
+    html+=chRow("Meta",eff.fb[0],eff.fb[1],fbCPI,null);
+    var asaCPI=eff.asa[1]?Math.round(eff.asa[0]/eff.asa[1]):0;
+    // 05/10: da doi chieu truc tiep file campaign-daily ASA (29/09-05/10) — install giam dong
+    // deu o HAU HET market/campaign (VN/JP/TW/US deu giam ti le tuong tu), trong khi CTR va ty le
+    // tap->install KHONG doi so ngay truoc — tuc khong phai quang cao kem hieu qua ma la LUONG
+    // HIEN THI bi cat dong loat, nhieu kha nang do ngan sach/bid bi giam chu khong phai 1 campaign le.
+    var asaNote=(day==="05/10")?"giảm đồng loạt ở hầu hết campaign/thị trường, CTR và tỷ lệ tap→install không đổi → nhiều khả năng do ngân sách/bid bị giảm, không phải do hiệu suất quảng cáo kém":null;
+    html+=chRow("ASA",eff.asa[0],eff.asa[1],asaCPI,assessChannel(day,eff.asa[1],eff.asa[0],asaCPI,baselineFor(day,"asa")),asaNote);
+    var ttCPI=eff.tt[1]?Math.round(eff.tt[0]/eff.tt[1]):0;
+    html+=chRow("TikTok",eff.tt[0],eff.tt[1],ttCPI,null,"Chưa chạy từ 13/08");
+    if(eff.ggSource==="derived"){
+      var ggCPI1=eff.gg[1]?Math.round(eff.gg[0]/eff.gg[1]):0;
+      html+=chRow("Google Ads",eff.gg[0],eff.gg[1],ggCPI1,assessChannel(day,eff.gg[1],eff.gg[0],ggCPI1,baselineFor(day,"gg")),"suy từ tổng BusMetrics");
+    } else if(eff.ggSource==="entered"){
+      var ggCPI2=eff.gg[1]?Math.round(eff.gg[0]/eff.gg[1]):0;
+      html+=chRow("Google Ads",eff.gg[0],eff.gg[1],ggCPI2,assessChannel(day,eff.gg[1],eff.gg[0],ggCPI2,baselineFor(day,"gg")));
+      html+='<tr><td></td><td colspan="5"><span class="gg-saved-tag">✓ Đã lưu trên dashboard — <button type="button" id="ggEditBtn" style="background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:0">sửa lại</button></span></td></tr>';
+    } else {
+      html+='<tr><td>Google Ads</td><td colspan="5"><div class="gg-form">'+
+        '<input type="number" id="ggInstallInput" placeholder="Install" min="0">'+
+        '<input type="number" id="ggSpendInput" placeholder="Spend (đ)" min="0">'+
+        '<button type="button" id="ggApplyBtn">Áp dụng</button></div></td></tr>'+
+        '<tr><td></td><td colspan="5" style="white-space:normal"><p class="data-note" style="margin:2px 0 0">Lưu chung trên dashboard — ai mở link cũng thấy, Claude đọc được để chốt số.</p></td></tr>';
+    }
+    document.getElementById("chbreakBody").innerHTML=html;
+    var applyBtn=document.getElementById("ggApplyBtn");
+    if(applyBtn){
+      applyBtn.addEventListener("click",function(){
+        var inst=parseFloat(document.getElementById("ggInstallInput").value);
+        var sp=parseFloat(document.getElementById("ggSpendInput").value);
+        if(!inst||!sp||inst<=0||sp<=0){ alert("Nhập đủ Install và Spend (số dương) cho Google Ads."); return; }
+        applyBtn.disabled=true; applyBtn.textContent="Đang lưu…";
+        saveGGToDB(day,sp,inst).then(function(ok){
+          if(!ok){
+            alert("Không lưu được (mất kết nối hoặc chưa có quyền ghi) — thử lại.");
+            applyBtn.disabled=false; applyBtn.textContent="Áp dụng";
+            return;
+          }
+          UA_CHANNELS[day].gg=[sp,inst]; UA_CHANNELS[day].ggDerived=false;
+          recomputeFromDay(day);
+          renderUA(day);
+        });
+      });
+    }
+    var editBtn=document.getElementById("ggEditBtn");
+    if(editBtn){
+      editBtn.addEventListener("click",function(){
+        editBtn.disabled=true;
+        deleteGGFromDB(day).then(function(){
+          UA_CHANNELS[day].gg=null;
+          recomputeFromDay(day);
+          renderUA(day);
+        });
+      });
+    }
+  }
+  // Tinh lai tu `day` tro di (vi baseline cua cac ngay SAU phu thuoc vao so THUC cua ngay nay)
+  function recomputeFromDay(day){
+    var idx=UA_DAYS.indexOf(day);
+    for(var i=idx;i<UA_DAYS.length;i++) applyGGForDay(UA_DAYS[i]);
+    renderUAWeek();
+  }
+  // Tuan la KHOI NGAY CO DINH theo lich (khong tu phinh ra khi them ngay moi vao UA_DAYS) —
+  // UA_DAYS/baseline van la chuoi lien tuc, UA_WEEKS chi la cach NHOM lai de xem theo tuan.
+  var UA_WEEKS=[
+    {id:"w1",label:"Tuần 1",range:"29/09–04/10",days:["29/09","30/09","01/10","02/10","03/10","04/10"]},
+    {id:"w2",label:"Tuần 2",range:"05/10–11/10",days:["05/10","06/10","07/10","08/10","09/10","10/10","11/10"]}
+  ];
+  var state_uaWeek="w2";
+  // Bao cao tuan UA: cong don cac ngay TRONG tuan da chon ma CHINH UA_DATA/UA_CHANNELS da co,
+  // ngay chua toi/chua cap nhat thi hien "chua co" chu khong tinh la 0. Tu dong cap nhat khi
+  // chi nhap them Google Ads (qua recomputeFromDay) hoac doi tuan (qua bo chon).
+  function renderUAWeek(weekId){
+    if(weekId) state_uaWeek=weekId;
+    var wk=UA_WEEKS.filter(function(w){return w.id===state_uaWeek;})[0];
+    var weekDays=wk.days;
+    var knownDays=weekDays.filter(function(d){return !!UA_DATA[d] && !!UA_CHANNELS[d];});
+    var N=knownDays.length;
+    var totalInstall=0,totalSpend=0,fullDays=0,anomalyDays=0,warnDays=0;
+    var chTot={fb:0,asa:0,tt:0,gg:0}; var ggDays=0; var ggMissingDays=[];
+    knownDays.forEach(function(d){
+      var ud=UA_DATA[d];
+      totalInstall+=ud.installRaw||0; totalSpend+=ud.spendRaw||0;
+      if(ud.full) fullDays++;
+      if(ud.flag==="bad") anomalyDays++; if(ud.flag==="warn") warnDays++;
+      var ch=UA_CHANNELS[d];
+      chTot.fb+=ch.fb?ch.fb[0]:0; chTot.asa+=ch.asa?ch.asa[0]:0; chTot.tt+=ch.tt?ch.tt[0]:0;
+      if(ch.gg){ chTot.gg+=ch.gg[0]; ggDays++; } else { ggMissingDays.push(d); }
+    });
+    var cpi=totalInstall?Math.round(totalSpend/totalInstall):0;
+    var allFull=N>0 && fullDays===N;
+    var hasData=N>0;
+    var ggNote=N>0?(ggDays+"/"+N+" ngày có số"+(ggMissingDays.length?(" (thiếu "+ggMissingDays.join(", ")+")"):"")):"chưa có ngày nào";
+    document.getElementById("uaWeekEyebrow").textContent="UA · BÁO CÁO "+wk.label.toUpperCase()+" "+wk.range;
+    document.getElementById("uaWeekHeroTitle").textContent=hasData
+      ? (wk.label+" ("+wk.range+"): Install "+fmt(totalInstall)+(allFull?"":"*")+", Spend "+fmt(totalSpend)+"đ"+(allFull?"":"*"))
+      : (wk.label+" ("+wk.range+"): chưa có dữ liệu");
+    document.getElementById("uaWeekLead").textContent=hasData
+      ? ("Tổng Install/Spend/CPI gộp 4 kênh cho "+N+"/"+weekDays.length+" ngày đã có dữ liệu trong tuần (giờ VN)."+
+         (allFull?" Cả "+N+" ngày đã đủ 4 kênh.":" "+ggMissingDays.length+" ngày còn thiếu Google Ads tính tạm trên 3 kênh."))
+      : "Tuần này chưa có ngày nào được cập nhật.";
+    document.getElementById("uaWeekKpiRow").innerHTML=
+      '<div class="kpi"><div class="k-label">Tổng Install</div><div class="k-val accent num">'+(hasData?fmt(totalInstall)+(allFull?"":"*"):"—")+'</div><div class="k-cmp">'+fullDays+'/'+weekDays.length+' ngày đủ 4 kênh</div></div>'+
+      '<div class="kpi"><div class="k-label">Tổng Spend</div><div class="k-val num">'+(hasData?fmt(totalSpend)+"đ"+(allFull?"":"*"):"—")+'</div><div class="k-cmp">quy đổi VND theo ngày</div></div>'+
+      '<div class="kpi"><div class="k-label">CPI bình quân</div><div class="k-val num">'+(hasData?fmt(cpi)+"đ":"—")+'</div><div class="k-cmp">Spend ÷ Install trong tuần</div></div>'+
+      '<div class="kpi"><div class="k-label">Ngày bất thường</div><div class="k-val num">'+anomalyDays+'/'+weekDays.length+'</div><div class="k-cmp">'+warnDays+' ngày cần theo dõi</div></div>';
+    document.getElementById("uaWeekBarsSub").textContent="Tổng Spend từng kênh ("+wk.range+", VND)";
+    var chans=[{k:"Google Ads",v:chTot.gg,note:ggNote},{k:"Meta",v:chTot.fb,note:""},{k:"ASA",v:chTot.asa,note:""},{k:"TikTok",v:chTot.tt,note:""}];
+    var mx=Math.max.apply(null,chans.map(function(c){return c.v;})); if(mx<=0)mx=1;
+    var totAll=chans.reduce(function(s,c){return s+c.v;},0);
+    document.getElementById("uaWeekChannelBars").innerHTML=totAll>0 ? chans.map(function(c){
+      var w=Math.round(c.v/mx*100);
+      var sh=totAll>0?Math.round(c.v/totAll*100):0;
+      return '<div class="mkt-row"><span class="mkt-name">'+c.k+'</span>'+
+        '<div class="mkt-track"><div class="mkt-fill" style="width:'+w+'%"></div></div>'+
+        '<span class="mkt-val">'+fmt(c.v)+'đ <small>'+sh+'%'+(c.note?(" · "+c.note):"")+'</small></span></div>';
+    }).join("") : '<p class="chart-sub">Chưa có dữ liệu cho tuần này.</p>';
+    var tbw=document.getElementById("uaWeekTbody"); tbw.innerHTML="";
+    weekDays.forEach(function(d){
+      var ud=UA_DATA[d];
+      if(ud && UA_CHANNELS[d]){
+        tbw.innerHTML+='<tr data-day-row="'+d+'"><td>'+d+'</td>'+
+          '<td class="r num">'+ud.install+'</td><td class="r num">'+ud.cpi+'</td><td class="r num">'+ud.spend+'</td>'+
+          '<td><span class="flag-pill '+ud.flag+'">'+UA_FLAG_LABEL[ud.flag]+'</span></td></tr>';
+      } else {
+        tbw.innerHTML+='<tr class="zero" data-day-row="'+d+'"><td>'+d+'</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td>— Chưa cập nhật</td></tr>';
+      }
+    });
+    if(hasData){
+      var tfw=document.createElement("tr"); tfw.className="tfoot-row";
+      tfw.innerHTML='<td>Tổng tuần</td><td class="r"><span class="cov">'+fmt(totalInstall)+(allFull?"":"*")+'</span></td>'+
+        '<td class="r"><span class="cov">'+fmt(cpi)+'đ</span></td><td class="r"><span class="cov">'+fmt(totalSpend)+'đ'+(allFull?"":"*")+'</span></td><td></td>';
+      tbw.appendChild(tfw);
+    }
+    var badList=[]; knownDays.forEach(function(d){ if(UA_DATA[d].flag==="bad") badList.push(d+" ("+UA_DATA[d].issue+")"); });
+    var pendingGG=knownDays.filter(function(d){return !UA_DATA[d].full;});
+    var notYetReported=weekDays.length-N;
+    var noteHtml="<h3>Nhận định tuần</h3><ul>";
+    if(!hasData){
+      noteHtml+="<li>Tuần này chưa có ngày nào được báo cáo.</li>";
+    } else {
+      noteHtml+="<li><b>"+fullDays+"/"+N+" ngày đã báo cáo đủ 4 kênh</b>"+(pendingGG.length?("; "+pendingGG.join(", ")+" còn thiếu Google Ads."):".")+"</li>";
+      if(notYetReported>0) noteHtml+="<li>Còn "+notYetReported+" ngày trong tuần chưa tới hoặc chưa được cập nhật.</li>";
+      noteHtml+= badList.length ? ("<li><b>Ngày bất thường:</b> "+badList.join(" · ")+".</li>") : "<li>Không có ngày nào vượt ngưỡng bất thường (&gt;20%) trong số ngày đã có dữ liệu.</li>";
+    }
+    noteHtml+="</ul>";
+    document.getElementById("uaWeekNote").innerHTML=noteHtml;
+  }
+
+  // ===== UA - Doanh thu theo thi truong (tab "Theo thi truong") =====
+  // Nguon: Business Metrics theo quoc gia (Android+iOS+Web), doc truc tiep CSV da co san tren dia
+  // (khong qua extractor vi khong pull moi). Da doi chieu: tong Doanh thu khop dung "Tong tuan" o
+  // tab Theo tuan (259.199.234d, lech lam tron <1d) nen tin duoc de phan theo thi truong. Khong
+  // dua Platform/Total User vao vi field User tong (GA4) tre nap lieu khac nhau theo tung thi
+  // truong (co thi truong tre ca tuan) — dung se ra so sai, xem data-note trong HTML.
+  var UA_MKT = {
+    rows:[
+      {name:"Nhật Bản",              re:149871122, pre:141482416, ord:220, pord:197, me:26829208, pme:20755291},
+      {name:"Việt Nam",              re:46947109,  pre:36852845,  ord:98,  pord:69,  me:8608046,  pme:9764528},
+      {name:"Đài Loan",              re:23368360,  pre:23466630,  ord:42,  pord:39,  me:8058778,  pme:8478850},
+      {name:"Indonesia",             re:16134244,  pre:14861283,  ord:57,  pord:38,  me:4777349,  pme:4801058},
+      {name:"Mỹ",                    re:10285209,  pre:6058934,   ord:19,  pord:12,  me:2885557,  pme:2981519},
+      {name:"Khác (CN·DE·FR·KR·TH)", re:4645417,   pre:4664494,   ord:12,  pord:14,  me:0,        pme:0,       cls:"other"},
+      {name:"Hong Kong",             re:4227151,   pre:4998310,   ord:11,  pord:10,  me:54075,    pme:43907},
+      {name:"Chưa gắn thị trường",   re:3720724,   pre:7991162,   ord:14,  pord:23,  me:0,        pme:0,       cls:"unattr"}
+    ]
+  };
+  function mktSev(pct){
+    if(pct===null) return "flat";
+    if(Math.round(pct)===0) return "flat";
+    if(pct>=0) return "good";
+    if(pct<-15) return "bad3";
+    if(pct<-5) return "bad2";
+    return "bad1";
+  }
+  function mktDeltaCls(sev){ return sev==="flat"?"flat":(sev==="good"?"good":"bad"); }
+  function mktPctTxt(pct){
+    if(pct===null) return "—";
+    if(Math.round(pct)===0) return "0%";
+    return pct>=0 ? "▲"+Math.round(pct)+"%" : "▼"+Math.round(Math.abs(pct))+"%";
+  }
+  // Node the vuong + day noi — vay dung ngon ngu thi giac cua bao cao danh muc UA (xem rule
+  // Portfolio): the vuong CO ĐINH, KHONG phinh theo ti trong (khac ban Sankey-rieng cu); ti trong
+  // chi nam o ĐO DAY cua day noi, muc bien dong nam o mau day + vien trai cua the. Ban TINH vi
+  // chi co 1 goc + 8 la — khong can co che chong-chen cua ban goc (216 o).
+  function renderMktFlow(containerId, rows, rootLabel, rootVal, rootPrev){
+    var el=document.getElementById(containerId);
+    var rootPct = rootPrev>0 ? (rootVal-rootPrev)/rootPrev*100 : null;
+    var rootSev=mktSev(rootPct);
+    var totRe=rows.reduce(function(s,r){return s+r.re;},0);
+    el.innerHTML =
+      '<div class="nvwrap" id="'+containerId+'Inner" style="display:flex;gap:48px;align-items:center;padding:22px;flex-wrap:nowrap">'+
+        '<svg class="nvedges" id="'+containerId+'Edges"></svg>'+
+        '<div class="nvnode root" id="'+containerId+'Root" style="flex:0 0 auto">'+
+          '<span class="xname">'+rootLabel+'</span>'+
+          '<div class="xvalrow"><span class="xval">'+fmt(rootVal)+'đ</span>'+(rootPct!==null?'<span class="xdelta '+mktDeltaCls(rootSev)+'">'+mktPctTxt(rootPct)+'</span>':'')+'</div>'+
+          '<span class="xd">Tổng doanh thu kỳ này</span>'+
+        '</div>'+
+        '<div style="display:flex;flex-direction:column;gap:12px;flex:1 1 auto;min-width:0">'+
+          rows.map(function(r,i){
+            var pct = r.pre>0 ? (r.re-r.pre)/r.pre*100 : null;
+            var sev = mktSev(pct);
+            var share = totRe>0 ? Math.round(r.re/totRe*100) : 0;
+            return '<div class="nvnode'+(r.cls?(' '+r.cls):'')+'" data-sev="'+sev+'" data-idx="'+i+'">'+
+              '<span class="xname">'+r.name+'</span>'+
+              '<div class="xvalrow"><span class="xval">'+fmt(r.re)+'đ</span><span class="xdelta '+mktDeltaCls(sev)+'">'+mktPctTxt(pct)+'</span></div>'+
+              '<span class="xd">'+share+'% tổng DT · '+r.ord+' đơn</span>'+
+              '<div class="xchips">'+(r.me?('<span class="chip">ME '+fmt(r.me)+'đ</span>'):'<span class="chip">Không chi ME</span>')+'</div>'+
+            '</div>';
+          }).join('')+
+        '</div>'+
+      '</div>';
+    // Do toa do THAT sau khi DOM da chen (chieu cao the do noi dung quyet dinh, khong doan truoc)
+    requestAnimationFrame(function(){
+      var wrap=document.getElementById(containerId+"Inner");
+      var box=wrap.getBoundingClientRect();
+      var rootBox=document.getElementById(containerId+"Root").getBoundingClientRect();
+      var svg=document.getElementById(containerId+"Edges");
+      svg.setAttribute("width",box.width); svg.setAttribute("height",box.height);
+      svg.style.position="absolute"; svg.style.left="0"; svg.style.top="0";
+      var leafEls=wrap.querySelectorAll(".nvnode:not(.root)");
+      var x0=rootBox.right-box.left, y0=rootBox.top-box.top+rootBox.height/2;
+      var maxRe=Math.max.apply(null, rows.map(function(r){return r.re;}));
+      var paths="";
+      rows.forEach(function(r,i){
+        var leaf=leafEls[i].getBoundingClientRect();
+        var x1=leaf.left-box.left, y1=leaf.top-box.top+leaf.height/2;
+        var midX=(x0+x1)/2;
+        var pct = r.pre>0 ? (r.re-r.pre)/r.pre*100 : null;
+        var sev = mktSev(pct);
+        var ecls = sev==="flat"?"":(sev==="good"?"good":(sev==="bad3"?"bad3":(sev==="bad2"?"bad2":"")));
+        var sw=Math.max(2, maxRe>0 ? (r.re/maxRe)*22 : 2);
+        paths += '<path class="nvedge'+(ecls?(' '+ecls):'')+'" stroke-width="'+sw.toFixed(1)+'" d="M '+x0.toFixed(1)+' '+y0.toFixed(1)+' C '+midX.toFixed(1)+' '+y0.toFixed(1)+' '+midX.toFixed(1)+' '+y1.toFixed(1)+' '+x1.toFixed(1)+' '+y1.toFixed(1)+'"/>';
+      });
+      svg.innerHTML=paths;
+    });
+  }
+  function renderUAMarket(){
+    var totRe=0,totPre=0,totOrd=0,totPord=0,totMe=0,totPMe=0;
+    UA_MKT.rows.forEach(function(r){totRe+=r.re;totPre+=r.pre;totOrd+=r.ord;totPord+=r.pord;totMe+=r.me;totPMe+=r.pme;});
+    var arppu = totOrd>0?totRe/totOrd:0, parppu = totPord>0?totPre/totPord:0;
+    document.getElementById("uaMktKpiRow").innerHTML =
+      '<div class="kpi"><div class="k-label">Doanh thu</div><div class="k-val accent num">'+fmt(totRe)+'đ</div><div class="k-cmp">'+deltaHTML(totRe,totPre)+' so liền kỳ</div></div>'+
+      '<div class="kpi"><div class="k-label">Số đơn</div><div class="k-val num">'+fmt(totOrd)+'</div><div class="k-cmp">'+deltaHTML(totOrd,totPord)+' so liền kỳ</div></div>'+
+      '<div class="kpi"><div class="k-label">Chi phí Marketing</div><div class="k-val num">'+fmt(totMe)+'đ</div><div class="k-cmp">'+deltaHTML(totMe,totPMe)+' so liền kỳ</div></div>'+
+      '<div class="kpi"><div class="k-label">ARPPU</div><div class="k-val num">'+fmt(arppu)+'đ</div><div class="k-cmp">'+deltaHTML(arppu,parppu)+' so liền kỳ</div></div>';
+    renderMktFlow("uaMktSankey", UA_MKT.rows, "Mazii", totRe, totPre);
+    var tb=document.getElementById("uaMktTbody"); tb.innerHTML="";
+    UA_MKT.rows.forEach(function(r){
+      var share = totRe>0?Math.round(r.re/totRe*100):0;
+      tb.innerHTML += '<tr><td>'+r.name+'</td><td class="r num">'+fmt(r.re)+'đ</td><td class="r">'+deltaHTML(r.re,r.pre)+'</td><td class="r num">'+r.ord+'</td><td class="r num">'+(r.me?fmt(r.me)+'đ':'—')+'</td><td class="r num">'+share+'%</td></tr>';
+    });
+  }
+
+  (function(){
+    wireDaySelect("segDayUA", renderUA);
+    wireDaySelect("segWeekUA", renderUAWeek);
+    document.getElementById("uaViewTabs").addEventListener("click",function(e){
+      var b=e.target.closest(".tab-btn"); if(!b) return;
+      var view=b.getAttribute("data-view");
+      Array.prototype.forEach.call(this.querySelectorAll(".tab-btn"),function(x){x.setAttribute("aria-pressed", x===b?"true":"false");});
+      document.getElementById("uaViewDaily").classList.toggle("active", view==="daily");
+      document.getElementById("uaViewWeekly").classList.toggle("active", view==="weekly");
+      document.getElementById("uaViewMarket").classList.toggle("active", view==="market");
+      // Sân node do toa do bang getBoundingClientRect() — phai do LAI moi lan tab nay vua
+      // hien (display:none truoc do khien moi phep do ra 0) chu khong the do mot lan luc init.
+      if(view==="market") renderUAMarket();
+    });
+    // Tinh lai Install/Spend/CPI/baseline cho CA 6 ngay, theo DUNG THU TU thoi gian, de
+    // baseline rolling cua ngay sau "nhin thay" duoc so that cua ngay truoc (ke ca so da nhap/luu).
+    wireNoteInputs();
+    // Doc truoc so Google Ads da luu tren DB chung (ngay nao chua co san trong UA_CHANNELS)
+    // roi moi tinh/ve lan dau, de khong ve nham trang thai "chua du data" trong 1 nhip.
+    loadAllGGFromDB().then(function(saved){
+      UA_DAYS.forEach(function(d){
+        if(saved[d] && !UA_CHANNELS[d].ggDerived) UA_CHANNELS[d].gg=[saved[d].spend,saved[d].install];
+      });
+      UA_DAYS.forEach(applyGGForDay);
+      renderUA(UA_DAYS[UA_DAYS.length-1]);
+      renderUAWeek();
+    });
+  })();
+
+  // ===== Performance: du lieu theo ngay + chon ngay =====
+  var PFM_DATA={
+    "29/09":{d1:"21,5%",d1n:21.47,d3:"11,4%",d3n:11.44,d7:"8,9%",d7n:8.91,d30:"3,9%",d30n:3.85,time:"6,2 ph",timen:6.2,dau:"110.434",daun:110434,newUser:"2.904",newUsern:2904,event:"75,9",revCK:"13.601.809đ",ordCK:"27",re:33626319,sodon:61,isSale:false},
+    "30/09":{d1:"21,0%",d1n:20.97,d3:"10,4%",d3n:10.43,d7:"9,1%",d7n:9.12,d30:"5,2%",d30n:5.15,time:"6,1 ph",timen:6.1,dau:"112.918",daun:112918,newUser:"2.759",newUsern:2759,event:"78,6",revCK:"10.442.424đ",ordCK:"23",re:32984723,sodon:61,isSale:true},
+    "01/10":{d1:"23,0%",d1n:23.02,d3:"13,0%",d3n:13.03,d7:"9,9%",d7n:9.88,d30:"4,9%",d30n:4.91,time:"6,0 ph",timen:6.0,dau:"112.979",daun:112979,newUser:"2.312",newUsern:2312,event:"85,5",revCK:"25.584.559đ",ordCK:"56",re:56255083,sodon:110,isSale:false},
+    "02/10":{d1:"20,6%",d1n:20.63,d3:"12,7%",d3n:12.74,d7:"9,5%",d7n:9.47,d30:"4,8%",d30n:4.80,time:"5,6 ph",timen:5.6,dau:"107.146",daun:107146,newUser:"2.594",newUsern:2594,event:"91,5",revCK:"8.698.588đ",ordCK:"17",re:25319205,sodon:51,isSale:false},
+    "03/10":{d1:"18,3%",d1n:18.33,d3:"10,0%",d3n:10.08,d7:"7,6%",d7n:7.55,d30:"3,8%",d30n:3.78,time:"5,7 ph",timen:5.7,dau:"88.344",daun:88344,newUser:"2.593",newUsern:2593,event:"75,2",revCK:"8.066.135đ",ordCK:"14",re:20468747,sodon:33,isSale:false},
+    "04/10":{d1:"20,3%",d1n:20.36,d3:"11,8%",d3n:11.81,d7:"8,6%",d7n:8.69,d30:"4,2%",d30n:4.24,time:"6,5 ph",timen:6.5,dau:"85.531",daun:85531,newUser:"2.706",newUsern:2706,event:"76,9",revCK:"9.213.980đ",ordCK:"17",re:25812791,sodon:40,isSale:false},
+    "05/10":{d1:"18,7%",d1n:18.67,d3:"13,0%",d3n:13.02,d7:"10,0%",d7n:9.96,d30:"4,9%",d30n:4.91,time:"6,4 ph",timen:6.4,dau:"108.461",daun:108461,newUser:"2.759",newUsern:2759,event:"79,7",revCK:null,ordCK:null,re:29681542,sodon:57,isSale:false},
+    "06/10":{d1:"23,1%",d1n:23.1,d3:"12,9%",d3n:12.91,d7:"9,9%",d7n:9.85,d30:"5,3%",d30n:5.29,time:"6,4 ph",timen:6.4,dau:"110.743",daun:110743,newUser:"2.951",newUsern:2951,event:"95,3",revCK:null,ordCK:null,re:35050824,sodon:66,isSale:true},
+    "07/10":{d1:"22,6%",d1n:22.61,d3:"11,4%",d3n:11.40,d7:"10,9%",d7n:10.91,d30:"5,3%",d30n:5.25,time:"6,4 ph",timen:6.45,dau:"111.335",daun:111335,newUser:"2.865",newUsern:2865,event:"96,3",revCK:null,ordCK:null,re:41786345,sodon:75,isSale:false},
+    "08/10":{d1:"22,4%",d1n:22.44,d3:"13,3%",d3n:13.26,d7:"11,3%",d7n:11.29,d30:"5,2%",d30n:5.15,time:"6,3 ph",timen:6.30,dau:"109.504",daun:109504,newUser:"2.833",newUsern:2833,event:"88,3",revCK:null,ordCK:null,re:21733971,sodon:35,isSale:false},
+    "09/10":{d1:"21,5%",d1n:21.46,d3:"11,5%",d3n:11.52,d7:"10,2%",d7n:10.24,d30:"4,5%",d30n:4.50,time:"5,6 ph",timen:5.62,dau:"106.726",daun:106726,newUser:"2.571",newUsern:2571,event:"95,0",revCK:null,ordCK:null,re:24134075,sodon:48,isSale:false},
+    "10/10":{d1:"17,7%",d1n:17.70,d3:"10,6%",d3n:10.58,d7:"8,7%",d7n:8.66,d30:"3,9%",d30n:3.90,time:"5,6 ph",timen:5.56,dau:"88.344",daun:88344,newUser:"2.556",newUsern:2556,event:"97,1",revCK:null,ordCK:null,re:39711765,sodon:91,isSale:false},
+    "11/10":{d1:"19,4%",d1n:19.41,d3:"9,8%",d3n:9.85,d7:"7,9%",d7n:7.93,d30:"3,4%",d30n:3.41,time:"6,3 ph",timen:6.30,dau:"83.202",daun:83202,newUser:"2.904",newUsern:2904,event:"92,3",revCK:null,ordCK:null,re:31416422,sodon:69,isSale:false}
+  };
+  // PFM co rieng mang ngay (them 05/10) — Social/Campaign CHUA co du lieu ngay nay, dung
+  // chung DAYS se lam Social do vo (CH[...].v["05/10"] = undefined).
+  var PFM_DAYS=["29/09","30/09","01/10","02/10","03/10","04/10","05/10","06/10","07/10","08/10","09/10","10/10","11/10"];
+  // TB thang 9 cho Doanh thu/So don — tach rieng ngay thuong (21 ngay, bo 9 ngay sale chi
+  // nhap) vs ngay sale (9 ngay: 03-04/09, 08-09/09, 16-17/09, 23-24/09, 30/09), gop tu
+  // BusMetrics Re/So don toan bo thi truong (da doi chieu KHOP voi so "Doanh thu" sheet
+  // 29-30/09 sai so <0,1%). Ngay thang 10 mac dinh dung TB ngay thuong, tru khi duoc bao la
+  // ngay sale (chi roi se bao sau).
+  var BIZ_SEPT_AVG={normal:{re:29593382,sodon:49.8},sale:{re:44454560,sodon:80.3}};
+  // TB tháng 9/2026 lấy từ Power BI productPerf (hạt ngày, Market=Total/Platform=App) — KHÔNG qua GA4
+  // nên không tốn quota BQ. Nguồn này không theo dõi D3 → D3 chưa so được với tháng trước.
+  var PFM_SEPT_AVG={d1:19.64,d1sd:1.54,d7:8.38,d30:4.60,dau:106288,time:6.28,newUser:2730};
+  function fmt1pct(n){var s=n<0?"-":"+"; return s+Math.abs(n).toFixed(1).replace(".",",")+"%";}
+  function pctDelta(cur,base){return (cur-base)/base*100;}
+  // Doanh thu CK / So don CK — nguon admin2.mazii.net chua truy cap duoc, de trong cho chi
+  // tu dien qua DB chung cua dashboard (cung co che voi o nhap Google Ads ben tab UA).
+  function bizCkDocPath(day){ return "biz_ck/"+(DAY_ISO[day]||day.replace("/","-")); }
+  function saveBizCkToDB(day,revCK,ordCK){
+    return getDB().then(function(db){
+      if(!db) return false;
+      return db.doc(bizCkDocPath(day)).set({day:day,revCK:revCK,ordCK:ordCK,updatedAt:Date.now()})
+        .then(function(){return true;}).catch(function(){return false;});
+    });
+  }
+  function deleteBizCkFromDB(day){
+    return getDB().then(function(db){
+      if(!db) return false;
+      return db.doc(bizCkDocPath(day)).delete().then(function(){return true;}).catch(function(){return false;});
+    });
+  }
+  function loadAllBizCkFromDB(){
+    return getDB().then(function(db){
+      if(!db) return {};
+      return db.collection("biz_ck").get().then(function(snap){
+        var out={};
+        snap.docs.forEach(function(docSnap){
+          var data=docSnap.data();
+          if(data && data.day) out[data.day]={revCK:data.revCK,ordCK:data.ordCK};
+        });
+        return out;
+      }).catch(function(){return {};});
+    });
+  }
+  function renderRevenueCharts(){
+    var revVals=PFM_DAYS.map(function(dd){return PFM_DATA[dd].re;});
+    document.getElementById("trendRevenue").innerHTML=trendSVG(PFM_DAYS,revVals,null);
+    var revCKDays=PFM_DAYS.filter(function(dd){return PFM_DATA[dd].revCK!=null;});
+    var revCKVals=revCKDays.map(function(dd){
+      var v=PFM_DATA[dd].revCK;
+      return typeof v==="string" ? parseInt(v.replace(/[^\d]/g,""),10) : v;
+    });
+    document.getElementById("trendRevenueCK").innerHTML=trendSVG(revCKDays,revCKVals,null);
+  }
+  function renderPFM(day){
+    var d=PFM_DATA[day]; if(!d) return;
+    var sv=PFM_SEPT_AVG;
+    document.getElementById("pfmKpiD1").textContent=d.d1;
+    document.getElementById("pfmKpiD1Cmp").innerHTML='<span class="delta '+(d.d1n>=sv.d1?"up":"down")+'">'+fmt1pct(pctDelta(d.d1n,sv.d1))+'</span>';
+    document.getElementById("pfmKpiD3").textContent=d.d3;
+    document.getElementById("pfmKpiD3Cmp").textContent="chưa có TB tháng";
+    document.getElementById("pfmKpiD7").textContent=d.d7;
+    document.getElementById("pfmKpiD7Cmp").innerHTML='<span class="delta '+(d.d7n>=sv.d7?"up":"down")+'">'+fmt1pct(pctDelta(d.d7n,sv.d7))+'</span>';
+    document.getElementById("pfmKpiD30").textContent=d.d30;
+    document.getElementById("pfmKpiD30Cmp").innerHTML='<span class="delta '+(d.d30n>=sv.d30?"up":"down")+'">'+fmt1pct(pctDelta(d.d30n,sv.d30))+'</span>';
+    document.getElementById("pfmKpiDAU").textContent=d.dau;
+    document.getElementById("pfmKpiDAUCmp").innerHTML='<span class="delta '+(d.daun>=sv.dau?"up":"down")+'">'+fmt1pct(pctDelta(d.daun,sv.dau))+'</span>';
+    document.getElementById("pfmKpiTime").textContent=d.time;
+    document.getElementById("pfmKpiTimeCmp").innerHTML='<span class="delta '+(d.timen>=sv.time?"up":"down")+'">'+fmt1pct(pctDelta(d.timen,sv.time))+'</span>';
+    document.getElementById("pfmKpiNewUser").textContent=d.newUser;
+    document.getElementById("pfmKpiNewUserCmp").innerHTML='<span class="delta '+(d.newUsern>=sv.newUser?"up":"down")+'">'+fmt1pct(pctDelta(d.newUsern,sv.newUser))+'</span>';
+    document.getElementById("pfmKpiEvent").textContent=d.event;
+    document.getElementById("pfmKpiEventCmp").textContent="chưa có TB tháng";
+    document.getElementById("pfmHeroTitle").textContent="Ngày "+day+": D1 "+d.d1+", DAU "+d.dau;
+    selectRow("deptPerformance", day);
+    var retSeries=[
+      {name:"D1",vals:PFM_DAYS.map(function(dd){return PFM_DATA[dd].d1n;}),disp:PFM_DAYS.map(function(dd){return PFM_DATA[dd].d1;}),opacity:1,width:3},
+      {name:"D3",vals:PFM_DAYS.map(function(dd){return PFM_DATA[dd].d3n;}),disp:PFM_DAYS.map(function(dd){return PFM_DATA[dd].d3;}),opacity:0.62,width:2},
+      {name:"D7",vals:PFM_DAYS.map(function(dd){return PFM_DATA[dd].d7n;}),disp:PFM_DAYS.map(function(dd){return PFM_DATA[dd].d7;}),opacity:0.4,width:2,dash:"5 3"},
+      {name:"D30",vals:PFM_DAYS.map(function(dd){return PFM_DATA[dd].d30n;}),disp:PFM_DAYS.map(function(dd){return PFM_DATA[dd].d30;}),opacity:0.24,width:2,dash:"2 3"}
+    ];
+    document.getElementById("trendPFM").innerHTML=trendMultiSVG(PFM_DAYS,retSeries,day,"trendPFMSvg");
+
+    // Business KPI row — Doanh thu/So don so TB thang 9, tach ngay thuong/ngay sale theo
+    // lich chi cung cap; Doanh thu CK/So don CK chua co TB dang tin cay nen de rieng.
+    var bizBase = d.isSale ? BIZ_SEPT_AVG.sale : BIZ_SEPT_AVG.normal;
+    var baseLabel = d.isSale ? "TB ngày sale T9" : "TB ngày thường T9";
+    function bizCmp(cur,base){
+      if(cur==null) return "chưa có số";
+      return '<span class="delta '+(cur>=base?"up":"down")+'">'+fmt1pct(pctDelta(cur,base))+'</span> so '+baseLabel;
+    }
+    var ckTiles;
+    if(d.revCK==null){
+      ckTiles='<div class="kpi" style="flex:2 1 320px">'+
+        '<div class="k-label">Doanh thu CK &amp; Số đơn CK</div>'+
+        '<div class="gg-form" style="margin-top:8px">'+
+        '<input type="number" id="bizCkRevInput" placeholder="Doanh thu CK (đ)" min="0" style="width:150px">'+
+        '<input type="number" id="bizCkOrdInput" placeholder="Số đơn CK" min="0">'+
+        '<button type="button" id="bizCkApplyBtn">Áp dụng</button></div>'+
+        '<div class="k-cmp" style="margin-top:6px">nguồn admin2.mazii.net chưa truy cập được — chị tự điền, lưu chung trên dashboard</div></div>';
+    } else {
+      ckTiles='<div class="kpi"><div class="k-label">Doanh thu CK</div><div class="k-val num">'+d.revCK+'</div><div class="k-cmp">chưa có TB tháng'+(d.ckEntered?' · <button type="button" id="bizCkEditBtn" style="background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit;padding:0">sửa lại</button>':'')+'</div></div>'+
+        '<div class="kpi"><div class="k-label">Số đơn CK</div><div class="k-val num">'+d.ordCK+'</div><div class="k-cmp">chưa có TB tháng</div></div>';
+    }
+    document.getElementById("bizKpiRow").innerHTML=
+      '<div class="kpi"><div class="k-label">Doanh thu'+(d.isSale?' <span style="color:var(--ink-3);font-weight:500">(ngày sale)</span>':'')+'</div><div class="k-val accent num">'+(d.re!=null?fmt(d.re)+"đ":"—")+'</div><div class="k-cmp">'+bizCmp(d.re,bizBase.re)+'</div></div>'+
+      '<div class="kpi"><div class="k-label">Số đơn</div><div class="k-val num">'+(d.sodon!=null?fmt(d.sodon):"—")+'</div><div class="k-cmp">'+bizCmp(d.sodon,bizBase.sodon)+'</div></div>'+
+      ckTiles;
+    var ckApplyBtn=document.getElementById("bizCkApplyBtn");
+    if(ckApplyBtn){
+      ckApplyBtn.addEventListener("click",function(){
+        var rev=parseFloat(document.getElementById("bizCkRevInput").value);
+        var ord=parseFloat(document.getElementById("bizCkOrdInput").value);
+        if(!rev||!ord||rev<=0||ord<=0){ alert("Nhập đủ Doanh thu CK và Số đơn CK (số dương)."); return; }
+        ckApplyBtn.disabled=true; ckApplyBtn.textContent="Đang lưu…";
+        saveBizCkToDB(day,rev,ord).then(function(ok){
+          if(!ok){ alert("Không lưu được (mất kết nối hoặc chưa có quyền ghi) — thử lại."); ckApplyBtn.disabled=false; ckApplyBtn.textContent="Áp dụng"; return; }
+          d.revCK=fmt(rev)+"đ"; d.ordCK=fmt(ord); d.ckEntered=true;
+          renderPFM(day); renderRevenueCharts(); updateBizTableRow(day,d);
+        });
+      });
+    }
+    var ckEditBtn=document.getElementById("bizCkEditBtn");
+    if(ckEditBtn){
+      ckEditBtn.addEventListener("click",function(){
+        ckEditBtn.disabled=true;
+        deleteBizCkFromDB(day).then(function(){
+          d.revCK=null; d.ordCK=null; d.ckEntered=false;
+          renderPFM(day); renderRevenueCharts(); updateBizTableRow(day,d);
+        });
+      });
+    }
+  }
+  // Form nhap Doanh thu CK/So don CK o KPI tile phia tren chi tu cap nhat chinh no — bang
+  // "Tung ngay" phia duoi la HTML tinh rieng, phai dong bo tay 2 cot nay sau moi lan luu/xoa.
+  function updateBizTableRow(day,d){
+    var tr=document.querySelector('#bizDailyTbody tr[data-day-row="'+day+'"]');
+    if(!tr) return;
+    var tds=tr.querySelectorAll("td");
+    if(tds.length<5) return;
+    tds[3].className=d.revCK?"r num":"r"; tds[3].textContent=d.revCK||"—";
+    tds[4].className=d.ordCK?"r num":"r"; tds[4].textContent=d.ordCK||"—";
+  }
+  // Co flag Tinh trang cua ca 2 bang (Retention/Business) da chot tay khi dung bang —
+  // dung lai o day cho bao cao tuan de khong phai tinh lai logic anomaly 2 lan.
+  var PFM_FLAGS={
+    "29/09":{ret:"warn",biz:"ok"},"30/09":{ret:"ok",biz:"warn"},"01/10":{ret:"bad",biz:"bad"},
+    "02/10":{ret:"warn",biz:"ok"},"03/10":{ret:"bad",biz:"warn"},"04/10":{ret:"warn",biz:"ok"},
+    "05/10":{ret:"bad",biz:"ok"},"06/10":{ret:"bad",biz:"bad"},"07/10":{ret:"bad",biz:"bad"},
+    "08/10":{ret:"bad",biz:"bad"},"09/10":{ret:"bad",biz:"warn"},"10/10":{ret:"bad",biz:"bad"},
+    "11/10":{ret:"bad",biz:"ok"}
+  };
+  var PFM_FLAG_LABEL={ok:"🟢 Bình thường",warn:"🟡 Theo dõi",bad:"🔴 Biến động mạnh"};
+  var PFM_WEEKS=[
+    {id:"w1",label:"Tuần 1",range:"29/09–04/10",days:["29/09","30/09","01/10","02/10","03/10","04/10"]},
+    {id:"w2",label:"Tuần 2",range:"05/10–11/10",days:["05/10","06/10","07/10","08/10","09/10","10/10","11/10"]}
+  ];
+  function avgOf(days,key){ return days.reduce(function(s,d){return s+PFM_DATA[d][key];},0)/days.length; }
+  function sumOf(days,key){ return days.reduce(function(s,d){return s+(PFM_DATA[d][key]||0);},0); }
+  function renderPFMWeek(weekId){
+    var wk=PFM_WEEKS.filter(function(w){return w.id===weekId;})[0]||PFM_WEEKS[0];
+    var days=wk.days, N=days.length, sv=PFM_SEPT_AVG, bv=BIZ_SEPT_AVG.normal;
+    var d1a=avgOf(days,"d1n"), d7a=avgOf(days,"d7n"), d30a=avgOf(days,"d30n");
+    var daua=avgOf(days,"daun"), timea=avgOf(days,"timen"), nua=avgOf(days,"newUsern");
+    var reSum=sumOf(days,"re"), sodonSum=sumOf(days,"sodon");
+    var reAvg=reSum/N, sodonAvg=sodonSum/N;
+    var ckDays=days.filter(function(d){return PFM_DATA[d].revCK!=null;});
+    var ckSum=ckDays.reduce(function(s,d){var v=PFM_DATA[d].revCK; return s+(typeof v==="string"?parseInt(v.replace(/[^\d]/g,""),10):v);},0);
+    var ordCkSum=ckDays.reduce(function(s,d){var v=PFM_DATA[d].ordCK; return s+(typeof v==="string"?parseInt(v.replace(/[^\d]/g,""),10):v);},0);
+    document.getElementById("pfmWeekHeroTitle").textContent=wk.label+" ("+wk.range+"): D1 TB "+d1a.toFixed(1).replace(".",",")+"%, Doanh thu TB "+fmt(Math.round(reAvg))+"đ/ngày";
+    document.getElementById("pfmWeekLead").textContent="Trung bình/tổng "+N+" ngày ("+wk.range+"), so với trung bình tháng 9/2026.";
+    function cmpPct(cur,base){ return '<span class="delta '+(cur>=base?"up":"down")+'">'+fmt1pct(pctDelta(cur,base))+'</span>'; }
+    document.getElementById("pfmWeekRetKpiRow").innerHTML=
+      '<div class="kpi"><div class="k-label">D1 TB tuần</div><div class="k-val accent num">'+d1a.toFixed(1).replace(".",",")+'%</div><div class="k-cmp">'+cmpPct(d1a,sv.d1)+' so TB T9 ('+sv.d1.toFixed(1).replace(".",",")+'%)</div></div>'+
+      '<div class="kpi"><div class="k-label">D7 TB tuần</div><div class="k-val num">'+d7a.toFixed(1).replace(".",",")+'%</div><div class="k-cmp">'+cmpPct(d7a,sv.d7)+' so TB T9 ('+sv.d7.toFixed(1).replace(".",",")+'%)</div></div>'+
+      '<div class="kpi"><div class="k-label">D30 TB tuần</div><div class="k-val num">'+d30a.toFixed(1).replace(".",",")+'%</div><div class="k-cmp">'+cmpPct(d30a,sv.d30)+' so TB T9 ('+sv.d30.toFixed(1).replace(".",",")+'%)</div></div>';
+    document.getElementById("pfmWeekEngKpiRow").innerHTML=
+      '<div class="kpi"><div class="k-label">DAU TB tuần</div><div class="k-val num">'+fmt(Math.round(daua))+'</div><div class="k-cmp">'+cmpPct(daua,sv.dau)+' so TB T9</div></div>'+
+      '<div class="kpi"><div class="k-label">Time on site TB tuần</div><div class="k-val num">'+timea.toFixed(1).replace(".",",")+' ph</div><div class="k-cmp">'+cmpPct(timea,sv.time)+' so TB T9</div></div>'+
+      '<div class="kpi"><div class="k-label">New user TB tuần</div><div class="k-val num">'+fmt(Math.round(nua))+'</div><div class="k-cmp">'+cmpPct(nua,sv.newUser)+' so TB T9</div></div>';
+    document.getElementById("pfmWeekBizKpiRow").innerHTML=
+      '<div class="kpi"><div class="k-label">Tổng Doanh thu</div><div class="k-val accent num">'+fmt(reSum)+'đ</div><div class="k-cmp">TB/ngày '+fmt(Math.round(reAvg))+'đ · '+cmpPct(reAvg,bv.re)+' so TB ngày thường T9</div></div>'+
+      '<div class="kpi"><div class="k-label">Tổng Số đơn</div><div class="k-val num">'+fmt(sodonSum)+'</div><div class="k-cmp">TB/ngày '+sodonAvg.toFixed(1).replace(".",",")+' · '+cmpPct(sodonAvg,bv.sodon)+' so TB ngày thường T9</div></div>'+
+      '<div class="kpi"><div class="k-label">Tổng Doanh thu CK</div><div class="k-val num">'+fmt(ckSum)+'đ</div><div class="k-cmp">'+ckDays.length+'/'+N+' ngày có số</div></div>'+
+      '<div class="kpi"><div class="k-label">Tổng Số đơn CK</div><div class="k-val num">'+fmt(ordCkSum)+'</div><div class="k-cmp">'+ckDays.length+'/'+N+' ngày có số</div></div>';
+    var tb=document.getElementById("pfmWeekTbody"); tb.innerHTML="";
+    days.forEach(function(d){
+      var dd=PFM_DATA[d]; var fl=PFM_FLAGS[d]||{ret:"ok",biz:"ok"};
+      tb.innerHTML+='<tr data-day-row="'+d+'"><td>'+d+'</td><td class="r num">'+dd.d1+'</td><td class="r num">'+dd.dau+'</td>'+
+        '<td class="r num">'+(dd.re!=null?fmt(dd.re)+"đ":"—")+'</td>'+
+        '<td><span class="flag-pill '+fl.ret+'">'+PFM_FLAG_LABEL[fl.ret]+'</span></td>'+
+        '<td><span class="flag-pill '+fl.biz+'">'+PFM_FLAG_LABEL[fl.biz]+'</span></td></tr>';
+    });
+    var badRet=days.filter(function(d){return (PFM_FLAGS[d]||{}).ret==="bad";});
+    var badBiz=days.filter(function(d){return (PFM_FLAGS[d]||{}).biz==="bad";});
+    var noteHtml="<h3>Nhận định tuần</h3><ul>";
+    noteHtml+="<li><b>Retention trung bình tuần ổn</b> — D1 "+d1a.toFixed(1).replace(".",",")+"% ("+fmt1pct(pctDelta(d1a,sv.d1))+" so TB T9), không lệch lớn dù từng ngày có biến động.</li>";
+    if(badRet.length) noteHtml+="<li><b>Ngày Retention biến động mạnh:</b> "+badRet.join(", ")+".</li>";
+    if(badBiz.length) noteHtml+="<li><b>Ngày Business biến động mạnh:</b> "+badBiz.join(", ")+" — xem "+badBiz[0]+" có doanh thu tăng rất mạnh, nên kiểm lại nguyên nhân.</li>";
+    noteHtml+="<li><b>Doanh thu CK/Số đơn CK</b> mới cộng được "+ckDays.length+"/"+N+" ngày (nguồn admin2.mazii.net chưa truy cập được).</li>";
+    noteHtml+="</ul>";
+    document.getElementById("pfmWeekNote").innerHTML=noteHtml;
+  }
+  (function(){
+    document.getElementById("pfmViewTabs").addEventListener("click",function(e){
+      var b=e.target.closest(".tab-btn"); if(!b) return;
+      var view=b.getAttribute("data-view");
+      Array.prototype.forEach.call(this.querySelectorAll(".tab-btn"),function(x){x.setAttribute("aria-pressed", x===b?"true":"false");});
+      document.getElementById("pfmViewDaily").classList.toggle("active", view==="daily");
+      document.getElementById("pfmViewWeekly").classList.toggle("active", view==="weekly");
+      if(view==="weekly") renderPFMWeek(document.getElementById("segWeekPFM").value);
+    });
+    wireDaySelect("segWeekPFM", renderPFMWeek);
+    wireDaySelect("segDayPFM", renderPFM);
+    loadAllBizCkFromDB().then(function(saved){
+      PFM_DAYS.forEach(function(d){
+        if(saved[d] && PFM_DATA[d].revCK==null){
+          PFM_DATA[d].revCK=fmt(saved[d].revCK)+"đ"; PFM_DATA[d].ordCK=fmt(saved[d].ordCK); PFM_DATA[d].ckEntered=true;
+          // Dong bo ngay ca voi ngay KHONG phai ngay dang xem — truoc day chi renderPFM(ngay cuoi)
+          // moi cap nhat KPI tile, con bang "Tung ngay" (HTML tinh) khong bao gio duoc dong bo nen
+          // so da luu tu truoc van hien "—" cho toi khi bam sua lai. Sua tai day de lan tai nao cung dung.
+          updateBizTableRow(d,PFM_DATA[d]);
+        }
+      });
+      renderPFM(PFM_DAYS[PFM_DAYS.length-1]);
+      renderRevenueCharts();
+    });
+  })();
+
+  // ===== Campaign: du lieu theo ngay + chon ngay (nhieu ngay con thieu, de null) =====
+  var CAMP_DATA={
+    "29/09":{posts:"11",reach:"58.081",action:"Chốt plan xây kênh TikTok community · Booking cần thêm: EN 3 vid TW + 1 vid KOL, VN 5 vid · Đang hoàn thiện: EN 2, VN 2"},
+    "30/09":{posts:"15",reach:"28.337",action:"Tiến hành lập kênh TikTok comm inapp, warm up · Booking cần thêm: EN 3 vid TW · Đã đăng: EN 1 vid Nepal · Đang hoàn thiện: EN 2, VN 2"},
+    "01/10":null,"02/10":null,"03/10":null,"04/10":null,
+    "05/10":{posts:"11",reach:"83.161",action:"Đang chuẩn bị video để air TikTok cộng đồng · Lên xong plan challenge · Hoàn thành SL booking EN · Đăng tải thêm 1 vid booking EN · Tiếp tục tìm kiếm liên hệ booking VN"}
+  };
+  function renderCamp(day){
+    var d=CAMP_DATA[day];
+    var elP=document.getElementById("campKpiPosts"), elR=document.getElementById("campKpiReach"), elA=document.getElementById("campKpiAction"), elH=document.getElementById("campHeroTitle");
+    if(d){
+      elP.textContent=d.posts; elR.textContent=d.reach; elA.textContent=d.action;
+      elH.textContent="Ngày "+day+": "+d.posts+" bài, "+d.reach+" reach";
+    } else {
+      elP.textContent="—"; elR.textContent="—"; elA.textContent="Chưa cập nhật ở sheet nguồn";
+      elH.textContent="Ngày "+day+": chưa cập nhật";
+    }
+    selectRow("deptCampaign", day);
+  }
+  (function(){
+    wireDaySelect("segDayCamp", renderCamp);
+    renderCamp("29/09");
+  })();
+
+  // theme toggle
+  var root=document.documentElement;
+  try{var saved=localStorage.getItem("mazii-dash-theme"); if(saved)root.setAttribute("data-theme",saved);}catch(e){}
+  document.getElementById("themeBtn").addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme");
+    var isDark = cur? cur==="dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    var next=isDark?"light":"dark";
+    root.setAttribute("data-theme",next);
+    try{localStorage.setItem("mazii-dash-theme",next);}catch(e){}
+  });
+
+  // reveal on scroll (progressive enhancement; nội dung vẫn hiện nếu tắt JS)
+  var prefersReduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var revealEls=document.querySelectorAll(".reveal");
+  if(("IntersectionObserver" in window)&&!prefersReduced){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+    },{threshold:0.08, rootMargin:"0px 0px -40px 0px"});
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add("in"); });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

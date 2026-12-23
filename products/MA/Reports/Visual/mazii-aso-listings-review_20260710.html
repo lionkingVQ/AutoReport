@@ -1,0 +1,966 @@
+<title>Mazii · Bộ ASO mới — Review</title>
+<style>
+  :root{
+    --bg:#F5F8F7; --surface:#FFFFFF; --surface-2:#EDF3F1; --copy-bg:#F3F7F5;
+    --ink:#0F201C; --ink-soft:#586A65; --ink-faint:#8496908f; --line:#DCE7E3;
+    --accent:#0E9C82; --accent-ink:#0A7A66; --accent-wash:#0e9c8214;
+    --ok:#127C56; --ok-bg:#127c5615; --warn:#9A6B00; --warn-bg:#9a6b0015; --over:#B42318; --over-bg:#b4231815;
+    --en:#5B6B78; --jp:#C0392B; --vn:#B8321C; --tw:#2554B0; --id:#B02565;
+    --radius:14px; --maxw:1120px;
+    --fs-mono:"SFMono-Regular",ui-monospace,"Cascadia Mono","Segoe UI Mono",Menlo,Consolas,monospace;
+    --fs-cjk:"Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans TC","Microsoft JhengHei","Microsoft YaHei",sans-serif;
+    --fs:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,var(--fs-cjk);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0B110F; --surface:#121A17; --surface-2:#182320; --copy-bg:#0F1815;
+      --ink:#E7EFEC; --ink-soft:#94A49E; --ink-faint:#5c6c6699; --line:#22302B;
+      --accent:#2CC8A6; --accent-ink:#5FE2C7; --accent-wash:#2cc8a61f;
+      --ok:#4BD199; --ok-bg:#4bd19918; --warn:#E0B24A; --warn-bg:#e0b24a18; --over:#F0776A; --over-bg:#f0776a18;
+      --en:#94A6B3; --jp:#EE6D5F; --vn:#EF7A64; --tw:#7CA6F5; --id:#EE7CAE;
+    }
+  }
+  :root[data-theme="light"]{
+    --bg:#F5F8F7; --surface:#FFFFFF; --surface-2:#EDF3F1; --copy-bg:#F3F7F5;
+    --ink:#0F201C; --ink-soft:#586A65; --line:#DCE7E3;
+    --accent:#0E9C82; --accent-ink:#0A7A66; --accent-wash:#0e9c8214;
+    --ok:#127C56; --ok-bg:#127c5615; --warn:#9A6B00; --warn-bg:#9a6b0015; --over:#B42318; --over-bg:#b4231815;
+    --en:#5B6B78; --jp:#C0392B; --vn:#B8321C; --tw:#2554B0; --id:#B02565;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B110F; --surface:#121A17; --surface-2:#182320; --copy-bg:#0F1815;
+    --ink:#E7EFEC; --ink-soft:#94A49E; --line:#22302B;
+    --accent:#2CC8A6; --accent-ink:#5FE2C7; --accent-wash:#2cc8a61f;
+    --ok:#4BD199; --ok-bg:#4bd19918; --warn:#E0B24A; --warn-bg:#e0b24a18; --over:#F0776A; --over-bg:#f0776a18;
+    --en:#94A6B3; --jp:#EE6D5F; --vn:#EF7A64; --tw:#7CA6F5; --id:#EE7CAE;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--fs);line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px 96px;}
+  a{color:var(--accent-ink);text-underline-offset:2px;}
+
+  header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+  .top-in{max-width:var(--maxw);margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:baseline;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:18px;}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);display:inline-block;transform:translateY(-1px);}
+  .brand small{font-weight:500;color:var(--ink-soft);font-size:13px;letter-spacing:0;}
+  .top-status{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto;}
+  .pill{font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink-soft);white-space:nowrap;}
+  .pill.good{color:var(--ok);background:var(--ok-bg);border-color:transparent;}
+  .themebtn{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:15px;display:grid;place-items:center;}
+  .themebtn:hover{color:var(--accent-ink);border-color:var(--accent);}
+
+  .hero{padding:40px 0 14px;}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);}
+  h1{font-size:clamp(27px,4vw,40px);line-height:1.08;letter-spacing:-.02em;margin:12px 0 8px;text-wrap:balance;font-weight:750;}
+  .lede{color:var(--ink-soft);font-size:16px;max-width:64ch;}
+  .meta{margin-top:16px;display:flex;gap:8px 20px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);}
+  .meta b{color:var(--ink);font-weight:600;}
+
+  nav.tabs{position:sticky;top:59px;z-index:15;display:flex;gap:6px;flex-wrap:wrap;padding:12px 0;margin:8px 0 22px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .tab{border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.15s;}
+  .tab:hover{color:var(--ink);border-color:var(--accent);}
+  .tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .tab .fg{font-size:14px;}
+  .panel{display:none;animation:fade .3s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.panel{animation:none}}
+
+  .mhead{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:6px 0 22px;border-bottom:1px solid var(--line);margin-bottom:26px;}
+  .flagbox{font-size:34px;line-height:1;}
+  .mhead h2{font-size:24px;margin:0 0 4px;letter-spacing:-.01em;font-weight:700;}
+  .mhead .sub{color:var(--ink-soft);font-size:14px;max-width:60ch;}
+  .locchip{font-size:11.5px;font-weight:700;letter-spacing:.05em;padding:3px 9px;border-radius:6px;color:#fff;text-transform:uppercase;}
+
+  .cards{display:flex;flex-direction:column;gap:16px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;}
+  .card-hd{display:flex;align-items:center;gap:10px;margin-bottom:11px;}
+  .flabel{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);}
+  .flabel .field{color:var(--ink);}
+  .badge{font-family:var(--fs-mono);font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+  .badge.ok{color:var(--ok);background:var(--ok-bg);}
+  .badge.warn{color:var(--warn);background:var(--warn-bg);}
+  .badge.over{color:var(--over);background:var(--over-bg);}
+  .badge.plain{color:var(--ink-soft);background:var(--surface-2);}
+  .spacer{margin-left:auto;}
+  .copybtn{border:1px solid var(--line);background:transparent;color:var(--ink-soft);border-radius:8px;padding:5px 11px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.14s;}
+  .copybtn:hover{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-wash);}
+  .copybtn.done{color:var(--ok);border-color:var(--ok);}
+
+  .copyval{background:var(--copy-bg);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:12px 14px;font-size:15px;line-height:1.6;word-break:break-word;}
+  .copyval.mono{font-family:var(--fs-mono);font-size:13px;line-height:1.7;color:var(--ink);word-break:break-all;}
+  pre.long{background:var(--copy-bg);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;padding:14px 15px;margin:0;font-family:var(--fs);font-size:13.5px;line-height:1.62;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto;}
+  .fnote{font-size:12.5px;color:var(--ink-soft);margin-top:9px;line-height:1.5;}
+  .fnote b{color:var(--ink);font-weight:600;}
+  .alt{margin-top:11px;padding-top:11px;border-top:1px dashed var(--line);}
+  .alt .altk{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:7px;}
+
+  table.shots{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.shots th,table.shots td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.shots th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;}
+  table.shots td.n{font-variant-numeric:tabular-nums;color:var(--accent-ink);font-weight:700;width:34px;}
+  table.shots td.cap{font-weight:600;}
+  table.shots td.c{font-family:var(--fs-mono);font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+  table.shots td.role{color:var(--ink-soft);}
+  .shotwrap{overflow-x:auto;}
+
+  .ov-grid{display:grid;gap:14px;}
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:4px 0 26px;}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;}
+  .stat .k{font-size:12px;color:var(--ink-soft);font-weight:600;letter-spacing:.02em;}
+  .stat .v{font-size:22px;font-weight:750;letter-spacing:-.01em;margin-top:3px;}
+  .stat .v small{font-size:13px;font-weight:600;color:var(--ink-soft);}
+
+  h3.sec{font-size:15px;font-weight:700;letter-spacing:-.005em;margin:30px 0 12px;display:flex;align-items:center;gap:9px;}
+  h3.sec::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--accent);}
+  .ovtable{overflow-x:auto;}
+  table.big{width:100%;border-collapse:collapse;font-size:13.5px;min-width:620px;}
+  table.big th,table.big td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  table.big th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;background:var(--surface-2);}
+  table.big td.mk{font-weight:700;white-space:nowrap;}
+  table.big code{font-family:var(--fs-mono);font-size:12.5px;background:var(--copy-bg);padding:2px 6px;border-radius:5px;border:1px solid var(--line);}
+  ul.clean{margin:8px 0 0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:9px;}
+  ul.clean li{padding-left:20px;position:relative;font-size:13.6px;color:var(--ink-soft);line-height:1.55;}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--accent);}
+  ul.clean li b{color:var(--ink);font-weight:650;}
+  .callout{background:var(--accent-wash);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:var(--radius);padding:15px 17px;font-size:13.6px;color:var(--ink);line-height:1.6;}
+  .callout b{font-weight:700;}
+  .decision{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px;}
+  .dchip{font-size:12px;font-weight:600;padding:6px 11px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-soft);}
+  .dchip b{color:var(--ink);}
+  footer.foot{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-soft);}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="dot"></span>Mazii <small>· Bộ ASO mới</small></div>
+    <div class="top-status">
+      <span class="pill good">Hero giữ nguyên</span>
+      <span class="pill good">AI verified</span>
+      <span class="pill good">1M+ xác nhận</span>
+      <span class="pill good">SEO tối ưu 10/07</span>
+      <button class="themebtn" id="themebtn" title="Đổi sáng/tối" aria-label="Đổi giao diện sáng/tối">◐</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div class="eyebrow">ASO Asset Review · Dictionary-first</div>
+    <h1>Bộ metadata App Store &amp; Google Play — 5 listing, sẵn sàng duyệt</h1>
+    <p class="lede">Bản English default + 4 bản localize (JP · VN · TW · ID). Định vị lõi giữ nguyên — <b>Từ điển + AI dịch</b> là hero; JLPT / Notebook / Community là bổ trợ. Mọi con số copy đã đếm lại theo giới hạn store; feature-truth đã đối chiếu feature-gating; Product đã verify tính năng.</p>
+    <div class="meta">
+      <span><b>Ngày:</b> 10/07/2026</span>
+      <span><b>Yêu cầu bởi:</b> Leader MKT — Lương Thân (LuongTD)</span>
+      <span><b>Nguồn:</b> report dictionary-first + keyword-market-demand</span>
+    </div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+
+  <div id="panels"></div>
+
+  <footer class="foot">
+    Bản review sinh từ <code>Reports/ASO/all_aso_all_20260710_localized-listings-jp-vn-tw-id.md</code> + <code>en_aso_all_20260710_dictionary-first-default-listing.md</code>. Copy = publish-ready; giới hạn ký tự đã kiểm. Web keyword demand ≠ install-intent → validate rank/CR in-store sau publish.
+  </footer>
+</div>
+
+<script>
+const L = [];
+
+/* ---------- OVERVIEW ---------- */
+const OVERVIEW = {
+  quick: [
+    ["EN","Mazii: Japanese Dictionary","Words, Grammar & AI Translator","Japanese Dictionary & AI Translator. Translate sentences & study for JLPT."],
+    ["JP","Mazii（マジー）日本語辞書・漢字検索・翻訳","単語・文法・AI翻訳｜手書き＆カメラ検索","日本語辞書＆AI翻訳。単語も文法も、文章まるごと文脈翻訳。手書き・カメラ・音声で瞬時に検索、JLPT対策まで。"],
+    ["VN","Mazii: Từ điển tiếng Nhật","Nhật Việt, ngữ pháp & AI dịch","Từ điển Nhật–Việt & AI dịch câu. Tra từ, ngữ pháp và luyện thi JLPT."],
+    ["TW","Mazii 日語辭典","查日文單字、學文法、AI整句翻譯","日語辭典 × AI 翻譯。手寫、拍照、打字都能查，還能翻譯整句、準備日檢。"],
+    ["ID","Mazii: Kamus Jepang","Kosakata, JLPT & Penerjemah AI","Kamus Jepang & Penerjemah AI. Terjemahkan kalimat & siapkan diri untuk JLPT."],
+  ],
+  decisions:[
+    ["Tên app EN","GIỮ Mazii: Japanese Dictionary (A)"],
+    ["Gate AI","MỞ — Product hết bug dịch"],
+    ["Community","1M+ user — xác nhận thật"],
+    ["Footer","Chuẩn cuối mọi long desc"],
+  ],
+  seo:[
+    "<b>VN keyword field:</b> +katakana (14,8k) thay flashcard.",
+    "<b>ID keyword field:</b> +belajar (27,1k) thay furigana; “bahasa” phủ head 27,1k qua ghép cross-field.",
+    "<b>JP keyword field:</b> +四字熟語 (201k — tra cứu từ điển thuần, on-hero).",
+    "<b>TW Subtitle:</b> thêm variant đôn 日檢 (27,1k) lên field weight cao — cầu TW là luyện thi/kana, từ điển ≈0.",
+    "<b>Không</b> đuổi dịch/GT generic; <b>không</b> đổi US (bài toán discovery, không phải copy).",
+  ],
+  pending:[
+    "Số mục từ điển theo cặp (JA↔VI/ZH/ID) — chờ Product cấp số thật → tăng proof-of-depth (hiện định tính).",
+    "ID: chốt tên default “Kamus Jepang” hay A/B thêm “Kamus Jepang & JLPT” (positioning-id).",
+    "Chọn Variant A/B cho Subtitle (TW) + Short Desc (VN/TW/ID).",
+    "Validate rank/CR in-store sau publish cho keyword-field vừa tối ưu.",
+  ],
+};
+
+/* ================= EN ================= */
+L.push({code:"EN",flag:"🌐",cls:"en",name:"English (U.S.) — Default listing",
+  sub:"Bản gốc dictionary-first. Brand awareness US ~0 → App Name brand-first; US là bài toán discovery, SEO copy không phải đòn bẩy chính.",
+  fields:[
+    {k:"App Name",v:"Mazii: Japanese Dictionary",c:26,lim:30,note:"GIỮ (A) — thắng risk-adjusted; C “Japanese Dictionary - Mazii” là ứng viên A/B test sequential."},
+    {k:"iOS Subtitle",v:"Words, Grammar & AI Translator",c:30,lim:30,note:"AI gánh ở Subtitle (không đưa vào tên).",alt:{label:"Variant B",v:"170K+ Words & AI Translator",c:27}},
+    {k:"iOS Keyword field",v:"english,kanji,grammar,camera,translate,handwriting,furigana,vocab,srs,jlpt,n5,n4,n3,n2,n1,radical",c:97,lim:100,mono:true},
+    {k:"Promotional Text — Evergreen (dùng ngay)",v:"Look up any Japanese word by text, camera, or handwriting. AI Translate handles full sentences in context — not word by word. Your dictionary and translator in one.",c:164,lim:170},
+    {k:"Promotional Text — Seasonal (JLPT tháng 12)",v:"The next JLPT is in December — plenty of time to get ready. Practice N5–N1 mock tests, translate full sentences with AI, and check grammar as you go. Any word, any way.",c:168,lim:170,note:"Kỳ tháng 7 đã qua (05/07); US chỉ có kỳ 12."},
+    {k:"iOS Description",long:true,c:3393,lim:4000,v:`You're standing in front of a kanji you can't read. A word slips past you in a meeting in Tokyo. You're a week out from your JLPT and juggling five apps just to get through one page.
+
+There's a simpler way. Mazii is a Japanese dictionary first — built to hand you the right answer the moment you need it.
+
+A DICTIONARY THAT GOES DEEP
+When you look something up, you need the full picture. Mazii covers 170,000+ Japanese–English and 140,000+ English–Japanese entries, each with native pronunciation, clear definitions, usage notes, and real example sentences — so you learn not just what a word means, but how people actually use it. Every one of 12,000+ kanji comes with its readings, meanings, and stroke order.
+
+GRAMMAR, NOT JUST WORDS
+Most dictionaries stop at vocabulary. Mazii doesn't. Look up any grammar point the same way you look up a word — from N5 basics to N1, each one explained with clear examples and real usage.
+
+FOUR WAYS TO LOOK ANYTHING UP
+Typing Japanese is the hard part — so Mazii lets you skip it. The two our learners reach for most:
+- Handwriting: draw a kanji you can't read or type, stroke by stroke, and find it in seconds.
+- Camera: point your phone at a sign, a menu, a label, a page of a textbook — and read it on the spot.
+And when you'd rather type or talk:
+- Voice: say the word out loud and get results.
+- Text: type in kanji, hiragana, katakana, or romaji.
+
+AI TRANSLATE THAT READS THE WHOLE SENTENCE
+A dictionary gives you one word at a time. Mazii's AI Translate takes a full sentence or conversation and reads it in context — so the translation makes sense, instead of a word-by-word guess. Not sure why a word is used that way? Ask the AI to explain it in plain English.
+
+PRACTICE SPEAKING, GET FEEDBACK
+Talk to Mazii's AI in Japanese. It listens to your pronunciation and points out what to work on, checks your grammar when you write, and keeps the conversation going — the kind of coaching you'd usually only get from a tutor. It's part of Mazii's AI plan.
+
+REMEMBER WHAT YOU LOOK UP
+Every word you search can become a flashcard in your own notebook. Review with listening, speaking, writing, and matching exercises — so today's lookups become words you keep for good.
+
+READY FOR JLPT
+Prepare with N5–N1 mock tests built to match the real exam — vocabulary, grammar, reading, and listening. Track your progress and know where to focus before exam day.
+
+WHEN YOU WANT TO GO FURTHER
+Read real Japanese news and tap any word to understand it on the spot, then join a community of over a million learners helping each other every day.
+
+GO PREMIUM
+Remove ads, add offline lookup and translation for when you're off the grid, and go unlimited on camera lookups and your notebook. Step up to an AI plan for pronunciation coaching, grammar feedback, and Mazii's full set of AI translation models.
+
+MADE FOR EVERYONE LEARNING JAPANESE
+- Living or working in Japan — understand daily life as it happens
+- Studying for JLPT — one app for every level
+- Teaching yourself — real tools, no more app-switching
+- Traveling — signs, menus, and documents, decoded on the go
+- Following a textbook (Genki, Minna no Nihongo) — your dictionary and grammar, always open
+
+Start free today. Look up your first word and feel the difference.
+
+Privacy Policy: https://mazii.net/privacy-policy.html
+Terms of user: https://mazii.net/terms-of-user.html
+
+Support: support@mazii.net`},
+    {k:"Play Title",v:"Mazii - Japanese Dictionary",c:27,lim:30,note:"AI dời sang Short Desc — Play Title chỉ 30 ký tự."},
+    {k:"Play Short Description",v:"Japanese Dictionary & AI Translator. Translate sentences & study for JLPT.",c:74,lim:80,alt:{label:"Variant A",v:"Japanese Dictionary & AI Translator. Look up by text, camera, or handwriting.",c:77}},
+    {k:"Play Long Description",long:true,c:3360,lim:4000,v:`Mazii is a Japanese dictionary and AI translator in one app — look up any word by camera, handwriting, or voice, and translate full sentences in context.
+
+Whether you're just starting out or preparing for JLPT, Mazii gives you accurate definitions, native pronunciation, kanji readings, and clear grammar explanations, so you learn and use Japanese the right way.
+
+LOOK UP JAPANESE, ANY WAY YOU CAN
+Typing Japanese is hard, so Mazii gives you four ways to search:
+- Handwriting: draw a kanji you can't read and Mazii recognizes it on the spot
+- Camera: point your camera at signs, menus, manga, or documents for instant lookup and translation
+- Voice: say a word out loud and get the meaning
+- Text: type in kanji, hiragana, katakana, romaji, or English
+Every entry comes with native audio pronunciation, detailed meanings, example sentences, and kanji stroke order. Japanese-to-Japanese lookup is supported too.
+
+AI TRANSLATOR THAT UNDERSTANDS CONTEXT
+A dictionary tells you what a single word means. The Mazii AI translator goes further:
+- Translate full sentences and conversations at once, reading the context instead of going word by word
+- Ask the AI to explain a grammar point or word nuance in plain English
+- Break a Japanese sentence into parts to see how the grammar fits together
+- Translate anything on your screen while you use another app (Premium)
+
+PRACTICE SPEAKING WITH AI (AI plan)
+Talk to the Mazii AI in Japanese. It listens to your pronunciation and tells you what to fix, checks your grammar as you write, and keeps the conversation going — real practice, not just flashcards.
+
+GRAMMAR SEARCH — NOT JUST WORDS
+Look up any grammar pattern the same way you look up a word, from N5 basics to N1, each with a clear explanation and natural example sentences.
+
+NOTEBOOK & FLASHCARDS
+Turn any word you look up into a flashcard. Save vocabulary, kanji, and grammar into your own notebook, then review with listening, speaking, writing, and word-matching exercises. Sync across your devices.
+
+JLPT PRACTICE TESTS (N5–N1)
+Get ready for the exam with JLPT mock tests from N5 to N1, covering vocabulary, kanji, grammar, reading, and listening in the real exam format.
+
+READ JAPANESE NEWS
+Learn Japanese by reading daily news, with fast translation built in so you can understand real articles the way they're actually written.
+
+COMMUNITY
+Join more than 100,000 active learners helping each other with questions, answers, and study tips.
+
+WHAT'S INSIDE
+- 170,000+ Japanese–English dictionary entries
+- 140,000+ English–Japanese entries
+- 12,000+ kanji with meanings, onyomi and kunyomi readings, and examples
+- 500+ grammar structures explained with examples
+- A community of more than 1,000,000 users contributing data
+- Offline dictionary and translation (Premium)
+
+Mazii also works as a:
+- English–Japanese Dictionary & Translator
+- Vietnamese–Japanese Dictionary & Translator
+- Chinese–Japanese Dictionary & Translator
+- Korean–Japanese Dictionary & Translator
+- Indonesian–Japanese Dictionary & Translator
+- French–Japanese Dictionary & Translator
+- Filipino–Japanese Dictionary & Translator
+
+Download Mazii free and start learning Japanese today.
+
+Use the online Mazii dictionary and AI translator at: https://mazii.net
+
+Privacy Policy: https://mazii.net/privacy-policy.html
+Terms of user: https://mazii.net/terms-of-user.html
+
+Support: support@mazii.net`},
+  ],
+  shots:[
+    [1,"170K+ Words, Your Japanese Dictionary",37,"Từ điển (hook)"],
+    [2,"Can't Read a Kanji? Draw It",27,"Handwriting (yêu thích #1)"],
+    [3,"Scan Any Sign or Menu Instantly",31,"Camera (yêu thích #2)"],
+    [4,"Speak or Type — Find Any Word",29,"Voice + Text"],
+    [5,"AI Translate Full Sentences in Context",38,"AI Translate"],
+    [6,"Practice Speaking, AI Scores Your Pronunciation",47,"AI luyện nói (gói AI)"],
+    [7,"Turn Any Lookup into a Flashcard",32,"Notebook"],
+    [8,"Join 1M+ Learners — Free to Start",33,"Community + CTA"],
+  ]});
+
+/* ================= JP ================= */
+L.push({code:"JP",flag:"🇯🇵",cls:"jp",name:"Nhật Bản (日本語)",
+  sub:"Tone 2.5–3 (trang trọng). Cập nhật + sửa 2 lỗi của bản ASO JP T4 (title vượt 30 ký tự; “100万語” sai — 100万 là số user). Số chỉ dùng cặp JA↔EN đã verify + 12.000 kanji + 100万人.",
+  fields:[
+    {k:"App Name (＝ Play Title)",v:"Mazii（マジー）日本語辞書・漢字検索・翻訳",c:23,lim:30,note:"日本語辞書 → 漢字検索 → 翻訳. AI gánh ở Subtitle."},
+    {k:"iOS Subtitle",v:"単語・文法・AI翻訳｜手書き＆カメラ検索",c:20,lim:30,note:"≈ EN “Words, Grammar & AI Translator” + 2 cách tra yêu thích."},
+    {k:"iOS Keyword field",v:"JLPT,N5,N4,N3,N2,N1,オフライン,音声,発音,ふりがな,単語帳,例文,部首,読み方,四字熟語,熟語,語彙,会話,敬語,カタカナ,ひらがな,漢検,留学,辞典",c:86,lim:100,mono:true,note:"SEO 10/07: +四字熟語 (201k, on-hero, Product verified)."},
+    {k:"Promotional Text — Evergreen",v:"文字・音声・カメラ・手書きで、どんな日本語もすぐ調べられます。AI翻訳は単語ではなく、文章や会話を文脈を読んで翻訳。辞書とAI翻訳が、これひとつに。",c:74,lim:170},
+    {k:"Promotional Text — Seasonal (12月)",v:"次のJLPTは12月。準備の時間はまだたっぷりあります。N5〜N1の模擬試験で実力チェック、AI翻訳で文章まるごと理解、文法もその場で確認。どんな言葉も、どんな方法でも。",c:85,lim:170},
+    {k:"iOS Description",long:true,c:1431,lim:4000,v:`目の前の漢字が読めない。会議で飛び交う言葉の意味がわからない。JLPTの直前なのに、1ページ進めるだけでアプリを5つも行ったり来たり。
+
+もっとシンプルな方法があります。Maziiは、まず「日本語辞書」。必要なときに、必要な答えをすぐ手渡すために作られました。
+
+■ 深く引ける日本語辞書
+言葉を調べるなら、全体像がほしいはず。Maziiは12,000以上の漢字を、読み方・意味・書き順つきで収録。一つひとつの言葉に、意味・使い方・例文がそろっています。日英17万語以上、英日14万語以上をはじめ、多言語に対応。意味だけでなく「実際にどう使うか」まで学べます。
+
+■ 単語だけじゃない、文法も
+多くの辞書は単語で終わります。Maziiは違います。文法も、単語と同じように調べられます。N5の基礎からN1まで、わかりやすい例文つきで一つずつ解説。
+
+■ 4つの調べ方
+日本語は入力が大変。だからMaziiは、入力しなくても引けます。よく使われるのはこの2つ:
+・手書き:読めない漢字も、書けば数秒で見つかる。
+・カメラ:看板・メニュー・ラベル・教科書にかざすだけで、その場で読める。
+打ちたい・話したいときは:
+・音声:声に出せば、そのまま検索。
+・文字:漢字・ひらがな・カタカナ・ローマ字で入力。
+
+■ 文章を文脈ごと読むAI翻訳
+辞書は一語ずつ。MaziiのAI翻訳は、文章や会話をまるごと受け取り、文脈を読んで訳します。だから一語ずつのつぎはぎではなく、意味の通る訳に。なぜその言葉が使われるのか、AIにやさしく説明してもらうこともできます。
+
+■ 話す練習に、AIがフィードバック
+MaziiのAIと日本語で会話。発音を聞き取り、直したいところを教えてくれます。書けば文法をチェックし、会話も続けてくれる——本来は先生から受けるようなコーチングを。※AIプランの機能です。
+
+■ 調べた言葉を、覚える言葉に
+調べた言葉は、自分の単語帳にカードとして保存。聞く・話す・書く・マッチングの練習で復習できます。今日調べた言葉が、ずっと使える言葉に。
+
+■ JLPT対策
+本番形式に合わせたN5〜N1の模擬試験で準備。語彙・文法・読解・聴解をカバー。進み具合を記録して、試験前にどこを固めるべきかがわかります。
+
+■ もっと使いこなす
+日本語のニュースを読みながら、わからない言葉はタップしてその場で理解。100万人を超える学習者のコミュニティで、毎日おたがいに助け合えます。
+
+■ Premiumでさらに
+広告を非表示にし、オフラインでも辞書と翻訳が使え、カメラ検索と単語帳も無制限に。AIプランなら、発音コーチング・文法フィードバック・複数のAI翻訳モデルまで。
+
+■ 日本語を学ぶ、すべての人へ
+・日本で暮らす・働く方——日々の生活をその場で理解
+・JLPT対策——どのレベルもこれひとつ
+・独学の方——アプリを行き来しない、本物の道具
+・旅行中——看板・メニュー・書類をその場で解読
+・教科書派(げんき・みんなの日本語)——辞書と文法をいつでも開いたまま
+
+まずは無料で。最初の一語を調べて、その違いを感じてください。
+
+プライバシーポリシー: https://mazii.net/privacy-policy.html
+利用規約: https://mazii.net/terms-of-user.html
+
+サポート: support@mazii.net`},
+    {k:"Play Short Description",v:"日本語辞書＆AI翻訳。単語も文法も、文章まるごと文脈翻訳。手書き・カメラ・音声で瞬時に検索、JLPT対策まで。",c:55,lim:80,alt:{label:"Variant A",v:"日本語辞書＆AI翻訳。手書き・カメラ・音声で、どんな日本語もすぐ検索。文章はまるごと文脈翻訳。",c:47}},
+    {k:"Play Long Description",long:true,c:1381,lim:4000,v:`Maziiは「日本語辞書」と「AI翻訳」がひとつになったアプリ。カメラ・手書き・音声でどんな言葉もすぐ調べられ、文章はまるごと文脈で翻訳します。
+
+はじめての方も、JLPT対策の方も。正確な意味・ネイティブ音声・漢字の読み方・わかりやすい文法解説で、日本語を正しく学び、使えるようになります。
+
+■ どんな方法でも、日本語を調べる
+日本語は入力が大変。だからMaziiには4つの調べ方があります。
+・手書き:読めない漢字を書けば、その場で認識
+・カメラ:看板・メニュー・マンガ・書類にかざして、すぐに検索と翻訳
+・音声:声に出すだけで意味がわかる
+・文字:漢字・ひらがな・カタカナ・ローマ字・英語で入力
+どの言葉にも、ネイティブ音声・くわしい意味・例文・漢字の書き順つき。日本語⇄日本語の辞書引きにも対応しています。
+
+■ 文脈を読むAI翻訳
+辞書は一語の意味を教えてくれます。MaziiのAI翻訳はその先へ。
+・文章や会話をまるごと、文脈を読んで一度に翻訳
+・文法や言葉のニュアンスを、AIにやさしく説明してもらう
+・日本語の文を要素に分けて、文法の組み立てを確認
+・別のアプリを使いながら、画面上の文をそのまま翻訳(Premium)
+
+■ AIと話す練習(AIプラン)
+MaziiのAIと日本語で会話。発音を聞き取って直すところを教え、書けば文法をチェックし、会話を続けてくれます。単語カードだけではない、本物の練習を。
+
+■ 文法検索——単語だけじゃない
+文法も、単語と同じように調べられます。N5の基礎からN1まで、わかりやすい解説と自然な例文つき。
+
+■ 単語帳＆フラッシュカード
+調べた言葉はワンタップで単語帳へ。単語・漢字・文法を保存し、聞く・話す・書く・マッチングの練習で復習。端末間で同期できます。
+
+■ JLPT模擬試験(N5〜N1)
+本番形式のN5〜N1模擬試験で試験対策。語彙・漢字・文法・読解・聴解をカバーします。
+
+■ 日本語ニュースを読む
+毎日のニュースを読みながら翻訳もすぐに。実際に書かれた日本語で学べます。
+
+■ コミュニティ
+10万人を超えるアクティブな学習者と、質問・回答・勉強のコツを共有。
+
+■ 収録内容
+・日英17万語以上の辞書データ
+・英日14万語以上
+・12,000以上の漢字(意味・音読み・訓読み・例つき)
+・500以上の文法解説(例文つき)
+・100万人を超えるユーザーが参加するコミュニティ
+・オフライン辞書・翻訳(Premium)
+
+Maziiは次の辞書＆翻訳としても使えます:
+・英語⇄日本語 辞書＆翻訳
+・ベトナム語⇄日本語 辞書＆翻訳
+・中国語⇄日本語 辞書＆翻訳
+・韓国語⇄日本語 辞書＆翻訳
+・インドネシア語⇄日本語 辞書＆翻訳
+・フランス語⇄日本語 辞書＆翻訳
+・フィリピン語⇄日本語 辞書＆翻訳
+
+Maziiを無料でダウンロードして、今日から日本語を始めましょう。
+
+オンライン版のMazii辞書・AI翻訳はこちら: https://mazii.net
+
+プライバシーポリシー: https://mazii.net/privacy-policy.html
+利用規約: https://mazii.net/terms-of-user.html
+
+サポート: support@mazii.net`},
+  ],
+  shots:[
+    [1,"どんな日本語も、すぐ引ける",13,"Từ điển (hook)"],
+    [2,"読めない漢字は、手書きで",12,"Handwriting"],
+    [3,"看板もメニューも、かざすだけ",14,"Camera"],
+    [4,"話しても打っても、すぐ見つかる",15,"Voice + Text"],
+    [5,"AI翻訳が、文章を文脈ごと理解",15,"AI Translate"],
+    [6,"話す練習、AIが発音を採点",13,"AI luyện nói (gói AI)"],
+    [7,"調べた言葉が、そのまま単語帳に",15,"Notebook"],
+    [8,"100万人＋の仲間と、無料ではじめよう",19,"Community + CTA"],
+  ]});
+
+/* ================= VN ================= */
+L.push({code:"VN",flag:"🇻🇳",cls:"vn",name:"Việt Nam (tiếng Việt)",
+  sub:"Home market — brand “mazii” 59.200/tháng (lớn hơn mọi generic) → App Name brand-first. Từ điển Nhật–Việt là core. Số cặp Nhật–Việt để định tính (chưa verify), chỉ dùng số dùng-chung.",
+  fields:[
+    {k:"App Name (＝ Play Title)",v:"Mazii: Từ điển tiếng Nhật",c:25,lim:30,note:"Brand-first + core keyword. “Nhật Việt” đưa vào Subtitle."},
+    {k:"iOS Subtitle",v:"Nhật Việt, ngữ pháp & AI dịch",c:29,lim:30,note:"“Nhật Việt” = thế mạnh lõi + intent cao; hành vi AI spell rõ ở Promo/Description."},
+    {k:"iOS Keyword field",v:"kanji,viết,tay,camera,ảnh,jlpt,n5,n4,n3,n2,n1,hiragana,katakana,hán,tự,phát,âm,luyện,thi,sổ,học,tra",c:99,lim:100,mono:true,note:"SEO 10/07: +katakana (14,8k) thay flashcard."},
+    {k:"Promotional Text — Evergreen",v:"Tra mọi từ tiếng Nhật bằng gõ, camera hay viết tay. AI dịch trọn câu theo ngữ cảnh — không ghép nghĩa từng từ. Từ điển và trình dịch, gộp trong một app.",c:152,lim:170},
+    {k:"Promotional Text — Seasonal (JLPT tháng 12)",v:"Kỳ JLPT tháng 12 đang tới — vẫn còn nhiều thời gian ôn. Luyện đề thử N5–N1, dịch trọn câu bằng AI và tra ngữ pháp ngay khi cần. Từ nào, kiểu gì cũng tra được.",c:158,lim:170},
+    {k:"iOS Description",long:true,c:3149,lim:4000,v:`Bạn đứng trước một chữ kanji mà không biết đọc thế nào. Một từ vừa lướt qua trong cuộc họp ở Tokyo. Còn một tuần nữa là tới kỳ JLPT mà bạn vẫn đang xoay xở với năm sáu app chỉ để đọc xong một trang.
+
+Có một cách nhẹ nhàng hơn. Mazii trước hết là một cuốn từ điển tiếng Nhật — làm ra để đưa cho bạn đúng câu trả lời ngay lúc bạn cần.
+
+TỪ ĐIỂN NHẬT–VIỆT ĐÀO SÂU
+Khi tra một từ, bạn cần thấy trọn bức tranh. Mazii có kho từ vựng Nhật–Việt lớn, mỗi từ đi kèm cách đọc, nghĩa rõ ràng, ghi chú cách dùng và câu ví dụ thật — để bạn không chỉ biết từ đó nghĩa gì, mà còn biết người Nhật dùng nó ra sao. Hơn 12.000 kanji, mỗi chữ đủ âm đọc, ý nghĩa và thứ tự nét viết.
+
+NGỮ PHÁP, KHÔNG CHỈ TỪ VỰNG
+Phần lớn từ điển dừng ở từ vựng. Mazii thì không. Tra một mẫu ngữ pháp dễ như tra một từ — từ N5 cơ bản đến N1, mỗi mẫu đều có ví dụ rõ ràng và cách dùng thực tế.
+
+4 CÁCH TRA BẤT KỲ TỪ NÀO
+Gõ tiếng Nhật mới là phần khó — nên Mazii cho bạn bỏ qua bước đó. Hai cách người dùng chuộng nhất:
+- Viết tay: vẽ chữ kanji bạn không đọc được, từng nét một, tìm ra trong vài giây.
+- Camera: chĩa máy vào biển hiệu, thực đơn, nhãn hàng hay một trang giáo trình — và đọc được ngay tại chỗ.
+Còn khi bạn muốn gõ hay nói:
+- Giọng nói: đọc to từ đó lên và nhận kết quả.
+- Văn bản: gõ kanji, hiragana, katakana hay romaji.
+
+AI DỊCH ĐỌC HIỂU CẢ CÂU
+Từ điển cho bạn từng từ một. AI dịch của Mazii nhận nguyên câu hoặc cả đoạn hội thoại và đọc theo ngữ cảnh — để bản dịch có nghĩa, thay vì ghép máy móc từng từ. Không hiểu vì sao từ này lại dùng như vậy? Nhờ AI giải thích bằng tiếng Việt dễ hiểu.
+
+LUYỆN NÓI, ĐƯỢC AI CHẤM
+Nói chuyện với AI của Mazii bằng tiếng Nhật. AI nghe cách bạn phát âm và chỉ ra chỗ cần sửa, kiểm tra ngữ pháp khi bạn viết, và giữ mạch hội thoại — kiểu kèm cặp bạn thường chỉ có được từ một gia sư. Đây là phần thuộc gói AI của Mazii.
+
+NHỚ NHỮNG TỪ BẠN ĐÃ TRA
+Mỗi từ bạn tra đều có thể thành một thẻ ghi nhớ trong sổ tay của riêng bạn. Ôn lại bằng bài tập nghe, nói, viết và nối từ — để những gì tra hôm nay thành vốn từ bạn giữ lâu dài.
+
+SẴN SÀNG CHO JLPT
+Ôn với đề thi thử N5–N1 bám sát đề thật — từ vựng, ngữ pháp, đọc hiểu và nghe. Theo dõi tiến độ và biết cần tập trung vào đâu trước ngày thi.
+
+KHI BẠN MUỐN ĐI XA HƠN
+Đọc tin tức tiếng Nhật thật và chạm vào từ nào để hiểu nghĩa ngay, rồi tham gia cộng đồng hơn một triệu người học đang giúp nhau mỗi ngày.
+
+NÂNG CẤP PREMIUM
+Tắt quảng cáo, thêm tra cứu và dịch offline cho lúc không có mạng, dùng camera cùng sổ tay không giới hạn. Lên gói AI để có chấm phát âm, sửa ngữ pháp và trọn bộ model dịch AI của Mazii.
+
+DÀNH CHO MỌI NGƯỜI HỌC TIẾNG NHẬT
+- Đang sống hay làm việc ở Nhật — hiểu cuộc sống hằng ngày ngay khi nó diễn ra
+- Đang ôn JLPT — một app cho mọi cấp độ
+- Tự học — công cụ thật, không phải nhảy qua nhảy lại nhiều app
+- Đi du lịch — biển hiệu, thực đơn, giấy tờ, giải mã ngay trên đường
+- Học theo giáo trình (Genki, Minna no Nihongo) — từ điển và ngữ pháp luôn mở sẵn bên bạn
+
+Tải Mazii miễn phí hôm nay. Tra từ đầu tiên và cảm nhận sự khác biệt.
+
+Chính sách bảo mật: https://mazii.net/privacy-policy.html
+Điều khoản sử dụng: https://mazii.net/terms-of-user.html
+
+Hỗ trợ: support@mazii.net`},
+    {k:"Play Short Description",v:"Từ điển Nhật–Việt & AI dịch câu. Tra từ, ngữ pháp và luyện thi JLPT.",c:68,lim:80,alt:{label:"Variant (nhấn công cụ tra)",v:"Từ điển Nhật–Việt & AI dịch câu. Tra bằng camera, viết tay & giọng nói.",c:71}},
+    {k:"Play Long Description",long:true,c:2760,lim:4000,v:`Mazii là từ điển tiếng Nhật và trình dịch AI trong cùng một app — tra bất kỳ từ nào bằng camera, viết tay hay giọng nói, và dịch trọn câu theo ngữ cảnh.
+
+Dù bạn mới bắt đầu hay đang ôn JLPT, Mazii đưa cho bạn nghĩa chính xác, cách đọc bản ngữ, âm đọc kanji và giải thích ngữ pháp rõ ràng, để bạn học và dùng tiếng Nhật đúng cách.
+
+TRA TIẾNG NHẬT THEO MỌI CÁCH BẠN MUỐN
+Gõ tiếng Nhật vốn khó, nên Mazii cho bạn bốn cách tra:
+- Viết tay: vẽ chữ kanji bạn không đọc được và Mazii nhận ra ngay
+- Camera: chĩa máy vào biển hiệu, thực đơn, manga hay tài liệu để tra và dịch tức thì
+- Giọng nói: đọc to một từ và nhận nghĩa
+- Văn bản: gõ kanji, hiragana, katakana, romaji hay tiếng Việt
+Mỗi mục từ đều có âm đọc bản ngữ, nghĩa chi tiết, câu ví dụ và thứ tự nét viết kanji. Hỗ trợ cả tra Nhật–Nhật.
+
+AI DỊCH HIỂU ĐƯỢC NGỮ CẢNH
+Từ điển cho bạn biết một từ nghĩa gì. Trình dịch AI của Mazii đi xa hơn:
+- Dịch trọn câu và cả đoạn hội thoại cùng lúc, đọc theo ngữ cảnh thay vì ghép từng từ
+- Nhờ AI giải thích một điểm ngữ pháp hay sắc thái của từ bằng tiếng Việt dễ hiểu
+- Tách một câu tiếng Nhật thành từng phần để thấy ngữ pháp ghép lại thế nào
+- Dịch mọi thứ trên màn hình trong khi bạn dùng app khác (Premium)
+
+LUYỆN NÓI VỚI AI (gói AI)
+Nói chuyện với AI của Mazii bằng tiếng Nhật. AI nghe cách bạn phát âm và báo chỗ cần sửa, kiểm tra ngữ pháp khi bạn viết, và giữ mạch hội thoại — luyện thật, không chỉ là thẻ ghi nhớ.
+
+TRA NGỮ PHÁP — KHÔNG CHỈ TỪ VỰNG
+Tra một mẫu ngữ pháp dễ như tra một từ, từ N5 cơ bản đến N1, mỗi mẫu có giải thích rõ ràng và câu ví dụ tự nhiên.
+
+SỔ TAY & THẺ GHI NHỚ
+Biến từ nào bạn tra thành một thẻ ghi nhớ. Lưu từ vựng, kanji và ngữ pháp vào sổ tay của riêng bạn, rồi ôn lại bằng bài tập nghe, nói, viết và nối từ. Đồng bộ trên các thiết bị.
+
+ĐỀ THI THỬ JLPT (N5–N1)
+Sẵn sàng cho kỳ thi với đề thử JLPT từ N5 đến N1, gồm từ vựng, kanji, ngữ pháp, đọc hiểu và nghe theo đúng định dạng đề thật.
+
+ĐỌC BÁO TIẾNG NHẬT
+Học tiếng Nhật bằng cách đọc tin tức mỗi ngày, có dịch nhanh đi kèm để bạn hiểu bài viết thật theo đúng cách người Nhật viết.
+
+CỘNG ĐỒNG
+Tham gia hơn 100.000 người học đang hoạt động, cùng giúp nhau bằng câu hỏi, câu trả lời và mẹo học.
+
+CÓ GÌ BÊN TRONG
+- Kho từ vựng Nhật–Việt lớn, đầy đủ cách đọc và câu ví dụ
+- 12.000+ kanji kèm nghĩa, âm on – âm kun và ví dụ
+- 500+ cấu trúc ngữ pháp giải thích bằng ví dụ
+- Cộng đồng hơn 1.000.000 người dùng cùng đóng góp dữ liệu
+- Tra cứu và dịch offline (Premium)
+
+Mazii cũng là từ điển & trình dịch Nhật–Anh và Anh–Nhật.
+
+Tải Mazii miễn phí và bắt đầu học tiếng Nhật hôm nay.
+
+Dùng từ điển và trình dịch AI Mazii online tại: https://mazii.net
+
+Chính sách bảo mật: https://mazii.net/privacy-policy.html
+Điều khoản sử dụng: https://mazii.net/terms-of-user.html
+
+Hỗ trợ: support@mazii.net`},
+  ],
+  shots:[
+    [1,"Từ Điển Nhật–Việt Trong Tầm Tay",31,"Từ điển (hook)"],
+    [2,"Không Đọc Được Kanji? Cứ Viết Tay",33,"Viết tay (free ∞)"],
+    [3,"Quét Biển Hiệu, Thực Đơn Tức Thì",32,"Camera (OCR 3/ngày free)"],
+    [4,"Nói Hoặc Gõ — Tra Được Mọi Từ",29,"Voice + Text"],
+    [5,"AI Dịch Trọn Câu Theo Ngữ Cảnh",30,"AI dịch"],
+    [6,"Luyện Nói, AI Chấm Phát Âm",26,"Chấm phát âm (gói AI)"],
+    [7,"Tra Xong, Lưu Thành Thẻ Ghi Nhớ",31,"Sổ tay/flashcard"],
+    [8,"Hơn 1 Triệu Người Học — Miễn Phí",32,"Community + CTA"],
+  ]});
+
+/* ================= TW ================= */
+L.push({code:"TW",flag:"🇹🇼",cls:"tw",name:"Đài Loan (繁體中文 · 日中辭典)",
+  sub:"Toàn phồn thể. Cầu TW = luyện thi (日檢 27,1k) + kana (五十音 33,1k), từ điển/dịch ≈0 → giữ hero ở tên, đôn 日檢 lên Subtitle variant. Không đấu 最佳/日檢必過 (anti-message).",
+  fields:[
+    {k:"App Name (＝ Play Title)",v:"Mazii 日語辭典",c:10,lim:30,note:"Brand-first + từ điển; Subtitle/keyword phủ 日文/字典/辞書."},
+    {k:"iOS Subtitle — A (default)",v:"查日文單字、學文法、AI整句翻譯",c:16,lim:30,note:"Dictionary-first → 文法 → AI整句翻譯."},
+    {k:"iOS Subtitle — B (SEO, đôn 日檢)",v:"查日文單字、AI整句翻譯、日檢",c:15,lim:30,note:"SEO 10/07: thêm 日檢 (27,1k, cầu TW lớn) thay 文法, giữ hero → A/B test."},
+    {k:"iOS Keyword field",v:"字典,辞書,漢字,手寫,拍照,掃描,相機,日檢,jlpt,n5,n4,n3,n2,n1,例句,發音,五十音,部首,離線,背單字,學日文,日本語,檢定,字卡,筆記,羅馬拼音,會話,考古題,假名",c:95,lim:100,mono:true,note:"辞書 (kanji Nhật) là chủ đích — QA đừng sửa thành 辭書. Phủ 五十音/日檢/考古題."},
+    {k:"Promotional Text — Evergreen",v:"打字、拍照、手寫，都能查日文單字。AI翻譯讀懂整句與對話的語境，而不是逐字硬翻。字典與翻譯，一個App就夠。",c:54,lim:170},
+    {k:"Promotional Text — Seasonal (12月日檢)",v:"12月日檢還有時間準備。用 N5–N1 模擬試題練習，邊查文法邊用 AI 翻譯整句，打字、拍照、手寫都能查。日文字典與 AI 翻譯，一個App就夠。",c:74,lim:170},
+    {k:"iOS Description",long:true,c:1244,lim:4000,v:`看著一個漢字，卻不知道怎麼唸。在日劇裡聽到一個單字，卻一閃就過。日檢只剩一週，手機裡開了五個App才勉強讀完一頁。
+
+其實有更簡單的方法。Mazii 首先是一本日語辭典——在你需要的那一刻，立刻給你正確答案。
+
+【查得夠深的日語辭典】
+查一個詞，你要的是完整的樣貌。Mazii 收錄龐大的日語詞庫，每個詞都附上道地發音、清楚的解釋、用法說明與真實例句——讓你不只知道意思，更知道日本人實際怎麼用。超過 12,000 個漢字，都有讀音、字義與筆順。
+
+【不只單字，還有文法】
+多數辭典查到單字就停了，Mazii 不會。文法也能像查單字一樣查——從 N5 基礎到 N1，每一條都用清楚的例句與實際用法解說。
+
+【四種查詢方式，總有一種順手】
+打日文最麻煩，所以 Mazii 讓你可以跳過它。學習者最常用的兩種：
+- 手寫：不會唸、也打不出來的漢字，一筆一畫寫下來，幾秒就查到。
+- 拍照：把鏡頭對準招牌、菜單、標籤或課本，當場就能讀懂。
+想用打的或用說的也可以：
+- 語音：把詞唸出來，直接查到結果。
+- 文字輸入：輸入漢字、平假名、片假名或羅馬拼音都行。
+
+【讀懂整句的 AI 翻譯】
+辭典一次給你一個詞，Mazii 的 AI 翻譯則能讀完整句話或整段對話，依語境翻譯——讓譯文說得通，而不是逐字硬湊。不懂某個詞為什麼這樣用？讓 AI 用中文說明給你聽。
+
+【開口練習，即時回饋（AI 方案）】
+用日語和 Mazii 的 AI 對話。它會聽你的發音、指出可以加強的地方，寫作時幫你檢查文法，也能陪你一直聊下去——像家教一樣的陪練。此功能屬於 Mazii 的 AI 方案。
+
+【查過的詞，記得牢】
+每個查過的詞，都能變成你筆記本裡的單字卡。用聽、說、寫與配對練習複習——讓今天查的詞，成為真正記住的詞。
+
+【為日檢做好準備】
+用 N5–N1 模擬試題準備，題型貼近正式考試——單字、文法、閱讀與聽力都涵蓋。追蹤進度，考前就知道該加強哪裡。
+
+【想走得更遠】
+閱讀真實的日語新聞，點一下任何單字就能當場理解；再加入超過一百萬名學習者的社群，每天互相幫忙。
+
+【升級 Premium】
+去除廣告，加入離線查詢與離線翻譯（沒有網路時也能用），拍照查詢與筆記本也不再受限。再升級到 AI 方案，享有發音陪練、文法回饋，以及 Mazii 完整的 AI 翻譯模型。
+
+【為每一位學日語的人打造】
+- 在日本生活或工作——即時看懂日常大小事
+- 準備日檢——一個App應付每個級別
+- 自學日語——工具齊全，不必再切換App
+- 到日本旅行——招牌、菜單與文件當場看懂
+- 跟著課本學（大家的日本語、GENKI）——辭典與文法隨時都在
+
+今天就免費開始，查詢你的第一個單字，感受不一樣。
+
+隱私政策：https://mazii.net/privacy-policy.html
+使用條款：https://mazii.net/terms-of-user.html
+
+客服支援：support@mazii.net`},
+    {k:"Play Short Description",v:"日語辭典 × AI 翻譯。手寫、拍照、打字都能查，還能翻譯整句、準備日檢。",c:37,lim:80},
+    {k:"Play Long Description",long:true,c:1169,lim:4000,v:`Mazii 是一款結合日語辭典與 AI 翻譯的App——用拍照、手寫或語音查任何單字，還能依語境翻譯整句日文。
+
+不論你才剛開始，還是正在準備日檢，Mazii 都能提供準確的解釋、道地發音、漢字讀音與清楚的文法說明，讓你用對的方式學會、也用得出來。
+
+【日文，怎麼查都行】
+打日文很麻煩，所以 Mazii 給你四種查詢方式：
+- 手寫：不會唸的漢字，直接寫下來，Mazii 當場辨識
+- 拍照：對準招牌、菜單、漫畫或文件，即時查詢與翻譯
+- 語音：把單字唸出來，馬上聽到意思
+- 文字輸入：輸入漢字、平假名、片假名、羅馬拼音或中文
+每個詞都附上道地發音、詳細釋義、例句與漢字筆順，也支援日日辭典查詢。
+
+【讀懂語境的 AI 翻譯】
+辭典告訴你單一個詞的意思，Mazii 的 AI 翻譯更進一步：
+- 一次翻譯整句或整段對話，依語境理解，而不是逐字硬翻
+- 讓 AI 用中文解釋某個文法或詞語的細微差別
+- 把一句日文拆解開來，看清楚文法怎麼組合
+- 使用其他App時，也能即時翻譯畫面上的內容（Premium）
+
+【和 AI 開口練習（AI 方案）】
+用日語和 Mazii 的 AI 對話。它會聽你的發音、告訴你哪裡要修正，寫作時幫你檢查文法，還能一直陪你聊下去——是真正的練習，不只是背單字卡。
+
+【文法查詢——不只是單字】
+文法也能像查單字一樣查，從 N5 基礎到 N1，每一條都附清楚的解說與自然的例句。
+
+【筆記本與單字卡】
+把查過的任何單字變成單字卡。將單字、漢字與文法存進你的筆記本，再用聽、說、寫與配對練習複習，還能跨裝置同步。
+
+【日檢模擬試題（N5–N1）】
+用 N5 到 N1 的日檢模擬試題準備考試，題型貼近正式考試，涵蓋單字、漢字、文法、閱讀與聽力。
+
+【閱讀日語新聞】
+每天閱讀日語新聞學日文，內建快速翻譯，讓你讀懂道地的日文文章。
+
+【學習者社群】
+加入超過 100,000 名活躍學習者，一起問答、分享讀書心得，互相幫忙。
+
+【內容一覽】
+- 龐大的日中辭典詞庫：單字、片語與例句
+- 超過 12,000 個漢字，含音讀、訓讀與例句
+- 超過 500 種文法結構，皆附例句解說
+- 超過 1,000,000 名使用者共同貢獻資料的社群
+- 離線辭典與離線翻譯（Premium）
+
+Mazii 同時也是：
+- 日中辭典與翻譯
+- 日英辭典與翻譯
+- 日越辭典與翻譯
+
+免費下載 Mazii，今天就開始學日文。
+
+線上版 Mazii 日語辭典與 AI 翻譯：https://mazii.net
+
+隱私政策：https://mazii.net/privacy-policy.html
+使用條款：https://mazii.net/terms-of-user.html
+
+客服支援：support@mazii.net`},
+  ],
+  shots:[
+    [1,"龐大詞庫，你的日語辭典",11,"Từ điển (hook)"],
+    [2,"不會唸的漢字，手寫就能查",12,"Handwriting (free ∞)"],
+    [3,"招牌菜單，拍照立即讀懂",11,"Camera"],
+    [4,"用說的、用打的，都能查到",12,"Voice + Text"],
+    [5,"AI 翻譯，讀懂整句語境",12,"AI Translate"],
+    [6,"開口練習，AI 為你的發音評分",15,"AI luyện nói (gói AI)"],
+    [7,"查過的字，一鍵存成單字卡",12,"Notebook/單字卡"],
+    [8,"加入百萬學習者，免費開始",12,"Community + CTA"],
+  ]});
+
+/* ================= ID ================= */
+L.push({code:"ID",flag:"🇮🇩",cls:"id",name:"Indonesia (Bahasa Indonesia)",
+  sub:"Tone teman-belajar. 90% user là học sinh SMA/SMK → JLPT nâng lên Subtitle. Head cầu = kamus bahasa jepang 27,1k. Cần chốt: tên default vs A/B thêm & JLPT.",
+  fields:[
+    {k:"App Name (＝ Play Title)",v:"Mazii: Kamus Jepang",c:19,lim:30,note:"Default (mirror EN). Option A/B: “Mazii: Kamus Jepang & JLPT” (26/30) theo positioning-id."},
+    {k:"iOS Subtitle",v:"Kosakata, JLPT & Penerjemah AI",c:30,lim:30,note:"ID nâng JLPT (49,5k) lên Subtitle — khác EN.",alt:{label:"Alt (dictionary-pure)",v:"Kanji & Terjemahan Kalimat AI",c:29}},
+    {k:"iOS Keyword field",v:"terjemahan,kanji,tata,bahasa,belajar,kamera,scan,tulisan,tangan,hiragana,katakana,n5,n4,n3,n2,n1",c:96,lim:100,mono:true,note:"SEO 10/07: +belajar (27,1k) thay furigana; “bahasa” phủ head 27,1k qua ghép cross-field."},
+    {k:"Promotional Text — Evergreen",v:"Cari kata Jepang lewat teks, kamera, atau tulisan tangan. Penerjemah AI membaca kalimat utuh sesuai konteks, bukan kata per kata. Kamus dan penerjemah jadi satu.",c:161,lim:170},
+    {k:"Promotional Text — Seasonal (JLPT Desember)",v:"JLPT Desember masih cukup waktu buat siap-siap. Latihan tryout N5–N1, terjemahkan kalimat utuh dengan AI, dan cek tata bahasa sambil belajar. Cari kata sesukamu.",c:161,lim:170},
+    {k:"iOS Description",long:true,c:3621,lim:4000,v:`Kamu berdiri di depan satu kanji yang tidak bisa kamu baca. Sebuah kata lewat begitu saja di kelas atau di jalanan Jepang. Seminggu lagi JLPT, tapi kamu masih buka lima aplikasi cuma buat paham satu halaman.
+
+Ada cara yang lebih simpel. Mazii pada dasarnya adalah kamus Jepang — dibuat untuk memberi kamu jawaban yang tepat begitu kamu butuh.
+
+KAMUS JEPANG–INDONESIA YANG MENDALAM
+Waktu mencari sebuah kata, kamu butuh gambaran lengkapnya. Mazii memberi arti yang jelas, cara baca asli, catatan penggunaan, dan contoh kalimat nyata — jadi kamu paham bukan cuma arti kata, tapi cara orang Jepang benar-benar memakainya. Semua 12.000+ kanji dilengkapi cara baca, arti, dan urutan guratan.
+
+TATA BAHASA, BUKAN CUMA KATA
+Kebanyakan kamus berhenti di kosakata. Mazii tidak. Cari poin tata bahasa apa pun sama seperti mencari kata — dari dasar N5 sampai N1, masing-masing dijelaskan dengan contoh yang jelas dan penggunaan nyata.
+
+EMPAT CARA MENCARI APA SAJA
+Mengetik huruf Jepang itu bagian yang susah — jadi Mazii membuatnya bisa kamu lewati. Dua cara yang paling sering dipakai pelajar kami:
+- Tulisan tangan: gambar kanji yang tidak bisa kamu baca atau ketik, guratan demi guratan, dan temukan dalam hitungan detik.
+- Kamera: arahkan ponsel ke papan nama, menu, label, atau halaman buku — dan baca artinya saat itu juga.
+Dan kalau kamu lebih suka mengetik atau bicara:
+- Suara: ucapkan katanya dan langsung dapat hasilnya.
+- Teks: ketik dalam kanji, hiragana, katakana, atau romaji.
+
+PENERJEMAH AI YANG MEMBACA SATU KALIMAT PENUH
+Kamus memberi satu kata dalam satu waktu. Penerjemah AI Mazii mengambil satu kalimat atau percakapan penuh dan membacanya sesuai konteks — jadi terjemahannya masuk akal, bukan tebakan kata per kata. Bingung kenapa sebuah kata dipakai begitu? Minta AI menjelaskannya dengan bahasa yang sederhana.
+
+LATIHAN BICARA, DAPAT MASUKAN
+Ngobrol dengan AI Mazii dalam bahasa Jepang. AI mendengarkan pelafalanmu dan menunjukkan yang perlu diperbaiki, mengecek tata bahasamu saat kamu menulis, dan melanjutkan obrolan — seperti bimbingan yang biasanya cuma kamu dapat dari tutor. Ini bagian dari paket AI Mazii.
+
+INGAT SEMUA YANG KAMU CARI
+Setiap kata yang kamu cari bisa jadi flashcard di buku catatanmu sendiri. Ulangi dengan latihan mendengar, berbicara, menulis, dan mencocokkan — jadi hasil pencarian hari ini jadi kosakata yang kamu ingat terus.
+
+SIAP UNTUK JLPT
+Persiapkan diri dengan tryout N5–N1 yang dibuat menyerupai ujian asli — kosakata, tata bahasa, membaca, dan mendengar. Pantau kemajuanmu dan tahu harus fokus di mana sebelum hari ujian.
+
+KALAU MAU MELANGKAH LEBIH JAUH
+Baca berita Jepang asli dan ketuk kata mana pun untuk langsung memahaminya, lalu gabung dengan komunitas lebih dari satu juta pelajar yang saling bantu setiap hari.
+
+PAKET PREMIUM
+Hapus iklan, tambahkan pencarian dan terjemahan offline untuk saat kamu tanpa koneksi, dan pakai kamera serta buku catatan tanpa batas. Naik ke paket AI untuk bimbingan pelafalan, masukan tata bahasa, dan semua model terjemahan AI Mazii.
+
+DIBUAT UNTUK SEMUA YANG BELAJAR BAHASA JEPANG
+- Tinggal atau kerja di Jepang — pahami kehidupan sehari-hari saat itu terjadi
+- Persiapan JLPT — satu aplikasi untuk semua level
+- Belajar mandiri — alat yang nyata, tanpa gonta-ganti aplikasi
+- Traveling — papan nama, menu, dan dokumen, langsung terbaca
+- Ikut buku pelajaran (Minna no Nihongo, Genki) — kamus dan tata bahasamu selalu terbuka
+
+Mulai gratis hari ini. Cari kata pertamamu dan rasakan bedanya.
+
+Kebijakan Privasi: https://mazii.net/privacy-policy.html
+Ketentuan Penggunaan: https://mazii.net/terms-of-user.html
+
+Bantuan: support@mazii.net`},
+    {k:"Play Short Description",v:"Kamus Jepang & Penerjemah AI. Terjemahkan kalimat & siapkan diri untuk JLPT.",c:76,lim:80,alt:{label:"Variant A",v:"Kamus Jepang & Penerjemah AI. Cari lewat teks, kamera, atau tulisan tangan.",c:75}},
+    {k:"Play Long Description",long:true,c:3375,lim:4000,v:`Mazii adalah kamus Jepang dan penerjemah AI dalam satu aplikasi — cari kata apa pun lewat kamera, tulisan tangan, atau suara, dan terjemahkan kalimat utuh sesuai konteks.
+
+Baik kamu baru mulai atau lagi persiapan JLPT, Mazii memberi arti yang akurat, cara baca asli, bacaan kanji, dan penjelasan tata bahasa yang jelas, supaya kamu belajar dan memakai bahasa Jepang dengan benar.
+
+CARI KATA JEPANG DENGAN CARA APA PUN
+Mengetik huruf Jepang itu susah, jadi Mazii memberi empat cara mencari:
+- Tulisan tangan: gambar kanji yang tidak bisa kamu baca dan Mazii langsung mengenalinya
+- Kamera: arahkan kamera ke papan nama, menu, manga, atau dokumen untuk pencarian dan terjemahan instan
+- Suara: ucapkan sebuah kata dan dapatkan artinya
+- Teks: ketik dalam kanji, hiragana, katakana, romaji, atau bahasa Indonesia
+Setiap entri dilengkapi pelafalan audio asli, arti detail, contoh kalimat, dan urutan guratan kanji. Pencarian Jepang–Jepang juga didukung.
+
+PENERJEMAH AI YANG PAHAM KONTEKS
+Kamus memberitahu arti satu kata. Penerjemah AI Mazii melangkah lebih jauh:
+- Terjemahkan kalimat dan percakapan penuh sekaligus, membaca konteks bukan kata per kata
+- Minta AI menjelaskan poin tata bahasa atau nuansa kata dengan bahasa sederhana
+- Pecah kalimat Jepang jadi bagian-bagian untuk melihat susunan tata bahasanya
+- Terjemahkan apa pun di layarmu sambil memakai aplikasi lain (Premium)
+
+LATIHAN BICARA DENGAN AI (paket AI)
+Ngobrol dengan AI Mazii dalam bahasa Jepang. AI mendengarkan pelafalanmu dan memberitahu yang perlu diperbaiki, mengecek tata bahasamu saat kamu menulis, dan melanjutkan obrolan — latihan nyata, bukan cuma flashcard.
+
+CARI TATA BAHASA — BUKAN CUMA KATA
+Cari pola tata bahasa apa pun sama seperti mencari kata, dari dasar N5 sampai N1, masing-masing dengan penjelasan jelas dan contoh kalimat alami.
+
+BUKU CATATAN & FLASHCARD
+Ubah kata apa pun yang kamu cari jadi flashcard. Simpan kosakata, kanji, dan tata bahasa ke buku catatanmu sendiri, lalu ulangi dengan latihan mendengar, berbicara, menulis, dan mencocokkan kata. Sinkron di semua perangkatmu.
+
+TRYOUT JLPT (N5–N1)
+Siapkan diri untuk ujian dengan tryout JLPT dari N5 sampai N1, mencakup kosakata, kanji, tata bahasa, membaca, dan mendengar dalam format ujian asli.
+
+BACA BERITA JEPANG
+Belajar bahasa Jepang dengan membaca berita harian, dengan terjemahan cepat di dalamnya supaya kamu paham artikel nyata sebagaimana ditulis aslinya.
+
+KOMUNITAS
+Gabung dengan lebih dari 100.000 pelajar aktif yang saling bantu lewat pertanyaan, jawaban, dan tips belajar.
+
+ISI APLIKASI
+- Kamus Jepang–Indonesia yang lengkap dengan arti, contoh, dan cara baca
+- 12.000+ kanji dengan arti, cara baca onyomi dan kunyomi, serta contoh
+- 500+ struktur tata bahasa dengan penjelasan dan contoh
+- Komunitas lebih dari 1.000.000 pengguna yang ikut menyumbang data
+- Kamus dan terjemahan offline (Premium)
+
+Mazii juga berfungsi sebagai:
+- Kamus & Penerjemah Jepang–Inggris
+- Kamus & Penerjemah Jepang–Vietnam
+- Kamus & Penerjemah Jepang–Mandarin
+- Kamus & Penerjemah Jepang–Korea
+- Kamus & Penerjemah Jepang–Prancis
+- Kamus & Penerjemah Jepang–Filipino
+
+Unduh Mazii gratis dan mulai belajar bahasa Jepang hari ini.
+
+Pakai kamus dan penerjemah AI Mazii online di: https://mazii.net
+
+Kebijakan Privasi: https://mazii.net/privacy-policy.html
+Ketentuan Penggunaan: https://mazii.net/terms-of-user.html
+
+Bantuan: support@mazii.net`},
+  ],
+  shots:[
+    [1,"Kamus Jepang Andalanmu",22,"Từ điển (hook)"],
+    [2,"Nggak Bisa Baca Kanji? Tulis Aja",32,"Handwriting (free ∞)"],
+    [3,"Scan Menu atau Papan, Langsung Terbaca",38,"Camera (OCR 3/ngày free)"],
+    [4,"Ucapkan atau Ketik — Temukan Katanya",36,"Voice + Text"],
+    [5,"Penerjemah AI: Baca Kalimat Utuh",32,"AI Translate"],
+    [6,"Latihan Bicara, AI Nilai Pelafalanmu",36,"AI luyện nói (gói AI)"],
+    [7,"Ubah Kata yang Dicari Jadi Flashcard",36,"Notebook"],
+    [8,"Gabung 1 Juta+ Pelajar — Mulai Gratis",37,"Community + CTA"],
+  ]});
+
+/* ---------- RENDER ---------- */
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function badge(c,lim){
+  if(!lim) return `<span class="badge plain">${c} ký tự</span>`;
+  const r=c/lim; const cls = c>lim?"over":(r>=0.94?"warn":"ok");
+  return `<span class="badge ${cls}">${c} / ${lim}</span>`;
+}
+function copyBtn(text){
+  return `<button class="copybtn" data-copy="${encodeURIComponent(text)}">⧉ Copy</button>`;
+}
+function fieldCard(f){
+  let body = f.long
+    ? `<pre class="long">${esc(f.v)}</pre>`
+    : `<div class="copyval ${f.mono?'mono':''}">${esc(f.v)}</div>`;
+  let alt = "";
+  if(f.alt){
+    alt = `<div class="alt"><div class="altk">${esc(f.alt.label)} · ${f.alt.c}/${f.lim||30}</div>
+      <div class="card-hd" style="margin-bottom:8px"><span class="spacer"></span>${copyBtn(f.alt.v)}</div>
+      <div class="copyval ${f.mono?'mono':''}">${esc(f.alt.v)}</div></div>`;
+  }
+  return `<div class="card">
+    <div class="card-hd">
+      <span class="flabel"><span class="field">${esc(f.k)}</span></span>
+      ${badge(f.c,f.lim)}
+      <span class="spacer"></span>
+      ${copyBtn(f.v)}
+    </div>
+    ${body}
+    ${f.note?`<div class="fnote">${f.note}</div>`:""}
+    ${alt}
+  </div>`;
+}
+function shotsTable(shots){
+  const rows = shots.map(s=>`<tr><td class="n">${s[0]}</td><td class="cap">${esc(s[1])}</td><td class="c">${s[2]} ký tự</td><td class="role">${esc(s[3])}</td></tr>`).join("");
+  return `<div class="card"><div class="card-hd"><span class="flabel"><span class="field">8 Screenshot Captions</span></span><span class="badge plain">dùng chung iOS + Android</span></div>
+    <div class="shotwrap"><table class="shots"><thead><tr><th>#</th><th>Caption</th><th>Độ dài</th><th>Vai trò</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+function marketPanel(m){
+  const cards = m.fields.map(fieldCard).join("") + shotsTable(m.shots);
+  return `<div class="mhead">
+      <div class="flagbox">${m.flag}</div>
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2>${esc(m.name)}</h2><span class="locchip" style="background:var(--${m.cls})">${m.code}</span></div>
+        <div class="sub">${m.sub}</div>
+      </div>
+    </div>
+    <div class="cards">${cards}</div>`;
+}
+function overviewPanel(){
+  const stats = [
+    ["Listing","5","EN + JP·VN·TW·ID"],
+    ["Hero","Từ điển + AI dịch","giữ nguyên định vị"],
+    ["Feature-truth","PASS","offline=Premium · AI-tier · số verified"],
+    ["Trạng thái","Publish-ready","chờ chốt A/B + số cặp"],
+  ].map(s=>`<div class="stat"><div class="k">${s[0]}</div><div class="v">${s[1]} ${s[2]?`<small>· ${s[2]}</small>`:""}</div></div>`).join("");
+  const qrows = OVERVIEW.quick.map(q=>`<tr><td class="mk">${q[0]}</td><td><code>${esc(q[1])}</code></td><td><code>${esc(q[2])}</code></td><td><code>${esc(q[3])}</code></td></tr>`).join("");
+  const dec = OVERVIEW.decisions.map(d=>`<span class="dchip">${d[0]}: <b>${d[1]}</b></span>`).join("");
+  const seo = OVERVIEW.seo.map(s=>`<li>${s}</li>`).join("");
+  const pend = OVERVIEW.pending.map(s=>`<li>${s}</li>`).join("");
+  return `<div class="statgrid">${stats}</div>
+    <div class="decision">${dec}</div>
+    <h3 class="sec">Ba field đầu — so nhanh 5 listing</h3>
+    <div class="ovtable"><table class="big"><thead><tr><th>Market</th><th>App Name</th><th>iOS Subtitle</th><th>Play Short Desc (khuyến nghị)</th></tr></thead><tbody>${qrows}</tbody></table></div>
+    <h3 class="sec">Tối ưu SEO 10/07 — dựa keyword-market-demand (hero giữ nguyên)</h3>
+    <div class="callout"><b>Nguyên tắc:</b> data web = tín hiệu cầu, không phải install-intent. Chỉ tối ưu field phụ, hero nguyên vẹn, validate rank/CR in-store sau publish.<ul class="clean" style="margin-top:11px">${seo}</ul></div>
+    <h3 class="sec">Còn cần chốt / verify (không chặn publish)</h3>
+    <ul class="clean">${pend}</ul>`;
+}
+
+/* build tabs + panels */
+const tabsEl = document.getElementById("tabs");
+const panelsEl = document.getElementById("panels");
+const TABS = [{code:"OV",label:"Tổng quan",fg:"◎"}].concat(L.map(m=>({code:m.code,label:m.code,fg:m.flag})));
+TABS.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.className="tab";b.setAttribute("role","tab");b.setAttribute("aria-selected",i===0?"true":"false");
+  b.dataset.target=t.code;
+  b.innerHTML=`<span class="fg">${t.fg}</span>${t.label}`;
+  tabsEl.appendChild(b);
+});
+const ov=document.createElement("div");ov.className="panel active";ov.id="p-OV";ov.innerHTML=overviewPanel();panelsEl.appendChild(ov);
+L.forEach(m=>{const p=document.createElement("div");p.className="panel";p.id="p-"+m.code;p.innerHTML=marketPanel(m);panelsEl.appendChild(p);});
+
+tabsEl.addEventListener("click",e=>{
+  const b=e.target.closest(".tab");if(!b)return;
+  tabsEl.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected","false"));
+  b.setAttribute("aria-selected","true");
+  panelsEl.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById("p-"+b.dataset.target).classList.add("active");
+  window.scrollTo({top:0,behavior:"instant"});
+});
+
+/* copy buttons (event delegation) */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest(".copybtn");if(!b)return;
+  const txt=decodeURIComponent(b.dataset.copy);
+  try{await navigator.clipboard.writeText(txt);}catch(_){
+    const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");}catch(__){}
+    document.body.removeChild(ta);
+  }
+  const old=b.innerHTML;b.innerHTML="✓ Đã copy";b.classList.add("done");
+  setTimeout(()=>{b.innerHTML=old;b.classList.remove("done");},1400);
+});
+
+/* theme toggle */
+const tb=document.getElementById("themebtn");
+tb.addEventListener("click",()=>{
+  const cur=document.documentElement.getAttribute("data-theme");
+  const sysDark=window.matchMedia("(prefers-color-scheme:dark)").matches;
+  const now = cur ? cur : (sysDark?"dark":"light");
+  document.documentElement.setAttribute("data-theme", now==="dark"?"light":"dark");
+});
+</script>

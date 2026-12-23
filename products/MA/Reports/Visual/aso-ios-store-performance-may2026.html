@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazii iOS — Store Performance Apr–May 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --blue:    #1371E2;
+    --blue-lt: #e7f1fc;
+    --red:     #D9362A;
+    --red-lt:  #fbebea;
+    --green:   #31CC66;
+    --green-lt:#eafaf0;
+    --yellow:  #FFB700;
+    --yellow-lt:#fff8e6;
+    --purple:  #A252D5;
+    --purple-lt:#f4eafa;
+    --pink:    #FF9BCB;
+    --black:   #1B1B1A;
+    --bg:      #F5F7FB;
+    --card:    #FFFFFF;
+    --text:    #1B1B1A;
+    --muted:   #64748B;
+    --border:  #E2E8F0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--text); font-size: 13px; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0c458a 0%, var(--blue) 60%, #3b89e7 100%);
+    color: #fff; padding: 28px 32px 24px;
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+  .header .sub { font-size: 12px; opacity: 0.75; margin-top: 4px; }
+  .badge { background: rgba(255,255,255,0.18); border-radius: 20px; padding: 3px 12px; font-size: 11px; font-weight: 600; }
+  .meta-row { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+  .meta-item { font-size: 11px; opacity: 0.8; }
+  .meta-item strong { opacity: 1; }
+
+  /* TABS */
+  .tabs-bar {
+    background: var(--card); border-bottom: 2px solid var(--border);
+    display: flex; overflow-x: auto; padding: 0 24px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .tab-btn {
+    padding: 14px 20px; font-size: 12px; font-weight: 600;
+    border: none; background: none; cursor: pointer; color: var(--muted);
+    border-bottom: 3px solid transparent; margin-bottom: -2px;
+    white-space: nowrap; transition: all .2s;
+  }
+  .tab-btn:hover { color: var(--blue); }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  /* CONTENT */
+  .tab-pane { display: none; padding: 24px 28px; max-width: 1200px; margin: 0 auto; }
+  .tab-pane.active { display: block; }
+
+  /* KPI CARDS */
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi-card {
+    background: var(--card); border-radius: 12px; padding: 18px 20px;
+    border-left: 4px solid var(--blue); box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .kpi-card.red { border-left-color: var(--red); }
+  .kpi-card.green { border-left-color: var(--green); }
+  .kpi-card.yellow { border-left-color: var(--yellow); }
+  .kpi-card.purple { border-left-color: var(--purple); }
+  .kpi-label { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--text); line-height: 1; }
+  .kpi-value.negative { color: var(--red); }
+  .kpi-value.positive { color: var(--green); }
+  .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 5px; }
+  .kpi-delta { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-top: 4px; }
+  .kpi-delta.neg { background: var(--red-lt); color: var(--red); }
+  .kpi-delta.pos { background: var(--green-lt); color: #1a7a3c; }
+
+  /* CHART CARDS */
+  .chart-card {
+    background: var(--card); border-radius: 12px; padding: 20px 22px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 18px;
+  }
+  .chart-card h3 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .chart-card .chart-desc { font-size: 11px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+  .chart-wrap { position: relative; }
+  .chart-source { font-size: 10px; color: var(--muted); margin-top: 10px; }
+  .chart-source a { color: var(--blue); text-decoration: none; }
+
+  .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .chart-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+
+  /* INSIGHT BOX */
+  .insight-box {
+    background: var(--blue-lt); border-left: 4px solid var(--blue);
+    border-radius: 8px; padding: 14px 16px; margin-bottom: 18px;
+  }
+  .insight-box.yellow { background: var(--yellow-lt); border-left-color: var(--yellow); }
+  .insight-box.red { background: var(--red-lt); border-left-color: var(--red); }
+  .insight-box.green { background: var(--green-lt); border-left-color: var(--green); }
+  .insight-box h4 { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+  .insight-box ul { padding-left: 16px; }
+  .insight-box li { font-size: 12px; line-height: 1.7; }
+
+  /* HYPOTHESIS MATRIX */
+  .hypothesis-card {
+    background: var(--card); border-radius: 12px; padding: 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 14px;
+    border-top: 4px solid;
+  }
+  .hypothesis-card.likely { border-top-color: var(--yellow); }
+  .hypothesis-card.assumption { border-top-color: var(--muted); }
+  .hyp-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hyp-badge { font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .hyp-badge.likely { background: var(--yellow-lt); color: #9c7000; }
+  .hyp-badge.assumption { background: #f1f5f9; color: var(--muted); }
+  .hyp-title { font-size: 13px; font-weight: 700; }
+  .hyp-body { font-size: 12px; line-height: 1.7; color: #334155; }
+  .hyp-evidence { background: #f8fafc; border-radius: 6px; padding: 10px 12px; margin-top: 10px; font-size: 11px; }
+  .hyp-evidence strong { color: var(--blue); }
+  .hyp-verify { color: var(--muted); font-size: 11px; margin-top: 8px; }
+  .hyp-verify strong { color: var(--red); }
+
+  /* CONFIDENCE BAR */
+  .conf-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .conf-label { font-size: 10px; font-weight: 600; color: var(--muted); width: 80px; }
+  .conf-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 8px; }
+  .conf-bar { height: 8px; border-radius: 4px; }
+
+  /* DATA TABLE */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .data-table th { background: #f1f5f9; padding: 9px 12px; text-align: right; font-weight: 700; font-size: 11px; color: var(--muted); border-bottom: 2px solid var(--border); }
+  .data-table th:first-child { text-align: left; }
+  .data-table td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--border); }
+  .data-table td:first-child { text-align: left; font-weight: 600; }
+  .data-table tr:hover td { background: #f8fafc; }
+  .neg { color: var(--red); font-weight: 700; }
+  .pos { color: #1a7a3c; font-weight: 700; }
+  .neutral { color: var(--muted); }
+
+  /* SECTION TITLE */
+  .section-title { font-size: 15px; font-weight: 800; margin-bottom: 16px; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* DATA GAP */
+  .data-gap { background: #fef9ec; border: 1px dashed var(--yellow); border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #7a5c00; margin-bottom: 18px; }
+  .data-gap strong { color: #9c7000; }
+
+  /* ANNOTATION */
+  .annotation { position: absolute; font-size: 10px; font-weight: 700; background: var(--red); color: #fff; border-radius: 4px; padding: 2px 6px; pointer-events: none; }
+
+  /* FOOTER */
+  .footer { background: var(--card); border-top: 1px solid var(--border); padding: 20px 28px; font-size: 11px; color: var(--muted); margin-top: 32px; }
+  .footer a { color: var(--blue); text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .chart-grid-2, .chart-grid-3 { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .tab-pane { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>Mazii iOS — Store Performance Analysis</h1>
+      <div class="sub">May 10–16 vs May 1–9 | So sánh April | YoY 2025</div>
+    </div>
+    <span class="badge">Deep Dive</span>
+  </div>
+  <div class="meta-row">
+    <div class="meta-item"><strong>Report Date:</strong> 19/05/2026</div>
+    <div class="meta-item"><strong>Period:</strong> Apr W1 (1–9/4) · Apr W2 (10–16/4) · May W1 (1–9/5) · May W2 (10–16/5)</div>
+    <div class="meta-item"><strong>Nền tảng:</strong> iOS (App Store Connect)</div>
+    <div class="meta-item"><strong>Yêu cầu bởi:</strong> UA – TrungDT</div>
+    <div class="meta-item"><strong>Phân tích bởi:</strong> Claude Code</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="showTab('overview')">📊 Overview</button>
+  <button class="tab-btn" onclick="showTab('downloads')">📥 Download Trend</button>
+  <button class="tab-btn" onclick="showTab('funnel')">🔀 Impression & Funnel</button>
+  <button class="tab-btn" onclick="showTab('yoy')">📅 YoY 2025 vs 2026</button>
+  <button class="tab-btn" onclick="showTab('rootcause')">🔍 Root Cause</button>
+  <button class="tab-btn" onclick="showTab('data')">🗂 Data & Nguồn</button>
+</div>
+
+<!-- ══════════════ TAB 1: OVERVIEW ══════════════ -->
+<div class="tab-pane active" id="tab-overview">
+
+  <div class="kpi-grid">
+    <div class="kpi-card red">
+      <div class="kpi-label">May W2 Daily Avg (tất cả market)</div>
+      <div class="kpi-value negative">543</div>
+      <div class="kpi-sub">lượt tải mới / ngày (1F)</div>
+      <span class="kpi-delta neg">−18.6% vs Apr W2 (667)</span>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">May W2 vs May W1 (Recovery)</div>
+      <div class="kpi-value positive">+9.3%</div>
+      <div class="kpi-sub">543 vs 497 lượt/ngày</div>
+      <span class="kpi-delta pos">↑ Đang phục hồi trong tháng 5</span>
+    </div>
+    <div class="kpi-card red">
+      <div class="kpi-label">May W1 vs Apr W1 (Drop lớn nhất)</div>
+      <div class="kpi-value negative">−31%</div>
+      <div class="kpi-sub">497 vs 722 lượt/ngày</div>
+      <span class="kpi-delta neg">Mức giảm chính ở bước Apr→May</span>
+    </div>
+    <div class="kpi-card yellow">
+      <div class="kpi-label">April Impression Drop (nội bộ tháng)</div>
+      <div class="kpi-value" style="color:var(--yellow);">−35%</div>
+      <div class="kpi-sub">30,857 → 20,125 /ngày (Apr 1–9 vs 10–11)</div>
+      <span class="kpi-delta neg">Visibility đang giảm</span>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">CR baseline tháng 3 (JP)</div>
+      <div class="kpi-value">6.5%</div>
+      <div class="kpi-sub">Imp→Install</div>
+      <span class="kpi-delta" style="background:var(--blue-lt);color:var(--blue);">Apr CR global: 4.27%</span>
+    </div>
+    <div class="kpi-card purple">
+      <div class="kpi-label">VN — Market tốt nhất tháng 5</div>
+      <div class="kpi-value" style="color:var(--purple);">−13%</div>
+      <div class="kpi-sub">May W2 vs Apr W2 (JP/TW: −27%)</div>
+      <span class="kpi-delta pos">May W2 vs May W1: +12%</span>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <h4>🔑 Key Findings — Đọc trước khi xem chart</h4>
+    <ul>
+      <li>Mức giảm lớn nhất <strong>xảy ra ở bước Apr → May</strong> (−31%), không phải trong nội bộ tháng 5</li>
+      <li>May W2 đang <strong>phục hồi nhẹ</strong> (+9%) so với May W1 trên hầu hết thị trường</li>
+      <li><strong>VN giảm ít nhất</strong> (−13%) và đang phục hồi mạnh nhất (+12%) — phù hợp với lịch đăng ký JLPT tại VN (tháng 5–6)</li>
+      <li><strong>JP và TW giảm đồng loạt ~27%</strong> — có thể kết hợp cả seasonality lẫn impression/ranking giảm</li>
+      <li><strong>Impression April đã drop nội bộ:</strong> 30,857/ngày (Apr 1–9) → 20,125/ngày (Apr 10–11) = −35%</li>
+    </ul>
+  </div>
+
+  <div class="chart-card">
+    <h3>Daily Average Downloads — 4 kỳ so sánh (tất cả market)</h3>
+    <div class="chart-desc">Xu hướng 1F new downloads theo daily average để chuẩn hóa độ dài kỳ. Apr W1=9 ngày, Apr W2=7 ngày, May W1=9 ngày, May W2=7 ngày.</div>
+    <div class="chart-wrap">
+      <canvas id="chart-overview-total" height="100"></canvas>
+    </div>
+    <div class="chart-source">Nguồn: <a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Install/Install_iOS_BySource_2026-04.csv">Install_iOS_BySource_2026-04.csv</a> + ASC Sales Report 1F (API)</div>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>PoP % Change by Market — May W2 vs Apr W2</h3>
+      <div class="chart-desc">So sánh tuần 2 tháng 5 với cùng kỳ tháng 4. Tất cả âm — JP/TW nặng nhất.</div>
+      <canvas id="chart-pop-w2w2" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Recovery — May W2 vs May W1</h3>
+      <div class="chart-desc">Phục hồi nội bộ tháng 5. VN và JP đang tích cực nhất; TW phẳng.</div>
+      <canvas id="chart-recovery" height="220"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════ TAB 2: DOWNLOADS ══════════════ -->
+<div class="tab-pane" id="tab-downloads">
+
+  <div class="section-title">Download Trend theo Market</div>
+
+  <div class="chart-card">
+    <h3>1F Daily Average Downloads — Tất cả market, 4 kỳ</h3>
+    <div class="chart-desc">Line chart per market cho thấy trajectory của từng thị trường. VN dẫn đầu volume, nhưng giảm ít nhất. JP/TW giảm đồng loạt và chưa phục hồi về mức Apr.</div>
+    <canvas id="chart-downloads-line" height="120"></canvas>
+    <div class="chart-source">Nguồn: ASC Sales Report API (1F new downloads), vendor 86484373</div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Tổng lượt tải tuyệt đối theo kỳ (không chuẩn hóa)</h3>
+    <div class="chart-desc">Số tuyệt đối — chú ý Apr W1 và May W1 là 9 ngày; Apr W2 và May W2 là 7 ngày. Dùng để đối chiếu, KHÔNG so trực tiếp.</div>
+    <canvas id="chart-downloads-abs" height="110"></canvas>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>PoP % — May W1 vs Apr W1</h3>
+      <div class="chart-desc">Drop lớn nhất. Tất cả market −30% đến −36%.</div>
+      <canvas id="chart-pop-w1w1" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>PoP % — May W2 vs Apr W2</h3>
+      <div class="chart-desc">Drop giảm dần khi đối chiếu May W2 vs Apr W2. VN phục hồi tương đối.</div>
+      <canvas id="chart-pop-w2w2b" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Heatmap % Change — Daily Avg PoP</h3>
+    <div class="chart-desc">Màu đỏ = giảm, xanh lá = tăng. Đọc theo cột để so market, đọc theo hàng để so chiều so sánh.</div>
+    <div style="overflow-x:auto;">
+      <table class="data-table" style="margin-top:8px;">
+        <thead>
+          <tr>
+            <th>Chiều so sánh</th>
+            <th>TỔNG</th>
+            <th>JP 🇯🇵</th>
+            <th>TW 🇹🇼</th>
+            <th>VN 🇻🇳</th>
+            <th>ID 🇮🇩</th>
+            <th>US 🇺🇸</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>May W1 vs Apr W1</td>
+            <td class="neg">−31%</td>
+            <td class="neg">−36%</td>
+            <td class="neg">−36%</td>
+            <td class="neg">−30%</td>
+            <td class="neg">−33%</td>
+            <td class="neg">−10%</td>
+          </tr>
+          <tr>
+            <td>May W2 vs Apr W2</td>
+            <td class="neg">−19%</td>
+            <td class="neg">−27%</td>
+            <td class="neg">−27%</td>
+            <td class="neg">−13%</td>
+            <td class="neg">−24%</td>
+            <td style="color:var(--muted);">0%</td>
+          </tr>
+          <tr>
+            <td>May W2 vs May W1</td>
+            <td class="pos">+9%</td>
+            <td class="pos">+16%</td>
+            <td class="neg">−1%</td>
+            <td class="pos">+12%</td>
+            <td class="pos">+11%</td>
+            <td class="neg">−22%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-source">Tính từ daily avg (total ÷ số ngày trong kỳ)</div>
+  </div>
+
+  <div class="insight-box green">
+    <h4>📌 Quan sát về VN</h4>
+    <ul>
+      <li>VN giảm ít nhất cả 2 chiều (May W1: −30%, May W2: −13%) trong khi JP/TW −36%/−27%</li>
+      <li>May W2 VN đang phục hồi +12% so với May W1 — tín hiệu VN JLPT registration đang ở đỉnh</li>
+      <li>Nếu May W3 VN tiếp tục tăng → xác nhận hypothesis seasonality JLPT (VN đăng ký tháng 5–6)</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ══════════════ TAB 3: IMPRESSION & FUNNEL ══════════════ -->
+<div class="tab-pane" id="tab-funnel">
+
+  <div class="data-gap">
+    ⚠️ <strong>Data Gap:</strong> Impression/PPV tháng 5 chưa có (Analytics API key 403 Forbidden — thiếu permission "Analytics"). Dữ liệu April chỉ có đến ngày 11/4. March 2026 là baseline gần nhất đầy đủ per market.
+  </div>
+
+  <div class="chart-card">
+    <h3>April 2026 — Impression Daily (Global, 11 ngày có dữ liệu)</h3>
+    <div class="chart-desc">Impression toàn cầu giảm rõ rệt trong nội bộ tháng 4: từ đỉnh Chủ nhật 5/4 (37,648) xuống 18,444 vào 11/4. Sau đó không có data. Đây là tín hiệu visibility đang giảm trước khi bước vào tháng 5.</div>
+    <div class="chart-wrap">
+      <canvas id="chart-impression-april" height="120"></canvas>
+    </div>
+    <div class="chart-source">Nguồn: <a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Impression/Impression_iOS_Total_2026-04.csv">Impression_iOS_Total_2026-04.csv</a></div>
+  </div>
+
+  <div class="section-title">Baseline Funnel — Tháng 3/2026 (per market)</div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>Impression tháng 3/2026 theo Market</h3>
+      <div class="chart-desc">VN và JP chiếm phần lớn impression. ID thấp nhất tuyệt đối nhưng CR cao nhất.</div>
+      <canvas id="chart-imp-market" height="200"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Conversion Rate Imp→Install (tháng 3)</h3>
+      <div class="chart-desc">ID và VN có CR cao nhất — ít cạnh tranh hơn hoặc intent người dùng mạnh hơn. JP/TW/US thấp hơn.</div>
+      <canvas id="chart-cr-market" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Funnel đầy đủ — Impression → PPV → Install (tháng 3/2026)</h3>
+    <div class="chart-desc">Stacked bar cho thấy tỷ lệ drop-off ở mỗi bước. Lưu ý: Install > PPV là bình thường trên iOS (user có thể "Get" từ kết quả tìm kiếm mà không vào product page).</div>
+    <canvas id="chart-funnel-full" height="130"></canvas>
+    <div class="chart-source">Nguồn: <a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Impression/">ASC Q1-2026 Impression/PPV/Install per market</a></div>
+  </div>
+
+  <table class="data-table" style="margin-bottom:18px;">
+    <thead>
+      <tr>
+        <th>Market</th>
+        <th>Impression (T3)</th>
+        <th>PPV (T3)</th>
+        <th>Install (T3)</th>
+        <th>Imp→PPV%</th>
+        <th>Imp→Install%</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>JP 🇯🇵</td><td>173,645</td><td>7,502</td><td>11,299</td><td class="neutral">4.3%</td><td class="neutral">6.5%</td></tr>
+      <tr><td>TW 🇹🇼</td><td>84,775</td><td>8,203</td><td>4,798</td><td class="neutral">9.7%</td><td class="neutral">5.7%</td></tr>
+      <tr><td>VN 🇻🇳</td><td>149,549</td><td>8,397</td><td>15,074</td><td class="pos">5.6%</td><td class="pos">10.1%</td></tr>
+      <tr><td>ID 🇮🇩</td><td>23,993</td><td>3,059</td><td>3,334</td><td class="pos">12.7%</td><td class="pos">13.9%</td></tr>
+      <tr><td>US 🇺🇸</td><td>19,069</td><td>870</td><td>797</td><td class="neg">4.6%</td><td class="neg">4.2%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="insight-box yellow">
+    <h4>⚠️ Lưu ý về CR tháng 4 vs tháng 3</h4>
+    <ul>
+      <li>CR global April 1–9: <strong>4.27%</strong> (Impression 277,710 → Install 11,845)</li>
+      <li>Thấp hơn baseline tháng 3: JP 6.5%, VN 10.1% — gợi ý listing quality giảm hoặc ranking position thấp hơn</li>
+      <li>Khi ranking thấp hơn → user tìm thấy app ở vị trí thấp → ít click hơn → CR giảm dù nội dung listing chưa thay đổi</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ══════════════ TAB 4: YoY ══════════════ -->
+<div class="tab-pane" id="tab-yoy">
+
+  <div class="data-gap">
+    ⚠️ <strong>Lưu ý so sánh:</strong> 2025 = store-attributed install (4 nguồn, gồm cả re-download qua product page). 2026 = 1F new downloads only. Hai metrics <em>không</em> so sánh trực tiếp. Dùng để đánh giá hướng, không dùng để tính % YoY chính xác.
+  </div>
+
+  <div class="chart-card">
+    <h3>YoY — Tổng 3 market chính (JP + TW + VN)</h3>
+    <div class="chart-desc">Gap tuyệt đối giữa 2025 và 2026 đang duy trì hoặc mở rộng từ Apr sang May. Cả hai metrics đồng thuận hướng giảm — nhưng không tính được % chính xác vì metric khác nhau.</div>
+    <canvas id="chart-yoy-total" height="130"></canvas>
+  </div>
+
+  <div class="chart-grid-2">
+    <div class="chart-card">
+      <h3>JP — Store-attributed 2025 vs 1F 2026</h3>
+      <canvas id="chart-yoy-jp" height="220"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>VN — Store-attributed 2025 vs 1F 2026</h3>
+      <canvas id="chart-yoy-vn" height="220"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>TW — Store-attributed 2025 vs 1F 2026</h3>
+    <div class="chart-desc">TW giảm mạnh nhất — gap 2025 vs 2026 mở rộng liên tục từ Apr sang May.</div>
+    <canvas id="chart-yoy-tw" height="100"></canvas>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Period</th>
+        <th>JP 2025*</th>
+        <th>TW 2025*</th>
+        <th>VN 2025*</th>
+        <th>Tổng 3TT 2025*</th>
+        <th>Tổng 3TT 2026**</th>
+        <th>Gap</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Apr W1 (1–9)</td><td>3,495</td><td>2,462</td><td>5,377</td><td>11,334</td><td>5,089</td><td class="neg">−6,245</td></tr>
+      <tr><td>Apr W2 (10–16)</td><td>3,151</td><td>2,046</td><td>4,581</td><td>9,778</td><td>3,680</td><td class="neg">−6,098</td></tr>
+      <tr><td>May W1 (1–9)</td><td>3,442</td><td>1,686</td><td>5,145</td><td>10,273</td><td>3,377</td><td class="neg">−6,896</td></tr>
+      <tr><td>May W2 (10–16)</td><td>3,023</td><td>1,314</td><td>4,494</td><td>8,831</td><td>2,907</td><td class="neg">−5,924</td></tr>
+    </tbody>
+  </table>
+  <div style="font-size:10px;color:var(--muted);margin-top:8px;">* 2025 = store-attributed install (new + re-download via product page) | ** 2026 = 1F new downloads only</div>
+
+  <div class="insight-box red" style="margin-top:18px;">
+    <h4>📉 YoY Context</h4>
+    <ul>
+      <li>Gap 2025→2026 <strong>duy trì ổn định</strong> khoảng 6,000–7,000 downloads/kỳ (3 market)</li>
+      <li>Cả hai metrics đồng thuận: trend đang đi xuống so với 2025</li>
+      <li>Nhưng một phần gap do metric khác nhau — 1F loại trừ re-download (vốn chiếm tỷ lệ đáng kể trong store-attributed 2025)</li>
+      <li>Nếu có store-attributed 2026, gap thực có thể hẹp hơn</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ══════════════ TAB 5: ROOT CAUSE ══════════════ -->
+<div class="tab-pane" id="tab-rootcause">
+
+  <div class="section-title">Phân tích Nguyên nhân — 3 Giả thuyết</div>
+
+  <div class="chart-grid-2" style="margin-bottom:0;">
+    <div>
+
+      <div class="hypothesis-card likely">
+        <div class="hyp-header">
+          <span class="hyp-badge likely">🟡 Likely</span>
+          <span class="hyp-title">H1 — Bình thường hóa sau đăng ký JLPT</span>
+        </div>
+        <div class="hyp-body">
+          Người dùng JP/TW đã chọn app khi đăng ký thi (tháng 3–4). Tháng 5 họ chuyển sang <em>học</em>, không <em>tìm app mới</em>. Đây là seasonal normalization, không phải crisis.
+        </div>
+        <div class="hyp-evidence">
+          <strong>Bằng chứng hỗ trợ:</strong><br>
+          • VN (đăng ký muộn hơn, T5–T6) giảm ít nhất và đang phục hồi<br>
+          • JP/TW (đăng ký sớm hơn) giảm nhiều nhất<br>
+          • KB xác nhận: "T4–T6 là organic peak cho JLPT July prep"
+        </div>
+        <div class="conf-row">
+          <span class="conf-label">Confidence</span>
+          <div class="conf-bar-wrap"><div class="conf-bar" style="width:70%;background:var(--yellow);"></div></div>
+          <span style="font-size:11px;color:var(--muted);">70%</span>
+        </div>
+        <div class="hyp-verify"><strong>Cần verify:</strong> Google Trends "jlpt" + "mazii" tháng 4–5; so sánh pattern kỳ thi December</div>
+      </div>
+
+      <div class="hypothesis-card likely">
+        <div class="hyp-header">
+          <span class="hyp-badge likely">🟡 Likely</span>
+          <span class="hyp-title">H2 — Impression/Ranking bị ảnh hưởng</span>
+        </div>
+        <div class="hyp-body">
+          Impression đã giảm −35% trong nội bộ tháng 4 (ngày 1–9 vs ngày 10–11). Trend Q1 cũng giảm dần: Jan 281K → Feb 187K (−34%) → Mar 174K (−7%). Nếu trend này tiếp tục sang tháng 5, visibility đang xuống thấp.
+        </div>
+        <div class="hyp-evidence">
+          <strong>Bằng chứng hỗ trợ:</strong><br>
+          • Impression Apr 1–9: 30,857/ngày vs Apr 10–11: 20,125/ngày (−35%)<br>
+          • CR April 4.27% thấp hơn baseline March 6.5%–10.1%<br>
+          • Q1 impression trend giảm đều 3 tháng liên tiếp
+        </div>
+        <div class="conf-row">
+          <span class="conf-label">Confidence</span>
+          <div class="conf-bar-wrap"><div class="conf-bar" style="width:65%;background:var(--yellow);"></div></div>
+          <span style="font-size:11px;color:var(--muted);">65%</span>
+        </div>
+        <div class="hyp-verify"><strong>Cần verify:</strong> Keyword ranking JLPT core (jlpt, japanese dictionary, kanji, n3, n2) tại JP + TW qua Sensor Tower / MobileAction</div>
+      </div>
+
+      <div class="hypothesis-card assumption">
+        <div class="hyp-header">
+          <span class="hyp-badge assumption">⚠️ Assumption</span>
+          <span class="hyp-title">H3 — Đối thủ AI mới chiếm keyword traffic</span>
+        </div>
+        <div class="hyp-body">
+          JLPT AI Sensei và các AI-based Japanese apps đang scale nhanh. Nếu họ optimize ASO aggressive hoặc chạy ASA mạnh → chiếm keyword ranking → impression Mazii giảm dù demand thực tế không giảm.
+        </div>
+        <div class="hyp-evidence">
+          <strong>Bằng chứng gián tiếp:</strong><br>
+          • KB ghi nhận JLPT AI Sensei là new entrant đang scale<br>
+          • CR thấp hơn baseline → có thể do ranking position thấp hơn<br>
+          • Chưa có data competitor download rank tháng 4–5
+        </div>
+        <div class="conf-row">
+          <span class="conf-label">Confidence</span>
+          <div class="conf-bar-wrap"><div class="conf-bar" style="width:30%;background:var(--muted);"></div></div>
+          <span style="font-size:11px;color:var(--muted);">30%</span>
+        </div>
+        <div class="hyp-verify"><strong>Cần verify:</strong> Sensor Tower Market Share JP iOS tháng 4–5 — download rank JLPT AI Sensei</div>
+      </div>
+
+    </div>
+
+    <div>
+      <div class="chart-card">
+        <h3>Confidence Matrix</h3>
+        <canvas id="chart-confidence" height="200"></canvas>
+      </div>
+
+      <div class="chart-card" style="margin-top:0;">
+        <h3>Priority Action Matrix</h3>
+        <div class="chart-desc">Việc cần làm theo mức độ ưu tiên để verify từng hypothesis.</div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Action</th><th>Ưu tiên</th><th>Verify H</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Export ASC App Analytics → Impression/PPV T4+T5</td>
+              <td style="color:var(--red);font-weight:700;">Cao</td>
+              <td>H2</td>
+            </tr>
+            <tr>
+              <td>Export Android Play Console T4+T5</td>
+              <td style="color:var(--red);font-weight:700;">Cao</td>
+              <td>H1, H2</td>
+            </tr>
+            <tr>
+              <td>Keyword ranking audit JP+TW (JLPT core)</td>
+              <td style="color:var(--yellow);font-weight:700;">Trung bình</td>
+              <td>H2, H3</td>
+            </tr>
+            <tr>
+              <td>Sensor Tower competitor rank T4–5</td>
+              <td style="color:var(--yellow);font-weight:700;">Trung bình</td>
+              <td>H3</td>
+            </tr>
+            <tr>
+              <td>Google Trends "jlpt" + "mazii" T4–5</td>
+              <td style="color:var(--muted);font-weight:700;">Thấp</td>
+              <td>H1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="insight-box">
+        <h4>💡 Kết luận tạm</h4>
+        <ul>
+          <li><strong>Nhiều khả năng là H1 + H2 kết hợp</strong></li>
+          <li>H1 giải thích tại sao VN giảm ít hơn JP/TW</li>
+          <li>H2 giải thích tại sao impression đã drop trong nội bộ Apr trước khi bước vào tháng 5</li>
+          <li>H3 cần data — ưu tiên sau khi có H2 xác nhận</li>
+          <li><strong>Nếu May W3 JP không phục hồi:</strong> ưu tiên H2 — ASO audit ngay</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════ TAB 6: DATA ══════════════ -->
+<div class="tab-pane" id="tab-data">
+
+  <div class="section-title">Nguồn dữ liệu đã sử dụng</div>
+
+  <table class="data-table" style="margin-bottom:24px;">
+    <thead>
+      <tr>
+        <th style="text-align:left;">File</th>
+        <th style="text-align:left;">Metric</th>
+        <th style="text-align:left;">Period</th>
+        <th style="text-align:left;">Trạng thái</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Install/Install_iOS_BySource_2026-04.csv" style="color:var(--blue);text-decoration:none;">Install_iOS_BySource_2026-04.csv</a></td>
+        <td>Install by source (Apr 1–11)</td>
+        <td>Apr 1–11</td>
+        <td style="color:var(--green);font-weight:700;">✓ Có</td>
+      </tr>
+      <tr>
+        <td><a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Impression/Impression_iOS_Total_2026-04.csv" style="color:var(--blue);text-decoration:none;">Impression_iOS_Total_2026-04.csv</a></td>
+        <td>Global impression daily</td>
+        <td>Apr 1–11</td>
+        <td style="color:var(--green);font-weight:700;">✓ Có</td>
+      </tr>
+      <tr>
+        <td><a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Impression/" style="color:var(--blue);text-decoration:none;">Impression_iOS_*_2025_Q1-2026.csv</a></td>
+        <td>Impression per market (4 sources)</td>
+        <td>Q1 → Mar 31</td>
+        <td style="color:var(--green);font-weight:700;">✓ Có</td>
+      </tr>
+      <tr>
+        <td><a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/ProductPageView/" style="color:var(--blue);text-decoration:none;">ProductPageView_iOS_*_2025_Q1-2026.csv</a></td>
+        <td>PPV per market (4 sources)</td>
+        <td>Q1 → Mar 31</td>
+        <td style="color:var(--green);font-weight:700;">✓ Có</td>
+      </tr>
+      <tr>
+        <td><a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Install/" style="color:var(--blue);text-decoration:none;">Install_iOS_*_2025_Q1-2026.csv</a></td>
+        <td>Install per market (4 sources)</td>
+        <td>Q1 → Mar 31</td>
+        <td style="color:var(--green);font-weight:700;">✓ Có</td>
+      </tr>
+      <tr>
+        <td>ASC Sales Report API — 1F type</td>
+        <td>New first-time downloads per market</td>
+        <td>Apr 1 – May 16</td>
+        <td style="color:var(--green);font-weight:700;">✓ Có (via MCP)</td>
+      </tr>
+      <tr>
+        <td>Impression/PPV tháng 4 (ngày 12+) và tháng 5</td>
+        <td>Impression, PPV đầy đủ</td>
+        <td>Apr 12 – May 16</td>
+        <td style="color:var(--red);font-weight:700;">✗ Thiếu (403)</td>
+      </tr>
+      <tr>
+        <td>Android Play Console</td>
+        <td>Store visitors, installs, CR</td>
+        <td>Apr–May 2026</td>
+        <td style="color:var(--red);font-weight:700;">✗ Thiếu</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-title">Giới hạn phân tích</div>
+  <table class="data-table">
+    <thead>
+      <tr><th style="text-align:left;">Metric</th><th style="text-align:left;">Khả dụng</th><th style="text-align:left;">Không có</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>iOS new downloads (1F)</td><td style="color:var(--green);font-weight:700;">Apr 1 – May 16 per market ✓</td><td>—</td></tr>
+      <tr><td>iOS Impression (global)</td><td style="color:var(--green);font-weight:700;">Apr 1–11 ✓</td><td style="color:var(--red);">Apr 12+ và toàn bộ May</td></tr>
+      <tr><td>iOS PPV</td><td style="color:var(--green);font-weight:700;">Đến hết Mar 2026 per market ✓</td><td style="color:var(--red);">Apr/May 2026</td></tr>
+      <tr><td>iOS Install (store-attributed)</td><td style="color:var(--green);font-weight:700;">Apr 1–11 ✓</td><td style="color:var(--red);">Apr 12+ và May</td></tr>
+      <tr><td>Android (Play Console)</td><td style="color:var(--green);font-weight:700;">Đến hết Mar 2026 ✓</td><td style="color:var(--red);">Apr/May 2026 — DATA GAP</td></tr>
+      <tr><td>Analytics API (chi tiết)</td><td>—</td><td style="color:var(--red);">403 Forbidden — key thiếu permission</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <strong>Mazii iOS Store Performance — Apr–May 2026</strong> |
+  Report Date: 19/05/2026 |
+  Yêu cầu bởi: UA – TrungDT |
+  Phân tích bởi: Claude Code (Visualizer) |
+  Nguồn: <a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/">App Store Connect exports</a> + ASC Sales Report API |
+  <a href="../ASO/global_aso_ios_20260519_store-performance_2026-04_2026-05.md">📄 Xem báo cáo Markdown gốc</a>
+</div>
+
+<script>
+// ─── Color palette ───────────────────────────────────────────────────────────
+const C = {
+  blue:   '#1371E2',
+  red:    '#D9362A',
+  green:  '#31CC66',
+  yellow: '#FFB700',
+  purple: '#A252D5',
+  pink:   '#FF9BCB',
+  muted:  '#94a3b8',
+};
+const MARKETS = ['JP', 'TW', 'VN', 'ID', 'US'];
+const MARKET_COLORS = [C.blue, C.yellow, C.green, C.purple, C.pink];
+const PERIODS = ['Apr W1\n(1–9/4)', 'Apr W2\n(10–16/4)', 'May W1\n(1–9/5)', 'May W2\n(10–16/5)'];
+const PERIODS_SHORT = ['Apr W1', 'Apr W2', 'May W1', 'May W2'];
+
+// Daily avg data per market
+const DAILY_AVG = {
+  JP: [215, 216, 137, 158],
+  TW: [114,  98,  73,  72],
+  VN: [236, 212, 165, 185],
+  ID: [ 84,  82,  56,  62],
+  US: [ 20,  14,  18,  14],
+};
+const TOTAL_DAILY = [722, 667, 497, 543];
+
+const chartDefaults = {
+  font: { family: 'Montserrat', size: 11 },
+};
+Chart.defaults.font = chartDefaults.font;
+Chart.defaults.color = '#64748B';
+
+// ─── Helper ──────────────────────────────────────────────────────────────────
+function pct(a, b) { return (((b - a) / a) * 100).toFixed(1); }
+
+// ─── Overview: Total trend bar ────────────────────────────────────────────────
+new Chart(document.getElementById('chart-overview-total'), {
+  type: 'bar',
+  data: {
+    labels: PERIODS_SHORT,
+    datasets: [
+      { label: 'Daily Avg (tất cả)', data: TOTAL_DAILY,
+        backgroundColor: [C.blue, C.blue, C.red, '#3b89e7'],
+        borderRadius: 6, borderSkipped: false }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `${ctx.parsed.y} lượt/ngày` } }
+    },
+    scales: {
+      y: { beginAtZero: false, min: 400, grid: { color: '#f1f5f9' } },
+      x: { grid: { display: false } }
+    },
+    annotation: {}
+  }
+});
+
+// ─── PoP W2 vs W2 ────────────────────────────────────────────────────────────
+const popW2W2 = [-27, -27, -13, -24, 0];
+new Chart(document.getElementById('chart-pop-w2w2'), {
+  type: 'bar',
+  data: {
+    labels: MARKETS,
+    datasets: [{
+      label: 'May W2 vs Apr W2 (%)',
+      data: popW2W2,
+      backgroundColor: popW2W2.map(v => v < 0 ? C.red + 'CC' : C.green + 'CC'),
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.parsed.x}%` } } },
+    scales: {
+      x: { grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── Recovery ────────────────────────────────────────────────────────────────
+const recovery = [16, -1, 12, 11, -22];
+new Chart(document.getElementById('chart-recovery'), {
+  type: 'bar',
+  data: {
+    labels: MARKETS,
+    datasets: [{
+      label: 'May W2 vs May W1 (%)',
+      data: recovery,
+      backgroundColor: recovery.map(v => v >= 0 ? C.green + 'CC' : C.red + 'CC'),
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.parsed.x}%` } } },
+    scales: {
+      x: { grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── Downloads line ───────────────────────────────────────────────────────────
+new Chart(document.getElementById('chart-downloads-line'), {
+  type: 'line',
+  data: {
+    labels: PERIODS_SHORT,
+    datasets: MARKETS.map((m, i) => ({
+      label: m,
+      data: DAILY_AVG[m],
+      borderColor: MARKET_COLORS[i],
+      backgroundColor: MARKET_COLORS[i] + '20',
+      pointRadius: 5, pointHoverRadius: 7,
+      tension: 0.3, fill: false, borderWidth: 2.5,
+    }))
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'top' },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} /ngày` } }
+    },
+    scales: {
+      y: { beginAtZero: false, grid: { color: '#f1f5f9' }, ticks: { callback: v => v } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── Absolute totals ──────────────────────────────────────────────────────────
+const ABS_TOTAL = [6497, 4668, 4472, 3800];
+const ABS_DAYS  = [9, 7, 9, 7];
+new Chart(document.getElementById('chart-downloads-abs'), {
+  type: 'bar',
+  data: {
+    labels: PERIODS_SHORT.map((p, i) => `${p} (${ABS_DAYS[i]}d)`),
+    datasets: MARKETS.map((m, i) => ({
+      label: m,
+      data: [
+        DAILY_AVG[m][0]*9, DAILY_AVG[m][1]*7,
+        DAILY_AVG[m][2]*9, DAILY_AVG[m][3]*7
+      ],
+      backgroundColor: MARKET_COLORS[i],
+      borderRadius: 4,
+    }))
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      x: { stacked: true, grid: { display: false } },
+      y: { stacked: true, grid: { color: '#f1f5f9' } }
+    }
+  }
+});
+
+// ─── PoP W1 vs W1 ────────────────────────────────────────────────────────────
+const popW1W1 = [-36, -36, -30, -33, -10];
+new Chart(document.getElementById('chart-pop-w1w1'), {
+  type: 'bar',
+  data: {
+    labels: MARKETS,
+    datasets: [{
+      label: 'May W1 vs Apr W1 (%)',
+      data: popW1W1,
+      backgroundColor: C.red + 'BB',
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { ticks: { callback: v => v+'%' } }, y: { grid: { display: false } } }
+  }
+});
+
+// ─── PoP W2b ─────────────────────────────────────────────────────────────────
+new Chart(document.getElementById('chart-pop-w2w2b'), {
+  type: 'bar',
+  data: {
+    labels: MARKETS,
+    datasets: [{
+      label: 'May W2 vs Apr W2 (%)',
+      data: popW2W2,
+      backgroundColor: MARKETS.map((_, i) => MARKET_COLORS[i] + 'BB'),
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { ticks: { callback: v => v+'%' } }, y: { grid: { display: false } } }
+  }
+});
+
+// ─── Impression April daily ───────────────────────────────────────────────────
+const aprilDates = ['01/4','02/4','03/4','04/4','05/4','06/4','07/4','08/4','09/4','10/4','11/4'];
+const aprilImp   = [26637,32323,30106,31730,37648,35836,28361,28246,26823,21805,18444];
+const aprilColors = aprilImp.map((v, i) => i >= 9 ? C.red : (v === 37648 ? C.green : C.blue));
+
+new Chart(document.getElementById('chart-impression-april'), {
+  type: 'bar',
+  data: {
+    labels: aprilDates,
+    datasets: [{
+      label: 'Impression (Global)',
+      data: aprilImp,
+      backgroundColor: aprilColors,
+      borderRadius: 5,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `${ctx.parsed.y.toLocaleString()} impressions` } }
+    },
+    scales: {
+      y: { beginAtZero: false, min: 10000, grid: { color: '#f1f5f9' },
+           ticks: { callback: v => (v/1000).toFixed(0)+'K' } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── Impression by market (March) ─────────────────────────────────────────────
+new Chart(document.getElementById('chart-imp-market'), {
+  type: 'bar',
+  data: {
+    labels: ['JP','TW','VN','ID','US'],
+    datasets: [{
+      label: 'Impression T3/2026',
+      data: [173645, 84775, 149549, 23993, 19069],
+      backgroundColor: MARKET_COLORS,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.parsed.x.toLocaleString() } } },
+    scales: {
+      x: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000).toFixed(0)+'K' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── CR by market ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('chart-cr-market'), {
+  type: 'bar',
+  data: {
+    labels: ['JP','TW','VN','ID','US'],
+    datasets: [{
+      label: 'Imp→Install CR%',
+      data: [6.5, 5.7, 10.1, 13.9, 4.2],
+      backgroundColor: MARKET_COLORS,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true,
+    plugins: { legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.parsed.x + '%' } } },
+    scales: {
+      x: { grid: { color: '#f1f5f9' }, ticks: { callback: v => v+'%' } },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── Funnel full ──────────────────────────────────────────────────────────────
+new Chart(document.getElementById('chart-funnel-full'), {
+  type: 'bar',
+  data: {
+    labels: ['JP','TW','VN','ID','US'],
+    datasets: [
+      { label: 'Impression', data: [173645, 84775, 149549, 23993, 19069],
+        backgroundColor: C.blue+'44', borderRadius: 4 },
+      { label: 'PPV',        data: [7502, 8203, 8397, 3059, 870],
+        backgroundColor: C.yellow+'BB', borderRadius: 4 },
+      { label: 'Install',    data: [11299, 4798, 15074, 3334, 797],
+        backgroundColor: C.green+'BB', borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}` } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#f1f5f9' }, ticks: { callback: v => (v/1000).toFixed(0)+'K' } }
+    }
+  }
+});
+
+// ─── YoY total ───────────────────────────────────────────────────────────────
+const yoy2025 = [11334, 9778, 10273, 8831];
+const yoy2026 = [5089, 3680, 3377, 2907];
+new Chart(document.getElementById('chart-yoy-total'), {
+  type: 'bar',
+  data: {
+    labels: PERIODS_SHORT,
+    datasets: [
+      { label: '2025 (store-attributed, 3TT)', data: yoy2025,
+        backgroundColor: C.muted + '88', borderRadius: 5 },
+      { label: '2026 (1F new downloads, 3TT)', data: yoy2026,
+        backgroundColor: C.blue + 'CC', borderRadius: 5 },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}` } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#f1f5f9' } }
+    }
+  }
+});
+
+// ─── YoY per market ──────────────────────────────────────────────────────────
+const yoyJP2025 = [3495, 3151, 3442, 3023];
+const yoyJP2026 = [1936/9*9, 1510, 1234, 1108]; // abs totals: 1936 (9d), 1510 (7d), 1234 (9d), 1108 (7d)
+// Actually let's use the raw total numbers from the report
+const yoyJPAbs2025 = [3495,3151,3442,3023];
+const yoyJPAbs2026 = [1936,1510,1234,1108];
+const yoyTWAbs2025 = [2462,2046,1686,1314];
+const yoyTWAbs2026 = [1027,689,656,502];
+const yoyVNAbs2025 = [5377,4581,5145,4494];
+const yoyVNAbs2026 = [2126,1481,1487,1297];
+
+function makeYoYChart(id, label2025, label2026, data2025, data2026, color) {
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: {
+      labels: PERIODS_SHORT,
+      datasets: [
+        { label: '2025', data: data2025, backgroundColor: C.muted + '66', borderRadius: 4 },
+        { label: '2026', data: data2026, backgroundColor: color + 'BB', borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top' },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()}` } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { grid: { color: '#f1f5f9' } }
+      }
+    }
+  });
+}
+makeYoYChart('chart-yoy-jp', null, null, yoyJPAbs2025, yoyJPAbs2026, C.blue);
+makeYoYChart('chart-yoy-vn', null, null, yoyVNAbs2025, yoyVNAbs2026, C.green);
+makeYoYChart('chart-yoy-tw', null, null, yoyTWAbs2025, yoyTWAbs2026, C.yellow);
+
+// ─── Confidence radar ─────────────────────────────────────────────────────────
+new Chart(document.getElementById('chart-confidence'), {
+  type: 'radar',
+  data: {
+    labels: ['Data support', 'Market explain', 'Actionable', 'Verifiable', 'Cross-market'],
+    datasets: [
+      { label: 'H1 Seasonality', data: [70,85,40,60,80],
+        borderColor: C.yellow, backgroundColor: C.yellow+'22', pointBackgroundColor: C.yellow },
+      { label: 'H2 Impression', data: [65,60,85,80,55],
+        borderColor: C.blue, backgroundColor: C.blue+'22', pointBackgroundColor: C.blue },
+      { label: 'H3 Competitor', data: [25,50,70,55,45],
+        borderColor: C.muted, backgroundColor: C.muted+'22', pointBackgroundColor: C.muted },
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom', labels: { font: { size: 10 } } } },
+    scales: { r: { beginAtZero: true, max: 100, ticks: { display: false }, grid: { color: '#e2e8f0' } } }
+  }
+});
+
+// ─── Tab switching ────────────────────────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>

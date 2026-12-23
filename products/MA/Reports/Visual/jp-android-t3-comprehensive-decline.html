@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazii Android Japan — Comprehensive Decline Analysis T3/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+:root {
+  --blue: #1371E2;
+  --blue-light: #DBEAFE;
+  --red: #D9362A;
+  --red-light: #FEE2E2;
+  --yellow: #FFB700;
+  --yellow-light: #FEF3C7;
+  --green: #31CC66;
+  --green-light: #DCFCE7;
+  --purple: #A252D5;
+  --purple-light: #F3E8FF;
+  --black: #1B1B1A;
+  --bg: #F5F7FA;
+  --card-bg: #FFFFFF;
+  --border: #E2E8F0;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--black);
+  line-height: 1.6;
+  padding: 0;
+}
+.container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--purple) 0%, var(--blue) 100%);
+  color: white;
+  padding: 48px 0;
+  margin-bottom: 32px;
+}
+.header .container { padding-top: 0; padding-bottom: 0; }
+.header h1 { font-size: 30px; font-weight: 900; margin-bottom: 6px; letter-spacing: -0.5px; }
+.header .subtitle { font-size: 16px; opacity: 0.9; font-weight: 600; }
+.header .sub2 { font-size: 14px; opacity: 0.7; font-weight: 500; margin-top: 4px; }
+.meta-row {
+  display: flex; flex-wrap: wrap; gap: 24px; margin-top: 18px;
+  font-size: 13px; opacity: 0.8;
+}
+.meta-row span { display: flex; align-items: center; gap: 6px; }
+
+/* Warning Banner */
+.warning-banner {
+  background: linear-gradient(90deg, #FEF3C7, #FFFBEB);
+  border: 2px solid var(--yellow);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.warning-banner .icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+.warning-banner .content h3 { font-size: 14px; font-weight: 700; color: #92400E; margin-bottom: 4px; }
+.warning-banner .content p { font-size: 13px; color: #78350F; line-height: 1.5; }
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.kpi-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+}
+.kpi-card.red::before { background: var(--red); }
+.kpi-card.green::before { background: var(--green); }
+.kpi-card.yellow::before { background: var(--yellow); }
+.kpi-card.blue::before { background: var(--blue); }
+.kpi-card.purple::before { background: var(--purple); }
+.kpi-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-secondary); font-weight: 600; margin-bottom: 8px; }
+.kpi-card .current { font-size: 26px; font-weight: 800; color: var(--black); }
+.kpi-card .previous { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+.kpi-card .deltas { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.kpi-card .delta { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 20px; display: inline-block; }
+.delta-neg { background: #FEE2E2; color: var(--red); }
+.delta-pos { background: #DCFCE7; color: #16A34A; }
+.delta-neutral { background: #F1F5F9; color: var(--text-secondary); }
+
+/* Section */
+.section {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.section h2 {
+  font-size: 18px; font-weight: 700; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section h2 .badge {
+  font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-red { background: var(--red-light); color: var(--red); }
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+.badge-yellow { background: var(--yellow-light); color: #B45309; }
+.badge-green { background: var(--green-light); color: #16A34A; }
+.badge-purple { background: var(--purple-light); color: var(--purple); }
+
+.chart-container { position: relative; width: 100%; margin: 16px 0; }
+.chart-container canvas { width: 100% !important; }
+
+/* Findings */
+.findings-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.finding-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+  background: #FAFBFC;
+}
+.finding-item .num {
+  font-size: 13px; font-weight: 800; width: 32px; height: 32px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; color: white;
+}
+.finding-item .text { font-size: 13px; line-height: 1.6; font-weight: 500; }
+.finding-item .text strong { font-weight: 700; }
+
+/* Tables */
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+.data-table thead th {
+  background: var(--blue);
+  color: white;
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.data-table thead th:first-child { border-radius: 8px 0 0 0; }
+.data-table thead th:last-child { border-radius: 0 8px 0 0; }
+.data-table tbody td {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+}
+.data-table tbody tr:hover { background: #F8FAFC; }
+.data-table .brand-row td { background: #EFF6FF; }
+.data-table .generic-row td { background: #FFF7ED; }
+.data-table .num-cell { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table .neg { color: var(--red); font-weight: 600; }
+.data-table .pos { color: #16A34A; font-weight: 600; }
+
+/* Root Cause Cards */
+.rc-grid { display: grid; gap: 14px; }
+.rc-card {
+  padding: 18px 20px;
+  border-radius: 10px;
+  border-left: 5px solid;
+  background: #FAFBFC;
+}
+.rc-card.critical { border-color: var(--red); }
+.rc-card.warning { border-color: var(--yellow); }
+.rc-card.info { border-color: var(--green); }
+.rc-card .rc-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.rc-card .rc-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+/* Action Cards */
+.action-grid { display: grid; gap: 12px; }
+.action-card {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 16px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: white;
+}
+.action-card .priority {
+  font-size: 12px; font-weight: 800; padding: 4px 12px;
+  border-radius: 6px; flex-shrink: 0; letter-spacing: 0.3px;
+}
+.p0 { background: var(--red); color: white; }
+.p1 { background: var(--yellow); color: #1B1B1A; }
+.p2 { background: var(--blue); color: white; }
+.action-card .action-text { font-size: 13px; line-height: 1.5; }
+.action-card .action-text strong { font-weight: 700; }
+.action-card .action-meta { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+/* Counter signals */
+.counter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.counter-card {
+  background: linear-gradient(135deg, #F0FDF4, #DCFCE7);
+  border: 1px solid #BBF7D0;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+.counter-card .metric { font-size: 28px; font-weight: 800; color: #16A34A; }
+.counter-card .desc { font-size: 12px; font-weight: 600; color: #15803D; margin-top: 4px; }
+.counter-card .detail { font-size: 11px; color: #166534; margin-top: 6px; }
+
+/* Two column layout */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 32px 24px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.footer a { color: var(--blue); text-decoration: none; }
+
+/* Scrollable table */
+.table-scroll { overflow-x: auto; }
+
+/* Annotation */
+.annotation-note {
+  font-size: 12px; color: var(--text-secondary); margin-top: 8px;
+  padding: 10px 14px; background: #F8FAFC; border-radius: 8px;
+  border-left: 3px solid var(--yellow);
+}
+</style>
+</head>
+<body>
+
+<!-- 1. HEADER -->
+<div class="header">
+  <div class="container">
+    <h1>Comprehensive Decline Analysis</h1>
+    <div class="subtitle">Mazii · Android · Japan — T3/2026</div>
+    <div class="sub2">User giảm −31.5% YoY, Revenue giảm −55.6% YoY — Generic keyword visibility collapse + RU churn</div>
+    <div class="meta-row">
+      <span>Report Date: 14/04/2026</span>
+      <span>Period: T3/2026 vs T3/2025 (YoY) + T2 → T3 (PoP)</span>
+      <span>Scope: Mazii · Android · Japan</span>
+      <span>Yêu cầu bởi: UA - TrungDT</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- 2. DATA GAP WARNING -->
+<div class="warning-banner">
+  <div class="icon">&#9888;</div>
+  <div class="content">
+    <h3>Data Gap: Google Play methodology change 13/03/2026</h3>
+    <p>Google Play thay đổi cách tính Visitors/Installs từ 13/03/2026. Một phần decline có thể do thay đổi cách đếm, không phải suy giảm thực tế. Cần cross-check với Adjust/Firebase để quantify. Confidence: Assumption. Estimated contribution: ~10%.</p>
+  </div>
+</div>
+
+<!-- 3. KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi-card red">
+    <div class="label">User Tổng</div>
+    <div class="current">13,749</div>
+    <div class="previous">T3/25: 20,076</div>
+    <div class="deltas">
+      <span class="delta delta-neg">YoY −31.5%</span>
+      <span class="delta delta-neg">PoP −10.4%</span>
+    </div>
+  </div>
+  <div class="kpi-card red">
+    <div class="label">User Organic</div>
+    <div class="current">6,847</div>
+    <div class="previous">T3/25: 13,161</div>
+    <div class="deltas">
+      <span class="delta delta-neg">YoY −48.0%</span>
+      <span class="delta delta-neg">PoP −18.7%</span>
+    </div>
+  </div>
+  <div class="kpi-card red">
+    <div class="label">Returning User</div>
+    <div class="current">7,921</div>
+    <div class="previous">T3/25: 11,418</div>
+    <div class="deltas">
+      <span class="delta delta-neg">YoY −30.6%</span>
+      <span class="delta delta-neg">PoP −12.7%</span>
+    </div>
+  </div>
+  <div class="kpi-card red">
+    <div class="label">Revenue (M VND)</div>
+    <div class="current">166.8</div>
+    <div class="previous">T3/25: 375.7</div>
+    <div class="deltas">
+      <span class="delta delta-neg">YoY −55.6%</span>
+      <span class="delta delta-pos">PoP +1.3%</span>
+    </div>
+  </div>
+  <div class="kpi-card yellow">
+    <div class="label">Store CR</div>
+    <div class="current">22.97%</div>
+    <div class="previous">T3/25: 26.90% · Peer: 49.8%</div>
+    <div class="deltas">
+      <span class="delta delta-neg">YoY −3.92pp</span>
+      <span class="delta delta-neg">Gap −27pp vs Peer</span>
+    </div>
+  </div>
+  <div class="kpi-card green">
+    <div class="label">ARPPU (Counter-signal)</div>
+    <div class="current">14,042</div>
+    <div class="previous">T3/25: 13,023</div>
+    <div class="deltas">
+      <span class="delta delta-pos">YoY +7.8%</span>
+      <span class="delta delta-pos">PoP +2.7%</span>
+    </div>
+  </div>
+</div>
+
+<!-- 4. KEY FINDINGS -->
+<div class="section">
+  <h2>Key Findings <span class="badge badge-red">7 Root Causes</span></h2>
+  <div class="findings-grid">
+    <div class="finding-item">
+      <div class="num" style="background:var(--red);">1</div>
+      <div class="text"><strong>Returning User sụt −30.6% YoY</strong>, giảm ~1,000 RU/tháng liên tục T1 → T3 — signal retention/product, không phải UA</div>
+    </div>
+    <div class="finding-item">
+      <div class="num" style="background:var(--red);">2</div>
+      <div class="text"><strong>Generic keyword visibility collapse −85% to −95%</strong> — mất organic discovery, ASO metadata quá yếu</div>
+    </div>
+    <div class="finding-item">
+      <div class="num" style="background:var(--yellow);">3</div>
+      <div class="text"><strong>Release instability cuối T3</strong> — v6.8.0 pause + 2 hotfix, W4-W5 visitors −15% vs W1-W3</div>
+    </div>
+    <div class="finding-item">
+      <div class="num" style="background:var(--yellow);">4</div>
+      <div class="text"><strong>Google Play methodology change 13/03</strong> — confounding factor, 1 phần decline có thể do đổi cách đếm</div>
+    </div>
+    <div class="finding-item">
+      <div class="num" style="background:var(--yellow);">5</div>
+      <div class="text"><strong>Store CR gap mở rộng 27pp vs peer</strong> — listing chưa thuyết phục, "Contains ads" 44% negative reviews</div>
+    </div>
+    <div class="finding-item">
+      <div class="num" style="background:var(--yellow);">6</div>
+      <div class="text"><strong>Admob −64% → vicious cycle</strong> (revenue giảm → invest giảm → user giảm)</div>
+    </div>
+    <div class="finding-item">
+      <div class="num" style="background:var(--green);">7</div>
+      <div class="text"><strong>Explore anomaly +442% visitors nhưng −50% installs</strong> → sai audience, possible ranking penalty</div>
+    </div>
+  </div>
+</div>
+
+<!-- 5. CHART: User Composition -->
+<div class="section">
+  <h2>User Composition T1 → T3/2026 <span class="badge badge-blue">Stacked Bar + RU Line</span></h2>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Organic share thu hẹp từ 65.6% (T3/25) → 49.8% (T3/26). Ads hiện chiếm 50% user base. RU giảm đều ~1,000/tháng.</p>
+  <div class="chart-container" style="height:380px;">
+    <canvas id="chartUserComp"></canvas>
+  </div>
+</div>
+
+<!-- 6. CHART: Keyword Waterfall -->
+<div class="section">
+  <h2>Keyword Visibility — Brand vs Generic <span class="badge badge-red">Critical</span></h2>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Brand keywords ổn định hoặc tăng. Generic keywords sụp đổ −80% đến −95%. Đây là nguyên nhân chính mất organic traffic.</p>
+  <div class="chart-container" style="height:480px;">
+    <canvas id="chartKeyword"></canvas>
+  </div>
+</div>
+
+<!-- 7. CHART: Store Weekly -->
+<div class="section">
+  <h2>Store Performance Weekly T3/2026 <span class="badge badge-yellow">Release Impact</span></h2>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">W4-W5 visitors giảm rõ rệt sau v6.8.0 pause ngày 26/03. CR dao động 22.4%–24.3%.</p>
+  <div class="chart-container" style="height:360px;">
+    <canvas id="chartStoreWeekly"></canvas>
+  </div>
+  <div class="annotation-note">
+    <strong>Event:</strong> 26/03 v6.8.0 PAUSED → v6.8.1 → v6.8.2 hotfix. Visitors dropped to 588 that day. W4-W5 visitors thấp hơn ~15% so với W1-W3.
+  </div>
+</div>
+
+<!-- 8. CHART: CR Gap with Peers -->
+<div class="two-col">
+<div class="section">
+  <h2>CR Gap vs Peers <span class="badge badge-red">Gap mở rộng</span></h2>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Gap từ −17pp → −27pp trong 12 tháng.</p>
+  <div class="chart-container" style="height:320px;">
+    <canvas id="chartCRGap"></canvas>
+  </div>
+</div>
+
+<!-- 9. CHART: Revenue Structure -->
+<div class="section">
+  <h2>Revenue Structure <span class="badge badge-purple">Mix Shift</span></h2>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Admob giảm từ 60% → 49% share. Mobile tăng từ 26% → 32%.</p>
+  <div class="chart-container" style="height:320px;">
+    <canvas id="chartRevenue"></canvas>
+  </div>
+</div>
+</div>
+
+<!-- 10. CHART: Contribution Doughnut -->
+<div class="two-col">
+<div class="section">
+  <h2>Contribution Breakdown <span class="badge badge-blue">Root Cause Weight</span></h2>
+  <div class="chart-container" style="height:320px;">
+    <canvas id="chartContribution"></canvas>
+  </div>
+</div>
+
+<!-- Explore Anomaly mini -->
+<div class="section">
+  <h2>Explore Anomaly <span class="badge badge-green">Global, not JP-specific</span></h2>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:12px;">Explore visitors x5.4 nhưng installs −50%. CR collapse từ 25.9% → 2.4%.</p>
+  <div class="chart-container" style="height:320px;">
+    <canvas id="chartExplore"></canvas>
+  </div>
+</div>
+</div>
+
+<!-- 11. TABLE: Keyword Detail -->
+<div class="section">
+  <h2>Keyword Detail — T3/2026 <span class="badge badge-blue">Brand vs Generic</span></h2>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Keyword</th>
+          <th>Type</th>
+          <th style="text-align:right">Visitors</th>
+          <th style="text-align:right">Thay đổi Visitors</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="brand-row">
+          <td><strong>mazii</strong></td><td>Brand</td>
+          <td class="num-cell">26,954</td><td class="num-cell pos">+11.1%</td>
+        </tr>
+        <tr class="brand-row">
+          <td>mazi</td><td>Brand typo</td>
+          <td class="num-cell">4,222</td><td class="num-cell neg">−10.4%</td>
+        </tr>
+        <tr class="brand-row">
+          <td>mazii app</td><td>Brand</td>
+          <td class="num-cell">2,587</td><td class="num-cell neg">−19.8%</td>
+        </tr>
+        <tr class="brand-row">
+          <td>mazzi</td><td>Brand typo</td>
+          <td class="num-cell">1,845</td><td class="num-cell pos">+14.8%</td>
+        </tr>
+        <tr class="brand-row">
+          <td>mazii japanese</td><td>Brand</td>
+          <td class="num-cell">995</td><td class="num-cell pos">+101.0%</td>
+        </tr>
+        <tr class="generic-row">
+          <td>辞書</td><td>Generic</td>
+          <td class="num-cell">1,740</td><td class="num-cell neg">−92.0%</td>
+        </tr>
+        <tr class="generic-row">
+          <td>国語辞典</td><td>Generic</td>
+          <td class="num-cell">917</td><td class="num-cell neg">−80.6%</td>
+        </tr>
+        <tr class="generic-row">
+          <td>japanese dictionary</td><td>Generic</td>
+          <td class="num-cell">639</td><td class="num-cell neg">−91.6%</td>
+        </tr>
+        <tr class="generic-row">
+          <td>国語辞典 無料</td><td>Generic</td>
+          <td class="num-cell">401</td><td class="num-cell neg">−95.4%</td>
+        </tr>
+        <tr class="generic-row">
+          <td>辞書アプリ 無料</td><td>Generic</td>
+          <td class="num-cell">372</td><td class="num-cell neg">−95.2%</td>
+        </tr>
+        <tr class="generic-row">
+          <td>日語</td><td>Generic</td>
+          <td class="num-cell">280</td><td class="num-cell neg">−84.1%</td>
+        </tr>
+        <tr class="generic-row">
+          <td>jlpt</td><td>Generic</td>
+          <td class="num-cell">73</td><td class="num-cell neg">−94.5%</td>
+        </tr>
+        <tr class="generic-row" style="font-weight:600;">
+          <td>Khác (all other)</td><td>Generic</td>
+          <td class="num-cell">16,965</td><td class="num-cell neg">−93.5%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 12. TABLE: User Composition Monthly -->
+<div class="section">
+  <h2>User Composition Monthly <span class="badge badge-blue">Shift Tracking</span></h2>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Tháng</th>
+          <th style="text-align:right">User</th>
+          <th style="text-align:right">RU</th>
+          <th style="text-align:right">RU%</th>
+          <th style="text-align:right">NU</th>
+          <th style="text-align:right">Organic</th>
+          <th style="text-align:right">Org%</th>
+          <th style="text-align:right">Ads</th>
+          <th style="text-align:right">Ads%</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="background:#F0F9FF;">
+          <td><strong>T3/2025</strong></td>
+          <td class="num-cell">20,076</td>
+          <td class="num-cell">11,418</td>
+          <td class="num-cell">56.9%</td>
+          <td class="num-cell">8,658</td>
+          <td class="num-cell">13,161</td>
+          <td class="num-cell">65.6%</td>
+          <td class="num-cell">6,915</td>
+          <td class="num-cell">34.4%</td>
+        </tr>
+        <tr>
+          <td>T1/2026</td>
+          <td class="num-cell">17,517</td>
+          <td class="num-cell">10,808</td>
+          <td class="num-cell">61.7%</td>
+          <td class="num-cell">6,709</td>
+          <td class="num-cell">11,055</td>
+          <td class="num-cell">63.1%</td>
+          <td class="num-cell">6,462</td>
+          <td class="num-cell">36.9%</td>
+        </tr>
+        <tr>
+          <td>T2/2026</td>
+          <td class="num-cell">15,347</td>
+          <td class="num-cell">9,072</td>
+          <td class="num-cell">59.1%</td>
+          <td class="num-cell">6,275</td>
+          <td class="num-cell">8,420</td>
+          <td class="num-cell">54.9%</td>
+          <td class="num-cell">6,927</td>
+          <td class="num-cell">45.1%</td>
+        </tr>
+        <tr style="background:#FEF2F2;">
+          <td><strong>T3/2026</strong></td>
+          <td class="num-cell"><strong>13,749</strong></td>
+          <td class="num-cell">7,921</td>
+          <td class="num-cell">57.6%</td>
+          <td class="num-cell">5,828</td>
+          <td class="num-cell">6,847</td>
+          <td class="num-cell neg">49.8%</td>
+          <td class="num-cell">6,902</td>
+          <td class="num-cell">50.2%</td>
+        </tr>
+        <tr style="background:#F8FAFC;">
+          <td style="font-size:11px;color:var(--text-muted);">YoY (T3/26 vs T3/25)</td>
+          <td class="num-cell neg" style="font-size:12px;">−31.5%</td>
+          <td class="num-cell neg" style="font-size:12px;">−30.6%</td>
+          <td class="num-cell" style="font-size:12px;">+0.7pp</td>
+          <td class="num-cell neg" style="font-size:12px;">−32.7%</td>
+          <td class="num-cell neg" style="font-size:12px;">−48.0%</td>
+          <td class="num-cell neg" style="font-size:12px;">−15.8pp</td>
+          <td class="num-cell" style="font-size:12px;">−0.2%</td>
+          <td class="num-cell" style="font-size:12px;">+15.8pp</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 13. ROOT CAUSE HIERARCHY -->
+<div class="section">
+  <h2>Root Cause Hierarchy <span class="badge badge-red">7 nguyên nhân</span></h2>
+  <div class="rc-grid">
+    <div class="rc-card critical">
+      <div class="rc-title">1. Returning User churn −30.6% YoY</div>
+      <div class="rc-desc">Giảm ~1,000 RU/tháng liên tục T1 → T3. Đây là signal retention/product, không phải UA. Cần investigate D7/D30 retention per cohort. <strong>Est. contribution: ~25%</strong> · Confidence: Verified</div>
+    </div>
+    <div class="rc-card critical">
+      <div class="rc-title">2. Generic keyword visibility collapse −85% to −95%</div>
+      <div class="rc-desc">Mất organic discovery hoàn toàn. ASO metadata quá yếu (desc chỉ dùng 18% chars). Keywords "辞書", "国語辞典", "japanese dictionary" đã mất ranking. <strong>Est. contribution: ~40%</strong> · Confidence: Verified</div>
+    </div>
+    <div class="rc-card warning">
+      <div class="rc-title">3. Release instability cuối T3</div>
+      <div class="rc-desc">v6.8.0 PAUSED → v6.8.1 → v6.8.2 hotfix. W4-W5 visitors thấp hơn ~15% vs W1-W3. Visitors ngày 26/03 chỉ 588. <strong>Est. contribution: ~10%</strong> · Confidence: Likely</div>
+    </div>
+    <div class="rc-card warning">
+      <div class="rc-title">4. Google Play methodology change 13/03</div>
+      <div class="rc-desc">Confounding factor — thay đổi cách đếm Visitors/Installs. Cần cross-check Play Console vs Adjust/Firebase. <strong>Est. contribution: ~10%</strong> · Confidence: Assumption</div>
+    </div>
+    <div class="rc-card warning">
+      <div class="rc-title">5. Store CR gap mở rộng 27pp vs peer</div>
+      <div class="rc-desc">CR 22.97% vs Peer 49.8%. "Contains ads" chiếm 44% negative reviews. Listing chưa thuyết phục user JP. <strong>Est. contribution: nằm trong #2</strong> · Confidence: Verified</div>
+    </div>
+    <div class="rc-card warning">
+      <div class="rc-title">6. Admob −64% → Vicious cycle</div>
+      <div class="rc-desc">Revenue giảm → invest giảm → user giảm → revenue giảm tiếp. Admob giảm từ 60% → 49% share. <strong>Est. contribution: ~5% (Explore)</strong> · Confidence: Assumption</div>
+    </div>
+    <div class="rc-card info">
+      <div class="rc-title">7. Explore anomaly +442% visitors, −50% installs</div>
+      <div class="rc-desc">Visitors tăng x5.4 nhưng CR collapse từ 25.9% → 2.4%. Sai audience, possible ranking penalty. Global, không chỉ JP. <strong>Est. contribution: ~5%</strong> · Confidence: Assumption</div>
+    </div>
+  </div>
+</div>
+
+<!-- 14. ACTION CARDS -->
+<div class="section">
+  <h2>Action Plan <span class="badge badge-purple">12 Actions · 3 Priority Levels</span></h2>
+  <div class="action-grid">
+    <!-- P0 -->
+    <div class="action-card">
+      <div class="priority p0">P0</div>
+      <div>
+        <div class="action-text"><strong>1. Investigate RU churn:</strong> D7/D30 retention per cohort</div>
+        <div class="action-meta">Owner: Growth Strategist · Trigger: RU giảm 1,000/tháng</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p0">P0</div>
+      <div>
+        <div class="action-text"><strong>2. ASO fix JP Android gấp:</strong> desc 18% → 80%+, What's New, Short desc</div>
+        <div class="action-meta">Owner: ASO Specialist · Trigger: Generic KW mất 85-95%</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p0">P0</div>
+      <div>
+        <div class="action-text"><strong>3. Ổn định release cycle:</strong> test kỹ trước rollout 50%</div>
+        <div class="action-meta">Owner: Product Team · Trigger: v6.8.0 pause = Android Vitals penalty</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p0">P0</div>
+      <div>
+        <div class="action-text"><strong>4. Quantify methodology change:</strong> so sánh PC vs Adjust/Firebase installs T3</div>
+        <div class="action-meta">Owner: Data Team · Trigger: Confounding factor</div>
+      </div>
+    </div>
+    <!-- P1 -->
+    <div class="action-card">
+      <div class="priority p1">P1</div>
+      <div>
+        <div class="action-text"><strong>5. Address "Contains ads":</strong> premium tier hoặc giảm frequency tiếp</div>
+        <div class="action-meta">Owner: Product + Monetization · Trigger: 44% neg reviews, CR gap 27pp</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p1">P1</div>
+      <div>
+        <div class="action-text"><strong>6. Investigate Explore CR collapse:</strong> check audience profile Play Console</div>
+        <div class="action-meta">Owner: UA Leader · Trigger: 5.4x impressions nhưng −50% installs</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p1">P1</div>
+      <div>
+        <div class="action-text"><strong>7. Keyword targeting:</strong> optimize cho "辞書", "国語辞典", "japanese dictionary"</div>
+        <div class="action-meta">Owner: ASO Specialist · Trigger: Đã mất ranking hoàn toàn</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p1">P1</div>
+      <div>
+        <div class="action-text"><strong>8. Monitor JLPT Test AI Sensei weekly</strong></div>
+        <div class="action-meta">Owner: ASO Specialist · Trigger: Competitor scaling 60x</div>
+      </div>
+    </div>
+    <!-- P2 -->
+    <div class="action-card">
+      <div class="priority p2">P2</div>
+      <div>
+        <div class="action-text"><strong>9. Theo dõi RU trend T4/2026</strong> — nếu tiếp tục −1,000/tháng cần product intervention</div>
+        <div class="action-meta">Owner: UA Leader</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p2">P2</div>
+      <div>
+        <div class="action-text"><strong>10. Setup weekly KW tracking dashboard</strong> — generic vs brand</div>
+        <div class="action-meta">Owner: ASO Specialist</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p2">P2</div>
+      <div>
+        <div class="action-text"><strong>11. Track CR gap vs peer monthly</strong> — target narrow to &lt;20pp</div>
+        <div class="action-meta">Owner: UA Leader</div>
+      </div>
+    </div>
+    <div class="action-card">
+      <div class="priority p2">P2</div>
+      <div>
+        <div class="action-text"><strong>12. Revenue mix:</strong> tăng IAP/Mobile share, giảm Admob dependency</div>
+        <div class="action-meta">Owner: Monetization Specialist</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 15. COUNTER-SIGNALS -->
+<div class="section">
+  <h2>Counter-Signals <span class="badge badge-green">Tín hiệu tích cực</span></h2>
+  <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">Dù user base suy giảm, chất lượng user đang cải thiện. Những tín hiệu này cho thấy core product vẫn giữ giá trị cho user trung thành.</p>
+  <div class="counter-grid">
+    <div class="counter-card">
+      <div class="metric">+7.8%</div>
+      <div class="desc">ARPPU YoY</div>
+      <div class="detail">13,023 → 14,042 VND/paying user. User chi tiêu nhiều hơn.</div>
+    </div>
+    <div class="counter-card">
+      <div class="metric">67.02%</div>
+      <div class="desc">CR(FO/User)</div>
+      <div class="detail">Tăng +3.12pp YoY. Tỷ lệ user mở app ngày đầu cao.</div>
+    </div>
+    <div class="counter-card">
+      <div class="metric">+11.1%</div>
+      <div class="desc">Brand Search</div>
+      <div class="detail">"mazii" keyword tăng: 24,264 → 26,954 visitors. Nhận diện thương hiệu tốt.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end container -->
+
+<!-- 16. FOOTER -->
+<div class="footer">
+  <p>Comprehensive Decline Analysis — Mazii · Android · Japan · T3/2026</p>
+  <p style="margin-top:4px;">Report Date: 14/04/2026 · Yêu cầu bởi: UA - TrungDT · Phân tích bởi: AI Assistant</p>
+  <p style="margin-top:8px;font-size:11px;">Data sources: Play Console, Business Metrics, Paid Ads Cleaned CSV · Caveats: Google Play methodology change 13/03/2026</p>
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+const BLUE = '#1371E2';
+const RED = '#D9362A';
+const YELLOW = '#FFB700';
+const GREEN = '#31CC66';
+const PURPLE = '#A252D5';
+const BLACK = '#1B1B1A';
+const BLUE_40 = 'rgba(19,113,226,0.4)';
+const RED_40 = 'rgba(217,54,42,0.4)';
+
+const defaultFont = { family: "'Montserrat', sans-serif" };
+Chart.defaults.font.family = "'Montserrat', sans-serif";
+Chart.defaults.font.size = 12;
+
+// =============================================
+// 5. User Composition Stacked Bar + RU Line
+// =============================================
+(() => {
+  const ctx = document.getElementById('chartUserComp').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['T3/2025', 'T1/2026', 'T2/2026', 'T3/2026'],
+      datasets: [
+        {
+          label: 'Organic',
+          data: [13161, 11055, 8420, 6847],
+          backgroundColor: BLUE,
+          borderRadius: 4,
+          order: 2,
+        },
+        {
+          label: 'Ads',
+          data: [6915, 6462, 6927, 6902],
+          backgroundColor: PURPLE,
+          borderRadius: 4,
+          order: 2,
+        },
+        {
+          label: 'Returning User',
+          data: [11418, 10808, 9072, 7921],
+          type: 'line',
+          borderColor: RED,
+          backgroundColor: 'transparent',
+          borderWidth: 3,
+          pointRadius: 6,
+          pointBackgroundColor: RED,
+          pointBorderColor: 'white',
+          pointBorderWidth: 2,
+          tension: 0.3,
+          yAxisID: 'y',
+          order: 1,
+          datalabels: {
+            display: true,
+            color: RED,
+            anchor: 'end',
+            align: 'top',
+            font: { weight: 'bold', size: 12 },
+            formatter: v => v.toLocaleString()
+          }
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          max: 25000,
+          ticks: { callback: v => (v/1000).toFixed(0) + 'K' },
+          title: { display: true, text: 'Users' }
+        }
+      },
+      plugins: {
+        datalabels: {
+          display: function(context) {
+            return context.dataset.type === 'line';
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              return ctx.dataset.label + ': ' + ctx.parsed.y.toLocaleString();
+            }
+          }
+        }
+      }
+    }
+  });
+})();
+
+// =============================================
+// 6. Keyword Waterfall (Horizontal Bar)
+// =============================================
+(() => {
+  const ctx = document.getElementById('chartKeyword').getContext('2d');
+  const labels = [
+    'mazii (Brand)', 'mazii japanese (Brand)', 'mazzi (Brand typo)',
+    'mazi (Brand typo)', 'mazii app (Brand)',
+    '辞書 (Generic)', '国語辞典 (Generic)', '日語 (Generic)',
+    'japanese dictionary (Generic)', '国語辞典 無料 (Generic)',
+    '辞書アプリ 無料 (Generic)', 'jlpt (Generic)', 'Khác (Generic)'
+  ];
+  const changes = [
+    11.1, 101.0, 14.8,
+    -10.4, -19.8,
+    -92.0, -80.6, -84.1,
+    -91.6, -95.4,
+    -95.2, -94.5, -93.5
+  ];
+  const colors = changes.map(v => v >= 0 ? BLUE : RED);
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: changes,
+        backgroundColor: colors,
+        borderRadius: 4,
+        barThickness: 22,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      scales: {
+        x: {
+          min: -100,
+          max: 110,
+          ticks: { callback: v => v + '%' },
+          grid: { color: 'rgba(0,0,0,0.05)' },
+          title: { display: true, text: 'Thay đổi Visitors (%)' }
+        },
+        y: {
+          grid: { display: false },
+          ticks: { font: { size: 11, weight: '500' } }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        datalabels: {
+          display: true,
+          anchor: function(ctx) {
+            return ctx.dataset.data[ctx.dataIndex] >= 0 ? 'end' : 'start';
+          },
+          align: function(ctx) {
+            return ctx.dataset.data[ctx.dataIndex] >= 0 ? 'right' : 'left';
+          },
+          color: function(ctx) {
+            return ctx.dataset.data[ctx.dataIndex] >= 0 ? BLUE : RED;
+          },
+          font: { weight: 'bold', size: 11 },
+          formatter: v => (v > 0 ? '+' : '') + v.toFixed(1) + '%'
+        }
+      }
+    }
+  });
+})();
+
+// =============================================
+// 7. Store Weekly T3 (Bar Visitors + Line CR)
+// =============================================
+(() => {
+  const ctx = document.getElementById('chartStoreWeekly').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['W1\n(01-07)', 'W2\n(08-14)', 'W3\n(15-21)', 'W4\n(22-28)', 'W5\n(29-31)'],
+      datasets: [
+        {
+          label: 'Visitors/day',
+          data: [781, 781, 778, 713, 604],
+          backgroundColor: [BLUE, BLUE, BLUE, YELLOW, RED],
+          borderRadius: 6,
+          yAxisID: 'y',
+          order: 2,
+        },
+        {
+          label: 'Installs/day',
+          data: [182, 178, 174, 162, 146],
+          backgroundColor: ['rgba(19,113,226,0.3)', 'rgba(19,113,226,0.3)', 'rgba(19,113,226,0.3)', 'rgba(255,183,0,0.3)', 'rgba(217,54,42,0.3)'],
+          borderRadius: 6,
+          yAxisID: 'y',
+          order: 3,
+        },
+        {
+          label: 'CR (%)',
+          data: [23.4, 22.8, 22.4, 22.8, 24.3],
+          type: 'line',
+          borderColor: GREEN,
+          backgroundColor: 'transparent',
+          borderWidth: 3,
+          pointRadius: 6,
+          pointBackgroundColor: GREEN,
+          pointBorderColor: 'white',
+          pointBorderWidth: 2,
+          tension: 0.3,
+          yAxisID: 'y1',
+          order: 1,
+          datalabels: {
+            display: true,
+            color: GREEN,
+            anchor: 'end',
+            align: 'top',
+            font: { weight: 'bold', size: 12 },
+            formatter: v => v.toFixed(1) + '%'
+          }
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          max: 900,
+          position: 'left',
+          title: { display: true, text: 'Visitors / Installs per day' },
+        },
+        y1: {
+          beginAtZero: false,
+          min: 20,
+          max: 30,
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          title: { display: true, text: 'CR (%)' },
+          ticks: { callback: v => v + '%' }
+        }
+      },
+      plugins: {
+        datalabels: {
+          display: function(ctx) {
+            return ctx.dataset.type === 'line';
+          }
+        }
+      }
+    }
+  });
+})();
+
+// =============================================
+// 8. CR Gap with Peers (Grouped Bar)
+// =============================================
+(() => {
+  const ctx = document.getElementById('chartCRGap').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['T3/2025', 'T2/2026', 'T3/2026'],
+      datasets: [
+        {
+          label: 'Mazii CR',
+          data: [26.9, 24.87, 22.97],
+          backgroundColor: BLUE,
+          borderRadius: 6,
+          barPercentage: 0.5,
+        },
+        {
+          label: 'Peer Average CR',
+          data: [44, 50, 49.8],
+          backgroundColor: PURPLE,
+          borderRadius: 6,
+          barPercentage: 0.5,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          max: 60,
+          ticks: { callback: v => v + '%' },
+          title: { display: true, text: 'Conversion Rate (%)' }
+        }
+      },
+      plugins: {
+        datalabels: {
+          display: true,
+          anchor: 'end',
+          align: 'top',
+          font: { weight: 'bold', size: 12 },
+          formatter: v => v.toFixed(1) + '%',
+          color: function(ctx) {
+            return ctx.datasetIndex === 0 ? BLUE : PURPLE;
+          }
+        },
+        annotation: {
+          annotations: {
+            gap1: {
+              type: 'label',
+              xValue: 0,
+              yValue: 35,
+              content: ['Gap: −17pp'],
+              font: { size: 11, weight: 'bold' },
+              color: RED,
+            },
+            gap2: {
+              type: 'label',
+              xValue: 1,
+              yValue: 37,
+              content: ['Gap: −25pp'],
+              font: { size: 11, weight: 'bold' },
+              color: RED,
+            },
+            gap3: {
+              type: 'label',
+              xValue: 2,
+              yValue: 36,
+              content: ['Gap: −27pp'],
+              font: { size: 11, weight: 'bold' },
+              color: RED,
+            }
+          }
+        }
+      }
+    }
+  });
+})();
+
+// =============================================
+// 9. Revenue Structure (Stacked Bar)
+// =============================================
+(() => {
+  const ctx = document.getElementById('chartRevenue').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['T3/2025', 'T1/2026', 'T2/2026', 'T3/2026'],
+      datasets: [
+        {
+          label: 'Admob',
+          data: [227.3, 109.6, 86.2, 82.2],
+          backgroundColor: BLUE,
+          borderRadius: 2,
+        },
+        {
+          label: 'IAP',
+          data: [50.4, 28.3, 33.7, 31.5],
+          backgroundColor: GREEN,
+          borderRadius: 2,
+        },
+        {
+          label: 'Mobile',
+          data: [98.0, 49.7, 44.7, 53.1],
+          backgroundColor: PURPLE,
+          borderRadius: 2,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { stacked: true, grid: { display: false } },
+        y: {
+          stacked: true,
+          beginAtZero: true,
+          title: { display: true, text: 'Revenue (M VND)' }
+        }
+      },
+      plugins: {
+        datalabels: {
+          display: function(ctx) {
+            return ctx.dataset.data[ctx.dataIndex] > 40;
+          },
+          color: 'white',
+          font: { weight: 'bold', size: 11 },
+          formatter: v => v.toFixed(1) + 'M'
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              return ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) + 'M VND';
+            }
+          }
+        }
+      }
+    }
+  });
+})();
+
+// =============================================
+// 10. Contribution Doughnut
+// =============================================
+(() => {
+  const ctx = document.getElementById('chartContribution').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: [
+        'Generic KW collapse (~40%)',
+        'RU churn (~25%)',
+        'Release instability (~10%)',
+        'Methodology change (~10%)',
+        'Explore CR collapse (~5%)',
+        'Other (~10%)'
+      ],
+      datasets: [{
+        data: [40, 25, 10, 10, 5, 10],
+        backgroundColor: [RED, BLUE, YELLOW, PURPLE, GREEN, '#94A3B8'],
+        borderWidth: 2,
+        borderColor: 'white',
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '55%',
+      plugins: {
+        legend: {
+          position: 'right',
+          labels: {
+            usePointStyle: true,
+            pointStyle: 'circle',
+            padding: 14,
+            font: { size: 11, weight: '500' }
+          }
+        },
+        datalabels: {
+          display: true,
+          color: 'white',
+          font: { weight: 'bold', size: 13 },
+          formatter: v => v + '%'
+        }
+      }
+    }
+  });
+})();
+
+// =============================================
+// Explore Anomaly Chart
+// =============================================
+(() => {
+  const ctx = document.getElementById('chartExplore').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Search T3/25', 'Search T3/26', 'Explore T3/25', 'Explore T3/26'],
+      datasets: [
+        {
+          label: 'Visitors',
+          data: [197489, 162780, 44439, 240620],
+          backgroundColor: [BLUE, BLUE, PURPLE, PURPLE],
+          borderRadius: 6,
+          yAxisID: 'y',
+        },
+        {
+          label: 'Installs',
+          data: [123727, 63860, 11502, 5710],
+          backgroundColor: ['rgba(19,113,226,0.35)', 'rgba(19,113,226,0.35)', 'rgba(162,82,213,0.35)', 'rgba(162,82,213,0.35)'],
+          borderRadius: 6,
+          yAxisID: 'y',
+        },
+        {
+          label: 'CR (%)',
+          data: [62.7, 39.2, 25.9, 2.4],
+          type: 'line',
+          borderColor: RED,
+          backgroundColor: 'transparent',
+          borderWidth: 3,
+          pointRadius: 6,
+          pointBackgroundColor: RED,
+          pointBorderColor: 'white',
+          pointBorderWidth: 2,
+          yAxisID: 'y1',
+          datalabels: {
+            display: true,
+            color: RED,
+            anchor: 'end',
+            align: 'top',
+            font: { weight: 'bold', size: 12 },
+            formatter: v => v.toFixed(1) + '%'
+          }
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          position: 'left',
+          ticks: { callback: v => (v/1000).toFixed(0) + 'K' },
+          title: { display: true, text: 'Visitors / Installs' }
+        },
+        y1: {
+          beginAtZero: true,
+          max: 80,
+          position: 'right',
+          grid: { drawOnChartArea: false },
+          title: { display: true, text: 'CR (%)' },
+          ticks: { callback: v => v + '%' }
+        }
+      },
+      plugins: {
+        datalabels: {
+          display: function(ctx) {
+            return ctx.dataset.type === 'line';
+          }
+        }
+      }
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

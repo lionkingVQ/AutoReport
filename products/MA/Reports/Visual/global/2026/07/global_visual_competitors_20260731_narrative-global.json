@@ -1,0 +1,34 @@
+{
+  "global": {
+    "title": "Thay đổi nào đẩy chỉ số nào",
+    "lede": "Mỗi lần một app đổi bản cập nhật, đổi ảnh screenshot, đổi tên, đổi giá hay đổi cơ cấu gói, chỉ số của nó nhích lên hoặc tụt xuống. Trang này ghép <b>từng thay đổi trên store</b> với <b>đường downloads, DAU và doanh thu</b> của 11 app trong 3,5 năm, ở 5 thị trường tách riêng — rồi trừ đi phần biến động chung của thị trường để lọc ra thay đổi nào thật sự có tác động.",
+    "facts": [
+      ["Nguồn", "Sensor Tower — số ước lượng, kéo ngày 31/07/2026"],
+      ["Kỳ", "01/2023 → 07/2026 · chuỗi tuần cho biểu đồ, chuỗi tháng cho bảng"],
+      ["Phạm vi", "11 app × 5 thị trường, mỗi thị trường một tab, <b>không gộp số chung</b>"],
+      ["Cách đo tác động", "So 21 ngày trước với 7 và 28 ngày sau, trừ mức đổi của nhóm đối chứng"],
+      ["Công cụ", "scripts/sensortower_pull.py → competitor_analysis.py → trang này"]
+    ],
+    "caveat": "Toàn bộ số ở đây là <b>ước lượng của Sensor Tower</b>, không phải số nội bộ — và bộ file Sensor Tower năm 2026 từng đếm hụt 3–5 lần so với Business Metrics thật. Vì vậy hãy đọc theo <b>tương quan giữa các app trong cùng một kỳ</b> (ai nhanh hơn ai, khoảng cách rộng hay hẹp lại), đừng dùng làm con số tuyệt đối và đừng ghép chung bảng với số nội bộ. Thời lượng dùng gốc là giây, đã đổi sang phút. Doanh thu là net của store, quy đổi từ cent USD.",
+    "method": [
+      "Mỗi thay đổi trên store là một mốc ngày. Với mốc ngày D, lấy trung bình ngày của 21 ngày trước (D−21 → D−1) làm nền, rồi so với 7 ngày sau (D+1 → D+7) và 28 ngày sau (D+8 → D+28).",
+      "Vấn đề: tháng 12 và kỳ thi JLPT làm cả thị trường lên cùng lúc, nên chỉ so trước–sau sẽ gán sai công cho bản cập nhật. Cách khử: lấy các app còn lại trong cùng thị trường mà không có thay đổi nào trong cửa sổ D−14 → D+28 làm nhóm đối chứng, tính mức đổi trung vị của nhóm, rồi lấy <b>tác động thuần = mức đổi của app − mức đổi của nhóm đối chứng</b>.",
+      "Nếu chính app đó có một thay đổi khác trong khoảng D−7 → D+14 thì mốc bị đánh dấu “trùng” và không dùng để kết luận — không tách được công của thay đổi nào.",
+      "Ba mức tin cậy: <b>🟢 Đã xác nhận</b> = tác động thuần ≥10%, cùng chiều ở cả 7 và 28 ngày, không trùng sự kiện khác, nhóm đối chứng ≥3 app, và loại thay đổi đó <b>lặp lại ≥2 lần</b> cùng chiều trong cùng thị trường. <b>🟡 Có khả năng</b> = đủ ngưỡng nhưng mới quan sát một lần. <b>⚪ Chưa đủ bằng chứng</b> = dưới ngưỡng, bị trùng, hoặc đối chứng quá mỏng.",
+      "Chỉ dòng 🟢 được phát biểu ở dạng “thay đổi này đẩy chỉ số”. Dòng 🟡 và ⚪ chỉ đọc là “trùng với”, không phải nhân quả."
+    ],
+    "reliability": [
+      ["Ước lượng", "Số Sensor Tower là mô hình hoá, không phải số nội bộ. Với app của mình, luôn đối chiếu Business Metrics trước khi trích ra ngoài."],
+      ["Đột biến", "Dải vàng trên biểu đồ = ngày vượt 2 lần mức nền 28 ngày liền trước (median + 5×MAD). Đây là dấu để đi soi nguyên nhân, chưa phải kết luận nguyên nhân."],
+      ["Mùa vụ", "JLPT thi tháng 7 và tháng 12; cao điểm ôn là T4–T6 và T9–T11. Kỳ nghỉ làm hoạt động giảm chứ không tăng: Tết ở VN/TW, Golden Week và Obon ở JP, Eid ở ID."],
+      ["Không có trong dữ liệu", "Tuổi/giới tính người dùng, doanh thu quảng cáo trong app và doanh thu web store — tài khoản Sensor Tower hiện tại không có quyền (đã xác nhận 401)."],
+      ["Đơn vị chưa chốt cứng", "Thời lượng dùng và thời lượng mỗi lần mở suy ra là giây (kiểm tra chéo: thời lượng/ngày = số lần mở × thời lượng mỗi lần). Chưa đối chiếu một lần với số hiển thị trên giao diện Sensor Tower."]
+    ],
+    "footer": [
+      "Dữ liệu: Sensor Tower (ước lượng) · kéo 31/07/2026 · chuỗi 01/2023–07/2026 · 5 thị trường tách riêng.",
+      "Tái lập: <code>python scripts/sensortower_pull.py --names \"…\" --countries JP,VN,TW,ID,US --start 2023-01-01 --end 2026-07-31 --pull all</code> → <code>python scripts/competitor_analysis.py</code> → <code>python scripts/competitor_report_build.py</code>.",
+      "Tài liệu: docs/handoff-sensortower-competitor-data.md (data lấy được gì) · docs/sensortower-endpoints.md (endpoint) · docs/plan-competitor-comprehensive-analysis.md (khung phân tích)."
+    ]
+  },
+  "markets": {}
+}

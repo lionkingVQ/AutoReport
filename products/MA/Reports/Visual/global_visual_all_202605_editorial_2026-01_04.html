@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mazii In-App — Aha Moment & Revenue Drivers · 5 Markets × 2 OS · 2026 Q1+T4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0C0C0D; --raise:#121214; --raise-2:#17171A;
+  --hair:#27272A; --hair-2:#1F1F22;
+  --text:#EDEDED; --text-hi:#FAFAFA; --text-sec:#A0A0A0; --text-tri:#6B6B70;
+  --primary:#4D9BFF; --primary-dim:rgba(77,155,255,.18);
+  --pos:#31CC66; --neg:#FF6B5E;
+  --space-xs:6px; --space-sm:12px; --space-md:24px;
+  --space-lg:48px; --space-xl:72px; --space-2xl:96px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Montserrat',system-ui,-apple-system,sans-serif;
+  font-weight:400; line-height:1.55;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+  font-feature-settings:"ss01","cv11";
+  min-height:100vh;
+}
+.mono{font-family:'Geist Mono',ui-monospace,monospace; font-variant-numeric:tabular-nums; font-weight:500}
+
+/* Page grid */
+.page-grid{
+  display:grid; grid-template-columns:1fr;
+  max-width:1440px; margin:0 auto; padding:0 24px;
+}
+@media(min-width:1200px){
+  .page-grid{grid-template-columns:200px 1fr; gap:48px; padding:0 40px;}
+}
+.toc-col{display:none}
+@media(min-width:1200px){
+  .toc-col{display:block}
+  .toc{position:sticky; top:120px; padding-top:8px}
+}
+.toc ol{list-style:none; counter-reset:toc; display:flex; flex-direction:column; gap:14px}
+.toc li{counter-increment:toc; position:relative; padding-left:32px}
+.toc li::before{
+  content:counter(toc,decimal-leading-zero);
+  position:absolute; left:0; top:2px;
+  font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.04em;
+}
+.toc a{
+  color:var(--text-sec); text-decoration:none;
+  font-size:13px; font-weight:500; line-height:1.35;
+  transition:color .2s ease;
+}
+.toc a:hover,.toc a.active{color:var(--text-hi)}
+.toc a.active::after{content:""; display:block; width:18px; height:1px; background:var(--primary); margin-top:6px}
+
+/* Compressed sticky header */
+.top-bar{
+  position:fixed; top:0; left:0; right:0; z-index:50;
+  background:rgba(12,12,13,.78); backdrop-filter:blur(14px) saturate(180%);
+  border-bottom:1px solid var(--hair-2);
+  height:56px; transform:translateY(-100%); transition:transform .35s cubic-bezier(.22,1,.36,1);
+}
+.top-bar.show{transform:translateY(0)}
+.top-bar-inner{
+  max-width:1440px; margin:0 auto; padding:0 40px;
+  height:100%; display:flex; align-items:center; justify-content:space-between;
+}
+.top-bar-title{font-size:13px; font-weight:600; color:var(--text-hi)}
+.top-bar-title span{color:var(--text-tri); font-weight:500}
+.top-bar-progress{
+  position:absolute; bottom:-1px; left:0; height:2px; background:var(--primary);
+  width:0%; transition:width .12s linear;
+}
+
+/* Brand mark */
+.brand-mark{
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:14px; font-weight:700; color:var(--text-hi); letter-spacing:-.01em;
+}
+.brand-dot{width:8px; height:8px; border-radius:2px; background:var(--primary); display:inline-block}
+
+/* Hero */
+.hero{
+  position:relative; padding-top:120px; padding-bottom:var(--space-2xl);
+  overflow:hidden;
+}
+.hero::before{
+  content:""; position:absolute; top:60px; right:-200px; width:700px; height:700px;
+  background:radial-gradient(circle, rgba(77,155,255,.08) 0%, transparent 60%);
+  pointer-events:none; z-index:0;
+}
+.hero-content{position:relative; z-index:1}
+.eyebrow{
+  font-family:'Geist Mono',monospace;
+  font-size:11px; font-weight:500; color:var(--text-tri);
+  letter-spacing:.12em; text-transform:uppercase;
+  margin-top:var(--space-lg); margin-bottom:var(--space-md);
+}
+.hero-statement{
+  font-size:clamp(56px, 8.5vw, 116px); font-weight:800;
+  line-height:0.96; letter-spacing:-.04em;
+  color:var(--text-hi); max-width:1000px;
+  margin-bottom:var(--space-lg);
+}
+.hero-statement em{
+  font-style:normal; color:var(--primary);
+  font-family:'Geist Mono',monospace; font-weight:600;
+}
+.hero-lead{
+  font-size:clamp(18px, 1.6vw, 21px); line-height:1.55; color:var(--text-sec);
+  max-width:640px; margin-bottom:var(--space-2xl);
+}
+.hero-figure{
+  display:flex; align-items:baseline; gap:24px; flex-wrap:wrap;
+  padding-top:var(--space-md); border-top:1px solid var(--hair);
+}
+.hero-figure-num{
+  font-family:'Geist Mono',monospace; font-size:clamp(72px,9vw,128px);
+  font-weight:600; color:var(--primary); line-height:1;
+  letter-spacing:-.03em;
+}
+.hero-figure-caption{
+  display:flex; flex-direction:column; gap:6px; padding-bottom:8px;
+}
+.hero-figure-caption .label{
+  font-size:14px; color:var(--text-sec); max-width:280px; line-height:1.4;
+}
+.hero-figure-caption .sub{
+  font-family:'Geist Mono',monospace; font-size:11px; color:var(--text-tri);
+  letter-spacing:.04em;
+}
+.tag-chips{
+  display:flex; gap:8px; flex-wrap:wrap; margin-top:var(--space-md);
+}
+.chip{
+  font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+  color:var(--text-sec); letter-spacing:.04em;
+  padding:5px 10px; border:1px solid var(--hair); border-radius:3px;
+}
+
+/* Chapter */
+.chapter{padding:var(--space-2xl) 0; border-top:1px solid var(--hair-2)}
+.chapter:first-of-type{border-top:none}
+.chapter-anchor{
+  display:flex; align-items:baseline; gap:14px; margin-bottom:var(--space-lg);
+  flex-wrap:wrap;
+}
+.chapter-number{
+  font-family:'Geist Mono',monospace; font-size:13px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.04em;
+}
+.chapter-em-dash{color:var(--text-tri); font-size:14px}
+.chapter-title{
+  font-size:clamp(34px,4.2vw,56px); font-weight:700;
+  letter-spacing:-.03em; line-height:1.05; color:var(--text-hi);
+}
+.chapter-lead{
+  font-size:clamp(18px,1.4vw,20px); line-height:1.55; color:var(--text-sec);
+  max-width:640px; margin-bottom:var(--space-lg);
+}
+.prose{max-width:640px; color:var(--text); font-size:16px; line-height:1.65; margin-bottom:var(--space-md)}
+.prose+ .prose{margin-top:var(--space-md)}
+.prose strong{color:var(--text-hi); font-weight:600}
+.prose em{color:var(--primary); font-style:normal; font-family:'Geist Mono',monospace; font-weight:500}
+
+/* Charts */
+.chart-block{margin:var(--space-lg) 0}
+.chart-breakout{max-width:1120px}
+.chart-inline{max-width:640px}
+.chart-title{
+  font-size:14px; font-weight:600; color:var(--text-hi);
+  margin-bottom:var(--space-xs);
+}
+.chart-sub{
+  font-family:'Geist Mono',monospace; font-size:11px; color:var(--text-tri);
+  letter-spacing:.04em; margin-bottom:var(--space-md);
+}
+.chart-canvas{position:relative; width:100%; height:340px}
+.chart-canvas.tall{height:440px}
+.chart-canvas.short{height:240px}
+.chart-foot{
+  font-family:'Geist Mono',monospace; font-size:11px; color:var(--text-tri);
+  margin-top:var(--space-sm); letter-spacing:.02em;
+}
+
+/* KPI Row hairline */
+.kpi-row{
+  display:flex; gap:0; margin:var(--space-lg) 0;
+  border-top:1px solid var(--hair); border-bottom:1px solid var(--hair);
+  padding:var(--space-md) 0;
+}
+.kpi-item{flex:1; padding:0 var(--space-md); min-width:0}
+.kpi-item:first-child{padding-left:0}
+.kpi-divider{width:1px; background:var(--hair); align-self:stretch}
+.kpi-value{
+  display:block; font-family:'Geist Mono',monospace; font-size:40px;
+  font-weight:600; color:var(--text-hi); line-height:1; margin-bottom:8px;
+  letter-spacing:-.02em;
+}
+.kpi-label{
+  display:block; font-size:12.5px; color:var(--text-sec);
+  margin-bottom:6px; line-height:1.3;
+}
+.kpi-delta{
+  font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+  letter-spacing:.02em;
+}
+.kpi-delta.pos{color:var(--pos)} .kpi-delta.neg{color:var(--neg)}
+
+/* Market signature grid */
+.market-grid{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:0; margin:var(--space-lg) 0;
+  border-top:1px solid var(--hair); border-bottom:1px solid var(--hair);
+}
+.market-card{
+  padding:var(--space-md); border-right:1px solid var(--hair);
+}
+.market-card:last-child{border-right:none}
+.market-flag{
+  font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.08em; margin-bottom:8px;
+}
+.market-name{
+  font-size:24px; font-weight:700; color:var(--text-hi);
+  letter-spacing:-.02em; margin-bottom:var(--space-sm);
+}
+.market-signature{
+  font-family:'Geist Mono',monospace; font-size:11px; color:var(--text-sec);
+  margin-bottom:var(--space-sm); letter-spacing:.02em;
+}
+.market-aha{font-size:14px; color:var(--text); line-height:1.45; margin-bottom:8px}
+.market-aha strong{color:var(--primary); font-weight:600}
+.market-cr{
+  font-family:'Geist Mono',monospace; font-size:22px; font-weight:600;
+  color:var(--text-hi); margin-top:12px; letter-spacing:-.01em;
+}
+.market-cr-label{font-family:'Geist Mono',monospace; font-size:10px; color:var(--text-tri); letter-spacing:.06em; text-transform:uppercase}
+
+/* Funnel mismatch viz */
+.funnel-wrap{
+  display:grid; grid-template-columns:1fr auto 1fr; gap:var(--space-lg);
+  align-items:center; margin:var(--space-lg) 0;
+  padding:var(--space-lg); border:1px solid var(--hair); border-radius:8px;
+  background:var(--raise);
+}
+@media(max-width:768px){.funnel-wrap{grid-template-columns:1fr; gap:var(--space-md)}}
+.funnel-bar{position:relative; padding:var(--space-md) 0}
+.funnel-num{
+  font-family:'Geist Mono',monospace; font-size:48px; font-weight:600;
+  color:var(--text-hi); line-height:1; letter-spacing:-.02em; margin-bottom:8px;
+}
+.funnel-num.dim{color:var(--neg)}
+.funnel-name{font-size:14px; font-weight:600; color:var(--text); margin-bottom:4px}
+.funnel-detail{font-family:'Geist Mono',monospace; font-size:11px; color:var(--text-tri); letter-spacing:.02em}
+.funnel-arrow{
+  font-family:'Geist Mono',monospace; font-size:13px; color:var(--primary);
+  text-align:center; font-weight:500;
+}
+.funnel-arrow .ratio{font-size:32px; font-weight:600; display:block; margin-bottom:4px}
+.funnel-rect-bar{
+  height:6px; background:var(--primary); border-radius:1px; margin-top:12px;
+}
+.funnel-rect-bar.tiny{width:1%; background:var(--neg)}
+.funnel-rect-bar.full{width:100%}
+
+/* Proposals */
+.proposals-table{
+  width:100%; margin:var(--space-lg) 0;
+  border-collapse:collapse;
+}
+.proposals-table thead th{
+  text-align:left; padding:var(--space-sm) var(--space-md);
+  font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.06em; text-transform:uppercase;
+  border-bottom:1px solid var(--hair);
+}
+.proposals-table tbody td{
+  padding:var(--space-md);
+  border-bottom:1px solid var(--hair-2);
+  vertical-align:top;
+}
+.proposals-table tbody tr:hover td{background:var(--raise-2)}
+.prop-id{
+  font-family:'Geist Mono',monospace; font-size:12px; font-weight:600;
+  color:var(--primary); letter-spacing:.02em; width:60px;
+}
+.prop-title{font-size:14px; font-weight:600; color:var(--text-hi); margin-bottom:6px; line-height:1.35}
+.prop-evidence{font-size:13px; color:var(--text-sec); line-height:1.55}
+.prop-evidence strong{color:var(--text); font-weight:500}
+.prop-owner{
+  font-family:'Geist Mono',monospace; font-size:11px;
+  color:var(--text-sec); letter-spacing:.02em; white-space:nowrap;
+}
+.prop-tag{
+  display:inline-block; font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+  padding:3px 8px; border:1px solid var(--hair); border-radius:3px;
+  color:var(--text-sec); letter-spacing:.04em; text-transform:uppercase;
+  margin-right:6px; margin-bottom:4px;
+}
+.prop-tag.reframed{color:var(--primary); border-color:rgba(77,155,255,.4)}
+
+/* Action strip — gắn action kết luận dưới mỗi chapter */
+.action-strip{
+  margin:var(--space-lg) 0 0; padding:var(--space-md) 0 0;
+  border-top:1px solid var(--primary);
+}
+.action-strip-label{
+  display:flex; align-items:center; gap:8px;
+  font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+  color:var(--primary); letter-spacing:.1em; text-transform:uppercase;
+  margin-bottom:var(--space-md);
+}
+.action-strip-label::before{content:"↳"; font-size:14px; opacity:.7}
+.action-list{list-style:none; display:flex; flex-direction:column; gap:14px}
+.action-list li{
+  display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:start;
+  padding:10px 0; border-bottom:1px solid var(--hair-2);
+}
+.action-list li:last-child{border-bottom:none}
+.action-id{
+  font-family:'Geist Mono',monospace; font-size:12px; font-weight:600;
+  color:var(--primary); letter-spacing:.02em;
+  padding:4px 10px; border:1px solid rgba(77,155,255,.35);
+  border-radius:3px; min-width:48px; text-align:center; white-space:nowrap;
+  background:rgba(77,155,255,.04);
+}
+.action-id.parked{
+  color:var(--text-tri); border-color:var(--hair);
+  background:transparent;
+}
+.action-text{font-size:14px; line-height:1.5; color:var(--text)}
+.action-text strong{color:var(--text-hi); font-weight:600}
+.action-text .ice{
+  font-family:'Geist Mono',monospace; font-size:11px;
+  color:var(--text-tri); margin-left:8px; letter-spacing:.02em;
+}
+.action-text .owner{
+  display:block; font-family:'Geist Mono',monospace; font-size:11px;
+  color:var(--text-tri); letter-spacing:.04em; margin-top:4px;
+}
+
+/* Callout */
+.callout{
+  margin:var(--space-lg) 0; padding:var(--space-md) var(--space-md);
+  border-top:1px solid var(--primary); border-bottom:1px solid var(--hair);
+  background:linear-gradient(180deg, rgba(77,155,255,.04), transparent);
+}
+.callout-label{
+  font-family:'Geist Mono',monospace; font-size:11px; font-weight:500;
+  color:var(--primary); letter-spacing:.08em; text-transform:uppercase;
+  margin-bottom:8px;
+}
+.callout-text{font-size:16px; line-height:1.55; color:var(--text)}
+.callout-text em{color:var(--text-hi); font-style:normal; font-weight:600}
+
+/* Footer */
+.footer{
+  margin-top:var(--space-2xl); padding:var(--space-xl) 0 var(--space-lg);
+  border-top:1px solid var(--hair);
+}
+.footer-dl{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--space-md); margin-bottom:var(--space-md)}
+.footer-dl dt{
+  font-family:'Geist Mono',monospace; font-size:10px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.08em; text-transform:uppercase;
+  margin-bottom:6px;
+}
+.footer-dl dd{font-size:13px; color:var(--text-sec); line-height:1.45}
+.footer-dl dd a{color:var(--text); text-decoration:none; border-bottom:1px solid var(--hair)}
+.footer-dl dd a:hover{color:var(--primary); border-bottom-color:var(--primary)}
+.footer-end{
+  font-family:'Geist Mono',monospace; font-size:11px; color:var(--text-tri);
+  letter-spacing:.06em; padding-top:var(--space-md); border-top:1px solid var(--hair-2);
+}
+
+/* Reveal animation */
+.reveal{opacity:0; transform:translateY(12px); transition:opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1; transform:translateY(0)}
+
+</style>
+</head>
+<body>
+
+<!-- Sticky compressed top bar -->
+<div class="top-bar" id="topBar">
+  <div class="top-bar-inner">
+    <div class="top-bar-title">Mazii In-App · <span>Aha &amp; Revenue Drivers · Q1+T4 2026</span></div>
+    <div class="brand-mark"><span class="brand-dot"></span>Mazii</div>
+  </div>
+  <div class="top-bar-progress" id="topBarProg"></div>
+</div>
+
+<div class="page-grid">
+
+  <!-- TOC sticky column -->
+  <aside class="toc-col">
+    <nav class="toc">
+      <ol>
+        <li><a href="#c1" class="toc-link">Paywall economics</a></li>
+        <li><a href="#c2" class="toc-link">The single aha</a></li>
+        <li><a href="#c3" class="toc-link">Habit multipliers</a></li>
+        <li><a href="#c4" class="toc-link">Five markets</a></li>
+        <li><a href="#c5" class="toc-link">The 140× funnel</a></li>
+        <li><a href="#c6" class="toc-link">Eight survived</a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <!-- Main content -->
+  <main>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-content">
+        <div class="brand-mark"><span class="brand-dot"></span>Mazii</div>
+        <div class="eyebrow">In-App Performance Report · 5 Markets × 2 OS · 01/01 – 30/04/2026</div>
+
+        <h1 class="hero-statement">
+          Mazii là từ&nbsp;điển.<br/>
+          RU tra <em>91 lần</em><br/>
+          trong 4 tháng.
+        </h1>
+
+        <p class="hero-lead">
+          Một báo cáo về aha moment, revenue driver, và những giả định bị The Evil bóc trần. Của <strong style="color:var(--text)">23 triệu event</strong> across 10 (country × OS) — chỉ 1 feature thật sự định nghĩa product: tra từ thành công.
+        </p>
+
+        <div class="hero-figure">
+          <div class="hero-figure-num" id="heroNum">91.00</div>
+          <div class="hero-figure-caption">
+            <span class="label">Avg `DictScr_Word_Result_Success` per Returning User, 4-month window, weighted across 10 markets×OS.</span>
+            <span class="sub">≈ 22 lần / tháng · 5/10 top RU events đều Dict family</span>
+          </div>
+        </div>
+
+        <div class="tag-chips">
+          <span class="chip">Editorial</span>
+          <span class="chip">5 Markets</span>
+          <span class="chip">61 Events Tracked</span>
+          <span class="chip">Post-Evil Verdict</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 01 — Paywall economics -->
+    <section class="chapter" id="c1">
+      <div class="chapter-anchor reveal">
+        <span class="chapter-number">01</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Paywall economics: TW 13× hơn Indo — cùng format.</h2>
+      </div>
+      <p class="chapter-lead reveal">Mazii paywall đã là in-context (fire tại lock touchpoint). Format không phải bottleneck — Taiwan iOS CR 1.85% trên cùng format với Indo Adr 0.14%. Gap <em>13×</em> nằm ở <strong>copy · offer · timing · localization</strong> per market.</p>
+
+      <div class="prose reveal">
+        <code>PaywallScr_Show</code> trigger-fire khi user hit locked feature (OCR cap 3/ngày, JLPT đề 4 cùng level, AI cap 3/ngày, click feature locked). Tất cả markets dùng cùng paywall format. Vì vậy chênh lệch CR cross-market 13× = differential trong nội dung paywall, không phải design surface.
+      </div>
+
+      <div class="chart-block chart-breakout reveal">
+        <div class="chart-title">Paywall CR (FO &amp; RU) per Country × OS — <code style="font-family:'Geist Mono',monospace;font-size:12px;color:var(--primary)">PaywallScr_Show</code></div>
+        <div class="chart-sub">Source: PaywallScr_Show purchase ÷ trigger-views · feature-gate metric · 01-04/2026</div>
+        <div class="chart-canvas tall"><canvas id="chartPaywall"></canvas></div>
+        <div class="chart-foot">Taiwan iOS Paywall CR FO 1.85% — cao nhất. Indo Adr CR FO 0.14% trên 40,502 FO hit lock. Cùng format, khác market dynamics.</div>
+      </div>
+
+      <div class="kpi-row reveal">
+        <div class="kpi-item">
+          <span class="kpi-value">1.85<span style="font-size:24px">%</span></span>
+          <span class="kpi-label">Taiwan iOS — Paywall CR FO cao nhất</span>
+          <span class="kpi-delta pos">↑ 13× vs Indo Adr Paywall</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-value">0.14<span style="font-size:24px">%</span></span>
+          <span class="kpi-label">Indo Adr — Paywall CR FO thấp nhất</span>
+          <span class="kpi-delta neg">40,502 FO hit lock → 56 mua</span>
+        </div>
+        <div class="kpi-divider"></div>
+        <div class="kpi-item">
+          <span class="kpi-value">96<span style="font-size:24px">%</span></span>
+          <span class="kpi-label">Indo Adr FO bị trigger paywall trong kỳ</span>
+          <span class="kpi-delta">FO hit lock / Total FO active</span>
+        </div>
+      </div>
+
+      <div class="callout reveal">
+        <div class="callout-label">⚠ The Evil critique residual</div>
+        <div class="callout-text">Indo CR Paywall 0.14% vẫn KHÔNG đồng nghĩa "pricing problem". Có ≥ 4 nguyên nhân: pricing, audience quality (UA channel kéo low-intent), localization Indo content, retention (Indo RU Dict 45 vs JP 108). <em>Pricing test = 1 trong 4 hypothesis</em>, không phải kết luận.</div>
+      </div>
+
+      <div class="action-strip reveal">
+        <div class="action-strip-label">Action kết luận chapter 01</div>
+        <ul class="action-list">
+          <li>
+            <span class="action-id">F7</span>
+            <div class="action-text">
+              <strong>Anticipatory paywall timing A/B 3 arms</strong> — Format đã in-context, lever còn lại là <em>khi nào fire paywall</em>. Hypothesis: tại cap-hit user vừa bị chặn → frustrated → reject. Show paywall <strong>trước</strong> cap có thể preserve goodwill.
+              <br/><br/>
+              <strong>3 arms (10% traffic, 4 tuần):</strong><br/>
+              · Arm A — control · fire khi attempt lượt 4 (post-cap)<br/>
+              · Arm B — anticipatory · fire khi attempt lượt 3 (last free)<br/>
+              · Arm C — pre-emptive · fire khi attempt lượt 2 (warning "đã dùng 2/3 hôm nay")<br/>
+              Đo total purchases/day tuyệt đối, không phải CR%. <span class="ice">ICE 6.3</span>
+              <span class="owner">Owner: per-monet + per-iam · Sprint 3</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id">F10'</span>
+            <div class="action-text">
+              <strong>Upg_Scr_Show smart firing — session-aware</strong> — Current auto-fire mỗi session entry (Japan Adr RU thấy 28 lần / 4 tháng = fatigue cao, CR per-view 0.6-0.8%). Đồng thời fire session 1 chặn path FO đến north star "3 từ".
+              <br/><br/>
+              <strong>3 arms (10% traffic, 6 tuần):</strong><br/>
+              · Arm A — control · auto-fire mỗi session<br/>
+              · Arm B — suppression session 1 · fire bình thường session 2+ (low-risk + unblock F0)<br/>
+              · Arm C — threshold · suppress đến khi session duration vượt median × 1.2 (high-variance, cần CR ≥ 3.6% break-even JP iOS)<br/>
+              Metrics: total purchases/day · D7 retention · F0 activation rate · ARPPU. <span class="ice">ICE 6.0</span>
+              <span class="owner">Owner: per-monet + per-iam · Sprint 3-5</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id parked">P-hoãn</span>
+            <div class="action-text">
+              <strong>Indo pricing test 30-50%</strong> — Cobra Effect risk. Hoãn chờ UA Leader breakdown Indo install source. Verify audience quality trước (kênh CPI thấp + CR thấp = audience problem, không phải pricing).
+              <span class="owner">Unblock: UA Leader Indo audit</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id parked">P-hoãn</span>
+            <div class="action-text">
+              <strong>Indo paywall localization audit</strong> — Indo CR 13× thấp hơn TW cùng format. Audit copy/offer/pricing display per market. Hoãn chờ product team confirm có capacity per-market customize không.
+              <span class="owner">Unblock: product team capacity</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id parked">P-hoãn</span>
+            <div class="action-text">
+              <strong>Taiwan high-tier offer test</strong> — TW Paywall CR FO/RU cao nhất. Hoãn chờ TW-specific pricing analysis (không cross-market).
+              <span class="owner">Unblock: TW pricing deep-dive</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHAPTER 02 — The single aha -->
+    <section class="chapter" id="c2">
+      <div class="chapter-anchor reveal">
+        <span class="chapter-number">02</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Một aha duy nhất. Mọi market.</h2>
+      </div>
+      <p class="chapter-lead reveal">`DictScr_Word_Result_Success` xuất hiện top-1 ở 9/10 cohort. Không feature nào khác đến gần. Mazii không có 5 aha — chỉ có 1.</p>
+
+      <div class="prose reveal">
+        North star activation của Mazii = <strong>tra 3 từ trong phiên đầu</strong>. Nếu FO không đạt 3 successful lookups trong session 1, họ chưa thấy aha. Mọi đề xuất khác (Community, Camera, AI) đều xếp sau — Mạnh nhất Indo Adr nơi Camera vượt Dict (8.75 vs 5.13) nhưng đó là exception per-market, không phải pattern toàn product.
+      </div>
+
+      <div class="chart-block chart-breakout reveal">
+        <div class="chart-title">Top 10 Avg Event/User — FO vs RU (all markets weighted)</div>
+        <div class="chart-sub">Source: weighted Σ(events) ÷ Σ(users), exclude system events</div>
+        <div class="chart-canvas tall"><canvas id="chartAha"></canvas></div>
+        <div class="chart-foot">Dict_Word_Result_Success: FO Avg 6.06 → RU Avg 91.00. Khoảng cách 15× — chỉ feature core mới có gap này.</div>
+      </div>
+
+      <div class="callout reveal">
+        <div class="callout-label">⚠ The Evil critique — CRITICAL</div>
+        <div class="callout-text">`Avg Event/FO` tính trên <em>TOÀN BỘ FO cohort</em>, không phải purchasing-FO. Có nghĩa: feature có Avg cao có thể chỉ vì <em>mọi FO đều dùng nhiều</em>, không phải vì nó dẫn đến mua. Aha framework cần cohort-split data trước khi tin tuyệt đối.</div>
+      </div>
+
+      <div class="action-strip reveal">
+        <div class="action-strip-label">Action kết luận chapter 02</div>
+        <ul class="action-list">
+          <li>
+            <span class="action-id">F0</span>
+            <div class="action-text">
+              <strong>Aha Activation Flow — North Star: 3 từ trong phiên đầu</strong><br/>
+              "Activated FO" = trigger <code>DictScr_Word_Result_Success</code> <strong>≥ 3 lần trong session 1</strong>. Đây là north star metric của dự án — grounded vào product reality, không phải convention 60s generic.
+              <br/><br/>
+              <strong>3 sub-action:</strong><br/>
+              · <strong>F0a</strong> — Request Data team đo baseline % "3-words FO" per market×OS (cần Firebase session ID + event count per session)<br/>
+              · <strong>F0b</strong> — Onboarding flow audit: giảm screens giữa first_open → search bar visible, auto-focus search, skip optional permissions đến sau first search, suggest recent/popular searches để dễ đạt 3 lần<br/>
+              · <strong>F0c</strong> — Aha-hit cohort retention: D7/D30 retention của "3-words activated" vs "non-activated" → verify causal weight<br/>
+              <span class="ice">ICE 8.0 · top 1</span>
+              <span class="owner">Owner: per-funnel + Data · Sprint 1-2</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id">F9</span>
+            <div class="action-text">
+              <strong>Failed Search Recovery</strong> — Khi search 0 result trong 5s → fallback card "Thử: Camera dịch · Voice · Hỏi cộng đồng". Capture failed-query events → analyze product gap (rare kanji, slang). Đặc biệt quan trọng cho FO chưa đạt 3-words activation: failed search = friction giữa user và aha. <span class="ice">ICE 6.7</span>
+              <span class="owner">Owner: per-funnel · Sprint 2</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHAPTER 03 — Habit multipliers -->
+    <section class="chapter" id="c3">
+      <div class="chapter-anchor reveal">
+        <span class="chapter-number">03</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Sổ tay đang ngủ. Bubble Search bị quên.</h2>
+      </div>
+      <p class="chapter-lead reveal">Multiplier Avg/RU ÷ Avg/FO cho biết feature nào tạo habit. Top 3: DictScr_Show ×15.3, Dict_Word ×15.0, AddToNotebook ×13.2. Hai feature đầu là core. Feature thứ ba — chưa ai onboard nó.</p>
+
+      <div class="chart-block chart-breakout reveal">
+        <div class="chart-title">Habit Multiplier — RU Avg / FO Avg per feature</div>
+        <div class="chart-sub">Higher = stronger habit forms over time · top 10 features</div>
+        <div class="chart-canvas tall"><canvas id="chartMult"></canvas></div>
+        <div class="chart-foot">AddToNotebook Avg/FO chỉ 2.30 (ít user mới thử) nhưng Avg/RU 30.26 → feature dành cho power user. Nếu push trong onboarding sớm có thể accelerate habit.</div>
+      </div>
+
+      <div class="prose reveal">
+        <strong>AddToNotebook</strong> là điểm đáng chú ý — multiplier ×13.2 đứng top-3, nhưng chỉ 8% RU dùng. Pattern này nói: tính năng có habit potential cao, chưa được kích hoạt sớm trong life-cycle. <strong>Bubble Search</strong> (Android-only) tương tự: Avg/RU 37 nhưng base chỉ 35k (5% RU). Cả hai cần re-onboarding.
+      </div>
+
+      <div class="callout reveal">
+        <div class="callout-label">⚠ The Evil critique</div>
+        <div class="callout-text">Multiplier ×13.2 confounded: RU là pool đã sống qua D7+. So FO-aggregate vs RU-aggregate có thể là <em>selection effect</em> (power user mới dùng sổ tay), không phải <em>habit formation curve</em>. Cần D1/D7/D30 cohort retention curve để verify trước khi rollout proposal "auto-suggest sau khi tra 2 lần".</div>
+      </div>
+
+      <div class="action-strip reveal">
+        <div class="action-strip-label">Action kết luận chapter 03</div>
+        <ul class="action-list">
+          <li>
+            <span class="action-id">F3</span>
+            <div class="action-text">
+              <strong>Notebook + Practice multi-trigger</strong> — 3 sub-action: (a) push noti sổ tay 80%/96% cap 500 từ; (b) in-context paywall khi click PracticeDia Quiz/Test/Speak-Write (T2P JP iOS < 35m, CR_RU 0.6-0.8%); (c) surface "Luyện sổ tay AI" CTA trong NotebookDetailScr. <span class="ice">ICE 7.0</span>
+              <span class="owner">Owner: per-iam + per-monet · Sprint 2</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id parked">P-hoãn</span>
+            <div class="action-text">
+              <strong>AddToNotebook auto-suggest</strong> (multiplier ×13.2) + <strong>Bubble Search re-onboarding Android</strong> (multiplier ×12.8) — Hoãn chờ D1/D7/D30 cohort retention curve. Verify habit-formation thực hay selection effect trước rollout.
+              <span class="owner">Unblock: cohort retention curve from Data</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHAPTER 04 — Five markets -->
+    <section class="chapter" id="c4">
+      <div class="chapter-anchor reveal">
+        <span class="chapter-number">04</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Năm thị trường. Năm khẩu vị.</h2>
+      </div>
+      <p class="chapter-lead reveal">Indo OCR-first. Japan dictionary-first. Taiwan academic. Vietnam community. US grammar. Không có một aha "global" — có 1 aha core + 5 flavor.</p>
+
+      <div class="market-grid reveal">
+        <div class="market-card">
+          <div class="market-flag">JP — JAPAN</div>
+          <div class="market-name">Dictionary engine</div>
+          <div class="market-signature">Avg/RU Dict = 108 · highest in set</div>
+          <div class="market-aha">Aha: <strong>Tra từ + Cộng đồng + Viết Kanji</strong>. RU dùng Dict ≈ 1 lần/ngày active. Volume bự nhất (387k RU iOS).</div>
+          <div class="market-cr">2.10%<span style="font-size:13px;color:var(--text-tri); margin-left:6px">/ 1.52%</span></div>
+          <div class="market-cr-label">CR FO Adr / iOS</div>
+        </div>
+        <div class="market-card">
+          <div class="market-flag">TW — TAIWAN</div>
+          <div class="market-name">High willingness</div>
+          <div class="market-signature">Paywall CR FO iOS 1.85% — top dataset</div>
+          <div class="market-aha">Aha: <strong>Tra từ + Sổ tay + AI</strong>. Sổ tay heavy (AddToNotebook Avg/FO 3.63 · penetration 30.48% — top). Mọi Tier-2 feature CR 0.8-0.9% — phổ cập cao. iOS Camera CR 4.55% (record).</div>
+          <div class="market-cr">1.85%<span style="font-size:13px;color:var(--text-tri); margin-left:6px">/ 1.09%</span></div>
+          <div class="market-cr-label">Paywall CR FO iOS / Adr</div>
+        </div>
+        <div class="market-card">
+          <div class="market-flag">VN — VIETNAM</div>
+          <div class="market-name">Community-led</div>
+          <div class="market-signature">ComScr Avg/FO 7.67 — top non-JP</div>
+          <div class="market-aha">Aha: <strong>Cộng đồng + Tra từ + Viết tay</strong>. Free-rider behavior cao — Community engage mạnh nhưng CR thấp (0.50% Adr, 0.37% iOS).</div>
+          <div class="market-cr">1.68%<span style="font-size:13px;color:var(--text-tri); margin-left:6px">/ 1.23%</span></div>
+          <div class="market-cr-label">CR FO Adr / iOS</div>
+        </div>
+        <div class="market-card">
+          <div class="market-flag">ID — INDONESIA</div>
+          <div class="market-name">Visual-first</div>
+          <div class="market-signature">Camera Avg/FO 8.75 — top toàn set</div>
+          <div class="market-aha">Aha: <strong>Camera dịch + Cộng đồng + Học JLPT</strong>. Top funnel lớn nhất (42k FO Adr) nhưng CR 0.74% — leakage activation + retention.</div>
+          <div class="market-cr">0.74%<span style="font-size:13px;color:var(--text-tri); margin-left:6px">/ 1.99%</span></div>
+          <div class="market-cr-label">CR FO Adr / iOS</div>
+        </div>
+        <div class="market-card">
+          <div class="market-flag">US — UNITED STATES</div>
+          <div class="market-name">Grammar-first</div>
+          <div class="market-signature">Sample nhỏ (450 FO iOS) — directional only</div>
+          <div class="market-aha">Aha: <strong>Cộng đồng + Tra ngữ pháp + Sổ tay</strong>. Grammar CR FO 1.80%, AddToNotebook 1.15% — khác hẳn Asian markets.</div>
+          <div class="market-cr">4.77%*<span style="font-size:13px;color:var(--text-tri); margin-left:6px">/ 2.93%*</span></div>
+          <div class="market-cr-label">CR FO Adr / iOS · *small sample</div>
+        </div>
+      </div>
+
+      <div class="chart-block chart-breakout reveal">
+        <div class="chart-title">Avg Event/RU `DictScr_Word_Result_Success` per market</div>
+        <div class="chart-sub">Single feature — five different retention intensities</div>
+        <div class="chart-canvas"><canvas id="chartRetention"></canvas></div>
+        <div class="chart-foot">Japan RU dùng core feature 108 lần / 4 tháng. Indo chỉ 45 lần — gap 2.4× ngay tại core. Vấn đề Indo không chỉ pricing; còn retention.</div>
+      </div>
+
+      <div class="action-strip reveal">
+        <div class="action-strip-label">Action kết luận chapter 04</div>
+        <ul class="action-list">
+          <li>
+            <span class="action-id">F11</span>
+            <div class="action-text">
+              <strong>TW market-specific bundle (Trad + AI + Audio)</strong> — 3 sub-action từ 5 TW user interview (Tier A 5/5):
+              <br/>· <strong>F11a</strong> TradChinese localization audit + crowdsourced error reporting (Weber switched EN interface vì lỗi dịch)<br/>
+              · <strong>F11b</strong> AI feature discoverability + trial 5 lần/ngày (3/5 không hiểu AI làm gì)<br/>
+              · <strong>F11c</strong> Audio quality fix (TTS delay, voice recognition, mobile/desktop parity) <span class="ice">ICE 6.7</span>
+              <span class="owner">Owner: content + engineering + funnel · Sprint 2-4</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id">F6</span>
+            <div class="action-text">
+              <strong>VN bundle 14-day trial unlock-all</strong> — VN feature CR đều ≤ 0.4% broad-based, defense move thay vì feature-specific gate. Limit 1×/user lifetime để giảm Cobra Effect risk. <span class="ice">ICE 5.7</span>
+              <span class="owner">Owner: per-monet · Sprint 3+</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id parked">F5</span>
+            <div class="action-text">
+              <strong>US Vocab + Grammar positioning</strong> — Pattern qualitative khác Asian markets (Grammar CR 1.80%, AddToNotebook 1.15%). Sample tiny — chỉ kích hoạt nếu US là priority Q3/2026+. <span class="ice">ICE 4.0 · parking</span>
+              <span class="owner">Owner: strategic-consult · TBD</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id parked">P-hoãn</span>
+            <div class="action-text">
+              <strong>Japan AddToNotebook activation day 1</strong> (JP RU AddToNotebook 31.17, chỉ 7.7% RU dùng) + <strong>Indo onboarding reorder Camera-first</strong> (Camera Avg/FO 8.75) — Hoãn vì dựa Avg/FO ranking. Chờ cohort-split data verify causation.
+              <span class="owner">Unblock: KQ-001 cohort-split</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHAPTER 05 — The 140x funnel -->
+    <section class="chapter" id="c5">
+      <div class="chapter-anchor reveal">
+        <span class="chapter-number">05</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Funnel 140×. AI Grammar chưa ai thấy.</h2>
+      </div>
+      <p class="chapter-lead reveal">RU 210k đang tra ngữ pháp. RU 1,571 đang dùng AI sửa ngữ pháp. Tỷ lệ 140×. Đây không phải engagement problem — đây là discoverability problem.</p>
+
+      <div class="prose reveal">
+        Đây là <strong>structural finding</strong> — không phụ thuộc bất kỳ assumption nào về competitive landscape. Tra ngữ pháp cơ bản (`Gram_Result`) có 210k RU. AI sửa ngữ pháp (`DetailGramCheck_Clicked`) chỉ 1,571 RU. Hai feature thuộc cùng surface (Grammar detail) nhưng tỷ lệ touchpoint chênh 134×. Vấn đề <em>discoverability</em>, không phải vấn đề product-fit.
+      </div>
+
+      <div class="funnel-wrap reveal">
+        <div class="funnel-bar">
+          <div class="funnel-name">Gram_Result — tra ngữ pháp</div>
+          <div class="funnel-num">209,801</div>
+          <div class="funnel-detail">RU users · Avg/RU 21.38 · CR_RU 0.16%</div>
+          <div class="funnel-rect-bar full"></div>
+        </div>
+
+        <div class="funnel-arrow">
+          <span class="ratio">÷ 134</span>
+          discoverability gap
+        </div>
+
+        <div class="funnel-bar">
+          <div class="funnel-name">DetailGramCheck — AI sửa ngữ pháp</div>
+          <div class="funnel-num dim">1,571</div>
+          <div class="funnel-detail">RU users · Avg/RU 9.36 · AI tier feature locked</div>
+          <div class="funnel-rect-bar tiny"></div>
+        </div>
+      </div>
+
+      <div class="callout reveal">
+        <div class="callout-label">→ Structural finding — không phụ thuộc competitive claim</div>
+        <div class="callout-text">Đây là proposal duy nhất trong 20 đề xuất ban đầu thuộc class <em>structural finding</em> — không phụ thuộc Avg/User ranking hay CR comparison hay competitive landscape. Vì vậy survive The Evil critique gần như không bị flag.</div>
+      </div>
+
+      <div class="action-strip reveal">
+        <div class="action-strip-label">Action kết luận chapter 05</div>
+        <ul class="action-list">
+          <li>
+            <span class="action-id">F4</span>
+            <div class="action-text">
+              <strong>Gram_Result → DetailGramCheck cross-promote</strong> — Surface CTA card "Sửa lại bằng AI" trong <code>Gram_Result</code> detail page. Mục tiêu: DetailGramCheck RU 1.5k → 10k+ (6.7×) trong 1 tháng. <span class="ice">ICE 8.0 · top 1</span>
+              <span class="owner">Owner: per-funnel · Sprint 1</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id">F1</span>
+            <div class="action-text">
+              <strong>Tracking gaps fix</strong> — Add <code>DictScr_AIMode_Show</code> Android, <code>DictScr_Word_AI_Clicked</code> iOS, <code>StudyScr_ItemDiscovery</code> Android. Bổ sung <code>level</code> param vào <code>ListTestScr_Show</code> (enable F2). Foundational — không thấy AI tier revenue thực nếu không fix. <span class="ice">ICE 7.0</span>
+              <span class="owner">Owner: Data team · Sprint 1</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id">F2</span>
+            <div class="action-text">
+              <strong>JLPT per-level progress bar</strong> — Đính chính: gate = 3 đề/level (N5-N1), không phải 15 aggregate. UI "Bạn đã làm 2/3 đề free N3" theo level. Depends F1 ship trước. <span class="ice">ICE 5.7</span>
+              <span class="owner">Owner: per-funnel + per-monet · Sprint 3</span>
+            </div>
+          </li>
+          <li>
+            <span class="action-id">F8</span>
+            <div class="action-text">
+              <strong>Trans → AI_TransModel A/B 5%</strong> — 2 tuần · JP iOS + TW iOS · banner "Thử AI dịch" trong TransScr. Predicted lift ghi trước test. Verify selection effect trước scale. <span class="ice">ICE 6.0</span>
+              <span class="owner">Owner: per-funnel + per-monet · Sprint 3</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CHAPTER 06 — Ten proposals ICE-ranked -->
+    <section class="chapter" id="c6">
+      <div class="chapter-anchor reveal">
+        <span class="chapter-number">06</span><span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">11 proposals. ICE-ranked.</h2>
+      </div>
+      <p class="chapter-lead reveal">20 đề xuất ban đầu → The Evil cắt còn 8 → Performance DucND chỉ ra gap + correction → bổ sung F0, F9, F10' → 11 proposals final, sắp theo ICE Impact × Confidence × Ease.</p>
+
+      <div class="prose reveal">
+        <strong>F4 + F0 đứng top tied ICE 8.0.</strong> F4 = structural finding (funnel 134×). F0 = aha activation cho `DictScr_Word_Result_Success` — feature anchor duy nhất xuyên 9/10 cohort, RU dùng 91 lần / 4 tháng. Cả hai không phụ thuộc cohort-split data.
+      </div>
+
+      <table class="proposals-table reveal">
+        <thead>
+          <tr>
+            <th style="width:36px">#</th>
+            <th style="width:48px">ICE</th>
+            <th>Proposal · Evidence base</th>
+            <th>Owner</th>
+            <th>Tag</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:rgba(77,155,255,0.04)">
+            <td class="prop-id">F4</td>
+            <td><span class="mono" style="font-size:14px;color:var(--primary);font-weight:600">8.0</span></td>
+            <td>
+              <div class="prop-title">Gram_Result → DetailGramCheck cross-promote</div>
+              <div class="prop-evidence">Funnel size mismatch <strong>210k → 1.5k = ratio 134×</strong> · cùng surface Grammar · structural finding</div>
+            </td>
+            <td class="prop-owner">funnel-specialist</td>
+            <td><span class="prop-tag">Keep</span></td>
+          </tr>
+          <tr style="background:rgba(77,155,255,0.04)">
+            <td class="prop-id">F0</td>
+            <td><span class="mono" style="font-size:14px;color:var(--primary);font-weight:600">8.0</span></td>
+            <td>
+              <div class="prop-title">Aha Activation — North Star: 3 từ trong phiên đầu</div>
+              <div class="prop-evidence">"Activated FO" = trigger <code>DictScr_Word_Result_Success</code> <strong>≥ 3 lần trong session 1</strong>. Grounded north star metric. Aha duy nhất xuyên 9/10 cohort, RU Avg 91. 3 sub-actions: define + onboarding audit + cohort retention.</div>
+            </td>
+            <td class="prop-owner">funnel + Data</td>
+            <td><span class="prop-tag reframed">NEW</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F3</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">7.0</span></td>
+            <td>
+              <div class="prop-title">Notebook + Practice multi-trigger</div>
+              <div class="prop-evidence"><strong>2 paywall layer:</strong> cap 500 từ (a) + PracticeDia Quiz/Test/Speak-Write locked (b). T2P Practice locked < 35m hot trigger. CR_RU 0.6-0.8% baseline</div>
+            </td>
+            <td class="prop-owner">iam + monet</td>
+            <td><span class="prop-tag reframed">Reframed</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F1</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">7.0</span></td>
+            <td>
+              <div class="prop-title">Tracking gaps fix (+ JLPT level param)</div>
+              <div class="prop-evidence">3 events thiếu một OS · add `level` param vào ListTestScr · enable F2 + future analyses · foundational</div>
+            </td>
+            <td class="prop-owner">Data team</td>
+            <td><span class="prop-tag">Keep</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F9</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">6.7</span></td>
+            <td>
+              <div class="prop-title">Failed Search Recovery flow</div>
+              <div class="prop-evidence">Counterpart implicit của Dict_Word_Success · silent failure khi search 0 result · fallback: Camera / Voice / Cộng đồng</div>
+            </td>
+            <td class="prop-owner">funnel-specialist</td>
+            <td><span class="prop-tag reframed">NEW</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F11</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">6.7</span></td>
+            <td>
+              <div class="prop-title">TW market-specific bundle (Trad + AI + Audio)</div>
+              <div class="prop-evidence">3 sub-action từ 5 TW interview (Tier A 5/5): TradChinese localization fix · AI feature discoverability + trial · audio quality. Weber switched EN interface vì lỗi dịch.</div>
+            </td>
+            <td class="prop-owner">content + eng + funnel</td>
+            <td><span class="prop-tag reframed">NEW</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F7</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">6.3</span></td>
+            <td>
+              <div class="prop-title">Anticipatory paywall timing A/B 3 arms</div>
+              <div class="prop-evidence">Format đã in-context. Lever còn lại = <em>khi nào fire paywall</em>. 10% traffic · 4 tuần · 3 arms: post-cap (control) / last-free / pre-emptive warning. Đo total purchases tuyệt đối, không CR%.</div>
+            </td>
+            <td class="prop-owner">monet + iam</td>
+            <td><span class="prop-tag reframed">Reframed</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F10'</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">6.0</span></td>
+            <td>
+              <div class="prop-title">Upg_Scr_Show smart firing — session-aware A/B</div>
+              <div class="prop-evidence">3 arms (10% traffic, 6 tuần): auto-fire control / suppress session 1 / threshold P80 session duration. Unblock F0 activation + giảm fatigue. Math: break-even CR 3.60% JP iOS.</div>
+            </td>
+            <td class="prop-owner">monet + iam</td>
+            <td><span class="prop-tag reframed">NEW</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F8</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">6.0</span></td>
+            <td>
+              <div class="prop-title">Trans → AI_TransModel A/B 5% traffic</div>
+              <div class="prop-evidence">2 tuần · JP iOS + TW iOS · predicted lift ghi trước · verify selection effect trước scale</div>
+            </td>
+            <td class="prop-owner">funnel + monet</td>
+            <td><span class="prop-tag reframed">Reframed</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F2</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">5.7</span></td>
+            <td>
+              <div class="prop-title">JLPT per-level progress bar</div>
+              <div class="prop-evidence">Đính chính: cap = <strong>3 đề/level</strong> (N5-N1), không phải 15 aggregate · depends F1 ship trước (level param)</div>
+            </td>
+            <td class="prop-owner">funnel + monet</td>
+            <td><span class="prop-tag reframed">Reframed</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F6</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600">5.7</span></td>
+            <td>
+              <div class="prop-title">VN bundle 14-day trial unlock-all</div>
+              <div class="prop-evidence">Defense move · VN feature CR đều ≤ 0.4% · risk Cobra Effect → limit 1×/user lifetime</div>
+            </td>
+            <td class="prop-owner">monet-specialist</td>
+            <td><span class="prop-tag">Keep</span></td>
+          </tr>
+          <tr>
+            <td class="prop-id">F5</td>
+            <td><span class="mono" style="font-size:14px;font-weight:600;color:var(--text-tri)">4.0</span></td>
+            <td>
+              <div class="prop-title">US Vocab + Grammar positioning</div>
+              <div class="prop-evidence">Grammar CR 1.80% + AddToNotebook 1.15% · pattern qualitative · sample tiny · chỉ kích hoạt nếu US là priority</div>
+            </td>
+            <td class="prop-owner">strategic-consult</td>
+            <td><span class="prop-tag">Parking</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="callout reveal">
+        <div class="callout-label">3 Pattern Alert raise lên skill level</div>
+        <div class="callout-text">
+          <strong>PA-001</strong> — Event semantic check thiếu trong The Evil checklist (Upg vs Paywall confusion).
+          <strong>PA-002</strong> — Competitive claim overclaim (vs MOJi → vs all apps in category).
+          <strong>PA-003</strong> — Post-Evil over-cutting (Dict_Word aha không có action vì cắt nhầm). Đề xuất bổ sung 3 check vào <code>domain-checklist-growth-monetization.md</code> + <code>domain-checklist-strategy.md</code>.
+        </div>
+      </div>
+
+      <div class="callout reveal">
+        <div class="callout-label">Kill Question — KB tracked (KQ-001)</div>
+        <div class="callout-text">"Nếu cohort-split data cho thấy purchasing-FO không dùng 'aha feature' (AddToNotebook, Settings_Voice, AI_Chatbot) nhiều hơn non-purchasing-FO — <em>12 proposals hoãn vẫn ở status hoãn</em>." Raise lại tuần sau khi Data team có output.</div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <dl class="footer-dl">
+        <div>
+          <dt>Report</dt>
+          <dd><a href="../Business/global_business_all_20260511_inapp-feature-aha-revenue_2026-01_04.md">global_business_all_20260511_inapp-feature-aha-revenue_2026-01_04.md</a></dd>
+        </div>
+        <div>
+          <dt>Period</dt>
+          <dd>01/01 – 30/04/2026 · 4 months · single-period</dd>
+        </div>
+        <div>
+          <dt>Data source</dt>
+          <dd>Firebase event export · 10 files · 5 markets × 2 OS</dd>
+        </div>
+        <div>
+          <dt>Analyst</dt>
+          <dd>Performance Leader</dd>
+        </div>
+        <div>
+          <dt>Requested by</dt>
+          <dd>Performance — DucND</dd>
+        </div>
+        <div>
+          <dt>Critique</dt>
+          <dd>The Evil — Sharp · 11/05/2026 · Reasonable 6/10</dd>
+        </div>
+      </dl>
+      <div class="footer-end">Mazii In-App · Aha &amp; Revenue Drivers · 11/05/2026</div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+// Data
+// Updated 11/05/2026 — switched from Upg_Scr_Show to PaywallScr_Show (correct semantic per product logic)
+const PAYWALL = [
+  // {market, os, totalFO, crFO, totalRU, crRU} — PaywallScr_Show
+  {m:'Indo', os:'Adr', fo:40502, crFO:0.14, ru:35792,  crRU:0.57},
+  {m:'Indo', os:'iOS', fo:2646,  crFO:0.64, ru:4407,   crRU:0.95},
+  {m:'Japan',os:'Adr', fo:6916,  crFO:0.64, ru:37210,  crRU:0.78},
+  {m:'Japan',os:'iOS', fo:10806, crFO:1.22, ru:107032, crRU:0.89},
+  {m:'Taiwan',os:'Adr',fo:2478,  crFO:1.09, ru:4555,   crRU:1.73},
+  {m:'Taiwan',os:'iOS',fo:2484,  crFO:1.85, ru:5218,   crRU:2.30},
+  {m:'US',   os:'Adr', fo:671,   crFO:2.38, ru:1243,   crRU:1.45},
+  {m:'US',   os:'iOS', fo:181,   crFO:0.55, ru:418,    crRU:2.39},
+  {m:'Vietnam',os:'Adr',fo:7431, crFO:0.43, ru:17070,  crRU:0.96},
+  {m:'Vietnam',os:'iOS',fo:6050, crFO:0.61, ru:32977,  crRU:0.94},
+];
+
+const AHA = {
+  // top 10 features all-markets weighted, FO + RU
+  features: [
+    'DictScr_Word_Result_Success',
+    'ComScr_Show (Community)',
+    'CameraTransScr_Show (OCR)',
+    'WriteTrans_Clicked',
+    'StudyScr_Show',
+    'TransScr_Show',
+    'DictScr_Word_Trans_Result',
+    'ListTestScr_Show (JLPT)',
+    'DetailSearchScr_Show',
+    'AddToNotebook'
+  ],
+  foAvg:[6.06, 5.36, 4.73, 4.44, 4.07, 3.82, 3.73, 3.69, 3.63, 2.30],
+  ruAvg:[91.00, 5.43, 8.89, 34.59, 7.13, 15.30, 39.47, 4.27, 21.68, 30.26]
+  // ComScr RU and ListTestScr RU lower than top — kept as relative comparison
+};
+
+const MULT = {
+  features:['DictScr_Show','DictScr_Word_Result_Success','AddToNotebook','QuickSearchScr','Word_Trans_Result','NotebookDetailScr','WriteTrans','Gram_Result','DetailSearchScr','Kanji_Result'],
+  mult:[15.32, 15.03, 13.15, 12.82, 10.59, 8.02, 7.78, 7.33, 5.97, 5.00]
+};
+
+const RETENTION = {
+  markets:['Japan','Vietnam','Taiwan','Indo','US'],
+  ruAvg:[108.08, 67.98, 60.91, 45.29, 40.66]
+};
+
+// Common Chart.js defaults — dark editorial
+const COL = {
+  text:'#A0A0A0', textHi:'#EDEDED', textTri:'#6B6B70',
+  prim:'#4D9BFF', primDim:'rgba(77,155,255,.22)',
+  hair:'#27272A',
+  neg:'#FF6B5E', pos:'#31CC66'
+};
+
+Chart.defaults.font.family = "'Geist Mono', ui-monospace, monospace";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = COL.text;
+Chart.defaults.borderColor = COL.hair;
+
+const editorialOpts = {
+  responsive:true, maintainAspectRatio:false,
+  plugins:{
+    legend:{display:false},
+    tooltip:{
+      backgroundColor:'#0A0A0A', borderColor:COL.hair, borderWidth:1,
+      titleFont:{family:'Geist Mono', size:11, weight:'500'},
+      bodyFont:{family:'Geist Mono', size:12, weight:'500'},
+      padding:12, cornerRadius:4, displayColors:false,
+      titleColor:COL.textTri, bodyColor:COL.textHi
+    }
+  },
+  scales:{
+    x:{grid:{display:false}, border:{color:COL.hair}, ticks:{color:COL.textTri, font:{family:'Geist Mono', size:11, weight:500}}},
+    y:{grid:{display:false}, border:{display:false}, ticks:{color:COL.textTri, font:{family:'Geist Mono', size:11, weight:500}}}
+  }
+};
+
+// CHART 1 — Paywall CR FO vs RU grouped horizontal bars
+const labelsPay = PAYWALL.map(p => p.m + ' ' + p.os);
+new Chart(document.getElementById('chartPaywall'), {
+  type:'bar',
+  data:{
+    labels:labelsPay,
+    datasets:[
+      {label:'CR FO %', data:PAYWALL.map(p=>p.crFO), backgroundColor:COL.prim, borderRadius:2, barThickness:14},
+      {label:'CR RU %', data:PAYWALL.map(p=>p.crRU), backgroundColor:'rgba(77,155,255,0.32)', borderRadius:2, barThickness:14}
+    ]
+  },
+  options:{
+    ...editorialOpts,
+    indexAxis:'y',
+    scales:{
+      x:{grid:{display:false}, border:{color:COL.hair}, ticks:{color:COL.textTri, callback:v=>v+'%'}, max:3},
+      y:{grid:{display:false}, border:{display:false}, ticks:{color:COL.textHi, font:{family:'Montserrat', size:12, weight:500}}}
+    },
+    plugins:{...editorialOpts.plugins,
+      tooltip:{...editorialOpts.plugins.tooltip,
+        callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.x.toFixed(2)}%`}
+      }
+    }
+  }
+});
+
+// CHART 2 — Aha top 10 dual bar (FO vs RU)
+new Chart(document.getElementById('chartAha'), {
+  type:'bar',
+  data:{
+    labels:AHA.features,
+    datasets:[
+      {label:'Avg Event/FO', data:AHA.foAvg, backgroundColor:'rgba(77,155,255,0.32)', borderRadius:2, barThickness:11, yAxisID:'y'},
+      {label:'Avg Event/RU', data:AHA.ruAvg, backgroundColor:COL.prim, borderRadius:2, barThickness:11, yAxisID:'y'}
+    ]
+  },
+  options:{
+    ...editorialOpts,
+    indexAxis:'y',
+    scales:{
+      x:{grid:{display:false}, border:{color:COL.hair}, ticks:{color:COL.textTri}, type:'logarithmic',
+        min:1, max:120,
+        afterBuildTicks: axis=>{ axis.ticks = [1,3,10,30,100].map(v=>({value:v})); }
+      },
+      y:{grid:{display:false}, border:{display:false}, ticks:{color:COL.textHi, font:{family:'Montserrat', size:11, weight:500}}}
+    },
+    plugins:{...editorialOpts.plugins,
+      tooltip:{...editorialOpts.plugins.tooltip,
+        callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.x.toFixed(2)} events / user`}
+      }
+    }
+  }
+});
+
+// CHART 3 — Habit multiplier
+new Chart(document.getElementById('chartMult'), {
+  type:'bar',
+  data:{
+    labels:MULT.features,
+    datasets:[{label:'Multiplier (×)', data:MULT.mult, backgroundColor:COL.prim, borderRadius:2, barThickness:18}]
+  },
+  options:{
+    ...editorialOpts,
+    indexAxis:'y',
+    scales:{
+      x:{grid:{display:false}, border:{color:COL.hair}, ticks:{color:COL.textTri, callback:v=>v+'×'}, max:16},
+      y:{grid:{display:false}, border:{display:false}, ticks:{color:COL.textHi, font:{family:'Montserrat', size:11, weight:500}}}
+    },
+    plugins:{...editorialOpts.plugins,
+      tooltip:{...editorialOpts.plugins.tooltip,
+        callbacks:{label:c=>`Multiplier: ${c.parsed.x.toFixed(2)}× — RU Avg / FO Avg`}
+      }
+    }
+  }
+});
+
+// CHART 4 — Per market retention
+new Chart(document.getElementById('chartRetention'), {
+  type:'bar',
+  data:{
+    labels:RETENTION.markets,
+    datasets:[{label:'Avg/RU Dict', data:RETENTION.ruAvg,
+      backgroundColor:RETENTION.markets.map((_,i)=>i===0?COL.prim:'rgba(77,155,255,0.28)'),
+      borderRadius:2, barThickness:36
+    }]
+  },
+  options:{
+    ...editorialOpts,
+    scales:{
+      x:{grid:{display:false}, border:{color:COL.hair}, ticks:{color:COL.textHi, font:{family:'Montserrat', size:12, weight:500}}},
+      y:{grid:{display:false}, border:{display:false}, ticks:{color:COL.textTri, callback:v=>v+'×'}, max:120}
+    },
+    plugins:{...editorialOpts.plugins,
+      tooltip:{...editorialOpts.plugins.tooltip,
+        callbacks:{label:c=>`Avg Event/RU: ${c.parsed.y.toFixed(2)}`}
+      }
+    }
+  }
+});
+
+// ============ MOTION ============
+// Reveal on scroll
+const ro = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target); }});
+},{threshold:0.08, rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+// Hero number count-up
+function countUp(el, target, dur=1400){
+  const start = performance.now();
+  const ease = t => 1 - Math.pow(1-t, 3);
+  function tick(now){
+    const t = Math.min(1, (now-start)/dur);
+    const v = target * ease(t);
+    el.textContent = v.toFixed(2);
+    if(t<1) requestAnimationFrame(tick);
+    else el.textContent = target.toFixed(2);
+  }
+  requestAnimationFrame(tick);
+}
+const heroNum = document.getElementById('heroNum');
+const hObs = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ countUp(heroNum, 91.00); hObs.disconnect(); }});
+},{threshold:0.3});
+hObs.observe(heroNum);
+
+// Top bar show + progress + TOC active
+const topBar = document.getElementById('topBar');
+const topProg = document.getElementById('topBarProg');
+const tocLinks = document.querySelectorAll('.toc-link');
+const chapters = document.querySelectorAll('.chapter');
+function onScroll(){
+  const y = window.scrollY;
+  const h = document.body.scrollHeight - window.innerHeight;
+  topBar.classList.toggle('show', y > 320);
+  topProg.style.width = Math.min(100, (y/h)*100) + '%';
+  // active TOC
+  let active = 0;
+  chapters.forEach((c,i)=>{ if(c.getBoundingClientRect().top < 200) active = i; });
+  tocLinks.forEach((a,i)=>a.classList.toggle('active', i===active));
+}
+window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+</script>
+</body>
+</html>

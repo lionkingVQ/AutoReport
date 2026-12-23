@@ -1,0 +1,414 @@
+<title>Mazii EN — Social Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#fafafa;--card:#fff;--ink:#0d0f14;--muted:#6b7280;--line:#ebedf0;--soft:#f2f3f5;
+    --up:#12945a;--down:#d64545;--fail-z:#d64545;--accent:#0d0f14;
+    --c1:#d6336c;--c2:#7048e8;--c3:#0c8599;--c4:#e8590c;
+  }
+  @media(prefers-color-scheme:dark){:root{--bg:#0b0d12;--card:#14171f;--ink:#f2f4f8;--muted:#8b93a1;--line:#232833;--soft:#1a1e27;
+    --up:#3ecb86;--down:#f0736f;--c1:#f06595;--c2:#9775fa;--c3:#3bc9db;--c4:#ffa94d;}}
+  :root[data-theme="dark"]{--bg:#0b0d12;--card:#14171f;--ink:#f2f4f8;--muted:#8b93a1;--line:#232833;--soft:#1a1e27;
+    --up:#3ecb86;--down:#f0736f;--c1:#f06595;--c2:#9775fa;--c3:#3bc9db;--c4:#ffa94d;}
+  :root[data-theme="light"]{--bg:#fafafa;--card:#fff;--ink:#0d0f14;--muted:#6b7280;--line:#ebedf0;--soft:#f2f3f5;
+    --up:#12945a;--down:#d64545;--c1:#d6336c;--c2:#7048e8;--c3:#0c8599;--c4:#e8590c;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 20px 80px}
+  .eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-size:26px;margin:6px 0 2px;letter-spacing:-.02em}
+  .sub{color:var(--muted);font-size:13.5px;margin:0}
+  .bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 0;margin:18px 0 26px}
+  .bar-in{max-width:1000px;margin:0 auto;padding:0 20px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .seg{display:inline-flex;background:var(--soft);border-radius:11px;padding:4px;gap:2px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-size:13px;font-weight:600;
+    padding:7px 14px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .seg.ch button.on{color:var(--accent)}
+  .ctl-lab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;font-weight:600}
+  .period-note{font-size:12px;color:var(--muted);margin-top:8px}
+  h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:44px 0 16px;
+    display:flex;align-items:center;gap:10px}
+  h2 .no{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;
+    align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 18px}
+  .kpi .l{font-size:12px;color:var(--muted);font-weight:600}
+  .kpi .n{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:8px;line-height:1;color:var(--accent)}
+  .kpi .u{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .chip{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;margin-top:10px;padding:2px 8px;border-radius:999px}
+  .chip.up{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
+  .chip.down{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+  .chip.na{color:var(--muted);background:var(--soft)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .scatter-wrap{overflow-x:auto}
+  svg{display:block;max-width:100%;height:auto}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:8px}
+  .legend i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+  .capline{font-size:12.5px;color:var(--muted);margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+  .barg{margin:16px 0}.barg:first-child{margin-top:2px}
+  .barg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .barg-h b{font-size:13.5px;font-weight:700}
+  .brow{display:grid;grid-template-columns:74px 1fr;align-items:center;gap:10px;margin:5px 0}
+  .bk{font-size:11px;color:var(--muted)}
+  .bt{background:var(--soft);border-radius:7px;height:22px;overflow:hidden}
+  .bf{height:100%;border-radius:7px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:11.5px;font-weight:700;color:#fff;white-space:nowrap;min-width:3px}
+  .barsum{font-size:13.5px;color:var(--ink);margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .brow2{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;margin:5px 0}
+  @media(max-width:560px){.brow2{grid-template-columns:110px 1fr}}
+  .bk2{font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scblock{margin:18px 0}.scblock:first-child{margin-top:4px}
+  .scblock-h{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  tbody tr:last-child td{border-bottom:none}
+  .badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .b-good{color:var(--up);background:color-mix(in srgb,var(--up) 13%,transparent)}
+  .b-bad{color:var(--down);background:color-mix(in srgb,var(--down) 13%,transparent)}
+  .b-test{color:var(--muted);background:var(--soft)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+  .note-h,.note-n{border-radius:0 12px 12px 0;padding:14px 18px;margin:12px 0;font-size:14px}
+  .note-h{border-left:3px solid var(--c2);background:color-mix(in srgb,var(--c2) 8%,transparent)}
+  .note-n{border-left:3px solid var(--up);background:color-mix(in srgb,var(--up) 8%,transparent)}
+  .note-h .lbl,.note-n .lbl{display:block;margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .note-h ul,.note-n ul{margin:6px 0 0;padding-left:18px}.note-h li,.note-n li{margin:5px 0}
+  .foot{margin-top:44px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+  .toggle{position:fixed;top:10px;right:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;z-index:9}
+</style>
+
+<button class="toggle" onclick="tog()">◐</button>
+<div class="wrap">
+  <div class="eyebrow">Mazii · Thị trường EN · Social Performance</div>
+  <h1 id="title">Instagram — Tổng quan hiệu suất</h1>
+  <p class="sub">Nguồn: Google Sheet (IG EN · TikTok EN · FB Maziiko) · Kỳ 25/06–23/08/2026 · Mặc định xem tuần mới nhất (17–23/08) · Yêu cầu bởi: Social Media Manager - TamVTM · Report 24/08/2026</p>
+</div>
+
+<div class="bar"><div class="bar-in">
+  <div><div class="ctl-lab">Loại báo cáo</div><div class="seg" id="modeSeg"></div></div>
+  <div><div class="ctl-lab">Kênh</div><div class="seg ch" id="chSeg"></div></div>
+  <div id="perCtl"><div class="ctl-lab">So sánh kỳ</div><div class="seg" id="perSeg"></div><div class="period-note" id="perNote"></div></div>
+</div></div>
+
+<div class="wrap" style="padding-top:0">
+  <div id="noticeView" style="display:none"></div>
+  <div id="monthView" style="display:none"></div>
+  <div id="weekView">
+  <h2><span class="no">1</span> Tổng quan</h2>
+  <div class="kpis" id="kpis"></div>
+
+  <h2><span class="no">2</span> So sánh 2 tuần gần nhất theo <span id="barGroupLabel">Pillar</span></h2>
+  <div class="ctl-lab">Chỉ số</div>
+  <div class="seg" id="barMetricSeg" style="margin-bottom:14px"></div>
+  <div class="card"><div id="bars"></div><div class="barsum" id="barsum"></div></div>
+
+  <h2><span class="no">3</span> Bản đồ <span id="mapAxis">Reach</span> × Engagement</h2>
+  <div style="margin-bottom:12px"><div class="ctl-lab">Lọc theo <span id="grpLabel">Pillar</span> (xem post win/fail trong nhóm)</div><div class="seg" id="grpSeg"></div></div>
+  <div class="card scatter-wrap">
+    <svg id="scatter" viewBox="0 0 560 380" role="img" aria-label="scatter"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="capline" id="scatterCap"></div>
+  </div>
+
+  <h2><span class="no">4</span> <span id="s3title">Pillar tốt / chưa tốt · Giả thuyết · Next step</span></h2>
+  <div id="section3"></div>
+
+  <div id="scWrap">
+    <h2><span class="no">5</span> So sánh 3 series — 9 video gần nhất mỗi series (loại Tiny sound)</h2>
+    <div class="card scatter-wrap" id="seriesCompare"></div>
+  </div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const ALL3={"ig":[{"date":"2026-07-05","title":"Touching a hairless cat might get your finger ","group":"Fun","base":6639,"views":9133,"eng":178},{"date":"2026-07-05","title":"Look, it's skipping!😂","group":"Fun","base":2792,"views":4366,"eng":108},{"date":"2026-07-04","title":"Social battery: 0% 🔋","group":"Fun","base":2851,"views":4186,"eng":182},{"date":"2026-07-04","title":"Bro wasn't even fully awake and chose violence","group":"Fun","base":7816,"views":11028,"eng":716},{"date":"2026-07-03","title":"よだれを垂らす (Yodare o tarasu): To drool 🤤🤤🤤 👉 Foll","group":"Fun","base":1368,"views":1952,"eng":25},{"date":"2026-07-03","title":"別格 (Bekkaku): Untouchable 😎 👉 Follow Mazii for","group":"Fun","base":1049,"views":1437,"eng":13},{"date":"2026-07-02","title":"ahhh \"I'm not okayy\" 🤣","group":"Fun","base":12023,"views":21177,"eng":567},{"date":"2026-07-02","title":"🇯🇵 Most people think learning Japanese means m","group":"Useful","base":1318,"views":3329,"eng":31},{"date":"2026-07-02","title":"No matter who wins, Japanese guys stay anime, ","group":"Fun","base":3732,"views":6236,"eng":40},{"date":"2026-07-01","title":"🖊️ Series: Thrive in Japan through life vocabu","group":"Useful","base":1096,"views":2842,"eng":23},{"date":"2026-07-01","title":"🇯🇵 Japan feels convenient for a reason.  It's ","group":"Useful","base":1162,"views":2894,"eng":10},{"date":"2026-06-30","title":"🖊️ Series: Level up your JLPT through vocabula","group":"Useful","base":807,"views":2376,"eng":14},{"date":"2026-06-30","title":"別格 (Bekkaku): Untouchable 😎  👉 Follow Mazii fo","group":"Fun","base":2093,"views":4915,"eng":38},{"date":"2026-06-29","title":"🏥 Survival Sentence: Question for Hospital  Ge","group":"Useful","base":1018,"views":2899,"eng":18},{"date":"2026-06-29","title":"よだれを垂らす (Yodare o tarasu): To drool 🤤🤤🤤  👉 Fol","group":"Fun","base":3428,"views":6991,"eng":38},{"date":"2026-07-12","title":"痛い思いをする価値がある: Worth the pain","group":"Fun","base":6777,"views":10630,"eng":261},{"date":"2026-07-11","title":"なんでトイレ流さなかったの Why didn't you flush the toilet?","group":"Fun","base":7514,"views":11012,"eng":329},{"date":"2026-07-10","title":"伝説の瞬間。(Densetsu no shunkan.): Iconic moment","group":"Fun","base":6633,"views":9350,"eng":189},{"date":"2026-07-10","title":"It's so cute, right? 😎 And the word of the day","group":"Fun","base":3913,"views":5695,"eng":339},{"date":"2026-07-09","title":"🇯🇵 One of the biggest surprises about Japan?  ","group":"Useful","base":1049,"views":2720,"eng":19},{"date":"2026-07-09","title":"🩺 Survival Sentence: Answer for Hospital  A ho","group":"Useful","base":939,"views":2555,"eng":22},{"date":"2026-07-08","title":"🇯🇵 The tattoo wasn't the problem. Breaking the","group":"Useful","base":1623,"views":4023,"eng":29},{"date":"2026-07-08","title":"Today's phrase: マーケティングを極める (Master Marketing)","group":"Fun","base":5442,"views":10632,"eng":180},{"date":"2026-07-07","title":"🖊️ Series: Thrive in Japan through life vocabu","group":"Useful","base":1039,"views":2689,"eng":19},{"date":"2026-07-07","title":"Easy 😎","group":"Fun","base":2587,"views":5387,"eng":67},{"date":"2026-07-06","title":"🎌 Want a higher JLPT score? Stop studying hard","group":"Useful","base":1191,"views":3061,"eng":21},{"date":"2026-07-06","title":"Ready for the World Cup 🐱⚽","group":"Fun","base":2738,"views":5699,"eng":47},{"date":"2026-07-19","title":"Is that you? 👀","group":"Fun","base":1191,"views":2288,"eng":22},{"date":"2026-07-19","title":"What do you think?","group":"Fun","base":2279,"views":4178,"eng":25},{"date":"2026-07-18","title":"Who thinks it's right? Raise your hand!","group":"Fun","base":1105,"views":2082,"eng":9},{"date":"2026-07-18","title":"Might as well press it until it dents 😂","group":"Fun","base":2634,"views":4944,"eng":28},{"date":"2026-07-17","title":"We get it. You can do it. Now stop 😂","group":"Fun","base":2027,"views":2890,"eng":45},{"date":"2026-07-17","title":"🗣️ Survival Sentence: Communication  The right","group":"Useful","base":640,"views":1955,"eng":15},{"date":"2026-07-16","title":"🎌 Japanese Study Tip  Don't just study Japanes","group":"Useful","base":1063,"views":3010,"eng":12},{"date":"2026-07-16","title":"Level up your JLPT N3 with the right vocabular","group":"Useful","base":822,"views":2680,"eng":16},{"date":"2026-07-15","title":"🏢 A TV report on life inside a women's prison ","group":"Useful","base":5342,"views":10585,"eng":65},{"date":"2026-07-15","title":"Living in a constant battle between: 💸 Saving ","group":"Fun","base":2231,"views":3961,"eng":45},{"date":"2026-07-14","title":"Losing your wallet is stressful but in Japan, ","group":"Useful","base":1085,"views":2955,"eng":15},{"date":"2026-07-13","title":"Sometimes, the most polite thing you can do is","group":"Useful","base":1430,"views":3651,"eng":11},{"date":"2026-07-13","title":"🤡","group":"Fun","base":1194,"views":3191,"eng":14},{"date":"2026-07-26","title":"Survival Sentence: Greetings & Basic Conversat","group":"Useful","base":581,"views":1824,"eng":7},{"date":"2026-07-25","title":"😂 Funny how Japanese works... Which one are yo","group":"Fun","base":2984,"views":5191,"eng":26},{"date":"2026-07-24","title":"Fitting in isn't about looking local it's abou","group":"Useful","base":996,"views":2640,"eng":16},{"date":"2026-07-23","title":"The fans are everywhere. Do you see them?","group":"Fun","base":5827,"views":9225,"eng":173},{"date":"2026-07-23","title":"So, what's the word of the day?","group":"Fun","base":5398,"views":7627,"eng":209},{"date":"2026-07-22","title":"Just because my Japanese isn't great doesn't m","group":"Fun","base":2839,"views":6137,"eng":101},{"date":"2026-07-22","title":"If a Japanese person says \"sorry\" to you, don'","group":"Useful","base":1714,"views":4522,"eng":31},{"date":"2026-07-21","title":"History's witness 💁‍♀️","group":"Fun","base":2734,"views":5989,"eng":34},{"date":"2026-07-21","title":"There isn't a magical app or secret learning m","group":"Useful","base":953,"views":2938,"eng":15},{"date":"2026-07-20","title":"1, 2, 3... Choose your favorite shoe brand! ⭐","group":"Fun","base":2929,"views":5018,"eng":28},{"date":"2026-08-02","title":"Thrive in Japan with the right vocabulary! Thi","group":"Useful","base":779,"views":2001,"eng":13},{"date":"2026-08-01","title":"LOL","group":"Fun","base":2798,"views":3776,"eng":65},{"date":"2026-08-01","title":"Level up your JLPT N3 with the right vocabular","group":"Useful","base":893,"views":2681,"eng":29},{"date":"2026-07-31","title":"Different levels of apologies in Japanese 🙇","group":"Fun","base":2765,"views":5638,"eng":75},{"date":"2026-07-31","title":"Not for Beginners 💀","group":"Fun","base":31425,"views":53234,"eng":2626},{"date":"2026-07-30","title":"🥲 Common phrases used at work","group":"Fun","base":3572,"views":7620,"eng":200},{"date":"2026-07-30","title":"That's fare-dodging, right? lol","group":"Fun","base":3783,"views":5394,"eng":144},{"date":"2026-07-29","title":"POV: My Japanese at the construction site","group":"Fun","base":4859,"views":9391,"eng":111},{"date":"2026-07-29","title":"Yumeno Tobira 26-chan 😋","group":"Fun","base":3277,"views":4172,"eng":116},{"date":"2026-07-29","title":"This reputation cannot be bought with money🫡","group":"Fun","base":13663,"views":21163,"eng":761},{"date":"2026-07-28","title":"Send it now 🤗","group":"Fun","base":1547,"views":2433,"eng":53},{"date":"2026-07-28","title":"And the right answer is...?","group":"Fun","base":2667,"views":5003,"eng":55},{"date":"2026-07-27","title":"Would you buy it?","group":"Fun","base":4684,"views":9030,"eng":86},{"date":"2026-06-28","title":"If cats didn’t drink water, the world would be","group":"Fun","base":3173,"views":4849,"eng":139},{"date":"2026-06-28","title":"Proof that cats are actually liquid 😂","group":"Fun","base":9421,"views":15637,"eng":807},{"date":"2026-06-27","title":"POV: You’re an introvert checking in 😂       j","group":"Fun","base":1578,"views":2133,"eng":19},{"date":"2026-06-27","title":"Yesterday, Japanese police found a mother duck","group":"Fun","base":5608,"views":7957,"eng":231},{"date":"2026-06-26","title":"In Japan, a cat fell asleep in a pan... so peo","group":"Fun","base":3827,"views":5432,"eng":516},{"date":"2026-06-26","title":"🇯🇵 One of the biggest culture shocks in Japan ","group":"Useful","base":1279,"views":3179,"eng":14},{"date":"2026-06-25","title":"Survival Sentence: Answer for Train Station  G","group":"Useful","base":1108,"views":2767,"eng":23},{"date":"2026-06-25","title":"🇯🇵 Many people think better Japanese leads to ","group":"Useful","base":1305,"views":3323,"eng":20},{"date":"2026-06-24","title":"📚 Most learners study grammar one by one.  JLP","group":"Useful","base":1524,"views":3684,"eng":31},{"date":"2026-06-24","title":"🇯🇵 Nobody will tell you this.  There won't be ","group":"Useful","base":1019,"views":2753,"eng":16},{"date":"2026-06-23","title":"🖊️ Series: Thrive in Japan through life vocabu","group":"Useful","base":1103,"views":2833,"eng":23},{"date":"2026-06-23","title":"Any other ideas?","group":"Fun","base":6054,"views":11579,"eng":143},{"date":"2026-06-22","title":"🖊️ Series: Level up your JLPT through vocabula","group":"Useful","base":1011,"views":2849,"eng":28},{"date":"2026-06-22","title":"Thailand grills fish that well, huh?","group":"Fun","base":3450,"views":7556,"eng":75},{"date":"2026-06-21","title":"Damnnnn","group":"Fun","base":4135,"views":7843,"eng":97},{"date":"2026-06-21","title":"I’m Tiger grrrrrr 🐯🐯🐯","group":"Fun","base":5595,"views":8038,"eng":645},{"date":"2026-06-20","title":"♨️ Got a tattoo? You might not be allowed into","group":"Useful","base":1554,"views":4089,"eng":29},{"date":"2026-06-20","title":"Survival phrase you need in Japan ✌🏻 Save this","group":"Useful","base":1416,"views":2034,"eng":44},{"date":"2026-06-19","title":"🚉 Getting lost at a Japanese train station is ","group":"Useful","base":770,"views":2324,"eng":18},{"date":"2026-06-19","title":"🇯🇵 Many Japanese habits make more sense when y","group":"Useful","base":1147,"views":2966,"eng":11},{"date":"2026-06-19","title":"What can you even say?","group":"Fun","base":2863,"views":4672,"eng":79},{"date":"2026-06-18","title":"🛒 You may know how to ask questions in Japan. ","group":"Useful","base":1117,"views":2934,"eng":31},{"date":"2026-06-18","title":"🇯🇵 Sometimes the biggest culture shock isn't t","group":"Useful","base":1422,"views":3594,"eng":28},{"date":"2026-06-18","title":"Seal 🦭: ouuughhhhhhhh","group":"Fun","base":2823,"views":3789,"eng":131},{"date":"2026-06-18","title":"Rumor has it this is Japan's secret weapon at ","group":"Fun","base":7950,"views":12919,"eng":355},{"date":"2026-06-17","title":"🖊️ Series: Thrive in Japan through life vocabu","group":"Useful","base":1284,"views":3448,"eng":45},{"date":"2026-06-17","title":"[NEWS IN JP]  One thing about Japanese fans? T","group":"Fun","base":3510,"views":5965,"eng":51},{"date":"2026-06-16","title":"🔥 Moving to Japan won't magically get you to N","group":"Useful","base":2366,"views":5281,"eng":36},{"date":"2026-06-16","title":"Wait...is it いる or ある? 😶‍🌫️","group":"Useful","base":2467,"views":3752,"eng":40},{"date":"2026-06-16","title":"A year of studying Japanese changed him foreve","group":"Fun","base":1220,"views":1708,"eng":30},{"date":"2026-06-15","title":"🖊️ Series: Level up your JLPT through vocabula","group":"Useful","base":1053,"views":2932,"eng":36},{"date":"2026-06-15","title":"Character development 🤡","group":"Fun","base":1666992,"views":3031991,"eng":280069},{"date":"2026-06-14","title":"💴 Ever wondered what to say when paying in Jap","group":"Useful","base":1126,"views":3038,"eng":32},{"date":"2026-06-14","title":"That feeling =))","group":"Fun","base":1867,"views":3267,"eng":23},{"date":"2026-06-13","title":"🌸 Series: Thrive in Japan through life vocabul","group":"Useful","base":1185,"views":3341,"eng":50},{"date":"2026-06-13","title":"English: there Japanese: which one? 😈","group":"Fun","base":2497,"views":4384,"eng":83},{"date":"2026-06-12","title":"How amazing is Japanese? 😍","group":"Fun","base":1286,"views":3550,"eng":41},{"date":"2026-06-12","title":"Now I know someone who's even more diplomatic ","group":"Fun","base":3444,"views":5271,"eng":108},{"date":"2026-06-11","title":"Can't understand Japanese listening? The reaso","group":"Useful","base":1166,"views":3106,"eng":19},{"date":"2026-06-11","title":"Have you ever felt that way? 🤔","group":"Fun","base":1865,"views":4502,"eng":41},{"date":"2026-06-10","title":"🖊️ Series: Level up your JLPT through vocabula","group":"Useful","base":1295,"views":3231,"eng":19},{"date":"2026-06-10","title":"🔥🔥🔥This topic is trending on Threads right now","group":"Fun","base":5555,"views":10429,"eng":123},{"date":"2026-08-09","title":"Still trying... 🥲","group":"Fun","base":3159,"views":5428,"eng":96},{"date":"2026-08-08","title":"Everyone back home says, \"You're in Japan now,","group":"Fun","base":8342,"views":14244,"eng":167},{"date":"2026-08-07","title":"Me learning Japanese be like:","group":"Fun","base":4487,"views":7183,"eng":263},{"date":"2026-08-06","title":"📚 Vocab JLPT: N3  Preparing for the JLPT isn't","group":"Useful","base":1019,"views":2610,"eng":27},{"date":"2026-08-06","title":"Anyone else?","group":"Fun","base":3230,"views":4757,"eng":59},{"date":"2026-08-06","title":"JAPAN'S WILDEST DATING SHOW: EX-YAKUZA, EX-CON","group":"Useful","base":4025,"views":4769,"eng":47},{"date":"2026-08-05","title":"🌾 Daily Vocab: Farm  From anime and manga to l","group":"Useful","base":977,"views":2564,"eng":13},{"date":"2026-08-05","title":"Rush hour in Japan... the train doors don't se","group":"Fun","base":9476,"views":14039,"eng":156},{"date":"2026-08-04","title":"🗣️ Survival Sentence: Eating  Ordering food in","group":"Useful","base":829,"views":2437,"eng":17},{"date":"2026-08-04","title":"Giving it your all...","group":"Fun","base":5908,"views":8457,"eng":312},{"date":"2026-08-04","title":"\"花火 (はなび, hanabi): fireworks 花火大会 (はなびたいかい, ha","group":"Fun","base":2457,"views":3652,"eng":183},{"date":"2026-08-03","title":"🐱🇯🇵 Japan's Ministry of Agriculture, Forestry ","group":"Useful","base":2030,"views":3483,"eng":89},{"date":"2026-08-03","title":"Comment the first image that came to mind when","group":"Fun","base":1493,"views":2682,"eng":9},{"date":"2026-08-16","title":"🇯🇵 How many JLPT N4 words do you already know?","group":"Useful","base":438,"views":1134,"eng":7},{"date":"2026-08-16","title":"One of the best things about Japan:","group":"Fun","base":1253,"views":2680,"eng":12},{"date":"2026-08-15","title":"✈️ Traveling to Japan soon?  Save these useful","group":"Useful","base":760,"views":1984,"eng":9},{"date":"2026-08-15","title":"They advertised fresh crab without ever saying","group":"Fun","base":3937,"views":6393,"eng":35},{"date":"2026-08-14","title":"📚 Studying for JLPT N4? Save this!  You can le","group":"Useful","base":896,"views":2322,"eng":12},{"date":"2026-08-14","title":"POV: Me every time I say “sumimasen” to my bos","group":"Fun","base":6155,"views":11400,"eng":203},{"date":"2026-08-13","title":"So this is actually what it’s like when your c","group":"Fun","base":3880,"views":6573,"eng":96},{"date":"2026-08-13","title":"For anyone who doesn’t understand what’s going","group":"Fun","base":1543,"views":3333,"eng":36},{"date":"2026-08-12","title":"And that's not even counting kanji 💀","group":"Fun","base":1768,"views":3718,"eng":35},{"date":"2026-08-12","title":"Maybe they're best friends?","group":"Fun","base":5769,"views":9946,"eng":93},{"date":"2026-08-11","title":"Do you want a dog this cute? 🥹🐶","group":"Fun","base":2984,"views":4111,"eng":133},{"date":"2026-08-11","title":"Anime fans, where are you? 👀🎌  Have you heard ","group":"Useful","base":1014,"views":2657,"eng":37},{"date":"2026-08-11","title":"Kids are so cute, aren’t they? 🥹","group":"Fun","base":3019,"views":5097,"eng":173},{"date":"2026-08-10","title":"Share this with your bestie!","group":"Fun","base":3444,"views":5769,"eng":58},{"date":"2026-08-10","title":"So... is my boss saying it's awesome or terrib","group":"Fun","base":3739,"views":6994,"eng":95},{"date":"2026-08-10","title":"He tried to save the cake 🕷️🍰  And the words o","group":"Fun","base":5588,"views":10051,"eng":84},{"date":"2026-08-23","title":"Comment “Manten” to receive Manten! 💯🍀","group":"Fun","base":840,"views":1720,"eng":8},{"date":"2026-08-23","title":"🇯🇵 5 Japanese slang words you’ll hear in love ","group":"Fun","base":881,"views":2326,"eng":49},{"date":"2026-08-23","title":"Manifesting this kind of JLPT score ✨  And yes","group":"Fun","base":1791,"views":3978,"eng":52},{"date":"2026-08-22","title":"Comment the JLPT level you want to pass! 🍀✨","group":"Fun","base":2261,"views":4784,"eng":96},{"date":"2026-08-22","title":"Top 8 cute Japanese words everyone knows (part","group":"Fun","base":826,"views":2219,"eng":56},{"date":"2026-08-21","title":"Now, breathe and eat your favorite food 🫶","group":"Fun","base":3108,"views":6388,"eng":49},{"date":"2026-08-21","title":"Top 8 cute Japanese words everyone knows (part","group":"Fun","base":1207,"views":2943,"eng":52},{"date":"2026-08-21","title":"You can always spot the two neko-chan going at","group":"Fun","base":27156,"views":44866,"eng":6017},{"date":"2026-08-20","title":"Re-free gay tour? 😂","group":"Fun","base":2382,"views":3495,"eng":58},{"date":"2026-08-19","title":"Kanji is the first thing, and this is the seco","group":"Fun","base":5840,"views":8647,"eng":382},{"date":"2026-08-18","title":"Was that you? 😂","group":"Fun","base":2497,"views":4799,"eng":49},{"date":"2026-08-17","title":"🔥 Japan, but through the eyes of the internet ","group":"Fun","base":2414,"views":6011,"eng":134},{"date":"2026-08-17","title":"10% talking, 90% HAIII What about you? What do","group":"Fun","base":3370,"views":5261,"eng":109},{"date":"2026-08-17","title":"You will pass JLPT 🍀🍀🍀","group":"Fun","base":1497,"views":3765,"eng":9}],"tiktok":[{"date":"2026-07-12","title":"Is “さすが” always a genuine compliment?  🙏 Not n","group":"Vocab Unlocked","base":375,"views":375,"eng":18},{"date":"2026-07-11","title":"Does “微妙” mean subtle or delicate?  ✨ Are you ","group":"Vocab Unlocked","base":238,"views":238,"eng":7},{"date":"2026-07-10","title":"\"Does “適当” mean appropriate?  🤔 Master the dif","group":"Vocab Unlocked","base":348,"views":348,"eng":8},{"date":"2026-07-09","title":"\"Is “頑張れ” always a good thing to say?  🛑 Wait ","group":"Vocab Unlocked","base":362,"views":362,"eng":5},{"date":"2026-07-08","title":"If someone says '遠慮なく' should you really go al","group":"Vocab Unlocked","base":267,"views":267,"eng":6},{"date":"2026-07-07","title":"Do you use \"なるほど\" (naruhodo) with everyone? 🛑 ","group":"Vocab Unlocked","base":372,"views":372,"eng":13},{"date":"2026-07-06","title":"Are you still using \"大丈夫\" (daijoubu) for every","group":"Vocab Unlocked","base":339,"views":339,"eng":17},{"date":"2026-07-05","title":"Are you sure \"うるさい\" (urusai) just means \"shut ","group":"Vocab Unlocked","base":366,"views":366,"eng":17},{"date":"2026-07-04","title":"One Japanese word. Five completely different m","group":"Rarely taught words","base":419,"views":419,"eng":24},{"date":"2026-07-03","title":"There's a Japanese word for starting one anime","group":"Rarely taught words","base":363,"views":363,"eng":24},{"date":"2026-07-02","title":"You've been using this word wrong!!","group":"Rarely taught words","base":368,"views":368,"eng":12},{"date":"2026-07-01","title":"Your Japanese textbook lied to you 🤫","group":"Rarely taught words","base":382,"views":382,"eng":32},{"date":"2026-06-30","title":"This kanji means grass 🌿 It also means LOL. Ja","group":"Rarely taught words","base":300,"views":300,"eng":19},{"date":"2026-06-29","title":"The coziest kitchen in anime ✨🔥 - 5 Japanese w","group":"Learn though anime","base":161,"views":161,"eng":3},{"date":"2026-06-28","title":"Class 1-A but make it a Japanese lesson 📚 - 5 ","group":"Learn though anime","base":215,"views":215,"eng":4},{"date":"2026-06-27","title":"Tanjiro's family home hits different 🥺 - 5 Jap","group":"Learn though anime","base":155,"views":155,"eng":6},{"date":"2026-06-26","title":"Chihiro worked SO hard in this bathhouse 😤 and","group":"Learn though anime","base":4536,"views":4536,"eng":8},{"date":"2026-06-25","title":"5 Japanese words hiding in Naruto's ramen shop","group":"Learn though anime","base":333,"views":333,"eng":16},{"date":"2026-07-19","title":"5 rainy-day Japanese words you’ll actually use","group":"Learn though anime","base":184,"views":184,"eng":7},{"date":"2026-07-18","title":"EP10 — それな (Sorena): Japanese Slang for “Exact","group":"Rarely taught words","base":397,"views":397,"eng":25},{"date":"2026-07-17","title":"EP9 — ガチ (Gachi): How Japanese People Say “For","group":"Rarely taught words","base":999,"views":999,"eng":19},{"date":"2026-07-16","title":"EP8 — ワンチャン (Wanchan): Japanese Slang for “May","group":"Rarely taught words","base":363,"views":363,"eng":13},{"date":"2026-07-15","title":"\"EP7 — エモい (Emoi): The Japanese Word for “The ","group":"Rarely taught words","base":346,"views":346,"eng":10},{"date":"2026-07-14","title":"EP6 — 神 (Kami): The Japanese Word for “Legenda","group":"Rarely taught words","base":377,"views":377,"eng":16},{"date":"2026-07-13","title":"\"Is 面倒くさい okay to say anywhere?  🚫 Hold on! Th","group":"Vocab Unlocked","base":271,"views":271,"eng":10},{"date":"2026-07-26","title":"Kirai vs Kirei 🌸 One sound can turn “beautiful","group":"Tiny sound, big mistakes","base":117,"views":117,"eng":4},{"date":"2026-07-25","title":"Kowai vs Kawaii 💖 Trying to say “cute”? Don’t ","group":"Tiny sound, big mistakes","base":236,"views":236,"eng":11},{"date":"2026-07-24","title":"Obasan vs Obaasan 🤗 Don’t call grandma the wro","group":"Tiny sound, big mistakes","base":156,"views":156,"eng":4},{"date":"2026-07-23","title":"5 Japanese words for your next ocean adventure","group":"Learn though anime","base":934,"views":934,"eng":21},{"date":"2026-07-22","title":"5 Japanese mystery words every anime fan shoul","group":"Learn though anime","base":449,"views":449,"eng":17},{"date":"2026-07-21","title":"5 Japanese words hidden in a Tokyo anime scene","group":"Learn though anime","base":350,"views":350,"eng":9},{"date":"2026-07-20","title":"5 Japanese words from a ninja village 🍃","group":"Learn though anime","base":329,"views":329,"eng":8},{"date":"2026-08-02","title":"Suna vs Tsuna He wanted tuna… but asked for sa","group":"Tiny sound, big mistakes","base":153,"views":153,"eng":8},{"date":"2026-08-01","title":"Kaki vs Kagi He wanted a key… but asked for a ","group":"Tiny sound, big mistakes","base":233,"views":233,"eng":6},{"date":"2026-07-31","title":"Haka vs Hako He wanted a box… but asked for a ","group":"Tiny sound, big mistakes","base":1692,"views":1692,"eng":22},{"date":"2026-07-30","title":"Miso vs Mizu He wanted water… but asked for mi","group":"Tiny sound, big mistakes","base":3889,"views":3889,"eng":75},{"date":"2026-07-29","title":"Neko vs Niku He wanted meat… but asked for a c","group":"Tiny sound, big mistakes","base":335,"views":335,"eng":8},{"date":"2026-07-28","title":"Sawatte vs Suwatte 🤗 Please sit… or please tou","group":"Tiny sound, big mistakes","base":4141,"views":4141,"eng":58},{"date":"2026-07-27","title":"Byouin vs Biyouin ☺️ Hair salon or hospital? D","group":"Tiny sound, big mistakes","base":577,"views":577,"eng":12},{"date":"2026-08-09","title":"EP11 - Capsule Corp Gravity Room x Vegeta Lear","group":"Learn though anime","base":2944,"views":2944,"eng":40},{"date":"2026-08-08","title":"Bimyou / 微妙: The Japanese word for a polite “m","group":"Rarely taught words","base":2318,"views":2318,"eng":22},{"date":"2026-08-07","title":"Fuku vs Fugu He wanted clothes but asked for p","group":"Tiny sound, big mistakes","base":2193,"views":2193,"eng":38},{"date":"2026-08-06","title":"Koko vs Koukou He wanted to say “here” but sai","group":"Tiny sound, big mistakes","base":3553,"views":3553,"eng":59},{"date":"2026-08-05","title":"Hoteru vs Hotaru He wanted a hotel but asked f","group":"Tiny sound, big mistakes","base":3941,"views":3941,"eng":77},{"date":"2026-08-04","title":"Hana vs Hane He wanted flowers but asked for f","group":"Tiny sound, big mistakes","base":3074,"views":3074,"eng":56},{"date":"2026-08-03","title":"Pan vs Pen He wanted bread but asked for a pen","group":"Tiny sound, big mistakes","base":3939,"views":3939,"eng":89},{"date":"2026-08-16","title":"Tekitou / 適当: One Japanese word can mean “suit","group":"Rarely taught words","base":4305,"views":4305,"eng":75},{"date":"2026-08-15","title":"EP14 - Moonlit Tokyo Rooftop x Sailor Moon Lea","group":"Learn though anime","base":4508,"views":4508,"eng":72},{"date":"2026-08-14","title":"Sasuga / さすが: A natural Japanese praise word f","group":"Rarely taught words","base":3947,"views":3947,"eng":60},{"date":"2026-08-13","title":"EP13 - Tokyo Jujutsu High Hallway x Gojo Learn","group":"Learn though anime","base":3931,"views":3931,"eng":77},{"date":"2026-08-12","title":"Moreru / 盛れる: The Japanese slang for looking g","group":"Rarely taught words","base":4107,"views":4107,"eng":68},{"date":"2026-08-11","title":"EP12 - Nami’s Map Room x Nami Learn 5 Japanese","group":"Learn though anime","base":3991,"views":3991,"eng":70},{"date":"2026-08-10","title":"Jiwaru / じわる: The Japanese slang for “it gets ","group":"Rarely taught words","base":3987,"views":3987,"eng":71},{"date":"2026-08-23","title":"Learn 5 Japanese words from a snowy sword scen","group":"Learn though anime","base":2923,"views":2923,"eng":40},{"date":"2026-08-22","title":"Learn 5 Japanese words from a lost swordsman s","group":"Learn though anime","base":7,"views":7,"eng":2},{"date":"2026-08-21","title":"Learn 5 Japanese words from a mind-reading cla","group":"Learn though anime","base":7,"views":7,"eng":1},{"date":"2026-08-21","title":"Learn 5 Japanese words from a wild pirate feas","group":"Learn though anime","base":2097,"views":2097,"eng":23},{"date":"2026-08-20","title":"Learn 5 Japanese words from a ramen panic insp","group":"Learn though anime","base":1697,"views":1697,"eng":23},{"date":"2026-08-18","title":"EP16 - Investigation Room x L Lawliet Learn 5 ","group":"Learn though anime","base":2620,"views":2620,"eng":45},{"date":"2026-08-17","title":"EP15 - Alchemy Circle x Edward Elric Learn 5 J","group":"Learn though anime","base":1673,"views":1673,"eng":49}],"facebook":[{"date":"2026-08-23","title":"Learn 5 Japanese words from a snowy sword scen","group":"(chưa phân loại)","base":146,"views":146,"eng":0,"watch":3.1},{"date":"2026-08-22","title":"Learn 5 Japanese words from a lost swordsman s","group":"(chưa phân loại)","base":216,"views":216,"eng":0,"watch":2.4},{"date":"2026-08-21","title":"Learn 5 Japanese words from a mind-reading cla","group":"(chưa phân loại)","base":123,"views":123,"eng":0,"watch":1.7},{"date":"2026-08-20","title":"Learn 5 Japanese words from a wild pirate feas","group":"(chưa phân loại)","base":352,"views":352,"eng":0,"watch":3.3},{"date":"2026-08-19","title":"Learn 5 Japanese words from a ramen panic insp","group":"(chưa phân loại)","base":222,"views":222,"eng":0,"watch":2.7}]};
+
+const CH={
+  ig:{name:'Instagram',accent:'#d6336c',baseLabel:'Reach',groupLabel:'Pillar',testing:false,goals:{Fun:'reach',Useful:'eng'},hypLabel:'Nhận xét',
+    hyp:'<ul><li><b>Tuần 17–23/08:</b> reach 56k (▲ so 46k tuần trước), engagement 7.120, ER 12,70% — bật mạnh nhờ <b>1 bài Fun viral "neko-chan" ~27k reach</b> (gần nửa reach tuần); là 1 bài bùng nổ đơn lẻ, chưa phải nền mới.</li><li><b>Nền Fun</b> tiếp tục là mũi reach — top ngoài neko-chan: "Kanji is the first thing" 5,8k, "10% talking 90% HAII" 3,4k; nội dung đời thường/relatable về Nhật, organic.</li><li>🆕 <b>Tuyến Campaign đang test nội dung inspire</b> (manifest điểm JLPT) nên <b>chỉ số còn thấp</b>: 5 bài reach ~0,8–3,1k, engagement thấp — đúng giai đoạn thử nội dung mới.</li><li><b>Các dạng Fun đạt tương tác cao:</b> troll ngôn ngữ, troll động vật, troll thứ kỳ lạ, hài hước liên quan Nhật Bản.</li></ul>',
+    next:['<b>Xen nội dung inspire JLPT (tuyến camp) với nội dung troll</b> — để tuyến camp không bị chìm mà vẫn giữ tương tác + nhận diện.','Tiếp tục test <b>format từ vựng mới</b> (mass & đu trend) + <b>reel ~30s</b> từ show Nhật, chèn subtext tiếng Anh.','Nhân công thức bài Fun viral (như "neko-chan") để tái tạo đỉnh reach.']},
+  facebook:{name:'Facebook Maziiko',accent:'#1877f2',baseLabel:'Plays',groupLabel:'Nhóm',testing:true,goals:{},hideEval:true,noMonth:true,
+    spotlight:`<div class="note-n" style="border-left-color:#1877f2;background:color-mix(in srgb,#1877f2 8%,transparent)"><span class="lbl">Facebook Maziiko — kênh mới lập, đang test</span>5 video đầu (19–23/08): tổng <b>1.059 Plays</b> (~212/bài), <b>engagement = 0</b> ở cả 5 bài (0 like / comment / share, 0 follower tăng), giữ chân rất thấp.</div>
+    <div class="card" style="margin-bottom:14px;border-left:3px solid var(--c3)">
+      <div class="lbl" style="color:var(--ink)">Nhận xét hiệu quả nội dung (từ chỉ số)</div>
+      <div style="font-size:13.5px;margin-top:8px"><b>Phân phối / reach:</b> mỗi video chỉ ~120–350 Plays — mức của kênh mới chưa được thuật toán đẩy.</div>
+      <div style="margin-top:5px;font-size:13.5px"><b>Tương tác:</b> <b>0 tuyệt đối</b> (không like/comment/share, không tăng follower ở cả 5 bài) → nội dung chưa tạo được phản hồi nào, tệp người xem còn quá nhỏ/mới.</div>
+      <div style="margin-top:5px;font-size:13.5px"><b>Giữ chân (điểm cần chú ý nhất):</b> xem trung bình chỉ <b>1,7–3,3 giây</b>, % xem tới cuối <b>0–8,6%</b> → người xem rớt gần như ngay trong 3 giây đầu, hầu như không ai xem hết → <b>hook mở đầu chưa giữ được</b>.</div>
+      <div class="note-n" style="margin-top:12px;border-left-color:var(--muted)"><span class="lbl">Kết luận</span>Kênh <b>mới lập, đang test nên hiệu quả còn thấp</b>.</div>
+      <div class="note-n" style="margin-top:12px;border-left-color:var(--up)"><span class="lbl">Next step</span>Tiếp tục up video theo kế hoạch.</div>
+    </div>`},
+  tiktok:{name:'TikTok',accent:'#0aa2b0',baseLabel:'Views',groupLabel:'Series',testing:true,goals:{},hideEval:true,noMonth:true,
+    spotlight:`<div class="note-n" style="border-left-color:var(--down);background:color-mix(in srgb,var(--down) 8%,transparent)"><span class="lbl">Tuần 17–23/08: lỗi phân phối — vài video bị "bóp" (dưới 10 views)</span>Một số video tuần này đăng lên <b>không được phân phối</b> (chỉ <b>7 views</b>), chưa rõ nguyên nhân. Đã <b>ẩn đi & đăng lại</b> thì views lên đều <b>~2.000</b>. Còn <b>2 video 7 views chưa ẩn/đăng lại</b>. Video <b>đăng cuối tuần (23/08) được phân phối trở lại — 2.923 views</b>. Tổng tuần 11k views (bị 2 bài 7-view kéo xuống).</div>
+    <div class="card" style="margin-bottom:14px;border-left:3px solid var(--c2)">
+      <div class="lbl" style="color:var(--ink)">🔍 Phân phối 7 video tuần 17–23/08 (đều Learn anime, cùng format)</div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:13px;margin:10px 0 12px">
+        <div>EP15 (17/08)</div><div style="text-align:right">1.673 views</div>
+        <div>EP16 (18/08)</div><div style="text-align:right">2.620 views</div>
+        <div>20/08</div><div style="text-align:right">1.697 views</div>
+        <div>21/08 (đăng lại)</div><div style="text-align:right">2.097 views</div>
+        <div>23/08 — <b>phục hồi phân phối</b></div><div style="text-align:right"><b>2.923 views</b></div>
+        <div style="color:var(--down)">21/08 — KHÔNG được phân phối</div><div style="text-align:right;color:var(--down)">7 views</div>
+        <div style="color:var(--down)">22/08 — KHÔNG phân phối (chưa ẩn/đăng lại)</div><div style="text-align:right;color:var(--down)">7 views</div>
+      </div>
+      <div style="font-size:13.5px"><b>Giả thuyết:</b> nhiều khả năng do <b>thuật toán phân phối lỗi</b>, KHÔNG phải nội dung — cùng series/format mà bài thì ~2k views, bài chỉ 7 views; ẩn/đăng lại thì hồi về ~2k.</div>
+      <div class="note-n" style="margin-top:12px;border-left-color:var(--up)"><span class="lbl">Next step</span><ul style="margin:4px 0 0;padding-left:18px"><li><b>Tiếp tục đăng đều + theo dõi</b> — đã có 1 video (23/08) tự được phân phối lại → dấu hiệu tự hồi, chưa cần can thiệp lớn.</li><li>Với 2 video còn 7 views: thử ẩn + đăng lại như 2 bài trước (đã hồi ~2k).</li></ul></div>
+    </div>`}
+};
+const ORDER=['ig','tiktok','facebook'];
+const PALETTE=['--c1','--c2','--c3','--c4'];
+let state={ch:'ig',mode:'week',per:'week',grp:'all',barMetric:'base'};
+
+const med=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2};
+const fmt=n=>Math.abs(n)>=1000?(n/1000).toFixed(Math.abs(n)>=10000?0:1)+'k':(''+Math.round(n));
+const isoWeek=ds=>{const d=new Date(ds+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
+  const ys=new Date(Date.UTC(d.getUTCFullYear(),0,1));const w=Math.ceil((((d-ys)/86400000)+1)/7);
+  return d.getUTCFullYear()+'-W'+String(w).padStart(2,'0');};
+const ym=ds=>ds.slice(0,7);
+const dmy=ds=>{const p=ds.split('-');return p[2]+'/'+p[1];};
+const rangeOf=a=>{const ds=a.map(p=>p.date).sort();return dmy(ds[0])+'–'+dmy(ds[ds.length-1]);};
+function agg(posts){const b=posts.reduce((s,p)=>s+p.base,0),e=posts.reduce((s,p)=>s+p.eng,0);return {n:posts.length,base:b,eng:e,pct:b?e/b*100:0};}
+function buckets(posts,keyfn){const m={};posts.forEach(p=>{(m[keyfn(p)]=m[keyfn(p)]||[]).push(p)});return {m,keys:Object.keys(m).sort()};}
+function sortedGroups(ch){return [...new Set(ALL3[ch].map(p=>p.group))].sort((a,b)=>{const ua=a.startsWith('('),ub=b.startsWith('(');return ua-ub||a.localeCompare(b);});}
+function colorMap(ch){const gs=sortedGroups(ch),m={};gs.forEach((g,i)=>m[g]='var('+PALETTE[i%PALETTE.length]+')');return m;}
+
+function periodSets(posts,mode){
+  if(mode==='all')return {curr:posts,prev:null,label:'Toàn kỳ ('+dmy(posts[posts.length-1].date)+'–'+dmy(posts[0].date)+')'};
+  const kf=mode==='week'?isoWeek:ym;
+  const {m,keys}=buckets(posts,p=>kf(p.date));
+  const cur=keys[keys.length-1],pre=keys[keys.length-2];
+  const curr=m[cur],prev=pre?m[pre]:null;
+  const rng=a=>{const ds=a.map(p=>p.date).sort();return dmy(ds[0])+'–'+dmy(ds[ds.length-1]);};
+  let label=(mode==='week'?'Tuần này':'Tháng này')+': '+rng(curr);
+  label+= prev?(' vs '+(mode==='week'?'tuần trước':'tháng trước')+': '+rng(prev)):' · (không có kỳ trước để so)';
+  return {curr,prev,label};
+}
+function deltaChip(cur,prev,ppt){
+  if(prev==null)return '<div class="chip na">— chưa đủ dữ liệu</div>';
+  if(ppt){const d=cur-prev;return `<div class="chip ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(2)} ppt</div>`;}
+  if(prev===0)return '<div class="chip na">— (kỳ trước = 0)</div>';
+  const d=(cur-prev)/prev*100;return `<div class="chip ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}%</div>`;
+}
+
+function render(){
+  const c=CH[state.ch];document.documentElement.style.setProperty('--accent',c.accent);
+  document.getElementById('title').textContent=c.name+' — '+(state.mode==='month'?'Báo cáo tháng 7 (29/06–02/08)':'Tổng quan hiệu suất');
+  document.getElementById('chSeg').innerHTML=ORDER.map(k=>`<button class="${k===state.ch?'on':''}" onclick="setCh('${k}')">${CH[k].name}</button>`).join('');
+  document.getElementById('modeSeg').innerHTML=[['week','📅 Tuần'],['month','📆 Tháng 7']].map(([v,l])=>`<button class="${v===state.mode?'on':''}" onclick="setMode('${v}')">${l}</button>`).join('');
+  const NV=document.getElementById('noticeView'),MV=document.getElementById('monthView'),WV=document.getElementById('weekView'),PC=document.getElementById('perCtl');
+  if(c.notice){NV.style.display='';MV.style.display='none';WV.style.display='none';PC.style.display='none';
+    NV.innerHTML=`<div class="note-h" style="border-left-color:${c.accent};background:color-mix(in srgb,${c.accent} 8%,transparent);font-size:15px;margin-top:8px"><span class="lbl">${c.name} — thông báo</span>${c.notice}</div>`;return;}
+  if(state.mode==='month'){NV.style.display='none';WV.style.display='none';MV.style.display='';PC.style.display='none';drawMonth(c);return;}
+  NV.style.display='none';MV.style.display='none';WV.style.display='';PC.style.display='';
+  document.getElementById('mapAxis').textContent=c.baseLabel;
+  document.getElementById('grpLabel').textContent=c.groupLabel;
+  document.getElementById('barGroupLabel').textContent=c.groupLabel;
+  document.getElementById('s3title').textContent=c.hideEval?'Nhận xét & Phân tích tuần':(c.groupLabel+(c.testing?' (đang test)':' tốt / chưa tốt')+' · '+(c.hypLabel||'Giả thuyết')+' · Next step');
+  const pers=[['week','Tuần vs tuần'],['month','Tháng vs tháng'],['all','Toàn kỳ']];
+  document.getElementById('perSeg').innerHTML=pers.map(([v,l])=>`<button class="${v===state.per?'on':''}" onclick="setPer('${v}')">${l}</button>`).join('');
+  document.getElementById('barMetricSeg').innerHTML=[['base',c.baseLabel],['eng','Engagement']].map(([v,l])=>`<button class="${v===state.barMetric?'on':''}" onclick="setBarMetric('${v}')">${l}</button>`).join('');
+  const grps=['all',...sortedGroups(state.ch)];
+  document.getElementById('grpSeg').innerHTML=grps.map(g=>`<button class="${g===state.grp?'on':''}" onclick="setGrp('${g}')">${g==='all'?'Tất cả':g}</button>`).join('');
+
+  const posts=ALL3[state.ch];
+  const {curr,prev,label}=periodSets(posts,state.per);
+  document.getElementById('perNote').textContent=label;
+  const A=agg(curr),P=prev?agg(prev):null,bl=c.baseLabel;
+  const tv=curr.reduce((s,p)=>s+(p.views||0),0);
+  const cards=[
+    {l:'Tổng số bài',n:A.n,u:'bài ĐĂNG trong kỳ (không phải views)',cur:A.n,prev:P?P.n:null},
+    {l:'Tổng '+bl,n:fmt(A.base),u:bl.toLowerCase()+' cộng dồn '+A.n+' bài'+(bl!=='Views'?' · Tổng Views '+fmt(tv):''),cur:A.base,prev:P?P.base:null},
+    {l:'Tổng Engagement',n:fmt(A.eng),u:'like + share + save + cmt',cur:A.eng,prev:P?P.eng:null},
+    {l:'% Engagement',n:A.pct.toFixed(2)+'%',u:'trên '+bl,cur:A.pct,prev:P?P.pct:null,ppt:true}
+  ];
+  document.getElementById('kpis').innerHTML=cards.map(k=>`<div class="kpi"><div class="l">${k.l}</div><div class="n">${k.n}</div><div class="u">${k.u}</div>${state.per==='all'?'':deltaChip(k.cur,k.prev,k.ppt)}</div>`).join('');
+  drawBars(c);
+  drawScatter(curr,c);
+  drawSection3(curr,c);
+  drawSeriesCompare(c);
+  document.getElementById('foot').innerHTML=`<b>Phương pháp:</b> Engagement = like+share+save+comment. % Engagement = Engagement ÷ ${bl}.
+    <b>Tổng ${bl}</b> = cộng dồn ${bl.toLowerCase()} của các bài trong sheet ở kỳ đang chọn (KHÔNG phải ${bl.toLowerCase()} tài khoản; một người thấy 2 bài được tính 2 lần).
+    ${state.ch==='ig'?'Instagram có Reach thật.':'⚠ '+c.name+' KHÔNG có cột Reach → trục dùng <b>Views</b>.'}
+    Benchmark = median trong kỳ đang chọn. Kỳ trước không tồn tại trong data → "chưa đủ dữ liệu".`;
+}
+
+function drawBars(c){
+  const posts=ALL3[state.ch];
+  const el=document.getElementById('bars'),sum=document.getElementById('barsum');
+  const {m,keys}=buckets(posts,p=>isoWeek(p.date));
+  if(keys.length<2){el.innerHTML='<div class="capline" style="border:0;padding:0">Cần ít nhất 2 tuần dữ liệu để so sánh.</div>';sum.innerHTML='';return;}
+  const prev=m[keys[keys.length-2]],curr=m[keys[keys.length-1]];
+  const cm=colorMap(state.ch),metric=state.barMetric;
+  const val=(arr,g)=>arr.filter(p=>p.group===g).reduce((s,p)=>s+(metric==='eng'?p.eng:p.base),0);
+  const groups=sortedGroups(state.ch);
+  const rows=groups.map(g=>({g,prev:val(prev,g),curr:val(curr,g)})).filter(r=>r.prev>0||r.curr>0);
+  const mx=Math.max(...rows.flatMap(r=>[r.prev,r.curr]),1);
+  el.innerHTML=rows.map(r=>{
+    const d=r.prev?((r.curr-r.prev)/r.prev*100):null;
+    const chip=d==null?'<span class="chip na">nhóm mới</span>':`<span class="chip ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(0)}%</span>`;
+    return `<div class="barg"><div class="barg-h"><b><span class="dot" style="background:${cm[r.g]}"></span>${r.g}</b>${chip}</div>
+      <div class="brow"><span class="bk">Tuần trước</span><div class="bt"><div class="bf" style="width:${Math.max(3,r.prev/mx*100)}%;background:color-mix(in srgb,var(--muted) 42%,transparent)">${fmt(r.prev)}</div></div></div>
+      <div class="brow"><span class="bk">Tuần này</span><div class="bt"><div class="bf" style="width:${Math.max(3,r.curr/mx*100)}%;background:${cm[r.g]}">${fmt(r.curr)}</div></div></div></div>`;
+  }).join('');
+  const ml=metric==='eng'?'Engagement':c.baseLabel;
+  const withD=rows.filter(r=>r.prev>0).map(r=>({g:r.g,d:(r.curr-r.prev)/r.prev*100}));
+  let s=`Tuần này (${rangeOf(curr)}) so tuần trước (${rangeOf(prev)}), theo <b>${ml}</b>: `;
+  if(withD.length){const up=[...withD].sort((a,b)=>b.d-a.d)[0],dn=[...withD].sort((a,b)=>a.d-b.d)[0];
+    s+=`<b>${up.g}</b> ${up.d>=0?'▲':'▼'}${Math.abs(up.d).toFixed(0)}%`;
+    if(dn.g!==up.g)s+=` · <b>${dn.g}</b> ${dn.d>=0?'▲':'▼'}${Math.abs(dn.d).toFixed(0)}%`;
+    s+=`. Xem chi tiết đánh giá + đề xuất ở phần 4.`;}
+  else s+='chưa đủ nhóm có mặt cả 2 tuần.';
+  sum.innerHTML=s;
+}
+
+function drawScatter(postsAll,c){
+  const cm=colorMap(state.ch);
+  const posts=state.grp==='all'?postsAll:postsAll.filter(p=>p.group===state.grp);
+  const cap=document.getElementById('scatterCap');
+  if(!posts.length){document.getElementById('scatter').innerHTML='';document.getElementById('legend').innerHTML='';cap.textContent='Không có bài nào trong lựa chọn này ở kỳ đang chọn.';return;}
+  const W=560,H=380,mL=54,mR=16,mT=16,mB=40,x0=mL,x1=W-mR,y0=H-mB,y1=mT;
+  const maxB=Math.max(...posts.map(p=>p.base))*1.08||1;
+  const pcts=posts.map(p=>p.base?p.eng/p.base*100:0);
+  const maxE=Math.max(...pcts,0.1)*1.15;
+  const medB=med(posts.map(p=>p.base)),medE=med(pcts);
+  const sx=v=>x0+(v/maxB)*(x1-x0),sy=v=>y0+(v/maxE)*(y1-y0);
+  let s='';
+  s+=`<rect x="${x0}" y="${sy(medE)}" width="${sx(medB)-x0}" height="${y0-sy(medE)}" fill="var(--fail-z)" opacity=".06"/>`;
+  s+=`<text x="${(x0+sx(medB))/2}" y="${y0-6}" fill="var(--fail-z)" font-size="9.5" text-anchor="middle" opacity=".75">VÙNG YẾU</text>`;
+  for(let i=0;i<=4;i++){const v=maxB*i/4;s+=`<line x1="${sx(v)}" y1="${y0}" x2="${sx(v)}" y2="${y1}" stroke="var(--line)"/>`;
+    s+=`<text x="${sx(v)}" y="${y0+15}" fill="var(--muted)" font-size="9.5" text-anchor="middle">${fmt(v)}</text>`;}
+  for(let i=0;i<=4;i++){const v=maxE*i/4;s+=`<line x1="${x0}" y1="${sy(v)}" x2="${x1}" y2="${sy(v)}" stroke="var(--line)"/>`;
+    s+=`<text x="${x0-7}" y="${sy(v)+3}" fill="var(--muted)" font-size="9.5" text-anchor="end">${v.toFixed(1)}%</text>`;}
+  s+=`<line x1="${sx(medB)}" y1="${y1}" x2="${sx(medB)}" y2="${y0}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".5"/>`;
+  s+=`<line x1="${x0}" y1="${sy(medE)}" x2="${x1}" y2="${sy(medE)}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".5"/>`;
+  const maxV=Math.max(...posts.map(p=>p.views))||1;
+  posts.forEach(p=>{const col=cm[p.group]||c.accent;const pct=p.base?p.eng/p.base*100:0;const rad=5+Math.sqrt(p.views/maxV)*13;
+    s+=`<circle cx="${sx(p.base).toFixed(1)}" cy="${sy(pct).toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" opacity=".6" stroke="${col}"><title>${p.title}\n${p.group} · ${p.date}\n${c.baseLabel} ${fmt(p.base)} · Eng ${p.eng} (${pct.toFixed(2)}%) · Views ${fmt(p.views)}</title></circle>`;});
+  s+=`<text x="${(x0+x1)/2}" y="${H-3}" fill="var(--muted)" font-size="10.5" text-anchor="middle">${c.baseLabel} →</text>`;
+  s+=`<text transform="translate(13,${(y0+y1)/2}) rotate(-90)" fill="var(--muted)" font-size="10.5" text-anchor="middle">% Engagement →</text>`;
+  document.getElementById('scatter').innerHTML=s;
+  const gs=[...new Set(posts.map(p=>p.group))];
+  document.getElementById('legend').innerHTML=gs.map(g=>`<span><i style="background:${cm[g]}"></i>${g}</span>`).join('')+
+    `<span style="color:var(--muted)">· chấm to = nhiều Views · gạch = median · góc dưới-trái = yếu</span>`;
+  const below=posts.filter(p=>p.base<medB&&(p.base?p.eng/p.base*100:0)<medE).length;
+  const above=posts.filter(p=>p.base>=medB&&(p.base?p.eng/p.base*100:0)>=medE).length;
+  cap.innerHTML=`${state.grp==='all'?'<b>Tất cả nhóm</b> — median chung của kênh':'<b>'+state.grp+'</b> — median tính riêng trong nhóm này'} · `+
+    `<span style="color:var(--down)">⬇ dưới median cả 2 trục (cần soi lại): <b>${below}</b> bài</span> · `+
+    `<span style="color:var(--up)">⬆ vượt median cả 2 trục (nhân bản/cải tiến): <b>${above}</b> bài</span>`;
+}
+
+function drawSection3(posts,c){
+  if(c.hideEval){document.getElementById('section3').innerHTML=c.spotlight||'';return;}
+  const cm=colorMap(state.ch);
+  const {m,keys}=buckets(posts,p=>p.group);
+  const medR=med(posts.map(p=>p.base)),medE=med(posts.map(p=>p.base?p.eng/p.base*100:0));
+  const goalLab={reach:c.baseLabel,eng:'Engagement'};
+  const rows=keys.map(k=>{const ps=m[k];const goal=(c.goals&&c.goals[k])||'reach';
+    return {k,goal,n:ps.length,b:med(ps.map(p=>p.base)),e:med(ps.map(p=>p.base?p.eng/p.base*100:0)),te:ps.reduce((s,p)=>s+p.eng,0)};}).sort((a,b)=>b.b-a.b);
+  function verdict(r){
+    if(c.testing)return '<span class="badge b-test">thử nghiệm</span>';
+    const val=r.goal==='eng'?r.e:r.b,bench=r.goal==='eng'?medE:medR,ratio=bench?val/bench:1;
+    if(ratio>=1.05)return '<span class="badge b-good">TỐT</span>';
+    if(ratio<0.85)return '<span class="badge b-bad">CHƯA TỐT</span>';
+    return '<span class="badge">ĐẠT TB</span>';
+  }
+  let html='<div class="card" style="margin-bottom:14px"><table><thead><tr>'+
+    `<th>${c.groupLabel}</th><th>Mục tiêu</th><th>Bài</th><th>Median ${c.baseLabel}</th><th>Median Eng%</th><th>Σ Eng</th><th>Đánh giá</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td><span class="dot" style="background:${cm[r.k]}"></span>${r.k}</td><td>${c.testing?'—':goalLab[r.goal]}</td><td>${r.n}</td><td>${fmt(r.b)}</td><td>${r.e.toFixed(2)}%</td><td>${r.te}</td><td>${verdict(r)}</td></tr>`).join('')+
+    '</tbody></table>'+
+    (c.testing?'':`<div style="margin-top:10px;color:var(--muted);font-size:11.5px">Đánh giá theo <b>mục tiêu từng Pillar</b> (Fun → Reach, Useful → Engagement), so với median cùng chỉ số của kênh trong kỳ — không chấm Useful bằng reach.</div>`)+
+    '</div>';
+  if(c.spotlight)html+=c.spotlight;
+  html+=`<div class="note-h"><span class="lbl">${c.hypLabel||'Giả thuyết'}</span>${c.hyp}</div>`;
+  html+=`<div class="note-n"><span class="lbl">Next step</span><ul>${c.next.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+  document.getElementById('section3').innerHTML=html;
+}
+
+function drawSeriesCompare(c){
+  const wrap=document.getElementById('scWrap');
+  if(!c.showSeriesCompare){wrap.style.display='none';return;}
+  wrap.style.display='';
+  const posts=ALL3[state.ch],cm=colorMap(state.ch),EXCLUDE='Tiny sound, big mistakes';
+  const series=sortedGroups(state.ch).filter(g=>g!==EXCLUDE);
+  const hasRet=posts.some(p=>p.ret!==undefined);
+  const pts=[];
+  series.forEach(s=>posts.filter(p=>p.group===s).sort((a,b)=>a.date<b.date?1:-1).slice(0,9)
+    .forEach(p=>{if(p.views>0)pts.push({s,views:p.views,er:p.eng/p.views*100,eng:p.eng});}));
+  const cent=series.map(s=>{const g=pts.filter(p=>p.s===s);return g.length?{s,views:med(g.map(p=>p.views)),er:med(g.map(p=>p.er)),n:g.length}:null;}).filter(Boolean);
+  const W=560,H=380,mL=52,mR=16,mT=16,mB=42,x0=mL,x1=W-mR,y0=H-mB,y1=mT;
+  const medV=med(pts.map(p=>p.views)),medE=med(pts.map(p=>p.er)),maxEng=Math.max(...pts.map(p=>p.eng),1);
+  const qt=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,lo=Math.floor(i);return s[lo]+((s[Math.ceil(i)]!==undefined?s[Math.ceil(i)]:s[lo])-s[lo])*(i-lo);};
+  const maxV=Math.max(qt(pts.map(p=>p.views),0.9)*1.25,medV*2,1),maxE=Math.max(qt(pts.map(p=>p.er),0.9)*1.25,medE*2,0.1);
+  const sx=v=>x0+Math.min(v,maxV)/maxV*(x1-x0),sy=v=>y0-Math.min(v,maxE)/maxE*(y0-y1);
+  let s='';
+  for(let i=0;i<=4;i++){const v=maxV*i/4;s+=`<line x1="${sx(v)}" y1="${y0}" x2="${sx(v)}" y2="${y1}" stroke="var(--line)"/><text x="${sx(v)}" y="${y0+15}" fill="var(--muted)" font-size="9.5" text-anchor="middle">${fmt(Math.round(v))}</text>`;}
+  for(let i=0;i<=4;i++){const v=maxE*i/4;s+=`<line x1="${x0}" y1="${sy(v)}" x2="${x1}" y2="${sy(v)}" stroke="var(--line)"/><text x="${x0-7}" y="${sy(v)+3}" fill="var(--muted)" font-size="9.5" text-anchor="end">${v.toFixed(1)}%</text>`;}
+  s+=`<line x1="${sx(medV)}" y1="${y1}" x2="${sx(medV)}" y2="${y0}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".5"/><line x1="${x0}" y1="${sy(medE)}" x2="${x1}" y2="${sy(medE)}" stroke="var(--muted)" stroke-dasharray="4 4" opacity=".5"/>`;
+  pts.forEach(p=>{const r=4+Math.sqrt(p.eng/maxEng)*11,off=p.views>maxV||p.er>maxE;s+=`<circle cx="${sx(p.views).toFixed(1)}" cy="${sy(p.er).toFixed(1)}" r="${r.toFixed(1)}" fill="${cm[p.s]}" opacity=".4" stroke="${off?'var(--ink)':'none'}" stroke-dasharray="${off?'2 1.5':''}"><title>${p.s}\nViews ${fmt(p.views)} · ER ${p.er.toFixed(2)}% · Eng ${p.eng}${off?' (vượt thang)':''}</title></circle>`;});
+  cent.forEach(a=>{const cx=sx(a.views).toFixed(1),cy=sy(a.er).toFixed(1);s+=`<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="${cm[a.s]}" stroke-width="2.5"><title>${a.s} — trung bình (median): Views ${fmt(Math.round(a.views))} · ER ${a.er.toFixed(2)}%</title></circle><circle cx="${cx}" cy="${cy}" r="2.5" fill="${cm[a.s]}"/>`;});
+  s+=`<text x="${(x0+x1)/2}" y="${H-4}" fill="var(--muted)" font-size="10.5" text-anchor="middle">Views →</text><text transform="translate(12,${(y0+y1)/2}) rotate(-90)" fill="var(--muted)" font-size="10.5" text-anchor="middle">% Engagement →</text>`;
+  const legend=series.map(g=>`<span><i style="background:${cm[g]}"></i>${g}</span>`).join('')+`<span style="color:var(--muted)">· chấm = 1 video (to = nhiều tương tác) · vòng viền = trung bình series · gạch = median</span>`;
+  let extra='';
+  if(hasRet){
+    const agg=series.map(s2=>{const g=posts.filter(p=>p.group===s2).sort((a,b)=>a.date<b.date?1:-1).slice(0,9);return {s:s2,ret:g.length?g.reduce((x,p)=>x+(p.ret||0),0)/g.length:0,watch:g.length?g.reduce((x,p)=>x+(p.watch||0),0)/g.length:0};});
+    extra='<div class="scblock-h" style="margin-top:22px">Chỉ số giữ chân — YouTube (bản đồ không thể hiện)</div>';
+    [['ret','Retention TB (% xem trung bình)',x=>x.toFixed(1)+'%'],['watch','Watch time TB (phút)',x=>x.toFixed(1)]].forEach(([k,l,f])=>{
+      const mx=Math.max(...agg.map(a=>a[k]),0.0001);
+      extra+=`<div class="scblock"><div class="scblock-h">${l}</div>`+[...agg].sort((a,b)=>b[k]-a[k]).map(a=>`<div class="brow2"><span class="bk2"><span class="dot" style="background:${cm[a.s]}"></span>${a.s}</span><div class="bt"><div class="bf" style="width:${Math.max(3,a[k]/mx*100)}%;background:${cm[a.s]}">${f(a[k])}</div></div></div>`).join('')+`</div>`;
+    });
+  }
+  const note=hasRet
+    ?'⚠ YouTube views rất nhỏ (1–2 chữ số) → ER từng video nhiễu; bản đồ chỉ tham khảo, đọc chắc hơn ở retention bên dưới. Trục cắt ở phân vị 90; chấm viền nét đứt = vượt thang.'
+    :'⚠ TikTok: sheet KHÔNG có <b>Reach</b> & <b>Retention</b> (chỉ ở TikTok Studio); Views = reach proxy. Trục cắt ở phân vị 90 cho dễ đọc; chấm <b>viền nét đứt sát mép</b> = video viral lẻ vượt thang (vd Chihiro 4,5k).';
+  document.getElementById('seriesCompare').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="views x engagement">${s}</svg><div class="legend">${legend}</div>${extra}<div class="capline">${note} · <b>9 video gần nhất</b> mỗi series (cùng cỡ mẫu).</div>`;
+}
+
+function drawMonth(c){
+  if(c.noMonth){document.getElementById('monthView').innerHTML=`<div class="note-h" style="border-left-color:${c.accent};background:color-mix(in srgb,${c.accent} 8%,transparent);font-size:15px;margin-top:8px"><span class="lbl">${c.name} — không có báo cáo tháng</span>Báo cáo tháng <b>chỉ áp dụng Instagram</b>. ${c.name} bỏ báo cáo tháng vì data tháng 6 không đủ để so tháng (chỉ 25–28/06). Chọn <b>Instagram</b> để xem báo cáo tháng.</div>`;return;}
+  const posts=ALL3[state.ch],cm=colorMap(state.ch),bl=c.baseLabel;
+  const jul=posts.filter(p=>p.date>='2026-06-29'&&p.date<='2026-08-02');
+  const jun=posts.filter(p=>p.date<'2026-06-29');
+  const A=agg(jul),tv=jul.reduce((s,p)=>s+(p.views||0),0);
+  const cards=[
+    {l:'Tổng số bài',n:A.n,u:'bài đăng tháng 7'},
+    {l:'Tổng '+bl,n:fmt(A.base),u:bl.toLowerCase()+' cộng dồn'+(bl!=='Views'?' · Tổng Views '+fmt(tv):'')},
+    {l:'Tổng Engagement',n:fmt(A.eng),u:'like + share + save + cmt'},
+    {l:'% Engagement',n:A.pct.toFixed(2)+'%',u:'trên '+bl}
+  ];
+  const kpi=cards.map(k=>`<div class="kpi"><div class="l">${k.l}</div><div class="n">${k.n}</div><div class="u">${k.u}</div></div>`).join('');
+  let cmpHtml='';
+  if(jun.length>=10){
+    const mr=a=>med(a.map(p=>p.base)),me=a=>med(a.map(p=>p.base?p.eng/p.base*100:0)),tot=a=>a.reduce((s,p)=>s+p.base,0);
+    const oPost=jun.reduce((a,b)=>b.base>a.base?b:a),oShare=Math.round(oPost.base/tot(jun)*100);
+    const metrics=[
+      {l:'Số bài',j:jun.length,k:jul.length,f:x=>x},
+      {l:'Reach/bài (median — công bằng, loại nhiễu bài viral)',j:mr(jun),k:mr(jul),f:x=>fmt(Math.round(x))},
+      {l:'ER (median)',j:me(jun),k:me(jul),f:x=>x.toFixed(2)+'%'}
+    ];
+    const b2=metrics.map(m2=>{const mx2=Math.max(m2.j,m2.k,0.0001);
+      return `<div class="scblock"><div class="scblock-h">${m2.l}</div>`+
+        `<div class="brow2"><span class="bk2">Tháng 6</span><div class="bt"><div class="bf" style="width:${Math.max(3,m2.j/mx2*100)}%;background:color-mix(in srgb,var(--muted) 45%,transparent)">${m2.f(m2.j)}</div></div></div>`+
+        `<div class="brow2"><span class="bk2">Tháng 7</span><div class="bt"><div class="bf" style="width:${Math.max(3,m2.k/mx2*100)}%;background:var(--accent)">${m2.f(m2.k)}</div></div></div></div>`;}).join('');
+    cmpHtml=`<h2><span class="no">2</span> So sánh Tháng 6 vs Tháng 7</h2><div class="card">${b2}<div class="capline">⚠ <b>Tổng reach Tháng 6 = ${fmt(tot(jun))}</b> nhưng <b>${oShare}% từ 1 bài viral</b> ("${oPost.title}" ${oPost.date.slice(8)}/${oPost.date.slice(5,7)}, ${fmt(oPost.base)} reach). So <b>bài điển hình (median)</b>: reach/bài <b>Tháng 7 (${fmt(Math.round(mr(jul)))}) cao hơn Tháng 6 (${fmt(Math.round(mr(jun)))})</b>, ER ~ nhau → nền reach/bài T7 nhỉnh hơn; T6 nổi nhờ 1 bài viral đơn lẻ. Cả 2 tháng đều phụ thuộc vài bài bùng nổ. <b>Tháng 6 chưa gắn Pillar</b> nên không có cơ cấu pillar T6.</div></div>`;
+  }
+  const {m,keys}=buckets(jul,p=>p.group);
+  const rows=keys.map(k=>({k,n:m[k].length,b:m[k].reduce((s,p)=>s+p.base,0),e:m[k].reduce((s,p)=>s+p.eng,0)})).sort((a,b)=>b.b-a.b);
+  const mx=Math.max(...rows.map(r=>r.b),1);
+  const bars=rows.map(r=>`<div class="barg"><div class="barg-h"><b><span class="dot" style="background:${cm[r.k]}"></span>${r.k}</b><span style="font-size:12px;color:var(--muted)">${r.n} bài · ER ${(r.b?r.e/r.b*100:0).toFixed(2)}%</span></div><div class="brow"><span class="bk">${bl}</span><div class="bt"><div class="bf" style="width:${Math.max(3,r.b/mx*100)}%;background:${cm[r.k]}">${fmt(r.b)}</div></div></div></div>`).join('');
+  const secN=cmpHtml?3:2;
+  document.getElementById('monthView').innerHTML=`<div class="note-n" style="border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)"><span class="lbl">Báo cáo tháng 7 — ${c.name}</span>Tháng 7 (29/06–02/08) so Tháng 6 (10–28/06). Báo cáo tháng <b>chỉ áp dụng Instagram</b> (TikTok bỏ do thiếu data T6; YouTube đổi kênh mới).</div><h2><span class="no">1</span> Tổng quan tháng 7 (29/06–02/08)</h2><div class="kpis">${kpi}</div>${cmpHtml}<h2><span class="no">${secN}</span> Cơ cấu nội dung theo ${c.groupLabel} (tháng 7)</h2><div class="card">${bars}</div>`;
+}
+function setMode(m){state.mode=m;if(m==='month'&&(state.ch==='youtube'||CH[state.ch].noMonth))state.ch='ig';render();}
+function setCh(k){state.ch=k;state.grp='all';render();}
+function setPer(v){state.per=v;render();}
+function setGrp(g){state.grp=g;render();}
+function setBarMetric(m){state.barMetric=m;render();}
+function tog(){const r=document.documentElement;const cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.setAttribute('data-theme',cur==='dark'?'light':'dark');}
+render();
+</script>

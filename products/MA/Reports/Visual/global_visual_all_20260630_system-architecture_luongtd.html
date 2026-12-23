@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiến Trúc Vận Hành — Mazii Strategy Hub 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#4D9BFF;
+  --primary-dim:#1F5CAD;
+  --primary-glow:rgba(77,155,255,0.10);
+  --positive:#3ECF8E;
+  --negative:#F87171;
+  --warning:#F59E0B;
+  --purple:#C084FC;
+  --n950:#FAFAFA;--n900:#EDEDED;--n700:#A0A0A0;--n600:#737373;
+  --n500:#525252;--n400:#3F3F3F;--n300:#2E2E30;--n200:#27272A;
+  --n100:#1C1C1E;--n50:#121214;--n0:#0C0C0D;
+  --font-display:clamp(56px,7vw,96px);
+  --font-h2:clamp(24px,2.8vw,36px);
+  --space-md:24px;--space-lg:48px;--space-xl:72px;--space-2xl:96px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--n0);color:var(--n900);font-family:'Montserrat',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── PROGRESS ── */
+.progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--primary);z-index:300;width:0%;transition:width .1s linear}
+
+/* ── HEADER ── */
+.site-header{position:fixed;top:0;left:0;right:0;z-index:200;padding:18px 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(12,12,13,.85);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.site-header.scrolled{border-bottom-color:var(--n200)}
+.brand-mark{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--n900);text-decoration:none;letter-spacing:-.01em}
+.brand-dot{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.header-meta{font-family:'Geist Mono',monospace;font-size:11px;color:var(--n600);letter-spacing:.05em}
+
+/* ── PAGE GRID ── */
+.page-grid{display:grid;grid-template-columns:1fr;max-width:1440px;margin:0 auto;padding:0 24px}
+@media(min-width:1200px){.page-grid{grid-template-columns:180px 1fr;gap:48px;padding:0 40px}}
+.toc-col{display:none}
+@media(min-width:1200px){
+  .toc-col{display:block}
+  .toc{position:sticky;top:100px;padding-top:180px}
+  .toc-label{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--n500);margin-bottom:14px}
+  .toc a{display:block;font-size:11px;font-family:'Geist Mono',monospace;color:var(--n600);text-decoration:none;padding:5px 0 5px 12px;border-left:2px solid transparent;transition:color .2s,border-color .2s}
+  .toc a:hover,.toc a.active{color:var(--primary);border-color:var(--primary)}
+}
+
+/* ── HERO ── */
+.hero{padding-top:160px;padding-bottom:var(--space-2xl);position:relative;overflow:hidden}
+.hero-glow{position:absolute;top:0;left:50%;transform:translateX(-50%);width:900px;height:500px;background:radial-gradient(ellipse at 50% 0%,rgba(77,155,255,.07) 0%,transparent 70%);pointer-events:none}
+.eyebrow{font-family:'Geist Mono',monospace;font-size:11px;font-weight:500;color:var(--n600);letter-spacing:.08em;text-transform:uppercase;margin-bottom:28px}
+.hero-statement{font-size:var(--font-display);font-weight:800;line-height:.95;letter-spacing:-.04em;color:var(--n950);max-width:860px;margin-bottom:28px}
+.hero-statement .accent{color:var(--primary)}
+.hero-lead{font-size:18px;color:var(--n700);line-height:1.6;max-width:560px;margin-bottom:36px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:var(--space-xl)}
+.chip{font-family:'Geist Mono',monospace;font-size:10px;font-weight:500;padding:4px 10px;border-radius:4px;border:1px solid var(--n300);color:var(--n600);letter-spacing:.02em}
+.chip.hi{border-color:var(--primary-dim);color:var(--primary);background:rgba(77,155,255,.06)}
+
+/* ── CHAPTER ── */
+.chapter{padding:var(--space-xl) 0;border-top:1px solid var(--n200)}
+.chapter-anchor{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.ch-num{font-family:'Geist Mono',monospace;font-size:12px;font-weight:600;color:var(--n500);letter-spacing:.05em}
+.ch-dash{color:var(--n400);font-size:12px}
+.ch-title{font-size:var(--font-h2);font-weight:700;letter-spacing:-.02em;color:var(--n950);line-height:1.1}
+.ch-lead{font-size:17px;color:var(--n700);line-height:1.6;max-width:640px;margin-bottom:var(--space-lg)}
+
+/* ── ARCH DIAGRAM ── */
+.arch{max-width:1120px;margin:0 0 var(--space-md)}
+.arch-layer{margin-bottom:4px;opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .45s ease}
+.arch-layer.vis{opacity:1;transform:translateY(0)}
+.layer-label{font-family:'Geist Mono',monospace;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--n500);margin-bottom:6px;padding-left:2px}
+.layer-row{display:flex;gap:5px;align-items:stretch;flex-wrap:wrap}
+.node{flex:1;min-width:90px;padding:11px 13px;border:1px solid var(--n200);border-radius:6px;background:var(--n50);transition:border-color .2s,background .2s;position:relative;overflow:hidden}
+.node:hover{border-color:var(--n300);background:var(--n100)}
+.node::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--na,var(--n400));opacity:.65}
+.node-name{font-size:11px;font-weight:600;color:var(--n900);line-height:1.3;margin-bottom:2px}
+.node-desc{font-family:'Geist Mono',monospace;font-size:9px;color:var(--n600);line-height:1.4}
+.node-icon{font-size:14px;margin-bottom:5px;display:block}
+.node-lg{flex:2;min-width:160px;padding:14px 16px}
+.node-sm{flex:0 0 auto;min-width:75px;padding:9px 11px}
+.conn{display:flex;align-items:center;justify-content:center;height:28px;position:relative}
+.conn::before{content:'';position:absolute;left:50%;top:0;width:1px;height:100%;background:var(--n200)}
+.conn-arr{width:22px;height:22px;background:var(--n50);border:1px solid var(--n200);border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+.conn-arr svg{width:9px;height:9px;fill:none;stroke:var(--n600);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── MCP GRID ── */
+.mcp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:var(--space-md) 0}
+.mcp-card{background:var(--n50);border:1px solid var(--n200);border-radius:8px;padding:15px;opacity:0;transform:translateY(10px);transition:opacity .35s ease,transform .35s ease,border-color .2s}
+.mcp-card:hover{border-color:var(--n300)}
+.mcp-card.vis{opacity:1;transform:translateY(0)}
+.mcp-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mcp-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.mcp-name{font-family:'Geist Mono',monospace;font-size:11px;font-weight:600;color:var(--n900)}
+.mcp-desc{font-size:12px;color:var(--n600);line-height:1.45;margin-bottom:8px}
+.mcp-tags{display:flex;flex-wrap:wrap;gap:3px}
+.tag{font-family:'Geist Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;background:var(--n100);color:var(--n600)}
+
+/* ── SKILL GRID ── */
+.skill-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1px;border:1px solid var(--n200);border-radius:8px;overflow:hidden;margin:var(--space-md) 0}
+.sk{background:var(--n50);padding:14px;opacity:0;transform:translateY(7px);transition:opacity .3s ease,transform .3s ease,background .2s}
+.sk:hover{background:var(--n100)}
+.sk.vis{opacity:1;transform:translateY(0)}
+.sk-group{font-family:'Geist Mono',monospace;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--n500);margin-bottom:3px}
+.sk-name{font-size:12px;font-weight:600;color:var(--n900);margin-bottom:3px}
+.sk-desc{font-size:11px;color:var(--n600);line-height:1.4}
+
+/* ── WORKFLOW LIST ── */
+.wf-list{display:flex;flex-direction:column;gap:6px;margin:var(--space-md) 0}
+.wf{background:var(--n50);border:1px solid var(--n200);border-radius:6px;padding:14px 18px;display:grid;grid-template-columns:170px 1fr auto;gap:14px;align-items:start;opacity:0;transform:translateY(7px);transition:opacity .3s ease,transform .3s ease,border-color .2s}
+.wf:hover{border-color:var(--n300)}
+.wf.vis{opacity:1;transform:translateY(0)}
+.wf-name{font-family:'Geist Mono',monospace;font-size:11px;font-weight:600;color:var(--primary)}
+.wf-desc{font-size:12px;color:var(--n700);line-height:1.45}
+.wf-trigger{font-family:'Geist Mono',monospace;font-size:10px;color:var(--n500);text-align:right;white-space:nowrap}
+@media(max-width:768px){.wf{grid-template-columns:1fr}}
+
+/* ── AGENT GRID ── */
+.ag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px;margin:var(--space-md) 0}
+.ag{background:var(--n50);border:1px solid var(--n200);border-radius:6px;padding:13px 15px;opacity:0;transform:translateY(7px);transition:opacity .3s ease,transform .3s ease}
+.ag.vis{opacity:1;transform:translateY(0)}
+.ag-name{font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;color:var(--warning);margin-bottom:4px}
+.ag-desc{font-size:11px;color:var(--n600);line-height:1.4}
+
+/* ── TWO COL ── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:900px;margin:var(--space-md) 0}
+@media(max-width:768px){.two-col{grid-template-columns:1fr}}
+.list-block{background:var(--n50);border:1px solid var(--n200);border-radius:8px;padding:18px}
+.lb-title{font-size:11px;font-weight:700;color:var(--n700);letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px}
+.list-block ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.list-block li{font-size:12px;color:var(--n600);line-height:1.45;display:flex;align-items:baseline;gap:8px}
+.list-block li::before{content:'·';color:var(--n500);flex-shrink:0}
+
+/* ── PIPELINE ── */
+.pipeline{display:flex;flex-direction:column;margin:var(--space-md) 0;max-width:780px}
+.ps{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:start;opacity:0;transform:translateX(-10px);transition:opacity .4s ease,transform .4s ease}
+.ps.vis{opacity:1;transform:translateX(0)}
+.ps-line{display:flex;flex-direction:column;align-items:center}
+.ps-dot{width:9px;height:9px;border-radius:50%;border:2px solid var(--n300);flex-shrink:0;margin-top:4px}
+.ps-tail{width:1px;flex:1;min-height:28px;background:var(--n200);margin-top:3px}
+.ps-body{padding-bottom:20px}
+.ps-title{font-size:13px;font-weight:600;color:var(--n900);margin-bottom:4px}
+.ps-desc{font-size:12px;color:var(--n600);line-height:1.5;margin-bottom:6px}
+.artifact{display:inline-flex;font-family:'Geist Mono',monospace;font-size:9px;color:var(--n500);background:var(--n100);border:1px solid var(--n200);border-radius:3px;padding:2px 7px;margin-right:4px}
+
+/* ── CONTROL ROOM ── */
+.cr-card{background:var(--n50);border:1px solid var(--primary-dim);border-radius:8px;padding:var(--space-md);max-width:620px;margin:var(--space-md) 0;position:relative;overflow:hidden}
+.cr-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--primary),transparent)}
+.cr-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cr-url{font-family:'Geist Mono',monospace;font-size:14px;font-weight:600;color:var(--primary)}
+.cr-status{display:flex;align-items:center;gap:5px;font-family:'Geist Mono',monospace;font-size:10px;color:var(--positive)}
+.cr-status-dot{width:6px;height:6px;border-radius:50%;background:var(--positive);animation:pdot 2s infinite}
+@keyframes pdot{0%,100%{opacity:1}50%{opacity:.3}}
+.cr-desc{font-size:13px;color:var(--n700);line-height:1.5}
+
+/* ── HIGHLIGHT BOX ── */
+.hbox{background:rgba(77,155,255,.05);border:1px solid var(--primary-dim);border-radius:6px;padding:var(--space-md);max-width:640px;margin:var(--space-md) 0}
+.hbox p{font-size:14px;color:var(--n700);line-height:1.6}
+.hbox strong{color:var(--primary);font-weight:600}
+
+/* ── RULE TABLE ── */
+.rule-list{display:flex;flex-direction:column;gap:1px;border:1px solid var(--n200);border-radius:8px;overflow:hidden;max-width:800px;margin:var(--space-md) 0}
+.ri{display:grid;grid-template-columns:120px 1fr;background:var(--n50);border-bottom:1px solid var(--n200)}
+.ri:last-child{border-bottom:none}
+.ri-k{font-family:'Geist Mono',monospace;font-size:10px;font-weight:600;color:var(--n600);padding:12px 14px;border-right:1px solid var(--n200);display:flex;align-items:flex-start}
+.ri-v{font-size:12px;color:var(--n700);padding:12px 14px;line-height:1.5}
+.mono{font-family:'Geist Mono',monospace}
+
+/* ── FOOTER ── */
+.report-footer{border-top:1px solid var(--n200);padding:var(--space-xl) 0;margin-top:var(--space-2xl)}
+.footer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+.fi dt{font-family:'Geist Mono',monospace;font-size:9px;font-weight:600;color:var(--n500);letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.fi dd{font-size:12px;color:var(--n700);font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="pb"></div>
+
+<header class="site-header" id="hdr">
+  <a class="brand-mark" href="#">
+    <span class="brand-dot"></span>MAZII STRATEGY HUB
+  </a>
+  <span class="header-meta">SYSTEM ARCHITECTURE · 30/06/2026</span>
+</header>
+
+<div class="page-grid">
+
+  <!-- TOC -->
+  <aside class="toc-col">
+    <nav class="toc" id="toc">
+      <div class="toc-label">Mục lục</div>
+      <a href="#overview">00 — Tổng quan</a>
+      <a href="#mcp">01 — MCP Tools</a>
+      <a href="#skills">02 — AI Skills</a>
+      <a href="#workflows">03 — Workflows</a>
+      <a href="#codex">04 — Codex</a>
+      <a href="#cr">05 — Control Room</a>
+      <a href="#pipeline">06 — Data Pipeline</a>
+    </nav>
+  </aside>
+
+  <main>
+
+    <!-- ── HERO ── -->
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="eyebrow">MAZII STRATEGY HUB · KIẾN TRÚC VẬN HÀNH · BRANCH LUONGTD</div>
+      <h1 class="hero-statement">Cỗ máy marketing<br><span class="accent">tự vận hành.</span></h1>
+      <p class="hero-lead">Branch <span class="mono" style="color:var(--primary)">luongtd</span> biến Mazii Strategy Hub từ "bộ sưu tập skills" thành hệ thống phân tích thực sự: live data qua MCP, AI orchestration đa tầng, Codex engineering worker, và Control Room giám sát trực tiếp.</p>
+      <div class="chips">
+        <span class="chip hi">luongtd branch</span>
+        <span class="chip">7 MCP servers</span>
+        <span class="chip">25+ AI Skills</span>
+        <span class="chip">5 Workflows</span>
+        <span class="chip">8 Sub-agents</span>
+        <span class="chip">Control Room :8787</span>
+        <span class="chip">Zero-setup (setup.py)</span>
+      </div>
+    </section>
+
+    <!-- ── 00 ARCHITECTURE OVERVIEW ── -->
+    <section class="chapter" id="overview">
+      <div class="chapter-anchor">
+        <span class="ch-num">00</span><span class="ch-dash">—</span>
+        <h2 class="ch-title">Kiến trúc tổng quan</h2>
+      </div>
+      <p class="ch-lead">5 tầng từ dữ liệu thô đến quyết định chiến lược. Claude đứng giữa — nhận live data qua MCP, điều phối skills, phân công Codex, trả kết quả về Control Room.</p>
+
+      <div class="arch">
+
+        <!-- Tầng 1: External -->
+        <div class="arch-layer" data-i="0">
+          <div class="layer-label">Nguồn dữ liệu ngoài</div>
+          <div class="layer-row">
+            <div class="node" style="--na:#60A5FA">
+              <span class="node-icon">🍎</span>
+              <div class="node-name">App Store Connect</div>
+              <div class="node-desc">iOS analytics · installs · revenue</div>
+            </div>
+            <div class="node" style="--na:#4ADE80">
+              <span class="node-icon">▶</span>
+              <div class="node-name">Google Play Console</div>
+              <div class="node-desc">Android · keyword · PPV · CR</div>
+            </div>
+            <div class="node" style="--na:#A78BFA">
+              <span class="node-icon">𝑓</span>
+              <div class="node-name">Meta Ads</div>
+              <div class="node-desc">FB · IG · creative perf · hook rate</div>
+            </div>
+            <div class="node" style="--na:#FBD34D">
+              <span class="node-icon">📊</span>
+              <div class="node-name">Raw CSV / XLSX</div>
+              <div class="node-desc">BM · Social · Market · Brand</div>
+            </div>
+            <div class="node" style="--na:#34D399">
+              <span class="node-icon">📅</span>
+              <div class="node-name">Google Workspace</div>
+              <div class="node-desc">Calendar · Sheets · Drive</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="conn"><div class="conn-arr"><svg viewBox="0 0 10 10"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+
+        <!-- Tầng 2: MCP -->
+        <div class="arch-layer" data-i="1">
+          <div class="layer-label">MCP Integration Layer — auto-started mỗi session (.mcp.json)</div>
+          <div class="layer-row">
+            <div class="node node-sm" style="--na:#60A5FA">
+              <div class="node-name" style="font-size:10px">asc-mcp</div>
+              <div class="node-desc">iOS live</div>
+            </div>
+            <div class="node node-sm" style="--na:#4ADE80">
+              <div class="node-name" style="font-size:10px">play-mcp</div>
+              <div class="node-desc">Android live</div>
+            </div>
+            <div class="node node-sm" style="--na:#A78BFA">
+              <div class="node-name" style="font-size:10px">meta-ads-mcp</div>
+              <div class="node-desc">Ads live</div>
+            </div>
+            <div class="node node-sm" style="--na:#FBD34D">
+              <div class="node-name" style="font-size:10px">workspace-mcp</div>
+              <div class="node-desc">Calendar</div>
+            </div>
+            <div class="node node-sm" style="--na:#F97316">
+              <div class="node-name" style="font-size:10px">codex-mcp</div>
+              <div class="node-desc">Engineering</div>
+            </div>
+            <div class="node node-sm" style="--na:#F97316">
+              <div class="node-name" style="font-size:10px">imagegen-mcp</div>
+              <div class="node-desc">Image gen</div>
+            </div>
+            <div class="node node-sm" style="--na:#34D399">
+              <div class="node-name" style="font-size:10px">gpt-bridge</div>
+              <div class="node-desc">Multi-model</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="conn"><div class="conn-arr"><svg viewBox="0 0 10 10"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+
+        <!-- Tầng 3: AI -->
+        <div class="arch-layer" data-i="2">
+          <div class="layer-label">AI Orchestration Layer</div>
+          <div class="layer-row">
+            <div class="node node-lg" style="flex:3;--na:var(--positive)">
+              <span class="node-icon">🧠</span>
+              <div class="node-name">Claude Code — Decision Engine</div>
+              <div class="node-desc">25+ Skills · 5 Workflows · 8 Sub-agents<br>Leader → Specialist → Quality → Output</div>
+            </div>
+            <div class="node node-lg" style="flex:2;--na:var(--warning)">
+              <span class="node-icon">⚙️</span>
+              <div class="node-name">Codex — Engineering Worker</div>
+              <div class="node-desc">Builds MCP · ETL scripts · Dashboards<br>Governed by AGENTS.md contract</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="conn"><div class="conn-arr"><svg viewBox="0 0 10 10"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+
+        <!-- Tầng 4: Storage -->
+        <div class="arch-layer" data-i="3">
+          <div class="layer-label">Knowledge & Storage Layer</div>
+          <div class="layer-row">
+            <div class="node" style="--na:var(--n500)">
+              <div class="node-name">Raw Data/</div>
+              <div class="node-desc">BM · ASO · Social · Paid · Market</div>
+            </div>
+            <div class="node" style="--na:var(--positive)">
+              <div class="node-name">knowledge-base/</div>
+              <div class="node-desc">Insights · Strategy · Actions</div>
+            </div>
+            <div class="node" style="--na:var(--primary)">
+              <div class="node-name">Reports/</div>
+              <div class="node-desc">UA · ASO · Social · Brand · Business</div>
+            </div>
+            <div class="node" style="--na:var(--purple)">
+              <div class="node-name">proposals/</div>
+              <div class="node-desc">Strategic → Execution → Approved</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="conn"><div class="conn-arr"><svg viewBox="0 0 10 10"><path d="M5 2v6M2 6l3 3 3-3"/></svg></div></div>
+
+        <!-- Tầng 5: Output -->
+        <div class="arch-layer" data-i="4">
+          <div class="layer-label">Output & Interface Layer</div>
+          <div class="layer-row">
+            <div class="node" style="--na:var(--primary)">
+              <span class="node-icon">🖥</span>
+              <div class="node-name">Control Room</div>
+              <div class="node-desc">localhost:8787 · War room</div>
+            </div>
+            <div class="node" style="--na:var(--positive)">
+              <span class="node-icon">📄</span>
+              <div class="node-name">Markdown Reports</div>
+              <div class="node-desc">Dept analysis · Proposals · KB</div>
+            </div>
+            <div class="node" style="--na:var(--positive)">
+              <span class="node-icon">📊</span>
+              <div class="node-name">HTML Dashboards</div>
+              <div class="node-desc">Editorial visualizations</div>
+            </div>
+            <div class="node" style="--na:var(--warning)">
+              <span class="node-icon">✅</span>
+              <div class="node-name">Finalized/</div>
+              <div class="node-desc">Approved · Go-live assets</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── 01 MCP TOOLS ── -->
+    <section class="chapter" id="mcp">
+      <div class="chapter-anchor">
+        <span class="ch-num">01</span><span class="ch-dash">—</span>
+        <h2 class="ch-title">MCP Tools — live data, zero export</h2>
+      </div>
+      <p class="ch-lead">7 MCP servers tự khởi động khi mở Claude Code. Data có thể pull ngay trong phiên làm việc — không cần export thủ công từ platform.</p>
+
+      <div class="mcp-grid">
+        <div class="mcp-card">
+          <div class="mcp-head"><span class="mcp-dot" style="background:#60A5FA"></span><span class="mcp-name">asc-mcp</span></div>
+          <div class="mcp-desc">App Store Connect API — iOS analytics: installs, revenue, impressions, PPV theo ngày/traffic source/market.</div>
+          <div class="mcp-tags"><span class="tag">analytics</span><span class="tag">installs</span><span class="tag">revenue</span><span class="tag">read-only</span></div>
+        </div>
+        <div class="mcp-card">
+          <div class="mcp-head"><span class="mcp-dot" style="background:#4ADE80"></span><span class="mcp-name">play-mcp</span></div>
+          <div class="mcp-desc">Google Play Console API — Android: keyword ranking, store visitors, installs, traffic type (Search/Explore/Ads) theo market.</div>
+          <div class="mcp-tags"><span class="tag">keyword</span><span class="tag">PPV</span><span class="tag">installs</span><span class="tag">GCS export</span></div>
+        </div>
+        <div class="mcp-card">
+          <div class="mcp-head"><span class="mcp-dot" style="background:#A78BFA"></span><span class="mcp-name">meta-ads-mcp</span></div>
+          <div class="mcp-desc">Meta Ads API (read-only) — per-creative: hook rate, hold rate, 6-sec view, spend, conversion. FB + IG. campaign_filter support.</div>
+          <div class="mcp-tags"><span class="tag">hook rate</span><span class="tag">hold rate</span><span class="tag">creative perf</span></div>
+        </div>
+        <div class="mcp-card">
+          <div class="mcp-head"><span class="mcp-dot" style="background:#FBD34D"></span><span class="mcp-name">google-workspace-mcp</span></div>
+          <div class="mcp-desc">Google Workspace — Calendar events, Sheets read/write, Drive access. Dùng cho content calendar, booking KOL, campaign timeline.</div>
+          <div class="mcp-tags"><span class="tag">calendar</span><span class="tag">sheets</span><span class="tag">drive</span></div>
+        </div>
+        <div class="mcp-card">
+          <div class="mcp-head"><span class="mcp-dot" style="background:#F97316"></span><span class="mcp-name">codex-mcp</span></div>
+          <div class="mcp-desc">Bridge đến OpenAI Codex — Claude delegate task kỹ thuật (build script, fix bug, tạo MCP server) cho Codex worker qua MCP protocol.</div>
+          <div class="mcp-tags"><span class="tag">engineering</span><span class="tag">ETL</span><span class="tag">build</span></div>
+        </div>
+        <div class="mcp-card">
+          <div class="mcp-head"><span class="mcp-dot" style="background:#F97316"></span><span class="mcp-name">codex-imagegen-mcp</span></div>
+          <div class="mcp-desc">Image generation qua Codex — tạo visual assets, mockup, creative concept ngay trong phiên. Không cần export sang Figma.</div>
+          <div class="mcp-tags"><span class="tag">image gen</span><span class="tag">visual assets</span></div>
+        </div>
+        <div class="mcp-card">
+          <div class="mcp-head"><span class="mcp-dot" style="background:#34D399"></span><span class="mcp-name">gpt-bridge</span></div>
+          <div class="mcp-desc">Bridge đến GPT models — workflow dùng cả Claude + GPT trong cùng pipeline, tận dụng thế mạnh từng model cho từng bước phân tích.</div>
+          <div class="mcp-tags"><span class="tag">multi-model</span><span class="tag">GPT-4o</span><span class="tag">CLI mode</span></div>
+        </div>
+      </div>
+
+      <div class="hbox">
+        <p>Tất cả MCP servers auto-build khi <strong>python setup.py</strong> chạy đầu phiên. Credentials (ASC key, Google SA, Meta token) nằm trong <strong>config/</strong> — pull repo về là chạy, không cần setup thủ công. setup.py còn tự cài Tesseract OCR (VN/JP/ZH/ENG), Whisper STT model, ffmpeg, yt-dlp.</p>
+      </div>
+    </section>
+
+    <!-- ── 02 SKILLS ── -->
+    <section class="chapter" id="skills">
+      <div class="chapter-anchor">
+        <span class="ch-num">02</span><span class="ch-dash">—</span>
+        <h2 class="ch-title">AI Skills — bộ não phân tích</h2>
+      </div>
+      <p class="ch-lead">25+ skills trong <span class="mono" style="color:var(--primary)">.claude/skills/</span> — mỗi skill là chuyên gia riêng biệt. Leaders điều phối, Specialists phân tích sâu, Quality phản biện, Output xuất kết quả.</p>
+
+      <div class="skill-grid">
+        <div class="sk"><div class="sk-group">Orchestration</div><div class="sk-name">leader-mkt</div><div class="sk-desc">Phân rã BM → route đến dept leaders</div></div>
+        <div class="sk"><div class="sk-group">Orchestration</div><div class="sk-name">ua-leader</div><div class="sk-desc">Điều phối toàn bộ UA (paid + organic)</div></div>
+        <div class="sk"><div class="sk-group">Orchestration</div><div class="sk-name">social-media-leader</div><div class="sk-desc">Pipeline Auditer → Specialist → Report</div></div>
+        <div class="sk"><div class="sk-group">Orchestration</div><div class="sk-name">performance-leader</div><div class="sk-desc">Funnel + Retention + Monetization</div></div>
+        <div class="sk"><div class="sk-group">Social</div><div class="sk-name">social-media-auditer</div><div class="sk-desc">Phân loại: Pillar / Topic / Angle</div></div>
+        <div class="sk"><div class="sk-group">Social</div><div class="sk-name">social-media-specialist</div><div class="sk-desc">Phân tích sâu hiệu suất, root cause</div></div>
+        <div class="sk"><div class="sk-group">Social</div><div class="sk-name">social-campaign-holder</div><div class="sk-desc">Campaign social end-to-end</div></div>
+        <div class="sk"><div class="sk-group">Social</div><div class="sk-name">social-booking-specialist</div><div class="sk-desc">KOL/KOC: discovery → scorecard → brief</div></div>
+        <div class="sk"><div class="sk-group">UA</div><div class="sk-name">ua-aso-specialist</div><div class="sk-desc">ASO audit · keyword · đối thủ</div></div>
+        <div class="sk"><div class="sk-group">UA</div><div class="sk-name">ua-aso-producer</div><div class="sk-desc">Metadata · screenshot brief · copy ASO</div></div>
+        <div class="sk"><div class="sk-group">UA</div><div class="sk-name">ua-paid-ads-specialist</div><div class="sk-desc">Media buyer: phân tích & tối ưu ads</div></div>
+        <div class="sk"><div class="sk-group">Performance</div><div class="sk-name">per-funnel-specialist</div><div class="sk-desc">Install → Activated → Paywall-ready</div></div>
+        <div class="sk"><div class="sk-group">Performance</div><div class="sk-name">per-iam-specialist</div><div class="sk-desc">Push · Banner · Popup · Retention D7-D30</div></div>
+        <div class="sk"><div class="sk-group">Performance</div><div class="sk-name">per-monet-specialist</div><div class="sk-desc">Offer · Paywall CR · A/B · Pricing</div></div>
+        <div class="sk"><div class="sk-group">Performance</div><div class="sk-name">growth-strategist</div><div class="sk-desc">Growth hypothesis · lifecycle segmentation</div></div>
+        <div class="sk"><div class="sk-group">Brand</div><div class="sk-name">brand-strategist</div><div class="sk-desc">Health Funnel · Perceptual Map · Positioning</div></div>
+        <div class="sk"><div class="sk-group">Brand</div><div class="sk-name">brand-auditor</div><div class="sk-desc">Voice · visual identity · sentiment</div></div>
+        <div class="sk"><div class="sk-group">Content</div><div class="sk-name">copywriter</div><div class="sk-desc">Copy: ads · social · paywall · ASO</div></div>
+        <div class="sk"><div class="sk-group">Content</div><div class="sk-name">designer</div><div class="sk-desc">Visual asset brief · compositing · prompt</div></div>
+        <div class="sk"><div class="sk-group">Research</div><div class="sk-name">researcher</div><div class="sk-desc">User behavior · market intelligence</div></div>
+        <div class="sk"><div class="sk-group">Research</div><div class="sk-name">strategic-consultant</div><div class="sk-desc">Evidence-based strategy · multi-market</div></div>
+        <div class="sk"><div class="sk-group">Research</div><div class="sk-name">the-dreamer</div><div class="sk-desc">≥5 non-obvious options · divergent thinking</div></div>
+        <div class="sk"><div class="sk-group">Quality</div><div class="sk-name">the-evil</div><div class="sk-desc">Phản biện tất cả. Auto-invoked trước finalize</div></div>
+        <div class="sk"><div class="sk-group">Quality</div><div class="sk-name">em-thu-ky</div><div class="sk-desc">Ghi KB · proposals · tracking actions</div></div>
+        <div class="sk"><div class="sk-group">Output</div><div class="sk-name">visualizer</div><div class="sk-desc">HTML dashboard · editorial report</div></div>
+        <div class="sk"><div class="sk-group">Output</div><div class="sk-name">skill-creator</div><div class="sk-desc">Tạo · đánh giá · benchmark skill mới</div></div>
+      </div>
+
+      <div class="hbox">
+        <p>Skills thiết kế <strong>product-agnostic</strong> — đọc context từ <strong>knowledge-base/</strong> tại runtime. Cùng một skill chạy được cho bất kỳ subscription app nào không cần sửa code.</p>
+      </div>
+    </section>
+
+    <!-- ── 03 WORKFLOWS & AGENTS ── -->
+    <section class="chapter" id="workflows">
+      <div class="chapter-anchor">
+        <span class="ch-num">03</span><span class="ch-dash">—</span>
+        <h2 class="ch-title">Workflows & Sub-agents — tự động hóa</h2>
+      </div>
+      <p class="ch-lead">5 workflows JavaScript fan-out phân tích theo kênh song song, kết hợp 8 sub-agents chuyên biệt. Leader không cần làm thủ công — workflow tự dispatch, agent tự phân tích, trả findings thô về Leader synthesize.</p>
+
+      <div class="wf-list">
+        <div class="wf">
+          <div class="wf-name">social-weekly-fanout</div>
+          <div class="wf-desc">Fan-out per channel (platform × market): validate/ingest audited CSV → phân tích sâu → ghi 1 report/kênh. Pipeline độc lập từng kênh, findings trả về Social Leader.</div>
+          <div class="wf-trigger">Social Leader Mode 1</div>
+        </div>
+        <div class="wf">
+          <div class="wf-name">ua-specialist-fanout</div>
+          <div class="wf-desc">Dispatch parallel analysis: ASO iOS, ASO Android, Paid Ads — từng sub-agent trả structured findings → UA Leader tổng hợp cross-channel insights.</div>
+          <div class="wf-trigger">UA Leader routing</div>
+        </div>
+        <div class="wf">
+          <div class="wf-name">ua-attribution-fanout</div>
+          <div class="wf-desc">Attribution analysis: incrementality, cannibalization (ASA Brand vs Organic), cross-channel contribution. Phát hiện ASA kill-switch opportunities.</div>
+          <div class="wf-trigger">UA Leader Mode 3</div>
+        </div>
+        <div class="wf">
+          <div class="wf-name">meta-ads-creative-review</div>
+          <div class="wf-desc">Creative pipeline: meta-ads-mcp pull live → extractor tách keyframe/audio → analyzer phân tích visual + hook pattern → recommendations. Codex extract, Claude analyze.</div>
+          <div class="wf-trigger">UA Paid Ads Specialist</div>
+        </div>
+        <div class="wf">
+          <div class="wf-name">the-evil</div>
+          <div class="wf-desc">Phản biện workflow — auto-invoked trước finalize. Challenge assumptions, weak evidence, confounders. Đảm bảo calibrated confidence trong mọi report.</div>
+          <div class="wf-trigger">Auto — trước finalize</div>
+        </div>
+      </div>
+
+      <p style="font-size:14px;color:var(--n700);margin:var(--space-md) 0 var(--space-sm)">8 Sub-agents chuyên biệt — mỗi agent có SKILL.md riêng, phạm vi và output format rõ ràng:</p>
+
+      <div class="ag-grid">
+        <div class="ag"><div class="ag-name">social-content-auditor</div><div class="ag-desc">Tự audit bài đăng từ browser (audit_source=claude). Đọc SKILL auditer + csv-schema.</div></div>
+        <div class="ag"><div class="ag-name">social-csv-validator</div><div class="ag-desc">Validate audited CSV theo schema 3 tầng trước phân tích. Gate pass/fail strict.</div></div>
+        <div class="ag"><div class="ag-name">social-content-analyzer</div><div class="ag-desc">Pareto / Variance / 5-Whys / Win-Fail pattern per channel. Ghi report riêng.</div></div>
+        <div class="ag"><div class="ag-name">meta-ads-creative-extractor</div><div class="ag-desc">Tách keyframe, OCR text, extract audio từ creative. Facts only — judgment về Claude.</div></div>
+        <div class="ag"><div class="ag-name">creative-analyzer</div><div class="ag-desc">Phân tích visual/audio insight từ creative manifest. Pillar + hook pattern + brand compliance.</div></div>
+        <div class="ag"><div class="ag-name">ua-aso-analyzer</div><div class="ag-desc">ASO per platform — keyword gap, traffic source shift, competitor ranking delta.</div></div>
+        <div class="ag"><div class="ag-name">ua-paid-ads-analyzer</div><div class="ag-desc">Paid perf per channel — CPI trend, spend efficiency, campaign-level breakdown.</div></div>
+        <div class="ag"><div class="ag-name">ua-attribution-analyzer</div><div class="ag-desc">Cross-channel attribution — ASA cannibalization, incremental user, halo effect.</div></div>
+      </div>
+    </section>
+
+    <!-- ── 04 CODEX ── -->
+    <section class="chapter" id="codex">
+      <div class="chapter-anchor">
+        <span class="ch-num">04</span><span class="ch-dash">—</span>
+        <h2 class="ch-title">Codex Engineering Worker</h2>
+      </div>
+      <p class="ch-lead">Claude là bộ não quyết định — Codex là thợ xây công cụ. Phân công rõ qua <span class="mono" style="color:var(--warning)">AGENTS.md</span>: Codex nhận brief kỹ thuật, xây tool, trả artifact. Claude vận hành hằng ngày mà không cần Codex.</p>
+
+      <div class="two-col">
+        <div class="list-block">
+          <div class="lb-title">Codex làm được</div>
+          <ul>
+            <li>Viết, refactor, debug Python / TypeScript / JS</li>
+            <li>Xây ETL, data validation, reproducible scripts</li>
+            <li>Xây hoặc bảo trì MCP server, API integration</li>
+            <li>Browser automation, tải media, tách keyframe, OCR</li>
+            <li>Implement HTML dashboard từ narrative đã chốt</li>
+            <li>Chuẩn hóa CSV/XLSX, tạo audited artifact</li>
+            <li>Review code, data lineage, test, security boundary</li>
+          </ul>
+        </div>
+        <div class="list-block">
+          <div class="lb-title">Codex KHÔNG tự quyết định</div>
+          <ul>
+            <li>Pillar / Topic / Angle hay taxonomy Marketing</li>
+            <li>Brand positioning, copy direction, audience strategy</li>
+            <li>Kết luận business khi evidence chưa đủ</li>
+            <li>Approve, reject hoặc publish proposal / campaign</li>
+            <li>Thay đổi budget, store metadata, Ads campaign live</li>
+            <li>Phân tích ý nghĩa creative/visual → trả về Claude</li>
+            <li>Mở rộng write scope ngoài task contract</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="rule-list" style="margin-top:var(--space-md)">
+        <div class="ri">
+          <div class="ri-k">AGENTS.md</div>
+          <div class="ri-v">Task contract: objective · inputs · deliverables · allowed_write_paths · acceptance_tests. Thiếu field → Codex ghi assumption, không tự mở rộng scope.</div>
+        </div>
+        <div class="ri">
+          <div class="ri-k">tools/</div>
+          <div class="ri-v">Source code 7 MCP servers. Build bằng <span class="mono">build.py</span>. Bundle đã commit sẵn — pull về là chạy.</div>
+        </div>
+        <div class="ri">
+          <div class="ri-k">.agents/skills/</div>
+          <div class="ri-v">Skills dùng chung (Codex + Claude). Tách khỏi .claude/skills/ để Codex truy cập mà không cần Claude runtime.</div>
+        </div>
+        <div class="ri">
+          <div class="ri-k">setup.py</div>
+          <div class="ri-v">Zero-setup bootstrap: auto-cài Python deps, build MCP bundles, tải Tesseract OCR langs (VN/JP/ZH/ENG), Whisper model "small", ffmpeg, yt-dlp. Chạy đầu mỗi session.</div>
+        </div>
+        <div class="ri">
+          <div class="ri-k">Quy tắc vàng</div>
+          <div class="ri-v"><strong style="color:var(--warning)">Codex extract → Claude analyze.</strong> Creative analysis: Codex tách keyframe + tạo manifest (facts); Claude đọc manifest + phân tích Pillar/brand insight (judgement). Không lẫn lộn vai trò.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 05 CONTROL ROOM ── -->
+    <section class="chapter" id="cr">
+      <div class="chapter-anchor">
+        <span class="ch-num">05</span><span class="ch-dash">—</span>
+        <h2 class="ch-title">Control Room — Marketing War Room</h2>
+      </div>
+      <p class="ch-lead">Dashboard web tại <span class="mono" style="color:var(--primary)">localhost:8787</span> — giám sát real-time toàn bộ hoạt động: agent đang chạy, workflow status, log phân tích, chat với Claude trực tiếp từ UI.</p>
+
+      <div class="cr-card">
+        <div class="cr-head">
+          <div class="cr-url">http://localhost:8787</div>
+          <div class="cr-status"><span class="cr-status-dot"></span>khởi động bằng /control-room</div>
+        </div>
+        <div class="cr-desc">Python server (<span class="mono">scripts/control-room/server.py</span>) + TypeScript/Vite frontend. 12 design mockups đã thử nghiệm (Obsidian Ops, Liquid Glass, Amber Terminal, Synthwave, Swiss Noir...). chat_bridge tích hợp để giao tiếp Claude trực tiếp từ dashboard.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="list-block">
+          <div class="lb-title">Tính năng</div>
+          <ul>
+            <li>Real-time agent/workflow monitoring</li>
+            <li>Live log stream từ tất cả phiên phân tích</li>
+            <li>Chat bridge — talk to Claude từ dashboard</li>
+            <li>Timeline view — diễn biến phân tích theo giờ</li>
+            <li>State management — toàn bộ hệ thống một màn hình</li>
+            <li>9 design themes tự chọn</li>
+          </ul>
+        </div>
+        <div class="list-block">
+          <div class="lb-title">Khởi động</div>
+          <ul>
+            <li>Gõ <span class="mono">/control-room</span> trong Claude Code</li>
+            <li>Claude kiểm tra server đang chạy chưa</li>
+            <li>Nếu chưa → spawn ngầm <span class="mono">server.py</span></li>
+            <li>Poll đến khi HTTP 200 → báo URL</li>
+            <li>Hoặc click <span class="mono">launch.pyw</span> (Windows GUI-less)</li>
+            <li>Hoặc chạy <span class="mono">python server.py</span> trực tiếp</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 06 PIPELINE ── -->
+    <section class="chapter" id="pipeline">
+      <div class="chapter-anchor">
+        <span class="ch-num">06</span><span class="ch-dash">—</span>
+        <h2 class="ch-title">Vòng đời dữ liệu — từ raw đến quyết định</h2>
+      </div>
+      <p class="ch-lead">Mọi dữ liệu đi qua pipeline có kiểm soát. Nhập từ platform, xử lý bằng scripts, phân tích bởi AI, phản biện bởi The Evil, tổng hợp thành proposals, duyệt xong mới vào Finalized.</p>
+
+      <div class="pipeline">
+        <div class="ps">
+          <div class="ps-line"><div class="ps-dot" style="background:var(--primary)"></div><div class="ps-tail"></div></div>
+          <div class="ps-body">
+            <div class="ps-title">Nhập dữ liệu</div>
+            <div class="ps-desc">Export từ platform hoặc pull live qua MCP. File xlsx thuần data → convert CSV via <span class="mono">xlsx_to_csv_inplace.py</span>.</div>
+            <span class="artifact">Raw Data/</span><span class="artifact">MCP live pull</span>
+          </div>
+        </div>
+        <div class="ps">
+          <div class="ps-line"><div class="ps-dot" style="background:var(--primary)"></div><div class="ps-tail"></div></div>
+          <div class="ps-body">
+            <div class="ps-title">Chuẩn hóa & Audit</div>
+            <div class="ps-desc"><span class="mono">normalize_business_metrics.py</span> (27-col schema), <span class="mono">anomaly_scan.py</span> (spike detection), audit_social scripts (Pillar/Topic/Angle).</div>
+            <span class="artifact">scripts/</span><span class="artifact">Audited CSV</span>
+          </div>
+        </div>
+        <div class="ps">
+          <div class="ps-line"><div class="ps-dot" style="background:var(--positive)"></div><div class="ps-tail"></div></div>
+          <div class="ps-body">
+            <div class="ps-title">Phân tích bởi Specialist</div>
+            <div class="ps-desc">Skills hoặc Workflows fan-out phân tích theo channel/dept song song. Sub-agents trả structured findings. Leaders tổng hợp cross-channel.</div>
+            <span class="artifact">Reports/[dept]/</span>
+          </div>
+        </div>
+        <div class="ps">
+          <div class="ps-line"><div class="ps-dot" style="background:var(--negative)"></div><div class="ps-tail"></div></div>
+          <div class="ps-body">
+            <div class="ps-title">The Evil phản biện</div>
+            <div class="ps-desc">Auto-invoked trước khi finalize. Challenge assumptions, kiểm tra evidence, loại weak claims, ensure calibrated confidence.</div>
+            <span class="artifact">the-evil workflow</span>
+          </div>
+        </div>
+        <div class="ps">
+          <div class="ps-line"><div class="ps-dot" style="background:var(--purple)"></div><div class="ps-tail"></div></div>
+          <div class="ps-body">
+            <div class="ps-title">Thư ký tổng hợp Proposal</div>
+            <div class="ps-desc">em-thu-ky biến report thành 1 Strategic Proposal (file lớn, chốt hướng đi). Sau khi hướng duyệt → Producer tạo 1 Execution Proposal (copy sẵn dùng).</div>
+            <span class="artifact">proposals/Pending/</span>
+          </div>
+        </div>
+        <div class="ps">
+          <div class="ps-line"><div class="ps-dot" style="background:var(--warning)"></div><div class="ps-tail"></div></div>
+          <div class="ps-body">
+            <div class="ps-title">Duyệt & Action tracking</div>
+            <div class="ps-desc">Duyệt qua chat ("duyệt proposals"). Approved → em-thu-ky bẻ nhỏ thành action tasks trong KB, tracking từng task Processing/Done.</div>
+            <span class="artifact">proposals/Approved/</span><span class="artifact">knowledge-base/actions/</span>
+          </div>
+        </div>
+        <div class="ps">
+          <div class="ps-line"><div class="ps-dot" style="background:var(--positive)"></div></div>
+          <div class="ps-body">
+            <div class="ps-title">Finalized — go-live</div>
+            <div class="ps-desc">Output đã duyệt: ASO metadata, creative brief, content calendar, ads plan, brand report. Human-only write — AI không tự sửa.</div>
+            <span class="artifact">Finalized/</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="report-footer">
+      <div class="footer-grid">
+        <dl class="fi"><dt>Ngày xuất</dt><dd>30/06/2026</dd></dl>
+        <dl class="fi"><dt>Branch</dt><dd>origin/luongtd</dd></dl>
+        <dl class="fi"><dt>Phân tích bởi</dt><dd>em-thu-ky + visualizer</dd></dl>
+        <dl class="fi"><dt>Yêu cầu bởi</dt><dd>Brand &amp; Strategy — MilanBui</dd></dl>
+        <dl class="fi"><dt>Nguồn</dt><dd>git diff HEAD origin/luongtd · AGENTS.md · .mcp.json · CLAUDE.md</dd></dl>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+// Progress bar + header scroll
+const pb=document.getElementById('pb'),hdr=document.getElementById('hdr');
+window.addEventListener('scroll',()=>{
+  const s=window.scrollY,d=document.documentElement.scrollHeight-window.innerHeight;
+  pb.style.width=(s/d*100)+'%';
+  hdr.classList.toggle('scrolled',s>60);
+});
+
+// Generic IntersectionObserver factory
+function makeObs(sel,cls,delayFn){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const els=document.querySelectorAll(sel);
+      e.target.style.transitionDelay=delayFn(Array.from(els).indexOf(e.target))+'ms';
+      e.target.classList.add(cls||'vis');
+      obs.unobserve(e.target);
+    });
+  },{threshold:.1,rootMargin:'0px 0px -30px 0px'});
+  document.querySelectorAll(sel).forEach(el=>obs.observe(el));
+}
+
+makeObs('.arch-layer','vis',i=>parseInt(document.querySelectorAll('.arch-layer')[i]?.dataset.i||0)*90);
+makeObs('.mcp-card','vis',i=>i*75);
+makeObs('.sk','vis',i=>(i%8)*55);
+makeObs('.wf','vis',i=>i*80);
+makeObs('.ag','vis',i=>i*65);
+makeObs('.ps','vis',i=>i*110);
+
+// Active TOC
+const sections=document.querySelectorAll('section[id]');
+const links=document.querySelectorAll('.toc a');
+new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+      if(a)a.classList.add('active');
+    }
+  });
+},{threshold:.3}).observe||sections.forEach(s=>new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector('.toc a[href="#'+e.target.id+'"]');if(a)a.classList.add('active');}});
+},{threshold:.3}).observe(s));
+
+// Fix: proper TOC observer
+const tocObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a=document.querySelector('.toc a[href="#'+e.target.id+'"]');
+      if(a)a.classList.add('active');
+    }
+  });
+},{threshold:.25});
+sections.forEach(s=>tocObs.observe(s));
+</script>
+</body>
+</html>

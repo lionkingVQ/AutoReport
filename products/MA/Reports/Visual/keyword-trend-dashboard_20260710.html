@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cầu tìm kiếm tiếng Nhật — 5 thị trường · Mazii</title>
+<style>
+:root{
+  --bg:#0b0d11; --bg2:#0e1116; --panel:#14181f; --panel2:#1a1f28; --line:#242b36; --line2:#2f3742;
+  --ink:#e9edf3; --muted:#9aa6b4; --faint:#6b7686; --accent:#fb7185;
+  --dich:#2dd4bf; --tudien:#38bdf8; --jlpt:#a78bfa; --kanji:#fb7185; --kana:#fbbf24;
+  --hoc:#4ade80; --ai:#e879f9; --brand:#fb923c; --other:#5b6673;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 34px rgba(0,0,0,.42);
+}
+:root[data-theme="light"]{
+  --bg:#f3f5f8; --bg2:#eef1f5; --panel:#ffffff; --panel2:#f6f8fb; --line:#e3e7ee; --line2:#d6dbe4;
+  --ink:#161b22; --muted:#586170; --faint:#8b95a5; --accent:#e11d48;
+  --dich:#0d9488; --tudien:#0284c7; --jlpt:#6d4bd8; --kanji:#e11d48; --kana:#c2900c;
+  --hoc:#16a34a; --ai:#c026d3; --brand:#ea7317; --other:#7a8595;
+  --shadow:0 1px 2px rgba(15,25,40,.05),0 10px 28px rgba(15,25,40,.07);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1200px 700px at 78% -8%,rgba(232,121,249,.07),transparent 60%),var(--bg);
+  color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;}
+.wrap{max-width:1160px; margin:0 auto; padding:38px 22px 80px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums}
+.eyebrow{font-size:11.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--ai); font-weight:700}
+h1{font-family:"Segoe UI Semibold","Segoe UI",system-ui,sans-serif; font-weight:700; font-size:clamp(25px,4vw,40px); line-height:1.12;
+  margin:.35em 0 .28em; letter-spacing:-.02em; text-wrap:balance}
+.lede{color:var(--muted); max-width:70ch; font-size:15px}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:15px}
+.chip{font-size:11.5px; color:var(--muted); background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:4px 11px}
+.chip b{color:var(--ink)} .chip.warn{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.toggle{position:fixed; top:14px; right:14px; z-index:30; font:inherit; font-size:12px; color:var(--muted);
+  background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:6px 12px; cursor:pointer}
+.toggle:hover{color:var(--ink); border-color:var(--line2)}
+
+.tabs{display:flex; gap:6px; margin:26px 0 6px; border-bottom:1px solid var(--line); flex-wrap:wrap}
+.tab{appearance:none; background:none; border:0; font:inherit; font-weight:600; font-size:14px; color:var(--faint);
+  padding:11px 15px; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; display:flex; gap:8px; align-items:center}
+.tab:hover{color:var(--muted)}
+.tab[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--ai)}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:var(--ai);opacity:0}
+.tab[aria-selected="true"] .dot{opacity:1}
+.panelbox{display:none; animation:fade .25s ease}
+.panelbox.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2)); border:1px solid var(--line); border-radius:16px;
+  padding:20px 20px 16px; box-shadow:var(--shadow); margin-top:18px}
+.card h2{font-size:13px; letter-spacing:.11em; text-transform:uppercase; margin:0 0 3px; font-weight:700}
+.card .sub{font-size:12.5px; color:var(--faint); margin-bottom:14px}
+
+.legend{display:flex; flex-wrap:wrap; gap:7px 14px; margin:4px 0 16px}
+.lg{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--muted); cursor:pointer; user-select:none;
+  padding:3px 8px; border-radius:8px; border:1px solid transparent}
+.lg:hover{border-color:var(--line); color:var(--ink)}
+.lg.off{opacity:.32}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+
+/* composition stacked bars */
+.mrow{display:grid; grid-template-columns:96px 1fr; gap:14px; align-items:center; margin:11px 0}
+.mrow .mn{text-align:right}
+.mrow .mn b{font-family:"Segoe UI Semibold","Segoe UI",system-ui,sans-serif; font-size:16px}
+.mrow .mn span{display:block; font-size:11px; color:var(--faint)}
+.stack{display:flex; height:34px; border-radius:8px; overflow:hidden; background:var(--panel2); border:1px solid var(--line)}
+.seg{height:100%; transition:opacity .15s, filter .15s; cursor:default; min-width:0}
+.seg:hover{filter:brightness(1.18)}
+.seg.dim{opacity:.18}
+
+/* charts */
+.chartbox{width:100%; overflow-x:auto}
+svg{display:block; width:100%; height:auto}
+.axis{fill:var(--faint); font-size:10.5px}
+.axmono{fill:var(--faint); font-size:10px; font-family:ui-monospace,monospace}
+.gl{stroke:var(--line); stroke-width:1; opacity:.6}
+.grid5{display:grid; grid-template-columns:repeat(3,1fr); gap:15px; margin-top:16px}
+.mini{background:var(--panel2); border:1px solid var(--line); border-radius:13px; padding:13px 13px 9px}
+.mini .mh{display:flex; justify-content:space-between; align-items:baseline}
+.mini .mh b{font-family:"Segoe UI Semibold","Segoe UI",system-ui,sans-serif; font-size:17px}
+.mini .mh span{font-size:11px; color:var(--faint)}
+.mini .nt{font-size:11.5px; color:var(--muted); margin-top:7px; line-height:1.4}
+
+/* AI tab */
+.aibars{display:flex; flex-direction:column; gap:10px; margin-top:6px}
+.aibar{display:grid; grid-template-columns:92px 1fr 84px; gap:12px; align-items:center}
+.aibar .lab{text-align:right; font-size:13px; color:var(--muted)}
+.aibar .track{background:var(--panel2); border:1px solid var(--line); border-radius:7px; height:22px; overflow:hidden}
+.aibar .fill{height:100%; background:linear-gradient(90deg,var(--ai),color-mix(in srgb,var(--ai) 55%,#7c3aed)); border-radius:6px}
+.aibar .val{font-size:12.5px; color:var(--ink)}
+.kwgrid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:16px}
+.kwbox{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:13px 14px}
+.kwbox h4{margin:0 0 8px; font-size:13px; display:flex; gap:8px; align-items:center}
+.kwbox .row{display:flex; justify-content:space-between; font-size:12.5px; padding:3px 0; border-bottom:1px dashed var(--line); gap:10px}
+.kwbox .row:last-child{border-bottom:0}
+.kwbox .row .k{color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.kwbox .row .g{color:var(--faint); font-size:11px}
+
+/* theme guide */
+.tgGrid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:4px}
+.tgItem{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:12px 13px}
+.tgItem .th{display:flex; align-items:center; gap:8px; font-weight:700; font-size:13.5px}
+.tgItem .sig{font-size:11px; color:var(--faint); margin:7px 0 2px; font-family:ui-monospace,monospace; word-break:break-word}
+.tgItem .intent{font-size:12px; color:var(--muted); margin-bottom:8px}
+.tgItem .ex{font-size:12px; padding:3px 0; display:flex; justify-content:space-between; gap:8px; border-top:1px dashed var(--line)}
+.tgItem .ex .kw b{font-weight:600} .tgItem .ex .kw .g{color:var(--faint); font-size:11px}
+.tgItem .ex .v{color:var(--muted); font-family:ui-monospace,monospace; flex:none}
+
+/* JP split */
+.jpstack{display:flex; height:40px; border-radius:9px; overflow:hidden; border:1px solid var(--line); margin-bottom:12px}
+.jpseg{height:100%; display:flex; align-items:center; justify-content:center; font-size:11px; color:#0b0d11; font-weight:700; min-width:0; overflow:hidden}
+.jpleg{display:flex; flex-direction:column; gap:7px}
+.jpleg .r{display:grid; grid-template-columns:15px 1fr auto; gap:9px; align-items:start; font-size:12.5px}
+.jpleg .r .nm{color:var(--ink)} .jpleg .r .nm .d{color:var(--faint); font-size:11.5px; display:block}
+.jpleg .r .vv{color:var(--muted); font-family:ui-monospace,monospace}
+.jpcols{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px}
+@media(max-width:820px){.tgGrid{grid-template-columns:1fr 1fr}.jpcols{grid-template-columns:1fr}}
+@media(max-width:560px){.tgGrid{grid-template-columns:1fr}}
+
+.note{font-size:12.5px; color:var(--muted); line-height:1.6; background:var(--panel); border:1px solid var(--line);
+  border-left:3px solid var(--accent); border-radius:10px; padding:13px 15px; margin-top:16px}
+.note b{color:var(--ink)} .note.ai{border-left-color:var(--ai)}
+.tip{position:fixed; pointer-events:none; z-index:40; background:#05070a; color:#eef2f7; border:1px solid var(--line2);
+  font-size:12px; padding:6px 9px; border-radius:8px; opacity:0; transition:opacity .1s; white-space:nowrap; box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.tip b{color:#fff}
+.foot{margin-top:34px; padding-top:15px; border-top:1px solid var(--line); font-size:11.5px; color:var(--faint); line-height:1.65}
+.foot code{font-family:ui-monospace,monospace; color:var(--muted)}
+@media(max-width:820px){.grid5{grid-template-columns:1fr 1fr}.kwgrid{grid-template-columns:1fr}}
+@media(max-width:560px){.grid5{grid-template-columns:1fr}.mrow{grid-template-columns:64px 1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="toggle" id="tgl">◐ Tối / Sáng</button>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Mazii · Nghiên cứu cầu thị trường</div>
+    <h1>Người ta search gì về tiếng Nhật — 5 thị trường</h1>
+    <p class="lede">Cầu tìm kiếm trên Google web, gom theo nhóm nhu cầu (Dịch · Từ điển · JLPT · Kanji · Kana · Ngữ pháp · <b style="color:var(--ai)">AI</b> · Brand). Xem cơ cấu, xu hướng 12 tháng, và nhóm từ khoá AI.</p>
+    <div class="chips">
+      <span class="chip">Cửa sổ <b>07/2025 → 06/2026</b></span>
+      <span class="chip">Nguồn <b>Google Keyword Planner</b></span>
+      <span class="chip warn">⚠ Cầu <b>web</b>, không phải in-store / install</span>
+      <span class="chip warn">⚠ % chỉ so <b>trong từng thị trường</b>, không so cross-market</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="comp"><span class="dot"></span>Cơ cấu theme</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="trend"><span class="dot"></span>Xu hướng 12 tháng</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="ai"><span class="dot"></span>Nhóm AI</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="jp"><span class="dot"></span>JP: bản ngữ vs người học</button>
+  </nav>
+
+  <!-- TAB 1: COMPOSITION -->
+  <section class="panelbox active" id="tab-comp" role="tabpanel">
+    <div class="card">
+      <h2>Cơ cấu nhu cầu theo thị trường</h2>
+      <div class="sub">Mỗi thanh = 100% cầu <em>addressable</em> của thị trường đó (đã loại noise). Rê chuột vào ô để xem %. Bấm chú giải để làm nổi 1 theme.</div>
+      <div class="legend" id="legComp"></div>
+      <div id="stacks"></div>
+    </div>
+    <div class="note">
+      <b>Đọc:</b> VN/ID/US nghiêng <b>Dịch + Kana (bảng chữ)</b>; TW nghiêng <b>JLPT</b> (dịch/từ điển ≈ 0 vì đọc được Hán tự); <b>Brand Mazii</b> chỉ có ở VN (11%). "Khác" lớn ở TW/US là head-term chung classifier chưa gán — đọc kèm tab khác.
+    </div>
+    <div class="note">
+      <b>Riêng JP (đọc thận trọng):</b> phần lớn cầu JP là <b>tra cứu kiểu người bản ngữ</b> (Kanji 25% + phần lớn "Dịch/Từ điển" là 辞書/翻訳 nội địa) — đây là <b>suy luận 🟡 từ nội dung + độ lớn, KHÔNG đo được quốc tịch</b>. Tín hiệu người-học-nước-ngoài (JLPT + "học tiếng Nhật") chỉ ~1,8% tổng JP ⇒ cầu web JP không đại diện tệp mục tiêu Mazii.
+    </div>
+    <div class="card">
+      <h2>Mỗi theme gồm keyword kiểu gì</h2>
+      <div class="sub">Định nghĩa + ví dụ thật (từ khoá không phải tiếng Việt đã dịch nghĩa). 1 keyword vào đúng 1 theme theo thứ tự ưu tiên.</div>
+      <div class="tgGrid" id="themeGuide"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: TREND -->
+  <section class="panelbox" id="tab-trend" role="tabpanel">
+    <div class="card">
+      <h2>Mùa vụ — chỉ số hoá (100 = TB 12 tháng của chính thị trường)</h2>
+      <div class="sub">So <em>hình dạng mùa vụ</em> giữa 5 thị trường. Số theo tháng của Keyword Planner có nhiễu → đọc theo mùa, không đọc từng tháng.</div>
+      <div class="legend" id="legTrend"></div>
+      <div class="chartbox"><svg id="chIndex" viewBox="0 0 1000 330"></svg></div>
+    </div>
+    <div class="grid5" id="trendCards"></div>
+  </section>
+
+  <!-- TAB 3: AI -->
+  <section class="panelbox" id="tab-ai" role="tabpanel">
+    <div class="card">
+      <h2>Nhóm từ khoá AI — cầu search/tháng (addressable)</h2>
+      <div class="sub">AI dịch · AI luyện nói/giao tiếp · ChatGPT/DeepL tiếng Nhật · AI tutor…</div>
+      <div class="aibars" id="aiBars"></div>
+      <div class="kwgrid" id="aiKw"></div>
+    </div>
+    <div class="note ai">
+      <b>Nhận định (cần đọc đúng mức):</b> cầu search cho từ khoá "AI + tiếng Nhật" hiện <b>rất nhỏ</b>: US dẫn đầu (~89k/th, <b>phần lớn là DeepL — công cụ dịch AI</b>, không phải app luyện nói); JP có "ChatGPT 日本語" ~33k; VN/TW/ID gần như 0. <b>Cảnh báo đo lường:</b> phần lớn user chuyển sang AI qua từ khoá <b>generic "ChatGPT/DeepL"</b> (không kèm "tiếng Nhật") nên KHÔNG lọt vào bộ seed này → con số dưới đây <b>dưới ước lượng</b> mức thay thế thật. Liên hệ với dấu hiệu user rời sang ChatGPT ở nghiên cứu regression sản phẩm — cần đo bằng survey/in-app, không bằng keyword.
+    </div>
+  </section>
+
+  <!-- TAB 4: JP native vs learner -->
+  <section class="panelbox" id="tab-jp" role="tabpanel">
+    <div class="card">
+      <h2>JP — tách cầu bản ngữ vs người nước ngoài học</h2>
+      <div class="sub">Tổng cầu web JP = 14,4M/th. Nhưng phần lớn là hành vi tra cứu của <b>người Nhật bản ngữ</b>, KHÔNG phải tệp mục tiêu Mazii. Dưới đây tách 4 nhóm — <b>suy luận 🟡 từ nội dung keyword, KHÔNG đo được quốc tịch</b>.</div>
+      <div id="jpStack"></div>
+      <div class="jpcols">
+        <div class="kwbox">
+          <h4><span class="sw" style="background:var(--hoc)"></span>GIỮ — tín hiệu người học L2 (≈274k · 1,9%)</h4>
+          <div id="jpKeep"></div>
+        </div>
+        <div class="kwbox">
+          <h4><span class="sw" style="background:var(--kanji)"></span>LOẠI — hành vi người bản ngữ (≈2,66M rõ)</h4>
+          <div id="jpExcl"></div>
+        </div>
+      </div>
+    </div>
+    <div class="note">
+      <b>Tách như thế nào (bộ luật minh bạch, chạy trên keyword JP):</b><br>
+      • <b>GIỮ</b> (người học L2) = keyword có dấu hiệu học-ngoại-ngữ rõ: <code>jlpt · 日本語能力試験 · N1–N5 · 日本語+học/勉強/文法/会話/初級/アプリ · romaji</code>.<br>
+      • <b>LOẠI</b> (bản ngữ) = hành vi chỉ/chủ yếu người Nhật: <code>漢検</code> (kỳ thi kanji cho người Nhật) · <code>四字熟語</code> (thành ngữ 4 chữ) · <code>手書き漢字</code> (tra kanji viết tay) · <code>難読漢字</code> (kanji khó đọc) · <code>国語辞典</code> (từ điển quốc ngữ Nhật) · tra 読み方/部首/画数.<br>
+      • <b>Kana</b> (hiragana/katakana/五十音) để <b>riêng</b> vì mơ hồ — gồm cả trẻ em Nhật tập viết lẫn người nước ngoài mới học.<br>
+      • Phần <b>tra cứu chung</b> (翻訳/辞書/漢字 không kèm dấu hiệu người học, ~77%) mặc định nghiêng bản ngữ vì volume khổng lồ vượt xa quy mô người học ở Nhật.<br>
+      <b>Kết luận:</b> cầu web JP thực sự thuộc người nước ngoài học tiếng Nhật chỉ khoảng <b>1,9%–4,4%</b> (274k rõ, tối đa ~628k nếu tính cả kana) trên 14,4M ⇒ <b>KHÔNG dùng volume web JP để định UA/định vị cho Mazii</b>. Muốn đúng tệp Việt-tại-Nhật cần pull JP × tiếng Việt + đo in-store.
+    </div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const D = {"months": ["2025-07", "2025-08", "2025-09", "2025-10", "2025-11", "2025-12", "2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], "themes": ["Dich", "TuDien", "JLPT", "Kanji", "Kana", "NguPhap_Hoc", "AI", "Brand", "Other"], "theme_label": {"Dich": "Dịch", "TuDien": "Từ điển", "JLPT": "JLPT/Luyện thi", "Kanji": "Kanji", "Kana": "Kana/Bảng chữ", "NguPhap_Hoc": "Ngữ pháp/Học", "AI": "AI", "Brand": "Brand Mazii", "Other": "Khác"}, "share": {"JP": {"Dich": 5385580, "TuDien": 1416390, "JLPT": 316330, "Kanji": 3605660, "Kana": 346220, "NguPhap_Hoc": 92410, "AI": 38810, "Brand": 0, "Other": 3173760, "_tot": 14375160}, "VN": {"Dich": 123190, "TuDien": 3230, "JLPT": 41800, "Kanji": 36360, "Kana": 82240, "NguPhap_Hoc": 64270, "AI": 50, "Brand": 59200, "Other": 129210, "_tot": 539550}, "TW": {"Dich": 80, "TuDien": 1540, "JLPT": 61140, "Kanji": 4590, "Kana": 0, "NguPhap_Hoc": 17900, "AI": 0, "Brand": 0, "Other": 197970, "_tot": 283220}, "ID": {"Dich": 521340, "TuDien": 50720, "JLPT": 112250, "Kanji": 113680, "Kana": 482990, "NguPhap_Hoc": 85240, "AI": 120, "Brand": 0, "Other": 475130, "_tot": 1841470}, "US": {"Dich": 2638710, "TuDien": 32070, "JLPT": 157110, "Kanji": 335930, "Kana": 755460, "NguPhap_Hoc": 255630, "AI": 89090, "Brand": 20, "Other": 2889340, "_tot": 7153360}}, "trend": {"JP": {"total": [15098630, 13076860, 14631190, 15100700, 14076000, 14368310, 15389080, 13391640, 13793660, 15340930, 15264800, 15214790], "themes": {"Dich": [5557970, 4543290, 5539960, 5577590, 5591640, 5555770, 5360850, 5198100, 5259160, 5268490, 6346280, 6377450], "TuDien": [1455430, 1207410, 1419740, 1444820, 1258090, 1182130, 1357890, 1065890, 1323370, 2250070, 1631620, 1431000], "JLPT": [265390, 621840, 347090, 216260, 257030, 236800, 469660, 226980, 426420, 284170, 215500, 332250], "Kanji": [4004880, 3379490, 3654480, 3936570, 3499310, 3713870, 3858170, 3634460, 3562730, 3537860, 3680120, 3659800], "Kana": [355250, 319800, 325930, 309100, 286940, 314830, 356560, 330180, 367980, 368270, 373010, 350130], "NguPhap_Hoc": [106300, 90380, 102790, 94010, 94830, 79840, 86080, 80250, 89430, 93050, 94110, 94270], "AI": [56990, 47340, 47320, 46630, 45750, 38510, 42700, 27130, 26990, 26200, 26540, 26560], "Brand": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Other": [3296420, 2867310, 3193880, 3475720, 3042410, 3246560, 3857170, 2828650, 2737580, 3512820, 2897620, 2943330]}}, "VN": {"total": [574950, 513660, 523080, 516630, 456640, 442790, 571980, 523980, 704610, 595340, 588650, 588630], "themes": {"Dich": [119370, 108460, 96880, 96130, 88350, 90630, 184980, 201090, 200290, 129980, 121100, 120650], "TuDien": [3700, 3240, 3690, 3730, 3470, 3130, 2800, 2020, 3200, 2670, 2690, 3120], "JLPT": [39190, 45350, 32770, 31800, 31680, 36880, 43580, 29970, 49150, 48710, 55490, 55850], "Kanji": [34420, 32710, 34800, 36090, 33740, 32000, 32540, 28330, 38550, 36390, 39230, 40030], "Kana": [98130, 81150, 96370, 84270, 72570, 65660, 78060, 61740, 101880, 92030, 82420, 88360], "NguPhap_Hoc": [73580, 67040, 66180, 62490, 53360, 54970, 58600, 44400, 72620, 66430, 71490, 68840], "AI": [40, 40, 60, 40, 60, 70, 50, 40, 50, 50, 40, 50], "Brand": [69050, 49900, 59010, 71570, 56950, 47780, 46670, 52230, 85710, 77400, 66350, 71410], "Other": [137470, 125770, 133320, 130510, 116460, 111670, 124700, 104160, 153160, 141680, 149840, 140320]}}, "TW": {"total": [324060, 342810, 303800, 240720, 247150, 258900, 314030, 197930, 375890, 247900, 236190, 264600], "themes": {"Dich": [90, 100, 90, 110, 80, 70, 80, 110, 50, 60, 60, 80], "TuDien": [1540, 1780, 1710, 1590, 1550, 1600, 1360, 1280, 1600, 1330, 1300, 1240], "JLPT": [71450, 90580, 53670, 34860, 46080, 53380, 86880, 32980, 95230, 39370, 36640, 54390], "Kanji": [4500, 4030, 5160, 4810, 5160, 5380, 4340, 3630, 5450, 4380, 4340, 3660], "Kana": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "NguPhap_Hoc": [20200, 19900, 19630, 16340, 16150, 16110, 17720, 13610, 21300, 18600, 18090, 18820], "AI": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Brand": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Other": [226280, 226420, 223540, 183010, 178130, 182360, 203650, 146320, 252260, 184160, 175760, 186410]}}, "ID": {"total": [2142370, 2317410, 2141960, 1953140, 1786090, 1671960, 1839690, 1611970, 1454320, 1700160, 1635330, 1628780], "themes": {"Dich": [660080, 622560, 600170, 574750, 543310, 495080, 494360, 475430, 442250, 437480, 487770, 471280], "TuDien": [68840, 60600, 61580, 58040, 51030, 49420, 52210, 48470, 40820, 42210, 41960, 40690], "JLPT": [93700, 297690, 73450, 63290, 86030, 81450, 109780, 91920, 114560, 160290, 63910, 88880], "Kanji": [133200, 128380, 138040, 123700, 120190, 111790, 121240, 106460, 81220, 103090, 103090, 105250], "Kana": [569720, 589040, 633420, 548360, 471630, 402800, 483130, 398440, 325740, 459030, 452980, 437400], "NguPhap_Hoc": [98010, 96160, 93320, 87920, 75630, 71110, 92850, 75630, 69460, 83450, 75290, 82810], "AI": [60, 50, 70, 160, 120, 180, 130, 130, 110, 190, 180, 170], "Brand": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Other": [518760, 522930, 541910, 496920, 438150, 460130, 485990, 415490, 380160, 414420, 410150, 402300]}}, "US": {"total": [6702300, 7002320, 7662390, 8057840, 8134330, 7244220, 8364350, 6547880, 6842940, 6559190, 6787390, 6211780], "themes": {"Dich": [2470370, 2527300, 2760590, 3023880, 3659920, 2857940, 3671760, 2132630, 2100940, 2131470, 2276220, 2417990], "TuDien": [30870, 30610, 38100, 33510, 29440, 28390, 30360, 28470, 30230, 28590, 47890, 29070], "JLPT": [127150, 189940, 143210, 146760, 143590, 155340, 160770, 166800, 144310, 154430, 139920, 117480], "Kanji": [283890, 349570, 344230, 383460, 346220, 327260, 343960, 311110, 345400, 349210, 310320, 270850], "Kana": [711110, 769690, 919080, 926440, 762520, 720940, 833620, 728040, 770670, 720170, 701840, 559730], "NguPhap_Hoc": [270580, 258840, 263250, 270630, 245410, 234890, 274020, 235440, 267520, 242930, 250210, 223980], "AI": [5460, 4770, 169990, 140570, 72190, 142820, 57140, 179820, 54590, 62410, 100460, 51800], "Brand": [10, 20, 10, 20, 20, 10, 10, 10, 10, 10, 10, 10], "Other": [2802860, 2871580, 3023930, 3132570, 2875020, 2776630, 2992710, 2765560, 3129270, 2869970, 2960520, 2540870]}}}, "ai_kw": {"JP": [{"kw": "chatgpt 日本 語", "v": 33100, "gloss": "ChatGPT tiếng Nhật"}, {"kw": "chatgpt 翻訳", "v": 1900, "gloss": "ChatGPT dịch"}, {"kw": "ai 画像 生成 サイト 無料 日本 語", "v": 1600, "gloss": "AI tạo ảnh miễn phí (tiếng Nhật)"}, {"kw": "chatgpt 日本", "v": 480, "gloss": "ChatGPT Nhật"}, {"kw": "deepl 日本 語 から 英語", "v": 320, "gloss": "DeepL dịch Nhật→Anh"}, {"kw": "speakbuddy 料金", "v": 260, "gloss": "phí SpeakBuddy (app luyện nói AI)"}, {"kw": "ai 発音", "v": 170, "gloss": "AI phát âm"}, {"kw": "ai 語学 学習", "v": 170, "gloss": "AI học ngoại ngữ"}], "VN": [{"kw": "ai dịch tiếng nhật", "v": 20, "gloss": ""}, {"kw": "ai học tiếng nhật", "v": 10, "gloss": ""}, {"kw": "ai luyện nói tiếng nhật", "v": 10, "gloss": ""}, {"kw": "chatgpt tiếng nhật", "v": 10, "gloss": ""}, {"kw": "ai dịch câu tiếng nhật", "v": 0, "gloss": ""}, {"kw": "ai giao tiếp tiếng nhật", "v": 0, "gloss": ""}, {"kw": "ai luyện giao tiếp tiếng nhật", "v": 0, "gloss": ""}, {"kw": "ai luyện phát âm tiếng nhật", "v": 0, "gloss": ""}], "TW": [{"kw": "chatgpt 學 日 文", "v": 0, "gloss": "ChatGPT học tiếng Nhật"}, {"kw": "chatgpt 日 文", "v": 0, "gloss": "ChatGPT tiếng Nhật"}], "ID": [{"kw": "ai belajar bahasa jepang", "v": 70, "gloss": "AI học tiếng Nhật"}, {"kw": "chatgpt bahasa jepang", "v": 40, "gloss": "ChatGPT tiếng Nhật"}, {"kw": "aplikasi ai bahasa jepang", "v": 10, "gloss": "app AI tiếng Nhật"}, {"kw": "ai percakapan jepang", "v": 0, "gloss": ""}, {"kw": "ai speaking jepang", "v": 0, "gloss": ""}, {"kw": "ai terjemah jepang", "v": 0, "gloss": ""}, {"kw": "chatgpt belajar bahasa jepang", "v": 0, "gloss": ""}], "US": [{"kw": "deepl translate japanese to english", "v": 49500, "gloss": "DeepL dịch Nhật→Anh"}, {"kw": "deepl translate english to japanese", "v": 33100, "gloss": "DeepL dịch Anh→Nhật"}, {"kw": "deepl english to japanese", "v": 1600, "gloss": "DeepL Anh→Nhật"}, {"kw": "deepl translate japanese", "v": 1600, "gloss": "DeepL dịch tiếng Nhật"}, {"kw": "deepl japanese to english", "v": 1000, "gloss": "DeepL Nhật→Anh"}, {"kw": "deepl japanese", "v": 480, "gloss": "DeepL tiếng Nhật"}, {"kw": "english to japanese deepl", "v": 260, "gloss": "DeepL Anh→Nhật"}, {"kw": "mirai japanese", "v": 260, "gloss": "Mirai (dịch AI tiếng Nhật)"}]}, "market_label": {"JP": "Nhật", "VN": "Việt Nam", "TW": "Đài Loan", "ID": "Indonesia", "US": "Mỹ"}, "jp_split": {"total": 14375160, "buckets": [{"label": "Người học L2 (rõ ràng)", "vol": 274410, "pct": 1.9, "c": "--hoc", "desc": "JLPT + \"học/ngữ pháp/hội thoại tiếng Nhật\" + romaji"}, {"label": "Kana — người mới (mơ hồ)", "vol": 354100, "pct": 2.5, "c": "--kana", "desc": "hiragana/katakana/五十音 — gồm cả trẻ em Nhật lẫn người học"}, {"label": "Bản ngữ rõ (đã loại)", "vol": 2663260, "pct": 18.5, "c": "--kanji", "desc": "四字熟語 · tra kanji viết tay · kanji khó đọc · từ điển quốc ngữ · 漢検"}, {"label": "Tra cứu chung (nghiêng bản ngữ)", "vol": 11083390, "pct": 77.1, "c": "--other", "desc": "翻訳/辞書/漢字 chung, không có dấu hiệu người học → mặc định nghiêng bản ngữ"}], "keep": [{"kw": "jlpt", "gloss": "kỳ thi năng lực tiếng Nhật (cho người nước ngoài)", "v": 135000}, {"kw": "日本語能力試験", "gloss": "kỳ thi năng lực tiếng Nhật (JLPT đầy đủ)", "v": 27100}, {"kw": "jlpt n1 / n2 / n3", "gloss": "JLPT theo trình độ", "v": 4400}, {"kw": "jlpt247", "gloss": "website luyện thi JLPT", "v": 4400}, {"kw": "日本語 学習 アプリ", "gloss": "app học tiếng Nhật", "v": 320}], "excl": [{"kw": "四字熟語", "gloss": "thành ngữ 4 chữ Hán (người Nhật dùng)", "v": 201000}, {"kw": "漢字 手書き", "gloss": "tra kanji bằng viết tay (không biết đọc)", "v": 165000}, {"kw": "難読漢字", "gloss": "kanji khó đọc", "v": 74000}, {"kw": "手書き漢字検索", "gloss": "tra kanji viết tay", "v": 60500}, {"kw": "国語辞典", "gloss": "từ điển quốc ngữ Nhật (cho người Nhật)", "v": 49500}]}, "theme_guide": [{"key": "Dich", "sig": "dịch · translate · 翻訳 · terjemah", "intent": "Dịch câu/từ nhanh", "ex": [["dịch tiếng nhật", "", 27100], ["翻訳", "dịch (Nhật)", 135000], ["translate indonesia jepang", "dịch Indo–Nhật", 165000]]}, {"key": "TuDien", "sig": "từ điển · 辞書/辞典 · 字典 · kamus · dictionary", "intent": "Tra nghĩa / cách dùng từ", "ex": [["辞書", "từ điển (Nhật)", 110000], ["国語辞典", "từ điển quốc ngữ Nhật", 49500], ["kamus bahasa jepang", "từ điển tiếng Nhật (Indo)", 27100]]}, {"key": "JLPT", "sig": "jlpt · 日檢 · 日語檢定 · 漢検 · N1–N5", "intent": "Luyện / đăng ký thi năng lực", "ex": [["jlpt", "", 135000], ["日檢", "kỳ thi Nhật ngữ (Đài Loan)", 14800], ["日本語能力試験", "kỳ thi năng lực tiếng Nhật", 27100]]}, {"key": "Kanji", "sig": "kanji · 漢字 · hán tự · chữ hán", "intent": "Tra / học Hán tự", "ex": [["漢字検索", "tra kanji", 301000], ["漢字", "Hán tự", 246000], ["漢字手書き", "tra kanji viết tay", 165000]]}, {"key": "Kana", "sig": "hiragana · katakana · 五十音 · bảng chữ cái · huruf", "intent": "Nhập môn hệ chữ (người mới)", "ex": [["hiragana", "bảng chữ mềm (Indo)", 135000], ["五十音", "bảng chữ kana (Đài Loan)", 33100], ["bảng chữ cái tiếng nhật", "", 22200]]}, {"key": "NguPhap_Hoc", "sig": "học · belajar · learn · 文法/grammar · từ vựng · giáo trình · 學費", "intent": "Học bài bản / ngữ pháp / lớp", "ex": [["belajar bahasa jepang", "học tiếng Nhật (Indo)", 27100], ["語彙", "từ vựng (Nhật)", 49500], ["日文學費", "học phí lớp tiếng Nhật (Đài Loan)", 27100]]}, {"key": "AI", "sig": "chatgpt · deepl · gemini · ai + (dịch/luyện/nói…)", "intent": "Dùng công cụ AI cho tiếng Nhật", "ex": [["chatgpt 日本語", "ChatGPT tiếng Nhật", 33100], ["deepl translate japanese", "DeepL dịch tiếng Nhật", 49500], ["ai dịch tiếng nhật", "", 20]]}, {"key": "Brand", "sig": "chứa \"mazii\"", "intent": "Tìm thẳng Mazii", "ex": [["mazii", "", 40500], ["mazii net", "", 14800], ["từ điển mazii", "", 590]]}, {"key": "Other", "sig": "head-term chung / mơ hồ / chưa gán được", "intent": "Không rõ ý định", "ex": [["bahasa jepang", "tiếng Nhật (Indo)", 165000], ["tiếng nhật", "", 12100], ["四字熟語", "thành ngữ 4 chữ (rơi Khác)", 201000]]}]};
+const TC = {Dich:'--dich',TuDien:'--tudien',JLPT:'--jlpt',Kanji:'--kanji',Kana:'--kana',NguPhap_Hoc:'--hoc',AI:'--ai',Brand:'--brand',Other:'--other'};
+const MK = ['JP','VN','TW','ID','US'];
+const MKC = {JP:'--kanji',VN:'--dich',TW:'--jlpt',ID:'--kana',US:'--ai'};
+const cssv = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const col = t => cssv(TC[t]);
+const MO = D.months.map(m=>{const[y,mm]=m.split('-');return 'T'+(+mm)+'/'+y.slice(2);});
+const fmt = n => n>=1e6?(n/1e6).toFixed(n>=1e7?1:2)+'M':n>=1e3?Math.round(n/1e3)+'k':''+n;
+const fmtv = n => n.toLocaleString('vi-VN');
+const tip=document.getElementById('tip');
+function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;tip.style.left=(e.clientX+13)+'px';tip.style.top=(e.clientY-8)+'px';}
+function hideTip(){tip.style.opacity=0;}
+const svg=(t,a)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e;};
+const path=p=>p.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+let hideThemes = new Set();
+
+// ---------- TAB 1: composition ----------
+function drawComp(){
+  const leg=document.getElementById('legComp'); leg.innerHTML='';
+  D.themes.forEach(t=>{
+    const el=document.createElement('span'); el.className='lg'; el.dataset.t=t;
+    el.innerHTML=`<span class="sw" style="background:${col(t)}"></span>${D.theme_label[t]}`;
+    el.onclick=()=>{ if(hideThemes.has(t))hideThemes.delete(t); else hideThemes.add(t); el.classList.toggle('off'); drawStacks(); };
+    leg.appendChild(el);
+  });
+  drawStacks();
+}
+function drawStacks(){
+  const box=document.getElementById('stacks'); box.innerHTML='';
+  MK.forEach(m=>{
+    const s=D.share[m]; const shown=D.themes.filter(t=>!hideThemes.has(t));
+    const tot=shown.reduce((a,t)=>a+s[t],0)||1;
+    const row=document.createElement('div'); row.className='mrow';
+    row.innerHTML=`<div class="mn"><b>${m}</b><span>${D.market_label[m]}</span></div>`;
+    const stack=document.createElement('div'); stack.className='stack';
+    D.themes.forEach(t=>{
+      const pctAll = s[t]/s._tot*100;
+      if(hideThemes.has(t)) return;
+      const w = s[t]/tot*100;
+      if(s[t]<=0) return;
+      const seg=document.createElement('div'); seg.className='seg';
+      seg.style.width=w+'%'; seg.style.background=col(t);
+      seg.onmousemove=e=>showTip(e,`<b>${D.theme_label[t]}</b> · ${m}<br>${pctAll.toFixed(1)}% &nbsp;<span class="mono">(${fmtv(s[t])}/th)</span>`);
+      seg.onmouseleave=hideTip;
+      stack.appendChild(seg);
+    });
+    row.appendChild(stack); box.appendChild(row);
+  });
+}
+
+// ---------- TAB 2: trend ----------
+function drawIndex(){
+  const el=document.getElementById('chIndex'); el.innerHTML='';
+  const W=1000,H=330,L=40,R=14,T=16,B=40,iw=W-L-R,ih=H-T-B,n=D.months.length;
+  const ser={}; let lo=100,hi=100;
+  MK.forEach(m=>{const t=D.trend[m].total;const mean=t.reduce((a,b)=>a+b,0)/t.length;ser[m]=t.map(v=>v/mean*100);ser[m].forEach(v=>{lo=Math.min(lo,v);hi=Math.max(hi,v);});});
+  lo=Math.floor((lo-3)/5)*5;hi=Math.ceil((hi+3)/5)*5;
+  const X=i=>L+iw*i/(n-1),Y=v=>T+ih*(1-(v-lo)/(hi-lo));
+  for(let g=lo;g<=hi;g+=10){el.appendChild(svg('line',{x1:L,y1:Y(g),x2:W-R,y2:Y(g),class:'gl'}));const tx=svg('text',{x:L-7,y:Y(g)+3,'text-anchor':'end',class:'axmono'});tx.textContent=g;el.appendChild(tx);}
+  el.appendChild(svg('line',{x1:L,y1:Y(100),x2:W-R,y2:Y(100),stroke:cssv('--faint'),'stroke-width':1,'stroke-dasharray':'2 3',opacity:.5}));
+  MO.forEach((mo,i)=>{const tx=svg('text',{x:X(i),y:H-15,'text-anchor':'middle',class:'axis'});tx.textContent=mo;el.appendChild(tx);});
+  MK.forEach(m=>{
+    const pts=ser[m].map((v,i)=>[X(i),Y(v)]);
+    el.appendChild(svg('path',{d:path(pts),fill:'none',stroke:cssv(MKC[m]),'stroke-width':2.4,'stroke-linejoin':'round','stroke-linecap':'round'}));
+    pts.forEach((p,i)=>{const c=svg('circle',{cx:p[0],cy:p[1],r:i===n-1?4:3,fill:cssv(MKC[m]),stroke:cssv('--panel'),'stroke-width':1.3});
+      c.onmousemove=e=>showTip(e,`<b>${D.market_label[m]}</b> · ${MO[i]}<br>chỉ số ${Math.round(ser[m][i])} &nbsp;<span class="mono">(${fmt(D.trend[m].total[i])})</span>`);
+      c.onmouseleave=hideTip; el.appendChild(c);});
+  });
+  const leg=document.getElementById('legTrend'); leg.innerHTML='';
+  MK.forEach(m=>{const e=document.createElement('span');e.className='lg';e.innerHTML=`<span class="sw" style="background:${cssv(MKC[m])}"></span>${D.market_label[m]}`;leg.appendChild(e);});
+}
+const CARD_THEMES={JP:['Dich','Kanji','JLPT'],VN:['Dich','Kana','Brand'],TW:['JLPT','NguPhap_Hoc','Kanji'],ID:['Dich','Kana','JLPT'],US:['Dich','Kana','AI']};
+const CARD_NOTE={
+  JP:'Phẳng cả năm. Phần lớn là tra cứu kiểu bản ngữ (suy luận). JLPT nhích T8 & T1.',
+  VN:'"Dịch" bật mạnh T1–T3 (+117%). Brand Mazii đỉnh T3 (86k).',
+  TW:'JLPT là động lực, đỉnh T3 & T8 (đăng ký thi). Dịch/từ điển ≈ 0.',
+  ID:'Đỉnh mùa T8 → hạ → 3 tháng gần đi ngang. Beginner-heavy (Kana).',
+  US:'Dịch áp đảo, đỉnh đầu năm. AI (DeepL) nhỏ nhưng có mặt, dao động mạnh.'
+};
+function drawCards(){
+  const wrap=document.getElementById('trendCards'); wrap.innerHTML='';
+  MK.forEach(m=>{
+    const t=D.trend[m], mean=t.total.reduce((a,b)=>a+b,0)/t.total.length;
+    const card=document.createElement('div'); card.className='mini';
+    card.innerHTML=`<div class="mh"><b>${m}</b><span>TB ${fmt(Math.round(mean))}/th</span></div>`;
+    const W=320,H=118,L=4,R=6,T=8,B=16,iw=W-L-R,ih=H-T-B,n=D.months.length;
+    const s=svg('svg',{viewBox:`0 0 ${W} ${H}`});
+    let hi=0; CARD_THEMES[m].forEach(th=>t.themes[th].forEach(v=>hi=Math.max(hi,v))); hi=hi*1.1||1;
+    const X=i=>L+iw*i/(n-1),Y=v=>T+ih*(1-v/hi);
+    for(let g=1;g<=2;g++){s.appendChild(svg('line',{x1:L,y1:T+ih*g/3,x2:W-R,y2:T+ih*g/3,class:'gl'}));}
+    CARD_THEMES[m].forEach(th=>{
+      const c=col(th),arr=t.themes[th],pts=arr.map((v,i)=>[X(i),Y(v)]);
+      s.appendChild(svg('path',{d:path(pts)+` L${X(n-1)} ${T+ih} L${X(0)} ${T+ih} Z`,fill:c,opacity:.09}));
+      s.appendChild(svg('path',{d:path(pts),fill:'none',stroke:c,'stroke-width':1.9,'stroke-linejoin':'round'}));
+      s.appendChild(svg('circle',{cx:pts[n-1][0],cy:pts[n-1][1],r:2.8,fill:c}));
+      pts.forEach((p,i)=>{const h=svg('circle',{cx:p[0],cy:p[1],r:5,fill:'transparent'});
+        h.onmousemove=e=>showTip(e,`<b>${D.theme_label[th]}</b> · ${MO[i]}<br><span class="mono">${fmtv(arr[i])}/th</span>`);h.onmouseleave=hideTip;s.appendChild(h);});
+    });
+    MO.forEach((mo,i)=>{if(i%4===0||i===n-1){const tx=svg('text',{x:X(i),y:H-4,'text-anchor':i===n-1?'end':'middle',class:'axis'});tx.textContent=mo;s.appendChild(tx);}});
+    const cb=document.createElement('div');cb.className='chartbox';cb.appendChild(s);card.appendChild(cb);
+    const lg=document.createElement('div');lg.className='legend';lg.style.margin='8px 0 0';
+    CARD_THEMES[m].forEach(th=>{const e=document.createElement('span');e.className='lg';e.style.cursor='default';e.innerHTML=`<span class="sw" style="background:${col(th)}"></span>${D.theme_label[th]}`;lg.appendChild(e);});
+    card.appendChild(lg);
+    const nt=document.createElement('div');nt.className='nt';nt.textContent=CARD_NOTE[m];card.appendChild(nt);
+    wrap.appendChild(card);
+  });
+}
+
+// ---------- TAB 3: AI ----------
+function drawAI(){
+  const bars=document.getElementById('aiBars'); bars.innerHTML='';
+  const vals=MK.map(m=>({m,v:D.share[m].AI})); const max=Math.max(...vals.map(x=>x.v))||1;
+  vals.sort((a,b)=>b.v-a.v).forEach(({m,v})=>{
+    const row=document.createElement('div'); row.className='aibar';
+    row.innerHTML=`<div class="lab">${D.market_label[m]}</div><div class="track"><div class="fill" style="width:${Math.max(v/max*100,v>0?2:0)}%"></div></div><div class="val mono">${fmtv(v)}/th</div>`;
+    bars.appendChild(row);
+  });
+  const kw=document.getElementById('aiKw'); kw.innerHTML='';
+  MK.forEach(m=>{
+    const list=(D.ai_kw[m]||[]).filter(x=>x.v>0);
+    const box=document.createElement('div'); box.className='kwbox';
+    box.innerHTML=`<h4><span class="sw" style="background:${cssv('--ai')}"></span>${D.market_label[m]} <span style="color:var(--faint);font-weight:400">· ${fmtv(D.share[m].AI)}/th</span></h4>`;
+    if(!list.length){ box.innerHTML+=`<div class="row"><span class="k" style="color:var(--faint)">Gần như không có cầu AI-tiếng Nhật</span></div>`; }
+    else list.slice(0,6).forEach(x=>{ const r=document.createElement('div');r.className='row';r.innerHTML=`<span class="k">${x.kw}${x.gloss?' <span class="g">· '+x.gloss+'</span>':''}</span><span class="mono">${fmtv(x.v)}</span>`;box.appendChild(r); });
+    kw.appendChild(box);
+  });
+}
+
+function drawThemeGuide(){
+  const box=document.getElementById('themeGuide'); box.innerHTML='';
+  D.theme_guide.forEach(t=>{
+    const it=document.createElement('div'); it.className='tgItem';
+    let h=`<div class="th"><span class="sw" style="background:${col(t.key)}"></span>${D.theme_label[t.key]}</div>`;
+    h+=`<div class="sig">← ${t.sig}</div><div class="intent">${t.intent}</div>`;
+    t.ex.forEach(e=>{ h+=`<div class="ex"><span class="kw"><b>${e[0]}</b>${e[1]?' <span class="g">— '+e[1]+'</span>':''}</span><span class="v">${fmtv(e[2])}</span></div>`; });
+    it.innerHTML=h; box.appendChild(it);
+  });
+}
+function jpRow(x){return `<span class="k" style="white-space:normal"><b>${x.kw}</b> <span class="g">· ${x.gloss}</span></span><span class="mono">${fmtv(x.v)}</span>`;}
+function drawJP(){
+  const J=D.jp_split;
+  let h='<div class="jpstack">';
+  J.buckets.forEach(b=>{ h+=`<div class="jpseg" style="width:${b.pct}%;background:${cssv(b.c)}" title="${b.label}">${b.pct>=6?b.pct+'%':''}</div>`; });
+  h+='</div><div class="jpleg">';
+  J.buckets.forEach(b=>{ h+=`<div class="r"><span class="sw" style="background:${cssv(b.c)};margin-top:3px"></span><span class="nm">${b.label}<span class="d">${b.desc}</span></span><span class="vv">${fmtv(b.vol)} · ${b.pct}%</span></div>`; });
+  h+='</div>';
+  document.getElementById('jpStack').innerHTML=h;
+  document.getElementById('jpKeep').innerHTML=J.keep.map(x=>`<div class="row">${jpRow(x)}</div>`).join('');
+  document.getElementById('jpExcl').innerHTML=J.excl.map(x=>`<div class="row">${jpRow(x)}</div>`).join('');
+}
+document.getElementById('foot').innerHTML='Nguồn: Google Keyword Planner (avg monthly searches, mạng Google Search), pull 10/07/2026, cửa sổ 07/2025–06/2026. Cầu <b>Google web</b> — proxy mức quan tâm + mùa vụ, KHÔNG phải in-store/install. Phân loại theme bằng 1 script minh bạch <code>scripts/keyword_demand_classify.py</code> (mọi số khớp <code>keyword-market-demand_consolidated_20260710.csv</code>). % chỉ so trong từng thị trường. Số tháng làm tròn theo bậc + nhiễu.';
+
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
+  t.setAttribute('aria-selected','true');
+  document.querySelectorAll('.panelbox').forEach(p=>p.classList.remove('active'));
+  document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+}));
+document.getElementById('tgl').addEventListener('click',()=>{
+  const r=document.documentElement; r.setAttribute('data-theme', r.getAttribute('data-theme')==='dark'?'light':'dark');
+  drawComp(); drawThemeGuide(); drawIndex(); drawCards(); drawAI(); drawJP();
+});
+
+drawComp(); drawThemeGuide(); drawIndex(); drawCards(); drawAI(); drawJP();
+</script>
+</body>
+</html>

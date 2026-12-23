@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAQ Dashboard — Google Ads JP Android | Mazii</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #161b2e;
+  --surface2: #1e2440;
+  --border: #2a3050;
+  --text: #e8eaf6;
+  --muted: #7986a8;
+  --blue: #1371E2;
+  --blue2: #3b89e7;
+  --green: #31CC66;
+  --red: #D9362A;
+  --yellow: #FFB700;
+  --purple: #A252D5;
+  --pink: #FF9BCB;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--text); font-family:'Montserrat',sans-serif; font-size:13px; line-height:1.6; padding:28px; }
+
+/* HEADER */
+.header { border-bottom:2px solid var(--blue); padding-bottom:20px; margin-bottom:24px; display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px; }
+.h-title { font-size:22px; font-weight:800; letter-spacing:-0.5px; }
+.h-title span { color:var(--blue); }
+.h-sub { font-size:11px; color:var(--muted); margin-top:4px; }
+.meta { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 16px; font-size:11px; }
+.meta table { border-collapse:collapse; }
+.meta td { padding:2px 12px 2px 0; }
+.meta td:first-child { color:var(--muted); font-weight:600; }
+
+/* KPI */
+.kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+.kpi { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px; position:relative; overflow:hidden; }
+.kpi::before { content:''; position:absolute; top:0;left:0;right:0; height:3px; }
+.kpi.b::before{background:var(--blue);} .kpi.g::before{background:var(--green);} .kpi.r::before{background:var(--red);} .kpi.y::before{background:var(--yellow);}
+.kpi-lbl { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px; }
+.kpi-val { font-size:30px; font-weight:800; line-height:1; margin-bottom:4px; }
+.kpi.b .kpi-val{color:var(--blue2);} .kpi.g .kpi-val{color:var(--green);} .kpi.r .kpi-val{color:var(--red);} .kpi.y .kpi-val{color:var(--yellow);}
+.kpi-note { font-size:10px; color:var(--muted); }
+
+/* INSIGHTS */
+.ins-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+.ins { border-radius:10px; padding:14px 16px; border-left:4px solid; }
+.ins.ok  { background:rgba(49,204,102,.08); border-color:var(--green); }
+.ins.warn{ background:rgba(217,54,42,.08);  border-color:var(--red); }
+.ins.info{ background:rgba(19,113,226,.08); border-color:var(--blue); }
+.ins-ttl { font-size:12px; font-weight:700; margin-bottom:4px; }
+.ins.ok .ins-ttl{color:var(--green);} .ins.warn .ins-ttl{color:var(--red);} .ins.info .ins-ttl{color:var(--blue2);}
+.ins-body { font-size:11px; color:var(--muted); line-height:1.55; }
+
+/* SECTIONS */
+.sec { margin-bottom:28px; }
+.sec-ttl { font-size:15px; font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:10px; }
+.sec-ttl::after { content:''; flex:1; height:1px; background:var(--border); }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:18px; }
+.card-ttl { font-size:13px; font-weight:700; margin-bottom:2px; }
+.card-sub { font-size:10px; color:var(--muted); margin-bottom:14px; }
+.card-note { font-size:10px; color:var(--muted); margin-top:8px; font-style:italic; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+/* TABLE */
+.tbl-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px; }
+.tbl-wrap { overflow-x:auto; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+table.dt { width:100%; border-collapse:collapse; font-size:11px; }
+.dt thead th { background:var(--surface2); color:var(--muted); font-weight:700; font-size:9px; text-transform:uppercase; letter-spacing:.6px; padding:11px 13px; text-align:left; cursor:pointer; white-space:nowrap; user-select:none; }
+.dt thead th:hover { color:var(--text); }
+.dt thead th.asc::after{content:' ↑';} .dt thead th.desc::after{content:' ↓';}
+.dt tbody tr { border-top:1px solid var(--border); transition:background .12s; }
+.dt tbody tr:hover { background:var(--surface2); }
+.dt tbody td { padding:11px 13px; }
+.dt .ag-name { font-weight:600; max-width:190px; }
+.g{color:var(--green);font-weight:700;} .y{color:var(--yellow);font-weight:700;} .rd{color:var(--red);font-weight:700;}
+.badge { display:inline-block; padding:2px 7px; border-radius:4px; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.4px; }
+.b-top{background:rgba(49,204,102,.15);color:var(--green);}
+.b-good{background:rgba(255,183,0,.15);color:var(--yellow);}
+.b-low{background:rgba(217,54,42,.15);color:var(--red);}
+.b-ret{background:rgba(162,82,213,.12);color:var(--purple);margin-left:4px;}
+.sbar-wrap{display:flex;align-items:center;gap:7px;}
+.sbar{width:72px;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.sbar-fill{height:100%;border-radius:3px;}
+.sval{font-weight:800;font-size:12px;}
+
+/* MISSING */
+.miss-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.miss-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; }
+.miss-pri { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.8px; margin-bottom:12px; }
+.miss-card.p0 .miss-pri{color:var(--red);} .miss-card.p1 .miss-pri{color:var(--yellow);} .miss-card.p2 .miss-pri{color:var(--blue2);}
+.miss-item { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+.miss-item:last-child{border-bottom:none;}
+.miss-box{width:14px;height:14px;border:1.5px solid var(--border);border-radius:3px;flex-shrink:0;margin-top:2px;}
+.miss-ttl{font-size:11px;font-weight:600;color:var(--text);}
+.miss-desc{font-size:10px;color:var(--muted);margin-top:2px;line-height:1.45;}
+.miss-src{font-size:9px;color:var(--blue2);margin-top:3px;}
+
+/* BTN */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;border:none;font-family:'Montserrat',sans-serif;}
+.btn-blue{background:var(--blue);color:#fff;} .btn-blue:hover{background:var(--blue2);}
+
+/* FOOTER */
+.footer{border-top:1px solid var(--border);padding-top:14px;margin-top:28px;font-size:10px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;}
+
+@media(max-width:900px){.kpi-row{grid-template-columns:1fr 1fr;}.ins-row,.grid2,.miss-grid{grid-template-columns:1fr;}}
+@media(max-width:480px){.kpi-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <div class="h-title">UAQ Dashboard — <span>Google Ads</span> JP Android</div>
+    <div class="h-sub">User Acquisition Quality Framework · Segment: UA User Quality · JP Adr · GA4 · 20/04/2026</div>
+  </div>
+  <div class="meta">
+    <table>
+      <tr><td>Report Date</td><td>20/04/2026</td></tr>
+      <tr><td>Market</td><td>Japan · Android</td></tr>
+      <tr><td>Nguồn</td><td>Google Analytics 4 — Mazii</td></tr>
+      <tr><td>Framework</td><td>UAQ Score v1.0 (Engagement 40% · Retention 25% · Quality 35%)</td></tr>
+      <tr><td>Yêu cầu bởi</td><td>Leader MKT</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- KPI CARDS -->
+<div class="kpi-row">
+  <div class="kpi b">
+    <div class="kpi-lbl">Total Active Users</div>
+    <div class="kpi-val">79,740</div>
+    <div class="kpi-note">JP Android · tất cả ad groups</div>
+  </div>
+  <div class="kpi y">
+    <div class="kpi-lbl">Avg UAQ Score</div>
+    <div class="kpi-val">74.4</div>
+    <div class="kpi-note">9 ad groups · excl. (not set)</div>
+  </div>
+  <div class="kpi g">
+    <div class="kpi-lbl">Top Performer</div>
+    <div class="kpi-val">100</div>
+    <div class="kpi-note">Từ điển - ID · Score 100/100</div>
+  </div>
+  <div class="kpi r">
+    <div class="kpi-lbl">Alert Group</div>
+    <div class="kpi-val">12.5</div>
+    <div class="kpi-note">TA - JLPT (mới) · Bounce 21%</div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="ins-row">
+  <div class="ins ok">
+    <div class="ins-ttl">⭐ JLPT — Engagement Depth Cao Nhất</div>
+    <div class="ins-body">10m03s avg session + 120 events/session — gấp 2–3× các nhóm còn lại. Intent học sâu nhất. Khuyến nghị tăng budget và test lookalike từ nhóm này. Sessions/user thấp (2.86) vì 86% là new user — không phải tín hiệu xấu.</div>
+  </div>
+  <div class="ins warn">
+    <div class="ins-ttl">⚠️ TA-JLPT (mới) — Cần Review Ngay</div>
+    <div class="ins-body">Bounce rate 21.0% — cao gấp 4× benchmark. Eng time chỉ 2m51s, events/session thấp nhất (38.6). Nguyên nhân có thể: creative mismatch, landing page không align với ad, hoặc audience intent sai. Đề xuất tạm dừng và review creative.</div>
+  </div>
+  <div class="ins info">
+    <div class="ins-ttl">📊 (not set) — Attribution Gap 97.5%</div>
+    <div class="ins-body">77,809/79,740 active users không có ad group attribution. Không thể đánh giá quality của phần lớn traffic. Kiểm tra: UTM parameter trên URL, auto-tagging Google Ads, GA4 data import settings.</div>
+  </div>
+</div>
+
+<!-- UAQ RANKING -->
+<div class="sec">
+  <div class="sec-ttl">UAQ Score Ranking — 9 Ad Groups</div>
+  <div class="card">
+    <div class="card-ttl">Score 0–100 · Xanh ≥70 (TOP) · Vàng 50–70 (GOOD) · Đỏ &lt;50 (LOW)</div>
+    <div class="card-sub">Sorted ascending · Excl. "(not set)" · ★ = retargeting campaign</div>
+    <canvas id="rankChart" height="280"></canvas>
+    <div class="card-note">★ VI - Ôn thi JLPT: First opens = 0 → retargeting. Sessions/user cao (19.86) do user đã cài sẵn, không nên so sánh trực tiếp với acquisition campaigns.</div>
+  </div>
+</div>
+
+<!-- BUBBLE + RADAR -->
+<div class="sec">
+  <div class="grid2">
+    <div class="card">
+      <div class="card-ttl">Engagement Map</div>
+      <div class="card-sub">X = Events/session · Y = Avg Eng Time (min) · Size = Active Users</div>
+      <canvas id="bubbleChart" height="310"></canvas>
+      <div class="card-note">(not set) đã loại bỏ. Bubble lớn = nhiều user. Góc trên phải = engagement cao nhất.</div>
+    </div>
+    <div class="card">
+      <div class="card-ttl">Radar — Top 4 Ad Groups</div>
+      <div class="card-sub">So sánh 4 chiều chất lượng · Normalized 0–100</div>
+      <canvas id="radarChart" height="310"></canvas>
+      <div class="card-note">Sessions/User thấp ở JLPT do 86% new user (acquisition campaign). VI-Ôn thi JLPT cao sessions vì retargeting.</div>
+    </div>
+  </div>
+</div>
+
+<!-- DATA TABLE -->
+<div class="sec">
+  <div class="tbl-hdr">
+    <div class="sec-ttl" style="margin:0;flex:1;">Bảng Dữ Liệu Đầy Đủ — Click Header để Sort</div>
+    <button class="btn btn-blue" onclick="copyTSV()">📋 Copy → Google Sheets</button>
+  </div>
+  <div class="tbl-wrap">
+    <table class="dt" id="dt">
+      <thead>
+        <tr>
+          <th onclick="srt(0)">Ad Group</th>
+          <th onclick="srt(1)">Active Users</th>
+          <th onclick="srt(2)">Eng Time</th>
+          <th onclick="srt(3)">Events/Sess</th>
+          <th onclick="srt(4)">Sessions/User</th>
+          <th onclick="srt(5)">First Opens</th>
+          <th onclick="srt(6)">New User %</th>
+          <th onclick="srt(7)">Bounce %</th>
+          <th onclick="srt(8)">UAQ Score</th>
+          <th onclick="srt(9)">Tier</th>
+        </tr>
+      </thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MISSING METRICS -->
+<div class="sec">
+  <div class="sec-ttl">Missing Metrics — Cần Bổ Sung Để Hoàn Thiện UAQ Framework</div>
+  <div class="miss-grid">
+    <div class="miss-card p0">
+      <div class="miss-pri">🔴 P0 — Critical (cần ngay)</div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">D1 / D7 / D30 Retention Rate</div>
+          <div class="miss-desc">Proxy LTV tốt nhất. UAQ hiện chỉ đo engagement trong session, không biết user có quay lại không.</div>
+          <div class="miss-src">→ GA4 Cohort Report · filter by ad group name</div>
+        </div>
+      </div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">Activation Rate</div>
+          <div class="miss-desc">% user hoàn thành core action đầu tiên (tra từ, học card). Proxy: event "first_study" / "first_lookup".</div>
+          <div class="miss-src">→ Firebase event → GA4 Conversion</div>
+        </div>
+      </div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">Paywall View Rate</div>
+          <div class="miss-desc">% user từ mỗi ad group đến được màn hình paywall. Kết hợp UAQ Score → monetization potential.</div>
+          <div class="miss-src">→ Firebase event "paywall_view" → GA4</div>
+        </div>
+      </div>
+    </div>
+    <div class="miss-card p1">
+      <div class="miss-pri">🟡 P1 — Important</div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">Trial / Subscription Conversion Rate</div>
+          <div class="miss-desc">Ultimate quality signal — ai từ ad group nào thực sự trả tiền. Cho phép tính LTV/CAC per ad group.</div>
+          <div class="miss-src">→ RevenueCat → GA4 import hoặc BigQuery</div>
+        </div>
+      </div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">Feature Depth (# features used)</div>
+          <div class="miss-desc">Breadth of activation — user dùng 1 hay nhiều feature? Nhiều feature → LTV cao hơn.</div>
+          <div class="miss-src">→ Firebase event aggregation per ad group</div>
+        </div>
+      </div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">CPI per Ad Group</div>
+          <div class="miss-desc">Quality-Adjusted CPI: ad group CPI thấp nhưng UAQ Score thấp = lãng phí budget.</div>
+          <div class="miss-src">→ Google Ads → match campaign/ad group name</div>
+        </div>
+      </div>
+    </div>
+    <div class="miss-card p2">
+      <div class="miss-pri">🔵 P2 — Nice to Have</div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">Push Notification Opt-in Rate</div>
+          <div class="miss-desc">Proxy intent to return. Opt-in push → muốn được nhắc học. Tương quan cao với D7 retention.</div>
+          <div class="miss-src">→ Firebase Messaging → GA4</div>
+        </div>
+      </div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">Onboarding Completion Rate</div>
+          <div class="miss-desc">% user hoàn thành onboarding. Dropout step nào → expectation gap với ad creative.</div>
+          <div class="miss-src">→ Firebase funnel event → GA4</div>
+        </div>
+      </div>
+      <div class="miss-item">
+        <div class="miss-box"></div>
+        <div>
+          <div class="miss-ttl">ARPPU / LTV per Ad Group</div>
+          <div class="miss-desc">Revenue per paying user. Cần để tính Quality-Adjusted ROAS — ad group nào thực sự profitable.</div>
+          <div class="miss-src">→ RevenueCat cohort + Google Ads linking</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div>Nguồn: Google Analytics 4 — Mazii · Segment: UA User Quality · Japan Android · Snapshot 20/04/2026</div>
+  <div>UAQ Framework v1.0 · Visualizer · Brand: Mazii Brand Guidelines 04/2026</div>
+</div>
+
+<script>
+// ===== DATA =====
+const D = [
+  {n:"Từ điển - ID",         u:145,   t:937, e:60.96, s:7.83,  fo:24,  nu:16.6, b:4.3,  q:100,  tier:"TOP",  ret:false},
+  {n:"Tiếng Anh - dịch, tra cứu", u:2583, t:264, e:61.47, s:7.08, fo:628, nu:24.3, b:8.2,  q:90,   tier:"TOP",  ret:false},
+  {n:"Tiếng Anh - Từ điển", u:1714, t:389, e:51,    s:10.66, fo:386, nu:22.5, b:9.5,  q:90,   tier:"TOP",  ret:false},
+  {n:"VI - Ôn thi JLPT",    u:169,  t:344, e:42.01, s:19.86, fo:0,   nu:0,    b:4.3,  q:90,   tier:"TOP",  ret:true},
+  {n:"Tiếng Anh - Kanji",   u:531,  t:236, e:52.97, s:12.41, fo:72,  nu:13.6, b:5.5,  q:80,   tier:"TOP",  ret:false},
+  {n:"JLPT",                u:1062, t:603, e:120.86,s:2.86,  fo:917, nu:86.3, b:5.6,  q:75,   tier:"TOP",  ret:false},
+  {n:"Dịch & Tra cứu",      u:435,  t:280, e:58.61, s:5.16,  fo:338, nu:77.7, b:4.3,  q:67.5, tier:"GOOD", ret:false},
+  {n:"Học tiếng Nhật",      u:1135, t:339, e:53.07, s:2.53,  fo:966, nu:85.1, b:5.9,  q:65,   tier:"GOOD", ret:false},
+  {n:"TA - JLPT (mới)",     u:266,  t:171, e:38.62, s:3.45,  fo:121, nu:45.5, b:21.0, q:12.5, tier:"LOW",  ret:false},
+];
+
+const fmt = s => { const m=Math.floor(s/60),ss=Math.round(s%60); return `${m}m${String(ss).padStart(2,'0')}s`; };
+const col = q => q>=70?'#31CC66':q>=50?'#FFB700':'#D9362A';
+const cc  = (v,g,m) => v>=g?'g':v>=m?'y':'rd';
+const badge = t => t==='TOP'?'<span class="badge b-top">TOP</span>':t==='GOOD'?'<span class="badge b-good">GOOD</span>':'<span class="badge b-low">LOW</span>';
+
+// ===== TABLE =====
+function renderTable(data) {
+  document.getElementById('tb').innerHTML = data.map(g => `
+    <tr>
+      <td class="ag-name">${g.n}${g.ret?'<span class="badge b-ret">Retargeting</span>':''}</td>
+      <td>${g.u.toLocaleString()}</td>
+      <td class="${cc(g.t,300,180)}">${fmt(g.t)}</td>
+      <td class="${cc(g.e,60,40)}">${g.e.toFixed(1)}</td>
+      <td class="${cc(g.s,7,3)}">${g.s.toFixed(2)}</td>
+      <td>${g.fo.toLocaleString()}</td>
+      <td>${g.nu.toFixed(1)}%</td>
+      <td class="${g.b<10?'g':g.b<15?'y':'rd'}">${g.b.toFixed(1)}%</td>
+      <td><div class="sbar-wrap"><div class="sbar"><div class="sbar-fill" style="width:${g.q}%;background:${col(g.q)}"></div></div><span class="sval" style="color:${col(g.q)}">${g.q}</span></div></td>
+      <td>${badge(g.tier)}</td>
+    </tr>`).join('');
+}
+renderTable(D);
+
+// ===== SORT =====
+let sd={};
+function srt(i){
+  const keys=['n','u','t','e','s','fo','nu','b','q','tier'];
+  const k=keys[i]; sd[i]=!sd[i];
+  const sorted=[...D].sort((a,b)=>sd[i]?(a[k]>b[k]?1:-1):(a[k]<b[k]?1:-1));
+  renderTable(sorted);
+  document.querySelectorAll('.dt thead th').forEach((th,j)=>{
+    th.classList.remove('asc','desc');
+    if(j===i)th.classList.add(sd[i]?'asc':'desc');
+  });
+}
+
+// ===== COPY TSV =====
+function copyTSV(){
+  const hdr=['Ad Group','Active Users','Avg Eng Time (s)','Events/Session','Sessions/User','First Opens','New User %','Bounce Rate %','UAQ Score','Tier','Is Retargeting'];
+  const rows=D.map(g=>[g.n,g.u,g.t,g.e,g.s,g.fo,g.nu,g.b,g.q,g.tier,g.ret?'YES':'No']);
+  const tsv=[hdr,...rows].map(r=>r.join('\t')).join('\n');
+  navigator.clipboard.writeText(tsv).then(()=>alert('✅ Đã copy! Mở Google Sheets → Ctrl+V (hoặc Cmd+V) để paste thẳng vào sheet.'));
+}
+
+// ===== RANKING CHART =====
+const sorted=[...D].sort((a,b)=>a.q-b.q);
+new Chart(document.getElementById('rankChart').getContext('2d'),{
+  type:'bar',
+  data:{
+    labels:sorted.map(g=>g.n+(g.ret?' ★':'')),
+    datasets:[{
+      data:sorted.map(g=>g.q),
+      backgroundColor:sorted.map(g=>col(g.q)+'bb'),
+      borderColor:sorted.map(g=>col(g.q)),
+      borderWidth:1.5,
+      borderRadius:4,
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true,
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{label:ctx=>{
+        const g=sorted[ctx.dataIndex];
+        return [` Score: ${g.q}/100`,` Tier: ${g.tier}`,` Active Users: ${g.u.toLocaleString()}`,` Bounce: ${g.b}%`,` Sessions/User: ${g.s}`];
+      }}}
+    },
+    scales:{
+      x:{min:0,max:100,grid:{color:'#2a305055'},ticks:{color:'#7986a8',font:{family:'Montserrat',size:11}}},
+      y:{grid:{display:false},ticks:{color:'#e8eaf6',font:{family:'Montserrat',size:11}}}
+    }
+  }
+});
+
+// ===== BUBBLE CHART =====
+const COLORS=['#1371E2','#31CC66','#FFB700','#D9362A','#A252D5','#FF9BCB','#4fc3f7','#ff7043','#aed581'];
+new Chart(document.getElementById('bubbleChart').getContext('2d'),{
+  type:'bubble',
+  data:{datasets:D.map((g,i)=>({
+    label:g.n,
+    data:[{x:g.e,y:+(g.t/60).toFixed(2),r:Math.max(5,Math.sqrt(g.u)/3.5)}],
+    backgroundColor:COLORS[i]+'77',
+    borderColor:COLORS[i],
+    borderWidth:1.5,
+  }))},
+  options:{
+    responsive:true,
+    plugins:{
+      legend:{position:'bottom',labels:{color:'#7986a8',font:{family:'Montserrat',size:9},boxWidth:9,padding:6}},
+      tooltip:{callbacks:{label:ctx=>{
+        const g=D.find(x=>x.n===ctx.dataset.label);
+        return [` ${g.n}`,` Events/sess: ${g.e}`,` Eng Time: ${fmt(g.t)}`,` Users: ${g.u.toLocaleString()}`,` Bounce: ${g.b}%`];
+      }}}
+    },
+    scales:{
+      x:{title:{display:true,text:'Events / Session',color:'#7986a8',font:{family:'Montserrat',size:10}},grid:{color:'#2a305055'},ticks:{color:'#7986a8',font:{family:'Montserrat',size:10}}},
+      y:{title:{display:true,text:'Avg Eng Time (min)',color:'#7986a8',font:{family:'Montserrat',size:10}},grid:{color:'#2a305055'},ticks:{color:'#7986a8',font:{family:'Montserrat',size:10}}}
+    }
+  }
+});
+
+// ===== RADAR CHART =====
+const TOP4=['JLPT','Từ điển - ID','Tiếng Anh - Từ điển','VI - Ôn thi JLPT'];
+const top4=TOP4.map(n=>D.find(g=>g.n===n));
+const maxT=Math.max(...D.map(g=>g.t));
+const maxE=Math.max(...D.map(g=>g.e));
+const maxS=Math.max(...D.map(g=>g.s));
+const maxB=Math.max(...D.map(g=>g.b));
+const minB=Math.min(...D.map(g=>g.b));
+const RC=['#1371E2','#31CC66','#FFB700','#A252D5'];
+new Chart(document.getElementById('radarChart').getContext('2d'),{
+  type:'radar',
+  data:{
+    labels:['Eng Time','Events/Session','Sessions/User','Low Bounce'],
+    datasets:top4.map((g,i)=>({
+      label:g.n,
+      data:[
+        Math.round(g.t/maxT*100),
+        Math.round(g.e/maxE*100),
+        Math.round(g.s/maxS*100),
+        Math.round((maxB-g.b)/(maxB-minB)*100)
+      ],
+      backgroundColor:RC[i]+'22',
+      borderColor:RC[i],
+      borderWidth:2,
+      pointBackgroundColor:RC[i],
+      pointRadius:3,
+    }))
+  },
+  options:{
+    responsive:true,
+    plugins:{legend:{position:'bottom',labels:{color:'#7986a8',font:{family:'Montserrat',size:9},boxWidth:9,padding:6}}},
+    scales:{r:{min:0,max:100,grid:{color:'#2a305055'},angleLines:{color:'#2a305055'},pointLabels:{color:'#7986a8',font:{family:'Montserrat',size:10}},ticks:{display:false}}}
+  }
+});
+</script>
+</body>
+</html>

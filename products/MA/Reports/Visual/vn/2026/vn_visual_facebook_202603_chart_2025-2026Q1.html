@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Facebook Mazii VN — Dashboard T7/2025 – Q1/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.2.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --mazii-blue: #1371E2;
+  --yellow: #FFB700;
+  --red: #D9362A;
+  --green: #31CC66;
+  --pink: #FF9BCB;
+  --purple: #A252D5;
+  --bg: #FFFFFF;
+  --highlight-bg: #e7f1fc;
+  --text: #1B1B1A;
+  --text-secondary: #64748b;
+  --grid: #e2e8f0;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.06);
+}
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: #f4f6fa;
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* ── Header ─────────────────────────────────── */
+.header {
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  padding: 32px 36px;
+  margin-bottom: 28px;
+  border-top: 4px solid var(--mazii-blue);
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.header-logo {
+  width: 48px; height: 48px;
+  background: var(--mazii-blue);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 800; font-size: 20px;
+}
+.header h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.header h1 span { color: var(--mazii-blue); }
+.header-subtitle {
+  font-size: 13px; color: var(--text-secondary); font-weight: 500;
+}
+
+.meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.meta-table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--grid);
+}
+.meta-table td:first-child {
+  font-weight: 600;
+  color: var(--text);
+  width: 180px;
+  white-space: nowrap;
+}
+.meta-table td:last-child {
+  color: var(--text-secondary);
+}
+.meta-table tr:last-child td { border-bottom: none; }
+
+/* ── Sections ───────────────────────────────── */
+.section {
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 32px 36px;
+  margin-bottom: 28px;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--mazii-blue);
+  margin-bottom: 6px;
+}
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+
+/* ── KPI Cards ──────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--highlight-bg);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid var(--grid);
+  transition: transform 0.15s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.kpi-card.alert { background: #fef2f2; border-color: #fecaca; }
+.kpi-number {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--mazii-blue);
+  line-height: 1.1;
+}
+.kpi-card.alert .kpi-number { color: var(--red); }
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.kpi-delta {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+  color: var(--red);
+}
+
+/* ── Findings ───────────────────────────────── */
+.findings {
+  background: var(--highlight-bg);
+  border-radius: 12px;
+  padding: 20px 24px;
+  border-left: 4px solid var(--mazii-blue);
+}
+.findings h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--mazii-blue);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.findings ul { list-style: none; }
+.findings li {
+  font-size: 13.5px;
+  color: var(--text);
+  padding: 6px 0;
+  padding-left: 20px;
+  position: relative;
+  line-height: 1.55;
+}
+.findings li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 13px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.findings li:nth-child(1)::before { background: var(--red); }
+.findings li:nth-child(2)::before { background: var(--yellow); }
+.findings li:nth-child(3)::before { background: var(--red); }
+.findings li:nth-child(4)::before { background: var(--green); }
+
+/* ── Chart containers ───────────────────────── */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+.chart-wrap canvas { width: 100% !important; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.two-col .chart-col {
+  min-width: 0;
+}
+.chart-col h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 12px;
+}
+
+/* ── Narrative ──────────────────────────────── */
+.narrative {
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border-left: 3px solid var(--mazii-blue);
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.65;
+}
+.narrative strong { color: var(--mazii-blue); }
+
+/* ── Recommendation Cards ───────────────────── */
+.rec-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.rec-card {
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--grid);
+  border-left: 5px solid;
+}
+.rec-card.green { border-left-color: var(--green); background: #f0fdf4; }
+.rec-card.yellow { border-left-color: var(--yellow); background: #fffbeb; }
+.rec-card.red { border-left-color: var(--red); background: #fef2f2; }
+.rec-card h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.rec-card.green h4 { color: #15803d; }
+.rec-card.yellow h4 { color: #a16207; }
+.rec-card.red h4 { color: var(--red); }
+.rec-card p {
+  font-size: 13.5px;
+  color: var(--text);
+  line-height: 1.55;
+}
+
+/* ── Footer ─────────────────────────────────── */
+.footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+  padding: 20px 0 0;
+  border-top: 1px solid var(--grid);
+  margin-top: 8px;
+}
+
+/* ── Responsive ─────────────────────────────── */
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .header, .section { padding: 20px 18px; }
+  .dashboard { padding: 12px 8px 32px; }
+  .kpi-number { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo">M</div>
+    <div>
+      <h1>Facebook <span>Mazii VN</span> — Performance Dashboard</h1>
+      <div class="header-subtitle">T7/2025 – Q1/2026 | 505 bài viết | 100% Organic</div>
+    </div>
+  </div>
+  <table class="meta-table">
+    <tr><td>Report Date</td><td>03/04/2026</td></tr>
+    <tr><td>Time Range</td><td>T7/2025 – Q1/2026 (9 tháng)</td></tr>
+    <tr><td>Mục tiêu</td><td>Trực quan hóa hiệu quả kênh Facebook Mazii VN</td></tr>
+    <tr><td>Nguồn dữ liệu</td><td>audit_facebook_mazii_vn.csv (505 bài) + Knowledge Base</td></tr>
+    <tr><td>Thực hiện bởi</td><td>Visualizer</td></tr>
+    <tr><td>Yêu cầu bởi</td><td>Sếp</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════════ SECTION 1: EXECUTIVE SUMMARY ═══════════════ -->
+<div class="section">
+  <div class="section-label">Section 1</div>
+  <div class="section-title">Executive Summary</div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-number">505</div>
+      <div class="kpi-label">Total Posts</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-number">12.2M</div>
+      <div class="kpi-label">Total Reach</div>
+    </div>
+    <div class="kpi-card alert">
+      <div class="kpi-number">2.51%</div>
+      <div class="kpi-label">Avg ER</div>
+      <div class="kpi-delta">&#8595; Q1: 1.93%</div>
+    </div>
+    <div class="kpi-card alert">
+      <div class="kpi-number">&lt;10%</div>
+      <div class="kpi-label">Follower Growth</div>
+      <div class="kpi-delta">Thấp hơn kỳ vọng</div>
+    </div>
+  </div>
+
+  <div class="findings">
+    <h4>Key Findings</h4>
+    <ul>
+      <li>Reach "rỗng" — 12.2M reach nhưng follower growth &lt;10%. Median reach/bài chỉ 1,541 (phụ thuộc viral).</li>
+      <li>Engage bị bỏ phí — ER cao nhất (6.44%) nhưng chỉ 7.3% tổng bài. T11 đạt 20% Engage &rarr; ER đỉnh 4.23%.</li>
+      <li>Troll đang decay — "troll bản thân" ER giảm 52% qua 3 quý (2.19% &rarr; 1.05%).</li>
+      <li>"Inspire" là angle vàng — ER duy nhất tăng qua 3 quý (3.04% &rarr; 3.33%), phù hợp TA hoàn hảo.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 2: MONTHLY TREND ═══════════════ -->
+<div class="section">
+  <div class="section-label">Section 2</div>
+  <div class="section-title">Monthly Performance Trend</div>
+  <div class="chart-wrap" style="height:380px;">
+    <canvas id="chartMonthly"></canvas>
+  </div>
+  <div class="narrative">
+    ER giảm dần từ <strong>Q3 (2.63%)</strong> &rarr; <strong>Q1/2026 (1.93%)</strong>. Nguyên nhân chính: Engage content giảm từ 10.9% xuống 3.1% tổng bài, và troll content decay. <strong>T11 chứng minh Engage content là đòn bẩy ER mạnh nhất.</strong>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 3: PILLAR PERFORMANCE ═══════════════ -->
+<div class="section">
+  <div class="section-label">Section 3</div>
+  <div class="section-title">Pillar Performance</div>
+  <div class="two-col">
+    <div class="chart-col">
+      <h4>Avg ER theo Pillar</h4>
+      <div class="chart-wrap" style="height:320px;">
+        <canvas id="chartPillarER"></canvas>
+      </div>
+    </div>
+    <div class="chart-col">
+      <h4>Pillar Mix: Target vs Actual (%)</h4>
+      <div class="chart-wrap" style="height:320px;">
+        <canvas id="chartPillarMix"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="narrative">
+    <strong>Engage</strong> là Pillar ER cao nhất (6.44%) nhưng bị bỏ phí nghiêm trọng — chỉ 7.3% bài (mục tiêu 25%). <strong>Sale</strong> overshooting gấp đôi (10.5% vs 5%) nhưng ER thấp. Mỗi Pillar có mục đích riêng: Fun = Reach, Engage = ER/Comments, Useful = Shares, Sale = Conversion.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 4: ENGAGE % vs ER ═══════════════ -->
+<div class="section">
+  <div class="section-label">Section 4</div>
+  <div class="section-title">Engage % vs Page ER — Đòn bẩy lớn nhất</div>
+  <div class="chart-wrap" style="height:360px;">
+    <canvas id="chartEngageER"></canvas>
+  </div>
+  <div class="narrative">
+    Tương quan rõ ràng: tháng nào Engage chiếm <strong>&gt;15% tổng bài, page ER vượt 2.5%</strong>. T11 với 20% Engage đạt ER đỉnh 4.23%. <strong>Đây là đòn bẩy lớn nhất để cải thiện kênh.</strong>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 5: FUN PILLAR REACH ═══════════════ -->
+<div class="section">
+  <div class="section-label">Section 5</div>
+  <div class="section-title">Fun Pillar — Reach trung bình theo Angle</div>
+  <div class="chart-wrap" style="height:400px;">
+    <canvas id="chartFunReach"></canvas>
+  </div>
+  <div class="narrative">
+    75% reach Fun đến từ chỉ <strong>15 bài viral (6.4%)</strong>. "Động vật" là reach machine #1: avg 317K, 52% tổng reach Fun chỉ 17 bài. <strong>"Troll bản thân" chiếm 17% bài nhưng 0% viral &gt;100K</strong> — tốn quota nhiều nhất, trả về ít nhất.
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 6: CONTENT DECAY ═══════════════ -->
+<div class="section">
+  <div class="section-label">Section 6</div>
+  <div class="section-title">Content Decay — ER Trend theo Angle (3 Quý)</div>
+  <div class="chart-wrap" style="height:360px;">
+    <canvas id="chartDecay"></canvas>
+  </div>
+  <div class="narrative">
+    <strong>"Inspire"</strong> là angle evergreen duy nhất — ER tăng qua 3 quý. Troll đang decay nhanh (bản thân <strong>-52%</strong>, ngôn ngữ -37%). Quirky things đã chạm đáy. Đề xuất: <strong>tăng Inspire + Minigame, giảm Troll bản thân.</strong>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 7: RECOMMENDATIONS ═══════════════ -->
+<div class="section">
+  <div class="section-label">Section 7</div>
+  <div class="section-title">Recommendations</div>
+  <div class="rec-grid">
+    <div class="rec-card green">
+      <h4>Quick Win</h4>
+      <p>Tăng Engage từ 7.3% lên 20-25% — Thêm 3 bài Engage/tuần. Dự kiến ER tăng từ 1.93% lên 3.0-3.5%.</p>
+    </div>
+    <div class="rec-card yellow">
+      <h4>Strategic</h4>
+      <p>Tăng "động vật" 7% &rarr; 20%, giảm "troll bản thân" 17% &rarr; 5%. Tăng "inspire" lên 4-5 bài/tháng.</p>
+    </div>
+    <div class="rec-card red">
+      <h4>Alert</h4>
+      <p>ER đang giảm liên tục (Q3: 2.63% &rarr; Q1: 1.93%). Nếu không thay đổi content mix, ER sẽ tiếp tục giảm.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<div class="footer">
+  Data source: audit_facebook_mazii_vn.csv (505 posts, T7/2025 – Q1/2026) &nbsp;|&nbsp; 100% organic &nbsp;|&nbsp; Report Date: 03/04/2026 &nbsp;|&nbsp; Visualizer
+</div>
+
+</div><!-- /dashboard -->
+
+<script>
+/* ── Shared defaults ─────────────────────────── */
+Chart.defaults.font.family = "'Montserrat', sans-serif";
+Chart.defaults.font.size = 12;
+Chart.defaults.color = '#64748b';
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+Chart.defaults.plugins.legend.labels.pointStyleWidth = 10;
+Chart.defaults.plugins.legend.labels.padding = 16;
+
+const BLUE = '#1371E2';
+const YELLOW = '#FFB700';
+const RED = '#D9362A';
+const GREEN = '#31CC66';
+const PINK = '#FF9BCB';
+const PURPLE = '#A252D5';
+const GRID = '#e2e8f0';
+
+const gridOpts = { color: GRID, drawBorder: false };
+const months = ['T7','T8','T9','T10','T11','T12','T1','T2','T3'];
+
+/* ═══════════════ CHART 1: Monthly Performance ═══════════════ */
+new Chart(document.getElementById('chartMonthly'), {
+  type: 'line',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label: 'Avg ER (%)',
+        data: [2.53, 3.05, 2.31, 2.32, 4.23, 2.10, 1.93, 2.08, 1.78],
+        borderColor: BLUE,
+        backgroundColor: BLUE,
+        yAxisID: 'y',
+        tension: 0.35,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 2.5,
+        pointBackgroundColor: months.map((m,i) => {
+          if (i === 4) return GREEN;
+          if (i === 8) return RED;
+          return BLUE;
+        }),
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+      },
+      {
+        label: 'Total Reach',
+        data: [720000, 850000, 620000, 580000, 1100000, 900000, 780000, 5400000, 1250000],
+        borderColor: YELLOW,
+        backgroundColor: 'rgba(255,183,0,0.10)',
+        yAxisID: 'y1',
+        tension: 0.35,
+        fill: true,
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 2.5,
+        pointBackgroundColor: months.map((m,i) => {
+          if (i === 7) return YELLOW;
+          return YELLOW;
+        }),
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      y: {
+        position: 'left',
+        title: { display: true, text: 'Avg ER (%)', font: { weight: '600', size: 11 } },
+        grid: gridOpts,
+        ticks: { callback: v => v.toFixed(1)+'%' },
+        min: 0, max: 5,
+      },
+      y1: {
+        position: 'right',
+        title: { display: true, text: 'Total Reach', font: { weight: '600', size: 11 } },
+        grid: { display: false },
+        ticks: { callback: v => v >= 1000000 ? (v/1000000).toFixed(1)+'M' : (v/1000).toFixed(0)+'K' },
+        min: 0,
+      },
+      x: { grid: { display: false } }
+    },
+    plugins: {
+      annotation: {
+        annotations: {
+          t11: {
+            type: 'label',
+            xValue: 'T11', yValue: 4.23, yAdjust: -22,
+            content: ['T11: ER dinh 4.23%','(Engage 20%)'],
+            font: { size: 10, weight: '600' },
+            color: '#15803d',
+            backgroundColor: 'rgba(240,253,244,0.92)',
+            borderColor: GREEN, borderWidth: 1, borderRadius: 6,
+            padding: { top: 4, bottom: 4, left: 8, right: 8 },
+          },
+          t2: {
+            type: 'label',
+            xValue: 'T2', yValue: 3.6, yScaleID: 'y',
+            content: ['T2: Viral hit','(5.4M reach)'],
+            font: { size: 10, weight: '600' },
+            color: '#a16207',
+            backgroundColor: 'rgba(255,251,235,0.92)',
+            borderColor: YELLOW, borderWidth: 1, borderRadius: 6,
+            padding: { top: 4, bottom: 4, left: 8, right: 8 },
+          },
+          t3: {
+            type: 'label',
+            xValue: 'T3', yValue: 1.78, yAdjust: 22,
+            content: ['T3: ER thap nhat 1.78%'],
+            font: { size: 10, weight: '600' },
+            color: RED,
+            backgroundColor: 'rgba(254,242,242,0.92)',
+            borderColor: RED, borderWidth: 1, borderRadius: 6,
+            padding: { top: 4, bottom: 4, left: 8, right: 8 },
+          }
+        }
+      },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            if (ctx.datasetIndex === 0) return 'ER: ' + ctx.parsed.y.toFixed(2) + '%';
+            const v = ctx.parsed.y;
+            return 'Reach: ' + (v >= 1000000 ? (v/1000000).toFixed(1)+'M' : (v/1000).toFixed(0)+'K');
+          }
+        }
+      }
+    }
+  }
+});
+
+/* ═══════════════ CHART 2: Pillar ER (horizontal bar) ═══════════════ */
+const pillarLabels = ['Engage','Camp','Other','Useful','Product','Sale','News jp','Fun'];
+const pillarER = [6.44, 3.76, 2.68, 2.42, 2.38, 1.91, 1.90, 1.86];
+const pillarColors = [BLUE, PURPLE, '#94a3b8', GREEN, YELLOW, RED, PINK, '#60a5fa'];
+
+new Chart(document.getElementById('chartPillarER'), {
+  type: 'bar',
+  data: {
+    labels: pillarLabels,
+    datasets: [{
+      data: pillarER,
+      backgroundColor: pillarColors,
+      borderRadius: 6,
+      barThickness: 26,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        grid: gridOpts,
+        ticks: { callback: v => v+'%' },
+        max: 8,
+      },
+      y: { grid: { display: false } }
+    },
+    plugins: {
+      legend: { display: false },
+      annotation: {
+        annotations: {
+          avgLine: {
+            type: 'line',
+            xMin: 2.51, xMax: 2.51,
+            borderColor: RED,
+            borderWidth: 2,
+            borderDash: [6,4],
+            label: {
+              display: true,
+              content: 'Page Avg 2.51%',
+              position: 'end',
+              font: { size: 10, weight: '600' },
+              color: RED,
+              backgroundColor: 'rgba(254,242,242,0.9)',
+              padding: 4,
+            }
+          }
+        }
+      },
+      tooltip: {
+        callbacks: { label: ctx => ctx.parsed.x.toFixed(2)+'%' }
+      }
+    }
+  }
+});
+
+/* ═══════════════ CHART 3: Pillar Mix Target vs Actual ═══════════════ */
+new Chart(document.getElementById('chartPillarMix'), {
+  type: 'bar',
+  data: {
+    labels: ['Awareness\n(Fun+Useful+News)', 'Engagement\n(Engage)', 'Campaign\n(Camp)', 'Sale'],
+    datasets: [
+      {
+        label: 'Target',
+        data: [60, 25, 10, 5],
+        backgroundColor: 'rgba(19,113,226,0.15)',
+        borderColor: BLUE,
+        borderWidth: 2,
+        borderRadius: 6,
+        barPercentage: 0.7,
+      },
+      {
+        label: 'Actual',
+        data: [72.3, 7.3, 9.9, 10.5],
+        backgroundColor: [BLUE, RED, PURPLE, YELLOW],
+        borderRadius: 6,
+        barPercentage: 0.7,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { grid: { display: false } },
+      y: {
+        grid: gridOpts,
+        ticks: { callback: v => v+'%' },
+        max: 80,
+      }
+    },
+    plugins: {
+      tooltip: {
+        callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y + '%' }
+      },
+      annotation: {
+        annotations: {
+          gap: {
+            type: 'label',
+            xValue: 'Engagement\n(Engage)',
+            yValue: 16,
+            content: ['GAP: -17.7%'],
+            font: { size: 10, weight: '700' },
+            color: RED,
+            backgroundColor: 'rgba(254,242,242,0.9)',
+            borderColor: RED, borderWidth: 1, borderRadius: 6,
+            padding: { top: 3, bottom: 3, left: 6, right: 6 },
+          }
+        }
+      }
+    }
+  }
+});
+
+/* ═══════════════ CHART 4: Engage % vs Page ER ═══════════════ */
+const engagePct = [9.4, 16.4, 6.9, 8.5, 20.0, 7.5, 2.8, 3.1, 3.4];
+const pageER = [2.53, 3.05, 2.31, 2.32, 4.23, 2.10, 1.93, 2.08, 1.78];
+
+new Chart(document.getElementById('chartEngageER'), {
+  type: 'bar',
+  data: {
+    labels: months,
+    datasets: [
+      {
+        label: 'Engage % tổng bài',
+        data: engagePct,
+        backgroundColor: 'rgba(19,113,226,0.65)',
+        borderRadius: 6,
+        yAxisID: 'y',
+        order: 2,
+      },
+      {
+        label: 'Page ER (%)',
+        data: pageER,
+        type: 'line',
+        borderColor: YELLOW,
+        backgroundColor: YELLOW,
+        pointBackgroundColor: YELLOW,
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 5,
+        borderWidth: 2.5,
+        tension: 0.35,
+        yAxisID: 'y1',
+        order: 1,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      y: {
+        position: 'left',
+        title: { display: true, text: 'Engage %', font: { weight: '600', size: 11 } },
+        grid: gridOpts,
+        ticks: { callback: v => v+'%' },
+        max: 25,
+      },
+      y1: {
+        position: 'right',
+        title: { display: true, text: 'Page ER (%)', font: { weight: '600', size: 11 } },
+        grid: { display: false },
+        ticks: { callback: v => v.toFixed(1)+'%' },
+        min: 0, max: 5,
+      },
+      x: { grid: { display: false } }
+    },
+    plugins: {
+      annotation: {
+        annotations: {
+          t11a: {
+            type: 'label',
+            xValue: 'T11', yValue: 22, yScaleID: 'y',
+            content: ['20% Engage','-> ER 4.23% (dinh)'],
+            font: { size: 10, weight: '600' },
+            color: '#15803d',
+            backgroundColor: 'rgba(240,253,244,0.92)',
+            borderColor: GREEN, borderWidth: 1, borderRadius: 6,
+            padding: { top: 4, bottom: 4, left: 8, right: 8 },
+          },
+          t1a: {
+            type: 'label',
+            xValue: 'T1', yValue: 8, yScaleID: 'y',
+            content: ['2.8% Engage','-> ER 1.93%'],
+            font: { size: 10, weight: '600' },
+            color: RED,
+            backgroundColor: 'rgba(254,242,242,0.92)',
+            borderColor: RED, borderWidth: 1, borderRadius: 6,
+            padding: { top: 4, bottom: 4, left: 8, right: 8 },
+          }
+        }
+      }
+    }
+  }
+});
+
+/* ═══════════════ CHART 5: Fun Pillar Reach ═══════════════ */
+const funLabels = ['dong vat','quirky people','quirky things','troll ngon ngu','troll anime','troll ban than','troll jlpt','trend vn','reels hai'];
+const funReach = [317527, 72833, 50874, 23634, 12464, 9809, 5736, 2684, 1368];
+const funER = ['3.12%','1.84%','0.95%','1.42%','2.10%','1.05%','1.73%','0.89%','1.21%'];
+const funColors = [GREEN, GREEN, BLUE, BLUE, BLUE, RED, BLUE, RED, '#94a3b8'];
+
+new Chart(document.getElementById('chartFunReach'), {
+  type: 'bar',
+  data: {
+    labels: funLabels,
+    datasets: [{
+      data: funReach,
+      backgroundColor: funColors,
+      borderRadius: 6,
+      barThickness: 24,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: {
+        grid: gridOpts,
+        ticks: { callback: v => v >= 1000 ? (v/1000).toFixed(0)+'K' : v },
+      },
+      y: { grid: { display: false } }
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => {
+            const v = ctx.parsed.x;
+            const reach = v >= 1000 ? (v/1000).toFixed(0)+'K' : v;
+            return 'Avg Reach: ' + reach + ' | ER: ' + funER[ctx.dataIndex];
+          }
+        }
+      }
+    }
+  },
+  plugins: [{
+    id: 'erLabels',
+    afterDatasetsDraw(chart) {
+      const ctx = chart.ctx;
+      chart.data.datasets[0].data.forEach((val, i) => {
+        const meta = chart.getDatasetMeta(0).data[i];
+        ctx.save();
+        ctx.font = '600 10px Montserrat';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ER: ' + funER[i], meta.x + 8, meta.y);
+        ctx.restore();
+      });
+    }
+  }]
+});
+
+/* ═══════════════ CHART 6: Content Decay ═══════════════ */
+const quarters = ['Q3/2025','Q4/2025','Q1/2026'];
+const decayData = [
+  { label: 'inspire',         data: [3.04, 3.13, 3.33], color: GREEN, dash: [] },
+  { label: 'e. minigame',     data: [3.45, 9.15, 5.33], color: BLUE, dash: [] },
+  { label: 'troll ngon ngu',  data: [2.26, 1.85, 1.42], color: RED, dash: [6,4] },
+  { label: 'troll ban than',  data: [2.19, 1.60, 1.05], color: '#991b1b', dash: [6,4] },
+  { label: 'quirky things',   data: [1.80, 0.94, 0.95], color: YELLOW, dash: [4,3] },
+];
+
+new Chart(document.getElementById('chartDecay'), {
+  type: 'line',
+  data: {
+    labels: quarters,
+    datasets: decayData.map(d => ({
+      label: d.label,
+      data: d.data,
+      borderColor: d.color,
+      backgroundColor: d.color,
+      borderWidth: 2.5,
+      borderDash: d.dash,
+      tension: 0.3,
+      pointRadius: 6,
+      pointHoverRadius: 8,
+      pointBackgroundColor: d.color,
+      pointBorderColor: '#fff',
+      pointBorderWidth: 2,
+    }))
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      y: {
+        grid: gridOpts,
+        ticks: { callback: v => v.toFixed(1)+'%' },
+        min: 0, max: 10,
+        title: { display: true, text: 'ER (%)', font: { weight: '600', size: 11 } },
+      },
+      x: { grid: { display: false } }
+    },
+    plugins: {
+      tooltip: {
+        callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(2) + '%' }
+      },
+      annotation: {
+        annotations: {
+          inspireUp: {
+            type: 'label',
+            xValue: 'Q1/2026', yValue: 3.33, xAdjust: 10, yAdjust: -20,
+            content: ['inspire +10%'],
+            font: { size: 10, weight: '700' },
+            color: '#15803d',
+            backgroundColor: 'rgba(240,253,244,0.9)',
+            borderColor: GREEN, borderWidth: 1, borderRadius: 6,
+            padding: { top: 3, bottom: 3, left: 6, right: 6 },
+          },
+          trollDown: {
+            type: 'label',
+            xValue: 'Q1/2026', yValue: 1.05, xAdjust: 10, yAdjust: 20,
+            content: ['troll ban than -52%'],
+            font: { size: 10, weight: '700' },
+            color: RED,
+            backgroundColor: 'rgba(254,242,242,0.9)',
+            borderColor: RED, borderWidth: 1, borderRadius: 6,
+            padding: { top: 3, bottom: 3, left: 6, right: 6 },
+          }
+        }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

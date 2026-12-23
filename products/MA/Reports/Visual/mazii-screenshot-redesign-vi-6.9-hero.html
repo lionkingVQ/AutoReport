@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=440">
+  <title>Mazii — Screenshot Redesign VI 6.9 Hero</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 440px;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ── SCREEN CANVAS ── */
+    .screen {
+      width: 440px;
+      height: 956px;
+      position: relative;
+      overflow: hidden;
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      /* Slight change #1: radial gradient from center vs original diagonal */
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 38%, #1A6FD4 0%, transparent 65%),
+        linear-gradient(168deg, #061C5E 0%, #0E3EA8 30%, #1255C8 55%, #2186E8 100%);
+    }
+
+    /* ── BACKGROUND SHAPES ── */
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .bg-orb-1 {
+      width: 300px; height: 300px;
+      top: -120px; right: -80px;
+      background: rgba(255,255,255,0.055);
+    }
+    .bg-orb-2 {
+      width: 360px; height: 360px;
+      bottom: -140px; left: -120px;
+      background: rgba(255,255,255,0.04);
+    }
+    .bg-orb-3 {
+      /* Slight change #2: extra subtle glow ring around phone area */
+      width: 320px; height: 320px;
+      top: 290px; left: 60px;
+      background: radial-gradient(circle, rgba(100,181,246,0.12) 0%, transparent 70%);
+    }
+
+    /* ── SPARKLE STARS ── */
+    .star {
+      position: absolute;
+      color: rgba(255,255,255,0.82);
+      font-style: normal;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    /* ── LOGO BLOCK ── */
+    .logo-block {
+      position: absolute;
+      top: 58px;
+      left: 0; right: 0;
+      text-align: center;
+      z-index: 10;
+    }
+    .logo-text {
+      font-size: 60px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: -2px;
+      /* Slight change #3: soft text glow */
+      text-shadow: 0 0 40px rgba(100,181,246,0.5), 0 2px 12px rgba(0,0,0,0.25);
+      line-height: 1;
+    }
+    .tagline {
+      margin-top: 6px;
+      font-size: 20px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.94);
+      letter-spacing: 0.2px;
+    }
+
+    /* ── PHONE FRAME ── */
+    .phone-wrap {
+      position: absolute;
+      top: 206px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+    }
+    .phone-frame {
+      width: 272px;
+      background: #ffffff;
+      border-radius: 40px;
+      padding: 10px 10px 14px;
+      /* Slight change #4: stronger layered shadow */
+      box-shadow:
+        0 40px 100px rgba(0,0,0,0.45),
+        0 10px 28px rgba(0,0,0,0.2),
+        0 0 0 1.5px rgba(255,255,255,0.18) inset;
+    }
+    .phone-notch {
+      width: 88px; height: 22px;
+      background: #1a1a1a;
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto 8px;
+    }
+    .phone-screen {
+      background: #EFF6FF;
+      border-radius: 28px;
+      overflow: hidden;
+    }
+
+    /* ── APP UI INSIDE PHONE ── */
+    .app-bar {
+      background: #fff;
+      padding: 8px 10px 6px;
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid #F0F4FF;
+    }
+    .app-back { font-size: 13px; color: #888; }
+    .app-search {
+      flex: 1;
+      background: #EFF6FF;
+      border-radius: 8px;
+      padding: 5px 8px;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .app-search-text { font-size: 12px; color: #333; }
+    .ai-pill {
+      background: #1565C0; color: #fff;
+      font-size: 8px; font-weight: 800;
+      padding: 2px 7px; border-radius: 6px;
+    }
+    .app-icons { display: flex; gap: 5px; }
+    .app-icon { font-size: 13px; }
+
+    .app-tabs {
+      background: #fff;
+      display: flex; gap: 0;
+      padding: 6px 10px 0;
+      border-bottom: 1.5px solid #E8F0FE;
+    }
+    .atab {
+      font-size: 10px; font-weight: 700;
+      padding: 4px 9px 5px;
+      color: #aaa; border-radius: 0;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1.5px;
+    }
+    .atab.active {
+      color: #1565C0;
+      border-bottom: 2.5px solid #1565C0;
+    }
+
+    .reading-row {
+      background: #fff; display: flex;
+      padding: 5px 10px; gap: 4px;
+    }
+    .rpill {
+      font-size: 9px; font-weight: 700;
+      padding: 3px 9px; border-radius: 10px;
+      background: #EFF6FF; color: #1565C0;
+    }
+    .rpill.active { background: #1565C0; color: #fff; }
+
+    .word-block {
+      background: #fff;
+      margin: 7px 7px 0;
+      border-radius: 14px;
+      padding: 10px 11px 8px;
+      box-shadow: 0 2px 10px rgba(21,101,192,0.09);
+    }
+    .word-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .kanji { font-size: 36px; font-weight: 800; color: #111; line-height: 1; }
+    .verified {
+      display: inline-block;
+      width: 13px; height: 13px;
+      background: #1565C0; border-radius: 50%;
+      vertical-align: middle; margin-left: 4px;
+    }
+    .word-reading { font-size: 11px; color: #777; margin-top: 3px; }
+    .word-meaning { font-size: 12px; color: #333; margin-top: 5px; font-weight: 600; }
+    .tag-row { display: flex; gap: 5px; margin-top: 6px; }
+    .tag {
+      font-size: 9px; font-weight: 700;
+      padding: 2px 7px; border-radius: 5px;
+    }
+    .tag-green { background: #E8F5E9; color: #2E7D32; }
+    .tag-blue  { background: #EFF6FF; color: #1565C0; }
+
+    .mini-cards {
+      display: flex; gap: 6px;
+      margin: 6px 7px 7px;
+    }
+    .mini-card {
+      flex: 1; background: #fff;
+      border-radius: 10px;
+      padding: 7px 8px;
+      box-shadow: 0 1px 6px rgba(21,101,192,0.07);
+    }
+    .mini-card-icon { font-size: 18px; margin-bottom: 2px; }
+    .mini-card-label { font-size: 8px; font-weight: 700; color: #1565C0; }
+    .mini-card-sub { font-size: 8px; color: #888; }
+
+    /* ── DECORATIVE FLOATING ITEMS ── */
+    .deco {
+      position: absolute;
+      z-index: 15;
+      pointer-events: none;
+    }
+    .deco-glass {
+      /* Magnifying glass — yellow like original */
+      font-size: 42px;
+      top: 316px; right: 22px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+    }
+    .deco-book {
+      /* Notebook — yellow rotated */
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, #FFD740, #FFC200);
+      border-radius: 8px;
+      transform: rotate(-14deg);
+      bottom: 238px; right: 18px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+    }
+
+    /* ── FLOATING FEATURE BADGES ── */
+    .badge {
+      position: absolute;
+      border-radius: 22px;
+      padding: 9px 15px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex; align-items: center; gap: 7px;
+      z-index: 20;
+      white-space: nowrap;
+    }
+    /* Slight change #5: glassmorphism badges vs solid */
+    .badge-glass-orange {
+      background: rgba(255, 107, 53, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      box-shadow: 0 8px 24px rgba(255,107,53,0.4), 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .badge-glass-white {
+      background: rgba(255,255,255,0.22);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.38);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.18), 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* ── BOTTOM WAVE — Slight change #6 ── */
+    .bottom-wave {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 110px; z-index: 2;
+    }
+
+    /* ── MASCOT ── */
+    .mascot-wrap {
+      position: absolute;
+      bottom: 26px; right: 12px;
+      z-index: 12;
+    }
+    .mascot-img {
+      width: 70px; height: 70px;
+      background: #1565C0;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 40px;
+      border: 3px solid rgba(255,255,255,0.3);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+
+  </style>
+</head>
+<body>
+<div class="screen">
+
+  <!-- BG SHAPES -->
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+  <div class="bg-orb bg-orb-3"></div>
+
+  <!-- SPARKLES -->
+  <i class="star" style="top:76px;left:22px;font-size:24px;">✦</i>
+  <i class="star" style="top:58px;left:62px;font-size:12px;opacity:0.6;">✦</i>
+  <i class="star" style="top:62px;right:118px;font-size:13px;opacity:0.75;">✦</i>
+  <i class="star" style="top:140px;right:20px;font-size:18px;">✦</i>
+  <i class="star" style="top:104px;right:48px;font-size:10px;opacity:0.6;">✦</i>
+  <i class="star" style="bottom:310px;left:28px;font-size:19px;opacity:0.45;">✦</i>
+  <i class="star" style="bottom:260px;right:80px;font-size:12px;opacity:0.35;">✦</i>
+  <i class="star" style="bottom:86px;left:44px;font-size:15px;opacity:0.3;">✦</i>
+
+  <!-- LOGO -->
+  <div class="logo-block">
+    <div class="logo-text">mazii</div>
+    <div class="tagline">Siêu ứng dụng học tiếng Nhật</div>
+  </div>
+
+  <!-- PHONE -->
+  <div class="phone-wrap">
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <div class="app-bar">
+          <span class="app-back">◁</span>
+          <div class="app-search">
+            <span style="font-size:11px;color:#aaa;">🔍</span>
+            <span class="app-search-text">山</span>
+          </div>
+          <div class="ai-pill">AI Mode</div>
+          <div class="app-icons">
+            <span class="app-icon">📷</span>
+            <span class="app-icon" style="color:#1565C0;font-size:12px;font-weight:800;">VI</span>
+          </div>
+        </div>
+
+        <div class="app-tabs">
+          <div class="atab active">Từ vựng</div>
+          <div class="atab">Hán tự</div>
+          <div class="atab">Mẫu câu</div>
+          <div class="atab">N.pháp</div>
+        </div>
+
+        <div class="reading-row">
+          <div class="rpill active">やま</div>
+          <div class="rpill">さん</div>
+          <div class="rpill">うち</div>
+          <div class="rpill">さ↗</div>
+        </div>
+
+        <div class="word-block">
+          <div class="word-top">
+            <div>
+              <span class="kanji">山</span>
+              <span class="verified"></span>
+              <div class="word-reading">やま ·  SAN · ZAN</div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <span style="font-size:18px;color:#1565C0;">+</span>
+              <span style="font-size:16px;color:#888;">🔊</span>
+            </div>
+          </div>
+          <div class="word-meaning">núi, núi non, sơn</div>
+          <div class="tag-row">
+            <span class="tag tag-green">JLPT N5</span>
+            <span class="tag tag-blue">✦ Kết hợp từ</span>
+            <span class="tag tag-blue">🖼 Ảnh minh họa</span>
+          </div>
+        </div>
+
+        <div class="mini-cards">
+          <div class="mini-card">
+            <div class="mini-card-icon">📰</div>
+            <div class="mini-card-label">Học Qua Báo</div>
+            <div class="mini-card-sub">Đọc báo tiếng Nhật</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-icon">✍️</div>
+            <div class="mini-card-label">Viết Tay</div>
+            <div class="mini-card-sub">Tra cứu bằng nét</div>
+          </div>
+          <div class="mini-card">
+            <div class="mini-card-icon">🃏</div>
+            <div class="mini-card-label">Flashcard</div>
+            <div class="mini-card-sub">Ôn luyện nhanh</div>
+          </div>
+        </div>
+
+      </div><!-- /phone-screen -->
+    </div><!-- /phone-frame -->
+  </div><!-- /phone-wrap -->
+
+  <!-- DECORATIVE ITEMS -->
+  <div class="deco deco-glass">🔍</div>
+  <div class="deco deco-book">📓</div>
+
+  <!-- FLOATING BADGES -->
+  <div class="badge badge-glass-orange" style="bottom:200px;left:14px;">
+    📰 Học Qua Báo Đọc
+  </div>
+  <div class="badge badge-glass-white" style="bottom:148px;left:14px;">
+    ✍️ Tra cứu nét viết kanji
+  </div>
+
+  <!-- BOTTOM WAVE -->
+  <svg class="bottom-wave" viewBox="0 0 440 110" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,55 C70,15 140,90 220,55 C300,20 370,80 440,45 L440,110 L0,110 Z" fill="rgba(255,255,255,0.05)"/>
+    <path d="M0,75 C90,40 180,100 260,70 C340,40 400,85 440,65 L440,110 L0,110 Z" fill="rgba(255,255,255,0.04)"/>
+  </svg>
+
+  <!-- MASCOT placeholder -->
+  <div class="mascot-wrap">
+    <div class="mascot-img">🐱</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Dive Dashboard — Facebook Mazii VN | T7/2025 - Q1/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+:root {
+  --primary: #1371E2;
+  --secondary: #FFB700;
+  --negative: #D9362A;
+  --positive: #31CC66;
+  --pink: #FF9BCB;
+  --purple: #A252D5;
+  --bg: #FFFFFF;
+  --highlight: #e7f1fc;
+  --text: #1B1B1A;
+  --text2: #64748b;
+  --grid: #e2e8f0;
+  --font: 'Montserrat', sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); color: var(--text); background: #f8fafc; line-height: 1.6; }
+.container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+.header { background: var(--bg); border-bottom: 3px solid var(--primary); padding: 24px 0 16px; }
+.header-title { font-size: 24px; font-weight: 800; color: var(--primary); margin-bottom: 4px; }
+.header-subtitle { font-size: 14px; color: var(--text2); margin-bottom: 16px; }
+.meta-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.meta-table td { padding: 6px 12px; border-bottom: 1px solid var(--grid); }
+.meta-table td:first-child { font-weight: 600; color: var(--text2); width: 160px; white-space: nowrap; }
+.meta-table a { color: var(--primary); text-decoration: none; }
+.meta-table a:hover { text-decoration: underline; }
+
+/* Tab Navigation */
+.tab-nav { background: var(--bg); position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--grid); box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+.tab-nav .container { display: flex; gap: 0; overflow-x: auto; }
+.tab-btn { padding: 14px 24px; font-family: var(--font); font-size: 14px; font-weight: 600; color: var(--text2); background: none; border: none; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+.tab-btn:hover { color: var(--primary); background: var(--highlight); }
+.tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab-btn svg { width: 18px; height: 18px; }
+
+/* Tab Content */
+.tab-content { display: none; padding: 32px 0; animation: fadeIn 0.3s ease; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Section */
+.section { margin-bottom: 40px; }
+.section-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); display: inline-block; }
+.section-subtitle { font-size: 15px; color: var(--text2); margin-bottom: 16px; }
+
+/* KPI Cards */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+.kpi-card { background: var(--bg); border-radius: 12px; padding: 20px; border: 1px solid var(--grid); box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.kpi-card .kpi-label { font-size: 12px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.kpi-card .kpi-value { font-size: 28px; font-weight: 800; color: var(--text); }
+.kpi-card .kpi-note { font-size: 11px; color: var(--text2); margin-top: 4px; }
+.kpi-card .kpi-delta { font-size: 12px; font-weight: 600; margin-top: 4px; }
+.kpi-card .kpi-delta.down { color: var(--negative); }
+.kpi-card .kpi-delta.up { color: var(--positive); }
+
+/* Key Findings */
+.findings { display: grid; gap: 12px; margin-bottom: 32px; }
+.finding-item { display: flex; gap: 12px; padding: 14px 16px; border-radius: 10px; background: var(--bg); border: 1px solid var(--grid); align-items: flex-start; }
+.finding-icon { font-size: 20px; flex-shrink: 0; line-height: 1.4; }
+.finding-text { font-size: 14px; line-height: 1.6; }
+.finding-text strong { font-weight: 700; }
+
+/* Chart Container */
+.chart-wrap { background: var(--bg); border-radius: 12px; padding: 24px; border: 1px solid var(--grid); margin-bottom: 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.chart-wrap .chart-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.chart-wrap .chart-desc { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
+.chart-canvas-container { position: relative; width: 100%; max-height: 420px; }
+.chart-canvas-container canvas { width: 100% !important; }
+.chart-narrative { margin-top: 16px; padding: 14px 16px; background: var(--highlight); border-radius: 8px; font-size: 13px; line-height: 1.7; color: var(--text); }
+.chart-narrative strong { font-weight: 700; }
+
+/* Tables */
+.data-table-wrap { overflow-x: auto; margin-bottom: 24px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.data-table th { background: var(--primary); color: #fff; padding: 10px 12px; text-align: left; font-weight: 600; white-space: nowrap; cursor: pointer; user-select: none; position: sticky; top: 0; }
+.data-table th:hover { background: #0f5fc0; }
+.data-table th .sort-arrow { margin-left: 4px; font-size: 10px; }
+.data-table td { padding: 8px 12px; border-bottom: 1px solid var(--grid); }
+.data-table tr:hover { background: var(--highlight); }
+.data-table tr.row-top { background: #f0fdf4; }
+.data-table tr.row-bottom { background: #fef2f2; }
+.btn-link { display: inline-block; padding: 4px 10px; background: var(--primary); color: #fff; border-radius: 6px; font-size: 11px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn-link:hover { background: #0f5fc0; }
+.btn-copy { padding: 8px 16px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-family: var(--font); font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 12px; }
+.btn-copy:hover { background: #0f5fc0; }
+
+/* Filters */
+.filter-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.filter-bar input, .filter-bar select { padding: 8px 12px; border: 1px solid var(--grid); border-radius: 8px; font-family: var(--font); font-size: 13px; outline: none; }
+.filter-bar input:focus, .filter-bar select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(19,113,226,0.1); }
+
+/* Quarterly Table */
+.quarterly-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.quarterly-table th { background: #f1f5f9; padding: 10px 14px; font-weight: 700; text-align: center; border-bottom: 2px solid var(--grid); }
+.quarterly-table td { padding: 10px 14px; text-align: center; border-bottom: 1px solid var(--grid); }
+.quarterly-table td.metric-name { text-align: left; font-weight: 600; }
+.delta-up { color: var(--positive); font-weight: 700; }
+.delta-down { color: var(--negative); font-weight: 700; }
+
+/* Recommendation Cards */
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 32px; margin-bottom: 32px; }
+.rec-card { padding: 20px; border-radius: 12px; border: 2px solid; }
+.rec-card.green { border-color: var(--positive); background: #f0fdf4; }
+.rec-card.yellow { border-color: var(--secondary); background: #fffbeb; }
+.rec-card.red { border-color: var(--negative); background: #fef2f2; }
+.rec-card .rec-icon { font-size: 24px; margin-bottom: 8px; }
+.rec-card .rec-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.rec-card .rec-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* Footer */
+.footer { background: var(--bg); border-top: 2px solid var(--grid); padding: 20px 0; margin-top: 40px; }
+.footer-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--text2); }
+.footer a { color: var(--primary); text-decoration: none; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tab-btn { padding: 10px 14px; font-size: 12px; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .kpi-card .kpi-value { font-size: 22px; }
+  .rec-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="container">
+    <div class="header-title">Deep Dive Dashboard — Facebook Mazii VN</div>
+    <div class="header-subtitle">T7/2025 - Q1/2026 | Interactive Visual Report</div>
+    <table class="meta-table">
+      <tr><td>Report Date</td><td>03/04/2026</td></tr>
+      <tr><td>Time Range</td><td>T7/2025 - Q1/2026 (9 tháng)</td></tr>
+      <tr><td>Cấp độ</td><td>Deep Dive</td></tr>
+      <tr><td>Mục tiêu</td><td>Trực quan hóa toàn diện hiệu quả kênh Facebook Mazii VN</td></tr>
+      <tr><td>Nguồn dữ liệu</td><td><a href="Raw%20Data/Social%20Data/Audited/audit_facebook_mazii_vn.csv">audit_facebook_mazii_vn.csv</a> (505 bài) &middot; <a href="knowledge-base/">knowledge-base/</a></td></tr>
+      <tr><td>Thực hiện bởi</td><td>Visualizer</td></tr>
+      <tr><td>Yêu cầu bởi</td><td>Sếp</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- TAB NAVIGATION -->
+<nav class="tab-nav">
+  <div class="container">
+    <button class="tab-btn active" onclick="switchTab('overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Tổng quan
+    </button>
+    <button class="tab-btn" onclick="switchTab('pillar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+      Theo Pillar
+    </button>
+    <button class="tab-btn" onclick="switchTab('time')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Theo thời gian
+    </button>
+    <button class="tab-btn" onclick="switchTab('fun')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+      Fun Deep Dive
+    </button>
+    <button class="tab-btn" onclick="switchTab('data')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Chi tiết &amp; Data
+    </button>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- ============================== TAB 1: TỔNG QUAN ============================== -->
+<div id="tab-overview" class="tab-content active">
+
+  <div class="section">
+    <div class="section-title">KPI tổng hợp</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng bài đăng</div>
+        <div class="kpi-value">505</div>
+        <div class="kpi-note">~56 bài/tháng</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng Reach</div>
+        <div class="kpi-value">12.2M</div>
+        <div class="kpi-note">84.8% từ Fun pillar</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg ER</div>
+        <div class="kpi-value">2.51%</div>
+        <div class="kpi-delta down">&#8595; Q1/2026: 1.93%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Median Reach</div>
+        <div class="kpi-value">1,541</div>
+        <div class="kpi-note">Chênh 16x vs avg (24,236)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng Comments</div>
+        <div class="kpi-value">4,848</div>
+        <div class="kpi-note">Engage dẫn đầu comment rate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tổng Shares</div>
+        <div class="kpi-value">5,607</div>
+        <div class="kpi-note">Useful dẫn đầu share rate</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Key Findings</div>
+    <div class="findings">
+      <div class="finding-item" style="border-left: 4px solid var(--negative);">
+        <div class="finding-icon">&#128308;</div>
+        <div class="finding-text"><strong>Reach "rỗng"</strong> &mdash; 12.2M reach nhưng follower growth &lt;10%. Median reach chỉ 1,541 &mdash; chênh 16x vs avg, phụ thuộc nặng vào vài bài viral.</div>
+      </div>
+      <div class="finding-item" style="border-left: 4px solid var(--negative);">
+        <div class="finding-icon">&#128308;</div>
+        <div class="finding-text"><strong>Engage bị bỏ phí</strong> &mdash; ER 6.44% nhưng chỉ 7.3% tổng bài (mục tiêu 25%). T11 Engage 20% &rarr; page ER đạt đỉnh 4.23%.</div>
+      </div>
+      <div class="finding-item" style="border-left: 4px solid var(--secondary);">
+        <div class="finding-icon">&#128993;</div>
+        <div class="finding-text"><strong>Troll đang decay</strong> &mdash; "troll bản thân" ER giảm 52% qua 3 quý (2.19% &rarr; 1.60% &rarr; 1.05%). Audience đang mất hứng thú với format này.</div>
+      </div>
+      <div class="finding-item" style="border-left: 4px solid var(--positive);">
+        <div class="finding-icon">&#128994;</div>
+        <div class="finding-text"><strong>"Inspire" là angle vàng</strong> &mdash; ER duy nhất tăng qua 3 quý (3.04% &rarr; 3.13% &rarr; 3.33%). Phù hợp hoàn hảo với TA và brand positioning.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart 1: Monthly ER + Reach -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 1: Monthly Avg ER &amp; Total Reach</div>
+    <div class="chart-desc">Dual-axis: ER (%) và Total Reach theo tháng | T7/2025 - T3/2026</div>
+    <div class="chart-canvas-container"><canvas id="chart1" height="360"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> T11 là đỉnh ER (4.23%) nhờ 20% bài là Engage + event 20/11. T2 reach đột biến 5.5M nhờ viral "động vật" nhưng ER chỉ 2.10%. T3 là đáy ER (1.78%) &mdash; Engage chỉ 4.3%, troll tiếp tục decay. <strong>Pattern:</strong> Reach và ER không tương quan &mdash; reach cao không đảm bảo engage cao.
+    </div>
+  </div>
+
+  <!-- Chart 2: Pillar vs Target -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 2: Phân bổ Pillar vs Mục tiêu chiến lược</div>
+    <div class="chart-desc">So sánh tỷ lệ thực tế với mục tiêu chiến lược cho 4 nhóm pillar</div>
+    <div class="chart-canvas-container"><canvas id="chart2" height="320"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> <span style="color:var(--negative);font-weight:700;">Engagement gap -17.7%</span> là vấn đề lớn nhất. Chỉ 7.3% thực tế vs 25% mục tiêu. Ngược lại, Sale gấp đôi mục tiêu (10.5% vs 5%) nhưng là pillar ER thấp nhất. Awareness hơi thừa (+5%) nhưng chấp nhận được.
+    </div>
+  </div>
+
+  <!-- Chart 3: Engage % vs Page ER -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 3: Tỷ lệ bài Engage vs Page ER theo tháng</div>
+    <div class="chart-desc">Tương quan giữa tỷ lệ bài Engage trong tháng và ER tổng thể của page</div>
+    <div class="chart-canvas-container"><canvas id="chart3" height="340"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> Mỗi khi Engage % tăng &rarr; Page ER tăng theo. T11: Engage 20% &rarr; ER 4.23% (đỉnh). T1: Engage chỉ 2.8% &rarr; ER 1.93%. <strong>Độ tin cậy: Cao</strong> &mdash; pattern lặp lại, 100% organic data.
+    </div>
+  </div>
+</div>
+
+<!-- ============================== TAB 2: THEO PILLAR ============================== -->
+<div id="tab-pillar" class="tab-content">
+
+  <!-- Chart 4: Pillar ER Comparison -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 4: ER theo Pillar (sắp xếp giảm dần)</div>
+    <div class="chart-desc">Mỗi pillar có mục đích riêng &mdash; so sánh ER cần xét bối cảnh</div>
+    <div class="chart-canvas-container"><canvas id="chart4" height="360"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> Engage (6.44%) và Camp (3.76%) dẫn đầu ER vì bản chất là content tương tác. Fun (1.86%) thấp nhưng mục đích là Reach &mdash; và đạt 44K reach/bài. Sale (1.91%) thấp và cần đánh giá qua CTR, không qua ER. <strong>Đường đỏ:</strong> Avg page ER 2.51%.
+    </div>
+  </div>
+
+  <!-- Chart 5: Pillar Reach Contribution -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 5: Đóng góp Reach theo Pillar</div>
+    <div class="chart-desc">Tỷ lệ reach mỗi pillar đóng góp vào tổng 12.2M reach</div>
+    <div class="chart-canvas-container"><canvas id="chart5" height="340"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> Fun chiếm 84.8% tổng reach (10.4M). Trong Fun, chỉ "độc lạ NB" chiếm 78.6% reach của Fun. Useful đóng góp 11.1% (1.36M) nhờ JLPT content. Các pillar còn lại cộng lại chỉ 4.1% reach.
+    </div>
+  </div>
+
+  <!-- Chart 6: Pillar ER by Quarter -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 6: ER theo Pillar qua 3 quý</div>
+    <div class="chart-desc">Xu hướng ER: pillar nào đang cải thiện, pillar nào đang giảm?</div>
+    <div class="chart-canvas-container"><canvas id="chart6" height="380"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> Engage tăng vọt Q4 (9.27%) rồi giảm Q1 (5.33%) &mdash; vẫn cao nhất. Fun giảm liên tục (2.46% &rarr; 1.67% &rarr; 1.47%) do troll decay. Sale giảm mạnh Q1 (1.03%). Camp ổn định ~3-5%. <strong>Useful giảm từ 2.81% xuống 1.71%</strong> &mdash; cần theo dõi.
+    </div>
+  </div>
+
+  <!-- Topic Breakdown Table -->
+  <div class="section">
+    <div class="section-title">Topic breakdown theo Pillar</div>
+    <div class="data-table-wrap">
+      <table class="data-table" id="topicTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('topicTable',0)">Pillar <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topicTable',1)">Topic <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topicTable',2)">Posts <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topicTable',3)">Avg Reach <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topicTable',4)">Avg ER% <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topicTable',5)">Comments <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topicTable',6)">Shares <span class="sort-arrow">&#9650;&#9660;</span></th>
+          </tr>
+        </thead>
+        <tbody id="topicTableBody"></tbody>
+      </table>
+    </div>
+    <div class="chart-narrative">
+      <strong>Nguồn:</strong> <a href="Raw%20Data/Social%20Data/Audited/audit_facebook_mazii_vn.csv" style="color:var(--primary);">audit_facebook_mazii_vn.csv</a> (505 bài, T7/2025 - T3/2026). 100% organic data.
+    </div>
+  </div>
+</div>
+
+<!-- ============================== TAB 3: THEO THỜI GIAN ============================== -->
+<div id="tab-time" class="tab-content">
+
+  <!-- Chart 7: Monthly Posts by Pillar -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 7: Số bài đăng theo Pillar mỗi tháng</div>
+    <div class="chart-desc">Content mix thay đổi như thế nào theo thời gian?</div>
+    <div class="chart-canvas-container"><canvas id="chart7" height="380"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> Fun chiếm ưu thế mọi tháng (32-52%). Engage đột biến T8 (16.4%) và T11 (20%) &mdash; 2 tháng ER cao nhất. Q1/2026 Camp tăng mạnh (19-24%) do "better me" và "Tết âm". Sale giảm dần từ T11.
+    </div>
+  </div>
+
+  <!-- Chart 8: Monthly Avg ER with Annotations -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 8: Avg ER theo tháng (chi tiết)</div>
+    <div class="chart-desc">ER trend với các sự kiện và thay đổi quan trọng</div>
+    <div class="chart-canvas-container"><canvas id="chart8" height="360"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> ER bắt đầu 2.77% (T7, mùa JLPT), giảm nhẹ T8-T10, đạt đỉnh T11 (4.23% nhờ Engage 20%), rồi giảm mạnh Q1/2026. Writer thay đổi T9-T10 có thể ảnh hưởng nhưng không phải nguyên nhân chính &mdash; Engage % là yếu tố lớn nhất.
+    </div>
+  </div>
+
+  <!-- Chart 9: Quarterly Comparison Table -->
+  <div class="section">
+    <div class="section-title">So sánh theo quý</div>
+    <table class="quarterly-table">
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Q3/2025</th>
+          <th>Q4/2025</th>
+          <th>&#916; Q3&rarr;Q4</th>
+          <th>Q1/2026</th>
+          <th>&#916; Q4&rarr;Q1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">Tổng bài</td>
+          <td>171</td><td>174</td><td class="delta-up">+1.8%</td>
+          <td>160</td><td class="delta-down">-8.0%</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Avg Reach</td>
+          <td>15,172</td><td>18,378</td><td class="delta-up">+21.1%</td>
+          <td>40,292</td><td class="delta-up">+119.2%</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Avg ER</td>
+          <td>2.63%</td><td>2.93%</td><td class="delta-up">+0.30</td>
+          <td>1.93%</td><td class="delta-down">-1.00</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Total Reach</td>
+          <td>2.59M</td><td>3.20M</td><td class="delta-up">+23.3%</td>
+          <td>6.45M</td><td class="delta-up">+101.6%</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Engage %</td>
+          <td>7.6%</td><td>10.9%</td><td class="delta-up">+3.3</td>
+          <td>3.1%</td><td class="delta-down">-7.8</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Sale %</td>
+          <td>11.7%</td><td>12.1%</td><td class="delta-down">+0.4</td>
+          <td>7.5%</td><td class="delta-up">-4.6</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="chart-narrative" style="margin-top:16px;">
+      <strong>Root Cause Analysis (Q4 &rarr; Q1/2026):</strong> ER giảm 1% chủ yếu do: (1) Engage content giảm mạnh từ 10.9% xuống 3.1% (-72%), và (2) Troll content decay tự nhiên (-37% đến -52%). Reach tăng gấp đôi nhờ viral "động vật" nhưng không chuyển thành ER. <strong>Kết luận:</strong> Reach và ER đi ngược chiều &mdash; cần ưu tiên ER (Engage content) hơn reach (viral Fun).
+    </div>
+  </div>
+</div>
+
+<!-- ============================== TAB 4: FUN DEEP DIVE ============================== -->
+<div id="tab-fun" class="tab-content">
+
+  <!-- Chart 10: Fun Angles by Avg Reach -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 10: Fun Angles xếp theo Avg Reach</div>
+    <div class="chart-desc">9 angles trong Fun pillar, sắp xếp theo reach trung bình</div>
+    <div class="chart-canvas-container"><canvas id="chart10" height="400"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> "Động vật" dẫn đầu reach (317K/bài) và có ER tốt (2.23%). "Quirky people" và "quirky things" reach cao nhưng ER thấp (1.61% và 1.17%). "Trend VN" và "reels hài" reach thấp nhưng ER tốt (~2.8-2.9%). <strong>Kết luận:</strong> Không phải mọi Fun angle đều giống nhau &mdash; "động vật" là angle vàng (reach + ER), "quirky things" là reach rỗng (cần thêm hook).
+    </div>
+  </div>
+
+  <!-- Chart 11: Fun Reach Distribution -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 11: Phân bổ Reach trong Fun</div>
+    <div class="chart-desc">% reach mỗi angle đóng góp vào tổng reach của Fun (10.4M)</div>
+    <div class="chart-canvas-container"><canvas id="chart11" height="340"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> Chỉ 2 angle "động vật" (52%) và "quirky things" (16.7%) chiếm ~70% reach của Fun. "Troll ngôn ngữ" (9.1%) và "quirky people" (9.8%) là nhóm phụ. Các angle còn lại cộng lại chỉ 12.4% reach.
+    </div>
+  </div>
+
+  <!-- Chart 12: Content Decay -->
+  <div class="chart-wrap">
+    <div class="chart-title">Chart 12: Content Decay &mdash; ER theo quý của các angles chính</div>
+    <div class="chart-desc">Angle nào đang tăng, angle nào đang giảm hiệu quả?</div>
+    <div class="chart-canvas-container"><canvas id="chart12" height="380"></canvas></div>
+    <div class="chart-narrative">
+      <strong>Nhận định:</strong> <span style="color:var(--positive);font-weight:700;">Inspire</span> là angle duy nhất tăng ER liên tục (3.04% &rarr; 3.33%) &mdash; evergreen. <span style="color:var(--negative);font-weight:700;">Troll bản thân</span> giảm nhanh nhất (-52% qua 3 quý). Minigame volatile nhưng trung bình vẫn cao (3.45% &rarr; 9.15% &rarr; 5.33%). "Động vật" phụ thuộc viral, không dự đoán được.
+    </div>
+  </div>
+
+  <!-- Viral Probability Table -->
+  <div class="section">
+    <div class="section-title">Viral Probability theo Angle</div>
+    <div class="data-table-wrap">
+      <table class="data-table" id="viralTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('viralTable',0)">Angle <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('viralTable',1)">Posts <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('viralTable',2)">Avg Reach <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('viralTable',3)">Avg ER% <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('viralTable',4)">Viral &gt;10K <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('viralTable',5)">Viral &gt;100K <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('viralTable',6)">Viral Rate% <span class="sort-arrow">&#9650;&#9660;</span></th>
+          </tr>
+        </thead>
+        <tbody id="viralTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== TAB 5: CHI TIẾT & DATA ============================== -->
+<div id="tab-data" class="tab-content">
+
+  <div class="section">
+    <div class="section-title">Top 20 bài hiệu quả cao nhất</div>
+    <div class="filter-bar">
+      <input type="text" id="searchTop" placeholder="Tìm kiếm nội dung..." oninput="filterTopTable()">
+      <select id="filterPillarTop" onchange="filterTopTable()"><option value="">Tất cả Pillar</option></select>
+      <select id="filterMonthTop" onchange="filterTopTable()"><option value="">Tất cả tháng</option></select>
+      <button class="btn-copy" onclick="copyTable('topPostsTable')">Copy to Clipboard</button>
+    </div>
+    <div class="data-table-wrap">
+      <table class="data-table" id="topPostsTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('topPostsTable',0)"># <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',1)">Content <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',2)">Tháng <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',3)">Pillar <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',4)">Topic <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',5)">Angle <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',6)">Reach <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',7)">ER% <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',8)">Comments <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',9)">Shares <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('topPostsTable',10)">Type <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="topPostsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Bottom 20 bài hiệu quả thấp nhất</div>
+    <div class="filter-bar">
+      <input type="text" id="searchBottom" placeholder="Tìm kiếm nội dung..." oninput="filterBottomTable()">
+      <select id="filterPillarBottom" onchange="filterBottomTable()"><option value="">Tất cả Pillar</option></select>
+      <select id="filterMonthBottom" onchange="filterBottomTable()"><option value="">Tất cả tháng</option></select>
+      <button class="btn-copy" onclick="copyTable('bottomPostsTable')">Copy to Clipboard</button>
+    </div>
+    <div class="data-table-wrap">
+      <table class="data-table" id="bottomPostsTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('bottomPostsTable',0)"># <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',1)">Content <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',2)">Tháng <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',3)">Pillar <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',4)">Topic <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',5)">Angle <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',6)">Reach <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',7)">ER% <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',8)">Comments <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',9)">Shares <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th onclick="sortTable('bottomPostsTable',10)">Type <span class="sort-arrow">&#9650;&#9660;</span></th>
+            <th>Link</th>
+          </tr>
+        </thead>
+        <tbody id="bottomPostsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== ĐỀ XUẤT HÀNH ĐỘNG (always visible) ============================== -->
+<div class="section" style="margin-top: 24px;">
+  <div class="section-title">Đề xuất hành động</div>
+  <div class="rec-grid">
+    <div class="rec-card green">
+      <div class="rec-icon">&#128994;</div>
+      <div class="rec-title">Quick Win: Tăng Engage lên 20-25%</div>
+      <div class="rec-desc">Từ 7.3% lên 20-25% tổng bài. Thêm 3 bài Engage/tuần (minigame kanji, đố nghĩa, thử thách dịch). Bằng chứng: T11 có 20% Engage &rarr; page ER đạt đỉnh 4.23%. Dự kiến ER tăng từ 1.93% lên ~3.0-3.5%.</div>
+    </div>
+    <div class="rec-card yellow">
+      <div class="rec-icon">&#128993;</div>
+      <div class="rec-title">Strategic: Chuyển đổi content mix</div>
+      <div class="rec-desc">Tăng "động vật" 7% &rarr; 20%, giảm "troll bản thân" 17% &rarr; 5%. Tăng "inspire" từ 1.8 bài/tháng lên 4-5 bài/tháng. Giảm Sale từ 10.5% xuống 5%. Đầu tư Reel từ T5/2026 (ER 3.15% vs Photo 2.44%).</div>
+    </div>
+    <div class="rec-card red">
+      <div class="rec-icon">&#128308;</div>
+      <div class="rec-title">Alert: ER giảm liên tục</div>
+      <div class="rec-desc">ER giảm từ 2.63% (Q3) &rarr; 2.93% (Q4) &rarr; 1.93% (Q1/2026). Nếu tiếp tục phụ thuộc "troll" (đang decay) mà không tăng Engage, ER sẽ tiếp tục giảm. Cần hành động ngay trong Q2/2026.</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .container -->
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div>Data source: <a href="Raw%20Data/Social%20Data/Audited/audit_facebook_mazii_vn.csv">audit_facebook_mazii_vn.csv</a> (505 bài) &middot; <a href="knowledge-base/">knowledge-base/</a> &middot; 100% organic data</div>
+      <div>03/04/2026 &middot; Visualizer for Sếp</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// DATA (embedded from deep-dive-data.json)
+// ============================================================================
+const DATA = {
+  monthly: [
+    {month:7,posts:63,avg_reach:7578,avg_er:2.77,total_reach:477420,engage_pct:1.6},
+    {month:8,posts:61,avg_reach:21943,avg_er:2.51,total_reach:1338537,engage_pct:16.4},
+    {month:9,posts:47,avg_reach:16564,avg_er:2.60,total_reach:778486,engage_pct:4.3},
+    {month:10,posts:66,avg_reach:26053,avg_er:2.25,total_reach:1719494,engage_pct:9.1},
+    {month:11,posts:50,avg_reach:19700,avg_er:4.23,total_reach:985007,engage_pct:20.0},
+    {month:12,posts:58,avg_reach:8504,avg_er:2.57,total_reach:493249,engage_pct:5.2},
+    {month:1,posts:71,avg_reach:8194,avg_er:1.93,total_reach:581785,engage_pct:2.8},
+    {month:2,posts:43,avg_reach:126867,avg_er:2.10,total_reach:5455274,engage_pct:2.3},
+    {month:3,posts:46,avg_reach:8906,avg_er:1.78,total_reach:409679,engage_pct:4.3}
+  ],
+  quarterly: [
+    {quarter:"Q3/2025",posts:171,avg_reach:15172,avg_er:2.63,total_reach:2594443},
+    {quarter:"Q4/2025",posts:174,avg_reach:18378,avg_er:2.93,total_reach:3197750},
+    {quarter:"Q1/2026",posts:160,avg_reach:40292,avg_er:1.93,total_reach:6446738}
+  ],
+  pillar_vs_target: [
+    {group:"Awareness",target:60,actual:65},
+    {group:"Engagement",target:25,actual:7.3},
+    {group:"Campaign",target:10,actual:8.1},
+    {group:"Sale",target:5,actual:10.5}
+  ],
+  pillars: [
+    {name:"Fun",count:235,pct:46.5,avg_reach:44161,avg_er:1.86,total_reach:10377863,comments:1477,shares:2522},
+    {name:"Useful",count:90,pct:17.8,avg_reach:15132,avg_er:2.42,total_reach:1361912,comments:390,shares:1859},
+    {name:"Sale",count:53,pct:10.5,avg_reach:1205,avg_er:1.91,total_reach:63874,comments:92,shares:29},
+    {name:"Camp",count:41,pct:8.1,avg_reach:6124,avg_er:3.76,total_reach:251077,comments:1704,shares:499},
+    {name:"Engage",count:37,pct:7.3,avg_reach:1174,avg_er:6.44,total_reach:43441,comments:1017,shares:632},
+    {name:"Product",count:32,pct:6.3,avg_reach:935,avg_er:2.38,total_reach:29928,comments:76,shares:38},
+    {name:"Other",count:14,pct:2.8,avg_reach:511,avg_er:2.68,total_reach:7149,comments:18,shares:2},
+    {name:"News jp",count:3,pct:0.6,avg_reach:34562,avg_er:1.90,total_reach:103687,comments:74,shares:26}
+  ],
+  pillar_quarterly: [
+    {pillar:"Fun",quarter:"Q3/2025",avg_er:2.46},{pillar:"Fun",quarter:"Q4/2025",avg_er:1.67},{pillar:"Fun",quarter:"Q1/2026",avg_er:1.47},
+    {pillar:"Useful",quarter:"Q3/2025",avg_er:2.81},{pillar:"Useful",quarter:"Q4/2025",avg_er:2.52},{pillar:"Useful",quarter:"Q1/2026",avg_er:1.71},
+    {pillar:"Sale",quarter:"Q3/2025",avg_er:2.23},{pillar:"Sale",quarter:"Q4/2025",avg_er:2.12},{pillar:"Sale",quarter:"Q1/2026",avg_er:1.03},
+    {pillar:"Camp",quarter:"Q3/2025",avg_er:6.42},{pillar:"Camp",quarter:"Q4/2025",avg_er:5.06},{pillar:"Camp",quarter:"Q1/2026",avg_er:3.30},
+    {pillar:"Engage",quarter:"Q3/2025",avg_er:2.72},{pillar:"Engage",quarter:"Q4/2025",avg_er:9.27},{pillar:"Engage",quarter:"Q1/2026",avg_er:5.33},
+    {pillar:"Product",quarter:"Q3/2025",avg_er:2.70},{pillar:"Product",quarter:"Q4/2025",avg_er:2.66},{pillar:"Product",quarter:"Q1/2026",avg_er:1.60}
+  ],
+  topics: [
+    {pillar:"Fun",topic:"f. troll",count:120,avg_reach:13184,avg_er:1.80,comments:506,shares:851},
+    {pillar:"Fun",topic:"f. độc lạ NB",count:73,avg_reach:111789,avg_er:1.65,comments:773,shares:1481},
+    {pillar:"Fun",topic:"f. trend",count:21,avg_reach:2684,avg_er:2.90,comments:55,shares:59},
+    {pillar:"Fun",topic:"f. anime",count:20,avg_reach:13858,avg_er:1.92,comments:118,shares:111},
+    {pillar:"Useful",topic:"u. từ vựng",count:60,avg_reach:7154,avg_er:2.26,comments:177,shares:826},
+    {pillar:"Useful",topic:"u. jlpt",count:22,avg_reach:41964,avg_er:2.78,comments:193,shares:1018},
+    {pillar:"Useful",topic:"u. unique jp",count:7,avg_reach:1072,avg_er:2.71,comments:17,shares:11},
+    {pillar:"Useful",topic:"u. ngữ pháp",count:1,avg_reach:1943,avg_er:2.32,comments:3,shares:4},
+    {pillar:"Engage",topic:"e. minigame",count:25,avg_reach:1153,avg_er:5.60,comments:939,shares:566},
+    {pillar:"Engage",topic:"c. 20/11",count:6,avg_reach:482,avg_er:14.07,comments:62,shares:60},
+    {pillar:"Engage",topic:"e. tương tác",count:5,avg_reach:2149,avg_er:2.51,comments:14,shares:5},
+    {pillar:"Camp",topic:"c. tặng vàng",count:6,avg_reach:614,avg_er:1.51,comments:6,shares:6},
+    {pillar:"Camp",topic:"c. Tết âm",count:8,avg_reach:1870,avg_er:5.62,comments:363,shares:63},
+    {pillar:"Camp",topic:"c. better me",count:17,avg_reach:11618,avg_er:2.84,comments:1277,shares:363},
+    {pillar:"Camp",topic:"c. xuyên đá",count:7,avg_reach:4746,avg_er:2.24,comments:20,shares:10},
+    {pillar:"Sale",topic:"s. chính",count:34,avg_reach:1068,avg_er:1.79,comments:41,shares:16},
+    {pillar:"Sale",topic:"s. bổ trợ",count:19,avg_reach:1451,avg_er:2.14,comments:51,shares:13},
+    {pillar:"Product",topic:"p. tính năng",count:23,avg_reach:1104,avg_er:2.09,comments:55,shares:34},
+    {pillar:"Product",topic:"p. cập nhật",count:8,avg_reach:516,avg_er:3.07,comments:19,shares:4},
+    {pillar:"Product",topic:"p. mascot",count:1,avg_reach:400,avg_er:3.50,comments:2,shares:0}
+  ],
+  pillar_mix_monthly: [
+    {month:7,pillar:"Fun",count:33},{month:7,pillar:"Useful",count:15},{month:7,pillar:"Sale",count:5},{month:7,pillar:"Engage",count:1},{month:7,pillar:"Product",count:6},{month:7,pillar:"Other",count:2},
+    {month:8,pillar:"Fun",count:19},{month:8,pillar:"Useful",count:19},{month:8,pillar:"Sale",count:6},{month:8,pillar:"Engage",count:10},{month:8,pillar:"Product",count:4},{month:8,pillar:"Other",count:2},
+    {month:9,pillar:"Fun",count:23},{month:9,pillar:"Useful",count:6},{month:9,pillar:"Sale",count:9},{month:9,pillar:"Camp",count:1},{month:9,pillar:"Engage",count:2},{month:9,pillar:"Product",count:5},{month:9,pillar:"Other",count:1},
+    {month:10,pillar:"Fun",count:36},{month:10,pillar:"Useful",count:11},{month:10,pillar:"Sale",count:8},{month:10,pillar:"Engage",count:6},{month:10,pillar:"Product",count:3},{month:10,pillar:"Other",count:2},
+    {month:11,pillar:"Fun",count:16},{month:11,pillar:"Useful",count:7},{month:11,pillar:"Sale",count:10},{month:11,pillar:"Camp",count:2},{month:11,pillar:"Engage",count:10},{month:11,pillar:"Product",count:4},{month:11,pillar:"Other",count:1},
+    {month:12,pillar:"Fun",count:33},{month:12,pillar:"Useful",count:7},{month:12,pillar:"Sale",count:3},{month:12,pillar:"Camp",count:7},{month:12,pillar:"Engage",count:3},{month:12,pillar:"Product",count:1},{month:12,pillar:"Other",count:4},
+    {month:1,pillar:"Fun",count:32},{month:1,pillar:"Useful",count:8},{month:1,pillar:"Sale",count:7},{month:1,pillar:"Camp",count:17},{month:1,pillar:"Engage",count:2},{month:1,pillar:"Product",count:3},{month:1,pillar:"Other",count:2},
+    {month:2,pillar:"Fun",count:21},{month:2,pillar:"Useful",count:9},{month:2,pillar:"Sale",count:3},{month:2,pillar:"Camp",count:8},{month:2,pillar:"Engage",count:1},
+    {month:3,pillar:"Fun",count:22},{month:3,pillar:"Useful",count:8},{month:3,pillar:"Sale",count:2},{month:3,pillar:"Camp",count:6},{month:3,pillar:"Engage",count:2},{month:3,pillar:"Product",count:6}
+  ],
+  fun_angles: [
+    {angle:"động vật",count:17,avg_reach:317527,avg_er:2.23,pct_fun_reach:52.0,total_reach:5397952,viral_10k:11,viral_100k:3,viral_rate:65},
+    {angle:"quirky people",count:14,avg_reach:72833,avg_er:1.61,pct_fun_reach:9.8,total_reach:1019663,viral_10k:5,viral_100k:3,viral_rate:36},
+    {angle:"quirky things",count:34,avg_reach:50874,avg_er:1.17,pct_fun_reach:16.7,total_reach:1729729,viral_10k:18,viral_100k:6,viral_rate:53},
+    {angle:"troll ngôn ngữ",count:40,avg_reach:23634,avg_er:1.83,pct_fun_reach:9.1,total_reach:945357,viral_10k:11,viral_100k:2,viral_rate:28},
+    {angle:"troll anime",count:28,avg_reach:12464,avg_er:1.85,pct_fun_reach:3.4,total_reach:349000,viral_10k:8,viral_100k:0,viral_rate:29},
+    {angle:"troll bản thân",count:40,avg_reach:9809,avg_er:1.54,pct_fun_reach:3.8,total_reach:392354,viral_10k:9,viral_100k:0,viral_rate:22},
+    {angle:"troll jlpt",count:30,avg_reach:5736,avg_er:2.00,pct_fun_reach:1.7,total_reach:172091,viral_10k:5,viral_100k:0,viral_rate:17},
+    {angle:"trend vn",count:21,avg_reach:2684,avg_er:2.90,pct_fun_reach:0.5,total_reach:56372,viral_10k:2,viral_100k:0,viral_rate:10},
+    {angle:"reels hài",count:10,avg_reach:1368,avg_er:2.80,pct_fun_reach:0.1,total_reach:13682,viral_10k:0,viral_100k:0,viral_rate:0}
+  ],
+  er_decay: {
+    "troll ngôn ngữ":[{quarter:"Q3/2025",avg_er:2.26},{quarter:"Q4/2025",avg_er:1.85},{quarter:"Q1/2026",avg_er:1.42}],
+    "troll bản thân":[{quarter:"Q3/2025",avg_er:2.19},{quarter:"Q4/2025",avg_er:1.60},{quarter:"Q1/2026",avg_er:1.05}],
+    "quirky things":[{quarter:"Q3/2025",avg_er:1.80},{quarter:"Q4/2025",avg_er:0.94},{quarter:"Q1/2026",avg_er:0.95}],
+    "inspire":[{quarter:"Q3/2025",avg_er:3.04},{quarter:"Q4/2025",avg_er:3.13},{quarter:"Q1/2026",avg_er:3.33}],
+    "e. minigame":[{quarter:"Q3/2025",avg_er:3.45},{quarter:"Q4/2025",avg_er:9.15},{quarter:"Q1/2026",avg_er:5.33}]
+  },
+  top_posts: [
+    {content:"Bé khỉ ở sở thú Ichikawa bị mẹ bỏ rơi. Vì không hòa nhập được với đàn khỉ, bé du\u2026",month:2,pillar:"Fun",topic:"f. độc lạ NB",angle:"động vật",reach:4428617,er:1.62,comments:1,shares:2,link:"https://www.facebook.com/122113911560818981/posts/122152568144818981",type:"Photo"},
+    {content:"Đại gia Nhật Bản bất ngờ qua đời sau 3 tháng kết hôn với vợ kém 55 tuổi\u2026",month:11,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky people",reach:669091,er:0.61,comments:25,shares:56,link:"https://www.facebook.com/122113911560818981/posts/122143689440818981",type:"Photo"},
+    {content:"Đỉnh chóp cậu bé 11 tuổi đạt N3 với 2 kỹ năng manten",month:8,pillar:"Useful",topic:"u. jlpt",angle:"inspire",reach:519193,er:0.91,comments:25,shares:93,link:"https://www.facebook.com/122113911560818981/posts/122133894260818981",type:"Photo"},
+    {content:"Tại cái biến này mà t thấy học kanji cũng cute hơn ha (hoặc k)",month:9,pillar:"Fun",topic:"f. độc lạ NB",angle:"động vật",reach:421543,er:2.46,comments:25,shares:273,link:"https://www.facebook.com/122113911560818981/posts/122135344886818981",type:"Photo"},
+    {content:"Trong đầu mấy ông Nhật kiểu: \"Tối hôm nay cửa hàng ở một cái áo đã mua\"",month:10,pillar:"Fun",topic:"f. troll",angle:"troll ngôn ngữ",reach:344562,er:0.60,comments:25,shares:114,link:"https://www.facebook.com/122113911560818981/posts/122141314178818981",type:"Photo"},
+    {content:"Tổng hợp đề thi JLPT N5-N1 từ 2010 đến nay, kèm FILE NGHE và ĐÁP ÁN\u2026",month:10,pillar:"Useful",topic:"u. jlpt",angle:"thông tin",reach:304594,er:0.66,comments:25,shares:840,link:"https://www.facebook.com/122113911560818981/posts/122141197526818981",type:"Text"},
+    {content:"Ngôi nhà ở Nhật nhưng chắc ai cũng đã từng thấy một lần",month:8,pillar:"Fun",topic:"u. unique jp",angle:"unique jp",reach:301663,er:0.52,comments:25,shares:20,link:"https://www.facebook.com/122113911560818981/posts/122132051738818981",type:"Photo"},
+    {content:"Cuối tuần gia đình nhà mình đi chuyến ra công viên đi picnic nha\u2026",month:8,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky things",reach:276736,er:0.21,comments:25,shares:11,link:"https://www.facebook.com/122113911560818981/posts/122132327822818981",type:"Photo"},
+    {content:"Chàng trai người Nhật đạt giải Nobel vì phát minh \"biến bò thành ngựa vằn\"\u2026",month:10,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky things",reach:254450,er:0.74,comments:25,shares:16,link:"https://www.facebook.com/122113911560818981/posts/122141271254818981",type:"Photo"},
+    {content:"Một số món ăn dành cho đứa bạn thân lúc nào cũng thèm matcha latte",month:10,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky things",reach:224839,er:0.33,comments:25,shares:62,link:"https://www.facebook.com/122113911560818981/posts/122138863820818981",type:"Photo"},
+    {content:"Độc lạ Nhật Bản: Cơm cà ri vị Matcha. Tag ngay cái đứa họ ra là đời uống match\u2026",month:7,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky things",reach:153102,er:0.68,comments:25,shares:83,link:"https://www.facebook.com/122113911560818981/posts/122127072056818981",type:"Photo"},
+    {content:"Sinh viên có thể mặc bất kì thứ gì tại lễ tốt nghiệp ở Nhật",month:10,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky people",reach:146886,er:1.40,comments:25,shares:56,link:"https://www.facebook.com/122113911560818981/posts/122140620218818981",type:"Photo"},
+    {content:"Nhìn quen quen, giống anh Lê vai 160cm thì phải",month:7,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky things",reach:146672,er:3.40,comments:25,shares:205,link:"https://www.facebook.com/122113911560818981/posts/122130124460818981",type:"Photo"},
+    {content:"Có lẽ đây là những dòng khó viết nhất của đội ngũ Mazii từ trước đến nay\u2026",month:1,pillar:"Camp",topic:"c. better me",angle:"c. better me",reach:118885,er:1.72,comments:177,shares:118,link:"https://www.facebook.com/122113911560818981/posts/122149306226818981",type:"Photo"},
+    {content:"Eimi Fukada vui sướng tột cùng khi có nhiều Fan nữ biết tới mình\u2026",month:2,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky people",reach:111013,er:0.94,comments:84,shares:21,link:"https://www.facebook.com/122113911560818981/posts/122152179032818981",type:"Photo"},
+    {content:"Chắc củ cải ở Nhật đang phát triển để đẻ con theo cách khác",month:11,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky things",reach:110567,er:0.24,comments:16,shares:11,link:"https://www.facebook.com/122113911560818981/posts/122143121042818981",type:"Photo"},
+    {content:"Đâu lòng 2 a tổ ngã / Tiếng Nhật là chị, em là tiếng Trung\u2026",month:2,pillar:"Fun",topic:"f. troll",angle:"troll ngôn ngữ",reach:107640,er:0.40,comments:30,shares:39,link:"https://www.facebook.com/122113911560818981/posts/122153688878818981",type:"Photo"},
+    {content:"Người thương Punch thật lòng",month:2,pillar:"Fun",topic:"f. độc lạ NB",angle:"động vật",reach:102819,er:5.15,comments:59,shares:56,link:"https://www.facebook.com/122113911560818981/posts/122153235176818981",type:"Photo"},
+    {content:"Tuổi thơ ùa về khi triển lãm Doraemon quy mô lớn ngoài trời\u2026",month:2,pillar:"News jp",topic:"n. đời sống jp",angle:"n. đời sống jp",reach:98329,er:0.57,comments:70,shares:22,link:"https://www.facebook.com/122113911560818981/posts/122153317520818981",type:"Photo"},
+    {content:"Tên ga tàu Nhật Bản là một cái gì đó rất ba chấm...",month:3,pillar:"Fun",topic:"f. độc lạ NB",angle:"quirky things",reach:96307,er:0.54,comments:12,shares:25,link:"https://www.facebook.com/122113911560818981/posts/122154109244818981",type:"Photo"}
+  ],
+  bottom_posts: [
+    {content:"(không có nội dung)",month:1,pillar:"Other",topic:"Other",angle:"Other",reach:231,er:0.00,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/1394941281666993",type:"Photo"},
+    {content:"(không có nội dung)",month:1,pillar:"Other",topic:"Other",angle:"Other",reach:438,er:0.00,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/873299268865933",type:"Photo"},
+    {content:"(không có nội dung)",month:12,pillar:"Other",topic:"Other",angle:"Other",reach:185,er:0.00,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/4078423629086444",type:"Photo"},
+    {content:"(không có nội dung)",month:12,pillar:"Other",topic:"Other",angle:"Other",reach:116,er:1.72,comments:2,shares:0,link:"https://www.facebook.com/122113911560818981/posts/1246403767345516",type:"Photo"},
+    {content:"(không có nội dung)",month:7,pillar:"Other",topic:"Other",angle:"Other",reach:36,er:5.56,comments:1,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122128887098818981",type:"Photo"},
+    {content:"8/3 này anh gửi tặng các gái xinh vẩu cho 60% Premium & AI!",month:3,pillar:"Sale",topic:"s. chính",angle:"s. chính",reach:323,er:0.62,comments:0,shares:1,link:"https://www.facebook.com/122113911560818981/posts/122154417506818981",type:"Photo"},
+    {content:"FLASH SALE \"NGÀY RẰM\" - KICK OFF JLPT THÁNG 7 CÙNG MAZII VIP",month:3,pillar:"Sale",topic:"s. chính",angle:"s. chính",reach:193,er:1.04,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122153926838818981",type:"Photo"},
+    {content:"CHỈ CÒN 1 NGÀY - MÌNH CÓ HẸN NGÀY MAI",month:12,pillar:"Camp",topic:"c. xuyên đá",angle:"c. xuyên đá",reach:268,er:0.75,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122146132970818981",type:"Photo"},
+    {content:"\"Nhanh - Gọn - Chuẩn\" là 3 tính từ Mazii ưu tiên hàng đầu cho mảng TRA CỨU",month:3,pillar:"Product",topic:"p. tính năng",angle:"p. tính năng",reach:470,er:0.64,comments:0,shares:1,link:"https://www.facebook.com/122113911560818981/posts/122156594732818981",type:"Photo"},
+    {content:"KHÔNG THỂ NGỪNG YÊU NIHONGO / Giảm 50% Mazii AI và Premium",month:2,pillar:"Sale",topic:"s. chính",angle:"s. chính",reach:444,er:0.68,comments:0,shares:1,link:"https://www.facebook.com/122113911560818981/posts/122151247340818981",type:"Photo"},
+    {content:"CHỮ KANJI NÀY, CẬU CÓ DỊCH ĐƯỢC KHÔNG? TẶNG 50% MAZII VIP",month:2,pillar:"Sale",topic:"s. chính",angle:"s. chính",reach:512,er:0.59,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122151998810818981",type:"Photo"},
+    {content:"Rõ ràng gặp rồi nhưng quên mất... Đây là trạng thái rất thường xuyên xảy ra",month:3,pillar:"Product",topic:"p. tính năng",angle:"p. tính năng",reach:674,er:0.59,comments:2,shares:1,link:"https://www.facebook.com/122113911560818981/posts/122156275766818981",type:"Photo"},
+    {content:"ĐÓN MAZII A.I MỚI CÙNG ƯU ĐÃI KÉP ngày 23 - 24/7",month:7,pillar:"Sale",topic:"s. chính",angle:"s. chính",reach:236,er:1.69,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122129258756818981",type:"Photo"},
+    {content:"Vào app nhập mã sổ tay để có gái đứng đấy. Ngày cuối cùng tặng quà\u2026",month:11,pillar:"Sale",topic:"s. bổ trợ",angle:"s. bổ trợ",reach:307,er:1.30,comments:1,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122142480392818981",type:"Photo"},
+    {content:"NÂNG PREMIUM NGAY, TẮT QUẢNG CÁO LIỀN TAY Ưu đãi 50% Mazii AI và Premium",month:8,pillar:"Sale",topic:"s. chính",angle:"s. chính",reach:245,er:1.63,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122131088558818981",type:"Photo"},
+    {content:"Trung bình người Nhật mỗi khi đi chợ",month:11,pillar:"Useful",topic:"u. unique jp",angle:"unique jp",reach:216,er:1.85,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122146229192818981",type:"Text"},
+    {content:"MAZII TẶNG VÀNG BẠN SẴN SÀNG CHƯA!? HOT NGỰA VÀNG 24K",month:3,pillar:"Camp",topic:"c. tặng vàng",angle:"c. tặng vàng",reach:294,er:1.36,comments:0,shares:1,link:"https://www.facebook.com/122113911560818981/posts/122155430912818981",type:"Photo"},
+    {content:"Cười đầu hồng với u u u của ông cụ",month:10,pillar:"Fun",topic:"f. troll",angle:"reels hài",reach:137,er:2.92,comments:0,shares:1,link:"https://www.facebook.com/reel/2772373606427818/",type:"Reel"},
+    {content:"XE NHẬP 2025 - ĐÓN 2026 RỰC RỠ CÙNG MAZII Ưu đãi 50%",month:12,pillar:"Sale",topic:"s. chính",angle:"s. chính",reach:371,er:1.08,comments:0,shares:0,link:"https://www.facebook.com/122113911560818981/posts/122146824980818981",type:"Photo"},
+    {content:"FLASH SALE DUY NHẤT 21/10 - GIẢM 50% MAZII PREMIUM",month:10,pillar:"Sale",topic:"s. chính",angle:"s. chính",reach:498,er:1.00,comments:3,shares:1,link:"https://www.facebook.com/122113911560818981/posts/122141081840818981",type:"Photo"}
+  ]
+};
+
+// ============================================================================
+// GLOBAL HELPERS
+// ============================================================================
+const MONTH_LABELS = ['T7','T8','T9','T10','T11','T12','T1','T2','T3'];
+const COLORS = {
+  primary: '#1371E2', secondary: '#FFB700', negative: '#D9362A', positive: '#31CC66',
+  pink: '#FF9BCB', purple: '#A252D5',
+  pillar: { Fun:'#1371E2', Useful:'#FFB700', Sale:'#D9362A', Camp:'#31CC66', Engage:'#FF9BCB', Product:'#A252D5', Other:'#94a3b8', 'News jp':'#64748b' }
+};
+
+function fmt(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return (n/1000).toFixed(0) + 'K';
+  return n.toLocaleString();
+}
+
+// ============================================================================
+// TAB SWITCHING
+// ============================================================================
+function switchTab(id) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  const tabs = ['overview','pillar','time','fun','data'];
+  const idx = tabs.indexOf(id);
+  if (idx >= 0) btns[idx].classList.add('active');
+  // Lazy init charts
+  if (id === 'overview' && !window._chart1Done) { initOverviewCharts(); window._chart1Done = true; }
+  if (id === 'pillar' && !window._chart4Done) { initPillarCharts(); window._chart4Done = true; }
+  if (id === 'time' && !window._chart7Done) { initTimeCharts(); window._chart7Done = true; }
+  if (id === 'fun' && !window._chart10Done) { initFunCharts(); window._chart10Done = true; }
+  if (id === 'data' && !window._dataTableDone) { initDataTables(); window._dataTableDone = true; }
+}
+
+// ============================================================================
+// CHART 1: Monthly ER + Reach
+// ============================================================================
+function initOverviewCharts() {
+  const m = DATA.monthly;
+  new Chart(document.getElementById('chart1'), {
+    type: 'line',
+    data: {
+      labels: MONTH_LABELS,
+      datasets: [
+        {
+          label: 'Avg ER (%)',
+          data: m.map(d => d.avg_er),
+          borderColor: COLORS.primary,
+          backgroundColor: COLORS.primary,
+          borderWidth: 3,
+          pointRadius: 5,
+          pointBackgroundColor: COLORS.primary,
+          tension: 0.3,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Total Reach',
+          data: m.map(d => d.total_reach),
+          borderColor: COLORS.secondary,
+          backgroundColor: 'rgba(255,183,0,0.15)',
+          borderWidth: 2,
+          fill: true,
+          pointRadius: 4,
+          tension: 0.3,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        annotation: {
+          annotations: {
+            t11: { type:'label', xValue:4, yValue:4.23, content:'T11: ER 4.23%', font:{size:11,weight:'bold'}, color:COLORS.positive, backgroundColor:'rgba(49,204,102,0.1)', padding:4 },
+            t2: { type:'label', xValue:7, yValue:2.10, content:'T2: Viral 5.5M', font:{size:11,weight:'bold'}, color:COLORS.secondary, backgroundColor:'rgba(255,183,0,0.1)', padding:4 },
+            t3: { type:'label', xValue:8, yValue:1.78, content:'T3: ER 1.78%', font:{size:11,weight:'bold'}, color:COLORS.negative, backgroundColor:'rgba(217,54,42,0.1)', padding:4 }
+          }
+        },
+        legend: { position: 'top', labels: { font: { family: "'Montserrat'" } } }
+      },
+      scales: {
+        y: { type:'linear', position:'left', title:{display:true,text:'Avg ER (%)',font:{family:"'Montserrat'",weight:'bold'}}, grid:{color:'#e2e8f0'}, min:0, max:5 },
+        y1: { type:'linear', position:'right', title:{display:true,text:'Total Reach',font:{family:"'Montserrat'",weight:'bold'}}, grid:{drawOnChartArea:false}, ticks:{ callback: v => fmt(v) } },
+        x: { grid:{color:'#e2e8f0'}, ticks:{font:{family:"'Montserrat'"}} }
+      }
+    }
+  });
+
+  // Chart 2: Pillar vs Target (grouped bar)
+  const pvt = DATA.pillar_vs_target;
+  new Chart(document.getElementById('chart2'), {
+    type: 'bar',
+    data: {
+      labels: pvt.map(d => d.group),
+      datasets: [
+        {
+          label: 'Mục tiêu (%)',
+          data: pvt.map(d => d.target),
+          backgroundColor: 'rgba(19,113,226,0.15)',
+          borderColor: COLORS.primary,
+          borderWidth: 2,
+          borderRadius: 6
+        },
+        {
+          label: 'Thực tế (%)',
+          data: pvt.map(d => d.actual),
+          backgroundColor: pvt.map(d => {
+            const gap = d.actual - d.target;
+            if (d.group === 'Engagement') return COLORS.negative;
+            if (gap > 3) return COLORS.secondary;
+            return COLORS.positive;
+          }),
+          borderWidth: 0,
+          borderRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        annotation: {
+          annotations: {
+            engageGap: { type:'label', xValue:1, yValue:16, content:['Gap: -17.7%'], font:{size:12,weight:'bold'}, color:COLORS.negative, backgroundColor:'rgba(217,54,42,0.08)', padding:6 }
+          }
+        },
+        legend: { position: 'top', labels: { font: { family: "'Montserrat'" } } }
+      },
+      scales: {
+        y: { beginAtZero:true, title:{display:true,text:'% tổng bài',font:{family:"'Montserrat'",weight:'bold'}}, grid:{color:'#e2e8f0'} },
+        x: { grid:{display:false}, ticks:{font:{family:"'Montserrat'",weight:'600'}} }
+      }
+    }
+  });
+
+  // Chart 3: Engage % vs Page ER
+  new Chart(document.getElementById('chart3'), {
+    type: 'bar',
+    data: {
+      labels: MONTH_LABELS,
+      datasets: [
+        {
+          label: 'Engage % (bài)',
+          data: m.map(d => d.engage_pct),
+          backgroundColor: 'rgba(255,155,203,0.6)',
+          borderColor: COLORS.pink,
+          borderWidth: 1,
+          borderRadius: 6,
+          yAxisID: 'y',
+          order: 2
+        },
+        {
+          label: 'Page ER (%)',
+          data: m.map(d => d.avg_er),
+          type: 'line',
+          borderColor: COLORS.primary,
+          backgroundColor: COLORS.primary,
+          borderWidth: 3,
+          pointRadius: 5,
+          tension: 0.3,
+          yAxisID: 'y1',
+          order: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        annotation: {
+          annotations: {
+            ann1: { type:'label', xValue:4, yValue:20, content:'T11: Engage 20%', font:{size:11,weight:'bold'}, color:COLORS.positive },
+            ann2: { type:'label', xValue:6, yValue:2.8, content:'T1: Engage 2.8%', font:{size:11,weight:'bold'}, color:COLORS.negative, yScaleID:'y1' }
+          }
+        },
+        legend: { position: 'top', labels: { font: { family: "'Montserrat'" } } }
+      },
+      scales: {
+        y: { type:'linear', position:'left', title:{display:true,text:'Engage %',font:{family:"'Montserrat'",weight:'bold'}}, grid:{color:'#e2e8f0'}, min:0 },
+        y1: { type:'linear', position:'right', title:{display:true,text:'Page ER (%)',font:{family:"'Montserrat'",weight:'bold'}}, grid:{drawOnChartArea:false}, min:0, max:5 },
+        x: { grid:{color:'#e2e8f0'} }
+      }
+    }
+  });
+}
+
+// ============================================================================
+// PILLAR CHARTS
+// ============================================================================
+function initPillarCharts() {
+  // Chart 4: Horizontal bar sorted by ER
+  const sorted = [...DATA.pillars].sort((a,b) => b.avg_er - a.avg_er);
+  new Chart(document.getElementById('chart4'), {
+    type: 'bar',
+    data: {
+      labels: sorted.map(d => d.name),
+      datasets: [{
+        label: 'Avg ER (%)',
+        data: sorted.map(d => d.avg_er),
+        backgroundColor: sorted.map(d => COLORS.pillar[d.name] || '#94a3b8'),
+        borderRadius: 6,
+        borderWidth: 0
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        annotation: {
+          annotations: {
+            avgLine: { type:'line', xMin:2.51, xMax:2.51, borderColor:COLORS.negative, borderWidth:2, borderDash:[6,3],
+              label: { display:true, content:'Avg 2.51%', position:'start', font:{size:11,weight:'bold'}, color:COLORS.negative, backgroundColor:'rgba(217,54,42,0.08)' }
+            }
+          }
+        },
+        legend: { display: false }
+      },
+      scales: {
+        x: { beginAtZero:true, title:{display:true,text:'Avg ER (%)',font:{family:"'Montserrat'",weight:'bold'}}, grid:{color:'#e2e8f0'} },
+        y: { grid:{display:false}, ticks:{font:{family:"'Montserrat'",weight:'600',size:13}} }
+      }
+    }
+  });
+
+  // Chart 5: Reach contribution (doughnut)
+  const reachTotal = DATA.pillars.reduce((s,d) => s + d.total_reach, 0);
+  new Chart(document.getElementById('chart5'), {
+    type: 'doughnut',
+    data: {
+      labels: DATA.pillars.map(d => d.name),
+      datasets: [{
+        data: DATA.pillars.map(d => d.total_reach),
+        backgroundColor: DATA.pillars.map(d => COLORS.pillar[d.name] || '#94a3b8'),
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'right', labels: { font: { family: "'Montserrat'", size: 12 }, generateLabels: function(chart) {
+          const ds = chart.data.datasets[0];
+          return chart.data.labels.map((l,i) => ({
+            text: l + ' (' + (ds.data[i]/reachTotal*100).toFixed(1) + '%)',
+            fillStyle: ds.backgroundColor[i],
+            strokeStyle: '#fff',
+            lineWidth: 1,
+            index: i
+          }));
+        }}},
+        tooltip: { callbacks: { label: ctx => ctx.label + ': ' + fmt(ctx.parsed) + ' (' + (ctx.parsed/reachTotal*100).toFixed(1) + '%)' } }
+      }
+    }
+  });
+
+  // Chart 6: Pillar ER by Quarter
+  const pillarsToShow = ['Fun','Useful','Sale','Camp','Engage','Product'];
+  const quarters = ['Q3/2025','Q4/2025','Q1/2026'];
+  const datasets6 = pillarsToShow.map(p => ({
+    label: p,
+    data: quarters.map(q => {
+      const found = DATA.pillar_quarterly.find(d => d.pillar === p && d.quarter === q);
+      return found ? found.avg_er : 0;
+    }),
+    backgroundColor: COLORS.pillar[p],
+    borderRadius: 4,
+    borderWidth: 0
+  }));
+  new Chart(document.getElementById('chart6'), {
+    type: 'bar',
+    data: { labels: quarters, datasets: datasets6 },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top', labels: { font: { family: "'Montserrat'" } } } },
+      scales: {
+        y: { beginAtZero:true, title:{display:true,text:'Avg ER (%)',font:{family:"'Montserrat'",weight:'bold'}}, grid:{color:'#e2e8f0'} },
+        x: { grid:{display:false}, ticks:{font:{family:"'Montserrat'",weight:'600'}} }
+      }
+    }
+  });
+
+  // Topic Table
+  const tbody = document.getElementById('topicTableBody');
+  DATA.topics.forEach(t => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${t.pillar}</td><td>${t.topic}</td><td>${t.count}</td><td>${t.avg_reach.toLocaleString()}</td><td>${t.avg_er.toFixed(2)}%</td><td>${t.comments}</td><td>${t.shares}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ============================================================================
+// TIME CHARTS
+// ============================================================================
+function initTimeCharts() {
+  // Chart 7: Monthly Posts by Pillar (stacked)
+  const pillarsStack = ['Fun','Useful','Sale','Camp','Engage','Product','Other'];
+  const months = [7,8,9,10,11,12,1,2,3];
+  const datasets7 = pillarsStack.map(p => ({
+    label: p,
+    data: months.map(m => {
+      const found = DATA.pillar_mix_monthly.find(d => d.month === m && d.pillar === p);
+      return found ? found.count : 0;
+    }),
+    backgroundColor: COLORS.pillar[p] || '#94a3b8',
+    borderWidth: 0,
+    borderRadius: 2
+  }));
+  new Chart(document.getElementById('chart7'), {
+    type: 'bar',
+    data: { labels: MONTH_LABELS, datasets: datasets7 },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'top', labels: { font: { family: "'Montserrat'" } } } },
+      scales: {
+        x: { stacked: true, grid:{display:false} },
+        y: { stacked: true, title:{display:true,text:'Số bài',font:{family:"'Montserrat'",weight:'bold'}}, grid:{color:'#e2e8f0'} }
+      }
+    }
+  });
+
+  // Chart 8: Monthly Avg ER with annotations
+  const m = DATA.monthly;
+  new Chart(document.getElementById('chart8'), {
+    type: 'line',
+    data: {
+      labels: MONTH_LABELS,
+      datasets: [{
+        label: 'Avg ER (%)',
+        data: m.map(d => d.avg_er),
+        borderColor: COLORS.primary,
+        backgroundColor: 'rgba(19,113,226,0.08)',
+        borderWidth: 3,
+        pointRadius: 6,
+        pointBackgroundColor: m.map(d => {
+          if (d.avg_er >= 4) return COLORS.positive;
+          if (d.avg_er < 2) return COLORS.negative;
+          return COLORS.primary;
+        }),
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        annotation: {
+          annotations: {
+            jlpt7: { type:'box', xMin:-0.3, xMax:0.3, backgroundColor:'rgba(19,113,226,0.05)', borderColor:COLORS.primary, borderWidth:1, borderDash:[4,4],
+              label:{display:true,content:'JLPT T7',position:'start',font:{size:10}} },
+            jlpt12: { type:'box', xMin:4.7, xMax:5.3, backgroundColor:'rgba(19,113,226,0.05)', borderColor:COLORS.primary, borderWidth:1, borderDash:[4,4],
+              label:{display:true,content:'JLPT T12',position:'start',font:{size:10}} },
+            writer: { type:'box', xMin:1.7, xMax:3.3, backgroundColor:'rgba(255,183,0,0.05)', borderColor:COLORS.secondary, borderWidth:1, borderDash:[4,4],
+              label:{display:true,content:'Writer thay đổi',position:'start',font:{size:10},color:COLORS.secondary} },
+            peak: { type:'point', xValue:4, yValue:4.23, backgroundColor:COLORS.positive, radius:8, borderColor:'#fff', borderWidth:2 },
+            low: { type:'point', xValue:8, yValue:1.78, backgroundColor:COLORS.negative, radius:8, borderColor:'#fff', borderWidth:2 }
+          }
+        },
+        legend: { display: false }
+      },
+      scales: {
+        y: { beginAtZero:true, max:5, title:{display:true,text:'Avg ER (%)',font:{family:"'Montserrat'",weight:'bold'}}, grid:{color:'#e2e8f0'} },
+        x: { grid:{color:'#e2e8f0'}, ticks:{font:{family:"'Montserrat'",weight:'600'}} }
+      }
+    }
+  });
+}
+
+// ============================================================================
+// FUN CHARTS
+// ============================================================================
+function initFunCharts() {
+  // Chart 10: Fun Angles by Avg Reach (horizontal)
+  const sorted = [...DATA.fun_angles].sort((a,b) => b.avg_reach - a.avg_reach);
+  const barColors10 = sorted.map((d,i) => {
+    if (i < 2) return COLORS.positive;
+    if (i >= sorted.length - 2) return COLORS.negative;
+    return COLORS.primary;
+  });
+  new Chart(document.getElementById('chart10'), {
+    type: 'bar',
+    data: {
+      labels: sorted.map(d => d.angle),
+      datasets: [{
+        label: 'Avg Reach',
+        data: sorted.map(d => d.avg_reach),
+        backgroundColor: barColors10,
+        borderRadius: 6,
+        borderWidth: 0
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { afterLabel: ctx => {
+          const d = sorted[ctx.dataIndex];
+          return 'ER: ' + d.avg_er.toFixed(2) + '% | Viral rate: ' + d.viral_rate + '%';
+        }}}
+      },
+      scales: {
+        x: { beginAtZero:true, title:{display:true,text:'Avg Reach',font:{family:"'Montserrat'",weight:'bold'}}, ticks:{ callback: v => fmt(v) }, grid:{color:'#e2e8f0'} },
+        y: { grid:{display:false}, ticks:{font:{family:"'Montserrat'",weight:'600',size:12}} }
+      }
+    }
+  });
+
+  // Chart 11: Fun Reach Distribution (doughnut)
+  const funReachTotal = DATA.fun_angles.reduce((s,d) => s + d.total_reach, 0);
+  const angleColors = [COLORS.positive, COLORS.pink, COLORS.secondary, COLORS.primary, '#6366f1', COLORS.negative, COLORS.purple, '#94a3b8', '#64748b'];
+  new Chart(document.getElementById('chart11'), {
+    type: 'doughnut',
+    data: {
+      labels: DATA.fun_angles.map(d => d.angle),
+      datasets: [{
+        data: DATA.fun_angles.map(d => d.total_reach),
+        backgroundColor: angleColors,
+        borderWidth: 2,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'right', labels: { font: { family: "'Montserrat'", size: 11 }, generateLabels: function(chart) {
+          const ds = chart.data.datasets[0];
+          return chart.data.labels.map((l,i) => ({
+            text: l + ' (' + (ds.data[i]/funReachTotal*100).toFixed(1) + '%)',
+            fillStyle: ds.backgroundColor[i],
+            strokeStyle: '#fff', lineWidth: 1, index: i
+          }));
+        }}},
+        tooltip: { callbacks: { label: ctx => ctx.label + ': ' + fmt(ctx.parsed) + ' (' + (ctx.parsed/funReachTotal*100).toFixed(1) + '%)' } }
+      }
+    }
+  });
+
+  // Chart 12: Content Decay (multi-line)
+  const decayKeys = Object.keys(DATA.er_decay);
+  const decayColors = { 'inspire':COLORS.positive, 'e. minigame':COLORS.primary, 'troll ngôn ngữ':COLORS.negative, 'troll bản thân':'#7f1d1d', 'quirky things':COLORS.secondary };
+  const decayDash = { 'troll bản thân': [6,3] };
+  new Chart(document.getElementById('chart12'), {
+    type: 'line',
+    data: {
+      labels: ['Q3/2025','Q4/2025','Q1/2026'],
+      datasets: decayKeys.map(k => ({
+        label: k,
+        data: DATA.er_decay[k].map(d => d.avg_er),
+        borderColor: decayColors[k] || '#94a3b8',
+        backgroundColor: decayColors[k] || '#94a3b8',
+        borderWidth: 3,
+        borderDash: decayDash[k] || [],
+        pointRadius: 6,
+        pointBackgroundColor: decayColors[k] || '#94a3b8',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        tension: 0.3
+      }))
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        annotation: {
+          annotations: {
+            inspireLabel: { type:'label', xValue:2, yValue:3.5, content:'Evergreen', font:{size:11,weight:'bold'}, color:COLORS.positive },
+            trollLabel: { type:'label', xValue:2, yValue:0.8, content:'Fastest decay', font:{size:11,weight:'bold'}, color:'#7f1d1d' }
+          }
+        },
+        legend: { position: 'top', labels: { font: { family: "'Montserrat'" } } }
+      },
+      scales: {
+        y: { beginAtZero:true, title:{display:true,text:'Avg ER (%)',font:{family:"'Montserrat'",weight:'bold'}}, grid:{color:'#e2e8f0'} },
+        x: { grid:{color:'#e2e8f0'}, ticks:{font:{family:"'Montserrat'",weight:'600'}} }
+      }
+    }
+  });
+
+  // Viral Table
+  const vtbody = document.getElementById('viralTableBody');
+  [...DATA.fun_angles].sort((a,b) => b.viral_rate - a.viral_rate).forEach(d => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${d.angle}</td><td>${d.count}</td><td>${d.avg_reach.toLocaleString()}</td><td>${d.avg_er.toFixed(2)}%</td><td>${d.viral_10k}</td><td>${d.viral_100k}</td><td>${d.viral_rate}%</td>`;
+    vtbody.appendChild(tr);
+  });
+}
+
+// ============================================================================
+// DATA TABLES (Tab 5)
+// ============================================================================
+function initDataTables() {
+  populatePostTable('topPostsBody', DATA.top_posts, 'row-top');
+  populatePostTable('bottomPostsBody', DATA.bottom_posts, 'row-bottom');
+  populateFilters();
+}
+
+function populatePostTable(tbodyId, posts, rowClass) {
+  const tbody = document.getElementById(tbodyId);
+  tbody.innerHTML = '';
+  posts.forEach((p, i) => {
+    const tr = document.createElement('tr');
+    tr.className = rowClass;
+    tr.setAttribute('data-pillar', p.pillar);
+    tr.setAttribute('data-month', p.month);
+    tr.setAttribute('data-content', (p.content || '').toLowerCase());
+    const monthLabel = 'T' + p.month;
+    tr.innerHTML = `<td>${i+1}</td><td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${(p.content||'').replace(/"/g,'&quot;')}">${p.content||'N/A'}</td><td>${monthLabel}</td><td>${p.pillar}</td><td>${p.topic}</td><td>${p.angle}</td><td>${p.reach.toLocaleString()}</td><td>${p.er.toFixed(2)}%</td><td>${p.comments}</td><td>${p.shares}</td><td>${p.type}</td><td><a class="btn-link" href="${p.link}" target="_blank" rel="noopener">Xem bài</a></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function populateFilters() {
+  const pillars = [...new Set([...DATA.top_posts, ...DATA.bottom_posts].map(p => p.pillar))].sort();
+  const months = [...new Set([...DATA.top_posts, ...DATA.bottom_posts].map(p => p.month))].sort((a,b) => {
+    const order = [7,8,9,10,11,12,1,2,3];
+    return order.indexOf(a) - order.indexOf(b);
+  });
+  ['filterPillarTop','filterPillarBottom'].forEach(id => {
+    const sel = document.getElementById(id);
+    pillars.forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; sel.appendChild(o); });
+  });
+  ['filterMonthTop','filterMonthBottom'].forEach(id => {
+    const sel = document.getElementById(id);
+    months.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = 'T' + m; sel.appendChild(o); });
+  });
+}
+
+function filterTopTable() { filterPostTable('topPostsBody', 'searchTop', 'filterPillarTop', 'filterMonthTop'); }
+function filterBottomTable() { filterPostTable('bottomPostsBody', 'searchBottom', 'filterPillarBottom', 'filterMonthBottom'); }
+
+function filterPostTable(tbodyId, searchId, pillarId, monthId) {
+  const search = document.getElementById(searchId).value.toLowerCase();
+  const pillar = document.getElementById(pillarId).value;
+  const month = document.getElementById(monthId).value;
+  const rows = document.getElementById(tbodyId).querySelectorAll('tr');
+  rows.forEach(tr => {
+    const matchSearch = !search || tr.getAttribute('data-content').includes(search);
+    const matchPillar = !pillar || tr.getAttribute('data-pillar') === pillar;
+    const matchMonth = !month || tr.getAttribute('data-month') === month;
+    tr.style.display = (matchSearch && matchPillar && matchMonth) ? '' : 'none';
+  });
+}
+
+// ============================================================================
+// SORT TABLE
+// ============================================================================
+function sortTable(tableId, colIdx) {
+  const table = document.getElementById(tableId);
+  const tbody = table.querySelector('tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const key = tableId + '_' + colIdx;
+  window._sortDirs = window._sortDirs || {};
+  window._sortDirs[key] = !window._sortDirs[key];
+  const asc = window._sortDirs[key];
+  rows.sort((a, b) => {
+    let va = a.cells[colIdx].textContent.trim().replace(/[,%]/g, '');
+    let vb = b.cells[colIdx].textContent.trim().replace(/[,%]/g, '');
+    const na = parseFloat(va), nb = parseFloat(vb);
+    if (!isNaN(na) && !isNaN(nb)) return asc ? na - nb : nb - na;
+    return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+// ============================================================================
+// COPY TABLE
+// ============================================================================
+function copyTable(tableId) {
+  const table = document.getElementById(tableId);
+  const rows = table.querySelectorAll('tr');
+  let text = '';
+  rows.forEach(tr => {
+    if (tr.style.display === 'none') return;
+    const cells = Array.from(tr.querySelectorAll('th, td'));
+    text += cells.map(c => c.textContent.trim()).join('\t') + '\n';
+  });
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = table.parentElement.parentElement.querySelector('.btn-copy');
+    if (btn) { const orig = btn.textContent; btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = orig, 1500); }
+  });
+}
+
+// ============================================================================
+// INIT
+// ============================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  initOverviewCharts();
+  window._chart1Done = true;
+});
+</script>
+</body>
+</html>

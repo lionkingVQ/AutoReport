@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASO Android — Organic & Screenshot Audit Q1/2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{
+  --blue:#1371E2;--blue-light:#e7f1fc;--blue-mid:#76adee;--blue-dark:#0b54c0;
+  --red:#D9362A;--red-light:#fbebea;
+  --green:#31CC66;--green-light:#eafaf0;
+  --yellow:#FFB700;--yellow-light:#fff8e6;
+  --purple:#A252D5;--pink:#FF52A5;
+  --black:#1B1B1A;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;--gray-300:#cbd5e1;--gray-400:#94a3b8;--gray-500:#64748b;--gray-600:#475569;--gray-700:#334155;--gray-800:#1e293b;
+  --white:#ffffff;
+  --radius:12px;--radius-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Montserrat',sans-serif;background:var(--gray-50);color:var(--gray-800);line-height:1.6;}
+.container{max-width:1400px;margin:0 auto;padding:20px;}
+
+/* Header */
+.header{background:linear-gradient(135deg,var(--blue),var(--blue-dark));color:white;padding:32px 40px;border-radius:var(--radius);margin-bottom:24px;position:relative;overflow:hidden;}
+.header::after{content:'';position:absolute;top:-50%;right:-10%;width:400px;height:400px;background:rgba(255,255,255,0.05);border-radius:50%;}
+.header h1{font-size:28px;font-weight:800;margin-bottom:4px;}
+.header .subtitle{font-size:15px;opacity:0.85;font-weight:500;}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px;font-size:12px;}
+.meta-item{background:rgba(255,255,255,0.12);padding:8px 12px;border-radius:var(--radius-sm);}
+.meta-item strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;opacity:0.7;margin-bottom:2px;}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(--white);padding:6px;border-radius:var(--radius);margin-bottom:20px;overflow-x:auto;box-shadow:0 1px 3px rgba(0,0,0,0.08);}
+.tab{padding:10px 18px;border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:600;color:var(--gray-500);cursor:pointer;border-radius:var(--radius-sm);white-space:nowrap;transition:all .2s;}
+.tab:hover{background:var(--gray-100);color:var(--gray-700);}
+.tab.active{background:var(--blue);color:white;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* KPI Cards */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;}
+.kpi{background:var(--white);padding:20px;border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,0.06);border-left:4px solid var(--blue);}
+.kpi.negative{border-left-color:var(--red);}
+.kpi.positive{border-left-color:var(--green);}
+.kpi.warning{border-left-color:var(--yellow);}
+.kpi .label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--gray-500);margin-bottom:6px;}
+.kpi .value{font-size:28px;font-weight:800;color:var(--gray-800);}
+.kpi .change{font-size:13px;font-weight:600;margin-top:4px;}
+.kpi .change.down{color:var(--red);}
+.kpi .change.up{color:var(--green);}
+.kpi .detail{font-size:11px;color:var(--gray-400);margin-top:4px;}
+
+/* Cards / Sections */
+.card{background:var(--white);padding:24px;border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,0.06);margin-bottom:20px;}
+.card h3{font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:4px;}
+.card .card-desc{font-size:13px;color:var(--gray-500);margin-bottom:16px;}
+.chart-container{position:relative;width:100%;max-height:400px;}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.chart-row.three{grid-template-columns:1fr 1fr 1fr;}
+.narrative{background:var(--gray-50);border-left:3px solid var(--blue);padding:12px 16px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-top:16px;font-size:13px;color:var(--gray-600);}
+.narrative strong{color:var(--gray-800);}
+
+/* Tables */
+.data-table{width:100%;border-collapse:collapse;font-size:13px;}
+.data-table th{background:var(--gray-100);padding:10px 12px;text-align:left;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:0.3px;color:var(--gray-600);border-bottom:2px solid var(--gray-200);}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--gray-100);}
+.data-table tr:hover{background:var(--blue-light);}
+.data-table .num{text-align:right;font-variant-numeric:tabular-nums;}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;}
+.badge.p0{background:var(--red-light);color:var(--red);}
+.badge.p1{background:var(--yellow-light);color:#b38000;}
+.badge.p2{background:var(--green-light);color:#228f47;}
+.badge.issue{background:#fef2f2;color:var(--red);font-size:10px;margin:2px;}
+
+/* Screenshot Audit */
+.ss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:20px;}
+.ss-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:20px;position:relative;}
+.ss-card .market-flag{font-size:20px;position:absolute;top:12px;right:16px;}
+.ss-card h4{font-size:15px;font-weight:700;margin-bottom:4px;}
+.ss-card .cr-info{font-size:12px;color:var(--gray-500);margin-bottom:12px;}
+.issue-list{list-style:none;padding:0;}
+.issue-list li{padding:4px 0;font-size:12px;display:flex;align-items:flex-start;gap:6px;}
+.issue-list li::before{content:'⚠';font-size:11px;flex-shrink:0;}
+.issue-list li.ok::before{content:'✓';color:var(--green);}
+.score-bar{height:8px;background:var(--gray-200);border-radius:4px;margin-top:8px;overflow:hidden;}
+.score-bar .fill{height:100%;border-radius:4px;transition:width .5s;}
+
+/* Priority Matrix */
+.matrix-visual{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;height:300px;margin:20px 0;border-radius:var(--radius);overflow:hidden;}
+.matrix-cell{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:16px;text-align:center;}
+.matrix-cell.q1{background:#fef2f2;}
+.matrix-cell.q2{background:#fff7ed;}
+.matrix-cell.q3{background:var(--blue-light);}
+.matrix-cell.q4{background:var(--green-light);}
+.matrix-cell .market-tag{font-size:18px;font-weight:800;margin-bottom:4px;}
+.matrix-cell .cell-label{font-size:10px;font-weight:600;text-transform:uppercase;color:var(--gray-400);letter-spacing:0.5px;}
+
+@media(max-width:768px){
+  .chart-row,.chart-row.three{grid-template-columns:1fr;}
+  .ss-grid{grid-template-columns:1fr;}
+  .kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .tabs{flex-wrap:wrap;}
+  .header h1{font-size:22px;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- HEADER -->
+<div class="header">
+  <h1>ASO Android — Organic & Screenshot Audit</h1>
+  <div class="subtitle">Play Console Store Performance + Screenshot Quality tất cả thị trường</div>
+  <div class="meta-grid">
+    <div class="meta-item"><strong>Report Date</strong>15/04/2026</div>
+    <div class="meta-item"><strong>Period</strong>Q1/2025 → Q1/2026 (15 tháng)</div>
+    <div class="meta-item"><strong>Nguồn</strong>Play Console Store Daily, Keyword Total</div>
+    <div class="meta-item"><strong>Cấp độ</strong>Deep Dive</div>
+    <div class="meta-item"><strong>Yêu cầu bởi</strong>UA - TrungDT</div>
+    <div class="meta-item"><strong>Thực hiện</strong>Visualizer + ASO Specialist</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="showTab('overview')">Tổng quan</button>
+  <button class="tab" onclick="showTab('trends')">Trend 15 tháng</button>
+  <button class="tab" onclick="showTab('yoy')">YoY & PoP</button>
+  <button class="tab" onclick="showTab('cr')">CR vs Peer</button>
+  <button class="tab" onclick="showTab('keywords')">Keywords</button>
+  <button class="tab" onclick="showTab('screenshots')">Screenshot Audit</button>
+  <button class="tab" onclick="showTab('priority')">Priority & Actions</button>
+</div>
+
+<!-- ============ TAB: OVERVIEW ============ -->
+<div id="overview" class="tab-content active">
+
+<div class="kpi-grid">
+  <div class="kpi negative">
+    <div class="label">Total Installs Q1/2026</div>
+    <div class="value">125.228</div>
+    <div class="change down">−39,2% YoY</div>
+    <div class="detail">vs 206.112 Q1/2025</div>
+  </div>
+  <div class="kpi negative">
+    <div class="label">Total Visitors Q1/2026</div>
+    <div class="value">458.029</div>
+    <div class="change down">−38,2% YoY</div>
+    <div class="detail">vs 741.214 Q1/2025</div>
+  </div>
+  <div class="kpi warning">
+    <div class="label">CR Q1/2026</div>
+    <div class="value">27,3%</div>
+    <div class="change down">−0,5pp YoY</div>
+    <div class="detail">Peer avg: 44,5% (gap −17pp)</div>
+  </div>
+  <div class="kpi positive">
+    <div class="label">Best CR Market</div>
+    <div class="value">VN 37,8%</div>
+    <div class="change up">+3,1pp YoY</div>
+    <div class="detail">Gap chỉ −4pp vs peer</div>
+  </div>
+  <div class="kpi negative">
+    <div class="label">Worst CR Market</div>
+    <div class="value">US 21,0%</div>
+    <div class="change down">−7,9pp YoY</div>
+    <div class="detail">Gap −29pp vs peer</div>
+  </div>
+  <div class="kpi warning">
+    <div class="label">Screenshot Bugs</div>
+    <div class="value">3 markets</div>
+    <div class="change down">Caption trùng/sai</div>
+    <div class="detail">JP, TW, VN — lỗi hệ thống</div>
+  </div>
+</div>
+
+<!-- Market Comparison -->
+<div class="card">
+  <h3>Q1/2026 — So sánh giữa các thị trường</h3>
+  <div class="card-desc">Visitors, Installs, CR per market (Play Console Store = first-install only)</div>
+  <div class="chart-container" style="max-height:350px;">
+    <canvas id="overviewMarketChart"></canvas>
+  </div>
+  <div class="narrative">
+    <strong>ID chiếm 55% tổng Visitors</strong> nhưng CR chỉ 25,7% — thấp thứ 2 sau US. VN tuy volume nhỏ hơn nhưng CR 37,8% — gần peer nhất trong tất cả market.
+  </div>
+</div>
+
+<!-- CR Gap Overview -->
+<div class="card">
+  <h3>CR Gap vs Peer — Cơ hội cải thiện</h3>
+  <div class="card-desc">Khoảng cách giữa CR Mazii và trung bình peer trên Play Store</div>
+  <div class="chart-container" style="max-height:300px;">
+    <canvas id="overviewCRGapChart"></canvas>
+  </div>
+  <div class="narrative">
+    Nếu đóng được 50% CR gap, ước tính Install tăng thêm: <strong>JP +4.700, ID +11.200, TW +2.800, US +700</strong> per quarter — tổng cộng ~19.400 installs/quý chỉ bằng tối ưu listing.
+  </div>
+</div>
+
+</div>
+
+<!-- ============ TAB: TRENDS ============ -->
+<div id="trends" class="tab-content">
+
+<div class="chart-row">
+  <div class="card">
+    <h3>JP — Visitors & Installs</h3>
+    <div class="chart-container"><canvas id="trendJP"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>TW — Visitors & Installs</h3>
+    <div class="chart-container"><canvas id="trendTW"></canvas></div>
+  </div>
+</div>
+<div class="chart-row">
+  <div class="card">
+    <h3>VN — Visitors & Installs</h3>
+    <div class="chart-container"><canvas id="trendVN"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>ID — Visitors & Installs</h3>
+    <div class="chart-container"><canvas id="trendID"></canvas></div>
+  </div>
+</div>
+<div class="chart-row">
+  <div class="card">
+    <h3>US — Visitors & Installs</h3>
+    <div class="chart-container"><canvas id="trendUS"></canvas></div>
+  </div>
+  <div class="card">
+    <h3>Total — All Markets</h3>
+    <div class="chart-container"><canvas id="trendTotal"></canvas></div>
+  </div>
+</div>
+
+<div class="narrative">
+  <strong>Pattern chung:</strong> Hầu hết market đạt peak giữa 2025 (T5-T7) rồi giảm dần H2/2025. Q1/2026 hồi phục nhẹ (T1→T2) nhưng T3 thường giảm lại. <strong>VN là ngoại lệ</strong> — Install T3/2026 tăng +12% PoP (daily avg) khi các market khác giảm. <strong>JP T12/2025 rơi sâu</strong> (13K visitors — thấp nhất 15 tháng), có thể do cuối năm + nghỉ lễ.
+</div>
+
+</div>
+
+<!-- ============ TAB: YoY & PoP ============ -->
+<div id="yoy" class="tab-content">
+
+<div class="card">
+  <h3>YoY — Q1/2026 vs Q1/2025</h3>
+  <div class="card-desc">So sánh cùng kỳ năm trước (cùng 90 ngày)</div>
+  <div class="chart-container" style="max-height:350px;">
+    <canvas id="yoyChart"></canvas>
+  </div>
+  <div class="narrative">
+    Tất cả market giảm YoY. <strong>US giảm nặng nhất</strong> (−76% Install) — organic gần như biến mất. <strong>ID giảm Install (−30%) nhiều hơn Visitors (−18%)</strong> cho thấy CR sụt — listing không convert user đến trang.
+  </div>
+</div>
+
+<div class="card">
+  <h3>YoY — T3/2026 vs T3/2025 (cùng 31 ngày)</h3>
+  <div class="card-desc">So sánh chi tiết tháng 3 giữa hai năm</div>
+  <div class="chart-container" style="max-height:300px;">
+    <canvas id="yoyT3Chart"></canvas>
+  </div>
+</div>
+
+<div class="card">
+  <h3>PoP — T3 vs T2/2026 (daily average, normalized)</h3>
+  <div class="card-desc">T3 31d vs T2 28d → so daily average để fair</div>
+  <div class="chart-container" style="max-height:300px;">
+    <canvas id="popChart"></canvas>
+  </div>
+  <div class="narrative">
+    <strong>VN: Install daily tăng +12%</strong> từ T2→T3 — momentum tốt. <strong>ID: Install daily giảm −19%</strong> trong khi Visitors chỉ giảm −2% → CR sụt 4,5pp trong 1 tháng.
+  </div>
+</div>
+
+</div>
+
+<!-- ============ TAB: CR vs Peer ============ -->
+<div id="cr" class="tab-content">
+
+<div class="card">
+  <h3>CR vs Peer CR — Trend 15 tháng</h3>
+  <div class="card-desc">CR Mazii (solid) vs Peer avg (dashed) per market</div>
+  <div class="chart-row">
+    <div class="chart-container"><canvas id="crJP"></canvas></div>
+    <div class="chart-container"><canvas id="crTW"></canvas></div>
+  </div>
+  <div class="chart-row" style="margin-top:20px;">
+    <div class="chart-container"><canvas id="crVN"></canvas></div>
+    <div class="chart-container"><canvas id="crID"></canvas></div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>CR Gap Waterfall — T3/2026</h3>
+  <div class="card-desc">Khoảng cách CR so với peer (pp) — càng gần 0 càng tốt</div>
+  <div class="chart-container" style="max-height:300px;">
+    <canvas id="crGapWaterfall"></canvas>
+  </div>
+  <div class="narrative">
+    <strong>VN (−3pp)</strong> gần peer nhất — listing đang hoạt động tốt. <strong>US (−29pp)</strong> và <strong>JP (−27pp)</strong> cần redesign. Lưu ý: Peer CR trên Android cao (~50% tại JP/TW/US) — peer apps có screenshots tốt hơn đáng kể.
+  </div>
+</div>
+
+<!-- Monthly CR Table -->
+<div class="card">
+  <h3>CR Monthly Q1/2026 — Xu hướng ngắn hạn</h3>
+  <table class="data-table">
+    <thead><tr><th>Market</th><th class="num">CR T1</th><th class="num">CR T2</th><th class="num">CR T3</th><th class="num">Trend</th><th class="num">Peer T3</th><th class="num">Gap T3</th></tr></thead>
+    <tbody>
+      <tr><td>JP</td><td class="num">25,89%</td><td class="num">24,87%</td><td class="num">22,97%</td><td class="num" style="color:var(--red);">↓ giảm dần</td><td class="num">49,78%</td><td class="num" style="color:var(--red);">−26,8pp</td></tr>
+      <tr><td>TW</td><td class="num">31,53%</td><td class="num">32,87%</td><td class="num">30,24%</td><td class="num" style="color:var(--yellow);">~ dao động</td><td class="num">49,95%</td><td class="num" style="color:var(--red);">−19,7pp</td></tr>
+      <tr><td>VN</td><td class="num">37,38%</td><td class="num">35,63%</td><td class="num">40,17%</td><td class="num" style="color:var(--green);">↑ T3 hồi</td><td class="num">43,31%</td><td class="num" style="color:var(--green);">−3,1pp</td></tr>
+      <tr><td>ID</td><td class="num">27,90%</td><td class="num">27,02%</td><td class="num">22,52%</td><td class="num" style="color:var(--red);">↓↓ sụt</td><td class="num">39,13%</td><td class="num" style="color:var(--red);">−16,6pp</td></tr>
+      <tr><td>US</td><td class="num">21,21%</td><td class="num">21,41%</td><td class="num">20,56%</td><td class="num" style="color:var(--yellow);">~ flat thấp</td><td class="num">50,00%</td><td class="num" style="color:var(--red);">−29,4pp</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+<!-- ============ TAB: KEYWORDS ============ -->
+<div id="keywords" class="tab-content">
+
+<div class="card">
+  <h3>Brand vs Generic Keyword — Visitors & Installs (toàn kỳ)</h3>
+  <div class="card-desc">Phân tách tỷ lệ Brand keyword (mazii, mazi, mazzi...) vs Generic (từ điển, dictionary...)</div>
+  <div class="chart-container" style="max-height:350px;">
+    <canvas id="kwBrandGeneric"></canvas>
+  </div>
+  <div class="narrative">
+    <strong>VN brand mạnh nhất</strong> (57% cả V lẫn I) — user VN chủ động tìm "mazii". <strong>US phụ thuộc generic</strong> (61% V) — brand awareness yếu, cần generic ranking. <strong>ID: Brand V 51% nhưng Brand I 59%</strong> — brand keyword convert tốt hơn generic 15pp.
+  </div>
+</div>
+
+<div class="card">
+  <h3>Search trong tổng Store — Q1/2026</h3>
+  <div class="card-desc">Tỷ lệ organic search keyword install trong tổng store install</div>
+  <div class="chart-container" style="max-height:300px;">
+    <canvas id="kwSearchShare"></canvas>
+  </div>
+  <div class="narrative">
+    <strong>VN: 43% install từ Search</strong> — phụ thuộc search keyword nhất. <strong>TW chỉ 9%</strong> — traffic chủ yếu từ Explore/Referrer/Ads (non-search). Opportunity: tăng generic keyword ranking tại TW có thể mở thêm nguồn organic.
+  </div>
+</div>
+
+<!-- Top Keywords Table -->
+<div class="card">
+  <h3>Top Keywords — Per Market (toàn kỳ aggregate)</h3>
+  <table class="data-table">
+    <thead><tr><th>Market</th><th>Top Brand KW</th><th class="num">Brand I</th><th>Top Generic KW</th><th class="num">Generic I</th><th class="num">Brand I%</th></tr></thead>
+    <tbody>
+      <tr><td>JP</td><td>mazii, mazi, mazii app</td><td class="num">10.349</td><td>辞書, 国語辞典, japanese dictionary</td><td class="num">9.514</td><td class="num">52,1%</td></tr>
+      <tr><td>TW</td><td>mazii, mazii app, mazzi</td><td class="num">2.427</td><td>日文, 日文字典, 日語</td><td class="num">3.128</td><td class="num">43,7%</td></tr>
+      <tr><td>VN</td><td>mazii, mazzi, mazi, maji</td><td class="num">20.580</td><td>học tiếng nhật, tiếng nhật, app học TN</td><td class="num">15.506</td><td class="num">57,1%</td></tr>
+      <tr><td>ID</td><td>mazii, mazi, mazii japanese</td><td class="num">63.308</td><td>kamus bahasa jepang, bahasa jepang</td><td class="num">43.378</td><td class="num">59,3%</td></tr>
+      <tr><td>US</td><td>mazii, mazii app, mazi</td><td class="num">2.025</td><td>japanese dictionary, jisho, JP learning</td><td class="num">2.182</td><td class="num">48,1%</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Generic Keyword Visitors — QoQ Trend</h3>
+  <div class="card-desc">Biến động "Khác" (generic) visitors QoQ — dấu hiệu bất thường</div>
+  <table class="data-table">
+    <thead><tr><th>Market</th><th class="num">Generic V QoQ</th><th class="num">Brand V QoQ</th><th>Nhận xét</th></tr></thead>
+    <tbody>
+      <tr><td>JP</td><td class="num" style="color:var(--red)">−93,5%</td><td class="num" style="color:var(--green)">+11,1%</td><td>Pattern bất thường — có thể artifact methodology</td></tr>
+      <tr><td>TW</td><td class="num" style="color:var(--red)">−93,5%</td><td class="num" style="color:var(--red)">−40,2%</td><td>Cả brand lẫn generic sụt — TW overall downtrend</td></tr>
+      <tr><td>VN</td><td class="num" style="color:var(--red)">−69,8%</td><td class="num" style="color:var(--red)">−7,7%</td><td>Generic sụt nhưng brand ổn định</td></tr>
+      <tr><td>ID</td><td class="num" style="color:var(--red)">−73,8%</td><td class="num" style="color:var(--green)">+17,3%</td><td>Brand tăng, generic sụt — brand awareness growing</td></tr>
+      <tr><td>US</td><td class="num" style="color:var(--red)">−86,1%</td><td class="num" style="color:var(--green)">+9,5%</td><td>Brand tăng nhẹ nhưng generic biến mất</td></tr>
+    </tbody>
+  </table>
+  <div class="narrative">
+    ⚠ <strong>Generic keyword Visitors sụt >70% tại tất cả market</strong> trong khi Brand ổn định/tăng. Pattern này không tự nhiên — <strong>cần verify: có thể Play Console thay đổi reporting methodology</strong> (gộp keyword vào "Khác" khác đi). Không nên kết luận generic ranking sụt thật cho đến khi confirm với data nguồn khác.
+  </div>
+</div>
+
+</div>
+
+<!-- ============ TAB: SCREENSHOTS ============ -->
+<div id="screenshots" class="tab-content">
+
+<div class="card">
+  <h3>Screenshot Audit — Tổng quan lỗi hệ thống</h3>
+  <div class="card-desc">Các vấn đề xuyên suốt tất cả market (15/04/2026)</div>
+  <table class="data-table">
+    <thead><tr><th>Lỗi</th><th>Markets</th><th>Impact</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge issue">CRITICAL</span> Caption trùng/sai tại SS5</td><td>JP, TW, VN</td><td>Lãng phí 1/8 screenshot — mất cơ hội thuyết phục</td><td>Fix caption cho đúng nội dung (AI Conversation)</td></tr>
+      <tr><td><span class="badge issue">HIGH</span> Thiếu Manga/OCR scan</td><td>JP, TW, VN, ID</td><td>EN có manga scan (SS2) nhưng 4 market khác không có — mất differentiator</td><td>Thêm manga screenshot cho JP, TW, ID</td></tr>
+      <tr><td><span class="badge issue">HIGH</span> AI Conversation đặt xa (SS4-5)</td><td>Tất cả</td><td>AI là trend differentiator — đặt SS4-5 là quá xa</td><td>Đưa lên SS2-3</td></tr>
+      <tr><td><span class="badge issue">MEDIUM</span> Thiếu social proof</td><td>Tất cả</td><td>Không có rating/download count/awards ở bất kỳ SS</td><td>Thêm SS7-8 social proof</td></tr>
+      <tr><td><span class="badge issue">MEDIUM</span> Thiếu CTA cuối cùng</td><td>Tất cả</td><td>SS8 chỉ feature, không push hành động</td><td>Thêm CTA hoặc urgency ở SS8</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="ss-grid">
+  <!-- EN -->
+  <div class="ss-card" style="border-top:4px solid var(--blue);">
+    <div class="market-flag">🇺🇸</div>
+    <h4>EN (English — US/Global)</h4>
+    <div class="cr-info">CR: 21,0% | Peer: 50,0% | Gap: <strong style="color:var(--red)">−29pp</strong></div>
+    <ul class="issue-list">
+      <li>SS5 trùng nội dung SS4 (cả 2 về AI conversation)</li>
+      <li>Font chữ viết tay khó đọc ở thumbnail size</li>
+      <li>Thiếu mascot (market khác đều có)</li>
+      <li>Thiếu social proof (10M+ downloads không xuất hiện)</li>
+      <li class="ok">Manga scan có ở SS2 — differentiator tốt</li>
+      <li class="ok">AI conversation có highlight</li>
+    </ul>
+    <div class="score-bar"><div class="fill" style="width:35%;background:var(--red);"></div></div>
+    <div style="font-size:11px;color:var(--gray-400);margin-top:4px;">Score: 35/100 | Priority: <span class="badge p0">P0</span></div>
+  </div>
+
+  <!-- JP -->
+  <div class="ss-card" style="border-top:4px solid var(--red);">
+    <div class="market-flag">🇯🇵</div>
+    <h4>JP (Japan)</h4>
+    <div class="cr-info">CR: 23,0% | Peer: 49,8% | Gap: <strong style="color:var(--red)">−27pp</strong></div>
+    <ul class="issue-list">
+      <li>SS5 caption trùng SS3 ("短い文章で語彙を覚える")</li>
+      <li>Caption tiếng Nhật phức tạp — target audience là người nước ngoài?</li>
+      <li>Thiếu manga/OCR scan (EN có)</li>
+      <li>AI conversation có ở SS5 nhưng caption sai</li>
+      <li class="ok">News reader feature (SS7) — differentiator tốt cho JP</li>
+      <li class="ok">JLPT level targeting rõ (SS4)</li>
+    </ul>
+    <div class="score-bar"><div class="fill" style="width:40%;background:var(--red);"></div></div>
+    <div style="font-size:11px;color:var(--gray-400);margin-top:4px;">Score: 40/100 | Priority: <span class="badge p0">P0</span></div>
+  </div>
+
+  <!-- ID -->
+  <div class="ss-card" style="border-top:4px solid var(--yellow);">
+    <div class="market-flag">🇮🇩</div>
+    <h4>ID (Indonesia)</h4>
+    <div class="cr-info">CR: 22,5% | Peer: 39,1% | Gap: <strong style="color:var(--red)">−17pp</strong></div>
+    <ul class="issue-list">
+      <li>AI "Pencarian AI Mendalam" ở vị trí SS5 — quá xa</li>
+      <li>SS3-4 (Kanji + Flashcard) là features thông thường, không differentiate</li>
+      <li>Thiếu manga/OCR scan</li>
+      <li>Thiếu social proof</li>
+      <li class="ok">Localize Bahasa tự nhiên, tone phù hợp</li>
+      <li class="ok">JLPT mention 2 lần (SS1 + SS7)</li>
+      <li class="ok">Mascot mèo tạo personality</li>
+    </ul>
+    <div class="score-bar"><div class="fill" style="width:50%;background:var(--yellow);"></div></div>
+    <div style="font-size:11px;color:var(--gray-400);margin-top:4px;">Score: 50/100 | Priority: <span class="badge p1">P1</span></div>
+  </div>
+
+  <!-- TW -->
+  <div class="ss-card" style="border-top:4px solid var(--yellow);">
+    <div class="market-flag">🇹🇼</div>
+    <h4>TW (Taiwan)</h4>
+    <div class="cr-info">CR: 30,2% | Peer: 50,0% | Gap: <strong style="color:var(--red)">−20pp</strong></div>
+    <ul class="issue-list">
+      <li>SS5 caption trùng SS3 ("立即應用詳細文法")</li>
+      <li>Thiếu manga/OCR scan</li>
+      <li>AI conversation có nhưng caption sai</li>
+      <li class="ok">Localize Traditional Chinese tốt</li>
+      <li class="ok">News reader visual hấp dẫn (ảnh phố Nhật SS7)</li>
+      <li class="ok">JLPT mention 2 lần</li>
+    </ul>
+    <div class="score-bar"><div class="fill" style="width:50%;background:var(--yellow);"></div></div>
+    <div style="font-size:11px;color:var(--gray-400);margin-top:4px;">Score: 50/100 | Priority: <span class="badge p1">P1</span></div>
+  </div>
+
+  <!-- VN -->
+  <div class="ss-card" style="border-top:4px solid var(--green);">
+    <div class="market-flag">🇻🇳</div>
+    <h4>VN (Vietnam)</h4>
+    <div class="cr-info">CR: 40,2% | Peer: 43,3% | Gap: <strong style="color:var(--green)">−3pp</strong></div>
+    <ul class="issue-list">
+      <li>SS5 caption "Ngữ pháp" nhưng visual là AI conversation — mismatch</li>
+      <li>Thiếu manga/OCR scan</li>
+      <li>Chưa tận dụng social proof (50% market share VN)</li>
+      <li class="ok">"Siêu ứng dụng" positioning mạnh, quen thuộc VN</li>
+      <li class="ok">Handwriting recognition (SS4) — differentiator</li>
+      <li class="ok">Tone thân thiện, localize tự nhiên</li>
+      <li class="ok">CR tốt nhất — listing hoạt động hiệu quả</li>
+    </ul>
+    <div class="score-bar"><div class="fill" style="width:70%;background:var(--green);"></div></div>
+    <div style="font-size:11px;color:var(--gray-400);margin-top:4px;">Score: 70/100 | Priority: <span class="badge p2">P2</span></div>
+  </div>
+</div>
+
+</div>
+
+<!-- ============ TAB: PRIORITY ============ -->
+<div id="priority" class="tab-content">
+
+<div class="card">
+  <h3>Priority Matrix — CR Gap × Screenshot Quality</h3>
+  <div class="card-desc">Market nào cần fix trước? Kết hợp CR gap (dọc) và chất lượng screenshot (ngang)</div>
+  <div class="chart-container" style="max-height:400px;">
+    <canvas id="priorityScatter"></canvas>
+  </div>
+  <div class="narrative">
+    <strong>US & JP</strong> nằm ở góc trái-dưới (gap lớn + screenshot kém) → <span class="badge p0">P0</span>. <strong>VN</strong> nằm góc phải-trên (gap nhỏ + screenshot tốt) → <span class="badge p2">P2</span>. <strong>ID & TW</strong> ở giữa nhưng ID đang sụt CR nhanh → <span class="badge p1">P1</span>.
+  </div>
+</div>
+
+<div class="card">
+  <h3>Action Plan — Theo Priority</h3>
+  <table class="data-table">
+    <thead><tr><th>Priority</th><th>Action</th><th>Market</th><th>Impact ước lượng</th><th>Effort</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge p0">P0</span></td><td>Fix caption trùng/sai SS5</td><td>JP, TW, VN</td><td>Recover 1/8 cơ hội thuyết phục</td><td>1 ngày</td></tr>
+      <tr><td><span class="badge p0">P0</span></td><td>Redesign EN/US screenshots: thêm social proof, fix font, thêm mascot</td><td>US</td><td>CR +5-10pp → +200-400 installs/quý</td><td>1 tuần</td></tr>
+      <tr><td><span class="badge p0">P0</span></td><td>JP: Xem xét caption bilingual/đơn giản hóa + thêm manga scan</td><td>JP</td><td>CR +3-5pp → +1.400-2.300 installs/quý</td><td>1 tuần</td></tr>
+      <tr><td><span class="badge p1">P1</span></td><td>Thêm manga/OCR scan screenshot cho ID, TW</td><td>ID, TW</td><td>Differentiation tăng</td><td>3 ngày</td></tr>
+      <tr><td><span class="badge p1">P1</span></td><td>Đưa AI Conversation lên SS2-3 tất cả market</td><td>All</td><td>AI = trend differentiator</td><td>3 ngày</td></tr>
+      <tr><td><span class="badge p1">P1</span></td><td>A/B test screenshots tại ID (Play Console Experiments)</td><td>ID</td><td>Verify CR improvement</td><td>2-4 tuần</td></tr>
+      <tr><td><span class="badge p2">P2</span></td><td>VN: Sửa caption SS5 + thêm social proof ("50% thị phần")</td><td>VN</td><td>CR +1-2pp</td><td>1 ngày</td></tr>
+      <tr><td><span class="badge p2">P2</span></td><td>Thêm CTA / urgency ở SS8 tất cả market</td><td>All</td><td>Final push conversion</td><td>2 ngày</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Hypotheses cần verify</h3>
+  <table class="data-table">
+    <thead><tr><th>#</th><th>Hypothesis</th><th>Confidence</th><th>Cách verify</th></tr></thead>
+    <tbody>
+      <tr><td>H1</td><td>Generic keyword V giảm >70% QoQ là artifact methodology Play Console</td><td><span class="badge" style="background:var(--yellow-light);color:#b38000">⚠ Assumption</span></td><td>Check Play Console changelog; so sánh với Sensor Tower/data.ai</td></tr>
+      <tr><td>H2</td><td>CR gap lớn tại JP/US do screenshots targeting sai audience</td><td><span class="badge" style="background:var(--yellow-light);color:#b38000">⚠ Assumption</span></td><td>A/B test screenshots mới vs cũ</td></tr>
+      <tr><td>H3</td><td>ID CR sụt T3/2026 do đối thủ cải thiện listing</td><td><span class="badge" style="background:var(--yellow-light);color:#b38000">⚠ Assumption</span></td><td>Audit listing đối thủ ID (Migii, MARU)</td></tr>
+      <tr><td>H4</td><td>VN CR cao do brand awareness mạnh (57% brand search)</td><td><span class="badge" style="background:var(--green-light);color:#228f47">🟡 Likely</span></td><td>Nếu brand driver → CR market khác tăng khi brand tăng</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+
+</div><!-- /container -->
+
+<!-- ============ CHARTS JS ============ -->
+<script>
+Chart.register(ChartDataLabels);
+Chart.defaults.font.family = "'Montserrat', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.plugins.datalabels.display = false;
+
+const COLORS = {
+  blue:'#1371E2', red:'#D9362A', green:'#31CC66', yellow:'#FFB700',
+  purple:'#A252D5', pink:'#FF52A5',
+  blueLight:'rgba(19,113,226,0.15)', redLight:'rgba(217,54,42,0.15)',
+  greenLight:'rgba(49,204,102,0.15)'
+};
+const MONTHS = ['25-01','25-02','25-03','25-04','25-05','25-06','25-07','25-08','25-09','25-10','25-11','25-12','26-01','26-02','26-03'];
+
+const DATA = {
+  JP:{ v:[24962,23847,24211,24523,26673,29175,29790,27692,25856,27215,25278,13011,16807,21842,23200], i:[6250,6163,6512,6654,7107,7619,7781,7036,7030,7531,5987,2889,4351,5433,5330], cr:[25.04,25.84,26.90,27.13,26.64,26.11,26.12,25.41,27.19,27.67,23.68,22.20,25.89,24.87,22.97], peer:[47.65,47.05,44.90,45.08,45.21,46.27,44.87,43.74,47.45,48.53,49.69,49.14,49.52,50.00,49.78]},
+  TW:{ v:[16843,18212,12686,12191,16517,11253,12304,10852,12012,10658,9671,8866,8322,11403,11025], i:[5613,5793,4885,3863,4126,3343,3389,3058,3037,3762,2819,2491,2624,3748,3334], cr:[33.33,31.81,38.51,31.69,24.98,29.71,27.54,28.18,25.28,35.30,29.15,28.10,31.53,32.87,30.24], peer:[49.73,50.16,49.66,49.18,49.05,48.04,46.87,47.73,49.39,49.55,49.42,49.85,49.49,49.81,49.95]},
+  VN:{ v:[15074,18507,18463,17744,25189,22978,22105,15697,12788,11136,10612,10996,12671,12609,13778], i:[4471,6690,6873,6070,8032,7447,7256,5743,5179,4679,3850,4167,4736,4493,5535], cr:[29.66,36.15,37.23,34.21,31.89,32.41,32.83,36.59,40.50,42.02,36.28,37.90,37.38,35.63,40.17], peer:[40.06,42.50,41.89,40.00,39.99,39.35,38.71,38.63,42.80,42.46,42.37,41.48,41.85,41.14,43.31]},
+  ID:{ v:[105779,101896,98790,114334,119470,107885,95215,80721,86714,80465,76001,68001,82197,82003,88592], i:[29484,29887,33662,41899,36780,34937,30135,23530,25734,22855,19532,18573,22933,22154,19951], cr:[27.87,29.33,34.07,36.65,30.79,32.38,31.65,29.15,29.68,28.40,25.70,27.31,27.90,27.02,22.52], peer:[38.09,39.68,37.98,37.43,37.53,37.15,38.32,37.98,39.85,39.75,39.22,38.70,39.56,39.50,39.13]},
+  US:{ v:[13028,8513,4870,4514,5145,5006,6434,6560,6012,4684,3919,3717,2928,2480,3176], i:[3941,2188,1506,1611,1568,1493,1476,1342,1166,935,792,728,621,531,653], cr:[30.25,25.70,30.92,35.69,30.48,29.82,22.94,20.46,19.39,19.96,20.21,19.59,21.21,21.41,20.56], peer:[50.00,50.39,49.90,49.97,50.00,49.98,49.84,49.84,50.00,50.00,49.88,50.00,50.00,50.00,50.00]}
+};
+
+// Tab switching
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  // Trigger chart resize
+  setTimeout(()=>window.dispatchEvent(new Event('resize')),50);
+}
+
+// === OVERVIEW CHARTS ===
+new Chart(document.getElementById('overviewMarketChart'),{
+  type:'bar',
+  data:{
+    labels:['JP','TW','VN','ID','US'],
+    datasets:[
+      {label:'Visitors Q1/26 (nghìn)',data:[61.8,30.8,39.1,252.8,8.6],backgroundColor:COLORS.blue,yAxisID:'y'},
+      {label:'Installs Q1/26 (nghìn)',data:[15.1,9.7,14.8,65.0,1.8],backgroundColor:COLORS.green,yAxisID:'y'},
+      {label:'CR %',data:[24.4,31.6,37.8,25.7,21.0],type:'line',borderColor:COLORS.red,backgroundColor:'transparent',pointBackgroundColor:COLORS.red,yAxisID:'y1',pointRadius:6,borderWidth:2}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index'},
+    scales:{y:{position:'left',title:{display:true,text:'Nghìn'}},y1:{position:'right',min:0,max:50,title:{display:true,text:'CR %'},grid:{display:false}}},
+    plugins:{datalabels:{display:function(ctx){return ctx.datasetIndex===2;},anchor:'end',align:'top',color:COLORS.red,font:{weight:'bold',size:12},formatter:v=>v+'%'}}
+  }
+});
+
+new Chart(document.getElementById('overviewCRGapChart'),{
+  type:'bar',
+  data:{
+    labels:['US','JP','TW','ID','VN'],
+    datasets:[
+      {label:'CR Mazii',data:[21.0,24.4,31.6,25.7,37.8],backgroundColor:COLORS.blue},
+      {label:'CR Gap (to peer)',data:[29.0,25.4,18.2,13.7,4.3],backgroundColor:COLORS.redLight,borderColor:COLORS.red,borderWidth:1}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+    scales:{x:{stacked:true,max:55,title:{display:true,text:'%'}},y:{stacked:true}},
+    plugins:{datalabels:{display:function(ctx){return ctx.datasetIndex===1;},anchor:'center',color:COLORS.red,font:{weight:'bold'},formatter:v=>'−'+v+'pp'}}
+  }
+});
+
+// === TREND CHARTS ===
+function makeTrendChart(canvasId, market, color){
+  const d = DATA[market];
+  new Chart(document.getElementById(canvasId),{
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:[
+        {label:'Visitors',data:d.v,borderColor:color,backgroundColor:color+'20',fill:true,tension:0.3,yAxisID:'y',pointRadius:2},
+        {label:'Installs',data:d.i,borderColor:COLORS.green,backgroundColor:COLORS.greenLight,fill:true,tension:0.3,yAxisID:'y',pointRadius:2}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index'},
+      scales:{y:{title:{display:true,text:'Count'}}},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12}}}
+    }
+  });
+}
+makeTrendChart('trendJP','JP',COLORS.blue);
+makeTrendChart('trendTW','TW',COLORS.purple);
+makeTrendChart('trendVN','VN',COLORS.green);
+makeTrendChart('trendID','ID',COLORS.yellow);
+makeTrendChart('trendUS','US',COLORS.pink);
+
+// Total
+new Chart(document.getElementById('trendTotal'),{
+  type:'line',
+  data:{
+    labels:MONTHS,
+    datasets:[
+      {label:'JP',data:DATA.JP.i,borderColor:COLORS.blue,tension:.3,pointRadius:2,borderWidth:2},
+      {label:'TW',data:DATA.TW.i,borderColor:COLORS.purple,tension:.3,pointRadius:2,borderWidth:2},
+      {label:'VN',data:DATA.VN.i,borderColor:COLORS.green,tension:.3,pointRadius:2,borderWidth:2},
+      {label:'ID',data:DATA.ID.i,borderColor:COLORS.yellow,tension:.3,pointRadius:2,borderWidth:2},
+      {label:'US',data:DATA.US.i,borderColor:COLORS.pink,tension:.3,pointRadius:2,borderWidth:2}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{title:{display:true,text:'Installs'}}},
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12}},title:{display:true,text:'Installs per Market — 15 tháng'}}
+  }
+});
+
+// === YoY CHARTS ===
+new Chart(document.getElementById('yoyChart'),{
+  type:'bar',
+  data:{
+    labels:['JP','TW','VN','ID','US'],
+    datasets:[
+      {label:'Visitors YoY %',data:[-15.3,-35.6,-25.0,-17.5,-67.5],backgroundColor:COLORS.blue},
+      {label:'Installs YoY %',data:[-20.1,-40.4,-18.1,-30.1,-76.4],backgroundColor:COLORS.red}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{title:{display:true,text:'% thay đổi'},max:0,min:-80}},
+    plugins:{datalabels:{display:true,anchor:'end',align:'end',color:function(ctx){return ctx.datasetIndex===0?COLORS.blue:COLORS.red;},font:{weight:'bold',size:10},formatter:v=>v+'%'}}
+  }
+});
+
+new Chart(document.getElementById('yoyT3Chart'),{
+  type:'bar',
+  data:{
+    labels:['JP','TW','VN','ID','US'],
+    datasets:[
+      {label:'V YoY T3 %',data:[-4.2,-13.1,-25.4,-10.3,-34.8],backgroundColor:COLORS.blue},
+      {label:'I YoY T3 %',data:[-18.2,-31.8,-19.5,-40.7,-56.6],backgroundColor:COLORS.red}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{max:0,min:-60}},
+    plugins:{datalabels:{display:true,anchor:'end',align:'end',font:{weight:'bold',size:10},formatter:v=>v+'%',color:ctx=>ctx.datasetIndex===0?COLORS.blue:COLORS.red}}
+  }
+});
+
+new Chart(document.getElementById('popChart'),{
+  type:'bar',
+  data:{
+    labels:['JP','TW','VN','ID','US'],
+    datasets:[
+      {label:'Daily V PoP %',data:[-4.1,-12.5,-1.3,-2.4,14.6],backgroundColor:COLORS.blue},
+      {label:'Daily I PoP %',data:[-11.3,-19.4,11.9,-18.6,10.5],backgroundColor:function(ctx){const v=[-11.3,-19.4,11.9,-18.6,10.5];return v[ctx.dataIndex]>=0?COLORS.green:COLORS.red;}}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{min:-25,max:20}},
+    plugins:{datalabels:{display:true,anchor:'end',align:'end',font:{weight:'bold',size:10},formatter:v=>(v>0?'+':'')+v+'%',color:ctx=>{const v=ctx.dataset.data[ctx.dataIndex];return v>=0?'#228f47':COLORS.red;}}}
+  }
+});
+
+// === CR vs PEER ===
+function makeCRChart(canvasId, market, color){
+  const d=DATA[market];
+  new Chart(document.getElementById(canvasId),{
+    type:'line',
+    data:{
+      labels:MONTHS,
+      datasets:[
+        {label:'Mazii CR',data:d.cr,borderColor:color,backgroundColor:color+'30',fill:true,tension:.3,pointRadius:3,borderWidth:2.5},
+        {label:'Peer CR',data:d.peer,borderColor:COLORS.red,borderDash:[6,3],tension:.3,pointRadius:0,borderWidth:1.5,fill:false}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      scales:{y:{min:15,max:55,title:{display:true,text:'CR %'}}},
+      plugins:{legend:{position:'bottom',labels:{boxWidth:12}},title:{display:true,text:market,font:{size:14,weight:'bold'}}}
+    }
+  });
+}
+makeCRChart('crJP','JP',COLORS.blue);
+makeCRChart('crTW','TW',COLORS.purple);
+makeCRChart('crVN','VN',COLORS.green);
+makeCRChart('crID','ID',COLORS.yellow);
+
+new Chart(document.getElementById('crGapWaterfall'),{
+  type:'bar',
+  data:{
+    labels:['VN','ID','TW','JP','US'],
+    datasets:[{
+      data:[-3.1,-16.6,-19.7,-26.8,-29.4],
+      backgroundColor:['#31CC6640','#FFB70040','#FFB70040','#D9362A40','#D9362A40'],
+      borderColor:[COLORS.green,COLORS.yellow,COLORS.yellow,COLORS.red,COLORS.red],
+      borderWidth:2
+    }]
+  },
+  options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',
+    scales:{x:{min:-35,max:0,title:{display:true,text:'CR Gap (pp) — 0 = peer level'}}},
+    plugins:{legend:{display:false},datalabels:{display:true,anchor:'end',align:'end',font:{weight:'bold'},formatter:v=>v+'pp',color:ctx=>ctx.dataset.data[ctx.dataIndex]>-10?'#228f47':'#D9362A'}}
+  }
+});
+
+// === KEYWORDS ===
+new Chart(document.getElementById('kwBrandGeneric'),{
+  type:'bar',
+  data:{
+    labels:['JP','TW','VN','ID','US'],
+    datasets:[
+      {label:'Brand Visitors %',data:[51.7,49.1,57.0,50.8,38.6],backgroundColor:COLORS.blue},
+      {label:'Generic Visitors %',data:[48.3,50.9,43.0,49.2,61.4],backgroundColor:COLORS.blueLight,borderColor:COLORS.blue,borderWidth:1},
+      {label:'Brand Installs %',data:[52.1,43.7,57.1,59.3,48.1],backgroundColor:COLORS.green},
+      {label:'Generic Installs %',data:[47.9,56.3,42.9,40.7,51.9],backgroundColor:COLORS.greenLight,borderColor:COLORS.green,borderWidth:1}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{y:{max:70,title:{display:true,text:'%'}}},
+    plugins:{legend:{position:'bottom',labels:{boxWidth:12}}}
+  }
+});
+
+new Chart(document.getElementById('kwSearchShare'),{
+  type:'bar',
+  data:{
+    labels:['VN','ID','JP','US','TW'],
+    datasets:[
+      {label:'Search Install %',data:[43.0,22.5,20.6,19.2,9.3],backgroundColor:[COLORS.green,COLORS.yellow,COLORS.blue,COLORS.pink,COLORS.purple]},
+      {label:'Non-Search %',data:[57.0,77.5,79.4,80.8,90.7],backgroundColor:['#31CC6620','#FFB70020','#1371E220','#FF52A520','#A252D520'],borderColor:[COLORS.green,COLORS.yellow,COLORS.blue,COLORS.pink,COLORS.purple],borderWidth:1}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{x:{stacked:true,max:100},y:{stacked:true}},
+    indexAxis:'y',
+    plugins:{datalabels:{display:function(ctx){return ctx.datasetIndex===0;},anchor:'center',color:'white',font:{weight:'bold'},formatter:v=>v+'%'}}
+  }
+});
+
+// === PRIORITY SCATTER ===
+new Chart(document.getElementById('priorityScatter'),{
+  type:'scatter',
+  data:{
+    datasets:[
+      {label:'US',data:[{x:35,y:29}],backgroundColor:COLORS.red,pointRadius:16,pointHoverRadius:20},
+      {label:'JP',data:[{x:40,y:27}],backgroundColor:COLORS.red+'CC',pointRadius:14,pointHoverRadius:18},
+      {label:'ID',data:[{x:50,y:17}],backgroundColor:COLORS.yellow,pointRadius:18,pointHoverRadius:22},
+      {label:'TW',data:[{x:50,y:20}],backgroundColor:COLORS.yellow+'CC',pointRadius:12,pointHoverRadius:16},
+      {label:'VN',data:[{x:70,y:3}],backgroundColor:COLORS.green,pointRadius:14,pointHoverRadius:18}
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    scales:{
+      x:{min:20,max:80,title:{display:true,text:'Screenshot Quality Score →',font:{weight:'bold'}},grid:{color:'#e2e8f030'}},
+      y:{min:0,max:35,reverse:false,title:{display:true,text:'CR Gap (pp) — càng cao càng cần fix ↑',font:{weight:'bold'}},grid:{color:'#e2e8f030'}}
+    },
+    plugins:{
+      datalabels:{display:true,anchor:'center',align:'center',color:'white',font:{weight:'800',size:11},formatter:function(v,ctx){return ctx.dataset.label;}},
+      legend:{display:false},
+      annotation:{annotations:{
+        box1:{type:'box',xMin:20,xMax:50,yMin:15,yMax:35,backgroundColor:'rgba(217,54,42,0.05)',label:{display:true,content:'P0 — Fix ngay',position:'start'}},
+        box2:{type:'box',xMin:50,xMax:80,yMin:15,yMax:35,backgroundColor:'rgba(255,183,0,0.05)'},
+        box3:{type:'box',xMin:20,xMax:50,yMin:0,yMax:15,backgroundColor:'rgba(255,183,0,0.05)'},
+        box4:{type:'box',xMin:50,xMax:80,yMin:0,yMax:15,backgroundColor:'rgba(49,204,102,0.05)'}
+      }}
+    }
+  }
+});
+</script>
+
+<div style="text-align:center;padding:20px;font-size:11px;color:var(--gray-400);">
+  Nguồn: <a href="Raw%20Data/UA/ASO/Play%20Console/Store/">Play Console Store Daily</a> |
+  <a href="Raw%20Data/UA/ASO/Play%20Console/Keyword/">Play Console Keyword Total</a> |
+  Report: <a href="Reports/ASO/global_aso_playstore_20260415_organic-audit-screenshot_2025_2026-Q1.md">ASO Android Organic Audit</a><br>
+  Generated 15/04/2026 — Visualizer + ASO Specialist
+</div>
+
+</body>
+</html>

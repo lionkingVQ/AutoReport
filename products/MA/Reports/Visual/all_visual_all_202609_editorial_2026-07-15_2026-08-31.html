@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0C0C0D">
+<title>Đòn bẩy giá gói AI Mazii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme: dark light;
+  --bg:#0C0C0D;
+  --bg-2:rgba(237,237,237,.045);
+  --fg:#EDEDED;
+  --fg-2:rgba(237,237,237,.70);
+  --fg-3:rgba(237,237,237,.56);
+  --hair:rgba(237,237,237,.13);
+  --hair-2:rgba(237,237,237,.24);
+  --accent:#F0C04A;
+  --accent-2:rgba(240,192,74,.60);
+  --accent-wash:rgba(240,192,74,.10);
+  --pos:#6FBF95;
+  --neg:#E08C7A;
+  --fill-mute:rgba(237,237,237,.12);
+  --fill-mute-2:rgba(237,237,237,.20);
+  --fill-band:rgba(237,237,237,.06);
+  --fill-accent:rgba(240,192,74,.26);
+  --fill-zone:rgba(240,192,74,.08);
+  --fill-neg:rgba(224,140,122,.22);
+  --fill-neg-zone:rgba(224,140,122,.06);
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sp-xs:6px; --sp-sm:12px; --sp-md:24px; --sp-lg:48px; --sp-xl:72px; --sp-2xl:96px;
+}
+:root:not([data-theme="dark"]){
+  --bg:#F7F5F1;
+  --bg-2:rgba(255,255,255,.72);
+  --fg:#17171A;
+  --fg-2:rgba(23,23,26,.72);
+  --fg-3:rgba(23,23,26,.66);
+  --hair:rgba(23,23,26,.13);
+  --hair-2:rgba(23,23,26,.22);
+  --accent:#8A5E12;
+  --accent-2:rgba(138,94,18,.80);
+  --accent-wash:rgba(138,94,18,.08);
+  --pos:#2A7049;
+  --neg:#A8492F;
+  --fill-mute:rgba(23,23,26,.10);
+  --fill-mute-2:rgba(23,23,26,.18);
+  --fill-band:rgba(23,23,26,.05);
+  --fill-accent:rgba(138,94,18,.16);
+  --fill-zone:rgba(138,94,18,.07);
+  --fill-neg:rgba(168,73,47,.16);
+  --fill-neg-zone:rgba(168,73,47,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+  --bg:#0C0C0D;
+  --bg-2:rgba(237,237,237,.045);
+  --fg:#EDEDED;
+  --fg-2:rgba(237,237,237,.70);
+  --fg-3:rgba(237,237,237,.56);
+  --hair:rgba(237,237,237,.13);
+  --hair-2:rgba(237,237,237,.24);
+  --accent:#F0C04A;
+  --accent-2:rgba(240,192,74,.60);
+  --accent-wash:rgba(240,192,74,.10);
+  --pos:#6FBF95;
+  --neg:#E08C7A;
+  --fill-mute:rgba(237,237,237,.12);
+  --fill-mute-2:rgba(237,237,237,.20);
+  --fill-band:rgba(237,237,237,.06);
+  --fill-accent:rgba(240,192,74,.26);
+  --fill-zone:rgba(240,192,74,.08);
+  --fill-neg:rgba(224,140,122,.22);
+  --fill-neg-zone:rgba(224,140,122,.06);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C0C0D;
+  --bg-2:rgba(237,237,237,.045);
+  --fg:#EDEDED;
+  --fg-2:rgba(237,237,237,.70);
+  --fg-3:rgba(237,237,237,.56);
+  --hair:rgba(237,237,237,.13);
+  --hair-2:rgba(237,237,237,.24);
+  --accent:#F0C04A;
+  --accent-2:rgba(240,192,74,.60);
+  --accent-wash:rgba(240,192,74,.10);
+  --pos:#6FBF95;
+  --neg:#E08C7A;
+  --fill-mute:rgba(237,237,237,.12);
+  --fill-mute-2:rgba(237,237,237,.20);
+  --fill-band:rgba(237,237,237,.06);
+  --fill-accent:rgba(240,192,74,.26);
+  --fill-zone:rgba(240,192,74,.08);
+  --fill-neg:rgba(224,140,122,.22);
+  --fill-neg-zone:rgba(224,140,122,.06);
+}
+:root[data-theme="light"]{
+  --bg:#F7F5F1;
+  --bg-2:rgba(255,255,255,.72);
+  --fg:#17171A;
+  --fg-2:rgba(23,23,26,.72);
+  --fg-3:rgba(23,23,26,.66);
+  --hair:rgba(23,23,26,.13);
+  --hair-2:rgba(23,23,26,.22);
+  --accent:#8A5E12;
+  --accent-2:rgba(138,94,18,.80);
+  --accent-wash:rgba(138,94,18,.08);
+  --pos:#2A7049;
+  --neg:#A8492F;
+  --fill-mute:rgba(23,23,26,.10);
+  --fill-mute-2:rgba(23,23,26,.18);
+  --fill-band:rgba(23,23,26,.05);
+  --fill-accent:rgba(138,94,18,.16);
+  --fill-zone:rgba(138,94,18,.07);
+  --fill-neg:rgba(168,73,47,.16);
+  --fill-neg-zone:rgba(168,73,47,.05);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--serif); font-size:17px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.page-grid{display:grid; grid-template-columns:1fr; max-width:1440px; margin:0 auto; padding:0 24px}
+.toc-col{display:none}
+@media (min-width:1200px){
+  .page-grid{grid-template-columns:210px 1fr; gap:56px; padding:0 40px}
+  .toc-col{display:block}
+  .toc{position:sticky; top:88px}
+}
+.main{min-width:0}
+
+h1,h2,h3{text-wrap:balance; margin:0}
+.eyebrow{
+  font-family:var(--mono); font-size:12px; font-weight:500; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--fg-3);
+}
+.hero{padding:var(--sp-2xl) 0 0}
+.hero-statement{
+  font-size:clamp(40px,5.4vw,74px); font-weight:600; line-height:1.03; letter-spacing:-.025em;
+  max-width:19ch; margin:var(--sp-md) 0 0;
+}
+.hero-statement em{font-style:italic; color:var(--accent)}
+.hero-lead{
+  font-size:19px; line-height:1.6; color:var(--fg-2); max-width:56ch; margin:var(--sp-md) 0 0;
+}
+.hero-figure{display:flex; align-items:baseline; gap:16px; margin:var(--sp-lg) 0 0; flex-wrap:wrap}
+.hero-num{
+  font-family:var(--mono); font-size:clamp(56px,8vw,104px); font-weight:600;
+  line-height:.95; letter-spacing:-.03em; color:var(--accent); font-variant-numeric:tabular-nums;
+}
+.hero-num-cap{font-size:16px; color:var(--fg-2); max-width:26ch; line-height:1.45}
+.chip{
+  display:inline-block; font-family:var(--mono); font-size:12px; font-weight:500;
+  padding:5px 10px; border:1px solid var(--hair-2); border-radius:5px; color:var(--fg-2);
+  letter-spacing:.02em;
+}
+.chip-row{display:flex; gap:8px; flex-wrap:wrap; margin:var(--sp-md) 0 0}
+.chip.on{border-color:var(--accent-2); color:var(--accent)}
+
+.numband{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
+  border-top:1px solid var(--hair); border-bottom:1px solid var(--hair);
+  margin:var(--sp-2xl) 0 0;
+}
+.numband-item{padding:22px 20px 20px 0; border-right:1px solid var(--hair)}
+.numband-item:last-child{border-right:0}
+.numband-val{
+  font-family:var(--mono); font-size:32px; font-weight:600; letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums; display:block; line-height:1.1;
+}
+.numband-lab{font-size:14px; color:var(--fg-2); display:block; margin-top:6px; line-height:1.35}
+.numband-sub{font-family:var(--mono); font-size:11.5px; color:var(--fg-3); display:block; margin-top:5px}
+@media (max-width:760px){
+  .numband-item{border-right:0; padding-right:16px}
+  .numband-item:nth-child(n+3){border-top:1px solid var(--hair); padding-top:20px}
+}
+
+.chapter{padding:var(--sp-2xl) 0 0; scroll-margin-top:80px}
+.chapter-anchor{display:flex; align-items:baseline; gap:14px; margin-bottom:var(--sp-md)}
+.chapter-number{font-family:var(--mono); font-size:14px; font-weight:600; color:var(--accent)}
+.chapter-em-dash{color:var(--fg-3)}
+.chapter-title{
+  font-size:clamp(26px,3vw,38px); font-weight:600; line-height:1.12; letter-spacing:-.02em;
+}
+.chapter-lead{font-size:19px; line-height:1.6; color:var(--fg-2); max-width:58ch; margin:0}
+.prose{max-width:62ch}
+.prose p{margin:var(--sp-md) 0 0; font-size:17px; line-height:1.6}
+.prose p.tight{margin-top:var(--sp-sm)}
+strong{font-weight:600; color:var(--fg)}
+.num{font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:.94em; font-weight:500}
+.up{color:var(--pos)} .down{color:var(--neg)} .acc{color:var(--accent)}
+
+figure{margin:var(--sp-lg) 0 0}
+figure.breakout{max-width:1120px}
+.chart-title{font-size:21px; font-weight:600; line-height:1.3; letter-spacing:-.01em; margin:0}
+.chart-sub{font-size:13.5px; color:var(--fg-2); margin:7px 0 0; max-width:70ch; line-height:1.45}
+.chart-wrap{margin-top:22px; overflow-x:auto}
+svg.chart{display:block; width:100%; height:auto; min-width:520px}
+svg.chart text{font-family:var(--mono); font-variant-numeric:tabular-nums}
+figcaption{
+  font-size:12.5px; color:var(--fg-3); margin-top:14px; line-height:1.5; max-width:76ch;
+  font-family:var(--mono);
+}
+figcaption a{color:var(--fg-2); text-decoration:none; border-bottom:1px solid var(--hair-2)}
+figcaption a{transition:color .18s ease, border-color .18s ease}
+figcaption a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+
+.tbl-wrap{overflow-x:auto; margin:var(--sp-lg) 0 0}
+table{border-collapse:collapse; width:100%; min-width:520px; font-size:14px}
+caption{
+  text-align:left; font-family:var(--mono); font-size:12px; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--fg-3); padding-bottom:12px;
+}
+th,td{
+  padding:10px 14px 10px 0; text-align:left; border-bottom:1px solid var(--hair);
+  vertical-align:baseline;
+}
+thead th{
+  font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:.05em;
+  text-transform:uppercase; color:var(--fg-3); border-bottom-color:var(--hair-2);
+}
+td.n,th.n{text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; padding-right:0; padding-left:18px}
+tbody tr:last-child td{border-bottom:0}
+tr.hl td{background:var(--accent-wash)}
+tr.hl td:first-child{box-shadow:inset 2px 0 0 var(--accent)}
+th:first-child,td:first-child{padding-left:11px}
+.tbl-wrap table{margin-left:-11px}
+.tbl-wrap caption{padding-left:11px}
+.rowlab{font-weight:600}
+.rowsub{display:block; font-size:12.5px; color:var(--fg-2); font-weight:400; margin-top:3px; max-width:42ch}
+
+.decide{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:0;
+  border-top:1px solid var(--hair-2); margin:var(--sp-lg) 0 0;
+}
+.decide-cell{padding:20px 22px 22px 0; border-bottom:1px solid var(--hair); border-right:1px solid var(--hair)}
+.decide-cell:last-child{border-right:0}
+.decide-lab{
+  font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--accent); display:block; margin-bottom:10px;
+}
+.decide-cell p{margin:0; font-size:15px; line-height:1.5; color:var(--fg-2)}
+.decide-cell p strong{color:var(--fg)}
+
+.flags{list-style:none; padding:0; margin:var(--sp-md) 0 0; max-width:64ch}
+.flags li{padding:16px 0; border-top:1px solid var(--hair); font-size:15px; line-height:1.55; color:var(--fg-2)}
+.flags li:last-child{border-bottom:1px solid var(--hair)}
+.flag-lab{display:block; font-weight:600; color:var(--fg); font-size:15px; margin-bottom:5px}
+
+.toc ul{list-style:none; padding:0; margin:0}
+.toc li{margin-bottom:11px}
+.toc a{
+  font-family:var(--mono); font-size:12px; color:var(--fg-3); text-decoration:none;
+  display:flex; gap:9px; line-height:1.4; padding:3px 0; min-height:24px; align-items:flex-start;
+}
+.toc a{transition:color .18s ease}
+.toc a:hover{color:var(--accent)}
+.toc-num{color:var(--accent)}
+.toc-head{
+  font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--fg-3); padding-bottom:16px; margin-bottom:16px; border-bottom:1px solid var(--hair);
+}
+
+.theme-btn{
+  position:fixed; top:16px; right:16px; z-index:20;
+  font-family:var(--mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase;
+  background:var(--bg-2); color:var(--fg-2); border:1px solid var(--hair-2); border-radius:5px;
+  padding:8px 12px; min-height:32px; cursor:pointer; touch-action:manipulation;
+}
+.theme-btn{transition:color .18s ease, border-color .18s ease}
+.theme-btn:hover{color:var(--accent); border-color:var(--accent-2)}
+
+footer{margin:var(--sp-2xl) 0 0; padding:var(--sp-lg) 0 var(--sp-2xl); border-top:1px solid var(--hair-2)}
+.meta{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:28px 40px; margin:0}
+.meta dt{
+  font-family:var(--mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--fg-3); margin-bottom:6px;
+}
+.meta dd{margin:0; font-size:14px; color:var(--fg-2); line-height:1.5; word-break:break-word}
+.meta dd a{color:var(--fg-2); text-decoration:none; border-bottom:1px solid var(--hair-2)}
+.meta dd a{transition:color .18s ease, border-color .18s ease}
+.meta dd a:hover{color:var(--accent); border-bottom-color:var(--accent)}
+
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
+
+@keyframes rise{from{opacity:.001; transform:translateY(10px)} to{opacity:1; transform:none}}
+.hero .eyebrow{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+.hero-statement{animation:rise .6s cubic-bezier(.22,1,.36,1) .06s both}
+.hero-lead{animation:rise .6s cubic-bezier(.22,1,.36,1) .14s both}
+.hero-figure{animation:rise .6s cubic-bezier(.22,1,.36,1) .22s both}
+.chip-row{animation:rise .6s cubic-bezier(.22,1,.36,1) .3s both}
+.chapter,.numband,figure,.tbl-wrap,.decide,.flags{transform:translateY(9px); transition:transform .55s cubic-bezier(.22,1,.36,1)}
+.chapter.seen,.numband.seen,figure.seen,.tbl-wrap.seen,.decide.seen,.flags.seen{transform:none}
+@media (prefers-reduced-motion: reduce){
+  .chapter,.numband,figure,.tbl-wrap,.decide,.flags{transform:none}
+  *,*::before,*::after{
+    animation-duration:.01ms !important; animation-iteration-count:1 !important;
+    transition-duration:.01ms !important; scroll-behavior:auto !important;
+  }
+}
+@media print{
+  body{background:#fff; color:#000}
+  .theme-btn,.toc-col{display:none}
+  figure,table,.numband,.decide{break-inside:avoid}
+  .chapter{padding-top:32px}
+}
+</style>
+</head>
+<body>
+
+<button class="theme-btn" id="themeBtn" type="button" aria-label="Đổi giao diện sáng hoặc tối">Sáng / Tối</button>
+
+<div class="page-grid" lang="vi">
+<aside class="toc-col">
+  <nav class="toc" aria-label="Mục lục">
+    <div class="toc-head">Bảy chương</div>
+    <ul>
+      <li><a href="#ch-01"><span class="toc-num">01</span><span>Hai đường bán, hai tập khách</span></a></li>
+      <li><a href="#ch-02"><span class="toc-num">02</span><span>Chỉ hạ gói 1 năm</span></a></li>
+      <li><a href="#ch-03"><span class="toc-num">03</span><span>Điểm xuất phát của gói 1 năm</span></a></li>
+      <li><a href="#ch-04"><span class="toc-num">04</span><span>Cần thêm bao nhiêu đơn</span></a></li>
+      <li><a href="#ch-05"><span class="toc-num">05</span><span>Đẩy cơ cấu về 1 năm là lợi</span></a></li>
+      <li><a href="#ch-06"><span class="toc-num">06</span><span>Vì sao chưa biết có đạt nổi</span></a></li>
+      <li><a href="#ch-07"><span class="toc-num">07</span><span>Việc cần quyết</span></a></li>
+    </ul>
+  </nav>
+</aside>
+
+<main class="main">
+
+<header class="hero">
+  <p class="eyebrow">Mô hình giá · Mazii · gói AI 1 năm · 15/07 – 31/08/2026</p>
+  <h1 class="hero-statement">Hạ gói AI 1 năm 25% cần <em>65 khách mới thật</em> trong 48 ngày. Đẩy cơ cấu về 1 năm thì đúng.</h1>
+  <p class="hero-lead">Hai kết luận tách rời nhau. Ý định dịch cơ cấu sang gói 1 năm có bằng chứng vòng đời rõ ràng. Còn mức phản ứng với giá — thứ quyết định có bù nổi doanh thu hay không — thì 15 tháng dữ liệu chưa nói được.</p>
+  <div class="hero-figure">
+    <span class="hero-num" id="heroNum">+65</span>
+    <span class="hero-num-cap">khách <strong>mới thật</strong> cần thêm mỗi 48 ngày để doanh thu gói AI không giảm — tương đương đơn 1 năm đi từ 325 lên 390</span>
+  </div>
+  <div class="chip-row">
+    <span class="chip on">Cắt giá cho cả người gia hạn: cần 106 khách mới</span>
+    <span class="chip">Vòng đời: chuyển người 1 tháng lên 1 năm đã hạ giá lợi +134k</span>
+    <span class="chip">Hệ số phản ứng đo trên 15 tháng: −0,25, khoảng tin cậy [−1,42; +0,92]</span>
+  </div>
+</header>
+
+<section class="numband" aria-label="Số chốt của kỳ">
+  <div class="numband-item">
+    <span class="numband-val">325</span>
+    <span class="numband-lab">đơn gói AI 1 năm trong kỳ</span>
+    <span class="numband-sub">67,6% đơn AI · 87,1% doanh thu AI</span>
+  </div>
+  <div class="numband-item">
+    <span class="numband-val">137,6<span style="font-size:18px"> tr</span></span>
+    <span class="numband-lab">doanh thu gói 1 năm</span>
+    <span class="numband-sub">1 tháng + 3 tháng: 20,4tr</span>
+  </div>
+  <div class="numband-item">
+    <span class="numband-val">196</span>
+    <span class="numband-lab">đơn mua mới — nhóm duy nhất phản ứng với giá</span>
+    <span class="numband-sub">129 đơn còn lại là gia hạn</span>
+  </div>
+  <div class="numband-item">
+    <span class="numband-val acc">48,8%</span>
+    <span class="numband-lab">mức chiết khấu gói 1 năm đang cho</span>
+    <span class="numband-sub">323 trong 325 đơn có giảm giá</span>
+  </div>
+</section>
+
+<section class="chapter" id="ch-01">
+  <div class="chapter-anchor">
+    <span class="chapter-number">01</span><span class="chapter-em-dash">—</span>
+    <h2 class="chapter-title">Gói AI bán theo hai đường khác nhau, và hai đường chịu giá khác nhau</h2>
+  </div>
+  <div class="prose">
+    <p class="chapter-lead">Người chưa trả tiền không mua được AI lẻ. Luật bán này quyết định phần lớn kết luận phía sau.</p>
+    <p>Người chưa trả tiền chỉ thấy hai lựa chọn: <strong>Premium</strong>, hoặc <strong>combo Premium + AI</strong>. Ô mua <strong>AI lẻ</strong> chỉ xuất hiện khi họ đã là Premium. Nghĩa là đơn gói AI không phải một khối, mà là hai dòng doanh thu với hai tập khách khác nhau.</p>
+    <p>Mã hàng tách đúng theo luật đó: <span class="num">maii.*</span> là combo, <span class="num">ai.*</span> là AI lẻ. Đã kiểm bằng phép cộng giá niêm yết — giá combo bằng <strong>0,96–1,18 lần</strong> tổng (Premium + AI lẻ) ở gói 1 năm và 3 tháng của VN, JP, TW, ID.</p>
+    <p>Trong gói 1 năm: combo <strong>121 đơn / 70,0tr</strong> (giá bán thực 579k, gia hạn 28,1%), AI lẻ <strong>204 đơn / 67,6tr</strong> (331k, gia hạn 46,6%). Hai nửa gần bằng nhau về doanh thu nhưng khác hẳn về giá và về độ phụ thuộc gia hạn.</p>
+    <p>Hệ quả cho quyết định: hạ giá phần <strong>AI lẻ</strong> không thể kéo ai từ Premium xuống, vì phải có Premium mới mua được nó. Hạ giá phần <strong>combo</strong> thì đang can thiệp thẳng vào màn chốt đơn chính.</p>
+  </div>
+
+  <figure>
+    <h3 class="chart-title">Combo vẫn đắt gấp 1,7–2,3 lần Premium kể cả sau khi hạ 25%</h3>
+    <p class="chart-sub">Giá niêm yết gói 1 năm, quy về chỉ số lấy Premium = 100 · số trên cột là combo SAU khi hạ 25% · nguồn giá iOS, cập nhật đến ngày 14/08/2026</p>
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 720 320" role="img" aria-label="Bậc giá gói 1 năm ở 5 thị trường: Premium 100, AI lẻ 111 đến 155, combo 220 đến 301, combo sau khi hạ 25% vẫn từ 165 đến 226">
+        <g stroke="var(--hair)" stroke-width="1">
+          <line x1="120" y1="262" x2="700" y2="262"/>
+          <line x1="120" y1="212" x2="700" y2="212" stroke-dasharray="2 5"/>
+          <line x1="120" y1="162" x2="700" y2="162" stroke-dasharray="2 5"/>
+          <line x1="120" y1="112" x2="700" y2="112" stroke-dasharray="2 5"/>
+        </g>
+        <g fill="var(--fg-3)" font-size="11" text-anchor="end">
+          <text x="112" y="266">0</text><text x="112" y="216">100</text>
+          <text x="112" y="166">200</text><text x="112" y="116">300</text>
+        </g>
+        <line x1="120" y1="212" x2="700" y2="212" stroke="var(--fg-2)" stroke-width="1.5"/>
+        <text x="124" y="100" font-size="11.5" font-weight="600" fill="var(--fg-2)">PREMIUM = 100 · mốc so sánh</text>
+        <g>
+          <rect x="140" y="190" width="26" height="72" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+          <rect x="168" y="142" width="26" height="120" fill="var(--fill-accent)" stroke="var(--accent)"/>
+          <text x="167" y="133" font-size="11" font-weight="600" fill="var(--accent)" text-anchor="middle">180</text>
+          <text x="167" y="282" font-size="12" fill="var(--fg-2)" text-anchor="middle">VN</text>
+          <text x="167" y="297" font-size="10.5" fill="var(--fg-3)" text-anchor="middle">240 → 180</text>
+        </g>
+        <g>
+          <rect x="250" y="197.9" width="26" height="64.1" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+          <rect x="278" y="152" width="26" height="110" fill="var(--fill-accent)" stroke="var(--accent)"/>
+          <text x="277" y="143" font-size="11" font-weight="600" fill="var(--accent)" text-anchor="middle">165</text>
+          <text x="277" y="282" font-size="12" fill="var(--fg-2)" text-anchor="middle">JP</text>
+          <text x="277" y="297" font-size="10.5" fill="var(--fg-3)" text-anchor="middle">220 → 165</text>
+        </g>
+        <g>
+          <rect x="360" y="180.8" width="26" height="81.2" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+          <rect x="388" y="124.5" width="26" height="137.5" fill="var(--fill-accent)" stroke="var(--accent)"/>
+          <text x="387" y="115.5" font-size="11" font-weight="600" fill="var(--accent)" text-anchor="middle">206</text>
+          <text x="387" y="282" font-size="12" fill="var(--fg-2)" text-anchor="middle">TW</text>
+          <text x="387" y="297" font-size="10.5" fill="var(--fg-3)" text-anchor="middle">275 → 206</text>
+        </g>
+        <g>
+          <rect x="470" y="184.6" width="26" height="77.4" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+          <rect x="498" y="111.5" width="26" height="150.5" fill="var(--fill-accent)" stroke="var(--accent)"/>
+          <text x="497" y="102.5" font-size="11" font-weight="600" fill="var(--accent)" text-anchor="middle">226</text>
+          <text x="497" y="282" font-size="12" fill="var(--fg-2)" text-anchor="middle">ID</text>
+          <text x="497" y="297" font-size="10.5" fill="var(--fg-3)" text-anchor="middle">301 → 226</text>
+        </g>
+        <g>
+          <rect x="580" y="222.5" width="26" height="39.5" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+          <rect x="608" y="118" width="26" height="144" fill="var(--fill-accent)" stroke="var(--accent)"/>
+          <text x="607" y="109" font-size="11" font-weight="600" fill="var(--accent)" text-anchor="middle">216</text>
+          <text x="607" y="282" font-size="12" fill="var(--fg-2)" text-anchor="middle">US</text>
+          <text x="607" y="297" font-size="10.5" fill="var(--fg-3)" text-anchor="middle">288 → 216</text>
+        </g>
+        <g font-size="11.5">
+          <rect x="140" y="305" width="10" height="10" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+          <text x="157" y="314" fill="var(--fg-2)">AI lẻ</text>
+          <rect x="215" y="305" width="10" height="10" fill="var(--fill-accent)" stroke="var(--accent)"/>
+          <text x="232" y="314" fill="var(--fg-2)">Combo Premium + AI</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Quy về chỉ số vì năm thị trường dùng năm loại tiền — không cộng gộp được. Ở cả 5 thị trường có số giá, combo sau khi hạ 25% vẫn nằm trên mốc Premium, tức <strong>không lật ngược bậc giá</strong>. Nguồn: <a href="products/MA/Raw%20Data/Business%20Metrics/Price%20History/MA_iosPriceHistory_JP-VN-TW-ID-US_20260814.csv">MA_iosPriceHistory_JP-VN-TW-ID-US_20260814.csv</a> · chỉ có giá iOS của 5 trong 12 thị trường.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="ch-02">
+  <div class="chapter-anchor">
+    <span class="chapter-number">02</span><span class="chapter-em-dash">—</span>
+    <h2 class="chapter-title">Chỉ hạ gói 1 năm — và điều đó làm hai gói kia thành chim mồi thật</h2>
+  </div>
+  <div class="prose">
+    <p class="chapter-lead">Phạm vi hẹp lại thì phần doanh thu bị đặt lên bàn cũng hẹp lại: 137,6tr thay vì 158,0tr.</p>
+    <p>Gói 1 tháng và 3 tháng giữ nguyên giá, giữ nguyên <strong>20,4tr</strong> — 12,9% doanh thu gói AI — nằm ngoài rủi ro. Chỉ gói 1 năm chịu phép hạ giá.</p>
+    <p>Tác dụng chim mồi đo được bằng một phép so đơn giản: gói 1 năm hiện bán bằng <strong>3,5 tháng</strong> giá gói 1 tháng. Sau khi hạ 25%, còn <strong>2,6 tháng</strong>. Trong khi đó, một người mua gói 1 tháng thực tế trả bình quân <strong>2,85 tháng</strong> trước khi dừng (đo trên 1.660 đơn, 15 tháng).</p>
+    <p>Nghĩa là sau khi hạ giá, gói 1 năm <strong>rẻ hơn cả số tiền một người 1 tháng thực sự bỏ ra</strong>. Bất kỳ ai chịu tính một chút sẽ chọn gói 1 năm. Đó đúng là hiệu ứng chim mồi được nói tới — và nó mạnh.</p>
+  </div>
+
+  <figure>
+    <h3 class="chart-title">Sau khi hạ, gói 1 năm rẻ hơn số tiền người mua tháng thực sự bỏ ra</h3>
+    <p class="chart-sub">Giá gói 1 năm quy đổi thành “bao nhiêu tháng của gói 1 tháng” · so với số kỳ bình quân một người mua gói 1 tháng thực trả · đo trên 1.660 đơn gói 1 tháng, 15 tháng</p>
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 720 220" role="img" aria-label="Gói 1 năm hiện bằng 3,5 tháng, sau khi hạ 25% còn 2,6 tháng, thấp hơn mức 2,85 tháng mà người mua gói 1 tháng thực trả">
+        <g stroke="var(--hair)" stroke-width="1">
+          <line x1="230" y1="26" x2="230" y2="150"/>
+        </g>
+        <g fill="var(--fg-3)" font-size="11" text-anchor="middle">
+          <text x="230" y="168">0</text><text x="360" y="168">1</text><text x="490" y="168">2</text>
+          <text x="620" y="168">3</text><text x="698" y="168">3,6</text>
+        </g>
+        <text x="230" y="188" font-size="11.5" fill="var(--fg-2)">Số tháng của gói 1 tháng · trục ngang</text>
+        <line x1="600.5" y1="20" x2="600.5" y2="150" stroke="var(--fg-2)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="594.5" y="17" font-size="11.5" font-weight="600" fill="var(--fg-2)" text-anchor="end">người mua tháng thực trả 2,85 tháng</text>
+        <rect x="230" y="36" width="455" height="30" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+        <text x="0" y="55" font-size="12" fill="var(--fg-2)">Gói 1 năm hiện tại</text>
+        <text x="697" y="55" font-size="13.5" font-weight="600" fill="var(--fg-2)" text-anchor="end">3,5</text>
+        <rect x="230" y="94" width="338" height="30" fill="var(--fill-accent)" stroke="var(--accent)"/>
+        <text x="0" y="113" font-size="12" fill="var(--fg-2)">Gói 1 năm sau khi hạ 25%</text>
+        <text x="580" y="113" font-size="13.5" font-weight="600" fill="var(--accent)" text-anchor="end">2,6</text>
+        <text x="230" y="210" font-size="11" fill="var(--fg-3)">Vạch 2,85 tháng: số kỳ bình quân người mua tháng trả trước khi dừng.</text>
+      </svg>
+    </div>
+    <figcaption>Giá bán thực bình quân trong kỳ: gói 1 năm 423k, gói 1 tháng 121k → 3,5 tháng. Sau khi hạ 25%: 317k → 2,6 tháng. Số kỳ bình quân suy từ 1.078 đơn gia hạn trên 582 đơn mua mới của gói 1 tháng, 06/2025–08/2026. Nguồn: <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2026/MA_salesPkgMix_daily_2026.csv">MA_salesPkgMix_daily_2026.csv</a>.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="ch-03">
+  <div class="chapter-anchor">
+    <span class="chapter-number">03</span><span class="chapter-em-dash">—</span>
+    <h2 class="chapter-title">Điểm xuất phát: gói 1 năm đã giảm 48,8%, và 40% đơn là gia hạn</h2>
+  </div>
+  <div class="prose">
+    <p class="chapter-lead">Hai dữ kiện này quyết định phép hoà vốn, và cả hai đều nằm ngoài trực giác.</p>
+    <p>Nếu bán trọn kỳ ở giá niêm yết, 325 đơn gói 1 năm mang về <span class="num">268,8tr</span>. Thực thu <span class="num">137,6tr</span>. Phần chênh <span class="num">131,2tr</span> là chiết khấu đã cho — <strong>48,8%</strong>. Giá niêm yết bình quân 827k, giá bán thực 423k. <strong>323 trong 325 đơn</strong> đi kèm bậc giảm 30–60%; chỉ 2 đơn bán nguyên giá.</p>
+    <p>Trong 325 đơn, <strong>129 đơn (39,7%)</strong> là gia hạn, mang <span class="num">53,0tr</span>. Nếu giá mới áp cho cả kỳ gia hạn thì <span class="num">13,2tr</span> mất đi mà không có đơn mới nào bù lại. Còn lại <strong>196 đơn mua mới</strong> mang 84,6tr — đây là nhóm duy nhất có thể phản ứng với giá.</p>
+    <p><strong>Điều cần thận trọng:</strong> giả định “người gia hạn không phản ứng với giá” <em>chưa được kiểm</em>. Trong cửa sổ nửa cuối tháng 8, đơn gia hạn gói AI tăng <strong>+31,5%</strong> mỗi ngày — nhanh hơn đơn mua mới (+25,5%). Con số 13,2tr nên đọc là <em>cận trên</em> của phần mất.</p>
+  </div>
+
+  <figure>
+    <h3 class="chart-title">Chiết khấu đang cho đã lấy đi 131,2tr trong 268,8tr giá niêm yết</h3>
+    <p class="chart-sub">Doanh thu gói AI 1 năm theo giá niêm yết, phần chiết khấu, và phần thực thu · đơn vị triệu đồng (VND) · 325 đơn, 15/07–31/08/2026</p>
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 720 300" role="img" aria-label="Biểu đồ thác nước: giá niêm yết 268,8 triệu trừ chiết khấu 131,2 triệu còn thực thu 137,6 triệu">
+        <g stroke="var(--hair)" stroke-width="1">
+          <line x1="86" y1="250" x2="700" y2="250"/>
+          <line x1="86" y1="177.3" x2="700" y2="177.3" stroke-dasharray="2 5"/>
+          <line x1="86" y1="104.7" x2="700" y2="104.7" stroke-dasharray="2 5"/>
+          <line x1="86" y1="32" x2="700" y2="32" stroke-dasharray="2 5"/>
+        </g>
+        <g fill="var(--fg-3)" font-size="11" text-anchor="end">
+          <text x="78" y="254">0</text><text x="78" y="181">100</text>
+          <text x="78" y="108">200</text><text x="78" y="35.5">300</text>
+        </g>
+        <rect x="110" y="54.7" width="120" height="195.3" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+        <rect x="300" y="54.7" width="120" height="95.3" fill="var(--fill-neg)" stroke="var(--neg)" stroke-opacity=".55"/>
+        <rect x="490" y="150" width="120" height="100" fill="var(--fill-accent)" stroke="var(--accent)"/>
+        <g stroke="var(--hair-2)" stroke-width="1" stroke-dasharray="3 3">
+          <line x1="230" y1="54.7" x2="300" y2="54.7"/>
+          <line x1="420" y1="150" x2="490" y2="150"/>
+        </g>
+        <g font-size="15" font-weight="600" text-anchor="middle">
+          <text x="170" y="45" fill="var(--fg)">268,8</text>
+          <text x="360" y="45" fill="var(--neg)">−131,2</text>
+          <text x="550" y="141" fill="var(--accent)">137,6</text>
+        </g>
+        <g font-size="11.5" fill="var(--fg-2)" text-anchor="middle">
+          <text x="170" y="272">Giá niêm yết</text>
+          <text x="170" y="287" fill="var(--fg-3)">827k mỗi đơn</text>
+          <text x="360" y="272">Chiết khấu đang cho</text>
+          <text x="360" y="287" fill="var(--fg-3)">−48,8%</text>
+          <text x="550" y="272">Thực thu</text>
+          <text x="550" y="287" fill="var(--fg-3)">423k mỗi đơn</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Giá niêm yết suy ra từ chính bậc giảm ghi trong mã hàng (mã kết thúc bằng 30/40/50/60/70 = giảm 30–70%; mã không có hậu tố = nguyên giá). Nguồn: <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2026/MA_salesPkgMix_daily_2026.csv">MA_salesPkgMix_daily_2026.csv</a>, số đến ngày 31/08/2026.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="ch-04">
+  <div class="chapter-anchor">
+    <span class="chapter-number">04</span><span class="chapter-em-dash">—</span>
+    <h2 class="chapter-title">Cần thêm bao nhiêu đơn: 65 khách mới thật, hoặc 106 nếu cắt cả gia hạn</h2>
+  </div>
+  <div class="prose">
+    <p class="chapter-lead">Đây là phần chắc của báo cáo — số học trên dữ liệu đã đối chiếu khớp 100% với BusMetrics.</p>
+    <p>Neo là doanh thu gói AI cả kỳ: <strong>158,0tr</strong>. Sau khi hạ 25% chỉ ở gói 1 năm, giá bán thực mỗi đơn mua mới đi từ 432k xuống <strong>324k</strong>. Gói 1 tháng và 3 tháng giữ nguyên 20,4tr.</p>
+    <p><strong>Nếu giữ giá cũ cho người gia hạn:</strong> cần thêm <strong>65 khách mới thật</strong> trong 48 ngày. Đơn 1 năm đi từ 325 lên <strong>390 (+20,1%)</strong>, đơn mua mới từ 196 lên 261 (+33,3%).</p>
+    <p><strong>Nếu cắt giá cho tất cả:</strong> mất thêm 13,2tr trên nhóm gia hạn, cần <strong>106 khách mới thật</strong>. Đơn 1 năm lên <strong>431 (+32,7%)</strong>. Khoá giá cũ cho người gia hạn tiết kiệm được <strong>41 khách</strong> — đây là quyết định rẻ nhất trong cả phương án.</p>
+  </div>
+
+  <figure>
+    <h3 class="chart-title">Khoá giá cũ cho người gia hạn tiết kiệm 41 khách mới phải tìm</h3>
+    <p class="chart-sub">Số đơn gói AI 1 năm cần đạt để doanh thu gói AI không giảm, sau khi hạ 25% ở riêng gói 1 năm · phần tô màu là số đơn phải tăng thêm · kỳ 48 ngày</p>
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 720 224" role="img" aria-label="Hai thanh: giữ giá gia hạn cần 390 đơn, cắt giá cho tất cả cần 431 đơn, so với 325 đơn hiện tại">
+        <g stroke="var(--hair)" stroke-width="1">
+          <line x1="206" y1="176" x2="700" y2="176"/>
+        </g>
+        <g fill="var(--fg-3)" font-size="11" text-anchor="middle">
+          <text x="206" y="194">0</text><text x="311.4" y="194">100</text>
+          <text x="416.9" y="194">200</text><text x="522.3" y="194">300</text><text x="627.7" y="194">400</text>
+        </g>
+        <rect x="206" y="36" width="342.6" height="38" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+        <rect x="548.6" y="36" width="68.5" height="38" fill="var(--fill-accent)" stroke="var(--accent)"/>
+        <rect x="206" y="104" width="342.6" height="38" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+        <rect x="548.6" y="104" width="111.8" height="38" fill="var(--fill-accent)" stroke="var(--accent)"/>
+        <line x1="548.6" y1="26" x2="548.6" y2="176" stroke="var(--fg-2)" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="544.6" y="22" font-size="11" fill="var(--fg-2)" text-anchor="end">hiện tại 325 đơn</text>
+        <g font-size="12" fill="var(--fg-2)">
+          <text x="0" y="52">Giữ giá cũ cho gia hạn</text>
+          <text x="0" y="68" font-size="11" fill="var(--fg-3)">chỉ người mua mới được −25%</text>
+          <text x="0" y="120">Cắt giá cho tất cả</text>
+          <text x="0" y="136" font-size="11" fill="var(--fg-3)">gia hạn cũng hưởng giá mới</text>
+        </g>
+        <g font-size="14" font-weight="600" fill="var(--accent)">
+          <text x="625" y="60">+65</text>
+          <text x="669" y="128">+106</text>
+        </g>
+        <g font-size="11" fill="var(--fg-3)">
+          <text x="625" y="76">390 đơn</text>
+          <text x="669" y="144">431 đơn</text>
+        </g>
+        <text x="206" y="216" font-size="11.5" fill="var(--fg-3)">Neo: doanh thu gói AI 158,0tr · gói 1 tháng và 3 tháng không đổi giá</text>
+      </svg>
+    </div>
+    <figcaption>Giá bán thực mỗi đơn mua mới gói 1 năm 432k, sau khi hạ 25% còn 324k. Doanh thu gia hạn gói 1 năm 53,0tr — giữ nguyên ở phương án khoá giá, còn 39,8tr ở phương án cắt cho tất cả. Nguồn: <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2026/MA_salesPkgMix_daily_2026.csv">MA_salesPkgMix_daily_2026.csv</a>.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <p><strong>Một phần số đó có thể đến từ di chuyển gói, nhưng không nhiều.</strong> Nếu người vốn mua gói 1 tháng hoặc 3 tháng chuyển lên gói 1 năm, mỗi lần chuyển giảm số khách mới phải tìm đi khoảng <strong>0,52</strong>. Nhưng nền có thể chuyển chỉ có <strong>35 đơn mua mới</strong> gói 1 tháng và 3 tháng trong 48 ngày — chuyển hết cũng chỉ hạ yêu cầu từ 65 xuống <strong>47 khách mới thật</strong>.</p>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>Bao nhiêu là khách mới thật, bao nhiêu là di chuyển gói · phương án khoá giá cho người gia hạn</caption>
+      <thead>
+        <tr><th>Đơn 1M/3M chuyển lên 1 năm</th><th class="n">Khách mới thật cần</th><th class="n">Đơn 1 năm mua mới</th><th class="n">Tổng đơn 1 năm</th><th class="n">So hiện tại</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hl"><td class="rowlab">0 — không ai chuyển<span class="rowsub">giả định thận trọng nhất</span></td><td class="n">65</td><td class="n">261</td><td class="n">390</td><td class="n">+20,1%</td></tr>
+        <tr><td class="rowlab">10</td><td class="n">60</td><td class="n">266</td><td class="n">395</td><td class="n">+21,6%</td></tr>
+        <tr><td class="rowlab">20</td><td class="n">55</td><td class="n">271</td><td class="n">400</td><td class="n">+23,1%</td></tr>
+        <tr><td class="rowlab">35 — chuyển hết<span class="rowsub">toàn bộ nền 1M/3M mua mới của kỳ</span></td><td class="n">47</td><td class="n">278</td><td class="n">407</td><td class="n">+25,3%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="chapter" id="ch-05">
+  <div class="chapter-anchor">
+    <span class="chapter-number">05</span><span class="chapter-em-dash">—</span>
+    <h2 class="chapter-title">Đẩy cơ cấu về gói 1 năm là đúng — vòng đời nói vậy</h2>
+  </div>
+  <div class="prose">
+    <p class="chapter-lead">Đây là phần ý định chiến lược có bằng chứng ủng hộ, tách khỏi câu hỏi hoà vốn.</p>
+    <p>So một người mua gói 1 tháng với một người mua gói 1 năm, tính trọn vòng đời thay vì tính một đơn: người 1 tháng trả bình quân <strong>2,85 kỳ × 116k = 332k</strong>; người 1 năm trả <strong>1,48 kỳ × 420k = 621k</strong>. Sau khi hạ 25%, người 1 năm vẫn mang <strong>465k</strong>.</p>
+    <p>Nghĩa là chuyển một người từ gói 1 tháng lên gói 1 năm <em>đã hạ giá</em> vẫn lợi <strong>+134k</strong>. Từ gói 3 tháng lên lợi <strong>+10k</strong> — gần như trung tính. Vậy mục tiêu dịch cơ cấu sang gói 1 năm không chỉ gọn hơn về vận hành, nó còn <strong>lợi về tiền</strong>, kể cả khi phải trả giá bằng 25% chiết khấu.</p>
+    <p>Đây cũng là lý do bảng ở chương 04 tính di chuyển gói như một khoản <em>giúp</em>, không phải một khoản mất.</p>
+  </div>
+
+  <figure>
+    <h3 class="chart-title">Người mua gói 1 năm đã hạ giá vẫn mang về nhiều hơn người mua tháng 134k</h3>
+    <p class="chart-sub">Doanh thu trọn vòng đời mỗi người mua, bằng số kỳ bình quân nhân giá bán thực mỗi kỳ · đo trên 4.901 đơn gói AI, 06/2025–08/2026 · đơn vị nghìn đồng</p>
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 720 250" role="img" aria-label="Vòng đời mỗi người mua: gói 1 tháng 332 nghìn, gói 3 tháng 455 nghìn, gói 1 năm sau khi hạ 465 nghìn, gói 1 năm hiện tại 621 nghìn">
+        <g stroke="var(--hair)" stroke-width="1">
+          <line x1="230" y1="200" x2="230" y2="26"/>
+        </g>
+        <g fill="var(--fg-3)" font-size="11" text-anchor="middle">
+          <text x="230" y="218">0</text><text x="357" y="218">200</text>
+          <text x="484" y="218">400</text><text x="611" y="218">600</text>
+        </g>
+        <text x="230" y="238" font-size="11.5" fill="var(--fg-2)">Doanh thu trọn vòng đời mỗi người mua · nghìn đồng</text>
+        <rect x="230" y="34" width="394.3" height="28" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+        <rect x="230" y="80" width="295.3" height="28" fill="var(--fill-accent)" stroke="var(--accent)"/>
+        <rect x="230" y="126" width="288.9" height="28" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+        <rect x="230" y="172" width="210.8" height="28" fill="var(--fill-mute)" stroke="var(--hair-2)"/>
+        <g font-size="12" fill="var(--fg-2)" text-anchor="end">
+          <text x="218" y="46">Gói 1 năm hiện tại</text>
+          <text x="218" y="59" font-size="10.5" fill="var(--fg-3)">1,48 kỳ × 420k</text>
+          <text x="218" y="92">Gói 1 năm sau khi hạ 25%</text>
+          <text x="218" y="105" font-size="10.5" fill="var(--fg-3)">1,48 kỳ × 315k</text>
+          <text x="218" y="138">Gói 3 tháng</text>
+          <text x="218" y="151" font-size="10.5" fill="var(--fg-3)">1,83 kỳ × 248k</text>
+          <text x="218" y="184">Gói 1 tháng</text>
+          <text x="218" y="197" font-size="10.5" fill="var(--fg-3)">2,85 kỳ × 116k</text>
+        </g>
+        <g font-size="13.5" font-weight="600">
+          <text x="636" y="53" fill="var(--fg-2)">621k</text>
+          <text x="537" y="99" fill="var(--accent)">465k</text>
+          <text x="531" y="145" fill="var(--fg-2)">455k</text>
+          <text x="453" y="191" fill="var(--fg-2)">332k</text>
+        </g>
+        <line x1="440.8" y1="168" x2="440.8" y2="204" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="440.8" y1="94" x2="525.3" y2="94" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="483" y="88" font-size="11" font-weight="600" fill="var(--accent)" text-anchor="middle">+134k</text>
+      </svg>
+    </div>
+    <figcaption>Số kỳ bình quân suy từ tỉ lệ đơn gia hạn trên đơn mua mới trong 15 tháng (gói 1 tháng 1.078/582, gói 3 tháng 60/72, gói 1 năm 1.003/2.106). <strong>Ước lượng của gói 1 năm kém tin cậy nhất</strong>: 15 tháng chỉ vừa phủ hơn một chu kỳ gia hạn năm, nên 1,48 kỳ có thể còn thấp hơn thực tế. Nguồn: <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2025/MA_salesPkgMix_daily_2025.csv">MA_salesPkgMix_daily_2025.csv</a> + <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2026/MA_salesPkgMix_daily_2026.csv">MA_salesPkgMix_daily_2026.csv</a>.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="ch-06">
+  <div class="chapter-anchor">
+    <span class="chapter-number">06</span><span class="chapter-em-dash">—</span>
+    <h2 class="chapter-title">Vì sao chưa thể nói 65 khách mới đó có đến hay không</h2>
+  </div>
+  <div class="prose">
+    <p class="chapter-lead">Nguồn tốt nhất trên đĩa là 15 tháng dữ liệu tháng. Nó cho một khoảng bất định rộng hơn khoảng cách giữa hai kết luận đối lập.</p>
+    <p>Hồi quy giá–lượng trên 15 tháng (06/2025 – 08/2026) cho hệ số phản ứng <strong>−0,25</strong>, sai số chuẩn 0,60, khoảng tin cậy 95% <strong>[−1,42; +0,92]</strong>, r² = 0,01. Khoảng này chứa 0, tức <strong>chưa đo được phản ứng giá nào</strong>; nó cũng chạm tới −1,42 nên không loại được ngưỡng hoà vốn −1,33. Cả “hạ giá bù được” và “hạ giá lỗ” đều nằm trong khoảng.</p>
+    <p>Thêm một giới hạn cứng: giá bán thực gói AI trong 15 tháng chỉ trải từ 283k đến 344k, chiết khấu bình quân chỉ dao động <strong>5,4 điểm phần trăm</strong> (40,8% – 46,2%). Dữ liệu chưa bao giờ chứa biến thiên giá gần 25 điểm, nên mọi con số ở mức đó là <strong>ngoại suy</strong>.</p>
+    <p><strong>Đợt sale nửa cuối tháng 8 không phải một bài đo giá.</strong> Trong đúng hai cửa sổ đó, nhóm không bị can thiệp giá còn tăng nhanh hơn nhiều: đơn Premium không AI <strong>+60,5%</strong> mỗi ngày, riêng Lifetime <strong>+71,4%</strong>, trong khi đơn mua mới gói AI chỉ <strong>+25,5%</strong>. Tỉ trọng đơn gói AI trên tổng đơn thực tế <strong>rơi</strong> từ 17,76% xuống 14,74%. Đó là cú tăng lưu lượng toàn app, không phải phản ứng với giá AI.</p>
+  </div>
+
+  <figure class="breakout">
+    <h3 class="chart-title">Khoảng bất định của hệ số phản ứng rộng hơn khoảng cách giữa hai kết luận</h3>
+    <p class="chart-sub">Hệ số phản ứng của người mua mới — giá giảm 1% thì số đơn tăng bao nhiêu phần trăm · so ngưỡng hoà vốn khi hạ 25% là −1,33 · trục ngang không phải thời gian</p>
+    <div class="chart-wrap">
+      <svg class="chart" viewBox="0 0 1040 340" role="img" aria-label="Khoảng tin cậy của hệ số phản ứng từ cộng 0,92 tới trừ 1,42 quanh điểm trừ 0,25, bao trùm cả mốc không phản ứng và ngưỡng hoà vốn trừ 1,33; cùng một cửa sổ 16 ngày cho bốn giá trị khác nhau từ trừ 0,14 tới trừ 6,54">
+        <rect x="359.2" y="46" width="630.8" height="196" fill="var(--fill-zone)"/>
+        <text x="371" y="62" font-size="11.5" font-weight="600" fill="var(--accent)">VÙNG HẠ GIÁ BÙ ĐƯỢC (hệ số mạnh hơn −1,33)</text>
+        <g stroke="var(--hair)" stroke-width="1">
+          <line x1="100" y1="242" x2="990" y2="242"/>
+        </g>
+        <g fill="var(--fg-3)" font-size="11" text-anchor="middle">
+          <text x="100" y="260">+1</text><text x="211.3" y="260">0</text><text x="322.5" y="260">−1</text>
+          <text x="433.8" y="260">−2</text><text x="545" y="260">−3</text><text x="656.3" y="260">−4</text>
+          <text x="767.5" y="260">−5</text><text x="878.8" y="260">−6</text><text x="990" y="260">−7</text>
+        </g>
+        <line x1="211.3" y1="46" x2="211.3" y2="242" stroke="var(--fg-2)" stroke-width="1" stroke-dasharray="3 4"/>
+        <text x="205" y="238" font-size="11" fill="var(--fg-2)" text-anchor="end">không có phản ứng</text>
+        <line x1="359.2" y1="46" x2="359.2" y2="242" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="7 4"/>
+        <text x="353" y="238" font-size="11.5" font-weight="600" fill="var(--accent)" text-anchor="end">NGƯỠNG HOÀ VỐN −1,33</text>
+        <text x="0" y="100" font-size="12" fill="var(--fg-2)">Panel 15 tháng</text>
+        <text x="0" y="116" font-size="11" fill="var(--fg-3)">n = 15 · r² = 0,01</text>
+        <line x1="108.9" y1="104" x2="369.2" y2="104" stroke="var(--accent)" stroke-width="10" stroke-opacity=".28"/>
+        <line x1="108.9" y1="94" x2="108.9" y2="114" stroke="var(--accent)" stroke-width="2"/>
+        <line x1="369.2" y1="94" x2="369.2" y2="114" stroke="var(--accent)" stroke-width="2"/>
+        <circle cx="239.1" cy="104" r="5" fill="var(--accent)"/>
+        <text x="239.1" y="86" font-size="12.5" font-weight="600" fill="var(--accent)" text-anchor="middle">−0,25</text>
+        <text x="385" y="108" font-size="11" fill="var(--fg-2)">khoảng tin cậy 95%: từ +0,92 đến −1,42</text>
+        <text x="0" y="174" font-size="12" fill="var(--fg-2)">Cửa sổ 16 ngày</text>
+        <text x="0" y="190" font-size="11" fill="var(--fg-3)">nửa cuối tháng 8</text>
+        <line x1="226.8" y1="178" x2="939" y2="178" stroke="var(--fg-3)" stroke-width="1" stroke-dasharray="2 4"/>
+        <g fill="var(--fg-3)">
+          <circle cx="226.8" cy="178" r="4.5"/><circle cx="392.6" cy="178" r="4.5"/>
+          <circle cx="526.1" cy="178" r="4.5"/><circle cx="939" cy="178" r="4.5"/>
+        </g>
+        <g font-size="11" fill="var(--fg-2)" text-anchor="middle">
+          <text x="226.8" y="200">−0,14</text><text x="392.6" y="200">−1,63</text>
+          <text x="526.1" y="200">−2,83</text><text x="939" y="200">−6,54</text>
+        </g>
+        <text x="226.8" y="162" font-size="10.5" fill="var(--fg-3)">bỏ 3 ngày sale</text>
+        <text x="939" y="162" font-size="10.5" fill="var(--fg-3)" text-anchor="end">đổi cửa sổ nền</text>
+        <text x="100" y="290" font-size="11.5" fill="var(--fg-2)">Bốn điểm cùng một cửa sổ, khác nhau chỉ vì chọn mốc nền và có bỏ 3 ngày sale Lifetime 26–28/08 hay không.</text>
+        <text x="100" y="310" font-size="11" fill="var(--fg-3)">3 ngày đó gánh 31 trong 91 đơn mua mới của nửa cuối tháng 8.</text>
+        <text x="100" y="330" font-size="11" fill="var(--fg-3)">Kiểm nền thống kê: 68 đơn so 91 đơn, tỉ lệ nhịp 1,255, khoảng tin cậy 95% [0,916; 1,718], p = 0,157 — chưa loại được “không có phản ứng”.</text>
+      </svg>
+    </div>
+    <figcaption>Hồi quy log-log số đơn theo giá bán thực bình quân tháng, 15 điểm tháng 06/2025–08/2026. Tương quan giữa độ sâu chiết khấu và số đơn là <span class="num">−0,28</span> — chiết khấu sâu hơn đi kèm ít đơn hơn, dấu ngược với kỳ vọng, phù hợp với việc chiết khấu được bung ra khi cầu yếu. Nguồn: <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2025/MA_salesPkgMix_daily_2025.csv">MA_salesPkgMix_daily_2025.csv</a> + <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2026/MA_salesPkgMix_daily_2026.csv">MA_salesPkgMix_daily_2026.csv</a>.</figcaption>
+  </figure>
+
+  <div class="prose">
+    <p><strong>Đã thử một nguồn nhận dạng khác và nó không dùng được.</strong> Trong mã hàng có hai bậc giá song song (<span class="num">expensive</span> và bậc thường) chạy suốt 15 tháng, nhìn qua giống một bài đo giá sẵn có. Nhưng giá bán <em>thực</em> của bậc expensive lại <em>thấp hơn</em> bậc thường — JP −6,9% (151 so 53 đơn), VN −15,5% (10 so 92 đơn) — vì bậc đó mang các mức giảm sâu hơn. Hai bậc bị trộn với độ sâu chiết khấu nên không tách được tác động của giá.</p>
+    <p><strong>Còn nỗi lo “gói AI hút khách Lifetime” thì không đứng được.</strong> Với AI lẻ, chuyển từ Lifetime sang là không thể — phải đang có Premium mới mua được. Với combo, chuyển từ Premium sang là bán lên, không phải bán xuống. Dữ liệu ngày cũng ngược: tương quan giữa đơn gói AI và đơn Lifetime là <span class="num">+0,80</span>, hai bên tăng giảm cùng chiều.</p>
+  </div>
+</section>
+
+<section class="chapter" id="ch-07">
+  <div class="chapter-anchor">
+    <span class="chapter-number">07</span><span class="chapter-em-dash">—</span>
+    <h2 class="chapter-title">Việc cần quyết</h2>
+  </div>
+  <div class="prose">
+    <p class="chapter-lead">Ý định đúng, phạm vi đúng. Chỗ còn thiếu là bằng chứng về mức phản ứng — và có một bài đo trả lời được trong 7 tuần.</p>
+  </div>
+
+  <div class="decide">
+    <div class="decide-cell">
+      <span class="decide-lab">Điều đã đo</span>
+      <p>Gói 1 năm đã chiết khấu <strong>48,8%</strong>, chiếm <strong>87,1%</strong> doanh thu gói AI. <strong>39,7%</strong> đơn là gia hạn. Vòng đời người mua 1 năm sau khi hạ (465k) vẫn hơn người mua tháng (332k).</p>
+    </div>
+    <div class="decide-cell">
+      <span class="decide-lab">Số làm bằng chứng</span>
+      <p>Hoà vốn cần <strong>65 khách mới thật</strong> mỗi 48 ngày, hoặc <strong>106</strong> nếu cắt cả gia hạn. Hệ số phản ứng đo trên 15 tháng: <strong>−0,25</strong>, khoảng tin cậy <strong>[−1,42; +0,92]</strong>; ngưỡng cần <strong>−1,33</strong>.</p>
+    </div>
+    <div class="decide-cell">
+      <span class="decide-lab">Phải quyết cái gì</span>
+      <p><strong>Một:</strong> khoá giá cũ cho nhóm gia hạn — tiết kiệm 41 khách phải tìm, không tốn gì. <strong>Hai:</strong> chạy bài đo 25% trên gói 1 năm trước khi mở rộng, thay vì đổi giá niêm yết ngay.</p>
+    </div>
+    <div class="decide-cell">
+      <span class="decide-lab">Cách biết là đúng</span>
+      <p>Chia 50/50 trên <strong>toàn danh mục gói 1 năm</strong>, cần <strong>≥95 đơn mua mới mỗi nhánh</strong> để phát hiện +33,3% ở mức tin cậy 95%, công suất 80% — khoảng <strong>47 ngày (7 tuần)</strong> ở nhịp hiện tại.</p>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <caption>Thời lượng bài đo theo phạm vi · cần ≥95 đơn mua mới mỗi nhánh</caption>
+      <thead>
+        <tr><th>Phạm vi bài đo</th><th class="n">Đơn mua mới/ngày</th><th class="n">Mỗi nhánh</th><th class="n">Thời lượng</th><th>Kết luận</th></tr>
+      </thead>
+      <tbody>
+        <tr class="hl"><td class="rowlab">Gói 1 năm, cả combo và AI lẻ</td><td class="n">4,08</td><td class="n">2,04</td><td class="n">47 ngày</td><td>≈ 7 tuần — nên chọn</td></tr>
+        <tr><td class="rowlab">Gói 1 năm, chỉ AI lẻ</td><td class="n">2,27</td><td class="n">1,14</td><td class="n">84 ngày</td><td>≈ 12 tuần — dài</td></tr>
+        <tr><td class="rowlab">Gói 1 năm, chỉ combo</td><td class="n">1,81</td><td class="n">0,91</td><td class="n">105 ngày</td><td>≈ 15 tuần — <strong>không nên</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="prose" style="margin-top:var(--sp-xl)">
+    <h3 style="font-size:19px;font-weight:600;margin:0 0 var(--sp-sm)">Hai ý đã bị loại, và vì sao</h3>
+  </div>
+  <ul class="flags">
+    <li>
+      <span class="flag-lab">Loại: hạ giá cả ba gói cùng lúc</span>
+      Ngoài việc trái ý định dịch cơ cấu, nó còn đắt hơn: hạ cả ba đưa 158,0tr lên bàn thay vì 137,6tr, và làm hỏng chính khoảng cách giá tạo ra hiệu ứng chim mồi. Giữ giá gói 1 tháng và 3 tháng là phần <em>làm nên</em> tác dụng của việc hạ gói 1 năm.
+    </li>
+    <li>
+      <span class="flag-lab">Loại: dùng “đơn Lifetime không giảm quá 1,2%” làm cổng nghiệm thu</span>
+      1,2% của 1.965 đơn Lifetime là 24 đơn, trong khi đơn Lifetime theo ngày dao động từ 11 lên 184. Cổng này nằm sâu dưới nhiễu của chính nó nên không chấm được. Thay bằng chỉ số chuẩn hoá: doanh thu Lifetime chia tổng số đơn app, so giữa hai nhánh của cùng bài đo.
+    </li>
+  </ul>
+
+  <div class="prose" style="margin-top:var(--sp-xl)">
+    <h3 style="font-size:19px;font-weight:600;margin:0 0 var(--sp-sm)">Giới hạn của mô hình này</h3>
+  </div>
+  <ul class="flags">
+    <li>
+      <span class="flag-lab">Chưa có chi phí biến đổi mỗi đơn gói AI</span>
+      Gói AI có chi phí suy luận mô hình cho từng người dùng, nhưng khoản này không có trong bộ dữ liệu — file chi phí chung chỉ có ME Booking, ME Branding, ME Tool và Lương NS. Vì vậy đây là hoà vốn <strong>doanh thu</strong>, không phải hoà vốn <strong>lợi nhuận</strong>: thêm đơn AI là thêm chi phí suy luận, nên số khách thật sự cần cao hơn 65.
+    </li>
+    <li>
+      <span class="flag-lab">Hệ số phản ứng của nhóm gia hạn được đặt bằng 0 và chưa kiểm được</span>
+      Trong cửa sổ nửa cuối tháng 8, đơn gia hạn gói AI tăng +31,5% mỗi ngày, nhanh hơn mua mới. Nếu nhóm gia hạn thực sự có phản ứng thì khoảng cách 41 khách giữa hai phương án hẹp lại.
+    </li>
+    <li>
+      <span class="flag-lab">Vòng đời gói 1 năm là ước lượng yếu nhất trong báo cáo</span>
+      1,48 kỳ suy từ 15 tháng dữ liệu — chỉ vừa hơn một chu kỳ gia hạn năm. Con số thật có thể cao hơn, và nếu cao hơn thì việc đẩy cơ cấu về gói 1 năm càng lợi. Không nên dùng 621k hay 465k làm số cứng cho mô hình tài chính.
+    </li>
+    <li>
+      <span class="flag-lab">Hạ giá gói 1 năm còn hạ nền doanh thu gia hạn của năm sau</span>
+      Mô hình chỉ tính trong kỳ 48 ngày. Một đơn gói 1 năm bán rẻ hôm nay còn làm mỏng khoản gia hạn 12 tháng sau, chưa được đưa vào phép tính.
+    </li>
+    <li>
+      <span class="flag-lab">Rò rỉ huỷ-rồi-mua-lại chưa đo được</span>
+      Thiết kế “chỉ hạ cho người mua mới” có thể bị người đang thuê bao lách bằng cách để hết hạn rồi mua lại. Cột <span class="num">Renew User</span> sẽ ghi lượt đó thành đơn mua mới, nên bài đo cần thêm một phép đếm riêng cho người từng có gói AI trong 90 ngày trước.
+    </li>
+    <li>
+      <span class="flag-lab">Số giá niêm yết chỉ phủ 5 trong 12 thị trường, và chỉ iOS</span>
+      Bậc giá ở chương 01 dựng từ VN, JP, TW, ID, US. Bảy thị trường còn lại (CN, DE, FR, HK, KR, TH, Other) không có số giá trên đĩa — chúng góp 90 đơn gói AI trong kỳ.
+    </li>
+  </ul>
+</section>
+
+<footer>
+  <dl class="meta">
+    <div><dt>Ngày làm</dt><dd>08/09/2026</dd></div>
+    <div><dt>Kỳ dữ liệu</dt><dd>15/07/2026 – 31/08/2026 · 48 ngày · số đến ngày 31/08/2026, tháng đã đóng</dd></div>
+    <div><dt>Phạm vi</dt><dd>Hạ giá 25% chỉ ở gói AI 1 năm · gói 1 tháng và 3 tháng giữ nguyên giá</dd></div>
+    <div><dt>Sản phẩm</dt><dd>Mazii · 12 thị trường · iOS, Android, Web</dd></div>
+    <div><dt>Nguồn</dt><dd>
+      <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2026/MA_salesPkgMix_daily_2026.csv">MA_salesPkgMix_daily_2026.csv</a><br>
+      <a href="products/MA/Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/2025/MA_salesPkgMix_daily_2025.csv">MA_salesPkgMix_daily_2025.csv</a><br>
+      <a href="products/MA/Raw%20Data/Business%20Metrics/Price%20History/MA_iosPriceHistory_JP-VN-TW-ID-US_20260814.csv">MA_iosPriceHistory_JP-VN-TW-ID-US_20260814.csv</a>
+    </dd></div>
+    <div><dt>Đối chiếu</dt><dd>Tổng số đơn khớp 100% cột <span class="num">Số đơn</span> của BusMetrics: 2.083 đơn tháng 7, 2.015 đơn tháng 8, lệch 0 đơn</dd></div>
+    <div><dt>Luật bán</dt><dd>Xác nhận từ Leader MKT 08/09/2026: chưa Premium thì chỉ mua được Premium hoặc combo Premium+AI; ô AI lẻ chỉ hiện khi đã Premium</dd></div>
+    <div><dt>Đơn vị</dt><dd>VND · <span class="num">tr</span> = triệu, <span class="num">k</span> = nghìn · doanh thu là IAP + Transfer, không gồm Admob</dd></div>
+    <div><dt>Phản biện</dt><dd>Đã qua The Evil (cường độ Brutal, 7 đơn vị phân tích) ngày 08/09/2026 — bản này đã sửa theo kết quả</dd></div>
+    <div><dt>Người làm</dt><dd>Claude · skill visualizer</dd></div>
+    <div><dt>Yêu cầu bởi</dt><dd>Leader MKT — LuongTD</dd></div>
+  </dl>
+</footer>
+
+</main>
+</div>
+
+<script>
+(function(){
+  var root = document.documentElement, btn = document.getElementById('themeBtn');
+  var KEY = 'mazii-aipack-theme';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+  } catch (e) {}
+  btn.addEventListener('click', function(){
+    var isDark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = isDark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+  });
+
+  var targets = document.querySelectorAll('.chapter,.numband,figure,.tbl-wrap,.decide,.flags');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('seen'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.02 });
+    targets.forEach(function(t){ io.observe(t); });
+  } else {
+    targets.forEach(function(t){ t.classList.add('seen'); });
+  }
+
+  var el = document.getElementById('heroNum');
+  if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var target = 65, start = null, dur = 1100;
+    function frame(ts){
+      if (!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var e = 1 - Math.pow(1 - p, 3);
+      el.textContent = '+' + Math.round(target * e);
+      if (p < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+})();
+</script>
+
+</body>
+</html>

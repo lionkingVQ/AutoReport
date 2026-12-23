@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0C0C0D">
+<title>Mazii — Giữ chân người dùng T8/2026 &amp; mục tiêu T9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#0C0C0D; --ink:#EDEDED; --acc:#4FA0FF; --pos:#4ADE80; --neg:#F87171;
+  --bg2:color-mix(in srgb, var(--ink) 7%, var(--bg));
+  --n700:color-mix(in srgb, var(--ink) 62%, var(--bg));
+  --n500:color-mix(in srgb, var(--ink) 45%, var(--bg));
+  --n400:color-mix(in srgb, var(--ink) 31%, var(--bg));
+  --hair:color-mix(in srgb, var(--ink) 13%, var(--bg));
+  --hair2:color-mix(in srgb, var(--ink) 7%, var(--bg));
+  --acc-dim:color-mix(in srgb, var(--acc) 48%, var(--bg));
+  --d:0.8;
+  --s-xs:calc(6px*var(--d)); --s-sm:calc(12px*var(--d)); --s-md:calc(24px*var(--d));
+  --s-lg:calc(48px*var(--d)); --s-xl:calc(72px*var(--d)); --s-2xl:calc(96px*var(--d));
+  --sans:"Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+html[data-theme="light"]{
+  color-scheme: light;
+  --bg:#FAFAF7; --ink:#101012; --acc:#1371E2; --pos:#15803D; --neg:#B91C1C;
+  --bg2:color-mix(in srgb, var(--ink) 5%, var(--bg));
+  --n700:color-mix(in srgb, var(--ink) 74%, var(--bg));
+  --n500:color-mix(in srgb, var(--ink) 58%, var(--bg));
+  --n400:color-mix(in srgb, var(--ink) 42%, var(--bg));
+  --hair:color-mix(in srgb, var(--ink) 16%, var(--bg));
+  --hair2:color-mix(in srgb, var(--ink) 9%, var(--bg));
+  --acc-dim:color-mix(in srgb, var(--acc) 34%, var(--bg));
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16px;
+  line-height:1.55; font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{margin:0; font-weight:700; letter-spacing:-0.02em}
+p{margin:0 0 var(--s-md)}
+a{color:var(--acc); text-decoration:none; border-bottom:1px solid transparent}
+a:hover{border-bottom-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc); outline-offset:3px; border-radius:3px}
+.mono{font-family:var(--mono); font-variant-numeric:tabular-nums}
+.pos{color:var(--pos)} .neg{color:var(--neg)} .acc{color:var(--acc)} .dim{color:var(--n500)}
+
+.page-grid{display:grid; grid-template-columns:1fr; max-width:1440px; margin:0 auto; padding:0 20px}
+.toc-col{display:none}
+@media (min-width:1200px){
+  .page-grid{grid-template-columns:200px 1fr; gap:var(--s-lg); padding:0 40px}
+  .toc-col{display:block}
+  .toc{position:sticky; top:96px; padding-top:var(--s-xl)}
+}
+.main{min-width:0}
+.prose{max-width:660px}
+
+.toc ol{list-style:none; margin:0; padding:0; border-top:1px solid var(--hair)}
+.toc li{border-bottom:1px solid var(--hair2)}
+.toc a{display:flex; gap:8px; padding:9px 0; font-size:12.5px; color:var(--n700); border:0; line-height:1.35}
+.toc a:hover,.toc a[aria-current="true"]{color:var(--ink)}
+.toc .n{font-family:var(--mono); font-size:11px; color:var(--n400); min-width:18px}
+.toc a[aria-current="true"] .n{color:var(--acc)}
+
+.util{position:fixed; top:14px; right:14px; z-index:60}
+.util button{font-family:var(--mono); font-size:11px; letter-spacing:.04em; background:var(--bg2);
+  color:var(--n700); border:1px solid var(--hair); border-radius:5px; padding:7px 10px;
+  min-height:26px; cursor:pointer; touch-action:manipulation}
+.util button:hover{color:var(--ink); border-color:var(--n400)}
+.prog{position:fixed; top:0; left:0; height:2px; width:100%; background:var(--acc); transform:scaleX(0); transform-origin:0 50%; z-index:70; transition:transform .12s linear}
+
+.hero{padding:var(--s-2xl) 0 var(--s-xl)}
+.eyebrow{font-family:var(--mono); font-size:11.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--n500); margin-bottom:var(--s-lg)}
+.display{font-size:clamp(38px,6.2vw,82px); line-height:1.0; letter-spacing:-0.035em; font-weight:700; max-width:20ch}
+.hero-lead{margin-top:var(--s-md); font-size:clamp(17px,1.5vw,19.5px); line-height:1.6; color:var(--n700); max-width:620px}
+.hero-fig{margin-top:var(--s-xl); display:flex; align-items:flex-end; gap:var(--s-md); flex-wrap:wrap}
+.hero-num{font-family:var(--mono); font-size:clamp(54px,8vw,100px); line-height:.9; font-weight:700; color:var(--acc); letter-spacing:-0.04em}
+.hero-arrow{font-family:var(--mono); font-size:14px; color:var(--n500); padding-bottom:14px}
+.hero-old{font-family:var(--mono); font-size:clamp(24px,3vw,36px); line-height:.9; color:var(--n400); font-weight:500; padding-bottom:6px}
+.hero-cap{margin-top:var(--s-md); font-family:var(--mono); font-size:12.5px; color:var(--n500); max-width:580px; line-height:1.6}
+.chips{display:flex; gap:var(--s-xs); flex-wrap:wrap; margin-top:var(--s-md)}
+.chip{font-family:var(--mono); font-size:11px; letter-spacing:.03em; color:var(--n700); border:1px solid var(--hair); border-radius:4px; padding:4px 8px}
+
+.chapter{padding:var(--s-2xl) 0; border-top:1px solid var(--hair)}
+.chapter-anchor{display:flex; align-items:baseline; gap:14px; margin-bottom:var(--s-md); scroll-margin-top:90px}
+.chapter-number{font-family:var(--mono); font-size:13px; color:var(--acc); font-weight:700}
+.chapter-em-dash{color:var(--n400)}
+.chapter-title{font-size:clamp(25px,3vw,39px); line-height:1.1; letter-spacing:-0.025em; max-width:23ch}
+.chapter-lead{font-size:clamp(16.5px,1.4vw,19px); line-height:1.6; color:var(--n700); max-width:660px; margin-bottom:var(--s-lg)}
+h3.sub{font-size:clamp(18px,1.7vw,22px); margin:var(--s-xl) 0 var(--s-sm); letter-spacing:-0.015em; max-width:30ch}
+
+.strip{display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); border-top:1px solid var(--hair); margin:var(--s-lg) 0}
+.strip>div{border-bottom:1px solid var(--hair); padding:var(--s-md) var(--s-md) var(--s-md) 0}
+.strip .v{font-family:var(--mono); font-size:clamp(21px,2.2vw,29px); font-weight:700; line-height:1.05; letter-spacing:-0.02em; white-space:nowrap}
+.strip .l{font-size:12.5px; color:var(--n500); margin-top:6px; line-height:1.4}
+.strip .d{font-family:var(--mono); font-size:11.5px; margin-top:5px}
+
+.decide{border-top:1px solid var(--hair); border-bottom:1px solid var(--hair); margin:var(--s-lg) 0}
+.decide>div{padding:var(--s-md) 0; border-bottom:1px solid var(--hair2)}
+.decide>div:last-child{border-bottom:0}
+.decide .lb{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--n500); margin-bottom:7px}
+.decide .bd{font-size:15.5px; line-height:1.55; max-width:70ch}
+
+.figure{margin:var(--s-lg) 0 var(--s-2xl)}
+.chart-title{font-size:clamp(17.5px,1.7vw,22px); line-height:1.25; letter-spacing:-0.015em; max-width:36ch; margin-bottom:7px}
+.chart-sub{font-family:var(--mono); font-size:12px; color:var(--n500); line-height:1.55; max-width:76ch; margin-bottom:var(--s-md)}
+.chart-note{font-family:var(--mono); font-size:11.5px; color:var(--n400); line-height:1.6; margin-top:var(--s-sm); max-width:80ch}
+.scroller{overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch}
+svg{display:block; max-width:100%; height:auto}
+svg text{font-family:var(--mono); fill:var(--n500)}
+.key{display:flex; gap:var(--s-md); flex-wrap:wrap; font-family:var(--mono); font-size:11.5px; color:var(--n700); margin-bottom:var(--s-sm)}
+.key i{display:inline-block; width:16px; height:3px; border-radius:2px; margin-right:6px; vertical-align:2px}
+
+.tbl-wrap{overflow-x:auto; margin:var(--s-md) 0 var(--s-sm)}
+table{border-collapse:collapse; width:100%; min-width:620px; font-size:13px}
+th,td{text-align:right; padding:8px 10px; border-bottom:1px solid var(--hair2); white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-family:var(--mono); font-size:10.5px; letter-spacing:.05em; text-transform:uppercase; color:var(--n500); border-bottom:1px solid var(--hair); font-weight:500; vertical-align:bottom}
+tbody td{font-family:var(--mono)}
+tbody td:first-child{font-family:var(--sans); color:var(--ink)}
+tbody tr:hover td{background:var(--bg2)}
+tfoot td{font-family:var(--mono); border-top:1px solid var(--hair); border-bottom:0; color:var(--n700); font-size:12px}
+
+.labelled{list-style:none; margin:var(--s-md) 0; padding:0; border-top:1px solid var(--hair)}
+.labelled li{border-bottom:1px solid var(--hair2); padding:var(--s-md) 0}
+.labelled b{display:block; font-size:14.5px; margin-bottom:5px}
+.labelled span{font-size:14px; color:var(--n700); line-height:1.55; display:block; max-width:76ch}
+
+footer{border-top:1px solid var(--hair); padding:var(--s-xl) 0 var(--s-2xl); margin-top:var(--s-xl)}
+footer dl{display:grid; grid-template-columns:auto 1fr; gap:8px var(--s-md); margin:0; font-size:12.5px; max-width:920px}
+footer dt{font-family:var(--mono); font-size:11px; letter-spacing:.05em; text-transform:uppercase; color:var(--n500)}
+footer dd{margin:0; color:var(--n700); word-break:break-word}
+.source-link{font-family:var(--mono); font-size:11.5px; color:var(--n700); border-bottom:1px dotted var(--n400)}
+.source-link:hover{color:var(--acc); border-bottom-color:var(--acc)}
+
+.rv{opacity:0; transform:translateY(12px)}
+.rv.in{opacity:1; transform:none; transition:opacity .4s ease, transform .4s cubic-bezier(.22,1,.36,1)}
+.draw{stroke-dashoffset:var(--len)}
+.draw.in{stroke-dashoffset:0; transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important}
+  .rv{opacity:1; transform:none}
+  .draw{stroke-dashoffset:0}
+}
+@media print{
+  :root{
+    --bg:#FAFAF7; --ink:#101012; --acc:#1371E2; --pos:#15803D; --neg:#B91C1C;
+    --bg2:var(--bg); --hair:color-mix(in srgb, var(--ink) 26%, var(--bg));
+    --hair2:color-mix(in srgb, var(--ink) 14%, var(--bg));
+  }
+  body{background:var(--bg); color:var(--ink)}
+  .util,.prog,.toc-col{display:none!important}
+  .figure,table,.strip,.decide,.labelled{break-inside:avoid}
+  .rv{opacity:1; transform:none}
+}
+</style>
+</head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<div class="util"><button id="themeBtn" type="button">SÁNG / TỐI</button></div>
+<div class="page-grid">
+<aside class="toc-col"><nav class="toc" aria-label="Mục lục"><ol id="tocList"></ol></nav></aside>
+<main class="main">
+<section class="hero">
+  <div class="eyebrow">Mazii · JP · VN · TW · ID · Tháng 8/2026 · Nội bộ</div>
+  <h1 class="display">Một app từ điển thuần giữ chân gấp 2,6 lần Mazii. Trần không phải vấn đề — chỗ đứng mới là.</h1>
+  <p class="hero-lead">Takoboto là từ điển Nhật–Anh miễn phí, không chuỗi ngày, không nhắc giờ — đúng mô hình của Mazii. Trên Google Play Nhật, nó giữ được 21,38% người dùng tới ngày 7 và 13,38% tới ngày 30. Mazii giữ 8,18% và 3,28%. Nên câu "tra cứu không tạo được lý do quay lại" không phải kết luận đọc được từ số.</p>
+  <div class="hero-fig">
+    <span class="hero-num" data-count="21.38" data-dec="2">21,38%</span>
+    <span class="hero-arrow">◄ so với</span>
+    <span class="hero-old">8,18%</span>
+  </div>
+  <div class="hero-cap">Giữ chân ngày 7 · Takoboto so với Mazii · Google Play Nhật Bản · mốc T5/2026 · nguồn Sensor Tower, không cùng thước với Power BI nội bộ</div>
+  <div class="chips">
+    <span class="chip">Re 8 lát app −34,3% cùng kỳ</span>
+    <span class="chip">DAU −33,3% · New User −17,1%</span>
+    <span class="chip">ARPPU tăng ở 7/8 lát</span>
+    <span class="chip">Tỉ lệ chuyển đổi trả phí sụp ở 6/8 lát</span>
+  </div>
+</section>
+
+<section class="chapter" id="ch-01">
+  <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Chuyện gì đã xảy ra trong tháng 8</h2></div>
+  <p class="chapter-lead">Doanh thu 8 lát app của 4 thị trường lõi về mức thấp nhất trong 20 tháng. Nhưng phần mất không nằm ở giá: giá thực nhận trên mỗi người trả tiền TĂNG ở 7 trong 8 lát. Phần mất nằm ở lượng người và ở tỉ lệ chuyển đổi.</p>
+
+  <div class="strip" id="stripTop"></div>
+
+  <div class="decide">
+    <div><div class="lb">Điều đã đo</div><div class="bd">Người dùng mới giảm 17,1% cùng kỳ, còn số người hoạt động mỗi ngày giảm 33,3% (147.592 → 98.386). Tổng số phút dành cho app giảm từ 24,9% đến 56,5% ở cả 8 lát. Tức mất ở cả hai đầu, và đầu giữ chân nặng gấp đôi đầu vào.</div></div>
+    <div><div class="lb">Số làm bằng chứng</div><div class="bd">Tỉ số giữa giữ chân ngày 7 và ngày 1 giảm ở 8/8 lát (JP iOS 72,0% → 57,3%). DAU/WAU giảm ở 8/8 lát. Lượt cài mới trên Android của Nhật giảm 46% trong khi lượt gỡ cũng giảm 46% — mất ở đầu vào chứ không ở đầu ra.</div></div>
+    <div><div class="lb">Phải quyết cái gì</div><div class="bd">Chốt tỉ số R7/R1 làm chỉ số Bắc Đẩu Q4. Nó loại được biến động của lượng người vào vì hai tỉ lệ có cùng mẫu số, và nó giảm ở 8/8 lát kể cả lát duy nhất có R1 và R30 đi lên.</div></div>
+    <div><div class="lb">Cách biết là đúng</div><div class="bd">Bình quân ba tháng T9–T11 của tỉ số R7/R1 không thấp hơn 41,5%. Một tháng đơn lẻ KHÔNG kết luận được: biên nhiễu liền kỳ của chỉ số này là ±13,8% ở mức tin 95%, rộng hơn mọi mục tiêu đặt cho tháng 9.</div></div>
+  </div>
+
+  <div class="figure">
+    <h3 class="chart-title">Không lát nào giữ được đoạn từ ngày 1 sang ngày 7</h3>
+    <div class="chart-sub">Tỉ số giữa giữ chân ngày 7 và ngày 1 · T8/2025 → T8/2026 · 8 lát thị trường × nền tảng, xếp theo mức mất · đơn vị điểm phần trăm</div>
+    <div class="scroller"><div id="c1"></div></div>
+    <div class="chart-note">Đây là TỈ SỐ giữa hai tỉ lệ biên, không phải xác suất sống sót có điều kiện: nguồn chỉ có ba cột R1/R7/R30 và không kèm tài liệu định nghĩa, nên một người có thể vắng ngày 1 rồi quay lại ngày 7. Nó vẫn dùng được làm chỉ số theo dõi vì hai tỉ lệ có cùng mẫu số nên nó loại được biến động của lượng người vào. Trước khi chốt làm Bắc Đẩu, cần Product xác nhận R7 đo ngày-thứ-7 hay cửa sổ-7-ngày. Nguồn: <a class="source-link" href="../../../../Raw%20Data/Product%20Performance%20Metrics/2026/MA_productPerf_daily_2026.csv">MA_productPerf_daily_2026.csv</a></div>
+  </div>
+
+  <div class="figure">
+    <h3 class="chart-title">Đà rơi chạy suốt 15 tháng, không phải cú sốc của tháng 8</h3>
+    <div class="chart-sub">Tỉ số R7/R1 theo tháng · T6/2025 → T8/2026 · tám ô dùng chung một thang · dải nhạt đánh dấu hai tháng ôn thi JLPT (T6 và T11)</div>
+    <div class="key"><span><i style="background:var(--acc)"></i>lát đang xét</span><span><i style="background:var(--n500)"></i>bảy lát còn lại</span><span><i style="background:var(--acc-dim)"></i>tháng ôn thi (T6, T11)</span></div>
+    <div class="scroller"><div id="c2"></div></div>
+    <div class="chart-note">Điểm đầu chuỗi là T6/2025 vì đó là tháng đầu tiên có dữ liệu giữ chân theo ngày. T6 cũng là một tháng đỉnh mùa vụ — dải nhạt đánh dấu đúng chỗ đó để không đọc phần dốc đầu như suy giảm thuần. Nguồn: <a class="source-link" href="../../../../Raw%20Data/Product%20Performance%20Metrics/2026/MA_productPerf_daily_2026.csv">MA_productPerf_daily_2026.csv</a></div>
+  </div>
+
+  <h3 class="sub">Bảng số theo từng lát</h3>
+  <div class="tbl-wrap" id="tblSlices"></div>
+  <div class="chart-note">ARPPU = Transfer / Số đơn theo đúng cột ARPPU của BusMetrics. KHÔNG lấy Re/Số đơn: Re gồm Admob là doanh thu từ người không trả tiền, chia cho số đơn của người trả tiền là sai định nghĩa — và cách tính sai đó làm ARPPU JP Android trông như −25,0% trong khi thực tế +14,6%. LTV proxy = Transfer / User tổng. Đóng góp sau chi MKT = Re không-Admob trừ ME tổng, KHÔNG phải lợi nhuận (chưa trừ hoa hồng cửa hàng, lương, hạ tầng). Cột User của Android tháng 8 thiếu ngày 31/08 nên đã bù bằng bình quân ngày; kiểm lại trên bản chưa bù thì mọi kết luận giữ nguyên dấu và độ lớn. ID iOS không chi quảng cáo cả hai kỳ nên Me/Re của lát này không có nghĩa.</div>
+</section>
+
+<section class="chapter" id="ch-02">
+  <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Trần của mô hình tra cứu cao hơn chỗ Mazii đang đứng</h2></div>
+  <p class="chapter-lead">Câu này phải trả lời trước khi bàn tính năng mới, vì hai câu trả lời dẫn tới hai kế hoạch khác nhau. Xếp hạng đầy đủ trong ngành cho một kết quả khác hẳn giả thuyết đang giữ.</p>
+
+  <div class="figure">
+    <h3 class="chart-title">Takoboto là từ điển thuần, và nó giữ chân gấp 2,6 lần Mazii ở Nhật</h3>
+    <div class="chart-sub">Giữ chân ngày 7 · mốc T5/2026 (mốc gần nhất có đủ số) · từng lát xếp hạng đầy đủ, không dùng trung vị để suy thứ hạng · nguồn Sensor Tower</div>
+    <div class="key"><span><i style="background:var(--acc)"></i>Mazii</span><span><i style="background:var(--n500)"></i>app đứng trên Mazii</span><span><i style="background:var(--n700);opacity:.5"></i>app đứng dưới</span></div>
+    <div class="scroller"><div id="c3"></div></div>
+    <div class="chart-note">Takoboto là từ điển Nhật–Anh miễn phí, không chuỗi ngày, không nhắc giờ — cùng mô hình với Mazii. JP Android: D7 21,38% và D30 13,38% so với Mazii 8,18% và 3,28%, giữ mức đó ba tháng liền (21,82 / 21,38 / 21,15). ID Android: 16,29% so với 8,13%. Ngoại lệ: TW Android Takoboto chỉ 6,45%, thấp hơn Mazii 6,87%. MOJi辞書 có D1/D7/D30 giống hệt nhau ở 5 thị trường và 3 tháng — giá trị mô hình hoá của nhà cung cấp, đã loại khỏi phép trung vị nhưng vẫn liệt kê để không che mất một app đứng trên Mazii. Nguồn: <a class="source-link" href="../../../../../Raw%20Data/Market%20Metrics/ja/2023/SensorTower/">st_retention_main*.csv</a></div>
+  </div>
+
+  <ul class="labelled">
+    <li><b>Mazii hạng 3 ở bốn lát, hạng 4 ở hai lát Indonesia, hạng 2 chỉ ở VN Android và TW Android</b><span>Vẫn trên trung vị nhóm app tiếng Nhật ở 8/8 lát (cao hơn 1,2 đến 2,4 lần), nhưng "vị trí số hai của ngành" là phát biểu sai — trung vị không xác định được thứ hạng.</span></li>
+    <li><b>Khoảng cách với Takoboto nằm trong phần sản phẩm đã có 453.781 người dùng</b><span>Không phải trong phần phải xây tệp từ đầu. Nếu không giải mã được nó thì mọi tính năng mới đều đứng trên một trải nghiệm lõi kém hơn đối thủ 2,6 lần.</span></li>
+    <li><b>Mazii tụt trong khi một phần ngành thì không</b><span>Rõ nhất ở Indonesia: giữ chân ngày 7 của Mazii giảm 14,9% cùng kỳ trong khi trung vị đối thủ tăng 5,3%. Ở Việt Nam thì cả ngành cùng tụt và Mazii tụt ít hơn (−9,3% so với −11,4%).</span></li>
+    <li><b>Chuỗi benchmark dừng ở T6/2026 và khác thước đo</b><span>Sensor Tower cho JP iOS D7 T5/2026 là 9,73% còn Power BI nội bộ cho 15,91%. Chỉ so Mazii với đối thủ trong cùng nguồn, không trộn hai nguồn, và không dùng để giải thích tháng 8.</span></li>
+  </ul>
+</section>
+<section class="chapter" id="ch-03">
+  <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Nhu cầu do lịch thi điều khiển — nhưng đó là giả thuyết, chưa phải quy luật</h2></div>
+  <p class="chapter-lead">Aha moment đang khai của sản phẩm là tra được 3 từ. Nhịp lịch thi JLPT hiện rõ trong số liệu và ủng hộ chân dung "dùng theo nhu cầu phát sinh". Nhưng chuỗi dữ liệu chỉ dài 15 tháng, nên ba trong bốn mốc neo của mẫu đứng trên một tháng duy nhất.</p>
+
+  <div class="figure">
+    <h3 class="chart-title">Đỉnh dùng app trùng tháng ôn thi, đáy trùng tháng sau thi</h3>
+    <div class="chart-sub">Chỉ số mùa vụ theo tháng dương lịch (tỉ số với trung bình trượt 5 tháng, bình quân 8 lát) · giá trị 1,00 là mức trung tính · JLPT thi đầu tháng 7 và đầu tháng 12</div>
+    <div class="scroller"><div id="c4"></div></div>
+    <div class="chart-note">Điều kiện bắt buộc: chuỗi dài 15 tháng (T6/2025 → T8/2026) nên chỉ tháng 6, 7, 8 có n = 2; tháng 9, 10, 11, 12, 1, 2, 3, 4, 5 đều có n = 1. Ba trong bốn mốc neo của mẫu hai-đỉnh (T11, T2, T10) đứng trên MỘT tháng duy nhất, và "8/8 lát" là 8 lát của cùng tháng đó nên không phải 8 quan sát độc lập. Đọc như giả thuyết mạnh về nhịp mùa vụ, chưa phải quy luật đã xác lập. Hệ quả dùng ngay được: tháng 8 là đáy mùa vụ nên mọi số gắn kết của tháng 8 chỉ so cùng kỳ năm trước.</div>
+  </div>
+
+  <div class="figure">
+    <h3 class="chart-title">Làm phiên dài hơn không phải hướng đi — nhưng đây chưa phải một quy luật</h3>
+    <div class="chart-sub">Mỗi điểm là một lát thị trường × nền tảng, T8/2026 · n = 8 nhưng thực chất là 4 thị trường × 2 nền tảng · tương quan cắt ngang, KHÔNG phải quan hệ nhân quả</div>
+    <div class="scroller"><div id="c5"></div></div>
+    <div class="chart-note">Ba giới hạn phải nói kèm: (a) 8 điểm là 4 thị trường × 2 nền tảng nên số bậc tự do thực gần 4; (b) tách theo nền tảng thì tương quan sập — chỉ Android r = −0,64, chỉ iOS r = −0,84, cả hai n = 4 nên không đạt mức tin 95%; (c) phút/phiên chênh có hệ thống theo nền tảng (iOS 4,04 so với Android 4,74) trong khi R30 cũng chênh theo nền tảng, nên phần lớn hệ số là hiệu ứng nền tảng. Thêm nữa DAU/MAU và R30 gần như đo cùng một thứ. Kết luận dùng được: làm phiên dài hơn không phải hướng đi. Kết luận KHÔNG dùng được: "giữ chân đi theo tần suất" như một quy luật đã chứng minh.</div>
+  </div>
+
+  <div class="decide">
+    <div><div class="lb">Giới hạn của toàn bộ chương này</div><div class="bd">Bộ tính năng của app là hằng số trên cả 8 lát mà giữ chân ngày 30 chênh nhau 7,5 lần (1,28% đến 9,61%) — riêng trong Android, cùng một bản build, vẫn chênh 4,4 lần. Nên thiếu tính năng giải thích được TRẦN giữ chân thấp, KHÔNG giải thích được CÚ RƠI so cùng kỳ.</div></div>
+    <div><div class="lb">Ba giả thuyết đã bị số bác bỏ</div><div class="bd">Mô hình tra cứu có trần thấp — bác, vì Takoboto đạt D7 21,38% bằng đúng mô hình đó. Cohort bị pha loãng vì tăng tỉ trọng paid — bác ở mức danh mục, vì ID iOS không chạy quảng cáo ở 13/15 tháng mà giữ chân ngày 7 vẫn tụt 15,33% xuống 8,38%, và cắt ngang 8 lát thì tương quan giữa mức tăng tỉ trọng paid và mức thay đổi R30 là +0,15, sai dấu; chỉ JP Android còn giữ được đồng biến. Giảm ad placement làm đổi trải nghiệm — bác, vì mật độ quảng cáo chỉ rơi bậc từ T1/2026 còn đà tụt đã chạy từ T6/2025 và nhanh hơn sau đó.</div></div>
+  </div>
+</section>
+
+<section class="chapter" id="ch-04">
+  <div class="chapter-anchor"><span class="chapter-number">04</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Phễu cửa hàng — tiền lớn nhất ở Indonesia, không ở Nhật</h2></div>
+  <p class="chapter-lead">Cùng một điểm phần trăm chuyển đổi đáng giá khác nhau rất xa giữa các thị trường, vì lưu lượng chênh nhau bốn lần. Xếp theo tiền thì thứ tự là Indonesia, rồi Việt Nam, rồi Nhật.</p>
+
+  <div class="figure">
+    <h3 class="chart-title">Phục hồi chuyển đổi về mức cùng kỳ: Indonesia đáng gấp đôi Nhật</h3>
+    <div class="chart-sub">Phễu cửa hàng Android toàn kênh · cửa sổ ngày 1–25 cả hai kỳ · thanh là lượt tải thêm nếu tỉ lệ chuyển đổi về đúng mức T8/2025</div>
+    <div class="scroller"><div id="c6"></div></div>
+    <div class="chart-note">Đài Loan đã ở trên mức cùng kỳ (+1,80 điểm) nên không có dư địa phục hồi. Bản xuất GCS cho T8/2026 chỉ phủ tới 25/08 nên mọi so sánh dùng cửa sổ ngày 1–25 của từng tháng; đối chiếu với bản đủ tháng sẽ ra chiều ngược vì đang so 25 ngày với 31 ngày. Nguồn: <a class="source-link" href="../../../../Raw%20Data/UA/ASO/Play%20Console/GCS/">PlayGCS_StorePerf_byCountry_Daily_*.csv</a></div>
+  </div>
+
+  <div class="figure">
+    <h3 class="chart-title">Chuyển đổi kênh tìm kiếm dưới đáy ngành — nhưng thước này chỉ dùng để chẩn đoán</h3>
+    <div class="chart-sub">Tỉ lệ chuyển đổi kênh tìm kiếm Google Play · kỳ T6→T7/2026 · dải nền là bách phân vị 25/50/75 của dòng "Tất cả quốc gia" nơi cỡ mẫu lớn · nhãn bên phải là lưu lượng thật của từng lát</div>
+    <div class="scroller"><div id="c7"></div></div>
+    <div class="chart-note">Dùng dải toàn cầu (p25 48,16% · p50 59,42% · p75 68,97%) làm phân bố ngành, KHÔNG dùng dải từng nước: bách phân vị từng nước có p75 = 100% và p50 = 66,67% (đúng 2/3) — tỉ số của số nguyên rất nhỏ, tức tập app ngang hàng trong lát nước đó chỉ có vài lượt truy cập mỗi app. Hai giới hạn nữa: nhóm so là "Sách và tài liệu tham khảo", không phải nhóm app học ngôn ngữ như benchmark giữ chân ở chương 02; và bản có benchmark chỉ phủ T6→T7/2026. Vì vậy thước này dùng để biết mình đang ở đâu, KHÔNG dùng để chấm đạt hay không đạt. Nguồn: <a class="source-link" href="../../../../Raw%20Data/UA/ASO/Play%20Console/Crosstab/">PPV+Install_Adr_Crosstab_Search_byCountry_Total_2026-06_2026-07.csv</a></div>
+  </div>
+
+  <ul class="labelled">
+    <li><b>Kênh tìm kiếm ở Nhật rất nhỏ — đừng gắn tiền lớn vào nó</b><span>1.908 lượt truy cập trong 28 ngày. Nâng tỉ lệ chuyển đổi kênh này từ 19,55% lên 24,0% chỉ thêm 85 lượt tải. Tiền nằm ở phễu toàn kênh (chart trên), không ở riêng kênh tìm kiếm.</span></li>
+    <li><b>Cùng một trang listing chuyển đổi 84,53% ở Myanmar và 19,55% ở Nhật</b><span>Cùng cửa sổ: Myanmar 84,53% · Nga 72,24% · Malaysia 69,38% · Bangladesh 67,92% · Ấn Độ 61,45% · Nhật 19,55% · Đài Loan 18,61%.</span></li>
+    <li><b>Nên chênh lệch đó là cơ cấu truy vấn, không phải chất lượng trang</b><span>Biến số thứ ba là tỉ trọng truy vấn thương hiệu so với truy vấn generic. Hành động đúng là sửa trang CHO TRUY VẤN GENERIC, không phải "làm lại trang vì trang kém" — kênh duyệt dùng cùng bộ ảnh lại đang ở mức p25–p50.</span></li>
+    <li><b>Hiện diện tìm kiếm iOS: sau khi trừ quảng cáo thì chỉ Nhật còn tăng</b><span>Impression trong App Store Connect gồm cả Apple Search Ads. Trừ ra: Nhật +9,0% (không phải +22,6%), Đài Loan −6,4% (toàn bộ mức tăng 42,4% là ASA), Việt Nam −19,4%, Indonesia −14,8%. Phép trừ này là ước tính TRẦN của ASA, tức SÀN của organic — nhãn loại campaign là nhãn nội bộ, không phải placement của Apple. Riêng con số +9,0% của Nhật là hiệu của hai số lớn nên sai số vài phần trăm đủ đổi dấu.</span></li>
+    <li><b>Thứ hạng thương hiệu không mất — giữ hạng 1 suốt 13 tháng</b><span>Kiểm thứ hạng theo ngày trên chính bộ keyword thương hiệu (mazii, mazzi, mazi) ở JP·VN·TW × cả hai store: hạng 1 ở mọi tháng, mọi lát. Sụt organic không phải mất hạng thương hiệu.</span></li>
+    <li><b>Dư địa nằm ở keyword generic, và Đài Loan Android chứng minh việc này làm được</b><span>App chỉ đứng top-10 trên 2,3% đến 12,2% số keyword nó xuất hiện; số keyword generic vừa top-10 vừa có volume dùng được là JP 6+6, VN 3+0, TW 2+1, ID 4. Đài Loan Android là thị trường duy nhất generic vượt thương hiệu (日文字典 30,1% + 日文 16,5% so với mazii 16,8%), cũng là lát duy nhất hạng category đi lên và duy nhất tỉ lệ chuyển đổi cửa hàng tăng.</span></li>
+    <li><b>Rủi ro cần chặn: gần 40% install iOS Việt Nam đến từ người gõ sai tên</b><span>mazzi chiếm 32,4% install iOS Việt Nam và 15,8% Android, cộng mazi 5,7%. Hiện không có gì bảo vệ khỏi việc đối thủ bid vào cụm gõ sai đó.</span></li>
+  </ul>
+</section>
+
+<section class="chapter" id="ch-05">
+  <div class="chapter-anchor"><span class="chapter-number">05</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Tiền đang mất ở đâu — và ở đâu thì không</h2></div>
+  <p class="chapter-lead">Giá thực nhận trên mỗi người trả tiền tăng ở 7 trong 8 lát. Phần mất chạy qua tỉ lệ chuyển đổi và qua lượng người. Riêng doanh thu quảng cáo là một câu chuyện khác, thuộc Product.</p>
+
+  <div class="figure">
+    <h3 class="chart-title">Giá tăng, chuyển đổi sụp — mất qua chuyển đổi ở 6 trong 8 lát</h3>
+    <div class="chart-sub">Thay đổi cùng kỳ của ARPPU (Transfer/Số đơn) và của tỉ lệ chuyển đổi trả phí · T8/2025 → T8/2026 · góc dưới-phải là mất qua chuyển đổi trong khi giá tăng</div>
+    <div class="scroller"><div id="c8"></div></div>
+    <div class="chart-note">Nếu tính ARPPU = Re/Số đơn (Re đã gồm Admob) thì bảng ra JP Android −25,0% và "Nhật mất qua giá" — đó là phép tính sai định nghĩa, tử số gồm doanh thu quảng cáo từ người không trả tiền. Dùng đúng cột ARPPU của nguồn thì JP Android +14,6%. Lát duy nhất ARPPU trả phí giảm là JP iOS (−5,2%), và ngay ở lát đó thì 83% mức giảm của Re/đơn là Admob trên mỗi đơn (317.905 → 201.204 VND), chỉ 17% là phần trả phí.</div>
+  </div>
+
+  <div class="figure">
+    <h3 class="chart-title">Cổng AI hiện nhiều nhất, tạo ý định mua ít nhất — nhưng đừng rút nó ra</h3>
+    <div class="chart-sub">Phễu paywall theo nhóm tính năng bị khoá · 01–16/08/2026 gộp 4 cửa sổ · thanh là lượt hiện paywall, phần đậm là lượt bấm mua đã phóng đại 10 lần để nhìn được</div>
+    <div class="scroller"><div id="c9"></div></div>
+    <div class="chart-note">Rút nhóm AI khỏi vai cổng chặn thì tỉ lệ bình quân nhảy từ 5,37% lên 7,18% — trông như đạt mục tiêu — trong khi số lượt bấm mua tuyệt đối GIẢM 8,9%. Bất kỳ KPI dạng "tỉ lệ bình quân trên paywall" đều bị chơi được bằng cách xoá paywall, nên KPI phải là SỐ LƯỢT BẤM MUA TUYỆT ĐỐI. Lưu ý đọc số: hậu tố _Show ở màn paywall thường là hiển thị tự bật chứ không phải hành động chủ động, nên tỉ lệ tuyệt đối có thể bị mẫu số phồng; thứ tự giữa các nhóm thì nhất quán trên cả 4 thị trường. Cửa sổ không có cùng kỳ năm trước. Nguồn: <a class="source-link" href="../../../../Raw%20Data/GA4/funnels/">monetization_feature_202608*.csv</a></div>
+  </div>
+
+  <div class="figure">
+    <h3 class="chart-title">Cơ chế ARPPU của JP iOS: gói một năm bị gói ba tháng ăn</h3>
+    <div class="chart-sub">JP iOS · số đơn và giá thực nhận mỗi đơn theo từng gói · T8/2025 so T8/2026 · đơn vị giá là nghìn VND</div>
+    <div class="scroller"><div id="c10"></div></div>
+    <div class="chart-note">Gói 3 tháng tăng 56 → 98 đơn (+75%) trong khi gói 1 năm mất 46 → 30 đơn (−35%); giá thực nhận trên Lifetime giảm 6,2% và trên gói 1 năm + AI giảm 10%. JP Android thì ngược: giá Lifetime TĂNG 468 → 517 nghìn nhưng mất 231 → 164 đơn Lifetime và 24 → 8 đơn gói 1 năm + AI — bán đắt hơn cho ít người hơn. Nguồn: <a class="source-link" href="../../../../Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/">MA_salesPkgMix_daily_*.csv</a></div>
+  </div>
+
+  <ul class="labelled">
+    <li><b>Doanh thu quảng cáo là hệ quả một phần, và một phần tư mức sụt Re chưa giải thích được</b><span>Admob giảm 52,0% cùng kỳ và chiếm 49,7–53,7% mức giảm Re. Việc Product giảm ad placement đã xảy ra T8–9/2025, tức nằm ngay trong kỳ gốc của phép so.</span><span>Phân rã cho 8 lát cho thấy phần do mất DAU chiếm 50,3% đến 96,3% — nghĩa là biên dưới để lại tối đa khoảng 25% toàn bộ mức sụt Re chưa giải thích được, và phần đó chưa định lượng.</span><span>Theo luật phạm vi doanh thu của dự án, Admob không nhận action Marketing và được route sang Product.</span></li>
+    <li><b>Lifetime đã là gói chủ đạo, không phải gói cần thúc thêm</b><span>58% đến 76% số đơn mỗi lát. Nền subscriber còn lại nhỏ hơn nhiều — JP iOS có 269 đơn subscription so với 523 đơn Lifetime. Doanh thu gia hạn của 4 thị trường là 72,6 triệu VND mỗi tháng từ 316 người; đổi subscriber sang Lifetime là đổi doanh thu định kỳ lấy tiền một lần, nên phải có trần.</span></li>
+    <li><b>"Đóng góp sau chi marketing" không phải lợi nhuận</b><span>Công thức là Re không-Admob trừ ME tổng: 465,3 triệu trong tháng 8. Chưa trừ hoa hồng cửa hàng 15–30% trên Transfer 718,0 triệu, chưa trừ lương và hạ tầng. Trừ thêm cột Thuế có sẵn trong nguồn thì còn 451,8 triệu. Và Me/Re với Đóng góp là hai cách viết của cùng một đại lượng, nên chúng không xác nhận độc lập cho nhau — chiều thứ ba độc lập là LTV proxy, giảm 15,2% cùng kỳ.</span></li>
+  </ul>
+</section>
+<section class="chapter" id="ch-06">
+  <div class="chapter-anchor"><span class="chapter-number">06</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Mục tiêu tháng 9, và vì sao gần hết đều nằm trong nhiễu</h2></div>
+  <p class="chapter-lead">Tháng 9 có mùa vụ đi lên, nhưng biên nhiễu liền kỳ của Mazii rộng đến mức bốn trong bảy mục tiêu cấp danh mục không phân biệt được với đứng yên trong một tháng đơn lẻ. Vì vậy phần lớn phải chốt bằng bình quân ba tháng.</p>
+
+  <div class="figure">
+    <h3 class="chart-title">Bốn trong bảy mục tiêu nằm trong dải nhiễu, phải chốt bằng bình quân ba tháng</h3>
+    <div class="chart-sub">Cấp danh mục · thanh xám là mức T8/2026, vạch nhạt là mốc mùa vụ đã hạ nền, vạch đậm là mục tiêu, dải rộng là ngưỡng phân biệt được với nhiễu ở mức tin 95%</div>
+    <div class="scroller"><div id="c11"></div></div>
+    <div class="chart-note">Mục tiêu Re ≥1.075 triệu là mức mà mùa vụ tự mang lại nếu giữ ngân sách tương đương T9/2025 — nó không đòi hỏi hành động mới nào và cũng không phân biệt được với đứng yên. Mức bắt đầu vượt nhiễu là ≥1.213 triệu. Báo cáo đề nghị chốt 1.075 triệu cho tháng 9 và dồn phần đòi hỏi thay đổi vào bình quân quý IV.</div>
+  </div>
+
+  <div class="tbl-wrap" id="tblTargets"></div>
+
+  <ul class="labelled">
+    <li><b>Mùa vụ tháng 9 là hiệu ứng SỬ DỤNG, không phải hiệu ứng CHUYỂN ĐỔI</b><span>Phân rã T8→T9/2025: Admob dương 8/8 lát (+11,8% đến +53,7%), thời lượng dùng dương 8/8, DAU/MAU dương 8/8, ARPPU dương 6/8 — nhưng tỉ lệ chuyển đổi chỉ dương 4/8 và R1 cũng chỉ 4/8. Mục tiêu về chuyển đổi và R1 không mượn được mùa vụ, từng điểm phải đến từ hành động thật.</span></li>
+    <li><b>Hệ số mùa vụ đã hạ về nền không phải đáy</b><span>Re toàn danh mục T9/2025 cao hơn 18,0% so với riêng T8/2025, nhưng T8/2025 vốn là tháng thấp; so với bình quân T6–T8/2025 (1.569,2 triệu) thì T9/2025 (1.738,8 triệu) chỉ cao hơn 10,8% — đây là hệ số dùng trong bảng. Và T9/2025 đi kèm ME tổng tăng 29,4%, nên phần còn lại vẫn phụ thuộc ngân sách; chỉ JP Android và VN Android có mùa vụ sạch, tức doanh thu tăng khi chi giảm.</span></li>
+    <li><b>Mùa vụ tháng 9 trả lại ngay tháng 10, và chỉ có n = 1</b><span>Liền kỳ T10/2025: Re âm 7/8 lát, User Organic âm 6/8 (JP Android −25,7%), DAU/MAU âm 6/8. Bộ dữ liệu chỉ có một tháng 9 để đo. Không dùng mùa vụ tháng 9 để đặt mục tiêu quý IV hay để nói đã đảo chiều.</span></li>
+    <li><b>Tháng 9 có 30 ngày, tháng 8 có 31</b><span>Mọi chỉ số dòng mang sẵn −3,2% cơ học. Mục tiêu trong bảng là tổng tháng và đã tính phần này.</span></li>
+    <li><b>Sáu ô không đặt mục tiêu định lượng từ bộ số này</b><span>Giữ chân ngày 30 của TW iOS và ID iOS (nền tháng 8 chỉ có 28/31 và 27/31 ngày) · Session/AU và Onboarding CR (bậc đo lường nằm đúng tháng 9/2025 nên T9/2025 không dùng được làm nền mùa vụ) · Số đơn của ID iOS và TW Android (sàn nhiễu đếm ±29,2% và ±27,4%) · mọi chỉ tiêu đặt trên nền dưới 30 đơn, ví dụ gói 1 năm + AI của JP Android hiện 8 đơn với sàn nhiễu ±69% nên chỉ đặt được dạng dải.</span></li>
+  </ul>
+</section>
+
+<section class="chapter" id="ch-07">
+  <div class="chapter-anchor"><span class="chapter-number">07</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Việc cần làm, và một mâu thuẫn phải ban lãnh đạo quyết</h2></div>
+  <p class="chapter-lead">Việc số một không phải một tính năng mà là một bảng so sánh: giải mã Takoboto. Sau đó là ba việc sửa phễu và paywall, đều không cần chờ sản xuất. Riêng thứ tự roadmap thì số liệu và lịch đã chốt đang ngược nhau.</p>
+
+  <div class="decide">
+    <div><div class="lb">Mâu thuẫn phải nói thẳng</div><div class="bd">Roadmap đang chốt cho luyện nói AI ra tháng 9 tuần 1 và bổ sung đề JFT/JLPT ra tháng 10 tuần 2 — đúng ngược thứ tự mà số liệu đề nghị (luyện đề có nền 95.237 người dùng, kaiwa 3.369; cổng paywall luyện đề chuyển đổi 17,96% so với 1,37% của aichat).</div></div>
+    <div><div class="lb">Đường A — đổi thứ tự</div><div class="bd">Đưa phần "nhịp" của luyện đề (lịch ôn theo tuần, chuỗi ngày, nhắc trước kỳ thi) lên tháng 9; bộ đề bổ sung giữ nguyên tháng 10. Hệ quả: chỉ tiêu giữ chân quý IV có đòn bẩy ngay từ tháng 9. Đòi Product đổi lịch trong tuần này.</div></div>
+    <div><div class="lb">Đường B — giữ lịch</div><div class="bd">Không đổi lịch phát hành, chỉ đổi phân công chỉ tiêu. Hệ quả: chỉ tiêu giữ chân của tháng 9 KHÔNG có đòn bẩy tính năng nào — tháng 9 chỉ còn dựa vào phễu cửa hàng, paywall và campaign cộng đồng; đòn bẩy tính năng bắt đầu từ tháng 10. Bảng mục tiêu ở chương 06 được đặt theo đường này.</div></div>
+    <div><div class="lb">Ở cả hai đường</div><div class="bd">Luyện nói AI gánh chỉ tiêu ARPPU (bán token), KHÔNG gánh chỉ tiêu giữ chân — nền 3.369 người dùng không dịch chuyển được R7 của 76.176 New User trong một quý.</div></div>
+  </div>
+
+  <div class="tbl-wrap" id="tblActions"></div>
+
+  <div class="figure">
+    <h3 class="chart-title">Luyện đề có nền người dùng gấp 28 lần kaiwa</h3>
+    <div class="chart-sub">Số người dùng từng tính năng · cửa sổ 27/05–25/06/2026, toàn thị trường · thang logarit vì chênh lệch 135 lần</div>
+    <div class="scroller"><div id="c12"></div></div>
+    <div class="chart-note">Hai điều kiện của bảng này: cửa sổ đo nằm gần trọn trong tháng 6 — chính tháng đỉnh mùa vụ ôn thi — nên tỉ lệ 21,0% của luyện đề bị phồng một cách hệ thống; và phạm vi là toàn thị trường, rộng hơn 4 thị trường của báo cáo nên không cùng tập với 76.176 New User mỗi tháng. Dùng bảng này để so THỨ TỰ ĐỘ LỚN giữa các tính năng, không dùng để tính tỉ lệ chính xác. Nguồn: <a class="source-link" href="../../../../knowledge-base/product/ga4-event-dictionary.csv">ga4-event-dictionary.csv</a></div>
+  </div>
+
+  <h3 class="sub">Câu chưa trả lời được, và trường dữ liệu còn thiếu</h3>
+  <div class="tbl-wrap" id="tblGaps"></div>
+</section>
+
+<footer>
+  <dl>
+    <dt>Sản phẩm</dt><dd>Mazii (MA)</dd>
+    <dt>Ngày báo cáo</dt><dd>08/09/2026</dd>
+    <dt>Kỳ dữ liệu</dt><dd>T8/2026 · so liền kỳ T7/2026 và cùng kỳ T8/2025, cả hai kỳ đủ 31 ngày · số đến 06/09/2026 cho Business Metrics và 07/09/2026 cho ASO iOS; tháng 9 dở dang đã loại khỏi mọi phép so</dd>
+    <dt>Phạm vi</dt><dd>Re = All (Transfer + Admob + Web) · Me/Re hiển thị = Me/Re_NoAdmob · ARPPU = Transfer / Số đơn theo đúng cột ARPPU của BusMetrics · mọi số "toàn danh mục" = 8 lát app của 4 thị trường JP·VN·TW·ID, khối Web tách riêng</dd>
+    <dt>Yêu cầu bởi</dt><dd>Marketing Leader - LuongTD</dd>
+    <dt>Phân tích bởi</dt><dd>leader-mkt · qua hai vòng phản biện độc lập: vòng một kiểm 9 luận điểm (4 bị phản bác) và tìm thêm 6 nguồn dữ liệu đã có trên đĩa; vòng hai (the-evil) tìm thêm 8 lỗi mức nghiêm trọng, trong đó 2 lỗi đảo kết luận — ARPPU tính trên Re gồm Admob, và luận đề "tra cứu không giữ được người" bị chính dữ liệu đối thủ bác bỏ</dd>
+    <dt>Bản chi tiết</dt><dd><a class="source-link" href="../Business/all/2026/09/all_business_all_20260908_retention-diagnosis-muc-tieu-t9_2026-08.md">all_business_all_20260908_retention-diagnosis-muc-tieu-t9_2026-08.md</a></dd>
+    <dt>Nguồn</dt><dd>
+      <a class="source-link" href="../../Raw%20Data/Business%20Metrics/">Business Metrics</a> ·
+      <a class="source-link" href="../../Raw%20Data/Product%20Performance%20Metrics/">Product Performance Metrics</a> ·
+      <a class="source-link" href="../../Raw%20Data/Business%20Metrics/Sales%20Package%20Structure/">Sales Package Structure</a> ·
+      <a class="source-link" href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/">App Store Connect</a> ·
+      <a class="source-link" href="../../Raw%20Data/UA/ASO/Play%20Console/">Play Console</a> ·
+      <a class="source-link" href="../../Raw%20Data/UA/Paid%20Ads/Cleaned/">Apple Search Ads</a> ·
+      <a class="source-link" href="../../Raw%20Data/GA4/funnels/">GA4 funnels</a> ·
+      <a class="source-link" href="../../Raw%20Data/UA/ASO/AppTweak/">AppTweak</a> ·
+      Sensor Tower (dọc ngành, gốc repo)
+    </dd>
+    <dt>Giới hạn đo lường</dt><dd>Session/AU và Onboarding CR có bậc đo lường nên không đọc theo cùng kỳ · phễu iOS có Install/PPV vượt 100% ở JP và VN nên chỉ đọc như chỉ số xu hướng · phễu Android tháng 8 cắt cửa sổ ngày 1–25 · không dùng cột nền thiết bị đang cài của Play Console vì có bậc nhảy đo lường, thay bằng chỉ số dòng cài/gỡ · số Sensor Tower không cùng thước với Power BI nội bộ · bách phân vị ngành từng nước là hiện vật cỡ mẫu nhỏ, chỉ dùng dòng toàn cầu · hai nguồn New User khác định nghĩa nên không bắc cầu · tương quan cắt ngang n = 8 thực chất là 4 thị trường × 2 nền tảng</dd>
+  </dl>
+</footer>
+</main>
+</div>
+<script>window.__MZ__={"months":["2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08"],"ratio":{"JP iOS":[76.23,70.27,71.96,68.07,77.59,75.65,69.39,72.45,65.47,68.93,68.72,64.91,60.06,62.72,57.25],"JP Android":[66.84,64.1,56.91,58.55,60.41,57.18,56.17,58.39,53.25,65.36,59.46,53.72,56.71,50.4,48.73],"VN iOS":[60.56,57.47,59.05,61.31,61.71,62.97,54.75,60.31,48.75,56.41,55.03,54.68,54.5,51.32,50.46],"VN Android":[47.17,49.03,51.11,54.45,56.71,50.66,52.8,53.66,40.85,51.21,49.94,46.97,45.42,39.57,42.58],"TW iOS":[44.68,43.49,44.13,50.3,49.22,50.44,50.73,42.55,41.09,52.71,45.84,40.02,44.2,40.42,42.41],"TW Android":[44.56,37.25,37.56,50.14,40.0,43.03,34.92,44.11,33.47,46.07,41.4,36.67,33.87,34.28,35.09],"ID iOS":[44.96,40.12,39.47,44.22,43.12,43.0,35.72,39.52,40.21,41.94,40.27,33.36,35.97,32.68,32.63],"ID Android":[33.84,31.63,32.82,33.16,32.27,30.28,29.9,28.86,28.74,29.19,28.5,26.36,23.52,23.29,24.51]},"slices":[{"k":"JP iOS","market":"JP","plat":"iOS","re":504655312.72890955,"re_yoy":-22.531073406553492,"re_pop":-10.517446608396241,"don":799.0,"don_yoy":-5.331753554502372,"don_pop":4.17209908735332,"arppu":430404.8351727028,"arppu_yoy":-5.182673166851193,"arppu_pop":-3.888626954311336,"cr":7.357951929275256,"cr_yoy":-5.9594461361466955,"cr_pop":7.126791648261754,"mere":19.369977922351783,"mere_yoy":48.30581930271751,"mere_pop":-22.12360385518678,"contrib":277281375.3847895,"contrib_yoy":-16.75208743918225,"contrib_pop":7.454673779337795,"user":10859.0,"user_yoy":0.6674701029016461,"user_pop":-2.758126623085877,"org":5156.0,"org_yoy":-13.052276559865096,"org_pop":24.330841572220873,"ltv":31668.98087328387,"ltv_yoy":-10.83326068720688,"ltv_pop":2.961030352938532,"r1":23.71004494915068,"r1_d":-6.8106062502792994,"r1_yoy":-22.314747499248956,"r7":13.574029057958226,"r7_d":-8.390093326980756,"r7_yoy":-38.19908294052271,"r30":9.613971000968172,"r30_d":-6.470770944442618,"r30_yoy":-40.2292493494981,"daumau":21.721470405658085,"daumau_d":-4.807026923023248,"daumau_yoy":-18.120238261011945,"durau":4.533325833163084,"durau_d":-0.8789416286107805,"durau_yoy":-16.23980401594396,"sess":1.6900616762466387,"sess_d":-0.23166023066987718,"sess_yoy":-12.054825926483081,"ratio":57.25011946231871,"ratio_d":-14.714670022085187,"minsess":2.6823434297562962,"newuser":13539.0},{"k":"JP Android","market":"JP","plat":"Android","re":155640762.29628,"re_yoy":-49.2725471492908,"re_pop":-10.372860114266668,"don":232.0,"don_yoy":-32.36151603498543,"don_pop":-7.5697211155378525,"arppu":438677.4473844828,"arppu_yoy":14.63300257197746,"arppu_pop":0.10505797706981124,"cr":1.8142717497556207,"cr_yoy":0.24512595151171546,"cr_pop":-14.772596807296711,"mere":76.98886717023095,"mere_yoy":70.45968110446597,"mere_pop":0.7138652700035664,"contrib":23419158.825956985,"contrib_yoy":-67.46227537205914,"contrib_pop":-9.616040684536188,"user":12787.5,"user_yoy":-32.526910088645,"user_pop":8.451361207700781,"org":5120.166666666666,"org_yoy":-50.79601511948235,"org_pop":-11.629846968127955,"ltv":7958.801000445748,"ltv_yoy":14.91399781027849,"ltv_pop":-14.683058621593315,"r1":17.828280842475884,"r1_d":-1.7069544130606964,"r1_yoy":-8.737823684907609,"r7":8.688364907008255,"r7_d":-2.429988237559659,"r7_yoy":-21.85564899732364,"r30":5.589681457635627,"r30_d":-1.9791317390735799,"r30_yoy":-26.14850819589619,"daumau":15.345936268568035,"daumau_d":-3.9284487645472232,"daumau_yoy":-20.381707420484585,"durau":7.580669390740805,"durau_d":-1.5181925155808784,"durau_yoy":-16.68552101583246,"sess":1.7651469060592937,"sess_d":-0.2788770918194101,"sess_yoy":-13.643533153663057,"ratio":48.733610289042694,"ratio_d":-8.18074471682705,"minsess":4.294639366682922,"newuser":8747.0},{"k":"VN iOS","market":"VN","plat":"iOS","re":109483477.58376001,"re_yoy":-38.924507972864774,"re_pop":-14.6916977574167,"don":256.0,"don_yoy":-40.60324825986079,"don_pop":-16.33986928104575,"arppu":385278.80859375,"arppu_yoy":6.5121898089707475,"arppu_pop":2.058181906838996,"cr":2.19196849045295,"cr_yoy":-21.521425113272684,"cr_pop":-0.8026808634233662,"mere":12.945302155978256,"mere_yoy":70.15766627768414,"mere_pop":5.987644586825236,"contrib":85863245.48565401,"contrib_yoy":-40.39001079792842,"contrib_pop":-15.329293453753234,"user":11679.0,"user_yoy":-24.314691206013872,"user_pop":-15.662911611785091,"org":6886.0,"org_yoy":-45.42716753843715,"org_pop":-21.45545796737767,"ltv":8445.190084767532,"ltv_yoy":-16.410751357273767,"ltv_pop":1.2389804111149871,"r1":24.467908043353013,"r1_d":-3.058928874789874,"r1_yoy":-11.112533139518622,"r7":12.347316823334674,"r7_d":-3.9085313858588524,"r7_yoy":-24.04384770059783,"r30":7.476508869367375,"r30_d":-3.533653702723022,"r30_yoy":-32.09447344293046,"daumau":13.537144983808195,"daumau_d":-3.1040281433892485,"daumau_yoy":-18.652700261354717,"durau":6.207791812335903,"durau_d":-0.908653811746575,"durau_yoy":-12.768365835209028,"sess":1.6117239164314898,"sess_d":-0.2342914560755014,"sess_yoy":-12.691739167768713,"ratio":50.46331219431309,"ratio_d":-8.591232494326121,"minsess":3.851647139468244,"newuser":8516.0},{"k":"VN Android","market":"VN","plat":"Android","re":50154978.31348,"re_yoy":-47.07026438211942,"re_pop":-12.216234479829557,"don":107.0,"don_yoy":-49.28909952606635,"don_pop":-12.295081967213118,"arppu":403506.5420560748,"arppu_yoy":11.081382000761653,"arppu_pop":2.7555030419768034,"cr":0.8980779453319533,"cr_yoy":-43.62113524233624,"cr_pop":-5.017215339195136,"mere":38.526796585688075,"mere_yoy":205.84472832291235,"mere_pop":-31.160698371516503,"contrib":26541178.520535998,"contrib_yoy":-60.38119712384128,"contrib_pop":25.81415624087855,"user":11914.333333333332,"user_yoy":-10.053349438824311,"user_pop":-7.662300756929918,"org":7358.366666666667,"org_yoy":-23.238403226928163,"org_pop":-3.7115065864084418,"ltv":3623.80326217721,"ltv_yoy":-37.373577870846745,"ltv_pop":-2.399961818512386,"r1":20.27199092530835,"r1_d":-1.2390381286361283,"r1_yoy":-5.76001327286072,"r7":8.632299775376673,"r7_d":-2.362616739942311,"r7_yoy":-21.488264477956942,"r30":4.276520132273463,"r30_d":-1.8452918926980164,"r30_yoy":-30.14290352547395,"daumau":12.582075819373127,"daumau_d":-2.336195801054279,"daumau_yoy":-15.659962899826507,"durau":8.92485609590371,"durau_d":-1.7468020514884604,"durau_yoy":-16.3686095203052,"sess":1.884580663948748,"sess_d":-0.6873257926727347,"sess_yoy":-26.724369811475267,"ratio":42.58239759075548,"ratio_d":-8.530529121148362,"minsess":4.73572517570223,"newuser":6540.0},{"k":"TW iOS","market":"TW","plat":"iOS","re":69096300.79319021,"re_yoy":-18.253899381231175,"re_pop":0.8516300683412581,"don":121.0,"don_yoy":-27.544910179640713,"don_pop":-3.9682539682539653,"arppu":534630.5064028943,"arppu_yoy":15.450412664425528,"arppu_pop":4.778046765107358,"cr":3.2535627856950793,"cr_yoy":-18.52455347439029,"cr_pop":-9.49414631856148,"mere":52.621025310310664,"mere_yoy":102.74537304151727,"mere_pop":-1.0476475026984788,"contrib":30649596.72975021,"contrib_yoy":-46.47583940271367,"contrib_pop":1.8174378348105202,"user":3719.0,"user_yoy":-11.071257771401244,"user_pop":6.105563480741805,"org":1252.0,"org_yoy":-49.147034930950454,"org_pop":-6.567164179104479,"ltv":17394.539197297716,"ltv_yoy":-5.936260766000245,"ltv_pop":-5.169734304502727,"r1":16.37756239061183,"r1_d":-0.8738683479115608,"r1_yoy":-5.065483328059073,"r7":6.945523453710617,"r7_d":-0.6670927865591496,"r7_yoy":-8.76298982510525,"r30":2.8403926318118637,"r30_d":-0.9040697139532337,"r30_yoy":-24.14417960366769,"daumau":11.4001011600097,"daumau_d":-0.32812648322633287,"daumau_yoy":-2.7977499517207294,"durau":6.905122257265913,"durau_d":-0.0002079132877215173,"durau_yoy":-0.0030109101605058086,"sess":1.599023298402686,"sess_d":-0.09993623575237898,"sess_yoy":-5.882202238682499,"ratio":42.40877420007281,"ratio_d":-1.718674448405821,"minsess":4.318337490243985,"newuser":3283.0},{"k":"TW Android","market":"TW","plat":"Android","re":28629302.00096,"re_yoy":-54.63993150206279,"re_pop":-17.253631927023562,"don":51.0,"don_yoy":-56.03448275862068,"don_pop":-16.393442622950815,"arppu":479797.2932588235,"arppu_yoy":3.7956569821792963,"arppu_pop":-1.9355200886553292,"cr":1.139308372799571,"cr_yoy":-41.679197261346104,"cr_pop":-13.188437429960565,"mere":84.8670041819039,"mere_yoy":112.19355948344254,"mere_pop":17.091034985023157,"contrib":3702992.920534,"contrib_yoy":-88.49121467232945,"contrib_pop":-54.91617417084518,"user":4476.400000000001,"user_yoy":-24.614348265409227,"user_pop":-3.691910499139406,"org":2177.2333333333336,"org_yoy":-34.12304589006555,"org_pop":-13.841181902123722,"ltv":5466.3707345634875,"ltv_yoy":-39.46553964013337,"ltv_pop":-14.86869266277927,"r1":14.874402162847131,"r1_d":1.1404182761372361,"r1_yoy":8.303623227931677,"r7":5.218840091060398,"r7_d":0.05979041642556737,"r7_yoy":1.1589424447594476,"r30":2.829228167251517,"r30_d":0.27222692559554673,"r30_yoy":10.646335291540442,"daumau":9.471489315231638,"daumau_d":-0.64396950105826,"daumau_yoy":-6.3661917146181635,"durau":9.872374271364508,"durau_d":0.03971196744649674,"durau_yoy":0.40387807715793755,"sess":1.9098844746622108,"sess_d":-1.435141266763357,"sess_yoy":-42.903743579316526,"ratio":35.086049401675254,"ratio_d":-2.478066860519725,"minsess":5.16909499099969,"newuser":3078.0},{"k":"ID iOS","market":"ID","plat":"iOS","re":13642793.251187788,"re_yoy":-46.8689402384302,"re_pop":6.406722334440218,"don":45.0,"don_yoy":-53.608247422680414,"don_pop":4.651162790697683,"arppu":274998.28126106196,"arppu_yoy":19.94184736395377,"arppu_pop":2.578181559893822,"cr":1.309662398137369,"cr_yoy":-37.2577199572747,"cr_pop":5.5039662127406075,"mere":0.0,"mere_yoy":null,"mere_pop":null,"contrib":12374922.656747788,"contrib_yoy":-44.356874934248246,"contrib_pop":7.349259771981886,"user":3436.0,"user_yoy":-26.05982354207015,"user_pop":-0.8083140877598205,"org":3436.0,"org_yoy":-26.05982354207015,"org_pop":-0.8083140877598205,"ltv":3601.5490852001712,"ltv_yoy":-24.745750238489993,"ltv_pop":8.224050014594075,"r1":25.675558728978103,"r1_d":-6.50746313317169,"r1_yoy":-20.220174354804975,"r7":8.379106121741852,"r7_d":-4.323147280761763,"r7_yoy":-34.03449091882918,"r30":4.022279009276237,"r30_d":-2.998335205970241,"r30_yoy":-42.70759101758985,"daumau":10.648343861103054,"daumau_d":-4.272931665182114,"daumau_yoy":-28.636504015055287,"durau":8.371608748977923,"durau_d":0.24073613478645406,"durau_yoy":2.9607662819151503,"sess":1.5802534750613246,"sess_d":-0.29497314527407337,"sess_yoy":-15.729999887763713,"ratio":32.634561959054764,"ratio_d":-6.834240743536192,"minsess":5.297636664683207,"newuser":2189.0},{"k":"ID Android","market":"ID","plat":"Android","re":37278052.5654,"re_yoy":-45.08075509989642,"re_pop":-18.36410972479513,"don":95.0,"don_yoy":-48.36956521739131,"don_pop":-18.803418803418804,"arppu":305112.54652842105,"arppu_yoy":8.574561106122204,"arppu_pop":-0.3822835277448866,"cr":0.2329662820134499,"cr_yoy":-50.761816623798616,"cr_pop":-6.572556253392447,"mere":81.0404264115249,"mere_yoy":159.8688663156235,"mere_pop":15.139017884352434,"contrib":5495563.589738999,"contrib_yoy":-84.55527804223112,"contrib_pop":-48.21678955026692,"user":40778.433333333334,"user_yoy":4.858528975631504,"user_pop":-13.091295297770012,"org":15385.300000000001,"org_yoy":-11.49226255537018,"org_pop":-20.01819505094614,"ltv":710.80935560382,"ltv_yoy":-46.53985850266174,"ltv_pop":-6.9297139812288355,"r1":16.949620720768273,"r1_d":-2.4802239995217334,"r1_yoy":-12.765022238863855,"r7":4.1541192928131405,"r7_d":-2.2227890119735934,"r7_yoy":-34.85684450417907,"r30":1.2814763561424498,"r30_d":-1.2912346777972812,"r30_yoy":-50.189650557837574,"daumau":6.691418762008346,"daumau_d":-3.28727647582049,"daumau_yoy":-32.94294892741644,"durau":8.438805779865728,"durau_d":-1.7501042204769526,"durau_yoy":-17.176559812758107,"sess":1.7698036414020046,"sess_d":-1.2409576926950125,"sess_yoy":-41.217405001223675,"ratio":24.508626837431954,"ratio_d":-8.311544381576908,"minsess":4.768215853133101,"newuser":30284.0}],"portfolio":{"2025-06":{"Re":1752.0,"Admob":628.2,"Tr":1123.8,"ME":249.3,"Thue":13.9,"ReNoAd":1123.8,"Contrib":874.5,"MeRe":22.2,"SoDon":2965,"ARPPU":379.0,"LTV":8696.0,"NewUser":104075,"R1":23.61,"R7":12.55,"R30":8.07,"ratio":53.14},"2025-07":{"Re":1482.2,"Admob":646.0,"Tr":836.1,"ME":182.7,"Thue":8.0,"ReNoAd":836.1,"Contrib":653.5,"MeRe":21.8,"SoDon":2083,"ARPPU":401.4,"LTV":6954.0,"NewUser":99707,"R1":22.61,"R7":11.26,"R30":7.42,"ratio":49.79},"2025-08":{"Re":1473.5,"Admob":521.6,"Tr":951.8,"ME":188.5,"Thue":9.3,"ReNoAd":951.8,"Contrib":763.3,"MeRe":19.8,"SoDon":2393,"ARPPU":397.8,"LTV":8493.0,"NewUser":91916,"R1":22.4,"R7":11.4,"R30":7.02,"ratio":50.87},"2025-09":{"Re":1738.8,"Admob":686.1,"Tr":1052.7,"ME":243.9,"Thue":14.9,"ReNoAd":1052.7,"Contrib":808.8,"MeRe":23.2,"SoDon":2564,"ARPPU":410.6,"LTV":8825.0,"NewUser":97765,"R1":22.92,"R7":11.9,"R30":7.52,"ratio":51.92},"2025-10":{"Re":1585.5,"Admob":695.0,"Tr":890.4,"ME":272.3,"Thue":16.7,"ReNoAd":890.4,"Contrib":618.1,"MeRe":30.6,"SoDon":2232,"ARPPU":398.9,"LTV":7886.0,"NewUser":96774,"R1":23.27,"R7":12.99,"R30":7.75,"ratio":55.82},"2026-06":{"Re":1342.2,"Admob":458.5,"Tr":883.6,"ME":263.6,"Thue":14.6,"ReNoAd":883.6,"Contrib":620.0,"MeRe":29.8,"SoDon":2095,"ARPPU":421.8,"LTV":8728.0,"NewUser":103256,"R1":21.23,"R7":9.92,"R30":7.2,"ratio":46.74},"2026-07":{"Re":1084.7,"Admob":326.3,"Tr":758.4,"ME":291.5,"Thue":16.7,"ReNoAd":758.4,"Contrib":466.9,"MeRe":38.4,"SoDon":1793,"ARPPU":423.0,"LTV":7006.0,"NewUser":85258,"R1":19.99,"R7":8.19,"R30":4.54,"ratio":40.99},"2026-08":{"Re":968.6,"Admob":250.6,"Tr":718.0,"ME":252.7,"Thue":13.5,"ReNoAd":718.0,"Contrib":465.3,"MeRe":35.2,"SoDon":1706,"ARPPU":420.9,"LTV":7205.0,"NewUser":76176,"R1":19.52,"R7":7.93,"R30":4.42,"ratio":40.65}},"comp":[{"k":"JP iOS","rank":3,"n":7,"items":[{"app":"Duolingo","d7":37.73,"d30":25.52,"mazii":false,"imputed":false},{"app":"MOJi辞書","d7":14.0,"d30":4.23,"mazii":false,"imputed":true},{"app":"Mazii","d7":9.73,"d30":4.69,"mazii":true,"imputed":false},{"app":"Todaii","d7":7.09,"d30":1.89,"mazii":false,"imputed":false},{"app":"Migii JLPT","d7":6.74,"d30":2.46,"mazii":false,"imputed":false},{"app":"Bunpo","d7":6.26,"d30":1.55,"mazii":false,"imputed":false},{"app":"LingoDeer","d7":4.95,"d30":1.17,"mazii":false,"imputed":false}],"peer_med":6.5,"n_peer":4},{"k":"JP Android","rank":3,"n":8,"items":[{"app":"Duolingo","d7":38.98,"d30":27.07,"mazii":false,"imputed":false},{"app":"Japanese Dictionary Takoboto","d7":21.38,"d30":13.38,"mazii":false,"imputed":false},{"app":"Mazii","d7":8.18,"d30":3.28,"mazii":true,"imputed":false},{"app":"Todaii","d7":6.95,"d30":1.74,"mazii":false,"imputed":false},{"app":"Migii JLPT","d7":6.9,"d30":2.35,"mazii":false,"imputed":false},{"app":"Bunpo","d7":6.17,"d30":1.5,"mazii":false,"imputed":false},{"app":"Learn Japanese","d7":6.0,"d30":1.62,"mazii":false,"imputed":false},{"app":"LingoDeer","d7":4.95,"d30":1.04,"mazii":false,"imputed":false}],"peer_med":6.54,"n_peer":6},{"k":"VN iOS","rank":3,"n":7,"items":[{"app":"Duolingo","d7":32.53,"d30":19.75,"mazii":false,"imputed":false},{"app":"MOJi辞書","d7":14.0,"d30":4.23,"mazii":false,"imputed":true},{"app":"Mazii","d7":13.15,"d30":6.8,"mazii":true,"imputed":false},{"app":"LingoDeer","d7":7.64,"d30":2.71,"mazii":false,"imputed":false},{"app":"Migii JLPT","d7":5.67,"d30":1.72,"mazii":false,"imputed":false},{"app":"Todaii","d7":5.54,"d30":1.36,"mazii":false,"imputed":false},{"app":"Bunpo","d7":5.08,"d30":0.89,"mazii":false,"imputed":false}],"peer_med":5.61,"n_peer":4},{"k":"VN Android","rank":2,"n":7,"items":[{"app":"Duolingo","d7":32.71,"d30":20.36,"mazii":false,"imputed":false},{"app":"Mazii","d7":13.66,"d30":6.95,"mazii":true,"imputed":false},{"app":"Learn Japanese","d7":9.26,"d30":2.16,"mazii":false,"imputed":false},{"app":"LingoDeer","d7":7.37,"d30":2.38,"mazii":false,"imputed":false},{"app":"Migii JLPT","d7":5.65,"d30":1.76,"mazii":false,"imputed":false},{"app":"Todaii","d7":5.4,"d30":1.24,"mazii":false,"imputed":false},{"app":"Bunpo","d7":4.84,"d30":0.39,"mazii":false,"imputed":false}],"peer_med":5.65,"n_peer":5},{"k":"TW iOS","rank":3,"n":7,"items":[{"app":"Duolingo","d7":35.45,"d30":23.74,"mazii":false,"imputed":false},{"app":"MOJi辞書","d7":14.0,"d30":4.23,"mazii":false,"imputed":true},{"app":"Mazii","d7":8.55,"d30":4.45,"mazii":true,"imputed":false},{"app":"Migii JLPT","d7":6.37,"d30":1.79,"mazii":false,"imputed":false},{"app":"Todaii","d7":5.64,"d30":2.64,"mazii":false,"imputed":false},{"app":"LingoDeer","d7":5.55,"d30":1.24,"mazii":false,"imputed":false},{"app":"Bunpo","d7":5.34,"d30":1.05,"mazii":false,"imputed":false}],"peer_med":5.59,"n_peer":4},{"k":"TW Android","rank":2,"n":8,"items":[{"app":"Duolingo","d7":36.09,"d30":25.56,"mazii":false,"imputed":false},{"app":"Mazii","d7":6.87,"d30":3.0,"mazii":true,"imputed":false},{"app":"Migii JLPT","d7":6.49,"d30":1.67,"mazii":false,"imputed":false},{"app":"Japanese Dictionary Takoboto","d7":6.45,"d30":1.62,"mazii":false,"imputed":false},{"app":"Learn Japanese","d7":6.3,"d30":1.57,"mazii":false,"imputed":false},{"app":"LingoDeer","d7":5.62,"d30":1.12,"mazii":false,"imputed":false},{"app":"Todaii","d7":5.54,"d30":2.5,"mazii":false,"imputed":false},{"app":"Bunpo","d7":5.14,"d30":0.95,"mazii":false,"imputed":false}],"peer_med":5.96,"n_peer":6},{"k":"ID iOS","rank":4,"n":7,"items":[{"app":"Duolingo","d7":32.07,"d30":18.58,"mazii":false,"imputed":false},{"app":"MOJi辞書","d7":14.0,"d30":4.23,"mazii":false,"imputed":true},{"app":"Todaii","d7":9.06,"d30":3.31,"mazii":false,"imputed":false},{"app":"Mazii","d7":8.26,"d30":3.81,"mazii":true,"imputed":false},{"app":"Migii JLPT","d7":6.21,"d30":1.65,"mazii":false,"imputed":false},{"app":"LingoDeer","d7":6.02,"d30":1.25,"mazii":false,"imputed":false},{"app":"Bunpo","d7":4.72,"d30":1.5,"mazii":false,"imputed":false}],"peer_med":6.12,"n_peer":4},{"k":"ID Android","rank":4,"n":8,"items":[{"app":"Duolingo","d7":32.86,"d30":19.65,"mazii":false,"imputed":false},{"app":"Japanese Dictionary Takoboto","d7":16.29,"d30":4.76,"mazii":false,"imputed":false},{"app":"Todaii","d7":9.31,"d30":3.41,"mazii":false,"imputed":false},{"app":"Mazii","d7":8.13,"d30":3.62,"mazii":true,"imputed":false},{"app":"Learn Japanese","d7":7.98,"d30":2.45,"mazii":false,"imputed":false},{"app":"Migii JLPT","d7":6.24,"d30":1.68,"mazii":false,"imputed":false},{"app":"LingoDeer","d7":5.88,"d30":1.09,"mazii":false,"imputed":false},{"app":"Bunpo","d7":4.44,"d30":1.06,"mazii":false,"imputed":false}],"peer_med":7.11,"n_peer":6}],"bench":{"Search":[{"market":"ALL","vis":23005,"cr":39.54,"acq":9096,"p25":48.16,"p50":59.42,"p75":68.97},{"market":"ID","vis":12923,"cr":36.0,"acq":4652,"p25":38.46,"p50":53.94,"p75":75.0},{"market":"VN","vis":3303,"cr":30.79,"acq":1017,"p25":43.63,"p50":62.5,"p75":100.0},{"market":"JP","vis":1908,"cr":19.55,"acq":373,"p25":49.13,"p50":66.67,"p75":100.0},{"market":"TW","vis":3600,"cr":18.61,"acq":670,"p25":50.0,"p50":66.67,"p75":100.0}],"Explore":[{"market":"ALL","vis":23258,"cr":23.65,"acq":5501,"p25":28.26,"p50":40.8,"p75":51.9},{"market":"ID","vis":9862,"cr":24.27,"acq":2394,"p25":14.53,"p50":26.09,"p75":46.14},{"market":"VN","vis":1967,"cr":26.23,"acq":516,"p25":15.38,"p50":29.17,"p75":50.0},{"market":"JP","vis":1272,"cr":22.41,"acq":285,"p25":20.78,"p50":38.46,"p75":66.67},{"market":"TW","vis":4690,"cr":22.39,"acq":1050,"p25":22.22,"p50":37.93,"p75":66.67}]},"adr_funnel":[{"market":"JP","vis_a":21096,"acq_a":5280,"cr_a":25.03,"vis_j":21814,"acq_j":3851,"cr_j":17.65,"vis_b":23298,"acq_b":4328,"cr_b":18.58,"cr_d_yoy":-6.45,"vis_yoy":10.4,"acq_yoy":-18.0,"acq_gain_if_restore":1503},{"market":"VN","vis_a":13056,"acq_a":4708,"cr_a":36.06,"vis_j":33603,"acq_j":5873,"cr_j":17.48,"vis_b":19498,"acq_b":4610,"cr_b":23.64,"cr_d_yoy":-12.42,"vis_yoy":49.3,"acq_yoy":-2.1,"acq_gain_if_restore":2422},{"market":"TW","vis_a":8655,"acq_a":2463,"cr_a":28.46,"vis_j":6318,"acq_j":1792,"cr_j":28.36,"vis_b":5757,"acq_b":1742,"cr_b":30.26,"cr_d_yoy":1.8,"vis_yoy":-33.5,"acq_yoy":-29.3,"acq_gain_if_restore":-104},{"market":"ID","vis_a":64488,"acq_a":18563,"cr_a":28.79,"vis_j":112743,"acq_j":30342,"cr_j":26.91,"vis_b":99549,"acq_b":25478,"cr_b":25.59,"cr_d_yoy":-3.2,"vis_yoy":54.4,"acq_yoy":37.3,"acq_gain_if_restore":3186}],"paywall_grp":[{"grp":"AI","show":13741,"click":239,"cr":1.74},{"grp":"Khác","show":18034,"click":933,"cr":5.17},{"grp":"Nhịp/công cụ","show":13858,"click":1280,"cr":9.24}],"paywall_tot":{"show":45633,"click":2452,"cr":5.37},"paywall":[{"k":"ID Android","feat":"write","show":7375,"click":469,"cr":6.36,"grp":"Khác"},{"k":"ID Android","feat":"offline","show":1060,"click":248,"cr":23.4,"grp":"Nhịp/công cụ"},{"k":"ID Android","feat":"notebook","show":2819,"click":172,"cr":6.1,"grp":"Nhịp/công cụ"},{"k":"JP iOS","feat":"offline","show":1142,"click":147,"cr":12.87,"grp":"Nhịp/công cụ"},{"k":"JP iOS","feat":"notebook","show":1368,"click":140,"cr":10.23,"grp":"Nhịp/công cụ"},{"k":"JP iOS","feat":"write","show":1754,"click":102,"cr":5.82,"grp":"Khác"},{"k":"JP Android","feat":"notebook","show":856,"click":73,"cr":8.53,"grp":"Nhịp/công cụ"},{"k":"JP Android","feat":"write","show":987,"click":66,"cr":6.69,"grp":"Khác"},{"k":"JP Android","feat":"offline","show":459,"click":64,"cr":13.94,"grp":"Nhịp/công cụ"},{"k":"VN iOS","feat":"notebook","show":807,"click":56,"cr":6.94,"grp":"Nhịp/công cụ"},{"k":"JP iOS","feat":"aichat","show":3937,"click":54,"cr":1.37,"grp":"AI"},{"k":"JP iOS","feat":"test","show":284,"click":51,"cr":17.96,"grp":"Nhịp/công cụ"},{"k":"JP iOS","feat":"transimage","show":708,"click":47,"cr":6.64,"grp":"Nhịp/công cụ"},{"k":"JP iOS","feat":"search","show":1291,"click":45,"cr":3.49,"grp":"Khác"},{"k":"VN Android","feat":"write","show":1342,"click":44,"cr":3.28,"grp":"Khác"},{"k":"JP Android","feat":"transimage","show":280,"click":42,"cr":15.0,"grp":"Nhịp/công cụ"},{"k":"VN Android","feat":"notebook","show":1041,"click":41,"cr":3.94,"grp":"Nhịp/công cụ"},{"k":"VN iOS","feat":"write","show":1253,"click":32,"cr":2.55,"grp":"Khác"},{"k":"ID Android","feat":"news","show":443,"click":28,"cr":6.32,"grp":"Khác"},{"k":"JP iOS","feat":"transconversation","show":291,"click":25,"cr":8.59,"grp":"Nhịp/công cụ"},{"k":"JP iOS","feat":"specialized","show":444,"click":24,"cr":5.41,"grp":"Khác"},{"k":"JP Android","feat":"aichat","show":1322,"click":24,"cr":1.82,"grp":"AI"},{"k":"VN iOS","feat":"offline","show":289,"click":23,"cr":7.96,"grp":"Nhịp/công cụ"},{"k":"VN iOS","feat":"aichat","show":1529,"click":23,"cr":1.5,"grp":"AI"},{"k":"JP iOS","feat":"aiconversation","show":414,"click":22,"cr":5.31,"grp":"AI"},{"k":"JP iOS","feat":"aigrammar","show":1832,"click":21,"cr":1.15,"grp":"AI"},{"k":"VN iOS","feat":"transimage","show":342,"click":19,"cr":5.56,"grp":"Nhịp/công cụ"},{"k":"ID Android","feat":"aichat","show":564,"click":15,"cr":2.66,"grp":"AI"},{"k":"VN iOS","feat":"aiconversation","show":313,"click":13,"cr":4.15,"grp":"AI"},{"k":"VN Android","feat":"aichat","show":734,"click":8,"cr":1.09,"grp":"AI"},{"k":"JP Android","feat":"dict","show":408,"click":8,"cr":1.96,"grp":"Khác"},{"k":"VN iOS","feat":"aigrammar","show":843,"click":6,"cr":0.71,"grp":"AI"},{"k":"VN Android","feat":"dict","show":417,"click":5,"cr":1.2,"grp":"Khác"},{"k":"JP Android","feat":"aigrammar","show":316,"click":4,"cr":1.27,"grp":"AI"},{"k":"VN Android","feat":"aigrammar","show":276,"click":3,"cr":1.09,"grp":"AI"}],"flow":[{"market":"JP","inst_a":13408,"uninst_a":10203,"net_a":3205,"inst_b":7236,"uninst_b":5528,"net_b":1708,"inst_yoy":-46.0,"net_yoy":-46.7},{"market":"TW","inst_a":5036,"uninst_a":3446,"net_a":1590,"inst_b":3365,"uninst_b":2165,"net_b":1200,"inst_yoy":-33.2,"net_yoy":-24.5},{"market":"VN","inst_a":8977,"uninst_a":6679,"net_a":2298,"inst_b":8133,"uninst_b":6438,"net_b":1695,"inst_yoy":-9.4,"net_yoy":-26.2},{"market":"ID","inst_a":25121,"uninst_a":22470,"net_a":2651,"inst_b":27792,"uninst_b":22076,"net_b":5716,"inst_yoy":10.6,"net_yoy":115.6}],"season":{"labels":["T1","T2","T3","T4","T5","T6","T7","T8","T9","T10","T11","T12"],"dur":[null,0.946,null,null,null,1.084,null,0.929,1.024,1.027,1.054,null],"r30":[null,null,null,null,null,1.069,null,0.945,null,null,1.058,null]},"pkg_jp_ios":[{"dur":"1M","o25":55.0,"o26":21.0,"p25":116.0,"p26":76.0},{"dur":"1M_AI","o25":43.0,"o26":36.0,"p25":105.0,"p26":106.0},{"dur":"1Y","o25":46.0,"o26":30.0,"p25":346.0,"p26":351.0},{"dur":"1Y_AI","o25":65.0,"o26":79.0,"p25":473.0,"p26":424.0},{"dur":"3M","o25":56.0,"o26":98.0,"p25":208.0,"p26":233.0},{"dur":"3M_AI","o25":4.0,"o26":5.0,"p25":270.0,"p26":187.0},{"dur":"6M","o25":4.0,"o26":4.0,"p25":91.0,"p26":93.0},{"dur":"Lifetime","o25":571.0,"o26":523.0,"p25":547.0,"p26":513.0}]};</script>
+<script>
+(function(){
+"use strict";
+const D = window.__MZ__;
+const NS = "http://www.w3.org/2000/svg";
+const CSS = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const MIX = (c,pct) => `color-mix(in srgb, ${c} ${pct}%, ${CSS("--bg")})`;
+
+const vn = (x,d=1) => (x===null||x===undefined||isNaN(x)) ? "—"
+  : x.toLocaleString("vi-VN",{minimumFractionDigits:d, maximumFractionDigits:d});
+const pc  = (x,d=1) => (x===null||x===undefined||isNaN(x)) ? "—" : (x>0?"+":"")+vn(x,d)+"%";
+const ppt = (x,d=2) => (x===null||x===undefined||isNaN(x)) ? "—" : (x>0?"+":"")+vn(x,d);
+const cl  = x => (x===null||x===undefined||isNaN(x)) ? "" : (x>0?"pos":(x<0?"neg":""));
+
+function svg(w,h){
+  const s=document.createElementNS(NS,"svg");
+  s.setAttribute("viewBox",`0 0 ${w} ${h}`); s.setAttribute("width",w); s.setAttribute("height",h);
+  s.setAttribute("role","img"); s.style.maxWidth=w+"px"; return s;
+}
+function el(p,n,a,t){
+  const e=document.createElementNS(NS,n);
+  for(const k in a){ if(a[k]!==null&&a[k]!==undefined) e.setAttribute(k,a[k]); }
+  if(t!==undefined) e.textContent=t; p.appendChild(e); return e;
+}
+function txt(p,x,y,s,o){
+  o=o||{};
+  return el(p,"text",{x,y,"font-size":o.size||11,"text-anchor":o.anchor||"start",
+    fill:o.fill||CSS("--n500"),"font-weight":o.weight||400,
+    "font-family":o.sans?CSS("--sans"):CSS("--mono")}, s);
+}
+function line(p,x1,y1,x2,y2,o){
+  o=o||{};
+  return el(p,"line",{x1,y1,x2,y2,stroke:o.stroke||CSS("--hair"),"stroke-width":o.w||1,
+    "stroke-dasharray":o.dash||null,"stroke-linecap":o.cap||"butt"});
+}
+function poly(p,pts,o){
+  o=o||{};
+  const e=el(p,"polyline",{points:pts,fill:"none",stroke:o.stroke||CSS("--acc"),
+    "stroke-width":o.w||2,"stroke-linejoin":"round","stroke-linecap":"round"});
+  if(o.draw) e.setAttribute("class","draw");
+  return e;
+}
+function mount(id,node){ const h=document.getElementById(id); if(h){ h.innerHTML=""; h.appendChild(node); } }
+
+/* C1 — dumbbell tỉ số R7/R1 */
+function c1(){
+  const rows=D.slices.map(s=>({k:s.k,a:s.ratio-s.ratio_d,b:s.ratio,d:s.ratio_d})).sort((x,y)=>x.d-y.d);
+  const W=880,L=112,R=64,T=44,BH=34,H=T+rows.length*BH+42, s=svg(W,H);
+  s.setAttribute("aria-label","Ti so giu chan ngay 7 tren ngay 1, so cung ky");
+  const mn=20,mx=76, sx=v=>L+(v-mn)/(mx-mn)*(W-L-R);
+  for(let v=20;v<=70;v+=10){ line(s,sx(v),T-14,sx(v),T+rows.length*BH-8,{stroke:CSS("--hair2")});
+    txt(s,sx(v),T-20,v+"%",{anchor:"middle",size:10}); }
+  rows.forEach((r,i)=>{ const y=T+i*BH;
+    txt(s,0,y+4,r.k,{sans:true,size:12.5,fill:CSS("--ink")});
+    line(s,sx(r.a),y,sx(r.b),y,{stroke:MIX(CSS("--neg"),72),w:2.5,cap:"round"});
+    el(s,"circle",{cx:sx(r.a),cy:y,r:4,fill:CSS("--bg"),stroke:CSS("--n400"),"stroke-width":1.5});
+    el(s,"circle",{cx:sx(r.b),cy:y,r:4.5,fill:CSS("--acc")});
+    txt(s,W-R+10,y+4,ppt(r.d,1),{size:11.5,fill:CSS("--neg")}); });
+  const yl=T+rows.length*BH+18;
+  txt(s,L,yl,"○ T8/2025",{size:10.5}); txt(s,L+86,yl,"● T8/2026",{size:10.5,fill:CSS("--acc")});
+  txt(s,W-R+10,yl,"Δ điểm %",{size:10.5});
+  mount("c1",s);
+}
+
+/* C2 — small multiples */
+function c2(){
+  const keys=D.slices.map(s=>s.k).sort((a,b)=>{
+    const A=D.ratio[a],B=D.ratio[b]; return (B[B.length-1]-B[0])-(A[A.length-1]-A[0]); });
+  const M=D.months,n=M.length;
+  let mn=100,mx=0;
+  keys.forEach(k=>D.ratio[k].forEach(v=>{ if(v!==null){ mn=Math.min(mn,v); mx=Math.max(mx,v);} }));
+  mn=Math.floor(mn/5)*5; mx=Math.ceil(mx/5)*5;
+  const cols=4,PW=214,PH=136,GX=14,GY=40;
+  const W=cols*PW+(cols-1)*GX, rn=Math.ceil(keys.length/cols), H=rn*PH+(rn-1)*GY+26, s=svg(W,H);
+  s.setAttribute("aria-label","Ti so R7/R1 theo thang, tam o dung chung thang");
+  const PL=6,PR=6,PT=24,PB=22;
+  keys.forEach((k,idx)=>{
+    const g=el(s,"g",{transform:`translate(${(idx%cols)*(PW+GX)},${Math.floor(idx/cols)*(PH+GY)})`});
+    const px=i=>PL+i/(n-1)*(PW-PL-PR), py=v=>PT+(1-(v-mn)/(mx-mn))*(PH-PT-PB);
+    M.forEach((ym,i)=>{ const mo=ym.slice(5);
+      if(mo==="06"||mo==="11"){
+        const x0=px(Math.max(0,i-0.5)),x1=px(Math.min(n-1,i+0.5));
+        el(g,"rect",{x:x0,y:PT,width:x1-x0,height:PH-PT-PB,fill:MIX(CSS("--acc"),11)}); } });
+    line(g,PL,py(mn),PW-PR,py(mn),{stroke:CSS("--hair2")});
+    keys.forEach(o=>{ if(o===k) return;
+      poly(g,D.ratio[o].map((v,i)=>v===null?null:px(i)+","+py(v)).filter(Boolean).join(" "),
+        {stroke:MIX(CSS("--ink"),16),w:1}); });
+    const arr=D.ratio[k], li=arr.length-1;
+    poly(g,arr.map((v,i)=>v===null?null:px(i)+","+py(v)).filter(Boolean).join(" "),{stroke:CSS("--acc"),w:2.2,draw:true});
+    if(arr[li]!==null) el(g,"circle",{cx:px(li),cy:py(arr[li]),r:3,fill:CSS("--acc")});
+    txt(g,PL,13,k,{sans:true,size:12,fill:CSS("--ink"),weight:600});
+    txt(g,PW-PR,13,vn(arr[0],0)+"% → "+vn(arr[li],0)+"%",{anchor:"end",size:10.5});
+    txt(g,PL,PH-6,"T6/25",{size:9.5}); txt(g,PW-PR,PH-6,"T8/26",{anchor:"end",size:9.5});
+  });
+  txt(s,0,H-4,"Thang dùng chung mọi ô: "+mn+"% đến "+mx+"%",{size:10.5});
+  mount("c2",s);
+}
+
+/* C3 — xếp hạng đầy đủ trong ngành */
+function c3(){
+  const rows=D.comp.slice().sort((a,b)=>a.rank-b.rank || b.items[0].d7-a.items[0].d7);
+  const W=880,L=104,R=44,T=58,RH=68,H=T+rows.length*RH+34, s=svg(W,H);
+  s.setAttribute("aria-label","Xep hang giu chan ngay 7 trong nganh");
+  const mx=42, sx=v=>L+v/mx*(W-L-R);
+  for(let v=0;v<=40;v+=10){ line(s,sx(v),T-16,sx(v),T+rows.length*RH-34,{stroke:CSS("--hair2")});
+    txt(s,sx(v),T-22,v+"%",{anchor:"middle",size:10}); }
+  rows.forEach((r,i)=>{
+    const y=T+i*RH;
+    txt(s,0,y+2,r.k,{sans:true,size:13,fill:CSS("--ink"),weight:600});
+    txt(s,0,y+18,"hạng "+r.rank+"/"+r.n,{size:10,fill:CSS("--n400")});
+    const mz=r.items.find(e=>e.mazii);
+    const lab=[];
+    r.items.forEach(e=>{
+      const isMz=e.mazii, above=e.d7>mz.d7;
+      const col=isMz?CSS("--acc"):(above?CSS("--n500"):MIX(CSS("--ink"),24));
+      el(s,"circle",{cx:sx(e.d7),cy:y+4,r:isMz?6:4,fill:col});
+      if(!(isMz||(above&&!e.imputed))) return;
+      const cx=sx(e.d7);
+      let ly=y-9;
+      while(lab.some(u=>Math.abs(u.x-cx)<62&&Math.abs(u.y-ly)<11)) ly-=13;
+      lab.push({x:cx,y:ly});
+      txt(s,cx,ly,e.app.replace("Japanese Dictionary ",""),
+        {sans:true,size:10,anchor:"middle",fill:col,weight:isMz?700:400});
+    });
+    line(s,sx(mz.d7)+8,y+4,sx(r.items[0].d7)-6,y+4,{stroke:MIX(CSS("--ink"),20),dash:"2 4"});
+    txt(s,sx(mz.d7)+2,y+20,vn(mz.d7)+"%",{size:10.5,fill:CSS("--acc"),weight:600});
+  });
+  txt(s,0,H-8,"Mỗi chấm là một app · chấm lớn xanh là Mazii · chỉ ghi tên app đứng trên Mazii · mốc T5/2026",{size:10});
+  mount("c3",s);
+}
+
+/* C4 — chỉ số mùa vụ */
+function c4(){
+  const S=D.season,W=860,L=60,R=252,T=56,B=54,H=320,s=svg(W,H);
+  s.setAttribute("aria-label","Chi so mua vu theo thang duong lich");
+  const px=i=>L+i/11*(W-L-R), py=v=>T+(1.12-v)/(1.12-0.88)*(H-T-B);
+  [5,10].forEach(i=>el(s,"rect",{x:px(i)-15,y:T,width:30,height:H-T-B,fill:MIX(CSS("--acc"),13)}));
+  [1,7].forEach(i=>el(s,"rect",{x:px(i)-15,y:T,width:30,height:H-T-B,fill:MIX(CSS("--ink"),7)}));
+  [0.90,0.95,1.00,1.05,1.10].forEach(v=>{
+    line(s,L,py(v),W-R,py(v),{stroke:v===1?CSS("--hair"):CSS("--hair2"),dash:v===1?null:"2 4"});
+    txt(s,L-9,py(v)+3,vn(v,2),{anchor:"end",size:10}); });
+  txt(s,W-R+10,py(1.00)+3,"mức trung tính",{size:10,fill:CSS("--n400")});
+  S.labels.forEach((l,i)=>txt(s,px(i),H-32,l,{anchor:"middle",size:10}));
+  txt(s,px(5),T-26,"ôn thi JLPT",{anchor:"middle",size:9.5,fill:CSS("--acc")});
+  txt(s,px(10),T-26,"ôn thi JLPT",{anchor:"middle",size:9.5,fill:CSS("--acc")});
+  txt(s,px(1),H-14,"sau thi",{anchor:"middle",size:9.5,fill:CSS("--n400")});
+  txt(s,px(7),H-14,"sau thi",{anchor:"middle",size:9.5,fill:CSS("--n400")});
+  [["dur",CSS("--acc"),"thời lượng dùng / ngày hoạt động",-12,T+18],
+   ["r30",MIX(CSS("--ink"),54),"giữ chân ngày 30",15,T+40]].forEach(t=>{
+    const k=t[0],col=t[1],nm=t[2],dy=t[3],ly=t[4];
+    poly(s,S[k].map((v,i)=>v===null?null:px(i)+","+py(v)).filter(Boolean).join(" "),{stroke:col,w:2.2,draw:true});
+    S[k].forEach((v,i)=>{ if(v!==null){
+      el(s,"circle",{cx:px(i),cy:py(v),r:3.2,fill:col});
+      const side=(i===5||i===10);
+      txt(s,px(i)+(side?11:0),py(v)+(side?(k==="dur"?-3:13):dy),vn(v,2),{anchor:side?"start":"middle",size:9.5,fill:col}); }});
+    line(s,W-R+10,ly-4,W-R+26,ly-4,{stroke:col,w:2.4,cap:"round"});
+    txt(s,W-R+32,ly,nm,{size:10.5,fill:col}); });
+  txt(s,L,T-26,"NHIỀU HƠN ↑",{size:9.5,fill:CSS("--n400")});
+  mount("c4",s);
+}
+
+/* C5 — hai scatter */
+function c5(){
+  const pts=D.slices.map(s=>({k:s.k,x1:s.daumau,x2:s.minsess,y:s.r30,plat:s.plat}));
+  const W=880,PW=418,GX=44,H=336,T=36,B=54,L=48,R=16,s=svg(W,H);
+  s.setAttribute("aria-label","Tuong quan tan suat va do sau voi giu chan ngay 30");
+  function panel(ox,key,xmin,xmax,xlab,note,neg){
+    const g=el(s,"g",{transform:`translate(${ox},0)`});
+    const px=v=>L+(v-xmin)/(xmax-xmin)*(PW-L-R), py=v=>T+(1-v/10.5)*(H-T-B);
+    [0,2,4,6,8,10].forEach(v=>{ line(g,L,py(v),PW-R,py(v),{stroke:CSS("--hair2")});
+      txt(g,L-7,py(v)+3,v+"%",{anchor:"end",size:9.5}); });
+    pts.forEach(p=>{
+      const hi=(p.k==="JP iOS"||p.k==="ID iOS");
+      el(g,"circle",{cx:px(p[key]),cy:py(p.y),r:hi?6:4.5,fill:hi?CSS("--acc"):MIX(CSS("--ink"),42)});
+      if(hi) txt(g,px(p[key])+9,py(p.y)+3,p.k,{sans:true,size:11,fill:CSS("--acc")}); });
+    txt(g,L,H-30,xlab,{size:10.5});
+    txt(g,L,H-14,note,{size:10.5,fill:neg?CSS("--neg"):CSS("--pos"),weight:500});
+    txt(g,L,T-12,"giữ chân ngày 30 ↑",{size:9.5,fill:CSS("--n400")});
+  }
+  panel(0,"x1",5,23,"tỉ lệ ngày hoạt động trong tháng (DAU/MAU) →","tương quan +0,93 — nhưng hai chỉ số gần như đo cùng một thứ",false);
+  panel(PW+GX,"x2",2.4,5.6,"số phút mỗi lần mở app →","tương quan −0,83 — sập còn −0,64 nếu chỉ xét Android",true);
+  mount("c5",s);
+}
+
+/* C6 — lượt tải thêm nếu phục hồi CR */
+function c6(){
+  const rows=D.adr_funnel.slice().sort((a,b)=>b.acq_gain_if_restore-a.acq_gain_if_restore);
+  const W=880,L=108,R=250,T=48,BH=62,H=T+rows.length*BH+34,s=svg(W,H);
+  s.setAttribute("aria-label","Luot tai them neu ti le chuyen doi ve muc cung ky");
+  const mx=3600, sx=v=>L+Math.max(v,0)/mx*(W-L-R);
+  [0,1000,2000,3000].forEach(v=>{ line(s,sx(v),T-16,sx(v),T+rows.length*BH-30,{stroke:CSS("--hair2")});
+    txt(s,sx(v),T-22,vn(v,0),{anchor:"middle",size:10}); });
+  rows.forEach((r,i)=>{
+    const y=T+i*BH, pos=r.acq_gain_if_restore>0;
+    txt(s,0,y+2,r.market,{sans:true,size:15,fill:CSS("--ink"),weight:600});
+    txt(s,0,y+18,vn(r.vis_b,0)+" lượt truy cập",{size:9.5,fill:CSS("--n400")});
+    el(s,"rect",{x:L,y:y-8,width:Math.max(sx(r.acq_gain_if_restore)-L,2),height:18,
+      fill:pos?CSS("--acc"):MIX(CSS("--ink"),24)});
+    if(pos) txt(s,sx(r.acq_gain_if_restore)+9,y+5,"+"+vn(r.acq_gain_if_restore,0)+" lượt tải",
+      {size:12,fill:CSS("--acc"),weight:700});
+    else txt(s,L+9,y+5,"đã trên mức cùng kỳ",{size:11,fill:CSS("--n500")});
+    txt(s,W-R+120,y-2,"CR "+vn(r.cr_b)+"% · cùng kỳ "+vn(r.cr_a)+"%",{size:10.5});
+    txt(s,W-R+120,y+14,"Δ "+ppt(r.cr_d_yoy,2)+" điểm",{size:10,fill:r.cr_d_yoy<0?CSS("--neg"):CSS("--pos")});
+  });
+  txt(s,0,H-12,"Trục là số lượt tải thêm trong 25 ngày nếu tỉ lệ chuyển đổi trở về đúng mức T8/2025, giữ nguyên lưu lượng hiện tại",{size:10});
+  mount("c6",s);
+}
+
+/* C7 — CR kênh tìm kiếm so dải toàn cầu */
+function c7(){
+  const all=D.bench.Search.find(x=>x.market==="ALL");
+  const rows=D.bench.Search.filter(x=>x.market!=="ALL").sort((a,b)=>a.cr-b.cr);
+  const W=880,L=88,R=196,T=64,BH=64,H=T+rows.length*BH+50,s=svg(W,H);
+  s.setAttribute("aria-label","Ti le chuyen doi kenh tim kiem so voi dai nganh toan cau");
+  const mx=78, sx=v=>L+v/mx*(W-L-R);
+  [0,20,40,60].forEach(v=>{ line(s,sx(v),T-20,sx(v),T+rows.length*BH-30,{stroke:CSS("--hair2")});
+    txt(s,sx(v),T-44,v+"%",{anchor:"middle",size:10}); });
+  rows.forEach((r,i)=>{
+    const y=T+i*BH;
+    txt(s,0,y+2,r.market,{sans:true,size:15,fill:CSS("--ink"),weight:600});
+    el(s,"rect",{x:sx(0),y:y-15,width:sx(all.p25)-sx(0),height:32,fill:MIX(CSS("--neg"),13)});
+    el(s,"rect",{x:sx(all.p25),y:y-15,width:sx(all.p50)-sx(all.p25),height:32,fill:MIX(CSS("--ink"),9)});
+    el(s,"rect",{x:sx(all.p50),y:y-15,width:sx(all.p75)-sx(all.p50),height:32,fill:MIX(CSS("--pos"),13)});
+    [["p25",all.p25],["p50",all.p50],["p75",all.p75]].forEach(t=>{
+      line(s,sx(t[1]),y-15,sx(t[1]),y+17,{stroke:MIX(CSS("--ink"),30),dash:"3 3"});
+      if(i===0) txt(s,sx(t[1]),y-24,t[0]+" "+vn(t[1],1)+"%",{anchor:"middle",size:9,fill:CSS("--n400")}); });
+    el(s,"rect",{x:L,y:y-7,width:sx(r.cr)-L,height:16,fill:CSS("--acc"),stroke:CSS("--bg"),"stroke-width":1});
+    txt(s,sx(r.cr)+9,y+4,vn(r.cr)+"%",{size:13,fill:CSS("--acc"),weight:700});
+    txt(s,W-R+14,y-2,vn(r.vis,0)+" lượt truy cập",{size:10.5,fill:CSS("--n500")});
+    txt(s,W-R+14,y+14,"đạt "+vn(r.cr/all.p25*100,0)+"% của p25 toàn cầu",{size:10,fill:CSS("--neg")});
+  });
+  const yl=H-18;
+  txt(s,L,yl,"■ dưới đáy ngành",{size:10,fill:MIX(CSS("--neg"),80)});
+  txt(s,L+150,yl,"■ p25 đến p50",{size:10,fill:CSS("--n500")});
+  txt(s,L+280,yl,"■ trên trung vị ngành",{size:10,fill:MIX(CSS("--pos"),80)});
+  txt(s,L+450,yl,"lưu lượng đo trong 28 ngày · dải lấy ở dòng \"Tất cả quốc gia\"",{size:10,fill:CSS("--n400")});
+  mount("c7",s);
+}
+
+/* C8 — quadrant ARPPU vs CR */
+function c8(){
+  const W=880,L=68,R=104,T=44,B=60,H=396,s=svg(W,H);
+  s.setAttribute("aria-label","Thay doi ARPPU so voi thay doi ti le chuyen doi");
+  const xmin=-56,xmax=6,ymin=-10,ymax=24;
+  const px=v=>L+(v-xmin)/(xmax-xmin)*(W-L-R), py=v=>T+(1-(v-ymin)/(ymax-ymin))*(H-T-B);
+  el(s,"rect",{x:px(xmin),y:py(ymax),width:px(0)-px(xmin),height:py(0)-py(ymax),fill:MIX(CSS("--neg"),7)});
+  line(s,px(xmin),py(0),px(xmax),py(0),{stroke:CSS("--hair")});
+  line(s,px(0),py(ymin),px(0),py(ymax),{stroke:CSS("--hair")});
+  [-50,-40,-30,-20,-10,0].forEach(v=>txt(s,px(v),H-36,v+"%",{anchor:"middle",size:9.5}));
+  [-10,0,10,20].forEach(v=>txt(s,L-9,py(v)+3,(v>0?"+":"")+v+"%",{anchor:"end",size:9.5}));
+  const pts=D.slices.map(p=>({k:p.k,x:p.cr_yoy,y:p.arppu_yoy,hi:p.k==="JP iOS"})).sort((a,b)=>a.y-b.y);
+  const used=[];
+  pts.forEach(p=>{
+    const cx=px(p.x),cy=py(p.y);
+    el(s,"circle",{cx,cy,r:p.hi?6.5:5,fill:p.hi?CSS("--acc"):MIX(CSS("--ink"),42)});
+    let ly=cy+3.5;
+    while(used.some(u=>Math.abs(u.y-ly)<12&&Math.abs(u.x-cx)<150)) ly+=13;
+    used.push({x:cx,y:ly});
+    const right=cx<W-R-90;
+    txt(s,cx+(right?10:-10),ly,p.k,{sans:true,size:11,anchor:right?"start":"end",
+      fill:p.hi?CSS("--acc"):CSS("--n500"),weight:p.hi?600:400}); });
+  txt(s,px(xmin)+8,py(ymax)+16,"giá TĂNG nhưng chuyển đổi SỤP",{size:10.5,fill:MIX(CSS("--neg"),85),weight:500});
+  txt(s,px(xmin)+8,py(ymin)-10,"mất qua CẢ HAI",{size:10.5,fill:CSS("--n500"),weight:500});
+  txt(s,L,H-16,"thay đổi tỉ lệ chuyển đổi trả phí, cùng kỳ →",{size:10.5});
+  txt(s,L-58,T-16,"thay đổi ARPPU ↑",{size:10.5});
+  mount("c8",s);
+}
+
+/* C9 — paywall theo nhóm, số tuyệt đối */
+function c9(){
+  const ORD={"Nhịp/công cụ":0,"Khác":1,"AI":2};
+  const rows=D.paywall_grp.slice().sort((a,b)=>ORD[a.grp]-ORD[b.grp]);
+  const W=880,L=150,R=256,T=52,BH=76,H=T+rows.length*BH+44,s=svg(W,H);
+  s.setAttribute("aria-label","Pheu paywall theo nhom tinh nang");
+  const mx=23000, sx=v=>L+v/mx*(W-L-R);
+  [0,5000,10000,15000,20000].forEach(v=>{ line(s,sx(v),T-18,sx(v),T+rows.length*BH-36,{stroke:CSS("--hair2")});
+    txt(s,sx(v),T-24,vn(v/1000,0)+"k",{anchor:"middle",size:10}); });
+  rows.forEach((r,i)=>{
+    const y=T+i*BH, good=r.grp==="Nhịp/công cụ", ai=r.grp==="AI";
+    const col=good?CSS("--acc"):(ai?MIX(CSS("--ink"),28):MIX(CSS("--ink"),42));
+    txt(s,0,y+2,r.grp,{sans:true,size:13.5,fill:CSS("--ink"),weight:good?700:400});
+    el(s,"rect",{x:L,y:y-10,width:sx(r.show)-L,height:20,fill:MIX(CSS("--ink"),12)});
+    el(s,"rect",{x:L,y:y-10,width:Math.max(sx(r.click*10)-L,2),height:20,fill:col});
+    txt(s,sx(r.show)+8,y+4,vn(r.show,0)+" lượt hiện",{size:10.5,fill:CSS("--n500")});
+    txt(s,0,y+20,vn(r.click,0)+" lượt bấm mua · "+vn(r.cr)+"%",{sans:true,size:11,fill:col,weight:600});
+    txt(s,W-R+16,y-2,vn(r.click/D.paywall_tot.click*100,1)+"% lượt bấm mua",{size:10.5,fill:col,weight:600});
+    txt(s,W-R+16,y+14,"từ "+vn(r.show/D.paywall_tot.show*100,1)+"% lượt hiện",{size:10,fill:CSS("--n400")});
+  });
+  txt(s,0,H-24,"Thanh nhạt = lượt hiện paywall · thanh đậm = lượt bấm mua, ĐÃ PHÓNG ĐẠI 10 LẦN để nhìn được",{size:10});
+  txt(s,0,H-10,"Tổng: "+vn(D.paywall_tot.show,0)+" lượt hiện → "+vn(D.paywall_tot.click,0)+" lượt bấm mua ("+vn(D.paywall_tot.cr)+"%) · rút nhóm AI thì tỉ lệ lên 7,18% nhưng lượt bấm mua giảm 8,9%",{size:10,fill:CSS("--n500")});
+  mount("c9",s);
+}
+
+/* C10 — cơ cấu gói JP iOS */
+function c10(){
+  const rows=D.pkg_jp_ios.filter(r=>r.o25+r.o26>=8).sort((a,b)=>b.o26-a.o26);
+  const W=820,L=96,R=210,T=44,BH=36,H=T+rows.length*BH+38,s=svg(W,H);
+  s.setAttribute("aria-label","Co cau goi JP iOS so cung ky");
+  const mx=600, sx=v=>L+v/mx*(W-L-R);
+  [0,150,300,450,600].forEach(v=>{ line(s,sx(v),T-14,sx(v),T+rows.length*BH-12,{stroke:CSS("--hair2")});
+    txt(s,sx(v),T-20,v,{anchor:"middle",size:10}); });
+  rows.forEach((r,i)=>{
+    const y=T+i*BH, up=r.o26>r.o25;
+    txt(s,0,y+4,r.dur,{sans:true,size:12.5,fill:CSS("--ink")});
+    line(s,sx(r.o25),y,sx(r.o26),y,{stroke:MIX(up?CSS("--pos"):CSS("--neg"),68),w:2.5,cap:"round"});
+    el(s,"circle",{cx:sx(r.o25),cy:y,r:4,fill:CSS("--bg"),stroke:CSS("--n400"),"stroke-width":1.5});
+    el(s,"circle",{cx:sx(r.o26),cy:y,r:4.5,fill:up?CSS("--pos"):CSS("--acc")});
+    txt(s,W-R+8,y+4,vn(r.o25,0)+" → "+vn(r.o26,0)+" đơn",{size:10.5});
+    txt(s,W-R+112,y+4,vn(r.p25,0)+" → "+vn(r.p26,0)+"k/đơn",
+      {size:10.5,fill:r.p26<r.p25?CSS("--neg"):CSS("--n500")}); });
+  txt(s,L,H-12,"○ T8/2025   ● T8/2026 · trục là số đơn · cột phải là giá thực nhận mỗi đơn (nghìn VND)",{size:10.5});
+  mount("c10",s);
+}
+
+/* C11 — bullet mục tiêu */
+const TARGETS=[
+  {n:"Tỉ số R7/R1 (Bắc Đẩu)",u:"%",cur:40.7,seas:41.5,tgt:42.5,noise:13.8,max:52},
+  {n:"Giữ chân ngày 7",u:"%",cur:7.93,seas:8.28,tgt:8.45,noise:11.7,max:11},
+  {n:"DAU/MAU",u:"%",cur:16.59,seas:17.87,tgt:18.00,noise:5.8,max:22},
+  {n:"Re 8 lát app",u:" tr",cur:968.6,seas:1073,tgt:1075,noise:12.9,max:1400},
+  {n:"Số đơn 8 lát app",u:"",cur:1706,seas:1764,tgt:1815,noise:10.5,max:2300},
+  {n:"Lượt bấm mua paywall",u:"",cur:2452,seas:2452,tgt:2900,noise:null,max:3600},
+  {n:"Me/Re NoAdmob",u:"%",cur:35.2,seas:35.2,tgt:33.0,noise:null,max:44}
+];
+function c11(){
+  const W=880,L=196,R=206,T=42,BH=52,H=T+TARGETS.length*BH+34,s=svg(W,H);
+  s.setAttribute("aria-label","Muc tieu thang 9 so voi muc hien tai va nguong nhieu");
+  TARGETS.forEach((r,i)=>{
+    const y=T+i*BH, sx=v=>L+v/r.max*(W-L-R);
+    txt(s,0,y+2,r.n,{sans:true,size:12.5,fill:CSS("--ink")});
+    let inNoise=false;
+    if(r.noise){
+      const lo=r.cur*(1-r.noise/100), hi=r.cur*(1+r.noise/100);
+      el(s,"rect",{x:sx(lo),y:y-14,width:sx(hi)-sx(lo),height:30,fill:MIX(CSS("--ink"),11)});
+      inNoise=Math.abs(r.tgt/r.cur-1)*100 < r.noise;
+    }
+    el(s,"rect",{x:L,y:y-5,width:sx(r.cur)-L,height:11,fill:MIX(CSS("--ink"),40)});
+    line(s,sx(r.seas),y-12,sx(r.seas),y+13,{stroke:CSS("--n500"),w:1.5,dash:"3 3"});
+    line(s,sx(r.tgt),y-14,sx(r.tgt),y+15,{stroke:CSS("--acc"),w:2.5});
+    const dec=r.u==="%"?2:0;
+    txt(s,W-R+10,y-6,"T8 "+vn(r.cur,dec)+r.u,{size:10.5});
+    txt(s,W-R+10,y+7,"mục tiêu "+vn(r.tgt,dec)+r.u,{size:10.5,fill:CSS("--acc"),weight:600});
+    txt(s,W-R+10,y+20,r.noise?(inNoise?"NẰM TRONG nhiễu ±"+vn(r.noise)+"%":"vượt nhiễu ±"+vn(r.noise)+"%")
+      :"không có dải nhiễu",{size:9.5,fill:r.noise?(inNoise?CSS("--neg"):CSS("--pos")):CSS("--n400"),weight:r.noise?600:400});
+  });
+  txt(s,0,H-12,"▮ mức T8/2026    ┆ mốc mùa vụ đã hạ nền    ▎mục tiêu T9/2026    ░ dải nhiễu liền kỳ 12 tháng",{size:10});
+  mount("c11",s);
+}
+
+/* C12 — quy mô tính năng */
+function c12(){
+  const rows=[{n:"Tra cứu",v:453781,role:"cửa vào",hi:false},
+              {n:"Luyện đề",v:95237,role:"đòn giữ chân chính Q4",hi:true},
+              {n:"Cộng đồng in-app",v:34562,role:"đòn gắn kết, cần kích hoạt",hi:true},
+              {n:"Kaiwa / luyện nói",v:3369,role:"cược 2–3 quý",hi:false}];
+  const W=820,L=152,R=250,T=36,BH=48,H=T+rows.length*BH+30,s=svg(W,H);
+  s.setAttribute("aria-label","So nguoi dung tung tinh nang, thang logarit");
+  const lo=Math.log10(2000),hi=Math.log10(600000);
+  const sx=v=>L+(Math.log10(v)-lo)/(hi-lo)*(W-L-R);
+  [3000,10000,30000,100000,300000].forEach(v=>{ line(s,sx(v),T-12,sx(v),T+rows.length*BH-16,{stroke:CSS("--hair2")});
+    txt(s,sx(v),T-18,v>=1000?(v/1000)+"k":v,{anchor:"middle",size:10}); });
+  rows.forEach((r,i)=>{ const y=T+i*BH;
+    txt(s,0,y+1,r.n,{sans:true,size:13,fill:CSS("--ink"),weight:r.hi?600:400});
+    el(s,"rect",{x:L,y:y-8,width:sx(r.v)-L,height:16,fill:r.hi?CSS("--acc"):MIX(CSS("--ink"),32)});
+    txt(s,sx(r.v)+7,y+4,vn(r.v,0),{size:11.5,fill:r.hi?CSS("--acc"):CSS("--n500"),weight:600});
+    txt(s,W-R+70,y+4,r.role,{sans:true,size:11.5,fill:CSS("--n500")}); });
+  txt(s,L,H-8,"thang logarit vì chênh lệch 135 lần · cửa sổ 27/05–25/06/2026, toàn thị trường, trùng đỉnh mùa ôn thi",{size:10});
+  mount("c12",s);
+}
+
+/* ---- strip + bảng ---- */
+function stripTop(){
+  const P=D.portfolio["2026-08"], A=D.portfolio["2025-08"];
+  const rows=[
+    {v:vn(P.Re,1),u:" tr VND",l:"Re 8 lát app",d:pc(P.Re/A.Re*100-100)+" cùng kỳ",neg:true},
+    {v:vn(P.Contrib,1),u:" tr",l:"Đóng góp sau chi marketing",d:pc(P.Contrib/A.Contrib*100-100)+" cùng kỳ",neg:true},
+    {v:vn(P.ARPPU,1),u:" nghìn",l:"ARPPU (Transfer/Số đơn)",d:pc(P.ARPPU/A.ARPPU*100-100)+" cùng kỳ",neg:false},
+    {v:vn(P.SoDon,0),u:"",l:"Số đơn",d:pc(P.SoDon/A.SoDon*100-100)+" cùng kỳ",neg:true},
+    {v:vn(P.R7,2),u:"%",l:"Giữ chân ngày 7",d:ppt(P.R7-A.R7)+" điểm cùng kỳ",neg:true},
+    {v:vn(P.ratio,1),u:"%",l:"Tỉ số R7/R1",d:ppt(P.ratio-A.ratio,1)+" điểm cùng kỳ",neg:true}
+  ];
+  const h=document.getElementById("stripTop"); if(!h) return;
+  h.innerHTML=rows.map(r=>`<div><div class="v">${r.v}<span class="dim" style="font-size:.55em;font-weight:400">${r.u}</span></div>
+    <div class="l">${r.l}</div><div class="d ${r.neg?"neg":"pos"}">${r.d}</div></div>`).join("");
+}
+
+function tblSlices(){
+  const h=document.getElementById("tblSlices"); if(!h) return;
+  const body=D.slices.map(s=>`<tr>
+    <td>${s.k}</td>
+    <td>${vn(s.re/1e6,1)}</td><td class="${cl(s.re_yoy)}">${pc(s.re_yoy)}</td>
+    <td>${vn(s.don,0)}</td><td class="${cl(s.don_yoy)}">${pc(s.don_yoy)}</td>
+    <td>${vn(s.arppu/1000,1)}</td><td class="${cl(s.arppu_yoy)}">${pc(s.arppu_yoy)}</td>
+    <td>${vn(s.cr,3)}</td><td class="${cl(s.cr_yoy)}">${pc(s.cr_yoy)}</td>
+    <td>${vn(s.ltv,0)}</td><td class="${cl(s.ltv_yoy)}">${pc(s.ltv_yoy)}</td>
+    <td>${vn(s.r7,2)}</td><td class="${cl(s.r7_d)}">${ppt(s.r7_d)}</td>
+    <td>${vn(s.ratio,1)}</td><td class="${cl(s.ratio_d)}">${ppt(s.ratio_d,1)}</td>
+    <td>${s.mere>0?vn(s.mere,1):"—"}</td>
+    <td>${vn(s.contrib/1e6,1)}</td><td class="${cl(s.contrib_yoy)}">${pc(s.contrib_yoy)}</td>
+  </tr>`).join("");
+  h.innerHTML=`<table style="min-width:1000px"><thead><tr>
+    <th>Lát</th><th>Re T8<br>tr VND</th><th>Δ YoY</th><th>Số đơn</th><th>Δ YoY</th>
+    <th>ARPPU<br>nghìn</th><th>Δ YoY</th><th>CR %</th><th>Δ YoY</th>
+    <th>LTV proxy<br>VND</th><th>Δ YoY</th>
+    <th>R7 %</th><th>Δ điểm</th><th>R7/R1 %</th><th>Δ điểm</th>
+    <th>Me/Re %</th><th>Đóng góp<br>sau chi MKT</th><th>Δ YoY</th>
+  </tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function tblTargets(){
+  const h=document.getElementById("tblTargets"); if(!h) return;
+  const rows=[
+    ["Tỉ số R7/R1 (Bắc Đẩu)","40,7%","≈ 41,5%","≥ 42,5%","13,8%","Không — chốt bằng bình quân T9–T11"],
+    ["Giữ chân ngày 7","7,93%","≈ 8,28%","≥ 8,45%","11,7%","Không — chốt bằng bình quân T9–T11"],
+    ["DAU/MAU","16,59%","≈ 17,87%","≥ 18,00%","5,8%","Có (+8,5% > 5,8%)"],
+    ["Re 8 lát app","968,6 tr","≈ 1.073 tr","≥ 1.075 tr","12,9%","Không — mục tiêu giữ nhịp, mức vượt nhiễu là ≥1.213 tr"],
+    ["Số đơn 8 lát app","1.706","≈ 1.764","≥ 1.815","10,5%","Không (+6,4% < 10,5%)"],
+    ["Lượt bấm mua trên paywall","2.452","2.452","≥ 2.900","—","Đo số tuyệt đối, không đo tỉ lệ bình quân"],
+    ["Me/Re NoAdmob","35,2%","35,2%","≤ 33,0%","—","Kèm điều kiện Đóng góp ≥ 520 tr"],
+    ["CR store listing Android — ID","25,59%","25,59%","≥ 27,0%","—","+1.400 lượt tải / 25 ngày"],
+    ["CR store listing Android — VN","23,64%","23,64%","≥ 27,0%","—","+655 lượt tải / 25 ngày"],
+    ["CR store listing Android — JP","18,58%","18,58%","≥ 21,0%","—","+564 lượt tải / 25 ngày"],
+    ["Keyword generic top-10 volume ≥15","22","22","≥ 26","—","Ưu tiên JP (6+6) và VN (3+0)"]
+  ];
+  h.innerHTML=`<table style="min-width:880px"><thead><tr>
+    <th>Chỉ số (cấp danh mục)</th><th>T8/2026</th><th>Nền mùa vụ<br>đã hạ</th><th>Mục tiêu T9</th><th>Ngưỡng<br>nhiễu 95%</th><th style="text-align:left">Phân biệt được với đứng yên?</th>
+  </tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td>
+    <td class="acc" style="font-weight:700">${r[3]}</td><td class="dim">${r[4]}</td>
+    <td style="text-align:left;white-space:normal;font-family:var(--sans);color:var(--n700)">${r[5]}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function tblActions(){
+  const h=document.getElementById("tblActions"); if(!h) return;
+  const rows=[
+    ["P1","JP Android","Giải mã Takoboto: dựng bảng so sánh trải nghiệm tra cứu (tốc độ, offline, luồng lưu từ, mật độ quảng cáo, số bước tới kết quả) rồi ra danh sách sửa","Bảng so sánh + danh sách sửa trong 2 tuần; sau đó R7 JP Android ≥8,7%","Bảng so sánh cho thấy trải nghiệm không kém Takoboto ở điểm nào đo được → khoảng cách nằm ở tệp người dùng","leader-mkt ↔ Product"],
+    ["P1","ID Android","Sửa phễu cửa hàng ở thị trường có lưu lượng lớn nhất (99.549 lượt truy cập / 25 ngày)","CR 25,59% → ≥27,0% (+1.400 lượt tải)","CR không nhích sau 4 tuần → khoảng hụt là cơ cấu truy vấn, chuyển sang mở keyword generic","ua-aso-specialist"],
+    ["P1","Toàn danh mục","Dịch lượt hiện paywall từ nhóm AI sang nhóm nhịp/công cụ, giữ nguyên tổng lượt hiện; A/B song song trên cổng aichat JP iOS","Lượt bấm mua ≥2.900 / 16 ngày đầu (số tuyệt đối)","Lượt bấm mua tuyệt đối giảm khi tổng lượt hiện không đổi → trả lại cơ cấu cũ","monetization-specialist · per-iam-specialist"],
+    ["P1","VN Android","Sửa phễu cửa hàng: CR tụt sâu nhất danh mục (−12,42 điểm cùng kỳ)","CR 23,64% → ≥27,0% (+655 lượt tải)","CR về ≥30% mà Số đơn không nhích → điểm nghẽn nằm sau cài đặt","ua-aso-specialist"],
+    ["P1","Toàn danh mục","IMC campaign cộng đồng mùa bay sang Nhật (T9 tuần 2 theo roadmap)","Người dùng cộng đồng ≥45.000; DAU/MAU ≥18,0%","Cộng đồng tăng mà DAU/MAU không nhích → không tạo nhịp quay lại","campaign-holder · social-media-leader"],
+    ["P2","JP Android","Sửa phễu cửa hàng cho TRUY VẤN GENERIC (không phải làm lại trang): cùng trang chuyển đổi 84,53% ở Myanmar và 19,55% ở JP","CR 18,58% → ≥21,0% (+564 lượt tải)","CR kênh duyệt của JP tụt cùng lúc → vấn đề là tài sản listing chung","ua-aso-specialist"],
+    ["P2","JP iOS","Chặn đà ARPPU — lát duy nhất ARPPU trả phí giảm: ngừng giảm giá thực nhận Lifetime và giữ gói 1 năm khỏi bị gói 3 tháng ăn","ARPPU ≥440 nghìn; đơn gói 1 năm ≥40","ARPPU phục hồi mà Số đơn tụt tương ứng → đang đánh đổi lượng lấy giá","monetization-specialist"],
+    ["P2","JP Android","Khôi phục gói 1 năm + AI (24 → 8 đơn) — đặt dạng dải vì nền chỉ 8 đơn, sàn nhiễu ±69%","Đơn 1 năm + AI trong dải 12–18","Đơn 1 năm + AI tăng mà tổng đơn không tăng → chỉ dịch người mua giữa các gói","monetization-specialist"],
+    ["P2","VN","Chặn rủi ro keyword viết sai tên: mazzi 32,4% install iOS, mazi 5,7%","Giữ ≥95% tỉ trọng install từ cụm này","Không đối thủ nào xuất hiện trên cụm gõ sai trong 8 tuần → hạ ưu tiên","ua-aso-specialist · ua-paid-ads-specialist"],
+    ["P2","JP · VN","Mở keyword generic: hiện 6+6 (JP) và 3+0 (VN) keyword generic top-10 volume ≥15","≥26 keyword toàn danh mục trong T9","Keyword lên top-10 mà install organic không nhích → volume của bộ đó không thật","ua-aso-specialist"],
+    ["P2","TW","Tài liệu hoá cách làm TW Android: duy nhất generic vượt thương hiệu, duy nhất hạng category đi lên, duy nhất CR cửa hàng tăng","Playbook trong 2 tuần","Áp sang JP/VN 8 tuần không đổi được hạng category → điều kiện thắng là đặc thù thị trường","ua-aso-specialist"],
+    ["P2","Toàn danh mục","Trần đổi subscriber sang Lifetime: chỉ chào cho subscriber đã gia hạn ≥2 kỳ hoặc còn ≤14 ngày hết hạn","Doanh thu gia hạn ≥70 tr/tháng","Doanh thu gia hạn giảm quá 5% → trần chưa đủ chặt","monetization-specialist"],
+    ["P3","JP · TW · VN Android","Đối chiếu changelog phiên bản với Product cho cường độ quảng cáo (Admob/phút −25% đến −33%)","Định lượng phần ~25% mức sụt Re chưa giải thích được","Changelog không có lần giảm ad load nào → phần dư là giá quảng cáo thị trường","leader-mkt ↔ Product"],
+    ["P3","Toàn danh mục","Kéo retention tách theo nguồn cài và phễu paywall đủ 5 bước","Loại hoặc xác nhận giả thuyết cohort bị pha loãng vì paid","Retention theo nguồn cài không chênh → đóng giả thuyết","extractor → growth-strategist"]
+  ];
+  h.innerHTML=`<table style="min-width:1040px"><thead><tr>
+    <th style="text-align:center">Ưu tiên</th><th>Lát</th><th style="text-align:left">Hành động</th>
+    <th style="text-align:left">Chỉ số + mục tiêu</th><th style="text-align:left">Nếu thấy điều này thì hành động sai</th><th style="text-align:left">Bộ phận</th>
+  </tr></thead><tbody>${rows.map(r=>`<tr>
+    <td style="text-align:center;font-weight:700;color:${r[0]==="P1"?"var(--acc)":"var(--n500)"}">${r[0]}</td>
+    <td>${r[1]}</td>
+    <td style="text-align:left;white-space:normal;font-family:var(--sans);max-width:300px">${r[2]}</td>
+    <td style="text-align:left;white-space:normal;font-size:12px;max-width:190px">${r[3]}</td>
+    <td style="text-align:left;white-space:normal;font-size:11.5px;max-width:230px;color:var(--n700);font-family:var(--sans)">${r[4]}</td>
+    <td style="text-align:left;white-space:normal;font-family:var(--mono);font-size:11px;color:var(--n500)">${r[5]}</td>
+  </tr>`).join("")}</tbody></table>`;
+}
+
+function tblGaps(){
+  const h=document.getElementById("tblGaps"); if(!h) return;
+  const rows=[
+    ["Usage riêng tính năng tra cứu có cải thiện sau campaign T7–T8 không","unique_users + event_count theo feature_group × platform × market × tháng","scripts/campaign_holder_feature_baseline.py (BigQuery, ~33 GB cho T5–T8/2026). Leader MKT chốt 08/09/2026 là không chạy cho báo cáo này"],
+    ["Nhóm dùng ≥2 tính năng có giữ chân tốt hơn nhóm chỉ tra cứu bao nhiêu","R1/R7/R30 cắt theo tập tính năng đã dùng","scripts/ga4_single_pass_extract.py rồi scripts/user_quality_extract.py"],
+    ["Giữ chân theo nguồn cài (paid so với organic)","R1/R7/R30 × source/medium","scripts/user_quality_extract.py, T7–T8/2026"],
+    ["R7 Rate1 đo ngày-thứ-7 hay cửa sổ-7-ngày","Tài liệu định nghĩa chỉ số của report Product Performance","Product / BI"],
+    ["Phần ~25% mức sụt Re chưa giải thích được nằm ở đâu","Bảng eCPM và fill rate AdMob theo tháng × thị trường; changelog phiên bản","AdMob console + Product — không có trên đĩa"],
+    ["Takoboto làm gì khác trong trải nghiệm tra cứu","Bảng so sánh tay: tốc độ trả kết quả, dùng offline, chất lượng dữ liệu từ, luồng lưu từ, mật độ quảng cáo, số bước tới kết quả đầu tiên","Tải app về và đo — việc của 1–2 tuần, không cần nguồn dữ liệu mới"],
+    ["Có phải người dùng chuyển sang app khác","Panel lượt tải và MAU đối thủ cho tháng báo cáo","Sensor Tower — chuỗi trên đĩa dừng ở T7/2026"]
+  ];
+  h.innerHTML=`<table style="min-width:900px"><thead><tr>
+    <th style="text-align:left">Câu hỏi</th><th style="text-align:left">Trường dữ liệu còn thiếu</th><th style="text-align:left">Nguồn lấy nó</th>
+  </tr></thead><tbody>${rows.map(r=>`<tr>
+    <td style="text-align:left;white-space:normal;font-family:var(--sans);max-width:280px">${r[0]}</td>
+    <td style="text-align:left;white-space:normal;font-size:12px;max-width:280px">${r[1]}</td>
+    <td style="text-align:left;white-space:normal;font-size:11.5px;color:var(--n500);max-width:320px">${r[2]}</td>
+  </tr>`).join("")}</tbody></table>`;
+}
+
+/* ---- TOC, motion, theme ---- */
+function buildTOC(){
+  const list=document.getElementById("tocList"); if(!list) return;
+  const secs=[...document.querySelectorAll("section.chapter")];
+  list.innerHTML=secs.map(sec=>{
+    const n=sec.querySelector(".chapter-number").textContent;
+    const t=sec.querySelector(".chapter-title").textContent;
+    return `<li><a href="#${sec.id}"><span class="n">${n}</span><span>${t}</span></a></li>`; }).join("");
+  const links=[...list.querySelectorAll("a")];
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){
+    links.forEach(a=>a.removeAttribute("aria-current"));
+    const a=links.find(x=>x.getAttribute("href")==="#"+e.target.id);
+    if(a) a.setAttribute("aria-current","true"); }}); },{rootMargin:"-15% 0px -70% 0px"});
+  secs.forEach(s=>io.observe(s));
+}
+function motion(){
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const t=[...document.querySelectorAll(".figure, .strip, .decide, .tbl-wrap, .labelled, .chapter-lead")];
+  t.forEach(x=>x.classList.add("rv"));
+  if(reduce){ t.forEach(x=>x.classList.add("in")); document.querySelectorAll(".draw").forEach(p=>p.classList.add("in")); return; }
+  const io=new IntersectionObserver(es=>{ es.forEach((e,i)=>{ if(e.isIntersecting){
+    setTimeout(()=>e.target.classList.add("in"),Math.min(i,5)*80);
+    e.target.querySelectorAll?.(".draw").forEach((p,j)=>{
+      try{ p.style.setProperty("--len",p.getTotalLength?p.getTotalLength():1200); }catch(_){ p.style.setProperty("--len",1200); }
+      setTimeout(()=>p.classList.add("in"),120+j*60); });
+    io.unobserve(e.target); }}); },{rootMargin:"0px 0px -8% 0px"});
+  t.forEach(x=>io.observe(x));
+  const hn=document.querySelector(".hero-num");
+  if(hn){ const to=parseFloat(hn.dataset.count),dec=+hn.dataset.dec||1,t0=performance.now();
+    (function step(tm){ const k=Math.min((tm-t0)/1200,1),e=1-Math.pow(1-k,3);
+      hn.textContent=(to*e).toLocaleString("vi-VN",{minimumFractionDigits:dec,maximumFractionDigits:dec})+"%";
+      if(k<1) requestAnimationFrame(step); })(t0); }
+  const prog=document.getElementById("prog");
+  const on=()=>{ const h=document.documentElement.scrollHeight-window.innerHeight;
+    prog.style.transform="scaleX("+(h>0?(window.scrollY/h):0)+")"; };
+  window.addEventListener("scroll",on,{passive:true}); on();
+}
+function theme(){
+  const btn=document.getElementById("themeBtn"),root=document.documentElement,meta=document.querySelector('meta[name="theme-color"]');
+  let saved=null; try{ saved=localStorage.getItem("mz-theme"); }catch(_){}
+  const apply=t=>{ if(t==="light") root.setAttribute("data-theme","light"); else root.removeAttribute("data-theme");
+    if(meta) meta.setAttribute("content",t==="light"?"#FAFAF7":"#0C0C0D"); };
+  if(saved) apply(saved);
+  btn.addEventListener("click",()=>{ const next=root.getAttribute("data-theme")==="light"?"dark":"light";
+    apply(next); try{ localStorage.setItem("mz-theme",next); }catch(_){} renderAll(); });
+}
+function renderAll(){
+  try{ c1();c2();c3();c4();c5();c6();c7();c8();c9();c10();c11();c12(); }
+  catch(err){ console.error("chart render",err); }
+  document.querySelectorAll(".draw").forEach(p=>{
+    try{ p.style.setProperty("--len",p.getTotalLength?p.getTotalLength():1200); }catch(_){ p.style.setProperty("--len",1200); }
+    p.classList.add("in"); });
+}
+document.addEventListener("DOMContentLoaded",function(){
+  theme(); stripTop(); tblSlices(); tblTargets(); tblActions(); tblGaps();
+  renderAll(); buildTOC(); motion();
+});
+})();
+</script>
+</body>
+</html>

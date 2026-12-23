@@ -1,0 +1,591 @@
+<title>Mazii Social · Trung tâm báo cáo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+  html{scroll-behavior:smooth}
+  :root{
+    --bg:#f5f6fb;--card:#ffffff;--ink:#141726;--muted:#6a7189;--line:#e7e9f2;--soft:#eef0f8;
+    --up:#0f9d63;--down:#e0524d;
+    --ig:#e1306c;--tk:#0bb3c4;--fb:#1877f2;--vn:#7c3aed;--accent:#5b53e0;
+  }
+  @media(prefers-color-scheme:dark){:root{--bg:#0a0c14;--card:#151826;--ink:#eef0fa;--muted:#9098b4;--line:#262a3d;--soft:#1b1f30;
+    --up:#3ed492;--down:#f5827d;--ig:#ff5c95;--tk:#38cfe0;--fb:#5b95ff;--vn:#a583ff;--accent:#8f88ff;}}
+  :root[data-theme="dark"]{--bg:#0a0c14;--card:#151826;--ink:#eef0fa;--muted:#9098b4;--line:#262a3d;--soft:#1b1f30;
+    --up:#3ed492;--down:#f5827d;--ig:#ff5c95;--tk:#38cfe0;--fb:#5b95ff;--vn:#a583ff;--accent:#8f88ff;}
+  :root[data-theme="light"]{--bg:#f5f6fb;--card:#fff;--ink:#141726;--muted:#6a7189;--line:#e7e9f2;--soft:#eef0f8;
+    --up:#0f9d63;--down:#e0524d;--ig:#e1306c;--tk:#0bb3c4;--fb:#1877f2;--vn:#7c3aed;--accent:#5b53e0;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Be Vietnam Pro',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto;padding:26px 20px 80px}
+  .eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:25px;margin:7px 0 5px;letter-spacing:-.02em;line-height:1.12;font-weight:800}
+  .sub{color:var(--muted);font-size:12.5px;margin:0;font-weight:500}
+  .modes{display:inline-flex;gap:4px;margin:18px 0 2px;background:var(--soft);border-radius:13px;padding:5px}
+  .md{border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:800;padding:8px 18px;border-radius:9px;cursor:pointer;transition:.14s}
+  .md:hover{color:var(--ink)}
+  .md.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(20,23,38,.1)}
+  .plabel{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:15px 0 0}
+  .periods{display:flex;gap:9px;flex-wrap:wrap;margin:8px 0 4px;align-items:center}
+  .pd{border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;font-weight:700;
+    padding:8px 15px;border-radius:13px;cursor:pointer;transition:.14s;text-align:left;line-height:1.25}
+  .pd .r{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .pd:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .pd.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pd.on .r{color:rgba(255,255,255,.85)}
+  .pd.dis{opacity:.5;cursor:default}.pd.dis:hover{border-color:var(--line);transform:none}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px;position:sticky;top:0;z-index:5;
+    background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:9px 0}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:12.5px;font-weight:700;
+    padding:8px 14px;border-radius:11px;cursor:pointer;transition:.14s;display:flex;align-items:center;gap:7px}
+  .tab:hover{border-color:var(--muted);transform:translateY(-1px)}
+  .tab .d{width:8px;height:8px;border-radius:50%}
+  .tab.on{color:#fff;border-color:transparent}
+  .tab.dis{opacity:.4;cursor:default}.tab.dis:hover{transform:none}
+  h2{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:28px 0 12px}
+  .hero{border-radius:20px;padding:22px 24px;margin-bottom:16px;color:var(--ink);border:1px solid var(--line);
+    background:linear-gradient(120deg,color-mix(in srgb,var(--ig) 14%,var(--card)),color-mix(in srgb,var(--vn) 12%,var(--card)) 52%,color-mix(in srgb,var(--tk) 15%,var(--card)));box-shadow:0 6px 22px rgba(20,23,38,.06)}
+  .hero .ht{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--accent);text-transform:uppercase}
+  .hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:13px}
+  @media(max-width:680px){.hstats{grid-template-columns:1fr;gap:12px}}
+  .hstats .l{font-size:11.5px;color:var(--muted);font-weight:600}
+  .hstats .n{font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:5px;color:var(--ink)}
+  .hstats .chip{margin-top:8px}
+  .hcap{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.7;color:var(--muted)}
+  .partdiv{display:flex;align-items:center;gap:12px;margin:32px 0 14px}
+  .partdiv .t{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+  .partdiv .ln{flex:1;height:2px;background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:2px}
+  .agrp{margin:0 0 15px}.agrp:last-child{margin-bottom:0}
+  .agrp .ak{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:3px 10px;border-radius:8px;margin-bottom:8px}
+  .agrp.done .ak{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
+  .agrp.improve .ak{color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+  .agrp.test .ak{color:var(--vn);background:color-mix(in srgb,var(--vn) 14%,transparent)}
+  .agrp.bad .ak{color:var(--down);background:color-mix(in srgb,var(--down) 14%,transparent)}
+  .evalwrap{margin-top:34px}
+  .evalintro{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+  .evalintro .t{font-size:15px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+  .evalintro .ln{flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--ig),var(--vn),var(--tk))}
+  .ec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px;position:relative;overflow:hidden}
+  .ec::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent)}
+  .ec .ecnum{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent)}
+  .ec h3{font-size:16px;font-weight:800;margin:3px 0 2px}
+  .ec .ecq{font-size:12px;color:var(--muted);margin-bottom:12px;font-style:italic}
+  .verdict{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:800;padding:7px 16px;border-radius:12px;margin-bottom:10px;
+    color:var(--up);background:color-mix(in srgb,var(--up) 13%,transparent)}
+  .verdict .dot{width:9px;height:9px;border-radius:50%;background:var(--up);margin:0}
+  .ectbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:2px 0}
+  .ectbl th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .ectbl td{padding:7px 8px;border-bottom:1px solid var(--line)}
+  .ectbl td.r,.ectbl th.r{text-align:right;white-space:nowrap}
+  .ectbl tr:last-child td{border-bottom:none}
+  .ectbl .tot td{font-weight:800;background:var(--soft)}
+  .eclist{margin:0;padding-left:18px}.eclist li{margin:6px 0;font-size:13px}
+  .ectwo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.ectwo{grid-template-columns:1fr}}
+  .ecbox{background:var(--soft);border-radius:11px;padding:13px 15px}
+  .ecbox .h{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px}
+  .ecbox.win .h{color:var(--up)}.ecbox.low .h{color:var(--down)}
+  .ecbox ul{margin:0;padding-left:16px}.ecbox li{margin:4px 0;font-size:12.5px}
+  .ecgap{font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--down) 7%,transparent);border-left:3px solid var(--down);border-radius:0 8px 8px 0;padding:9px 12px;margin-top:10px}
+  .agrp ul{margin:0;padding-left:18px}.agrp li{margin:5px 0;font-size:12.5px}
+  .whya ul{margin:0;padding-left:16px}.whya li{margin:4px 0}
+  .aflat{margin:0;padding-left:18px}.aflat li{margin:6px 0;font-size:12.5px}
+  .hcap div{margin-top:4px}.hcap div:first-child{margin-top:0}
+  .ov{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+  @media(max-width:720px){.ov{grid-template-columns:1fr}}
+  .ovc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;transition:.16s;display:flex;flex-direction:column;position:relative}
+  .ovc:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(20,23,38,.14)}
+  .ovc:hover .arrow{opacity:1;transform:translateX(0)}
+  .ovc.off{cursor:default;opacity:.72}.ovc.off:hover{transform:none;box-shadow:none}
+  .ovc .top{height:5px}
+  .ovc .body{padding:16px 18px 18px}
+  .ovc .ch{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .ovc .ch .d{width:10px;height:10px;border-radius:50%}
+  .arrow{position:absolute;right:16px;top:15px;font-size:15px;color:var(--muted);opacity:0;transform:translateX(-4px);transition:.16s}
+  .mkt{font-size:9.5px;font-weight:800;letter-spacing:.05em;padding:2px 7px;border-radius:6px;background:var(--soft);color:var(--muted);margin-left:auto}
+  .ovc .big{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:10px;line-height:1}
+  .ovc .biglab{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500}
+  .ovc .row{display:flex;gap:15px;margin-top:12px;flex-wrap:wrap}
+  .ovc .row div{font-size:11px;color:var(--muted);font-weight:500}
+  .ovc .row b{color:var(--ink);font-size:14px;display:block;font-weight:700}
+  .ovc .tkl{margin-top:12px;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;font-weight:500}
+  .chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px}
+  .chip.up{color:var(--up);background:color-mix(in srgb,var(--up) 15%,transparent)}
+  .chip.down{color:var(--down);background:color-mix(in srgb,var(--down) 15%,transparent)}
+  .chip.na{color:var(--muted);background:var(--soft)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+  @media(max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;transition:.14s}
+  .kpi:hover{transform:translateY(-2px);border-color:var(--accent);box-shadow:0 6px 18px rgba(20,23,38,.08)}
+  .kpi .l{font-size:11px;color:var(--muted);font-weight:600}
+  .kpi .n{font-size:25px;font-weight:800;letter-spacing:-.03em;margin-top:6px;line-height:1;color:var(--accent)}
+  .kpi .s{font-size:11px;color:var(--muted);margin-top:5px;font-weight:500}
+  .kpi .chip{margin-top:9px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px}
+  .cblk{margin:14px 0}.cblk:first-child{margin-top:2px}
+  .cbh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between}
+  .crow{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;margin:5px 0}
+  .ck{font-size:11px;color:var(--muted);font-weight:500}
+  .ct{background:var(--soft);border-radius:7px;height:23px;overflow:hidden}
+  .cf{height:100%;border-radius:7px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;font-size:11px;font-weight:800;color:#fff;white-space:nowrap;min-width:4px;transition:width .5s ease}
+  .pill{margin:13px 0}
+  .pillh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12.5px;font-weight:700}
+  .pilltrack{background:var(--soft);border-radius:8px;height:25px;overflow:hidden}
+  .pillfill{height:100%;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;color:#fff;font-size:11px;font-weight:800;white-space:nowrap;transition:width .5s ease}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+  .post{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);font-size:12.5px;border-radius:8px;transition:.12s}
+  .post:last-child{border-bottom:none}
+  .post:hover{background:var(--soft)}
+  .post .dt{font-size:11px;color:var(--muted);font-weight:600}
+  .post .cap{font-weight:500;line-height:1.35}
+  .post .cap .t{font-size:10.5px;color:var(--muted);font-weight:600;display:block;margin-top:4px}
+  .ptag{font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);margin-right:6px;letter-spacing:.02em}
+  .post .val{text-align:right;font-weight:800;font-size:13px;white-space:nowrap}
+  .post .val small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+  .concl{margin-top:12px;font-size:12.5px;background:var(--soft);border-radius:10px;padding:12px 14px;line-height:1.6}
+  .concl b{color:var(--accent)}
+  .traj{display:flex;gap:6px;align-items:flex-end;height:118px;margin-top:6px}
+  .traj .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:flex-end;height:100%}
+  .traj .bar{width:100%;border-radius:6px 6px 0 0;min-height:3px;transition:height .5s ease}
+  .traj .b:hover .bar{filter:brightness(1.12)}
+  .traj .bv{font-size:10px;font-weight:700}
+  .traj .bd{font-size:9.5px;color:var(--muted);font-weight:500}
+  .donerow{display:flex;gap:12px;align-items:flex-start;padding:11px 8px;border-bottom:1px solid var(--line);font-size:12.5px;border-radius:8px;transition:.12s}
+  .donerow:last-child{border-bottom:none}
+  .donerow:hover{background:var(--soft)}
+  .vb{flex:0 0 auto;font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap;margin-top:1px}
+  .vb.good{color:var(--up);background:color-mix(in srgb,var(--up) 15%,transparent)}
+  .vb.bad{color:var(--down);background:color-mix(in srgb,var(--down) 15%,transparent)}
+  .vb.neu{color:var(--muted);background:var(--soft)}
+  .donerow .dt2{flex:1}.donerow .dt2 .r{color:var(--muted);margin-top:3px;font-size:11.5px}
+  .whyrow{margin:0 0 15px}.whyrow:last-child{margin-bottom:0}
+  .whyq{font-weight:800;font-size:13px;margin-bottom:5px;display:flex;gap:8px}
+  .whyq .qn{color:var(--accent)}
+  .whya{font-size:12.5px;color:var(--ink);padding-left:2px}
+  .metricbig{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:13px}
+  @media(max-width:560px){.metricbig{grid-template-columns:1fr}}
+  .mb{background:var(--soft);border-radius:11px;padding:14px}
+  .mb .l{font-size:11px;color:var(--muted);font-weight:600}
+  .mb .v{font-size:20px;font-weight:800;margin-top:5px;color:var(--accent);letter-spacing:-.02em}
+  .mb .x{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+  .anitem{font-size:12.5px;margin:9px 0}
+  .anitem b.k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+  .anitem ul{margin:2px 0 0;padding-left:18px}.anitem li{margin:4px 0}
+  .take{border-radius:0 13px 13px 0;padding:15px 17px;margin:15px 0 0;font-size:12.5px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent)}
+  .take b.lbl{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;color:var(--accent)}
+  .take ul{margin:0;padding-left:18px}.take li{margin:6px 0}
+  .take li.jump{cursor:pointer;transition:.12s;list-style:none;margin-left:-14px;padding-left:14px;border-radius:6px}
+  .take li.jump::marker{content:''}
+  .take li.jump:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+  .take li.jump::before{content:'▸ ';color:var(--accent);font-weight:800}
+  .phead{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+  .phead .pn{font-size:14px;font-weight:800}
+  .phead .pr{font-size:11.5px;color:var(--muted);font-weight:600;background:var(--soft);padding:3px 10px;border-radius:999px}
+  .note{font-size:11.5px;color:var(--muted);margin-top:11px;font-weight:500}
+  .flag{background:color-mix(in srgb,var(--down) 9%,transparent);border-left:3px solid var(--down);border-radius:0 11px 11px 0;padding:11px 15px;margin:13px 0;font-size:12.5px}
+  .flag b{color:var(--down)}
+  .banner{background:color-mix(in srgb,var(--vn) 10%,transparent);border-left:3px solid var(--vn);border-radius:0 11px 11px 0;padding:12px 16px;margin:0 0 8px;font-size:12.5px}
+  .banner b{color:var(--vn)}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:15px;padding:32px;text-align:center;color:var(--muted);font-size:13px}
+  .foot{margin-top:38px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.65}
+  .foot div{margin-top:3px}
+  .toggle{position:fixed;top:12px;right:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:12px;cursor:pointer;z-index:9}
+</style>
+
+<button class="toggle" onclick="tog()">◐</button>
+<div class="wrap">
+  <div class="eyebrow">Mazii · Social Media · Trung tâm báo cáo</div>
+  <h1>Báo cáo Social · tất cả kỳ</h1>
+  <p class="sub">Instagram · TikTok · FB Maziiko · FB Mazii VN · Nguồn: Google Sheet · Yêu cầu bởi: Social Media Manager - TamVTM</p>
+
+  <div class="modes" id="modes"></div>
+  <div class="plabel" id="plabel"></div>
+  <div class="periods" id="periods"></div>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="view"></div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const CH={
+  ig:{name:'Instagram',mkt:'EN',accent:'--ig',base:'Reach'},
+  tiktok:{name:'TikTok',mkt:'EN',accent:'--tk',base:'Views'},
+  fbmk:{name:'FB Maziiko',mkt:'EN',accent:'--fb',base:'Plays'},
+  fbvn:{name:'FB Mazii VN',mkt:'VN',accent:'--vn',base:'Reach'}
+};
+const REPORTS={
+ month:{label:'Theo tháng',plabel:'Chọn tháng',def:'2026-08',channels:['ig','tiktok','fbmk','fbvn'],
+  periods:[
+    {id:'2026-07',label:'Tháng 7',range:'01–31/07',prev:null},
+    {id:'2026-08',label:'Tháng 8',range:'01–31/08',prev:'2026-07',prevLabel:'tháng 7',prevShort:'Tháng 7'}
+  ],
+  data:{
+   '2026-07':{ig:{n:56,base:205531,eng:8604,er:4.19,medbase:2650,meder:2.04,pillars:[{k:"Fun",n:32,base:168561,er:3.57},{k:"Useful",n:18,base:24043,er:1.66},{k:"Campaign",n:6,base:12927,er:1.16}]},
+     tiktok:{n:31,base:20341,eng:532,er:2.62,medbase:363,meder:3.26,pillars:[{k:"Tiny sound, big mistakes",n:8,base:11143,er:2.47},{k:"Rarely taught words",n:9,base:4014,er:4.77},{k:"Vocab Unlocked",n:9,base:2938,er:3.39},{k:"Learn though anime",n:5,base:2246,er:2.97}]},
+     fbmk:null,fbvn:null},
+   '2026-08':{ig:{n:60,base:275320,eng:16564,er:6.02,medbase:2885,meder:2.43,pillars:[{k:"Fun",n:41,base:230316,er:3.67},{k:"Useful",n:14,base:31603,er:2.92},{k:"Campaign",n:5,base:13401,er:1.9}]},
+     tiktok:{n:31,base:84585,eng:1545,er:1.83,medbase:3585,meder:1.77,pillars:[{k:"Tiny sound, big mistakes",n:15,base:36740,er:3.0},{k:"Learn though anime",n:11,base:28109,er:3.11},{k:"Rarely taught words",n:5,base:19736,er:1.51}]},
+     fbmk:{n:13,base:2524,eng:0,er:0,medbase:160,meder:0,pillars:[]},
+     fbvn:{n:25,base:155491,views:264952,eng:3568,er:2.29,medbase:2272,pillars:[{k:"Fun",n:14,base:96528},{k:"Engage",n:9,base:57265},{k:"Camp",n:1,base:974},{k:"Useful",n:1,base:724}]}}
+  },
+  notes:{
+   '2026-07':{
+     overview:['<b>Instagram:</b> nền dựa vào Fun (32 bài, reach 169k). Useful và Campaign ER còn thấp.','<b>TikTok:</b> chạy 4 series rời rạc, median chỉ 363 views/bài, chưa series nào bứt lên.','<b>FB Maziiko:</b> chưa lập (kênh mở 19/08).'],
+     ig:{take:['Reach 206k, engagement 8,6k, ER 4,19%.','Fun là mũi chính (32 bài, reach 169k).','Useful & Campaign ER còn thấp (~1,2–1,7%).']},
+     tiktok:{take:['31 video, views 20k, median chỉ 363/bài.','Chạy song song 4 series (Tiny sound, Rarely, Vocab Unlocked, Learn anime).','Chưa series nào bứt lên, nền còn thấp trước khi đổi format 3D.']},
+     fbmk:null,fbvn:null
+   },
+   '2026-08':{
+     overview:['<b>Instagram:</b> engagement gần gấp đôi, nền reach thực sự lên (median +9%).','<b>TikTok:</b> views ×4,2 nhờ chuyển format 3D (median views/bài ×10).','<b>FB Maziiko:</b> kênh mới (reel-only từ 20/08), đăng đều 1 reel/ngày, chưa có tương tác.','<b>FB Mazii VN:</b> tiếp quản 21/08, reach 155k/25 bài; troll reach thấp bất ngờ, tin độc lạ/Engage cao.'],
+     ig:{take:['Reach tăng 34% (275k), engagement gần gấp đôi (16,6k vs 8,6k).','Median reach/bài cũng +9% và median ER +0,39 ppt.','Không chỉ nhờ 1 bài viral, nền content thực sự đi lên.','Fun là mũi kéo reach, Useful giữ vai chiều sâu.','Topic hiệu quả nhất: troll tiếng Nhật, động vật, và những thứ cute / độc lạ ở Nhật Bản.'],
+       actionGroups:[
+         {k:'Đã làm tốt',cls:'done',items:['Reach +34% (275k), tương tác gần gấp đôi (16,6k vs 8,6k).','Reach lên đều, không nhờ 1 bài viral (median reach/bài +9%).','Rút gọn pillar tập trung Fun → kéo reach.','Format từ vựng mới hiệu quả hơn format cũ.','Đồng bộ CTA giới thiệu tính năng + tải app toàn bộ bài.','Thêm loạt Story về app.']},
+         {k:'Chưa làm tốt',cls:'bad',items:['Format reel mới (~30s, show Nhật, subtext EN) views thấp, chưa rõ nguyên nhân.','Angle manifest điểm JLPT cho camp không được đón nhận bằng troll JLPT.']},
+         {k:'Next step',cls:'test',items:['Thử lại format reel fun cũ để kéo reach.','Giữ Fun làm mũi reach, nhân format từ vựng mới.']}
+       ]},
+     tiktok:{take:['Tổng views ×4,2 (85k vs 20k).','Median views/bài ×10 (3.585 vs 363) nhờ chuyển format 3D + kịch bản cặp từ dễ nhầm.','ER giảm nhẹ (1,83% vs 2,62%) do views tăng nhanh hơn tương tác.'],
+       whys:[
+         {q:'Vì sao views lên?',a:['Từ đầu tháng 8 chuyển sang <b>format 3D</b> + kịch bản <b>cặp từ dễ nhầm</b>.','Thuật toán bắt đầu nhận diện và đẩy lên FYP: views/bài nhảy từ ~250 lên ~3–4k (gấp 10–15 lần).','Format mới lạ, nội dung relatable, dễ tiếp cận người mới học.']},
+         {q:'Vì sao vài video rớt xuống vài trăm rồi lại lên hàng nghìn?',a:['Cuối tháng xen kẽ: có bài chỉ 196–356 views (thậm chí 15–16 views ngày 21–22/08), bài khác vẫn 4–5k — cùng series, cùng format.','Đây là <b>lỗi phân phối tạm thời của thuật toán trên từng video</b>, không phải do nội dung.','Ẩn rồi đăng lại (hoặc để tự) thì views hồi về mức vài nghìn.']},
+         {q:'Vì sao views chững ở hàng nghìn?',a:['Đã chạm "trần" ~3–5k/video (median 3.585) — mức thuật toán đẩy cho tệp hiện tại, chưa có video breakout (>10k).','Ba lý do: format 3D đã qua độ mới lạ sau 2 tháng; chưa có hook/trend đủ mạnh để phá trần; ER thấp (~1,7%) nên tín hiệu giữ chân chưa đủ để đẩy rộng.']}
+       ],
+       actionGroups:[
+         {k:'Đã làm tốt',cls:'done',items:['Views tăng gấp 10 lần tháng 7: tổng views ×4,2 (85k), median views/bài ×10 (3.585) nhờ format 3D + kịch bản cặp từ dễ nhầm.','Thuật toán bắt đầu nhận diện, đẩy đều 3K–5K/video.']},
+         {k:'Chưa làm tốt',cls:'bad',items:['Views chững ở khoảng 3K–5K/video.','Một số video views thấp (<10 và ~300) chưa rõ nguyên nhân.']},
+         {k:'Next step',cls:'test',items:['Thử nghiệm format kịch bản mới (~10 giây).','Tiếp tục cải thiện Hook & CTA của kịch bản cũ.']}
+       ]},
+     fbmk:{take:['Kênh mới, đăng từ 20/08 (reel-only): 13 video, 2.524 Plays, engagement = 0.','Chưa có dữ liệu tháng 7 để so.','Đăng đều 1 reel/ngày, đang test nội dung và chờ thuật toán phân phối.'],
+       actionGroups:[
+         {k:'Đã làm tốt',cls:'done',items:['Lập kênh mới, bắt đầu đăng từ 20/08 (reel-only).','Đăng đều 1 reel/ngày.']},
+         {k:'Chưa làm tốt',cls:'bad',items:['Engagement vẫn 0; kênh mới cần theo dõi thêm.']},
+         {k:'Next step',cls:'test',items:['Tiếp tục theo dõi; tối ưu đoạn giây 3–6 (điểm rớt) để giữ chân.']}
+       ],
+       retention:{watch:'~3,3 giây',watchx:'(dao động 1,2–5,6s / video)',drop:'Giây 4–6',dropx:'(đa số rớt mạnh nhất ở giây 5)',
+         hyp:['Video giữ được người xem tới ~3 giây đầu (hook mở đầu tạm ổn).','Nhưng <b>rớt mạnh nhất ở giây 4–6</b>, đúng lúc chuyển từ hook sang phần nội dung chính (dạy từ).','Người xem xem cái mở đầu rồi bỏ ngay khi vào phần "dạy". % xem tới cuối chỉ 0–10%.'],
+         concl:'Điểm nghẽn nằm ở <b>đoạn giây 3–6</b> (lúc chuyển từ hook sang nội dung), không phải ở 3 giây đầu.'}},
+     fbvn:{take:['Tiếp nhận fanpage Mazii từ 21/08, đáp ứng đủ bài phục vụ campaign.','25 bài (21–30/08), reach 155k, views 265k, engagement 3.568, ER 2,29%.','Reach cao đến từ Fun (tin độc lạ Nhật) và Engage (tương tác bait khoe điểm JLPT).','Post troll và post camp giai đoạn blooming reach thấp bất ngờ.'],
+       posts:[{d:'21/08',c:'SIÊU VIRAL BÊN NHẬT: cụ ông đưa 2…',v:46273,e:914,er:1.98,p:'Fun',t:'Độc lạ NB'},{d:'25/08',c:'CẢNH BÁO: ở đây có vía MANTEN',v:19806,e:563,er:2.84,p:'Engage',t:'Tương tác'},{d:'24/08',c:'Thứ 2 đầu tuần, ai nhìn thấy post',v:14617,e:706,er:4.83,p:'Engage',t:'Tương tác'},{d:'25/08',c:'Cái gì quan trọng nhắc lại 3 lần',v:11768,e:486,er:4.13,p:'Fun',t:'Troll'}],
+       postConcl:'Reach cao đến từ <b>Fun (tin độc lạ Nhật)</b> và <b>Engage (tương tác bait khoe điểm JLPT)</b>. Camp/Useful (nhắc lịch, lệ phí JLPT) reach thấp nhất (724–974).',
+       flag:'Kênh tiếp quản 21/08 nên chỉ có nửa cuối tháng (21–30/08). 1 album viral 21/08 (46k reach) chiếm ~28% reach cả kỳ.',
+       actionGroups:[
+         {k:'Đã làm tốt',cls:'done',items:['Tiếp nhận fanpage Mazii từ 21/08 giữa camp, giữ nhịp bài không gián đoạn.','Đáp ứng đủ số lượng bài phục vụ campaign.','Kéo reach đạt 155K với 25 post (21–30/08).']},
+         {k:'Chưa làm tốt',cls:'bad',items:['Các post troll reach & engagement thấp bất ngờ.','Post camp giai đoạn blooming chưa đạt reach như kỳ vọng.']},
+         {k:'Next step',cls:'test',items:['Ưu tiên post troll sang dạng ảnh raw, hạn chế chèn thương hiệu / design phức tạp.','Tăng bài cập nhật tin tức, độc lạ Nhật Bản.']}
+       ]}
+   }
+  }
+ },
+ week:{label:'Theo tuần',plabel:'Chọn tuần (Tháng 9)',def:'w2',channels:['ig','tiktok','fbmk','fbvn'],
+  periods:[
+    {id:'w1',label:'Tuần 1',range:'31/08 – 06/09',prev:'w0',prevLabel:'tuần trước (24–30/08)',prevShort:'Tuần trước'},
+    {id:'w2',label:'Tuần 2',range:'07/09 – 13/09',prev:'w1',prevLabel:'tuần 1 (31/08–06/09)',prevShort:'Tuần 1'},
+    {id:'w3',label:'Tuần 3',range:'14/09 – 20/09',off:true},
+    {id:'w4',label:'Tuần 4',range:'21/09 – 27/09',off:true}
+  ],
+  data:{
+   w1:{ig:{n:16,base:45228,eng:978,er:2.16,medbase:2260,meder:1.75,pillars:[{k:"Fun",n:13,base:42500,er:2.01},{k:"Useful",n:2,base:1969,er:3.25},{k:"Product",n:1,base:759,er:0.66}]},
+     tiktok:{n:7,base:22130,eng:522,er:2.36,medbase:3642,meder:2.46},
+     fbmk:{n:7,base:1137,eng:0,er:0,medbase:208,watch:3.6},
+     fbvn:{n:15,base:90995,views:144438,eng:628,er:0.69,medbase:2315,meder:0.84,pillars:[{k:"Fun",n:13,base:90198},{k:"Product",n:1,base:430},{k:"Other",n:1,base:367}]}},
+   w0:{ig:{n:12,base:55143,eng:2548,er:4.62,medbase:2877,meder:2.88},
+     tiktok:{n:7,base:15754,eng:385,er:2.44,medbase:356,meder:3.57},
+     fbmk:{n:7,base:1386,eng:0,er:0,medbase:160,watch:4.2},
+     fbvn:null},
+   w2:{ig:{n:8,base:32527,eng:1202,er:3.70,medbase:3807,meder:1.88,pillars:[{k:"Fun",n:8,base:32527,er:3.70}]},
+     tiktok:{n:7,base:15481,eng:393,er:2.54,medbase:2617,meder:2.30},
+     fbmk:{n:7,base:628,eng:0,er:0,medbase:68,watch:3.6},
+     fbvn:{n:12,base:68082,views:123044,eng:294,er:0.43,medbase:2116,meder:0.56,pillars:[{k:"Fun",n:11,base:67662},{k:"Camp",n:1,base:420}]}}
+  },
+  notes:{
+   w1:{
+     overview:[
+       '<b>TikTok:</b> phân phối ổn định lại quanh 3.600 views/video. Chỉ 1 video (06/09) bị bóp còn 315.',
+       '<b>Instagram:</b> engagement giảm 62% so tuần trước, một phần do tuần này làm nhiều content điểm thi JLPT.',
+       '<b>FB Mazii VN:</b> tuần 1 reach 91k, 1 album viral 05/09 (50k). Giai đoạn tiếp quản 21–30/08 đã chuyển sang báo cáo tháng.',
+       '<b>FB Maziiko:</b> vẫn 0 engagement. Giữ chân trung bình 3,6s, nghẽn ở giây 5.'
+     ],
+     ig:{take:['16 bài, reach 45k, engagement 978, ER 2,16%.','Engagement giảm 62% so tuần trước (978 so 2.548).','Median reach/bài giảm 21% (2.260 so 2.877), median ER cũng giảm (1,75% so 2,88%).','Reach giảm một phần do tuần này làm nhiều content về điểm thi JLPT, khác với các dạng content thường làm nên tiếp cận kém hơn.'],
+       posts:[{d:'05/09',c:'The super viral expression',v:7764,e:178,er:2.29,p:'Fun',t:'Độc lạ'},{d:'01/09',c:'She just wanted to save her neck',v:6078,e:121,er:1.99,p:'Fun',t:'Troll'},{d:'04/09',c:'Which answer would you choose',v:5605,e:136,er:2.43,p:'Fun',t:'Troll'},{d:'04/09',c:'Who knows the sixth alphabet',v:4267,e:164,er:3.84,p:'Fun',t:'Troll'}],
+       postConcl:'4 bài reach cao nhất đều thuộc <b>Fun (Troll + Độc lạ Nhật)</b>. Các bài Useful gắn với JLPT reach thấp (2 bài, ~985/bài), kéo trung bình tuần xuống. Fun vẫn là mũi tiếp cận, còn content JLPT chưa hợp tệp fan để đẩy reach.'},
+     tiktok:{take:['7 video, views 22k (tăng 40% so tuần trước), engagement 522 (tăng 36%).','Median views 3.642, tăng mạnh so tuần trước (356) do phân phối đã ổn định.','6/7 video quanh 3.500 views. Riêng video 06/09 chỉ 315 (rớt phân phối).','Sang tuần đang thử nghiệm format mới. Views tuần vừa rồi bị chững chưa rõ lý do, đang cải thiện thêm kịch bản.'],
+       traj:[{d:'31/08',v:3642},{d:'01/09',v:3580},{d:'02/09',v:3689},{d:'03/09',v:3653},{d:'04/09',v:3528},{d:'05/09',v:3723},{d:'06/09',v:315}]},
+     fbmk:{take:['7 video, plays 1.137 (giảm 18% so tuần trước), engagement vẫn 0.','Watch trung bình 3,6s, giây rớt mạnh nhất là giây 5.','Video 06/09 chỉ đạt 9 plays.'],
+       retention:{watch:'3,6 giây',watchx:'(dao động 2,2 – 4,2s)',drop:'Giây 5',dropx:'(đa số video)',
+         hyp:['Giữ được người xem tới ~3–4 giây đầu.','Rớt mạnh nhất ở giây 5, đúng lúc vào phần nội dung chính.','% xem tới cuối gần như bằng 0, engagement 0.'],
+         concl:'Kênh vẫn ở giai đoạn test. Nghẽn nằm ở đoạn chuyển từ hook sang nội dung (giây 4–5).'}},
+     fbvn:{take:['Kênh Facebook VN 63k follower (tiếp quản 21/08) — tuần 1 tháng 9.','15 bài, reach 91k, views 144k, engagement 628, ER 0,69%.','1 album viral 05/09 đạt 50k reach, chiếm hơn nửa reach cả tuần.','Bỏ bài viral thì median reach/bài chỉ 2.315, ER còn thấp (~0,7%).'],
+       posts:[{d:'05/09',c:'Cuộc sống khi quay lại với Nihongo',v:50203,e:330,er:0.66,p:'Fun',t:'Troll'},{d:'31/08',c:'Người ta gọi là character development',v:8697,e:38,er:0.44,p:'Fun',t:'Độc lạ NB'},{d:'04/09',c:'Cuộc sống trước khi học tiếng Nhật',v:8035,e:68,er:0.85,p:'Fun',t:'Troll'},{d:'04/09',c:'ĐỘC LẠ NHẬT BẢN: thủy cung nhờ du…',v:4988,e:42,er:0.84,p:'Fun',t:'Độc lạ NB'}],
+       postConcl:'Tuần này dồn <b>Fun/troll</b>; 1 bài viral 05/09 (50k reach) kéo tổng lên nhưng ER thấp (0,66%). ER cả tuần rơi còn 0,69% vì thiếu nhóm Engage như giai đoạn tiếp quản.',
+       flag:'1 album viral 05/09 (50k reach = 55% cả tuần). Nhìn median/bài để đánh giá nền thật.'}
+   },
+   w2:{
+     overview:[
+       '<b>Instagram:</b> gỡ bớt nội dung nguy cơ bản quyền nên ít bài hơn; troll + động vật cute vẫn hiệu quả, tương tác cao hơn thường.',
+       '<b>TikTok:</b> views đều ~2.600/video; 1 video (12/09) flop bị bóp còn 396. Đã lên lịch test format mới.',
+       '<b>FB Maziiko:</b> plays giảm 45%, engagement vẫn 0, rớt sớm hơn (giây 4).',
+       '<b>FB Mazii VN:</b> số bài giảm nên chỉ số giảm; từ tuần sau bàn giao nhân sự chính (Cường).'
+     ],
+     ig:{take:['Tổng chỉ số tuần này giảm chủ yếu do đã gỡ bớt nội dung có nguy cơ vi phạm bản quyền, nên số bài ít lại.','Đang hạn chế dạng nội dung hài hước cắt từ show / phim (vì bản quyền); từ tuần sau ưu tiên hình ảnh và chất liệu đời sống, ảnh thật chân thực (không lấy từ show, phim ảnh).','Angle troll tiếng Nhật, động vật cute và hài hước vẫn hiệu quả — nhận tương tác cao hơn bình thường, là mảng nên giữ và nhân thêm.'],
+       posts:[{d:'11/09',c:'Why do we make animals work…',v:6282,e:667,er:10.62,p:'Fun',t:'Độc lạ · animal cute'},{d:'10/09',c:'Every water gathering…',v:8810,e:182,er:2.07,p:'Fun',t:'Troll'},{d:'08/09',c:'The school made a tiny little…',v:7083,e:168,er:2.37,p:'Fun',t:'Troll'},{d:'10/09',c:'Before and after the little…',v:5301,e:84,er:1.58,p:'Fun',t:'Độc lạ · animal'}],
+       postConcl:'Giảm số bài nhưng tập trung <b>Fun (troll + độc lạ động vật)</b> → reach/bài và ER tăng. <b>Animal cute</b> cho ER cao nhất (10,6%).'},
+     tiktok:{take:['Views duy trì đều, quanh 2.600/video.','1 bài flop bất ngờ (12/09) bị bóp view còn 396, chưa rõ nguyên nhân.','Đã lên lịch đăng bài thử nghiệm format mới, chờ kết quả tuần sau.'],
+       traj:[{d:'07/09',v:1963},{d:'08/09',v:2376},{d:'09/09',v:2663},{d:'10/09',v:2680},{d:'11/09',v:2786},{d:'12/09',v:396},{d:'13/09',v:2617}]},
+     fbmk:{take:['7 video, plays 628 (giảm 45% so tuần 1), engagement vẫn 0.','Median plays 68 (tuần 1: 208); video 09/09 chỉ 16 plays.','Watch trung bình 3,6s, giây rớt mạnh nhất về giây 4 (sớm hơn tuần 1).'],
+       retention:{watch:'3,6 giây',watchx:'(dao động 2,5 – 4,2s)',drop:'Giây 4',dropx:'(sớm hơn tuần 1 là giây 5)',
+         hyp:['Giữ được người xem tới ~3–4 giây đầu.','Rớt mạnh nhất ở giây 4 — sớm hơn tuần trước.','Plays giảm mạnh, engagement vẫn bằng 0.'],
+         concl:'Hiệu quả đi xuống so tuần 1. Kênh vẫn ở giai đoạn test, cần điều chỉnh hook/nội dung.'}},
+     fbvn:{take:['Số lượng bài giảm so tuần 1 nên tổng chỉ số cũng giảm theo.','Đã chuyển sang toàn bài Album (ảnh nhiều) theo kế hoạch; reach vẫn phụ thuộc 1 album độc lạ viral, tương tác còn thấp.','Từ tuần sau bàn giao cho nhân sự đảm nhận chính (Cường).'],
+       posts:[{d:'08/09',c:'Album · tin độc lạ Nhật (viral)',v:40036,e:121,er:0.30,p:'Fun',t:'Độc lạ NB'},{d:'08/09',c:'Album · tin độc lạ Nhật',v:7837,e:16,er:0.20,p:'Fun',t:'Độc lạ NB'},{d:'10/09',c:'Album · bắt trend',v:4444,e:23,er:0.52,p:'Fun',t:'Trend'},{d:'13/09',c:'Album · độc lạ Nhật',v:3023,e:15,er:0.50,p:'Fun',t:'Độc lạ NB'}],
+       postConcl:'Toàn bài Album Fun/độc lạ đúng kế hoạch; reach vẫn phụ thuộc 1 album viral (08/09). ER còn thấp (0,43%) — reach ổn nhưng tương tác kém.',
+       flag:'1 album 08/09 (40k reach = 59% cả tuần). Nhìn median/bài (2.116) để đánh giá nền.'}
+   }
+  }
+ }
+};
+// FB Mazii VN — data tách 2 giai đoạn (nguồn: tab Data FB Mazii)
+const FBVN={
+  banner:'Tiếp quản fanpage <b>ngày 21/08</b> đúng lúc đang chạy camp JLPT. Báo cáo tách 2 giai đoạn để nhìn rõ nền và đà.',
+  parts:[
+    {label:'Giai đoạn tiếp quản',range:'21–30/08 (tháng 8)',n:25,base:155491,eng:3568,er:2.29,medbase:2272,
+      pillars:[{k:'Fun',n:14,base:96528},{k:'Engage',n:9,base:57265},{k:'Camp',n:1,base:974},{k:'Useful',n:1,base:724}],
+      posts:[{d:'21/08',c:'SIÊU VIRAL BÊN NHẬT: cụ ông đưa 2…',v:46273,e:914,er:1.98,p:'Fun',t:'Độc lạ NB'},{d:'25/08',c:'CẢNH BÁO: ở đây có vía MANTEN',v:19806,e:563,er:2.84,p:'Engage',t:'Tương tác'},{d:'24/08',c:'Thứ 2 đầu tuần, ai nhìn thấy post',v:14617,e:706,er:4.83,p:'Engage',t:'Tương tác'},{d:'25/08',c:'Cái gì quan trọng nhắc lại 3 lần',v:11768,e:486,er:4.13,p:'Fun',t:'Troll'}],
+      concl:'Reach cao đến từ <b>Fun (tin độc lạ Nhật)</b> và <b>Engage (tương tác bait khoe điểm JLPT)</b> — ER tới 2,29%. Ngược lại Camp/Useful (nhắc lịch, lệ phí JLPT) reach thấp nhất (724–974).'},
+    {label:'Tuần 1 tháng 9',range:'31/08 – 06/09',n:15,base:90995,views:144438,eng:628,er:0.69,medbase:2315,
+      pillars:[{k:'Fun',n:13,base:90198},{k:'Product',n:1,base:430},{k:'Other',n:1,base:367}],
+      posts:[{d:'05/09',c:'Cuộc sống khi quay lại với Nihongo',v:50203,e:330,er:0.66,p:'Fun',t:'Troll'},{d:'31/08',c:'Người ta gọi là character development',v:8697,e:38,er:0.44,p:'Fun',t:'Độc lạ NB'},{d:'04/09',c:'Cuộc sống trước khi học tiếng Nhật',v:8035,e:68,er:0.85,p:'Fun',t:'Troll'},{d:'04/09',c:'ĐỘC LẠ NHẬT BẢN: thủy cung nhờ du…',v:4988,e:42,er:0.84,p:'Fun',t:'Độc lạ NB'}],
+      concl:'Tuần này dồn <b>Fun/troll</b>, có 1 bài viral 05/09 (50k reach) kéo tổng lên nhưng ER thấp (0,66%). ER cả tuần rơi còn 0,69% vì thiếu nhóm Engage như giai đoạn trước.'}
+  ],
+  compareSo:['Giai đoạn tiếp quản (21–30/08) ER <b>2,29%</b>, cao hơn hẳn tuần 1 tháng 9 (<b>0,69%</b>).','Chênh lệch đến từ nhóm bài Engage (tương tác bait) ở giai đoạn đầu.','Sang tuần 1 dồn Fun / troll: reach vẫn ổn nhưng tương tác giảm.'],
+  compareNext:['Giữ nhịp Fun để phủ reach.','Chèn lại nhóm Engage (câu hỏi, tương tác bait) để kéo ER.','Hạn chế chèn khung thương hiệu.','Tăng bài tin tức (news) — đã chứng minh hiệu quả viral.']
+};
+let mode='month', period='2026-08', tab='overview';
+const fmt=n=>Math.abs(n)>=1000?(n/1000).toFixed(Math.abs(n)>=10000?0:1)+'k':(''+Math.round(n));
+const cv=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function R(){return REPORTS[mode];}
+function P(){return R().periods.find(p=>p.id===period);}
+function D(k){const d=R().data[period];return k?d[k]:d;}
+function prevData(k){const pv=P().prev;return pv?R().data[pv][k]:null;}
+function chKey(t){if(t.includes('FB Mazii VN'))return 'fbvn';if(t.includes('FB Maziiko'))return 'fbmk';if(t.includes('Instagram'))return 'ig';if(t.includes('TikTok'))return 'tiktok';return null;}
+function chip(a,b,ppt){
+  if(b==null||b===undefined)return '<span class="chip na">kênh mới</span>';
+  if(ppt){const d=a-b;return `<span class="chip ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(2)} ppt</span>`;}
+  if(b===0)return '<span class="chip na">—</span>';
+  const d=Math.round((a-b)/b*100);return `<span class="chip ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span>`;
+}
+function sumP(id){let base=0,eng=0;R().channels.forEach(k=>{const d=R().data[id][k];if(d){base+=d.base;eng+=d.eng;}});return{base,eng};}
+function postRows(arr,bl){return arr.map(p=>`<div class="post"><div class="dt">${p.d}</div><div class="cap">${p.c}<span class="t"><span class="ptag">${p.p} · ${p.t}</span> ER ${p.er.toFixed(2)}% · ${p.e} tương tác</span></div><div class="val">${fmt(p.v)}<small>${bl.toLowerCase()}</small></div></div>`).join('');}
+function pillBars(arr,col){const mx=Math.max(...arr.map(p=>p.base),1);return arr.map((p,i)=>`<div class="pill"><div class="pillh"><span><span class="dot" style="background:${col};opacity:${1-i*0.18}"></span>${p.k}</span><span style="font-size:11px;color:var(--muted)">${p.n} bài${p.er!=null?' · ER '+p.er.toFixed(2)+'%':''}</span></div><div class="pilltrack"><div class="pillfill" style="width:${Math.max(4,p.base/mx*100)}%;background:${col};opacity:${1-i*0.18}">${fmt(p.base)}</div></div></div>`).join('');}
+function renderModes(){
+  document.getElementById('modes').innerHTML=Object.keys(REPORTS).map(m=>`<button class="md${m===mode?' on':''}" onclick="setMode('${m}')">${REPORTS[m].label}</button>`).join('');
+  document.getElementById('plabel').textContent=R().plabel;
+}
+function renderPeriods(){
+  document.getElementById('periods').innerHTML=R().periods.map(p=>{
+    const cls=p.id===period?'pd on':(p.off?'pd dis':'pd');const cl=p.off?'':`onclick="setPeriod('${p.id}')"`;
+    return `<button class="${cls}" ${cl}>${p.label}${p.off?' <span class="r">sắp có</span>':''}<span class="r">${p.range}</span></button>`;
+  }).join('');
+}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=['overview',...R().channels].map(k=>{
+    if(k==='overview')return `<button class="tab${tab===k?' on':''}" style="${tab===k?'background:var(--accent)':''}" onclick="setTab('${k}')">Tổng quan</button>`;
+    const c=CH[k],col=`var(${c.accent})`,exist=!!D(k),on=tab===k;
+    const cls=on?'tab on':(exist?'tab':'tab dis');
+    return `<button class="${cls}" style="${on?`background:${col}`:''}" onclick="${exist?`setTab('${k}')`:''}"><span class="d" style="background:${on?'#fff':col}"></span>${c.name}</button>`;
+  }).join('');
+}
+function renderMonthEval(pid){
+  if(pid!=='2026-08')return '';
+  const sec=(num,title,q,body)=>`<div class="ec"><div class="ecnum">${num}</div><h3>${title}</h3><div class="ecq">${q}</div>${body}</div>`;
+  const s1=sec('01','Executive Summary','Tháng này social đang tốt hay xấu?',
+    `<div class="verdict"><span class="dot"></span>TỐT — đạt mục tiêu reach + phục vụ đủ bài campaign</div>
+     <ul class="eclist">
+       <li>Đạt mục tiêu tăng reach: nhóm kênh chính (IG + TikTok) reach <b>+59%</b> so tháng 7; tổng lượt phủ <b>+129%</b> khi cộng 2 kênh mới (FB Maziiko + FB Mazii VN).</li>
+       <li>Phục vụ đủ số lượng bài cho campaign — gồm cả tiếp quản fanpage FB Mazii VN giữa camp mà không gián đoạn.</li>
+       <li>IG reach +34%, TikTok views ×4,2 (median ×10); FB Mazii VN mới nhận đã đạt reach 155k, ER 2,29%.</li>
+       <li>Điểm cần xử lý: FB Maziiko engagement = <b>0</b>; follower gần như đứng yên (IG +72 ≈ tháng 7); conversion social → app <b>chưa đo được</b>.</li>
+     </ul>`);
+  const s2=sec('02','Overall Performance','Reach · Views · Engagement · Followers · Conversion',
+    `<div style="overflow-x:auto"><table class="ectbl"><thead><tr><th>Kênh</th><th class="r">Tiếp cận / Xem</th><th class="r">Tương tác</th><th class="r">ER</th><th class="r">Follower</th></tr></thead><tbody>
+       <tr><td>Instagram</td><td class="r">275k reach (+34%)</td><td class="r">16,6k (+93%)</td><td class="r">6,02%</td><td class="r">+72 (≈T7)</td></tr>
+       <tr><td>TikTok</td><td class="r">85k views (×4,2)</td><td class="r">1,5k (+190%)</td><td class="r">1,83%</td><td class="r">—</td></tr>
+       <tr><td>FB Maziiko</td><td class="r">2,5k plays</td><td class="r">0</td><td class="r">0%</td><td class="r">+1</td></tr>
+       <tr><td>FB Mazii VN</td><td class="r">155k reach / 265k views</td><td class="r">3,6k</td><td class="r">2,29%</td><td class="r">(mới)</td></tr>
+       <tr class="tot"><td>Tổng</td><td class="r">~518k lượt phủ</td><td class="r">21,7k</td><td class="r">4,19%</td><td class="r">~+75</td></tr>
+     </tbody></table></div>
+     <div class="ecgap">⚠️ Conversion (social → app): chưa gắn link đo lường ở organic nên <b>chưa đo được</b> — là Data Gap, cần dynamic link để bắt đầu đo.</div>`);
+  const s3=sec('03','Content Performance','Top / Low content · Format · Content pillar',
+    `<div class="ectwo">
+       <div class="ecbox win"><div class="h">✔ Hiệu quả (tương tác cao)</div><ul>
+         <li><b>Pillar Fun</b> — 94% tương tác IG.</li>
+         <li><b>Topic:</b> Độc lạ Nhật (517 eng/bài) + Troll (345 eng/bài).</li>
+         <li><b>Angle:</b> chơi chữ ngôn ngữ (ER 9,3%) + kỳ lạ/hài (ER 4,2%).</li>
+         <li><b>Dạng bài News</b> (tin tức Nhật Bản) reach cao — nên tăng.</li>
+         <li><b>Top bài:</b> IG "You can always spot…" 6.620 eng, ER 21,8%; VN "SIÊU VIRAL cụ ông" 46k reach.</li>
+         <li><b>Format:</b> TikTok 3D cặp từ dễ nhầm; VN Album tin độc lạ + Engage bait.</li>
+       </ul></div>
+       <div class="ecbox low"><div class="h">✘ Chưa hiệu quả</div><ul>
+         <li>IG: Useful, Campaign, manifest JLPT — ER & eng/bài thấp.</li>
+         <li>IG: format reel mới ~30s (show Nhật, subtext EN) views thấp.</li>
+         <li>TikTok: Rarely taught (ER 1,51%); vài video bị bóp views.</li>
+         <li>VN: post troll + post camp blooming reach thấp bất ngờ.</li>
+       </ul></div>
+     </div>
+     <div class="ecgap" style="border-left-color:var(--up);background:color-mix(in srgb,var(--up) 7%,transparent)">📌 Trên page <b>Việt Nam</b>: post <b>ảnh thật (raw)</b> luôn nhiều tương tác hơn post <b>brand-design</b> → ưu tiên ảnh raw, hạn chế khung thương hiệu.</div>`);
+  const s4=sec('04','KOC / KOL Performance','KOC nào hiệu quả · Chi phí · Views',
+    `<div style="overflow-x:auto"><table class="ectbl"><thead><tr><th>Campaign booking</th><th class="r">Views</th><th class="r">Chi phí</th><th class="r">CPM</th><th class="r">Order</th></tr></thead><tbody>
+       <tr><td>Sống tốt ở Nhật</td><td class="r">189.016</td><td class="r">15.851.630đ</td><td class="r">83.864đ</td><td class="r">0</td></tr>
+       <tr><td>Minicamp "Share điểm nhả vía"</td><td class="r">21.713</td><td class="r">1.380.000đ</td><td class="r">63.556đ</td><td class="r">0</td></tr>
+       <tr class="tot"><td>Tổng · 4 KOC · 9 video + 2 post</td><td class="r">210.729</td><td class="r">17.231.630đ</td><td class="r">~81.771đ</td><td class="r">0</td></tr>
+     </tbody></table></div>
+     <div class="ecgap">KOC kéo <b>210k views</b> (awareness) nhưng <b>0 order</b> trực tiếp. CPM ~82k. Chưa gắn tracking chuyển đổi → cần dynamic link + retarget để đo hiệu quả ra đơn.</div>
+     <div class="ecgap" style="border-left-color:var(--up);background:color-mix(in srgb,var(--up) 7%,transparent)"><b style="color:var(--up)">Điểm sáng:</b> KOC <b>Nepal</b> cung cấp tài nguyên nội dung để chạy ads hiệu quả → mang về <b>hơn 300 lượt install</b> (giá trị gián tiếp qua ads, ngoài booking trực tiếp).</div>`);
+  const s5=sec('05','Key Insights','Tại sao performance tăng / giảm?',
+    `<ul class="eclist">
+       <li><b>IG ↑:</b> rút gọn pillar tập trung Fun + format từ vựng mới + 2–3 bài Độc lạ/Troll viral (chiếm 68% tương tác).</li>
+       <li><b>TikTok ↑:</b> chuyển 3D + cặp từ dễ nhầm → thuật toán nhận diện, đẩy đều 3–5k; nhưng chững ở "trần" 3–5k (chưa breakout).</li>
+       <li><b>FB Maziiko (eng 0):</b> nghẽn ở giây 4–6, người xem bỏ khi vào phần "dạy".</li>
+       <li><b>FB Mazii VN:</b> reach tốt nhờ tin độc lạ + Engage bait; troll & camp blooming reach thấp bất ngờ — format/khung thương hiệu chưa hợp tệp fan Việt.</li>
+       <li><b>Follower đứng yên dù reach tăng:</b> content được xem nhưng chưa đủ lý do follow (thiếu CTA follow + chuỗi nội dung giữ chân).</li>
+     </ul>`);
+  const s6=sec('06','Next Month Action Plan','Sẽ thay đổi gì dựa trên data?',
+    `<ul class="eclist">
+       <li><b>Instagram:</b> nhân Fun/Độc lạ + Troll; scale angle "chơi chữ ngôn ngữ" (ER 9,3%, mới 2 bài); giảm Useful/JLPT khung cứng; thử lại reel fun format cũ.</li>
+       <li><b>TikTok:</b> test 2 dạng kịch bản video AI mới.</li>
+       <li><b>FB Maziiko:</b> tiếp tục theo dõi.</li>
+       <li><b>FB Mazii VN:</b> post troll → dạng ảnh raw, bớt khung thương hiệu; tăng bài tin tức + độc lạ Nhật để kéo thêm reach.</li>
+       <li><b>KOC / KOL:</b> booking theo kế hoạch campaign.</li>
+     </ul>`);
+  return `<div class="evalwrap"><div class="evalintro"><span class="t">📊 Đánh giá tổng quan Tháng 8</span><span class="ln"></span></div>${s1}${s2}${s3}${s4}${s5}${s6}</div>`;
+}
+function renderOverview(){
+  document.documentElement.style.setProperty('--accent','#5b53e0');
+  const cards=R().channels.map(k=>{
+    const c=CH[k],col=`var(${c.accent})`,a=D(k),pd=prevData(k);
+    if(!a)return `<div class="ovc off"><div class="top" style="background:${col}"></div><div class="body"><div class="ch"><span class="d" style="background:${col}"></span>${c.name}<span class="mkt">${c.mkt}</span></div><div class="big" style="color:var(--muted)">—</div><div class="biglab">Chưa có trong kỳ này</div><div class="tkl">Kênh chưa hoạt động ở kỳ này.</div></div></div>`;
+    const sub=[`<div><b>${a.n}</b> bài</div>`,`<div><b>${fmt(a.eng)}</b> tương tác</div>`,`<div><b>${a.er.toFixed(2)}%</b> ER</div>`].join('');
+    const nt=R().notes[period][k];const tkl=(nt&&nt.take)?nt.take[0]:'';
+    return `<div class="ovc" onclick="setTab('${k}')"><div class="arrow">→</div><div class="top" style="background:${col}"></div><div class="body"><div class="ch"><span class="d" style="background:${col}"></span>${c.name}<span class="mkt">${c.mkt}</span></div><div class="big" style="color:${col}">${fmt(a.base)}</div><div class="biglab">${c.base} · ${chip(a.base,pd?pd.base:null)}</div><div class="row">${sub}</div><div class="tkl">${tkl}</div></div></div>`;
+  }).join('');
+  const S=sumP(period),er=S.base?S.eng/S.base*100:0,pv=P().prev;
+  const sn=k=>CH[k].name.replace('FB ','');
+  const baseNames=R().channels.filter(k=>R().data[period][k]).map(k=>`${CH[k].base} (${sn(k)})`).join(' + ');
+  const nw=pv?R().channels.filter(k=>R().data[period][k]&&!R().data[pv][k]):[];
+  let cB='',cE='',cR='',hcapExtra='';
+  if(pv){
+    const plab=P().prevLabel||'kỳ trước';
+    if(nw.length){
+      const comp=R().channels.filter(k=>R().data[period][k]&&R().data[pv][k]);
+      const b1=comp.reduce((s,k)=>s+R().data[period][k].base,0),b0=comp.reduce((s,k)=>s+R().data[pv][k].base,0);
+      const e1=comp.reduce((s,k)=>s+R().data[period][k].eng,0),e0=comp.reduce((s,k)=>s+R().data[pv][k].eng,0);
+      const db=b0?Math.round((b1-b0)/b0*100):0,de=e0?Math.round((e1-e0)/e0*100):0;
+      const tb0=sumP(pv).base,tdb=tb0?Math.round((S.base-tb0)/tb0*100):0;
+      hcapExtra=`<div>Tổng lượt phủ ${tdb>=0?'+':''}${tdb}% so ${plab}, phần lớn nhờ có thêm ${nw.map(k=>CH[k].name).join(' + ')} (kênh mới trong ${P().label.toLowerCase()}).</div>`
+        +`<div>Nếu chỉ tính kênh có cả 2 kỳ (${comp.map(sn).join(' + ')}): reach ${db>=0?'+':''}${db}%, tương tác ${de>=0?'+':''}${de}%${db>0?' — nền vẫn lên, không chỉ nhờ thêm kênh':''}.</div>`;
+    }else{
+      const Sp=sumP(pv),erp=Sp.base?Sp.eng/Sp.base*100:0;
+      const hc=(cur,prev)=>{const d=prev?Math.round((cur-prev)/prev*100):0,ab=cur-prev;return `<span class="chip ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}% (${ab>=0?'+':'−'}${fmt(Math.abs(ab))})</span>`;};
+      cB=hc(S.base,Sp.base); cE=hc(S.eng,Sp.eng);
+      const dr=er-erp; cR=`<span class="chip ${dr>=0?'up':'down'}">${dr>=0?'▲':'▼'} ${Math.abs(dr).toFixed(2)} ppt</span>`;
+      hcapExtra=`<div>Mũi tên ▲▼ là thay đổi so với ${plab} (kèm số tuyệt đối).</div>`;
+    }
+  }else hcapExtra=`<div>Đây là kỳ nền, chưa có kỳ trước để so.</div>`;
+  const hstats=`<div><div class="l">Tổng lượt tiếp cận / xem</div><div class="n">${fmt(S.base)}</div>${cB}</div><div><div class="l">Tổng tương tác</div><div class="n">${fmt(S.eng)}</div>${cE}</div><div><div class="l">Engagement Rate</div><div class="n">${er.toFixed(2)}%</div>${cR}</div>`;
+  const hcap=`<div>Lượt phủ gộp: ${baseNames}.</div>${hcapExtra}`;
+  const hero=`<div class="hero"><div class="ht">Tổng ${R().channels.length} kênh · ${P().label} (${P().range})</div><div class="hstats">${hstats}</div><div class="hcap">${hcap}</div></div>`;
+  const hl=R().notes[period].overview.map(x=>{const key=chKey(x);return key?`<li class="jump" onclick="setTab('${key}')">${x}</li>`:`<li>${x}</li>`;}).join('');
+  const evalHTML = mode==='month'?renderMonthEval(period):'';
+  document.getElementById('view').innerHTML=`${hero}<h2>${R().channels.length} kênh trong ${P().label.toLowerCase()} · bấm 1 kênh để xem chi tiết</h2><div class="ov">${cards}</div><div class="take"><b class="lbl">Điểm nhấn ${mode==='month'?P().label.toLowerCase():'tuần'} · bấm để tới kênh</b><ul>${hl}</ul></div>${evalHTML}`;
+}
+function renderFBVNweek(){
+  const col='var(--vn)';document.documentElement.style.setProperty('--accent',cv('--vn'));
+  const parts=FBVN.parts.map((pt,idx)=>{
+    const kpi=[['Số bài',pt.n,'bài'],['Reach',fmt(pt.base),'cộng dồn'],['Tương tác',fmt(pt.eng),'like+cmt+share'],['ER',pt.er.toFixed(2)+'%','trên reach']].map(x=>`<div class="kpi"><div class="l">${x[0]}</div><div class="n">${x[1]}</div><div class="s">${x[2]}</div></div>`).join('');
+    return `<div class="phead"><span class="pn" style="color:${col}">${idx+1}. ${pt.label}</span><span class="pr">${pt.range}</span></div>
+      <div class="kpis">${kpi}</div>
+      <h2 style="margin-top:20px">Cơ cấu theo Pillar</h2><div class="card">${pillBars(pt.pillars,col)}</div>
+      <h2>Bài nổi bật</h2><div class="card">${postRows(pt.posts,'Reach')}<div class="concl"><b>Kết luận:</b> ${pt.concl}</div></div>`;
+  }).join('');
+  document.getElementById('view').innerHTML=`
+    <h2>FB Mazii VN <span style="color:${col}">·</span> tách 2 giai đoạn</h2>
+    <div class="banner">📌 ${FBVN.banner}</div>
+    ${parts}
+    <div class="take" style="border-left-color:${col};background:color-mix(in srgb,${col} 7%,transparent)"><b class="lbl" style="color:${col}">So sánh 2 giai đoạn</b><ul>${FBVN.compareSo.map(x=>'<li>'+x+'</li>').join('')}</ul></div>
+    <div class="take" style="border-left-color:var(--up);background:color-mix(in srgb,var(--up) 7%,transparent)"><b class="lbl" style="color:var(--up)">Next step</b><ul>${FBVN.compareNext.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+}
+function renderChannel(k){
+  const c=CH[k],col=`var(${c.accent})`;document.documentElement.style.setProperty('--accent',cv(c.accent));
+  const a=D(k),pd=prevData(k),bl=c.base,note=R().notes[period][k];
+  if(!a){document.getElementById('view').innerHTML=`<div class="empty">Kênh <b>${c.name}</b> chưa có dữ liệu trong ${P().label.toLowerCase()}.</div>`;return;}
+  const cards=[
+    {l:'Số bài đăng',n:a.n,s:'bài trong kỳ',a:a.n,b:pd?pd.n:null},
+    {l:'Tổng '+bl,n:fmt(a.base),s:bl.toLowerCase()+' cộng dồn',a:a.base,b:pd?pd.base:null},
+    {l:'Tổng tương tác',n:fmt(a.eng),s:'like + share + save + cmt',a:a.eng,b:pd?pd.eng:null},
+    {l:'% Engagement',n:a.er.toFixed(2)+'%',s:'trên '+bl,a:a.er,b:pd?pd.er:null,ppt:1}
+  ];
+  const kpi=cards.map(x=>`<div class="kpi"><div class="l">${x.l}</div><div class="n">${x.n}</div><div class="s">${x.s}</div>${chip(x.a,x.b,x.ppt)}</div>`).join('');
+  const vExtra = a.views?`<div class="note">Kênh này có cả <b>Views ${fmt(a.views)}</b> (số lần hiển thị) và <b>Reach ${fmt(a.base)}</b> (số người xem duy nhất). Bảng trên dùng Reach.</div>`:'';
+  const junNote = !pd ? (P().prev
+    ? `<div class="note">ℹ️ Kênh <b>${c.name}</b> chưa hoạt động ở ${P().prevLabel||'kỳ trước'} nên không có số liệu để so. Chỉ số hiển thị dạng tuyệt đối.</div>`
+    : `<div class="note">ℹ️ Đây là kỳ nền, chưa có kỳ trước để so. Chỉ số hiển thị dạng tuyệt đối.</div>`) : '';
+  const flag = note&&note.flag?`<div class="flag">⚠️ <b>Lưu ý:</b> ${note.flag}</div>`:'';
+  let cmp='';
+  if(pd&&(a.medbase||a.meder)){
+    const pl=P().prevLabel, psh=P().prevShort;
+    const mets=[{l:bl+'/bài (median, loại nhiễu viral)',jj:pd.medbase,aa:a.medbase,f:v=>fmt(v),ppt:false}];
+    if(a.meder!=null&&pd.meder!=null)mets.push({l:'ER (median)',jj:pd.meder,aa:a.meder,f:v=>v.toFixed(2)+'%',ppt:true});
+    cmp=`<h2>So median: ${pl} với ${P().label.toLowerCase()}</h2><div class="card">`+mets.map(m=>{
+      const mx=Math.max(m.jj,m.aa,.0001);
+      return `<div class="cblk"><div class="cbh"><span>${m.l}</span><span>${chip(m.aa,m.jj,m.ppt)}</span></div>`+
+        `<div class="crow"><span class="ck">${psh}</span><div class="ct"><div class="cf" style="width:${Math.max(4,m.jj/mx*100)}%;background:color-mix(in srgb,var(--muted) 45%,transparent)">${m.f(m.jj)}</div></div></div>`+
+        `<div class="crow"><span class="ck">${P().label}</span><div class="ct"><div class="cf" style="width:${Math.max(4,m.aa/mx*100)}%;background:${col}">${m.f(m.aa)}</div></div></div></div>`;
+    }).join('')+`</div>`;
+  }
+  let pil='';
+  if(a.pillars&&a.pillars.length){
+    pil=`<h2>Cơ cấu nội dung ${P().label.toLowerCase()} (theo ${k==='tiktok'?'Series':'Pillar'})</h2><div class="card">`+pillBars(a.pillars,col)+`</div>`;
+  }
+  let posts='';
+  if(note&&note.posts){
+    posts=`<h2>Bài nổi bật trong ${mode==='month'?'tháng':'tuần'}</h2><div class="card">${postRows(note.posts,bl)}${note.postConcl?`<div class="concl"><b>Kết luận:</b> ${note.postConcl}</div>`:''}</div>`;
+  }
+  let traj='';
+  if(note&&note.traj){
+    const mx=Math.max(...note.traj.map(t=>t.v),1);
+    traj=`<h2>Views từng video trong tuần</h2><div class="card"><div class="traj">`+note.traj.map(t=>`<div class="b"><div class="bv">${fmt(t.v)}</div><div class="bar" style="height:${Math.max(3,t.v/mx*100)}%;background:${col}"></div><div class="bd">${t.d}</div></div>`).join('')+`</div></div>`;
+  }
+  let why='';
+  if(note&&note.whys){
+    why=`<h2>Phân tích: vì sao views biến động như vậy?</h2><div class="card">`+note.whys.map((w,i)=>{
+      const ans=Array.isArray(w.a)?'<ul>'+w.a.map(x=>'<li>'+x+'</li>').join('')+'</ul>':w.a;
+      return `<div class="whyrow"><div class="whyq"><span class="qn">${i+1}.</span><span>${w.q}</span></div><div class="whya">${ans}</div></div>`;
+    }).join('')+`</div>`;
+  }
+  let ret='';
+  if(note&&note.retention){
+    const Rt=note.retention;
+    ret=`<h2>Phân tích giữ chân</h2><div class="card"><div class="metricbig"><div class="mb"><div class="l">Thời gian xem trung bình</div><div class="v">${Rt.watch}</div><div class="x">${Rt.watchx}</div></div><div class="mb"><div class="l">Giây rớt mạnh nhất</div><div class="v">${Rt.drop}</div><div class="x">${Rt.dropx}</div></div></div><div class="anitem"><b class="k">Giả thuyết</b><ul>${Rt.hyp.map(x=>'<li>'+x+'</li>').join('')}</ul></div><div class="anitem"><b class="k">Kết luận</b>${Rt.concl}</div></div>`;
+  }
+  const take = note?`<div class="take" style="border-left-color:${col};background:color-mix(in srgb,${col} 7%,transparent)"><b class="lbl" style="color:${col}">Nhận xét</b><ul>${note.take.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`:'';
+  let acontent='';
+  if(note&&note.done) acontent+=`<div class="card">`+note.done.map(d=>`<div class="donerow"><span class="vb ${d.v}">${d.vl}</span><div class="dt2">${d.t}${d.r?`<div class="r">→ ${d.r}</div>`:''}</div></div>`).join('')+`</div>`;
+  if(note&&note.actionGroups) acontent+=`<div class="card">`+note.actionGroups.map(g=>`<div class="agrp ${g.cls}"><span class="ak">${g.k}</span><ul>${g.items.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`).join('')+`</div>`;
+  if(note&&note.actions) acontent+=`<div class="card"><ul class="aflat">${note.actions.map(x=>'<li>'+x+'</li>').join('')}</ul></div>`;
+  const actions = acontent?`<div class="partdiv"><span class="t">Báo cáo vận hành (Actions)</span><span class="ln"></span></div>${acontent}`:'';
+  document.getElementById('view').innerHTML=`<h2>${c.name} <span style="color:${col}">·</span> ${P().label} (${P().range})</h2><div class="kpis">${kpi}</div>${vExtra}${junNote}${flag}${cmp}${pil}${posts}${traj}${why}${ret}${take}${actions}`;
+}
+function render(){
+  renderModes();renderPeriods();renderTabs();
+  if(tab==='overview')renderOverview(); else renderChannel(tab);
+  const f = mode==='month'
+    ? `<div><b>Phương pháp</b></div><div>Mỗi tháng tính từ ngày 1 đến cuối tháng. So median dùng tháng liền trước.</div><div>Base metric: IG là Reach, TikTok là Views, FB Maziiko là Plays, FB Mazii VN là Reach.</div><div>Tương tác = like + share + save + comment. So công bằng dùng median/bài (bền với bài viral lẻ).</div><div>FB Maziiko đăng từ 20/08; FB Mazii VN tiếp quản 21/08 → Tháng 8 tính 21–30/08 (25 bài). Cả hai chưa có tháng 7 để so.</div>`
+    : `<div><b>Phương pháp</b></div><div>Mỗi tuần tính từ Chủ nhật đến Thứ Bảy. So tuần dùng tuần liền trước (median/bài, bền với bài viral lẻ).</div><div>Base metric: IG là Reach, TikTok là Views, FB Maziiko là Plays, FB Mazii VN là Reach.</div><div>Tương tác = like + share + save + comment.</div><div>FB Mazii VN (kênh VN 63k follower, tiếp quản 21/08) lấy từ tab Data FB Mazii.</div>`;
+  document.getElementById('foot').innerHTML=f;
+}
+function setMode(m){mode=m;period=REPORTS[m].def;if(tab!=='overview'&&!R().channels.includes(tab))tab='overview';window.scrollTo(0,0);render();}
+function setPeriod(id){period=id;if(tab!=='overview'&&!D(tab))tab='overview';window.scrollTo(0,0);render();}
+function setTab(k){if(k!=='overview'&&!D(k))return;tab=k;window.scrollTo(0,0);render();}
+function tog(){const r=document.documentElement;const cur=r.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.setAttribute('data-theme',cur==='dark'?'light':'dark');render();}
+render();
+</script>

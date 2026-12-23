@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazii Android Japan — Q1/2025 vs Q1/2026 Deep Dive</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root {
+  --blue: #1371E2;
+  --red: #D9362A;
+  --yellow: #FFB700;
+  --green: #31CC66;
+  --purple: #A252D5;
+  --black: #1B1B1A;
+  --bg: #F5F7FA;
+  --card-bg: #FFFFFF;
+  --border: #E2E8F0;
+  --text-secondary: #64748B;
+  --text-muted: #94A3B8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--black);
+  line-height: 1.6;
+  padding: 0;
+}
+.container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--blue) 0%, #0A5BC4 100%);
+  color: white;
+  padding: 40px 0;
+  margin-bottom: 32px;
+}
+.header .container { padding-top: 0; padding-bottom: 0; }
+.header h1 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+.header .subtitle { font-size: 15px; opacity: 0.85; font-weight: 500; }
+.meta-row {
+  display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px;
+  font-size: 13px; opacity: 0.75;
+}
+.meta-row span { display: flex; align-items: center; gap: 6px; }
+
+/* KPI Cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.kpi-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.kpi-card .label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); font-weight: 600; margin-bottom: 8px; }
+.kpi-card .values { display: flex; align-items: baseline; gap: 12px; }
+.kpi-card .current { font-size: 28px; font-weight: 800; color: var(--black); }
+.kpi-card .previous { font-size: 14px; color: var(--text-muted); font-weight: 500; }
+.kpi-card .delta { font-size: 14px; font-weight: 700; margin-top: 6px; padding: 3px 10px; border-radius: 20px; display: inline-block; }
+.delta-neg { background: #FEE2E2; color: var(--red); }
+.delta-pos { background: #DCFCE7; color: #16A34A; }
+.delta-neutral { background: #F1F5F9; color: var(--text-secondary); }
+
+/* Section */
+.section {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 28px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.section h2 {
+  font-size: 18px; font-weight: 700; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 10px;
+}
+.section h2 .badge {
+  font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.badge-red { background: #FEE2E2; color: var(--red); }
+.badge-blue { background: #DBEAFE; color: var(--blue); }
+.badge-yellow { background: #FEF3C7; color: #B45309; }
+.badge-green { background: #DCFCE7; color: #16A34A; }
+.badge-purple { background: #F3E8FF; color: var(--purple); }
+
+.chart-container { position: relative; width: 100%; margin: 16px 0; }
+.chart-container canvas { width: 100% !important; }
+
+/* Root Cause */
+.root-cause-list { list-style: none; padding: 0; }
+.root-cause-item {
+  padding: 20px;
+  border-left: 4px solid var(--red);
+  background: #FAFBFC;
+  border-radius: 0 8px 8px 0;
+  margin-bottom: 12px;
+}
+.root-cause-item.secondary { border-left-color: var(--yellow); }
+.root-cause-item.tertiary { border-left-color: var(--purple); }
+.root-cause-item.quaternary { border-left-color: var(--text-muted); }
+.root-cause-item.positive { border-left-color: var(--green); }
+.root-cause-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px; }
+.root-cause-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.root-cause-detail { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+
+/* Action Cards */
+.action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.action-card {
+  padding: 20px; border-radius: 10px; border: 1px solid var(--border);
+}
+.action-card.p0 { border-left: 4px solid var(--red); background: #FFFBFB; }
+.action-card.p1 { border-left: 4px solid var(--yellow); background: #FFFEF5; }
+.action-card.p2 { border-left: 4px solid var(--blue); background: #F8FBFF; }
+.action-priority { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+.action-card.p0 .action-priority { color: var(--red); }
+.action-card.p1 .action-priority { color: #B45309; }
+.action-card.p2 .action-priority { color: var(--blue); }
+.action-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.action-desc { font-size: 12px; color: var(--text-secondary); }
+
+/* Keyword Table */
+.kw-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.kw-table th { background: var(--bg); padding: 10px 12px; text-align: left; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-secondary); }
+.kw-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.kw-table tr:hover { background: #F8FAFC; }
+.kw-type-brand { color: var(--blue); font-weight: 600; }
+.kw-type-generic { color: var(--red); font-weight: 600; }
+.kw-type-typo { color: var(--purple); font-weight: 600; }
+
+/* Insight Box */
+.insight-box {
+  background: linear-gradient(135deg, #EFF6FF, #F0F9FF);
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.insight-box .insight-title { font-size: 13px; font-weight: 700; color: var(--blue); margin-bottom: 6px; }
+.insight-box p { font-size: 13px; color: #1E40AF; line-height: 1.7; }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 32px 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Two-col layout */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+<div class="container">
+  <h1>Mazii Android Japan — Deep Dive Q1/2025 vs Q1/2026</h1>
+  <div class="subtitle">Phan tich nguyen nhan suy giam hieu suat Android thi truong Nhat Ban</div>
+  <div class="meta-row">
+    <span>Report Date: 2026-04-13</span>
+    <span>Period: Q1/2025 vs Q1/2026 (90 ngay)</span>
+    <span>Phan tich: ua-aso-specialist</span>
+    <span>Yeu cau: UA - TrungDT</span>
+  </div>
+</div>
+</div>
+
+<div class="container">
+
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="label">Visitors (Store JP)</div>
+    <div class="values">
+      <span class="current">607,897</span>
+      <span class="previous">vs 721,182</span>
+    </div>
+    <div class="delta delta-neg">-15.7%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Installs (Store JP)</div>
+    <div class="values">
+      <span class="current">15,114</span>
+      <span class="previous">vs 18,925</span>
+    </div>
+    <div class="delta delta-neg">-20.1%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Conversion Rate</div>
+    <div class="values">
+      <span class="current">2.5%</span>
+      <span class="previous">vs 2.6%</span>
+    </div>
+    <div class="delta delta-neutral">-0.1pp</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Paid Ads Spend</div>
+    <div class="values">
+      <span class="current">143M</span>
+      <span class="previous">vs 763M</span>
+    </div>
+    <div class="delta delta-neg">-81.3%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Paid Installs</div>
+    <div class="values">
+      <span class="current">20,289</span>
+      <span class="previous">vs 137,100</span>
+    </div>
+    <div class="delta delta-neg">-85.2%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Generic KW Visitors</div>
+    <div class="values">
+      <span class="current" style="color:var(--red);">-85%</span>
+      <span class="previous">to -95%</span>
+    </div>
+    <div class="delta delta-neg">COLLAPSED</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">Brand Search "mazii"</div>
+    <div class="values">
+      <span class="current" style="color:var(--green);">+11%</span>
+      <span class="previous">V: 26,954</span>
+    </div>
+    <div class="delta delta-pos">+13.2% Installs</div>
+  </div>
+  <div class="kpi-card">
+    <div class="label">CPI</div>
+    <div class="values">
+      <span class="current">7,044</span>
+      <span class="previous">vs 5,565</span>
+    </div>
+    <div class="delta delta-neg">+26.6%</div>
+  </div>
+</div>
+
+<!-- MONTHLY TREND -->
+<div class="section">
+  <h2>Store JP — Xu huong theo thang <span class="badge badge-blue">VISITORS & INSTALLS</span></h2>
+  <div class="two-col">
+    <div class="chart-container" style="height:320px;">
+      <canvas id="chartMonthlyVisitors"></canvas>
+    </div>
+    <div class="chart-container" style="height:320px;">
+      <canvas id="chartMonthlyInstalls"></canvas>
+    </div>
+  </div>
+  <div class="insight-box">
+    <div class="insight-title">NHAN XET</div>
+    <p>T1/2026 giam nang nhat (-32.7% V) do Tet + cat paid ads. T3/2026 visitors gan bang (-0.5%) nhung CR giam tu 2.8% xuong 2.3% — Google Play methodology change 13/03 co the anh huong.</p>
+  </div>
+</div>
+
+<!-- KEYWORD WATERFALL — BRAND vs GENERIC -->
+<div class="section">
+  <h2>Keyword JP — Brand vs Generic <span class="badge badge-red">ROOT CAUSE #1</span></h2>
+  <div class="chart-container" style="height:450px;">
+    <canvas id="chartKeywordWaterfall"></canvas>
+  </div>
+  <div class="insight-box">
+    <div class="insight-title">INSIGHT CHINH</div>
+    <p>Brand search TANG (+11%), Generic search CHET (-85% den -95%). Mazii da MAT KHA NANG organic discovery — nguoi dung moi khong the tim thay Mazii qua search. Chi nguoi da biet brand moi cai dat.</p>
+  </div>
+
+  <!-- Keyword Table -->
+  <h3 style="font-size:15px; font-weight:700; margin: 20px 0 12px;">Chi tiet keyword</h3>
+  <div style="overflow-x:auto;">
+  <table class="kw-table">
+    <thead>
+      <tr><th>Keyword</th><th>Loai</th><th>Visitors</th><th>Delta V</th><th>Installs</th><th>Delta I</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Tat ca cum tu</strong></td><td>ALL</td><td>68,823</td><td style="color:var(--red);font-weight:700;">-85.13%</td><td>19,863</td><td style="color:var(--red);">-27.94%</td></tr>
+      <tr><td>mazii</td><td class="kw-type-brand">Brand</td><td>26,954</td><td style="color:var(--green);font-weight:700;">+11.05%</td><td>7,910</td><td style="color:var(--green);">+13.18%</td></tr>
+      <tr><td>Khac (Other)</td><td class="kw-type-generic">Generic</td><td>16,965</td><td style="color:var(--red);font-weight:700;">-93.46%</td><td>4,954</td><td style="color:var(--red);">-46.73%</td></tr>
+      <tr><td>mazi</td><td class="kw-type-typo">Typo</td><td>4,222</td><td style="color:var(--red);">-10.4%</td><td>1,147</td><td style="color:var(--red);">-16.76%</td></tr>
+      <tr><td>mazii app</td><td class="kw-type-brand">Brand</td><td>2,587</td><td style="color:var(--red);">-19.78%</td><td>760</td><td style="color:var(--red);">-5.71%</td></tr>
+      <tr><td>maji</td><td class="kw-type-typo">Typo</td><td>1,997</td><td style="color:var(--red);">-50.85%</td><td>776</td><td style="color:var(--red);">-55.09%</td></tr>
+      <tr><td>mazzi</td><td class="kw-type-typo">Typo</td><td>1,845</td><td style="color:var(--green);">+14.81%</td><td>533</td><td style="color:var(--green);">+47.24%</td></tr>
+      <tr><td>辞書 (dictionary)</td><td class="kw-type-generic">Generic</td><td>1,740</td><td style="color:var(--red);font-weight:700;">-91.95%</td><td>279</td><td style="color:var(--red);">-51.48%</td></tr>
+      <tr><td>mazii tu dien</td><td class="kw-type-brand">Brand</td><td>1,668</td><td style="color:var(--red);">-22.53%</td><td>413</td><td style="color:var(--red);">-37.89%</td></tr>
+      <tr><td>mazii japanese</td><td class="kw-type-brand">Brand</td><td>995</td><td style="color:var(--green);font-weight:700;">+101.01%</td><td>205</td><td style="color:var(--green);">+69.42%</td></tr>
+      <tr><td>国語辞典 (JP dict)</td><td class="kw-type-generic">Generic</td><td>917</td><td style="color:var(--red);font-weight:700;">-80.6%</td><td>146</td><td style="color:var(--red);">-49.31%</td></tr>
+      <tr><td>japanese dictionary</td><td class="kw-type-generic">Generic</td><td>639</td><td style="color:var(--red);font-weight:700;">-91.61%</td><td>252</td><td style="color:var(--red);">-16.28%</td></tr>
+      <tr><td>国語辞典 無料</td><td class="kw-type-generic">Generic</td><td>401</td><td style="color:var(--red);font-weight:700;">-95.37%</td><td>77</td><td style="color:var(--red);">-71.59%</td></tr>
+      <tr><td>辞書アプリ 無料</td><td class="kw-type-generic">Generic</td><td>372</td><td style="color:var(--red);font-weight:700;">-95.19%</td><td>60</td><td style="color:var(--red);">-75.41%</td></tr>
+      <tr><td>日語 (Japanese)</td><td class="kw-type-generic">Generic</td><td>280</td><td style="color:var(--red);font-weight:700;">-84.07%</td><td>47</td><td style="color:var(--red);">-65.19%</td></tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- PAID ADS -->
+<div class="section">
+  <h2>Paid Ads JP Android <span class="badge badge-red">PRIMARY CAUSE</span></h2>
+  <div class="two-col">
+    <div class="chart-container" style="height:320px;">
+      <canvas id="chartPaidSpend"></canvas>
+    </div>
+    <div class="chart-container" style="height:320px;">
+      <canvas id="chartPaidInstalls"></canvas>
+    </div>
+  </div>
+  <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px; margin-top:16px;">
+    <div style="background:#FEE2E2; border-radius:8px; padding:16px; text-align:center;">
+      <div style="font-size:12px; color:var(--red); font-weight:600;">JP BUDGET</div>
+      <div style="font-size:24px; font-weight:800; color:var(--red);">-81.3%</div>
+      <div style="font-size:11px; color:var(--text-secondary);">763M &rarr; 143M VND</div>
+    </div>
+    <div style="background:#FEE2E2; border-radius:8px; padding:16px; text-align:center;">
+      <div style="font-size:12px; color:var(--red); font-weight:600;">GLOBAL ANDROID</div>
+      <div style="font-size:24px; font-weight:800; color:var(--red);">-100%</div>
+      <div style="font-size:11px; color:var(--text-secondary);">369M &rarr; 0 VND</div>
+    </div>
+    <div style="background:#FEF3C7; border-radius:8px; padding:16px; text-align:center;">
+      <div style="font-size:12px; color:#B45309; font-weight:600;">CPI TANG</div>
+      <div style="font-size:24px; font-weight:800; color:#B45309;">+26.6%</div>
+      <div style="font-size:11px; color:var(--text-secondary);">5,565 &rarr; 7,044 VND</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRAFFIC TYPE -->
+<div class="section">
+  <h2>TrafficType — Search / Explore / Ads <span class="badge badge-yellow">GLOBAL</span></h2>
+  <div class="chart-container" style="height:380px;">
+    <canvas id="chartTrafficType"></canvas>
+  </div>
+  <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:12px; margin-top:16px;">
+    <div style="background:#FEE2E2; border-radius:8px; padding:16px;">
+      <div style="font-size:13px; font-weight:700; color:var(--red);">Search Installs</div>
+      <div style="font-size:20px; font-weight:800; color:var(--red);">-35.0%</div>
+      <div style="font-size:11px; color:var(--text-secondary);">343K &rarr; 223K. CR: 53% &rarr; 42.4%</div>
+    </div>
+    <div style="background:#F3E8FF; border-radius:8px; padding:16px;">
+      <div style="font-size:13px; font-weight:700; color:var(--purple);">Explore: Wrong Audience</div>
+      <div style="font-size:20px; font-weight:800; color:var(--purple);">V +338% / I -47%</div>
+      <div style="font-size:11px; color:var(--text-secondary);">CR sap: 26% &rarr; 3.1%. Net negative.</div>
+    </div>
+    <div style="background:#DCFCE7; border-radius:8px; padding:16px;">
+      <div style="font-size:13px; font-weight:700; color:#16A34A;">Ads Installs</div>
+      <div style="font-size:20px; font-weight:800; color:#16A34A;">+323%</div>
+      <div style="font-size:11px; color:var(--text-secondary);">UAC direct install. CR >100% (khong qua store page).</div>
+    </div>
+  </div>
+</div>
+
+<!-- ROOT CAUSE HIERARCHY -->
+<div class="section">
+  <h2>Root Cause Hierarchy</h2>
+  <ul class="root-cause-list">
+    <li class="root-cause-item">
+      <div class="root-cause-label" style="color:var(--red);">PRIMARY — Cat ngan sach Paid Ads</div>
+      <div class="root-cause-title">Paid JP: -81.3% budget, -85.2% installs. Global Android: -100%.</div>
+      <div class="root-cause-detail">Paid chiem 87.9% tong install Q1/25. Cat budget → mat 116,811 paid install. Day la nguyen nhan chi phoi. It paid install hon → it engagement signal → co the lam giam organic ranking.</div>
+    </li>
+    <li class="root-cause-item secondary">
+      <div class="root-cause-label" style="color:#B45309;">SECONDARY — Mat Organic Discovery</div>
+      <div class="root-cause-title">Generic keyword visitors giam 85-95%. Organic discovery chet.</div>
+      <div class="root-cause-detail">
+        Sub-causes: (1) Google Play algo change 13/03/2026, (2) ASO score 52/100 — description 18%, What's New trong, (3) JLPT Test AI Sensei scaling 60x, (4) Giam paid → giam engagement signal → algo deprioritize, (5) "Contains ads" 44% neg reviews → quality signal xau.
+      </div>
+    </li>
+    <li class="root-cause-item tertiary">
+      <div class="root-cause-label" style="color:var(--purple);">TERTIARY — Explore Channel Bat thuong</div>
+      <div class="root-cause-title">Visitors +337.6%, Installs -47.3%. CR: 26% &rarr; 3.1%.</div>
+      <div class="root-cause-detail">Google hien thi Mazii cho wrong audience trong Explore. Net negative — nhieu impression nhung it install hon.</div>
+    </li>
+    <li class="root-cause-item quaternary">
+      <div class="root-cause-label" style="color:var(--text-muted);">QUATERNARY — Social/UTM Decline</div>
+      <div class="root-cause-title">Instagram -31.9% I, Google -37.5% I, FB -22.2% I.</div>
+      <div class="root-cause-detail">Tat ca kenh UTM deu giam install. Nho so voi paid va organic nhung gop phan vao xu huong giam chung.</div>
+    </li>
+    <li class="root-cause-item positive">
+      <div class="root-cause-label" style="color:var(--green);">COUNTER-SIGNAL — Brand Health OK</div>
+      <div class="root-cause-title">"mazii" brand search +11% V, +13% I. "mazii japanese" +101%.</div>
+      <div class="root-cause-detail">Brand awareness dang tang. Van de KHONG PHAI brand — ma la PURE DISCOVERY. Nen tang brand van tot, chi can khoi phuc organic discovery.</div>
+    </li>
+  </ul>
+</div>
+
+<!-- ACTION CARDS -->
+<div class="section">
+  <h2>Action Plan</h2>
+  <div class="action-grid">
+    <div class="action-card p0">
+      <div class="action-priority">P0 — Lam ngay</div>
+      <div class="action-title">ASO Overhaul JP Android</div>
+      <div class="action-desc">Viet lai description (18% &rarr; 80%+), them What's New, toi uu Short desc. Nang ASO score 52 &rarr; 75+.</div>
+    </div>
+    <div class="action-card p0">
+      <div class="action-priority">P0 — Lam ngay</div>
+      <div class="action-title">Generic Keyword Targeting</div>
+      <div class="action-desc">Nhung 辞書, 国語辞典, japanese dictionary, 辞書アプリ vao metadata. Phuc hoi ranking top 5 generic KW.</div>
+    </div>
+    <div class="action-card p0">
+      <div class="action-priority">P0 — Lam ngay</div>
+      <div class="action-title">What's New moi release</div>
+      <div class="action-desc">Viet changelog tieng Nhat co keyword. Tang freshness signal cho Google Play.</div>
+    </div>
+    <div class="action-card p1">
+      <div class="action-priority">P1 — 1-2 tuan</div>
+      <div class="action-title">Review CPI tang 26.6%</div>
+      <div class="action-desc">Phan tich bidding, targeting, creative. Muc tieu giam CPI ve &lt;6,000 VND.</div>
+    </div>
+    <div class="action-card p1">
+      <div class="action-priority">P1 — 1-2 tuan</div>
+      <div class="action-title">Xac dinh budget toi thieu paid</div>
+      <div class="action-desc">Tim diem can bang paid/organic de duy tri engagement signal cho ranking.</div>
+    </div>
+    <div class="action-card p1">
+      <div class="action-priority">P1 — 1-2 tuan</div>
+      <div class="action-title">Xem xet khoi phuc Global Android</div>
+      <div class="action-desc">It nhat o muc toi thieu de tranh mat organic signal o cac market khac.</div>
+    </div>
+    <div class="action-card p2">
+      <div class="action-priority">P2 — 2-4 tuan</div>
+      <div class="action-title">Xu ly "Contains ads" pain point</div>
+      <div class="action-desc">Review chinh sach quang cao trong app, giam intrusiveness. Cai thien rating.</div>
+    </div>
+    <div class="action-card p2">
+      <div class="action-priority">P2 — 2-4 tuan</div>
+      <div class="action-title">Competitor Analysis: AI Sensei</div>
+      <div class="action-desc">JLPT Test AI Sensei scaling 60x. Nghien cuu keyword strategy va positioning.</div>
+    </div>
+    <div class="action-card p2">
+      <div class="action-priority">P2 — 2-4 tuan</div>
+      <div class="action-title">Explore CR Optimization</div>
+      <div class="action-desc">Review store listing assets de tang CR tu Explore (3.1% &rarr; 10%+).</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div class="footer">
+  Mazii Marketing Intelligence Hub &middot; Generated 2026-04-13 &middot; ua-aso-specialist (Claude) &middot; Yeu cau: UA - TrungDT
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+const blue = '#1371E2', red = '#D9362A', yellow = '#FFB700', green = '#31CC66', purple = '#A252D5', black = '#1B1B1A';
+const fontFamily = "'Montserrat', sans-serif";
+Chart.defaults.font.family = fontFamily;
+Chart.defaults.font.size = 12;
+
+// 1. Monthly Visitors
+new Chart(document.getElementById('chartMonthlyVisitors'), {
+  type: 'bar',
+  data: {
+    labels: ['T1', 'T2', 'T3'],
+    datasets: [
+      { label: 'Q1/2025', data: [249620, 238470, 233092], backgroundColor: blue+'88', borderColor: blue, borderWidth: 1 },
+      { label: 'Q1/2026', data: [168070, 207827, 232000], backgroundColor: red+'88', borderColor: red, borderWidth: 1 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      title: { display: true, text: 'Visitors theo thang', font: { size: 14, weight: '700' } },
+      datalabels: {
+        anchor: 'end', align: 'top', font: { size: 10, weight: '600' },
+        formatter: v => (v/1000).toFixed(0) + 'K'
+      }
+    },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => (v/1000) + 'K' } } }
+  }
+});
+
+// 2. Monthly Installs
+new Chart(document.getElementById('chartMonthlyInstalls'), {
+  type: 'bar',
+  data: {
+    labels: ['T1', 'T2', 'T3'],
+    datasets: [
+      { label: 'Q1/2025', data: [6250, 6163, 6512], backgroundColor: blue+'88', borderColor: blue, borderWidth: 1 },
+      { label: 'Q1/2026', data: [4351, 5433, 5330], backgroundColor: red+'88', borderColor: red, borderWidth: 1 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      title: { display: true, text: 'Installs theo thang', font: { size: 14, weight: '700' } },
+      datalabels: {
+        anchor: 'end', align: 'top', font: { size: 10, weight: '600' },
+        formatter: v => v.toLocaleString()
+      }
+    },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+
+// 3. Keyword Waterfall — Brand vs Generic delta%
+new Chart(document.getElementById('chartKeywordWaterfall'), {
+  type: 'bar',
+  data: {
+    labels: [
+      'mazii\n(Brand)',
+      'mazii japanese\n(Brand)',
+      'mazzi\n(Typo)',
+      'mazi\n(Typo)',
+      'mazii app\n(Brand)',
+      'mazii tu dien\n(Brand)',
+      'maji\n(Typo)',
+      '国語辞典\n(Generic)',
+      '日語\n(Generic)',
+      '辞書\n(Generic)',
+      'japanese dict\n(Generic)',
+      'Khac\n(Generic)',
+      '国語辞典 無料\n(Generic)',
+      '辞書アプリ 無料\n(Generic)'
+    ],
+    datasets: [{
+      label: 'Delta Visitors %',
+      data: [11.05, 101.01, 14.81, -10.4, -19.78, -22.53, -50.85, -80.6, -84.07, -91.95, -91.61, -93.46, -95.37, -95.19],
+      backgroundColor: [
+        green, green, green, yellow, yellow, yellow, red,
+        red, red, red, red, red, red, red
+      ],
+      borderColor: [
+        green, green, green, yellow, yellow, yellow, red,
+        red, red, red, red, red, red, red
+      ],
+      borderWidth: 1
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      title: { display: true, text: 'Keyword Visitors Delta (%) — Brand TANG, Generic CHET', font: { size: 14, weight: '700' } },
+      legend: { display: false },
+      datalabels: {
+        anchor: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'end' : 'start',
+        align: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? 'right' : 'left',
+        font: { size: 11, weight: '700' },
+        color: ctx => ctx.dataset.data[ctx.dataIndex] >= 0 ? green : red,
+        formatter: v => (v > 0 ? '+' : '') + v.toFixed(1) + '%'
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: '#F1F5F9' },
+        ticks: { callback: v => v + '%' }
+      },
+      y: { ticks: { font: { size: 11 } } }
+    }
+  }
+});
+
+// 4. Paid Ads Spend Monthly
+new Chart(document.getElementById('chartPaidSpend'), {
+  type: 'bar',
+  data: {
+    labels: ['T1', 'T2', 'T3'],
+    datasets: [
+      { label: 'Q1/2025', data: [243, 233, 287], backgroundColor: blue+'88', borderColor: blue, borderWidth: 1 },
+      { label: 'Q1/2026', data: [41, 49, 53], backgroundColor: red+'88', borderColor: red, borderWidth: 1 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      title: { display: true, text: 'Spend theo thang (trieu VND)', font: { size: 14, weight: '700' } },
+      datalabels: {
+        anchor: 'end', align: 'top', font: { size: 10, weight: '600' },
+        formatter: v => v + 'M'
+      }
+    },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v + 'M' } } }
+  }
+});
+
+// 5. Paid Ads Installs Monthly
+new Chart(document.getElementById('chartPaidInstalls'), {
+  type: 'bar',
+  data: {
+    labels: ['T1', 'T2', 'T3'],
+    datasets: [
+      { label: 'Q1/2025', data: [44499, 44196, 48405], backgroundColor: blue+'88', borderColor: blue, borderWidth: 1 },
+      { label: 'Q1/2026', data: [6462, 6927, 6900], backgroundColor: red+'88', borderColor: red, borderWidth: 1 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      title: { display: true, text: 'Paid Installs theo thang', font: { size: 14, weight: '700' } },
+      datalabels: {
+        anchor: 'end', align: 'top', font: { size: 10, weight: '600' },
+        formatter: v => (v/1000).toFixed(1) + 'K'
+      }
+    },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => (v/1000) + 'K' } } }
+  }
+});
+
+// 6. TrafficType comparison
+new Chart(document.getElementById('chartTrafficType'), {
+  type: 'bar',
+  data: {
+    labels: ['Search\nVisitors', 'Search\nInstalls', 'Explore\nVisitors', 'Explore\nInstalls', 'Ads\nVisitors', 'Ads\nInstalls'],
+    datasets: [
+      {
+        label: 'Q1/2025',
+        data: [646942, 343087, 139156, 36114, 451844, 125090],
+        backgroundColor: blue+'88', borderColor: blue, borderWidth: 1
+      },
+      {
+        label: 'Q1/2026',
+        data: [525746, 223140, 608945, 19020, 287310, 529691],
+        backgroundColor: red+'88', borderColor: red, borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      title: { display: true, text: 'TrafficType — Q1/25 vs Q1/26 (Global)', font: { size: 14, weight: '700' } },
+      datalabels: {
+        anchor: 'end', align: 'top', font: { size: 9, weight: '600' },
+        formatter: v => v >= 1000000 ? (v/1000000).toFixed(1)+'M' : (v/1000).toFixed(0)+'K'
+      }
+    },
+    scales: { y: { beginAtZero: true, ticks: { callback: v => v >= 1000000 ? (v/1000000)+'M' : (v/1000)+'K' } } }
+  }
+});
+</script>
+</body>
+</html>

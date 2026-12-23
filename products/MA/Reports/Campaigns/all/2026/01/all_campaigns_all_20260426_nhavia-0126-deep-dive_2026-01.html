@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nhả Vía Đỗ Đạt 0126 — Deep Dive | Mazii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0612;
+    --card: rgba(28, 20, 40, 0.7);
+    --card-border: rgba(180, 130, 200, 0.18);
+    --text: #f0f2f8;
+    --text-muted: #9a8eb0;
+    --text-dim: #5a4d70;
+    --accent: #d4a574;          /* Gold/lì xì — Tết color */
+    --accent-glow: #f4c896;
+    --accent2: #c5283d;         /* Red — Tết, Nhả vía */
+    --gold: #f4c896;
+    --gold-deep: #b88030;
+    --green: #10b981;
+    --red: #c5283d;
+    --orange: #f59e0b;
+    --purple: #8338ec;
+    --blue: #4cc9f0;
+    --line: rgba(180, 130, 200, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at top, rgba(212, 165, 116, 0.10), transparent 60%),
+      radial-gradient(ellipse at 80% 0%, rgba(197, 40, 61, 0.08), transparent 50%),
+      radial-gradient(ellipse at 0% 100%, rgba(131, 56, 236, 0.05), transparent 50%);
+    color: var(--text);
+    font-family: "Inter", -apple-system, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  h1, h2, h3, h4 { font-family: "Plus Jakarta Sans", sans-serif; letter-spacing: -0.02em; line-height: 1.15; }
+  h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; }
+  h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); font-weight: 800; margin-bottom: 0.5em; }
+  h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5em; }
+  h4 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4em; }
+  p { color: var(--text-muted); }
+  a { color: var(--accent-glow); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10, 6, 18, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; max-width: 1280px; margin: 0 auto; }
+  .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+  .nav-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .nav-links { display: flex; gap: 18px; font-size: 0.9rem; color: var(--text-muted); }
+  .nav-links a { color: var(--text-muted); }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  .hero { padding: 120px 0 80px; position: relative; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    background: rgba(212, 165, 116, 0.12);
+    border: 1px solid rgba(212, 165, 116, 0.3);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--accent-glow);
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .hero-tag::before { content: '●'; color: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .hero h1 {
+    background: linear-gradient(135deg, #ffffff 0%, #f4c896 50%, #c5283d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 24px;
+    max-width: 1000px;
+  }
+  .hero-sub {
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    color: var(--text-muted);
+    max-width: 800px;
+    margin-bottom: 48px;
+  }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 72px; }
+  .meta-pill {
+    padding: 8px 16px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .meta-pill strong { color: var(--text); margin-left: 6px; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 80px; }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    padding: 28px 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .kpi:hover { border-color: rgba(212, 165, 116, 0.5); transform: translateY(-4px); }
+  .kpi::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+  }
+  .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 8px; font-weight: 600; }
+  .kpi-value { font-family: "Plus Jakarta Sans", sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--text); margin-bottom: 6px; line-height: 1; }
+  .kpi-delta { font-size: 0.85rem; font-weight: 500; }
+  .delta-up { color: var(--green); }
+  .delta-down { color: var(--red); }
+  .delta-flat { color: var(--text-muted); }
+
+  .section { padding: 80px 0; border-top: 1px solid var(--line); }
+  .section-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--accent);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .section-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--accent); }
+  .section-title { margin-bottom: 16px; }
+  .section-lede { font-size: 1.1rem; color: var(--text-muted); max-width: 760px; margin-bottom: 48px; }
+
+  .timeline { position: relative; padding: 40px 0; }
+  .phases {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    position: relative; padding-top: 80px;
+  }
+  @media (max-width: 800px) { .phases { grid-template-columns: 1fr; } }
+  .phase {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 28px 26px;
+    position: relative;
+  }
+  .phase-number {
+    position: absolute; top: -78px; left: 50%; transform: translateX(-50%);
+    width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.1rem;
+    color: var(--text);
+    border: 3px solid var(--bg);
+    background: var(--accent);
+    box-shadow: 0 0 24px rgba(212, 165, 116, 0.5);
+  }
+  .phase-1 .phase-number { background: var(--green); box-shadow: 0 0 24px rgba(16, 185, 129, 0.4); }
+  .phase-2 .phase-number { background: var(--red); box-shadow: 0 0 24px rgba(197, 40, 61, 0.5); }
+  .phase-3 .phase-number { background: var(--gold); color: #000; box-shadow: 0 0 28px rgba(244, 200, 150, 0.6); }
+  .phase-name { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 1.4rem; margin-bottom: 4px; }
+  .phase-date { font-family: "JetBrains Mono", monospace; font-size: 0.85rem; color: var(--text-dim); margin-bottom: 16px; }
+  .phase-key { font-style: italic; color: var(--text); margin-bottom: 14px; line-height: 1.45; }
+  .phase-stats { display: flex; flex-direction: column; gap: 8px; }
+  .phase-stat { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 6px 0; border-top: 1px dashed var(--line); }
+  .phase-stat strong { color: var(--text); font-weight: 600; }
+
+  .market-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  @media (max-width: 1000px) { .market-grid { grid-template-columns: repeat(2, 1fr); } }
+  .market-card {
+    padding: 28px 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .market-card.win { border-color: rgba(16, 185, 129, 0.3); }
+  .market-card.fail { border-color: rgba(197, 40, 61, 0.4); }
+  .market-card.mid { border-color: rgba(245, 158, 11, 0.3); }
+  .market-flag { font-size: 2rem; margin-bottom: 8px; }
+  .market-name { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 1.4rem; margin-bottom: 6px; }
+  .market-verdict { font-size: 0.85rem; padding: 4px 10px; display: inline-block; border-radius: 6px; font-weight: 600; margin-bottom: 16px; }
+  .verdict-win { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+  .verdict-fail { background: rgba(197, 40, 61, 0.15); color: #ff6b80; }
+  .verdict-mid { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+  .market-row { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 0.88rem; }
+  .market-row span:first-child { color: var(--text-muted); }
+  .market-row span:last-child { color: var(--text); font-weight: 600; }
+
+  /* Chart — fixed bug from previous version */
+  .chart-card {
+    padding: 32px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    margin-bottom: 24px;
+  }
+  .chart-title { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 6px; }
+  .chart-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; }
+  .bars { display: flex; gap: 8px; height: 280px; padding: 0 6px 36px; align-items: stretch; }
+  .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; position: relative; min-width: 0; }
+  .bar-fill {
+    width: 100%;
+    background: linear-gradient(180deg, var(--accent), var(--gold-deep));
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s;
+    position: relative;
+    min-height: 4px;
+  }
+  .bar-fill.sale { background: linear-gradient(180deg, var(--red), #8b1d2c); box-shadow: 0 0 16px rgba(197, 40, 61, 0.5); }
+  .bar-fill.peak { background: linear-gradient(180deg, var(--green), #047857); box-shadow: 0 0 18px rgba(16, 185, 129, 0.5); }
+  .bar-fill:hover { filter: brightness(1.2); }
+  .bar-num {
+    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+    font-family: "JetBrains Mono", monospace; font-size: 0.7rem;
+    color: var(--text-muted); white-space: nowrap;
+  }
+  .bar-label { font-size: 0.65rem; color: var(--text-dim); margin-top: 8px; white-space: nowrap; font-family: "JetBrains Mono", monospace; text-align: center; align-self: center; }
+  .chart-legend { display: flex; gap: 18px; margin-top: 24px; font-size: 0.78rem; color: var(--text-muted); flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  .insights { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  @media (max-width: 800px) { .insights { grid-template-columns: 1fr; } }
+  .insight {
+    padding: 28px 26px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    transition: all 0.3s;
+  }
+  .insight:hover { border-color: rgba(212, 165, 116, 0.4); }
+  .insight-num {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .insight-num span:first-child {
+    width: 32px; height: 32px;
+    background: rgba(212, 165, 116, 0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .insight h4 { color: var(--text); margin-bottom: 12px; font-size: 1.05rem; line-height: 1.35; }
+  .insight p { font-size: 0.92rem; }
+  .insight-therefore {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-size: 0.88rem;
+    color: var(--accent-glow);
+  }
+  .insight-therefore strong { color: var(--gold); margin-right: 4px; }
+
+  .moneypost {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px;
+    background: linear-gradient(135deg, rgba(212, 165, 116, 0.08), rgba(197, 40, 61, 0.06));
+    border: 1px solid rgba(212, 165, 116, 0.25);
+    border-radius: 24px;
+    padding: 40px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 900px) { .moneypost { grid-template-columns: 1fr; } }
+  .moneypost-visual {
+    background: linear-gradient(135deg, #2a1a10, #1a0c08);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 360px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+  }
+  .post-mockup-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .post-mockup-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--red));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+  .post-mockup-meta { font-size: 0.85rem; }
+  .post-mockup-meta strong { display: block; color: var(--text); }
+  .post-mockup-meta span { color: var(--text-dim); font-size: 0.78rem; }
+  .post-mockup-text {
+    font-size: 1.05rem;
+    color: var(--text);
+    line-height: 1.55;
+    flex: 1;
+    margin-bottom: 16px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+  }
+  .post-mockup-engagement {
+    display: flex; gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .moneypost-info { padding: 8px 0; }
+  .moneypost-tag { display: inline-block; padding: 4px 12px; background: var(--gold); color: #000; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  .moneypost h3 { font-size: 1.6rem; margin-bottom: 12px; }
+  .moneypost-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+  .ms-tile { padding: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 10px; }
+  .ms-tile-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 4px; }
+  .ms-tile-value { font-family: "Plus Jakarta Sans", sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--text); }
+
+  .posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 1000px) { .posts-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .posts-grid { grid-template-columns: 1fr; } }
+  .post-card {
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    transition: all 0.3s;
+    display: flex; flex-direction: column;
+  }
+  .post-card:hover { transform: translateY(-4px); border-color: rgba(212, 165, 116, 0.4); }
+  .post-card-meta { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.78rem; color: var(--text-dim); font-family: "JetBrains Mono", monospace; }
+  .post-card-content {
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin-bottom: 14px;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .post-card-stats { display: flex; gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.85rem; }
+  .post-card-stat { display: flex; flex-direction: column; }
+  .post-card-stat strong { color: var(--text); font-weight: 700; font-family: "Plus Jakarta Sans", sans-serif; }
+  .post-card-stat span { color: var(--text-dim); font-size: 0.72rem; }
+  .post-card-link { margin-top: 12px; font-size: 0.78rem; color: var(--accent-glow); }
+  .market-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+  .tag-vn { background: rgba(220, 38, 127, 0.15); color: #f472b6; }
+  .tag-jp { background: rgba(197, 40, 61, 0.15); color: #fca5a5; }
+  .tag-id { background: rgba(220, 38, 38, 0.15); color: #fb7185; }
+  .tag-tw { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+  .tag-en { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+
+  /* Compare table same context */
+  .compare-card {
+    padding: 32px;
+    background: linear-gradient(135deg, rgba(212, 165, 116, 0.04), rgba(76, 201, 240, 0.04));
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .compare-row { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 0.8fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; font-size: 0.92rem; }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-head { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 600; }
+  .compare-row strong { font-family: "JetBrains Mono", monospace; }
+  .winner-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; }
+  .winner-flex { background: rgba(76, 201, 240, 0.15); color: var(--blue); }
+  .winner-nhavia { background: rgba(212, 165, 116, 0.15); color: var(--gold); }
+  .winner-tie { background: rgba(150, 150, 150, 0.15); color: var(--text-muted); }
+
+  .recos-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+  @media (max-width: 900px) { .recos-grid { grid-template-columns: 1fr; } }
+  .reco-group {
+    padding: 28px 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+  }
+  .reco-group h3 { color: var(--accent); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 18px; }
+  .reco-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .reco-item {
+    padding: 14px 14px 14px 36px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    color: var(--text);
+    position: relative;
+    line-height: 1.45;
+  }
+  .reco-item::before {
+    content: attr(data-letter);
+    position: absolute;
+    left: 12px; top: 14px;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    color: #000;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  .scorecard {
+    padding: 40px;
+    background: linear-gradient(135deg, rgba(212, 165, 116, 0.05), rgba(76, 201, 240, 0.04));
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .scorecard-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 0.8fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; font-size: 0.92rem; }
+  .scorecard-row:last-child { border-bottom: none; }
+  .scorecard-head { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 600; }
+  .status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .status-win { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+  .status-fail { background: rgba(197, 40, 61, 0.15); color: #ff6b80; }
+  .status-mid { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+
+  /* Lì xì illustration */
+  .lixi-section {
+    background: linear-gradient(135deg, rgba(212, 165, 116, 0.06), rgba(197, 40, 61, 0.04));
+    border-radius: 24px;
+    padding: 56px 48px;
+    margin: 48px 0;
+    border: 1px solid var(--card-border);
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 48px;
+    align-items: center;
+  }
+  @media (max-width: 800px) { .lixi-section { grid-template-columns: 1fr; padding: 32px 24px; } }
+  .lixi-canvas {
+    position: relative;
+    height: 360px;
+    background: linear-gradient(180deg, #0f0612 0%, #1a0c10 60%, #08040a 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+  }
+  .lixi-canvas svg { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
+
+  .footer {
+    margin-top: 80px;
+    padding: 48px 0;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+  .footer p { color: var(--text-dim); margin-bottom: 8px; }
+
+  .grad-text { background: linear-gradient(135deg, var(--accent-glow), var(--red)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .accent-text { color: var(--accent-glow); }
+  .gold-text { color: var(--gold); }
+  .green-text { color: var(--green); }
+  .red-text { color: var(--red); }
+  .blue-text { color: var(--blue); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-dot"></div>
+      <span>Mazii · Nhả Vía 0126 Deep Dive</span>
+    </div>
+    <div class="nav-links">
+      <a href="#hero">Tổng quan</a>
+      <a href="#story">Câu chuyện</a>
+      <a href="#data">Dữ liệu</a>
+      <a href="#money">Money Posts</a>
+      <a href="#compare">vs Flex 0825</a>
+      <a href="#future">Nếu làm lại</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="hero-tag">Same-Context Comparison · Trigger Event = Công bố điểm JLPT T12/2025</div>
+    <h1>Nhả Vía Đỗ Đạt 0126 — Khi cùng playbook gặp context decay.</h1>
+    <p class="hero-sub">
+      Một campaign 11 ngày với cùng concept, cùng team, cùng trigger logic như JLPT Flex 0825 — nhưng kết quả khác biệt rõ. Lý do không phải execution, mà là 3 context shifts: ngày biết điểm cuối tuần, 5 tháng đến kỳ thi tiếp, Tết Nguyên đán cận kề. Bài học lớn: trigger event có "decay window".
+    </p>
+    <div class="hero-meta">
+      <span class="meta-pill">Period:<strong>21–31/01/2026</strong></span>
+      <span class="meta-pill">Trigger:<strong>26/01 8h VN biết điểm JLPT T12/2025</strong></span>
+      <span class="meta-pill">Markets:<strong>VN · JP · ID · TW</strong></span>
+      <span class="meta-pill">Phân tích bởi:<strong>Researcher + BM Analyst</strong></span>
+      <span class="meta-pill">Yêu cầu:<strong>Leader MKT — LuongTD</strong></span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Doanh thu Total</div>
+        <div class="kpi-value">597M<span style="font-size:1rem; color:var(--text-dim); font-weight:500;"> VND</span></div>
+        <div class="kpi-delta delta-down">63.8% KPI · -8.3% vs Flex 0825</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Reach owned</div>
+        <div class="kpi-value">1.94M</div>
+        <div class="kpi-delta delta-up">129% KPI · +47% vs Flex</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">JP Phase 3 peak</div>
+        <div class="kpi-value">77 đơn</div>
+        <div class="kpi-delta delta-up">30/01 — hậu sale 4 ngày</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Booking ROI</div>
+        <div class="kpi-value">17 đơn</div>
+        <div class="kpi-delta delta-up">+183% vs Flex (mã NHAVIA)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="section" id="story">
+  <div class="wrap">
+    <span class="section-eyebrow">01 · Câu chuyện</span>
+    <h2 class="section-title">3 hồi với điểm peak ở Phase 1 và Phase 3.</h2>
+    <p class="section-lede">
+      Khác Flex 0825 (Phase 2 = peak), Nhả vía 0126 đảo ngược pattern: Phase 1 sale + Honya collab vượt expectation, Phase 2 (sale biết điểm) drop nặng vì cuối tuần, Phase 3 sustain quay lại winner.
+    </p>
+
+    <div class="timeline">
+      <div class="phases">
+        <div class="phase phase-1">
+          <div class="phase-number">1</div>
+          <div class="phase-name">Teasing + Sale 1</div>
+          <div class="phase-date">21–24/01 · 4 ngày · 25%</div>
+          <p class="phase-key">Sale 1 + Honya collab (sách thật) — countdown ngày biết điểm + KOL nhả vía. Phase 1 vượt expectation.</p>
+          <div class="phase-stats">
+            <div class="phase-stat"><span>Đơn VN P1</span> <strong class="green-text">100 (25/d) ⭐</strong></div>
+            <div class="phase-stat"><span>Sale 22/1 VN</span> <strong class="green-text">47 đơn ⭐⭐</strong></div>
+            <div class="phase-stat"><span>Đơn JP P1</span> <strong>166 (42/d)</strong></div>
+            <div class="phase-stat"><span>Sale 21/1 JP</span> <strong>62 đơn</strong></div>
+          </div>
+        </div>
+        <div class="phase phase-2">
+          <div class="phase-number">2</div>
+          <div class="phase-name">Booming (weakest)</div>
+          <div class="phase-date">25–26/01 · 2 ngày · 50%</div>
+          <p class="phase-key">25/1 đêm 22h JP biết điểm + 26/1 sáng 8h VN biết điểm. Sale 50% rơi vào Chủ nhật → drop nặng.</p>
+          <div class="phase-stats">
+            <div class="phase-stat"><span>Đơn VN P2</span> <strong class="red-text">26 (13/d) ⛔</strong></div>
+            <div class="phase-stat"><span>Sale 26/1 VN</span> <strong class="red-text">14 đơn (CN)</strong></div>
+            <div class="phase-stat"><span>vs Flex 25/8 (T2)</span> <strong class="red-text">53 đơn — drop -73%</strong></div>
+            <div class="phase-stat"><span>Đơn JP P2</span> <strong>50 (25/d)</strong></div>
+          </div>
+        </div>
+        <div class="phase phase-3">
+          <div class="phase-number">3</div>
+          <div class="phase-name">Sustain (winner)</div>
+          <div class="phase-date">27–31/01 · 5 ngày · 25%</div>
+          <p class="phase-key">JP Phase 3 đặc biệt mạnh — 225 đơn / 5d. Peak day 30/1 = 77 đơn JP (39M Transfer).</p>
+          <div class="phase-stats">
+            <div class="phase-stat"><span>Đơn JP P3</span> <strong class="green-text">225 (45/d) ⭐</strong></div>
+            <div class="phase-stat"><span>Peak JP 30/1</span> <strong class="gold-text">77 đơn ⚡</strong></div>
+            <div class="phase-stat"><span>Đơn VN P3</span> <strong class="green-text">132 (26/d)</strong></div>
+            <div class="phase-stat"><span>Peak VN 30/1</span> <strong>38 đơn</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TẠI SAO -->
+<section class="section">
+  <div class="wrap">
+    <span class="section-eyebrow">02 · Tại sao</span>
+    <h2 class="section-title">6 lý do — và 6 context shifts so với Flex 0825.</h2>
+    <p class="section-lede">
+      Cùng playbook, khác kết quả — tại sao? Phần này phân tích cả lý do team làm campaign + 6 context shifts giải thích tại sao kết quả kém Flex.
+    </p>
+    <div class="insights">
+      <div class="insight">
+        <div class="insight-num"><span>♻️</span> 01 Cùng playbook trigger</div>
+        <h4>Tận dụng playbook đã work T8/2025.</h4>
+        <p>JLPT 2 lần/năm (T7 + T12). T1/2026 = công bố điểm thi T12/2025 → lặp lại playbook 8 tháng trước.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🔬</span> 02 Test Nhả vía v2</div>
+        <h4>Apply learnings từ Flex retrospective.</h4>
+        <p>Cải tiến: minigame thể lệ đơn giản, customize per market, booking style mới (UGC writers + exclusive group + KOL warmed-up).</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>⏭️</span> 03 Momentum sau Better Me</div>
+        <h4>Better Me kết thúc 20/01, Nhả vía start 21/01.</h4>
+        <p>Seamless transition không gap, leverage user attention vẫn focus Mazii.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🎁</span> 04 Push doanh thu cuối tháng</div>
+        <h4>KPI 936M VND (cao hơn Flex 760M = +23%).</h4>
+        <p>Kỳ vọng tăng vì reach và brand awareness tăng sau Better Me.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🌏</span> 05 Multi-market localization</div>
+        <h4>Berbagi Berkah (ID) + 發紅包送好運 (TW) — same Flex.</h4>
+        <p>Lần thứ 2 áp dụng = team có template, save effort creative.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>📚</span> 06 Build UGC v2</div>
+        <h4>Booking UGC writers viết tips học.</h4>
+        <p>Internal sentiment: <em>"Mazii seeding nhiều thế, ám ảnh quá → Users đọc hết bài viết, đạt được độ phủ thương hiệu"</em>.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>⚠️</span> CONTEXT SHIFTS giảm hiệu quả</div>
+        <h4>3 context shifts critical so với Flex 0825.</h4>
+        <p>(1) Trigger 26/1 = <strong>Chủ nhật</strong> (Flex 25/8 = T2) → -73% sale CR. (2) <strong>5 tháng đến kỳ thi tiếp</strong> (Flex chỉ 3 tháng) → urgency yếu. (3) <strong>Tết Nguyên đán 17/2 cận kề</strong> → user dồn ngân sách Tết, không mua Premium.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>📉</span> KHÁC: Admob -33%</div>
+        <h4>Product cắt full-screen ad làm Admob giảm 33% PoP.</h4>
+        <p>Đây là policy decision không phải MKT issue, nhưng impact RE Total -28% JP.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section class="section" id="data">
+  <div class="wrap">
+    <span class="section-eyebrow">03 · Dữ liệu</span>
+    <h2 class="section-title">VN tăng, JP/ID/TW giảm vs Flex 0825.</h2>
+    <p class="section-lede">
+      VN là market DUY NHẤT mà Nhả vía 0126 BEAT Flex 0825 về RE (+6.7% tổng, +10.8% Transfer MKT scope, +14.7% CR_NU). 3 market khác đều giảm vì context shifts.
+    </p>
+
+    <div class="market-grid">
+      <div class="market-card win">
+        <div class="market-flag">🇻🇳</div>
+        <div class="market-name">Vietnam</div>
+        <div class="market-verdict verdict-win">★ WIN — vs Flex +6.7%</div>
+        <div class="market-row"><span>Re Total vs Flex</span><span class="green-text">+6.7% (137M vs 129M)</span></div>
+        <div class="market-row"><span>Transfer MKT vs Flex</span><span class="green-text">+10.8% (115M)</span></div>
+        <div class="market-row"><span>ARPPU vs Flex</span><span class="green-text">+23.4% (494K)</span></div>
+        <div class="market-row"><span>CR_NU vs Flex</span><span class="green-text">+14.7% (6.87%)</span></div>
+        <div class="market-row"><span>Sale 22/1 peak</span><span>47 đơn ⭐</span></div>
+        <div class="market-row"><span>Owned content</span><span>80 post (+95%)</span></div>
+      </div>
+      <div class="market-card mid">
+        <div class="market-flag">🇯🇵</div>
+        <div class="market-name">Japan</div>
+        <div class="market-verdict verdict-mid">◐ DOWN — vs Flex -28%</div>
+        <div class="market-row"><span>Re Total vs Flex</span><span class="red-text">-28.3% (340M vs 474M)</span></div>
+        <div class="market-row"><span>Admob vs Flex</span><span class="red-text">-33.3%</span></div>
+        <div class="market-row"><span>NU vs Flex</span><span class="red-text">-33.7%</span></div>
+        <div class="market-row"><span>Phase 3 peak 30/1</span><span class="gold-text">77 đơn ⚡</span></div>
+        <div class="market-row"><span>CR_NU Phase 1</span><span class="green-text">11.39% (Honya)</span></div>
+        <div class="market-row"><span>Issue</span><span>Tết cận + Admob cut</span></div>
+      </div>
+      <div class="market-card fail">
+        <div class="market-flag">🇮🇩</div>
+        <div class="market-name">Indonesia</div>
+        <div class="market-verdict verdict-fail">✗ COLLAPSE — vs Flex -43%</div>
+        <div class="market-row"><span>Re Total vs Flex</span><span class="red-text">-42.9% (28M vs 49M)</span></div>
+        <div class="market-row"><span>Đơn vs Flex</span><span class="red-text">-41.5%</span></div>
+        <div class="market-row"><span>CR_NU vs Flex</span><span class="red-text">-27.8% (0.97%)</span></div>
+        <div class="market-row"><span>Org % drop</span><span class="red-text">-25.5%</span></div>
+        <div class="market-row"><span>Me/Re NoAdmob</span><span class="red-text">57.3% (đỏ)</span></div>
+        <div class="market-row"><span>Action</span><span>Reframe Ramadan</span></div>
+      </div>
+      <div class="market-card mid">
+        <div class="market-flag">🇹🇼</div>
+        <div class="market-name">Taiwan</div>
+        <div class="market-verdict verdict-mid">◐ MIXED — Reach win, Re fail</div>
+        <div class="market-row"><span>Re Total vs Flex</span><span class="red-text">-19.9% (50M)</span></div>
+        <div class="market-row"><span>IG Reels reach</span><span class="gold-text">2.92M (-13%)</span></div>
+        <div class="market-row"><span>Top reel reach</span><span class="gold-text">1.63M ⭐</span></div>
+        <div class="market-row"><span>CR_NU</span><span>4.15% (gần ngang)</span></div>
+        <div class="market-row"><span>Me/Re NoAdmob</span><span class="red-text">55.3% (đỏ)</span></div>
+        <div class="market-row"><span>Insight</span><span>Continue meme reels</span></div>
+      </div>
+    </div>
+
+    <!-- Daily VN chart -->
+    <div class="chart-card">
+      <div class="chart-title">VN — Daily orders qua 11 ngày campaign</div>
+      <div class="chart-sub">Pattern đảo ngược Flex 0825: Phase 1 sale + Honya = peak (47 đơn 22/1), Phase 2 (sale CN) drop, Phase 3 sustain + 30/1 mid-peak (38 đơn). Sale CN 26/1 chỉ 14 đơn vs Flex sale T2 25/8 = 53 đơn.</div>
+      <div class="bars">
+        <div class="bar"><div class="bar-num">36</div><div class="bar-fill sale" style="height: 76%"></div><div class="bar-label">21/01🔥</div></div>
+        <div class="bar"><div class="bar-num">47</div><div class="bar-fill sale peak" style="height: 100%"></div><div class="bar-label">22/01🔥⭐</div></div>
+        <div class="bar"><div class="bar-num">6</div><div class="bar-fill" style="height: 13%"></div><div class="bar-label">23/01</div></div>
+        <div class="bar"><div class="bar-num">11</div><div class="bar-fill" style="height: 23%"></div><div class="bar-label">24/01</div></div>
+        <div class="bar"><div class="bar-num">12</div><div class="bar-fill" style="height: 26%"></div><div class="bar-label">25/01</div></div>
+        <div class="bar"><div class="bar-num">14</div><div class="bar-fill sale" style="height: 30%"></div><div class="bar-label">26/01🔥CN</div></div>
+        <div class="bar"><div class="bar-num">27</div><div class="bar-fill sale" style="height: 57%"></div><div class="bar-label">27/01🔥</div></div>
+        <div class="bar"><div class="bar-num">16</div><div class="bar-fill" style="height: 34%"></div><div class="bar-label">28/01</div></div>
+        <div class="bar"><div class="bar-num">17</div><div class="bar-fill" style="height: 36%"></div><div class="bar-label">29/01</div></div>
+        <div class="bar"><div class="bar-num">38</div><div class="bar-fill peak" style="height: 81%"></div><div class="bar-label">30/01⭐</div></div>
+        <div class="bar"><div class="bar-num">34</div><div class="bar-fill" style="height: 72%"></div><div class="bar-label">31/01</div></div>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background: var(--accent);"></span>Daily VN order count</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--red);"></span>Sale day</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--green);"></span>Peak day</span>
+      </div>
+    </div>
+
+    <!-- Daily JP chart -->
+    <div class="chart-card">
+      <div class="chart-title">JP — Daily orders qua 11 ngày campaign</div>
+      <div class="chart-sub">JP Phase 3 = winner phase (cùng pattern Flex 0825). Peak day 30/1 = 77 đơn — hậu sale 4 ngày. Pattern "JP ngấm chậm" lặp lại lần 2 → confirm strategy: JP cần sale window ≥5 ngày sau trigger.</div>
+      <div class="bars">
+        <div class="bar"><div class="bar-num">62</div><div class="bar-fill sale" style="height: 81%"></div><div class="bar-label">21/01🔥</div></div>
+        <div class="bar"><div class="bar-num">59</div><div class="bar-fill sale" style="height: 77%"></div><div class="bar-label">22/01🔥</div></div>
+        <div class="bar"><div class="bar-num">27</div><div class="bar-fill" style="height: 35%"></div><div class="bar-label">23/01</div></div>
+        <div class="bar"><div class="bar-num">18</div><div class="bar-fill" style="height: 23%"></div><div class="bar-label">24/01</div></div>
+        <div class="bar"><div class="bar-num">20</div><div class="bar-fill" style="height: 26%"></div><div class="bar-label">25/01</div></div>
+        <div class="bar"><div class="bar-num">30</div><div class="bar-fill sale" style="height: 39%"></div><div class="bar-label">26/01🔥CN</div></div>
+        <div class="bar"><div class="bar-num">42</div><div class="bar-fill sale" style="height: 55%"></div><div class="bar-label">27/01🔥</div></div>
+        <div class="bar"><div class="bar-num">16</div><div class="bar-fill" style="height: 21%"></div><div class="bar-label">28/01</div></div>
+        <div class="bar"><div class="bar-num">26</div><div class="bar-fill" style="height: 34%"></div><div class="bar-label">29/01</div></div>
+        <div class="bar"><div class="bar-num">77</div><div class="bar-fill peak" style="height: 100%"></div><div class="bar-label">30/01⭐⭐</div></div>
+        <div class="bar"><div class="bar-num">64</div><div class="bar-fill" style="height: 83%"></div><div class="bar-label">31/01</div></div>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background: var(--accent);"></span>Daily JP order count</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--red);"></span>Sale day</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--green);"></span>Peak day</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MONEY POSTS -->
+<section class="section" id="money">
+  <div class="wrap">
+    <span class="section-eyebrow">04 · Hero creative</span>
+    <h2 class="section-title">2 viral hits — 1 TW IG meme + 1 VN UGC trẻ em.</h2>
+    <p class="section-lede">
+      Top reach campaign tiếp tục pattern Flex 0825: TW IG meme (1.63M reach) + VN UGC trẻ em prodigy (146K reach). UGC trẻ em N3 trở thành evergreen formula — 2 viral hits liên tiếp 2 campaign.
+    </p>
+
+    <div class="moneypost">
+      <div class="moneypost-visual">
+        <div class="post-mockup-header">
+          <div class="post-mockup-avatar">M</div>
+          <div class="post-mockup-meta">
+            <strong>mazii.tw</strong>
+            <span>26/01/2026 · IG Reel · 12 weeks ago</span>
+          </div>
+        </div>
+        <div class="post-mockup-text">
+          😡 妻子<br><br>
+          "一提到丈夫就覺得生氣 😜"<br>
+          <span style="font-size: 0.9rem; color: var(--text-muted); font-style: italic;">(Gets angry whenever mentioning husband)</span><br><br>
+          <span style="font-size: 0.85rem; color: var(--text-dim); font-style: italic;">Husband-wife relationship comedy meme. Source: 網絡. Comments: "喜怒哀樂" (4 emotions), "Inside Out" comparison.</span>
+        </div>
+        <div class="post-mockup-engagement">
+          <span>❤️ 63.6K</span>
+          <span>💬 58</span>
+          <span>↗ 19.1K shares</span>
+        </div>
+      </div>
+
+      <div class="moneypost-info">
+        <div class="moneypost-tag">★ TW IG Money Reel · 1.63M reach</div>
+        <h3>TW IG Reels = stable channel qua 2 campaign</h3>
+        <p style="color: var(--text); margin-bottom: 14px;">
+          1.63M reach (vs Flex 0825 top 2.32M = -30% nhưng vẫn rất cao). 19.1K shares — viral spread mạnh. TW strategy "daily JLPT meme reels" validated lần thứ 2.
+        </p>
+        <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--gold);">①</span>
+            <strong>Cultural humor universal</strong> — vợ-chồng meme relatable cross-culture.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--gold);">②</span>
+            <strong>Source 網絡</strong> — Mazii aggregate viral content có sẵn = low effort high return.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--gold);">③</span>
+            <strong>JLPT hashtag spam</strong> — N5-N1 + 日本語能力試験 → algo detect đúng audience.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--gold);">④</span>
+            <strong>Reel <60s</strong> — IG Reels algo favor short video, 19.1K shares = viral spread.
+          </li>
+        </ul>
+        <div class="moneypost-stats">
+          <div class="ms-tile"><div class="ms-tile-label">Reach</div><div class="ms-tile-value">1.63M</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Likes</div><div class="ms-tile-value">63.6K</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Comments</div><div class="ms-tile-value">58</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Shares</div><div class="ms-tile-value">19.1K</div></div>
+        </div>
+        <p style="margin-top: 16px; font-size: 0.85rem;">
+          🔗 <a href="https://www.instagram.com/reel/DT-emSBktIw/" target="_blank">Xem reel gốc trên Instagram →</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- VN UGC -->
+    <div class="moneypost" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(76, 201, 240, 0.06)); border-color: rgba(16, 185, 129, 0.25);">
+      <div class="moneypost-visual" style="background: linear-gradient(135deg, #0a1f1a, #061410);">
+        <div class="post-mockup-header">
+          <div class="post-mockup-avatar" style="background: linear-gradient(135deg, var(--green), #04a87f);">M</div>
+          <div class="post-mockup-meta">
+            <strong>Mazii (VN main page)</strong>
+            <span>30/01/2026 · Photo · UGC organic</span>
+          </div>
+        </div>
+        <div class="post-mockup-text">
+          🏆<br><br>
+          "Chân dung bạn nhỏ 10 tuổi tháng 7/2025 đỗ N4, 12/2025 đỗ N3 嵐"<br><br>
+          <span style="font-size: 0.85rem; color: var(--text-dim); font-style: italic;">UGC trẻ em N3 trong 6 tháng. Comments: "purchasing slippers as payment", "Mặt búng ra kanji". Mazii reply: "failed N3 6 times" (humble brand voice).</span>
+        </div>
+        <div class="post-mockup-engagement">
+          <span>❤️ 726</span>
+          <span>💬 180</span>
+          <span>↗ 13 shares</span>
+        </div>
+      </div>
+
+      <div class="moneypost-info">
+        <div class="moneypost-tag" style="background: var(--green); color: #000;">★ VN Money UGC · 146K reach</div>
+        <h3>Pattern UGC trẻ em prodigy = evergreen</h3>
+        <p style="color: var(--text); margin-bottom: 14px;">
+          2 viral hits liên tiếp 2 campaign: <strong>Cậu bé 11 tuổi N3</strong> (Flex 0825 = 507K reach) → <strong>Bạn nhỏ 10 tuổi N3+N4 6 tháng</strong> (Nhả vía 0126 = 146K reach). UGC trẻ em achievement = winning formula.
+        </p>
+        <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--green);">①</span>
+            <strong>Underdog story tiếp nối</strong> — child prodigy stories = winning formula 2 campaign liên tiếp.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--green);">②</span>
+            <strong>Specific achievement</strong> — N4 + N3 trong 6 tháng = unexpected milestone.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--green);">③</span>
+            <strong>Brand voice humble</strong> — Mazii reply "failed N3 6 times" = relatable, vulnerable.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--green);">④</span>
+            <strong>VN main page algo boost</strong> — page chính có audience commitment cao.
+          </li>
+        </ul>
+        <div class="moneypost-stats">
+          <div class="ms-tile"><div class="ms-tile-label">Reach</div><div class="ms-tile-value">146K</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Reactions</div><div class="ms-tile-value">726</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Comments</div><div class="ms-tile-value">180</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Shares</div><div class="ms-tile-value">13</div></div>
+        </div>
+        <p style="margin-top: 16px; font-size: 0.85rem;">
+          🔗 <a href="https://www.facebook.com/1115234413954614/posts/1344508477693872" target="_blank">Xem post gốc trên Facebook →</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Other top posts -->
+    <h3 style="margin-top: 48px; margin-bottom: 24px;">Top campaign posts khác (verified URL từ audit data)</h3>
+    <div class="posts-grid">
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-tw">TW IG</span><span>15/01</span></div>
+        <div class="post-card-content">"這個兄弟真的！" — Pre-camp baseline meme (15/01) gánh sang campaign window. JLPT meme #2 viral.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>1.42M</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>69.9K</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>15.8K</strong><span>Share</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.instagram.com/reel/DThm2Myit-Z/" target="_blank">→ TW IG Reel #2</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-tw">TW IG</span><span>04/02</span></div>
+        <div class="post-card-content">"就是這樣嗎" — Inazuma Thunderbolt content. Post-camp meme tiếp tục viral 1 tuần sau campaign end → momentum compound.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>578K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>39.6K</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>12.2K</strong><span>Share</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.instagram.com/reel/DUVe7PWEoIF/" target="_blank">→ TW IG post-camp meme</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-vn">VN main</span><span>29/01</span></div>
+        <div class="post-card-content">"Vũ trụ mách bảo: Tất cả những ai nhìn thấy bài viết này để nhận vía đỗ JLPT" — Manifest format tiếp nối Flex 0825 ("Tương truyền nhìn bài này điểm cao").</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>92.6K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>2.3K</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>58</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.facebook.com/1115234413954614/posts/1343752061102847" target="_blank">→ VN Vũ trụ mách bảo</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-id">ID IG</span><span>30/01</span></div>
+        <div class="post-card-content">"Flex dikit ya — User Mazii tembus 172/180 JLPT — Bagi-bagi vibes lulus buat semuanya". UGC user-share-score format = ID winning approach.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>33K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>444</strong><span>Likes</span></div>
+          <div class="post-card-stat"><strong>19</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.instagram.com/p/DUHpmmOEYt2/" target="_blank">→ ID UGC 172/180</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-vn">VN main</span><span>21/01</span></div>
+        <div class="post-card-content">"Dự kiến đầu tháng 2 mới có điểm JLPT — Dưới đây là cách tra cứu điểm thi" — Practical info post Phase 1 teasing. 36.8K reach, low engagement.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>36.8K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>231</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>23</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.facebook.com/1115234413954614/posts/1336335841844469" target="_blank">→ VN cách tra điểm</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-id">ID IG</span><span>16/01</span></div>
+        <div class="post-card-content">"Hiragana: aman, Katakana: ngilang, Kanji: hampir KO — Untung ada fitur belajar Kanji di Mazii". Pre-camp meme bridge sang campaign.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>32.8K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>1.2K</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>24</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.instagram.com/p/DTkukISERC9/" target="_blank">→ ID Kanji KO meme</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VISUAL CONCEPT - Lì xì -->
+<section class="section">
+  <div class="wrap">
+    <span class="section-eyebrow">05 · Visual concept</span>
+    <h2 class="section-title">Maneki-neko cầm lì xì — Tết Lunar palette.</h2>
+    <p class="section-lede">
+      Visual concept lặp lại Flex 0825 (mèo Mazii dáng maneki-neko) nhưng adjust palette cho mood Tết: gold + red — Lì xì colors. Tagline 3 markets: Nhả vía VN, Berbagi Berkah ID, 發紅包送好運 TW.
+    </p>
+
+    <div class="lixi-section">
+      <div class="lixi-canvas">
+        <svg viewBox="0 0 600 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="goldGlow2" cx="0.5" cy="0.5" r="0.7">
+              <stop offset="0%" stop-color="#d4a574" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#d4a574" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="redEnv" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#e63946" />
+              <stop offset="100%" stop-color="#8b1d2c" />
+            </linearGradient>
+            <linearGradient id="catBody2" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e8e8e8" />
+            </linearGradient>
+          </defs>
+          <rect width="600" height="360" fill="#0f0612" />
+          <circle cx="300" cy="200" r="220" fill="url(#goldGlow2)" />
+
+          <!-- Falling lì xì envelopes -->
+          <rect x="80" y="50" width="30" height="42" rx="3" fill="url(#redEnv)" transform="rotate(15 95 71)" opacity="0.6"/>
+          <text x="95" y="76" font-size="18" text-anchor="middle" fill="#d4a574" font-weight="700" transform="rotate(15 95 71)">福</text>
+
+          <rect x="490" y="60" width="24" height="34" rx="3" fill="url(#redEnv)" transform="rotate(-20 502 77)" opacity="0.5"/>
+          <text x="502" y="82" font-size="14" text-anchor="middle" fill="#d4a574" font-weight="700" transform="rotate(-20 502 77)">福</text>
+
+          <rect x="60" y="220" width="20" height="28" rx="2" fill="url(#redEnv)" transform="rotate(25 70 234)" opacity="0.4"/>
+
+          <!-- Stars -->
+          <text x="50" y="40" font-size="14" fill="#d4a574" opacity="0.6">✨</text>
+          <text x="540" y="50" font-size="14" fill="#d4a574" opacity="0.7">⭐</text>
+          <text x="100" y="290" font-size="12" fill="#d4a574" opacity="0.5">✨</text>
+          <text x="510" y="290" font-size="12" fill="#d4a574" opacity="0.6">⭐</text>
+
+          <!-- Maneki-neko body -->
+          <ellipse cx="300" cy="280" rx="100" ry="60" fill="url(#catBody2)" />
+          <!-- Head -->
+          <circle cx="300" cy="200" r="75" fill="url(#catBody2)" />
+          <!-- Ears -->
+          <polygon points="245,150 240,100 280,140" fill="#ffffff" />
+          <polygon points="355,150 360,100 320,140" fill="#ffffff" />
+          <polygon points="248,140 250,115 270,135" fill="#ffb3c1" />
+          <polygon points="352,140 350,115 330,135" fill="#ffb3c1" />
+
+          <!-- Eyes (closed happy) -->
+          <path d="M 270 195 Q 275 188 280 195" stroke="#1a0c0c" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path d="M 320 195 Q 325 188 330 195" stroke="#1a0c0c" stroke-width="3" fill="none" stroke-linecap="round" />
+
+          <!-- Nose & mouth -->
+          <ellipse cx="300" cy="215" rx="4" ry="3" fill="#ff69b4" />
+          <path d="M 296 220 Q 300 226 304 220" stroke="#1a0c0c" stroke-width="2" fill="none" stroke-linecap="round" />
+
+          <!-- Whiskers -->
+          <line x1="240" y1="210" x2="265" y2="215" stroke="#1a0c0c" stroke-width="1" opacity="0.6" />
+          <line x1="240" y1="220" x2="265" y2="220" stroke="#1a0c0c" stroke-width="1" opacity="0.6" />
+          <line x1="335" y1="215" x2="360" y2="210" stroke="#1a0c0c" stroke-width="1" opacity="0.6" />
+          <line x1="335" y1="220" x2="360" y2="220" stroke="#1a0c0c" stroke-width="1" opacity="0.6" />
+
+          <!-- Collar with bell (gold) -->
+          <rect x="252" y="265" width="96" height="14" rx="4" fill="#d4a574" />
+          <circle cx="300" cy="280" r="8" fill="#fde68a" stroke="#b88030" stroke-width="2" />
+          <circle cx="300" cy="280" r="2" fill="#1a0c0c" />
+
+          <!-- Right paw raised UP (waving) -->
+          <ellipse cx="395" cy="225" rx="20" ry="32" fill="url(#catBody2)" transform="rotate(-30 395 225)" />
+          <ellipse cx="385" cy="195" rx="14" ry="14" fill="url(#catBody2)" />
+
+          <!-- Left paw holding LARGE lì xì envelope -->
+          <ellipse cx="220" cy="295" rx="22" ry="30" fill="url(#catBody2)" />
+          <rect x="160" y="270" width="80" height="60" rx="4" fill="url(#redEnv)" stroke="#5a0f1a" stroke-width="2" />
+          <text x="200" y="295" font-size="22" text-anchor="middle" fill="#d4a574" font-weight="800" font-family="Plus Jakarta Sans">福</text>
+          <text x="200" y="315" font-size="11" text-anchor="middle" fill="#fde68a" font-weight="600">JLPT 合格</text>
+
+          <!-- Title -->
+          <text x="300" y="60" font-size="20" text-anchor="middle" fill="#d4a574" font-weight="800" font-family="Plus Jakarta Sans">NHẢ VÍA ĐỖ ĐẠT</text>
+          <text x="300" y="82" font-size="12" text-anchor="middle" fill="#f4c896" font-weight="500" font-style="italic" font-family="Inter">Berbagi Berkah · 發紅包送好運</text>
+        </svg>
+      </div>
+      <div>
+        <h3 style="margin-bottom: 14px;">Booking v2 — 3 hướng mới</h3>
+        <p style="margin-bottom: 18px; font-size: 0.95rem;">
+          Sau Flex 0825 booking ad-hoc fail (6 đơn từ mã), Nhả vía 0126 thử <strong>3 booking style mới</strong> = 17 đơn (gấp 2.8x).
+        </p>
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;">
+          <li style="padding: 12px 14px; background: rgba(212, 165, 116, 0.08); border-left: 3px solid var(--gold); border-radius: 6px;">
+            <strong style="color: var(--accent-glow);">① Booking exclusive group</strong><br>
+            Booking độc quyền group "Học tiếng Nhật" 29-31/1 — chặn ĐTCT post bài. Issue: HĐ thiếu rõ ràng, Migii vẫn đăng 1-2 bài/ngày.
+          </li>
+          <li style="padding: 12px 14px; background: rgba(212, 165, 116, 0.08); border-left: 3px solid var(--gold); border-radius: 6px;">
+            <strong style="color: var(--accent-glow);">② Booking UGC writers</strong><br>
+            Đối tác viết bài tips học JLPT, organic mention Mazii. Sentiment: <em>"Mazii seeding nhiều thế, ám ảnh quá → đạt độ phủ thương hiệu"</em>.
+          </li>
+          <li style="padding: 12px 14px; background: rgba(212, 165, 116, 0.08); border-left: 3px solid var(--gold); border-radius: 6px;">
+            <strong style="color: var(--accent-glow);">③ KOL warmed-up</strong><br>
+            Tìm 1 KOL có content về Mazii từ trước (organic warm-up) → đơn về đều cuối T1 - T2 (~17 đơn từ mã NHAVIA).
+          </li>
+        </ul>
+        <p style="margin-top: 18px; font-size: 0.85rem; color: var(--text-dim);">
+          📐 <strong>Honya collab</strong> (sale 21-22/1): Mazii × Honya (chuỗi sách) tặng sách thật — internal note: <em>"Sale đợt 1 collab tặng sách Honya CR tăng, doanh thu ~ sale đợt biết điểm"</em>. Winning insight new format = scale up cho Q2.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE SAME-CONTEXT -->
+<section class="section" id="compare">
+  <div class="wrap">
+    <span class="section-eyebrow">06 · Same-context comparison</span>
+    <h2 class="section-title">Nhả vía 0126 vs JLPT Flex 0825 — bài học context.</h2>
+    <p class="section-lede">
+      Cả 2 campaign cùng concept "Nhả vía đỗ đạt", cùng playbook 3-phase, cùng trigger event = ngày công bố điểm JLPT. Khác biệt kết quả → root cause là <strong>CONTEXT SHIFTS</strong>, không phải execution.
+    </p>
+
+    <div class="compare-card">
+      <div class="compare-row compare-head">
+        <span>Metric</span>
+        <span>Nhả vía 0126 (T1/2026)</span>
+        <span>JLPT Flex 0825 (T8/2025)</span>
+        <span>Winner</span>
+      </div>
+      <div class="compare-row">
+        <span>%KPI doanh thu</span>
+        <strong class="red-text">63.8%</strong>
+        <strong class="green-text">115.3%</strong>
+        <span class="winner-badge winner-flex">Flex</span>
+      </div>
+      <div class="compare-row">
+        <span>Re Total</span>
+        <strong>597.5M</strong>
+        <strong>651.4M</strong>
+        <span class="winner-badge winner-flex">Flex (-8.3%)</span>
+      </div>
+      <div class="compare-row">
+        <span>Số đơn</span>
+        <strong>879</strong>
+        <strong>1,108</strong>
+        <span class="winner-badge winner-flex">Flex (+26%)</span>
+      </div>
+      <div class="compare-row">
+        <span>ARPPU</span>
+        <strong class="green-text">456K (+7.6%)</strong>
+        <strong>423K</strong>
+        <span class="winner-badge winner-nhavia">Nhả vía ✅</span>
+      </div>
+      <div class="compare-row">
+        <span>Reach owned</span>
+        <strong class="green-text">1.94M (+47%)</strong>
+        <strong>1.32M</strong>
+        <span class="winner-badge winner-nhavia">Nhả vía ✅</span>
+      </div>
+      <div class="compare-row">
+        <span>VN sale day peak</span>
+        <strong>47 đơn (22/1)</strong>
+        <strong>53 đơn (25/8)</strong>
+        <span class="winner-badge winner-tie">Tie (-11%)</span>
+      </div>
+      <div class="compare-row">
+        <span>JP campaign peak</span>
+        <strong>77 đơn (30/1)</strong>
+        <strong>124 đơn (26/8)</strong>
+        <span class="winner-badge winner-flex">Flex (-38%)</span>
+      </div>
+      <div class="compare-row">
+        <span>Top post reach</span>
+        <strong>1.63M (TW IG)</strong>
+        <strong>2.32M (TW IG)</strong>
+        <span class="winner-badge winner-flex">Flex (-30%)</span>
+      </div>
+      <div class="compare-row">
+        <span>Booking đơn từ mã</span>
+        <strong class="green-text">17 (NHAVIA)</strong>
+        <strong>6 (MAZII)</strong>
+        <span class="winner-badge winner-nhavia">Nhả vía ✅ (+183%)</span>
+      </div>
+      <div class="compare-row">
+        <span>Minigame play</span>
+        <strong class="green-text">43 (+54%)</strong>
+        <strong>28</strong>
+        <span class="winner-badge winner-nhavia">Nhả vía ✅</span>
+      </div>
+      <div class="compare-row">
+        <span>VN Re vs cùng kỳ</span>
+        <strong class="green-text">+6.7%</strong>
+        <strong>+31% YoY</strong>
+        <span class="winner-badge winner-flex">Flex</span>
+      </div>
+      <div class="compare-row">
+        <span>JP Re vs cùng kỳ</span>
+        <strong class="red-text">-28.3%</strong>
+        <strong>-2% YoY (Admob -33%)</strong>
+        <span class="winner-badge winner-flex">Flex</span>
+      </div>
+      <div class="compare-row">
+        <span>ID Re vs cùng kỳ</span>
+        <strong class="red-text">-42.9%</strong>
+        <strong>+24% YoY</strong>
+        <span class="winner-badge winner-flex">Flex</span>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 32px; margin-bottom: 16px;">Root cause khác biệt (theo internal Tổng kết)</h3>
+    <div style="padding: 28px; background: linear-gradient(135deg, rgba(197, 40, 61, 0.06), rgba(244, 200, 150, 0.04)); border: 1px solid rgba(197, 40, 61, 0.15); border-radius: 16px;">
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.65; margin-bottom: 14px;">
+        <strong style="color: var(--accent-glow);">Internal team note:</strong>
+      </p>
+      <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem;">
+        <li style="padding: 12px 16px; background: rgba(0,0,0,0.2); border-left: 3px solid var(--red); border-radius: 6px;">
+          <em>"Giai đoạn biết điểm JLPT đầu năm → trend và CR tệp này không được mạnh như đợt tháng 8"</em>
+        </li>
+        <li style="padding: 12px 16px; background: rgba(0,0,0,0.2); border-left: 3px solid var(--red); border-radius: 6px;">
+          <em>"Từ ngày biết điểm tháng 1 → ngày thi T7 là <strong>5 tháng > 3 tháng</strong> của đợt tháng 8 → Nhu cầu tệp JLPT ít hơn"</em>
+        </li>
+        <li style="padding: 12px 16px; background: rgba(0,0,0,0.2); border-left: 3px solid var(--red); border-radius: 6px;">
+          <em>"Sắp tới giai đoạn nghỉ Tết"</em> (Tết Nguyên đán 17/2 = 17 ngày sau campaign end)
+        </li>
+        <li style="padding: 12px 16px; background: rgba(0,0,0,0.2); border-left: 3px solid var(--red); border-radius: 6px;">
+          <em>"Ngày biết điểm lần này nằm vào cuối tuần"</em> (26/1 = Chủ nhật vs Flex 25/8 = Thứ 2)
+        </li>
+        <li style="padding: 12px 16px; background: rgba(0,0,0,0.2); border-left: 3px solid var(--red); border-radius: 6px;">
+          <em>"Doanh thu admob giảm 26% - 50tr (do tắt giới hạn viết tay với tắt quảng cáo gây khó chịu full màn)"</em>
+        </li>
+        <li style="padding: 12px 16px; background: rgba(0,0,0,0.2); border-left: 3px solid var(--red); border-radius: 6px;">
+          <em>"Sale biết điểm CR cũng thấp hơn sale biết điểm trước kha khá đó <strong>~19%</strong> (dù đều cùng là sale 50%)"</em>
+        </li>
+      </ul>
+    </div>
+
+    <p style="text-align: center; font-size: 1.1rem; color: var(--text); margin-top: 32px; padding: 24px 32px; background: rgba(212, 165, 116, 0.05); border: 1px solid rgba(212, 165, 116, 0.2); border-radius: 16px;">
+      <strong>Conclusion:</strong> Trigger-event campaign có <strong>"decay window"</strong>. Trigger càng xa kỳ thi tiếp theo + rơi cuối tuần + cận Tết → urgency giảm. <strong>Calendar 2026: invest 2x vào kỳ T8 (post-T7), 0.5x vào kỳ T1 (post-T12)</strong>.
+    </p>
+  </div>
+</section>
+
+<!-- SCORECARD -->
+<section class="section">
+  <div class="wrap">
+    <span class="section-eyebrow">07 · Bảng tổng kết</span>
+    <h2 class="section-title">KPI vs Actual.</h2>
+    <p class="section-lede">
+      Hụt KPI nhưng vẫn outperform pre-camp baseline. Reach + Engagement crush, Booking ROI cải thiện, doanh thu hụt 36% — mixed scorecard.
+    </p>
+    <div class="scorecard">
+      <div class="scorecard-row scorecard-head">
+        <span>Hạng mục</span><span>KPI</span><span>Actual</span><span>%KPI</span><span>Status</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Doanh thu Total</span>
+        <span class="mono">936M VND</span>
+        <span class="mono">597.5M VND</span>
+        <span class="mono">63.8%</span>
+        <span class="status-badge status-fail">Below</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Số đơn</span>
+        <span class="mono">1,600</span>
+        <span class="mono">879</span>
+        <span class="mono">54.9%</span>
+        <span class="status-badge status-fail">Below</span>
+      </div>
+      <div class="scorecard-row">
+        <span>ARPPU</span>
+        <span class="mono">585K</span>
+        <span class="mono">456K</span>
+        <span class="mono">77.9%</span>
+        <span class="status-badge status-mid">Below</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Reach owned</span>
+        <span class="mono">1.5M</span>
+        <span class="mono">1.94M</span>
+        <span class="mono">129%</span>
+        <span class="status-badge status-win">Crush</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Engagement</span>
+        <span class="mono">187K</span>
+        <span class="mono">358K</span>
+        <span class="mono">191%</span>
+        <span class="status-badge status-win">Crush</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Booking đơn từ mã</span>
+        <span class="mono">140</span>
+        <span class="mono">18 (NHAVIA = 17)</span>
+        <span class="mono">12.8%</span>
+        <span class="status-badge status-fail">Below KPI</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Minigame play</span>
+        <span class="mono">—</span>
+        <span class="mono">43</span>
+        <span class="mono">+54% vs Flex</span>
+        <span class="status-badge status-mid">Improved</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Chi phí</span>
+        <span class="mono">30M</span>
+        <span class="mono">1.75M</span>
+        <span class="mono">5.8%</span>
+        <span class="status-badge status-win">Massive under</span>
+      </div>
+      <div class="scorecard-row">
+        <span>VN doanh thu</span>
+        <span class="mono">168M</span>
+        <span class="mono">137M</span>
+        <span class="mono">81.5%</span>
+        <span class="status-badge status-mid">Below KPI nhưng vs Flex +6.7%</span>
+      </div>
+      <div class="scorecard-row">
+        <span>JP doanh thu</span>
+        <span class="mono">543M</span>
+        <span class="mono">340M</span>
+        <span class="mono">62.7%</span>
+        <span class="status-badge status-fail">Admob -33% là root cause</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTERFACTUAL -->
+<section class="section" id="future">
+  <div class="wrap">
+    <span class="section-eyebrow">08 · Nếu làm lại</span>
+    <h2 class="section-title">18 thay đổi cụ thể nếu chạy Nhả vía v3 (T1/2027).</h2>
+    <p class="section-lede">
+      Strategic / Creative / Localization / Vận hành / Metrics — phân theo 5 nhóm. Ưu tiên #1: reallocate budget JLPT calendar (2x cho T8, 0.5x cho T1).
+    </p>
+
+    <div class="recos-grid">
+      <div class="reco-group">
+        <h3>STRATEGIC</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="A"><strong>Calendar 2026: invest 2x cho T8 (post-T7 exam), 0.5x cho T1 (post-T12).</strong> Time-to-next-exam: T8 (3 tháng) > T1 (5 tháng). Decay window confirmed.</li>
+          <li class="reco-item" data-letter="B"><strong>Skip ID hoặc reduce expectation -50%.</strong> ID -42.9% Re vs Flex. Reframe ID Ramadan campaign T3-4 thay vì JLPT cycle.</li>
+          <li class="reco-item" data-letter="C"><strong>Phase 3 EXTEND lên 7 ngày cho JP.</strong> JP Phase 3 winner pattern lặp lại 2 campaign. Peak day 30/1 = hậu sale 4 ngày.</li>
+          <li class="reco-item" data-letter="D"><strong>Cut minigame khỏi format Nhả vía.</strong> 2 campaign liên tiếp underperform. Internal team cũng đề xuất cut.</li>
+        </ul>
+      </div>
+      <div class="reco-group">
+        <h3>CREATIVE</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="E"><strong>Sale + Value-add partnership = scale up.</strong> Honya collab Sale 1 = winning insight. Replicate quarter-ly partnership.</li>
+          <li class="reco-item" data-letter="F"><strong>Skip minigame → invest UGC scout system.</strong> 2 viral hits trẻ em N3 liên tiếp = evergreen formula.</li>
+          <li class="reco-item" data-letter="G"><strong>Sale day-of-week check rule.</strong> Never sale on Sunday cho trigger-driven campaign. 26/1 (CN) -73% vs Flex 25/8 (T2).</li>
+          <li class="reco-item" data-letter="H"><strong>Cộng đồng in-app finally assign owner.</strong> 3 campaign liên tiếp KPI fail. Channel có potential cao.</li>
+        </ul>
+      </div>
+      <div class="reco-group">
+        <h3>LOCALIZATION</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="I"><strong>ID — Move main campaign sang Ramadan/Idul Fitri.</strong> Hồi giáo culture không có "JLPT urgency".</li>
+          <li class="reco-item" data-letter="J"><strong>TW — Continue meme reels strategy (validated 2x).</strong> Skip "紅包" event, focus daily meme.</li>
+          <li class="reco-item" data-letter="K"><strong>JP — Sale window 5-7 ngày, accept Admob structural decline.</strong> JP MKT focus = Transfer growth.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="recos-grid">
+      <div class="reco-group">
+        <h3>VẬN HÀNH</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="L"><strong>Booking lead time 3 tuần (mandatory).</strong> Build permanent KOC list + warm-up engagement trước event.</li>
+          <li class="reco-item" data-letter="M"><strong>Minigame execution checklist cross-page.</strong> "Page MaziiVN + group seeding quên k up bài" — recurring issue.</li>
+          <li class="reco-item" data-letter="N"><strong>Ads strategy explicit cho mỗi campaign.</strong> Internal: <em>"Paid: Ads (chưa có chiến lược)"</em>.</li>
+          <li class="reco-item" data-letter="O"><strong>Affiliate participation incentive boost.</strong> Hiện 3/N đối tác. Tier-based commission.</li>
+        </ul>
+      </div>
+      <div class="reco-group">
+        <h3>METRICS</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="P"><strong>Track sale-day-of-week impact systematically.</strong> Schedule sale theo trigger thay vì rule of thumb.</li>
+          <li class="reco-item" data-letter="Q"><strong>Honya collab attribution UTM riêng.</strong> Tách orders Honya vs regular sale.</li>
+          <li class="reco-item" data-letter="R"><strong>Brand love qualitative track.</strong> # UGC viral / quarter, sentiment scoring.</li>
+        </ul>
+      </div>
+      <div class="reco-group">
+        <h3>BRAND HEALTH</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="S"><strong>UGC scout permanent process.</strong> 1 person scout user post điểm impressive hằng tuần.</li>
+          <li class="reco-item" data-letter="T"><strong>Honya/Sensei Nihongo exclusive 12 tháng.</strong> Đảm bảo 4 partnership sale/năm.</li>
+          <li class="reco-item" data-letter="U"><strong>TW IG meme content scout team.</strong> Hire 1 social listener TW scout viral content hằng tuần.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHT CHỐT -->
+<section class="section">
+  <div class="wrap">
+    <span class="section-eyebrow">09 · Insight chốt</span>
+    <h2 class="section-title grad-text">7 insight có hành động ngay.</h2>
+    <p class="section-lede">
+      Top-line takeaways từ deep dive — sắp xếp theo impact lên decision-making cho calendar 2026.
+    </p>
+    <div class="insights">
+      <div class="insight">
+        <div class="insight-num"><span>📅</span> 01</div>
+        <h4>Trigger event có "decay window".</h4>
+        <p>T8 (3 tháng đến kỳ tiếp) → 115% KPI. T1 (5 tháng đến kỳ tiếp) → 64% KPI. Càng xa kỳ thi → urgency giảm.</p>
+        <div class="insight-therefore"><strong>→</strong> Calendar 2026: invest 2x cho T8 (Flex v2), 0.5x cho T1 (Nhả vía v3).</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🎁</span> 02</div>
+        <h4>Sale + Value-add partnership > Sale Premium alone.</h4>
+        <p>Honya collab Sale 21-22/1 = winning insight new. CR Sale 1 ~ Sale biết điểm dù không phải peak event.</p>
+        <div class="insight-therefore"><strong>→</strong> Replicate quarter-ly: Mazii × Honya / Nihongonomori / Crunchyroll.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🇯🇵</span> 03</div>
+        <h4>JP "Phase 3 ngấm chậm" pattern validated lần 2.</h4>
+        <p>Cả Flex 0825 + Nhả vía 0126 đều có Phase 3 = winner phase JP. Peak day hậu sale 3-4 ngày.</p>
+        <div class="insight-therefore"><strong>→</strong> JP sale window MANDATORY ≥5 ngày sau trigger event.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>📅</span> 04</div>
+        <h4>Sale day-of-week matter khi trigger weekend.</h4>
+        <p>Sale 26/1 (CN) = 14 đơn VN vs Sale 25/8 (T2) = 53 đơn = -73%. Trigger weekend → sale CR collapse.</p>
+        <div class="insight-therefore"><strong>→</strong> Schedule sale theo trigger, never sale on Sunday cho trigger campaign.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🇹🇼</span> 05</div>
+        <h4>TW IG Reels = stable money channel qua 2 campaign.</h4>
+        <p>Top reel 1.63M (Nhả vía) ~ 2.32M (Flex) — consistent. 8 post-camp posts gánh thêm 696K reach.</p>
+        <div class="insight-therefore"><strong>→</strong> Scale 30+ reels/tháng. Hire social listener TW scout viral.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>👶</span> 06</div>
+        <h4>UGC trẻ em prodigy = evergreen content pillar VN.</h4>
+        <p>Cậu bé 11 tuổi N3 (Flex 507K) + Bạn nhỏ 10 tuổi N3+N4 6 tháng (Nhả vía 146K) = 2 viral hits liên tiếp.</p>
+        <div class="insight-therefore"><strong>→</strong> Build UGC scout system: 1 person scout user post viral hằng tuần.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🎯</span> 07</div>
+        <h4>Booking style mới (UGC writers + KOL warmed-up) = winner.</h4>
+        <p>Mã NHAVIA 17 đơn vs MAZII 6 đơn (Flex) = +183%. Long-term relationship + content build-up trước book.</p>
+        <div class="insight-therefore"><strong>→</strong> Build permanent KOL list, warm-up engagement trước event 3 tuần.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wrap">
+    <p>📘 Báo cáo deep dive — synthesis từ 4 source data layers</p>
+    <p>Campaign masterplan xlsx (16 sheets, có same-context comparison vs JLPT Flex 0825 từ team) · Business Metrics 4 markets × 3 platforms × T1/2026 daily · Social Audited 8 page CSVs (3,080 rows → 122 campaign posts, 5.13M reach) · WebFetch verify 4 post URL chính</p>
+    <p style="margin-top: 16px;">Mazii Strategy · Q1 2026 · Researcher + BM Analyst · Same-context comparison framework với JLPT Flex T8/2025</p>
+  </div>
+</footer>
+
+</body>
+</html>

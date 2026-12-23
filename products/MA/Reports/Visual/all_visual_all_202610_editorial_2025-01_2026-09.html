@@ -1,0 +1,799 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kiểm định Admob × CR</title>
+<meta name="report-register" content="nghiep-vu">
+<meta name="theme-color" content="#FAFAF7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C0C0D" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: hero → dải số chốt → 6 chương kiểm định (mỗi chương: lead + phiếu dự báo/thực tế + chart) → việc cần quyết → giới hạn → footer. TOC dính bên trái ≥1200px. */
+:root{
+  --bg:#FAFAF7; --ink:#0A0A0A; --ink-2:#3A3935; --muted:#6B6860; --hair:#E3DFD6;
+  --accent:#1F4FB5; --accent-ink:#FFFFFF; --neg:#C2362F;
+  --mark:#BDB8AE; --mark-strong:#5E5B54; --band:rgba(31,79,181,.07);
+  --font-sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --space-xs:6px; --space-sm:12px; --space-md:24px; --space-lg:48px; --space-xl:72px; --space-2xl:96px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C0C0D; --ink:#EDEDED; --ink-2:#C9C9CC; --muted:#A1A1AA; --hair:#27272A;
+    --accent:#7EA6FF; --accent-ink:#0C0C0D; --neg:#F07A72;
+    --mark:#4C4C53; --mark-strong:#A1A1AA; --band:rgba(126,166,255,.10);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C0C0D; --ink:#EDEDED; --ink-2:#C9C9CC; --muted:#A1A1AA; --hair:#27272A;
+  --accent:#7EA6FF; --accent-ink:#0C0C0D; --neg:#F07A72;
+  --mark:#4C4C53; --mark-strong:#A1A1AA; --band:rgba(126,166,255,.10);
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-sans);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto;padding-inline:24px;padding-block:var(--space-lg) var(--space-xl)}
+.page-grid{display:grid;grid-template-columns:1fr}
+.toc-col{display:none}
+@media (min-width:1200px){
+  .wrap{padding-inline:40px}
+  .page-grid{grid-template-columns:200px minmax(0,1fr);gap:48px}
+  .toc-col{display:block}
+  .toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 48px)}
+}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.toc a{color:var(--ink-2);opacity:.72;transition:opacity .15s ease;text-decoration:none;font-size:13px;line-height:1.4;display:block;min-height:24px;touch-action:manipulation}
+.toc a:hover,.toc a[aria-current="true"]{opacity:1}
+.toc a[aria-current="true"] .n{font-weight:700}
+.toc .n{font-family:var(--font-mono);color:var(--accent);margin-right:6px}
+main{min-width:0}
+.prose{max-width:640px}
+.breakout{max-width:1120px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{font-family:var(--font-mono);font-size:12px;letter-spacing:0;text-transform:none;border:1px solid var(--hair);padding:2px 8px;border-radius:4px;color:var(--ink-2)}
+h1.hero{font-size:clamp(40px,6vw,76px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:var(--space-md) 0 var(--space-md);max-width:960px;text-wrap:balance}
+h1.hero em{font-style:normal;color:var(--accent)}
+.lead{font-size:20px;line-height:1.6;color:var(--ink-2);max-width:620px;margin:0}
+.hero-fig{display:flex;align-items:flex-end;gap:var(--space-lg);flex-wrap:wrap;margin-top:var(--space-lg);padding-bottom:var(--space-lg);border-bottom:1px solid var(--hair)}
+.hero-num{font-size:clamp(72px,9vw,124px);line-height:.92;font-weight:800;letter-spacing:-.04em;color:var(--accent)}
+.hero-cap{max-width:360px;font-size:15px;color:var(--ink-2)}
+.hero-cap b{color:var(--ink)}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin-top:var(--space-md)}
+.kpi-item{display:flex;flex-direction:column;gap:4px;padding:var(--space-sm) var(--space-md) var(--space-sm) 0;text-align:left}
+.kpi-item + .kpi-item{border-left:1px solid var(--hair);padding-left:var(--space-md)}
+@media (max-width:640px){.kpi-item + .kpi-item{border-left:0;padding-left:0;border-top:1px solid var(--hair)}}
+.kpi-value{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.kpi-label{font-size:14px;color:var(--ink-2)}
+.kpi-cmp{font-family:var(--font-mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chapter{padding-top:var(--space-2xl);scroll-margin-top:24px}
+.chapter-anchor{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.chapter-number{font-family:var(--font-mono);font-size:15px;color:var(--accent);font-weight:500}
+.chapter-em-dash{color:var(--muted)}
+.chapter-title{font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:0;text-wrap:balance}
+.chapter-lead{font-size:19px;line-height:1.6;color:var(--ink-2);margin:var(--space-sm) 0 0}
+.verdict{display:grid;grid-template-columns:1fr 1fr auto;gap:0;border-block:1px solid var(--hair);margin:var(--space-md) 0}
+.v-cell{display:flex;flex-direction:column;gap:2px;padding:var(--space-sm) var(--space-md) var(--space-sm) 0}
+.v-cell + .v-cell{padding-left:var(--space-md);border-left:1px solid var(--hair)}
+.v-k{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.v-v{font-size:15px;line-height:1.45}
+.v-stamp .v-v{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--accent);border:1.5px solid var(--accent);border-radius:6px;padding:4px 10px;align-self:flex-start;white-space:nowrap}
+@media (max-width:720px){.verdict{grid-template-columns:1fr}.v-cell + .v-cell{border-left:0;padding-left:0;border-top:1px solid var(--hair)}}
+figure{margin:var(--space-lg) 0 0;break-inside:avoid}
+.chart-title{font-size:clamp(19px,1.8vw,23px);line-height:1.3;letter-spacing:-.01em;font-weight:700;margin:0;max-width:820px;text-wrap:balance}
+.chart-sub{font-size:14px;color:var(--muted);margin:6px 0 var(--space-md);max-width:820px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ink-2);margin:0 0 var(--space-sm)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lg-accent{background:var(--accent)} .lg-gray{background:var(--mark)} .lg-pos{background:var(--mark-strong)} .lg-neg{background:var(--neg)} .lg-band{background:var(--band);outline:1px solid var(--hair)}
+.chart-box{overflow-x:auto}
+.chart-svg{width:100%;height:auto;display:block;min-width:560px;font-family:var(--font-sans)}
+.chart-svg text{font-variant-numeric:tabular-nums}
+.lbl{font-size:13px;fill:var(--ink-2)} .lbl-strong{font-size:13px;fill:var(--ink);font-weight:700}
+.num{font-family:var(--font-mono);font-size:12.5px;fill:var(--ink-2)} .num-strong{font-family:var(--font-mono);font-size:12.5px;fill:var(--ink);font-weight:500}
+.num-sm{font-family:var(--font-mono);font-size:11.5px;fill:var(--ink-2)}
+.in-bar{font-family:var(--font-mono);font-size:12px;fill:var(--accent-ink);font-weight:500}
+.tick{font-family:var(--font-mono);font-size:11px;fill:var(--muted)} .tick-xs{font-family:var(--font-mono);font-size:9.5px;fill:var(--muted)}
+.axis-lbl{font-size:12px;fill:var(--muted)}
+.note{font-size:12px;fill:var(--ink-2)} .note-strong{font-size:12px;fill:var(--ink);font-weight:700} .note-xs{font-size:9.5px;fill:var(--ink-2)}
+.grid{stroke:var(--hair);stroke-width:1} .zero{stroke:var(--mark-strong);stroke-width:1} .hair{stroke:var(--hair);stroke-width:1}
+.ref{stroke:var(--accent);stroke-width:1.5}
+.event{stroke:var(--ink-2);stroke-width:1}
+.band{fill:var(--band)}
+.pred{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 5;fill:none}
+.fit{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.m-accent{fill:var(--accent)} .m-gray{fill:var(--mark)} .m-dot{fill:var(--mark-strong)}
+.m-pos{fill:var(--mark-strong)} .m-neg{fill:var(--neg)}
+.ring{stroke:var(--bg);stroke-width:2}
+.m-line-accent{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.m-line-gray{fill:none;stroke:var(--mark-strong);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.m-line-light{fill:none;stroke:var(--mark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.foot{font-size:13px;color:var(--muted);margin-top:var(--space-sm);max-width:820px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;margin-top:var(--space-md)}
+table.t th{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:right;padding:8px 10px;border-bottom:1px solid var(--hair);white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t td{padding:8px 10px;border-bottom:1px solid var(--hair);text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.t td:first-child{font-family:var(--font-sans);font-weight:500}
+table.t tr.hl td{color:var(--accent);font-weight:500}
+.decisions{display:grid;gap:var(--space-lg);margin-top:var(--space-lg)}
+.dec{border-top:1px solid var(--hair);padding-top:var(--space-md)}
+.dec h3{font-size:clamp(19px,1.8vw,23px);margin:0 0 var(--space-sm);letter-spacing:-.01em;text-wrap:balance}
+.dec dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--space-sm) var(--space-md);margin:0}
+.dec dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.dec dd{margin:4px 0 0;font-size:15px;line-height:1.5}
+.limits{list-style:none;padding:0;margin:var(--space-md) 0 0;display:grid;gap:var(--space-sm);max-width:820px}
+.limits li{font-size:15px;color:var(--ink-2);border-bottom:1px solid var(--hair);padding-bottom:var(--space-sm)}
+.limits b{color:var(--ink);display:block;font-weight:700}
+footer.meta{margin-top:var(--space-2xl);border-top:1px solid var(--hair);padding-top:var(--space-md)}
+footer.meta dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 24px;margin:0;font-size:13px}
+footer.meta dt{color:var(--muted)} footer.meta dd{margin:0;color:var(--ink-2);word-break:break-word}
+code{font-family:var(--font-mono);font-size:.88em}
+.toggle{margin-left:auto;min-width:44px;min-height:36px;border:1px solid var(--hair);background:var(--bg);color:var(--ink);border-radius:6px;font:500 13px var(--font-sans);padding:0 14px;cursor:pointer;touch-action:manipulation;transition:transform .15s ease}
+.toggle:active{transform:scale(.97)}
+.chart-svg rect,.chart-svg circle{transition:opacity .15s ease}
+.chart-svg rect:hover,.chart-svg circle:hover{opacity:.78}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{
+  :root{--bg:#FFFFFF;--ink:#0A0A0A}
+  body{background:#FFFFFF;color:#0A0A0A}.toc-col,.toggle{display:none}.page-grid{grid-template-columns:1fr}
+  figure,table,.dec{break-inside:avoid}
+}
+
+.m-hollow{fill:var(--bg);stroke:var(--ink-2);stroke-width:1.5}
+.lg-hollow{background:var(--bg);border:1.5px solid var(--ink-2);border-radius:50%!important}
+.lg-dot{background:var(--mark-strong);border-radius:50%!important}
+.lg-line-gray{height:3px!important;background:var(--mark-strong)}
+.lg-line-accent{height:3px!important;background:var(--accent)}
+.lg-hair{height:1px!important;background:var(--ink-2)}
+.tw{overflow-x:auto}</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="page-grid">
+<aside class="toc-col" aria-label="Mục lục"><nav class="toc"><ol>
+<li><a href="#ch-01"><span class="n">01</span>Khử yếu tố người dùng</a></li>
+<li><a href="#ch-02"><span class="n">02</span>Số gốc từng ô</a></li>
+<li><a href="#ch-03"><span class="n">03</span>Giữa các ô</a></li>
+<li><a href="#ch-04"><span class="n">04</span>Gộp 8 ô</a></li>
+<li><a href="#ch-05"><span class="n">05</span>Đọc kết quả</a></li>
+</ol></nav></aside>
+<main>
+<header>
+<div class="eyebrow"><span>Báo cáo kinh doanh · Tương quan · 03/10/2026</span><span class="chip">Mazii · JP VN TW ID · iOS + Android</span><span class="chip">T1/2025–T9/2026</span><button class="toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng hoặc tối">Sáng / Tối</button></div>
+<h1 class="hero">Admob × CR, khử yếu tố người dùng: <em>7/8</em> ô cùng chiều, trung bình +0,43</h1>
+<p class="lead">Số gốc: trung bình +0,23, 4/8 ô dương. Sau khử, chỉ VN Android vượt ngưỡng 5%; gộp 8 ô sau khử tháng chung +0,15; giữa các ô vẫn không có quan hệ. Tương quan nghiêng cùng chiều nhưng chưa đủ mạnh để khẳng định.</p>
+<div class="hero-fig">
+<div class="hero-num">+0,43</div>
+<div class="hero-cap">hệ số trung bình giữa % Admob và % CR <b>so cùng kỳ</b>, 8 ô × 9 tháng T1–T9/2026, sau khi làm sạch lượt cài bất thường và kiểm soát lượt cài, MAU. Số gốc: +0,23.</div>
+</div>
+<div class="kpi-row" role="list">
+<div class="kpi-item" role="listitem"><span class="kpi-value">7/8</span><span class="kpi-label">Ô có hệ số dương sau khử</span><span class="kpi-cmp">số gốc: 4/8</span></div>
+<div class="kpi-item" role="listitem"><span class="kpi-value">1/8</span><span class="kpi-label">Ô vượt ngưỡng 5% sau khử</span><span class="kpi-cmp">VN Android +0,94</span></div>
+<div class="kpi-item" role="listitem"><span class="kpi-value">+0,15</span><span class="kpi-label">Gộp 8 ô, khử theo ô và tháng</span><span class="kpi-cmp">p≈0,19 · số gốc −0,11</span></div>
+</div>
+</header>
+
+<section class="chapter" id="ch-01">
+<div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Khử yếu tố người dùng: hệ số trung bình +0,23 → +0,43, 7/8 ô dương</h2></div>
+<p class="chapter-lead prose">CR dùng lượt cài làm mẫu số, nên đổi theo lượng cài chứ không chỉ theo hành vi mua. Ba lớp khử áp lần lượt: làm sạch lượt cài bất thường, đổi mẫu số sang MAU, kiểm soát lượt cài và MAU bằng tương quan riêng phần.</p>
+<div class="verdict"><div class="v-cell"><span class="v-k">Trung bình 8 ô: gốc → lớp 3</span><span class="v-v">+0,23 → +0,43</span></div><div class="v-cell"><span class="v-k">Vượt ngưỡng 5% sau khử</span><span class="v-v">1/8 ô (VN Android)</span></div><div class="v-cell v-stamp"><span class="v-k">Đọc</span><span class="v-v">Cùng chiều, vẫn yếu</span></div></div>
+<figure class="breakout">
+<h3 class="chart-title" id="c0t">Sau khử yếu tố người dùng: 7/8 ô có hệ số dương, cả 2 ô JP chuyển sang dương</h3>
+<p class="chart-sub" id="c0d">Tương quan giữa log % Admob và log % CR so cùng kỳ, T1–T9/2026 · lớp 1: trừ lượt cài bất thường · lớp 2: CR = số đơn / MAU · lớp 3: tương quan riêng phần, kiểm soát lượt cài và MAU · Nguồn: BusMetrics, Product Performance, số đến ngày 30/09/2026</p>
+<div class="legend"><span><i class="lg-hollow"></i>Số gốc</span><span><i class="lg-dot"></i>Lớp 1, lớp 2</span><span><i class="lg-accent"></i>Lớp 3</span><span><i class="lg-band"></i>Lớp 3 qua 4 cách tính</span></div>
+<div class="chart-box"><svg viewBox="0 0 760 348" role="img" aria-labelledby="c0t c0d" class="chart-svg">
+<line x1="112.0" x2="112.0" y1="26" y2="324" class="grid"/>
+<line x1="244.0" x2="244.0" y1="26" y2="324" class="grid"/>
+<line x1="508.0" x2="508.0" y1="26" y2="324" class="grid"/>
+<line x1="640.0" x2="640.0" y1="26" y2="324" class="grid"/>
+<text x="112.0" y="340" text-anchor="middle" class="tick">−1,00</text>
+<text x="244.0" y="340" text-anchor="middle" class="tick">−0,50</text>
+<text x="376.0" y="340" text-anchor="middle" class="tick">0</text>
+<text x="508.0" y="340" text-anchor="middle" class="tick">+0,50</text>
+<text x="640.0" y="340" text-anchor="middle" class="tick">+1,00</text>
+<line x1="376.0" x2="376.0" y1="26" y2="324" class="zero"/>
+<line x1="575.2" x2="575.2" y1="26" y2="324" class="pred"/>
+<text x="575.2" y="18" text-anchor="middle" class="note">ngưỡng 5% lớp 3: +0,75</text>
+<text x="654" y="18" class="note">gốc → lớp 3</text>
+<text x="98" y="48" text-anchor="end" class="lbl">VN Android</text>
+<rect x="585.5" y="37" width="38.2" height="14" rx="3" class="band"><title>VN Android: lớp 3 qua 4 cách tính +0,79 đến +0,94</title></rect>
+<line x1="584.0" x2="623.7" y1="44" y2="44" class="m-line-light"/>
+<circle cx="584.0" cy="44" r="3" class="m-dot"><title>VN Android lớp 1 · làm sạch lượt cài: +0,79</title></circle>
+<circle cx="605.0" cy="44" r="3" class="m-dot"><title>VN Android lớp 2 · CR trên MAU: +0,87</title></circle>
+<circle cx="584.0" cy="44" r="4.5" class="m-hollow"><title>VN Android gốc: +0,79</title></circle>
+<circle cx="623.7" cy="44" r="6" class="m-accent ring"><title>VN Android lớp 3 · kiểm soát lượt cài và MAU: +0,94</title></circle>
+<text x="654" y="49" class="num">+0,79 → +0,94</text>
+<text x="98" y="84" text-anchor="end" class="lbl">ID iOS</text>
+<rect x="473.9" y="73" width="90.9" height="14" rx="3" class="band"><title>ID iOS: lớp 3 qua 4 cách tính +0,37 đến +0,71</title></rect>
+<line x1="535.2" x2="564.8" y1="80" y2="80" class="m-line-light"/>
+<circle cx="535.2" cy="80" r="3" class="m-dot"><title>ID iOS lớp 1 · làm sạch lượt cài: +0,60</title></circle>
+<circle cx="508.0" cy="80" r="3" class="m-dot"><title>ID iOS lớp 2 · CR trên MAU: +0,50</title></circle>
+<circle cx="535.2" cy="80" r="4.5" class="m-hollow"><title>ID iOS gốc: +0,60</title></circle>
+<circle cx="564.8" cy="80" r="6" class="m-accent ring"><title>ID iOS lớp 3 · kiểm soát lượt cài và MAU: +0,71</title></circle>
+<text x="654" y="85" class="num">+0,60 → +0,71</text>
+<text x="98" y="120" text-anchor="end" class="lbl">JP Android</text>
+<rect x="474.7" y="109" width="85.0" height="14" rx="3" class="band"><title>JP Android: lớp 3 qua 4 cách tính +0,37 đến +0,70</title></rect>
+<line x1="296.0" x2="556.0" y1="116" y2="116" class="m-line-light"/>
+<circle cx="296.0" cy="116" r="3" class="m-dot"><title>JP Android lớp 1 · làm sạch lượt cài: −0,30</title></circle>
+<circle cx="338.6" cy="116" r="3" class="m-dot"><title>JP Android lớp 2 · CR trên MAU: −0,14</title></circle>
+<circle cx="296.0" cy="116" r="4.5" class="m-hollow"><title>JP Android gốc: −0,30</title></circle>
+<circle cx="556.0" cy="116" r="6" class="m-accent ring"><title>JP Android lớp 3 · kiểm soát lượt cài và MAU: +0,68</title></circle>
+<text x="654" y="121" class="num-strong">−0,30 → +0,68</text>
+<text x="98" y="156" text-anchor="end" class="lbl">ID Android</text>
+<rect x="268.5" y="145" width="360.8" height="14" rx="3" class="band"><title>ID Android: lớp 3 qua 4 cách tính −0,41 đến +0,96</title></rect>
+<line x1="539.7" x2="536.0" y1="152" y2="152" class="m-line-light"/>
+<circle cx="539.7" cy="152" r="3" class="m-dot"><title>ID Android lớp 1 · làm sạch lượt cài: +0,62</title></circle>
+<circle cx="552.7" cy="152" r="3" class="m-dot"><title>ID Android lớp 2 · CR trên MAU: +0,67</title></circle>
+<circle cx="539.7" cy="152" r="4.5" class="m-hollow"><title>ID Android gốc: +0,62</title></circle>
+<circle cx="536.0" cy="152" r="6" class="m-accent ring"><title>ID Android lớp 3 · kiểm soát lượt cài và MAU: +0,61</title></circle>
+<text x="654" y="157" class="num">+0,62 → +0,61</text>
+<text x="98" y="192" text-anchor="end" class="lbl">TW Android</text>
+<rect x="275.5" y="181" width="226.8" height="14" rx="3" class="band"><title>TW Android: lớp 3 qua 4 cách tính −0,38 đến +0,48</title></rect>
+<line x1="534.2" x2="495.7" y1="188" y2="188" class="m-line-light"/>
+<circle cx="534.2" cy="188" r="3" class="m-dot"><title>TW Android lớp 1 · làm sạch lượt cài: +0,60</title></circle>
+<circle cx="485.3" cy="188" r="3" class="m-dot"><title>TW Android lớp 2 · CR trên MAU: +0,41</title></circle>
+<circle cx="534.2" cy="188" r="4.5" class="m-hollow"><title>TW Android gốc: +0,60</title></circle>
+<circle cx="495.7" cy="188" r="6" class="m-accent ring"><title>TW Android lớp 3 · kiểm soát lượt cài và MAU: +0,45</title></circle>
+<text x="654" y="193" class="num">+0,60 → +0,45</text>
+<text x="98" y="228" text-anchor="end" class="lbl">TW iOS</text>
+<rect x="382.3" y="217" width="36.9" height="14" rx="3" class="band"><title>TW iOS: lớp 3 qua 4 cách tính +0,02 đến +0,16</title></rect>
+<line x1="352.4" x2="406.7" y1="224" y2="224" class="m-line-light"/>
+<circle cx="352.4" cy="224" r="3" class="m-dot"><title>TW iOS lớp 1 · làm sạch lượt cài: −0,09</title></circle>
+<circle cx="425.6" cy="224" r="3" class="m-dot"><title>TW iOS lớp 2 · CR trên MAU: +0,19</title></circle>
+<circle cx="352.4" cy="224" r="4.5" class="m-hollow"><title>TW iOS gốc: −0,09</title></circle>
+<circle cx="406.7" cy="224" r="6" class="m-accent ring"><title>TW iOS lớp 3 · kiểm soát lượt cài và MAU: +0,12</title></circle>
+<text x="654" y="229" class="num">−0,09 → +0,12</text>
+<text x="98" y="264" text-anchor="end" class="lbl">JP iOS</text>
+<rect x="389.4" y="253" width="88.6" height="14" rx="3" class="band"><title>JP iOS: lớp 3 qua 4 cách tính +0,05 đến +0,39</title></rect>
+<line x1="277.7" x2="404.0" y1="260" y2="260" class="m-line-light"/>
+<circle cx="407.7" cy="260" r="3" class="m-dot"><title>JP iOS lớp 1 · làm sạch lượt cài: +0,12</title></circle>
+<circle cx="425.6" cy="260" r="3" class="m-dot"><title>JP iOS lớp 2 · CR trên MAU: +0,19</title></circle>
+<circle cx="277.7" cy="260" r="4.5" class="m-hollow"><title>JP iOS gốc: −0,37</title></circle>
+<circle cx="404.0" cy="260" r="6" class="m-accent ring"><title>JP iOS lớp 3 · kiểm soát lượt cài và MAU: +0,11</title></circle>
+<text x="654" y="265" class="num-strong">−0,37 → +0,11</text>
+<text x="98" y="300" text-anchor="end" class="lbl">VN iOS</text>
+<rect x="294.8" y="289" width="224.2" height="14" rx="3" class="band"><title>VN iOS: lớp 3 qua 4 cách tính −0,31 đến +0,54</title></rect>
+<line x1="364.3" x2="324.9" y1="296" y2="296" class="m-line-light"/>
+<circle cx="364.3" cy="296" r="3" class="m-dot"><title>VN iOS lớp 1 · làm sạch lượt cài: −0,04</title></circle>
+<circle cx="409.3" cy="296" r="3" class="m-dot"><title>VN iOS lớp 2 · CR trên MAU: +0,13</title></circle>
+<circle cx="364.3" cy="296" r="4.5" class="m-hollow"><title>VN iOS gốc: −0,04</title></circle>
+<circle cx="324.9" cy="296" r="6" class="m-accent ring"><title>VN iOS lớp 3 · kiểm soát lượt cài và MAU: −0,19</title></circle>
+<text x="654" y="301" class="num">−0,04 → −0,19</text>
+</svg></div>
+<div class="tw"><table class="t" aria-label="Hệ số từng ô qua 3 lớp khử">
+<thead><tr><th>Ô</th><th>Gốc</th><th>Lớp 1</th><th>Lớp 2</th><th>Lớp 3</th><th>Lớp 3 qua 4 cách tính</th><th>Dương · vượt ngưỡng</th></tr></thead>
+<tbody><tr><td>VN Android</td><td>+0,79</td><td>+0,79</td><td>+0,87</td><td>+0,94</td><td>+0,79 đến +0,94</td><td>4/4 · 2/4</td></tr>
+<tr><td>ID iOS</td><td>+0,60</td><td>+0,60</td><td>+0,50</td><td>+0,71</td><td>+0,37 đến +0,71</td><td>4/4 · 0/4</td></tr>
+<tr><td>JP Android</td><td>−0,30</td><td>−0,30</td><td>−0,14</td><td>+0,68</td><td>+0,37 đến +0,70</td><td>4/4 · 0/4</td></tr>
+<tr><td>ID Android</td><td>+0,62</td><td>+0,62</td><td>+0,67</td><td>+0,61</td><td>−0,41 đến +0,96</td><td>2/4 · 1/4</td></tr>
+<tr><td>TW Android</td><td>+0,60</td><td>+0,60</td><td>+0,41</td><td>+0,45</td><td>−0,38 đến +0,48</td><td>3/4 · 0/4</td></tr>
+<tr><td>TW iOS</td><td>−0,09</td><td>−0,09</td><td>+0,19</td><td>+0,12</td><td>+0,02 đến +0,16</td><td>4/4 · 0/4</td></tr>
+<tr><td>JP iOS</td><td>−0,37</td><td>+0,12</td><td>+0,19</td><td>+0,11</td><td>+0,05 đến +0,39</td><td>4/4 · 0/4</td></tr>
+<tr><td>VN iOS</td><td>−0,04</td><td>−0,04</td><td>+0,13</td><td>−0,19</td><td>−0,31 đến +0,54</td><td>2/4 · 0/4</td></tr><tr><td><b>Trung bình · số ô dương</b></td><td>+0,23 · 4/8</td><td>+0,29 · 5/8</td><td>+0,35 · 7/8</td><td>+0,43 · 7/8</td><td></td><td></td></tr></tbody></table></div>
+<p class="foot">4 cách tính của lớp 3: gốc, khử xu hướng, biến động liền kỳ, bỏ T1–T2; ngưỡng 5%: 0,75 · 0,81 · 0,81 · 0,88. 5/8 ô dương ở cả 4 cách (số gốc: 2/8 ô dương ở cả 5 cách). Kiểm tra dấu 7/8 ô dương: p≈0,07 hai phía; lớp 2 và lớp 3 là lựa chọn phương pháp nên p này lạc quan.</p>
+</figure>
+<figure class="breakout">
+<h3 class="chart-title" id="c0bt">JP iOS: CR T3/2026 cùng kỳ +9% thành −42% sau khi trừ lượt cài hàng loạt</h3>
+<p class="chart-sub" id="c0bd">% so cùng tháng 2025 · JP iOS trừ 10.176 lượt cài ngày 04/03/2025 và 730 lượt ngày 13/02/2026 (lượt cài mới tự nhiên gấp 48,8 và 5,9 lần trung vị) · JP Android: lượt cài và CR (đã làm sạch) cùng kỳ · Nguồn: BusMetrics, số đến ngày 30/09/2026</p>
+<div class="legend"><span><i class="lg-line-accent"></i>CR so cùng kỳ (đã làm sạch)</span><span><i class="lg-line-gray"></i>JP iOS: CR gốc · JP Android: lượt cài so cùng kỳ</span></div>
+<div class="chart-box"><svg viewBox="0 0 760 230" role="img" aria-labelledby="c0bt c0bd" class="chart-svg">
+<text x="0" y="14" class="lbl-strong">JP iOS</text>
+<line x1="44" x2="350" y1="178.3" y2="178.3" class="grid"/>
+<text x="38" y="182.3" text-anchor="end" class="tick-xs">−50%</text>
+<line x1="44" x2="350" y1="119.7" y2="119.7" class="zero"/>
+<text x="38" y="123.7" text-anchor="end" class="tick-xs">+0%</text>
+<line x1="44" x2="350" y1="61.1" y2="61.1" class="grid"/>
+<text x="38" y="65.1" text-anchor="end" class="tick-xs">+50%</text>
+<path d="M44.0,77.4 L82.2,144.2 L120.5,109.4 L158.8,140.2 L197.0,147.4 L235.2,145.1 L273.5,123.4 L311.8,126.7 L350.0,99.3" class="m-line-light"/>
+<circle cx="44.0" cy="77.4" r="2.2" class="m-gray"><title>JP iOS T1/2026 · CR gốc: +36% so cùng kỳ</title></circle>
+<circle cx="82.2" cy="144.2" r="2.2" class="m-gray"><title>JP iOS T2/2026 · CR gốc: −21% so cùng kỳ</title></circle>
+<circle cx="120.5" cy="109.4" r="2.2" class="m-gray"><title>JP iOS T3/2026 · CR gốc: +9% so cùng kỳ</title></circle>
+<circle cx="158.8" cy="140.2" r="2.2" class="m-gray"><title>JP iOS T4/2026 · CR gốc: −17% so cùng kỳ</title></circle>
+<circle cx="197.0" cy="147.4" r="2.2" class="m-gray"><title>JP iOS T5/2026 · CR gốc: −24% so cùng kỳ</title></circle>
+<circle cx="235.2" cy="145.1" r="2.2" class="m-gray"><title>JP iOS T6/2026 · CR gốc: −22% so cùng kỳ</title></circle>
+<circle cx="273.5" cy="123.4" r="2.2" class="m-gray"><title>JP iOS T7/2026 · CR gốc: −3% so cùng kỳ</title></circle>
+<circle cx="311.8" cy="126.7" r="2.2" class="m-gray"><title>JP iOS T8/2026 · CR gốc: −6% so cùng kỳ</title></circle>
+<circle cx="350.0" cy="99.3" r="2.2" class="m-gray"><title>JP iOS T9/2026 · CR gốc: +17% so cùng kỳ</title></circle>
+<path d="M44.0,77.4 L82.2,138.0 L120.5,169.5 L158.8,140.2 L197.0,147.4 L235.2,145.1 L273.5,123.4 L311.8,126.7 L350.0,99.3" class="m-line-accent"/>
+<circle cx="44.0" cy="77.4" r="3" class="m-accent"><title>JP iOS T1/2026 · CR làm sạch lượt cài: +36% so cùng kỳ</title></circle>
+<circle cx="82.2" cy="138.0" r="3" class="m-accent"><title>JP iOS T2/2026 · CR làm sạch lượt cài: −16% so cùng kỳ</title></circle>
+<circle cx="120.5" cy="169.5" r="3" class="m-accent"><title>JP iOS T3/2026 · CR làm sạch lượt cài: −42% so cùng kỳ</title></circle>
+<circle cx="158.8" cy="140.2" r="3" class="m-accent"><title>JP iOS T4/2026 · CR làm sạch lượt cài: −17% so cùng kỳ</title></circle>
+<circle cx="197.0" cy="147.4" r="3" class="m-accent"><title>JP iOS T5/2026 · CR làm sạch lượt cài: −24% so cùng kỳ</title></circle>
+<circle cx="235.2" cy="145.1" r="3" class="m-accent"><title>JP iOS T6/2026 · CR làm sạch lượt cài: −22% so cùng kỳ</title></circle>
+<circle cx="273.5" cy="123.4" r="3" class="m-accent"><title>JP iOS T7/2026 · CR làm sạch lượt cài: −3% so cùng kỳ</title></circle>
+<circle cx="311.8" cy="126.7" r="3" class="m-accent"><title>JP iOS T8/2026 · CR làm sạch lượt cài: −6% so cùng kỳ</title></circle>
+<circle cx="350.0" cy="99.3" r="3" class="m-accent"><title>JP iOS T9/2026 · CR làm sạch lượt cài: +17% so cùng kỳ</title></circle>
+<text x="44.0" y="206" text-anchor="middle" class="tick-xs">T1</text>
+<text x="120.5" y="206" text-anchor="middle" class="tick-xs">T3</text>
+<text x="197.0" y="206" text-anchor="middle" class="tick-xs">T5</text>
+<text x="350.0" y="206" text-anchor="middle" class="tick-xs">T9</text>
+<text x="128.5" y="101.4" class="note">T3 gốc +9%</text>
+<text x="128.5" y="183.5" class="note-strong">làm sạch −42%</text>
+<text x="400" y="14" class="lbl-strong">JP Android</text>
+<line x1="444" x2="750" y1="178.3" y2="178.3" class="grid"/>
+<text x="438" y="182.3" text-anchor="end" class="tick-xs">−50%</text>
+<line x1="444" x2="750" y1="119.7" y2="119.7" class="zero"/>
+<text x="438" y="123.7" text-anchor="end" class="tick-xs">+0%</text>
+<line x1="444" x2="750" y1="61.1" y2="61.1" class="grid"/>
+<text x="438" y="65.1" text-anchor="end" class="tick-xs">+50%</text>
+<path d="M444.0,126.9 L482.2,135.3 L520.5,152.8 L558.8,173.6 L597.0,178.2 L635.2,169.0 L673.5,165.5 L711.8,157.1 L750.0,171.9" class="m-line-light"/>
+<circle cx="444.0" cy="126.9" r="2.2" class="m-gray"><title>JP Android T1/2026 · Lượt cài: −6% so cùng kỳ</title></circle>
+<circle cx="482.2" cy="135.3" r="2.2" class="m-gray"><title>JP Android T2/2026 · Lượt cài: −13% so cùng kỳ</title></circle>
+<circle cx="520.5" cy="152.8" r="2.2" class="m-gray"><title>JP Android T3/2026 · Lượt cài: −28% so cùng kỳ</title></circle>
+<circle cx="558.8" cy="173.6" r="2.2" class="m-gray"><title>JP Android T4/2026 · Lượt cài: −46% so cùng kỳ</title></circle>
+<circle cx="597.0" cy="178.2" r="2.2" class="m-gray"><title>JP Android T5/2026 · Lượt cài: −50% so cùng kỳ</title></circle>
+<circle cx="635.2" cy="169.0" r="2.2" class="m-gray"><title>JP Android T6/2026 · Lượt cài: −42% so cùng kỳ</title></circle>
+<circle cx="673.5" cy="165.5" r="2.2" class="m-gray"><title>JP Android T7/2026 · Lượt cài: −39% so cùng kỳ</title></circle>
+<circle cx="711.8" cy="157.1" r="2.2" class="m-gray"><title>JP Android T8/2026 · Lượt cài: −32% so cùng kỳ</title></circle>
+<circle cx="750.0" cy="171.9" r="2.2" class="m-gray"><title>JP Android T9/2026 · Lượt cài: −45% so cùng kỳ</title></circle>
+<path d="M444.0,109.9 L482.2,149.0 L520.5,149.2 L558.8,104.9 L597.0,83.9 L635.2,72.1 L673.5,65.1 L711.8,120.5 L750.0,96.0" class="m-line-accent"/>
+<circle cx="444.0" cy="109.9" r="3" class="m-accent"><title>JP Android T1/2026 · CR: +8% so cùng kỳ</title></circle>
+<circle cx="482.2" cy="149.0" r="3" class="m-accent"><title>JP Android T2/2026 · CR: −25% so cùng kỳ</title></circle>
+<circle cx="520.5" cy="149.2" r="3" class="m-accent"><title>JP Android T3/2026 · CR: −25% so cùng kỳ</title></circle>
+<circle cx="558.8" cy="104.9" r="3" class="m-accent"><title>JP Android T4/2026 · CR: +13% so cùng kỳ</title></circle>
+<circle cx="597.0" cy="83.9" r="3" class="m-accent"><title>JP Android T5/2026 · CR: +31% so cùng kỳ</title></circle>
+<circle cx="635.2" cy="72.1" r="3" class="m-accent"><title>JP Android T6/2026 · CR: +41% so cùng kỳ</title></circle>
+<circle cx="673.5" cy="65.1" r="3" class="m-accent"><title>JP Android T7/2026 · CR: +47% so cùng kỳ</title></circle>
+<circle cx="711.8" cy="120.5" r="3" class="m-accent"><title>JP Android T8/2026 · CR: −1% so cùng kỳ</title></circle>
+<circle cx="750.0" cy="96.0" r="3" class="m-accent"><title>JP Android T9/2026 · CR: +20% so cùng kỳ</title></circle>
+<text x="444.0" y="206" text-anchor="middle" class="tick-xs">T1</text>
+<text x="520.5" y="206" text-anchor="middle" class="tick-xs">T3</text>
+<text x="597.0" y="206" text-anchor="middle" class="tick-xs">T5</text>
+<text x="750.0" y="206" text-anchor="middle" class="tick-xs">T9</text>
+</svg></div>
+<div class="tw"><table class="t" aria-label="Nhiễu người dùng ở JP">
+<thead><tr><th></th><th>JP iOS</th><th>JP Android</th></tr></thead>
+<tbody>
+<tr><td>Nguồn nhiễu</td><td>2 ngày lượt cài hàng loạt</td><td>Lượt cài −6% đến −50% cùng kỳ, số đơn không đi theo</td></tr>
+<tr><td>Phương sai CR cùng kỳ do lượt cài</td><td>~0%</td><td>~55%</td></tr>
+<tr><td>Admob ↔ MAU cùng kỳ</td><td>−0,03</td><td>+0,89</td></tr>
+<tr><td>Admob × CR: gốc → lớp 1 → lớp 2 → lớp 3</td><td>−0,37 → +0,12 → +0,19 → +0,11</td><td>−0,30 → −0,30 → −0,14 → +0,68</td></tr>
+</tbody></table></div>
+<p class="foot">JP Android cho −0,14 ở lớp 2 vì số đơn gần như không co giãn theo MAU (+0,12) còn Admob co giãn +2,63 theo MAU: chia số đơn cho MAU lại đưa nhiễu MAU vào CR. Với ô này, lớp 3 là phép khử phù hợp hơn.</p>
+</figure>
+<div class="tw"><table class="t" aria-label="Gộp 8 ô sau khử">
+<thead><tr><th>Gộp 8 ô (n=72)</th><th>Khử theo ô</th><th>Khử theo ô và tháng</th></tr></thead>
+<tbody>
+<tr><td>Gốc</td><td>+0,24</td><td>−0,11</td></tr>
+<tr><td>Lớp 1 · làm sạch lượt cài</td><td>+0,27</td><td>−0,06</td></tr>
+<tr><td>Lớp 2 · CR trên MAU</td><td>+0,33</td><td>+0,07</td></tr>
+<tr><td>Lớp 3 · kiểm soát lượt cài, MAU, tỉ lệ cài lại, tỉ lệ tự nhiên</td><td>+0,21</td><td>+0,15</td></tr>
+</tbody></table></div>
+<p class="foot">Giữa 8 ô sau khử vẫn không thấy quan hệ: lớp 3 cho −0,53 đến −0,06 theo 4 cửa sổ.</p>
+</section>
+
+<section class="chapter" id="ch-02">
+<div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Số gốc từng ô: hệ số đổi dấu theo cách tính ở 5/8 ô</h2></div>
+<p class="chapter-lead prose">Số gốc, chưa khử yếu tố người dùng. Mỗi ô có 9 tháng 2026, mỗi tháng so cùng tháng 2025; hệ số tính theo 5 cách, một tương quan bền phải giữ dấu và vượt ngưỡng ở cả 5.</p>
+<div class="verdict"><div class="v-cell"><span class="v-k">Hệ số gốc, trung bình 8 ô</span><span class="v-v">+0,23 · 4 dương / 4 âm</span></div><div class="v-cell"><span class="v-k">Vượt ngưỡng ở cả 5 cách</span><span class="v-v">0/8 ô</span></div><div class="v-cell v-stamp"><span class="v-k">Đọc</span><span class="v-v">Yếu, không bền</span></div></div>
+<figure class="breakout">
+<h3 class="chart-title" id="c1t">Hệ số Admob × CR cùng kỳ theo 5 cách tính: 0/8 ô vượt ngưỡng ở cả 5</h3>
+<p class="chart-sub" id="c1d">Tương quan Pearson giữa log % Admob và log % CR so cùng kỳ, T1–T9/2026, từng ô · cột phải: số cách cho hệ số dương · số cách vượt ngưỡng 5% · Nguồn: BusMetrics, số đến ngày 30/09/2026</p>
+<div class="legend"><span><i class="lg-accent"></i>Hệ số gốc</span><span><i class="lg-hair"></i>Khoảng tin cậy 95% của hệ số gốc</span><span><i class="lg-hollow"></i>4 cách khác: khử xu hướng, biến động liền kỳ, bỏ T1–T2, kiểm soát User tổng</span></div>
+<div class="chart-box"><svg viewBox="0 0 760 348" role="img" aria-labelledby="c1t c1d" class="chart-svg">
+<text x="112.0" y="340" text-anchor="middle" class="tick">−1,00</text>
+<line x1="112.0" x2="112.0" y1="26" y2="324" class="grid"/>
+<text x="236.5" y="340" text-anchor="middle" class="tick">−0,50</text>
+<line x1="236.5" x2="236.5" y1="26" y2="324" class="grid"/>
+<text x="361.0" y="340" text-anchor="middle" class="tick">0</text>
+<text x="485.5" y="340" text-anchor="middle" class="tick">+0,50</text>
+<line x1="485.5" x2="485.5" y1="26" y2="324" class="grid"/>
+<text x="610.0" y="340" text-anchor="middle" class="tick">+1,00</text>
+<line x1="610.0" x2="610.0" y1="26" y2="324" class="grid"/>
+<line x1="361.0" x2="361.0" y1="26" y2="324" class="zero"/>
+<line x1="195.1" x2="195.1" y1="26" y2="324" class="pred"/>
+<line x1="526.9" x2="526.9" y1="26" y2="324" class="pred"/>
+<text x="530.9" y="18" text-anchor="middle" class="note">ngưỡng 5%: ±0,67</text>
+<text x="624" y="18" class="note">dương · vượt ngưỡng</text>
+<text x="98" y="48" text-anchor="end" class="lbl">VN Android</text>
+<line x1="425.6" x2="598.3" y1="44" y2="44" class="hair"><title>VN Android: khoảng tin cậy 95% của hệ số gốc +0,26 đến +0,95</title></line>
+<circle cx="430.7" cy="44" r="4.5" class="m-hollow"><title>VN Android · Khử xu hướng: +0,28 (ngưỡng ±0,71)</title></circle>
+<circle cx="371.4" cy="44" r="4.5" class="m-hollow"><title>VN Android · Biến động liền kỳ: +0,04 (ngưỡng ±0,71)</title></circle>
+<circle cx="601.5" cy="44" r="4.5" class="m-hollow"><title>VN Android · Bỏ T1–T2: +0,97 (ngưỡng ±0,75)</title></circle>
+<circle cx="567.8" cy="44" r="4.5" class="m-hollow"><title>VN Android · Kiểm soát User tổng: +0,83 (ngưỡng ±0,71)</title></circle>
+<circle cx="557.1" cy="44" r="6" class="m-accent ring"><title>VN Android · gốc: +0,79, khoảng tin cậy +0,26 đến +0,95</title></circle>
+<text x="624" y="49" class="num-strong">5/5 · 3/5</text>
+<text x="98" y="84" text-anchor="end" class="lbl">ID Android</text>
+<line x1="342.4" x2="587.5" y1="80" y2="80" class="hair"><title>ID Android: khoảng tin cậy 95% của hệ số gốc −0,07 đến +0,91</title></line>
+<circle cx="265.3" cy="80" r="4.5" class="m-hollow"><title>ID Android · Khử xu hướng: −0,38 (ngưỡng ±0,71)</title></circle>
+<circle cx="280.9" cy="80" r="4.5" class="m-hollow"><title>ID Android · Biến động liền kỳ: −0,32 (ngưỡng ±0,71)</title></circle>
+<circle cx="458.9" cy="80" r="4.5" class="m-hollow"><title>ID Android · Bỏ T1–T2: +0,39 (ngưỡng ±0,75)</title></circle>
+<circle cx="539.0" cy="80" r="4.5" class="m-hollow"><title>ID Android · Kiểm soát User tổng: +0,71 (ngưỡng ±0,71)</title></circle>
+<circle cx="515.4" cy="80" r="6" class="m-accent ring"><title>ID Android · gốc: +0,62, khoảng tin cậy −0,07 đến +0,91</title></circle>
+<text x="624" y="85" class="num">3/5 · 1/5</text>
+<text x="98" y="120" text-anchor="end" class="lbl">ID iOS</text>
+<line x1="335.7" x2="586.3" y1="116" y2="116" class="hair"><title>ID iOS: khoảng tin cậy 95% của hệ số gốc −0,10 đến +0,90</title></line>
+<circle cx="412.7" cy="116" r="4.5" class="m-hollow"><title>ID iOS · Khử xu hướng: +0,21 (ngưỡng ±0,71)</title></circle>
+<circle cx="384.7" cy="116" r="4.5" class="m-hollow"><title>ID iOS · Biến động liền kỳ: +0,09 (ngưỡng ±0,71)</title></circle>
+<circle cx="457.4" cy="116" r="4.5" class="m-hollow"><title>ID iOS · Bỏ T1–T2: +0,39 (ngưỡng ±0,75)</title></circle>
+<circle cx="530.4" cy="116" r="4.5" class="m-hollow"><title>ID iOS · Kiểm soát User tổng: +0,68 (ngưỡng ±0,71)</title></circle>
+<circle cx="511.2" cy="116" r="6" class="m-accent ring"><title>ID iOS · gốc: +0,60, khoảng tin cậy −0,10 đến +0,90</title></circle>
+<text x="624" y="121" class="num-strong">5/5 · 0/5</text>
+<text x="98" y="156" text-anchor="end" class="lbl">TW Android</text>
+<line x1="334.1" x2="586.0" y1="152" y2="152" class="hair"><title>TW Android: khoảng tin cậy 95% của hệ số gốc −0,11 đến +0,90</title></line>
+<circle cx="409.1" cy="152" r="4.5" class="m-hollow"><title>TW Android · Khử xu hướng: +0,19 (ngưỡng ±0,71)</title></circle>
+<circle cx="333.7" cy="152" r="4.5" class="m-hollow"><title>TW Android · Biến động liền kỳ: −0,11 (ngưỡng ±0,71)</title></circle>
+<circle cx="507.0" cy="152" r="4.5" class="m-hollow"><title>TW Android · Bỏ T1–T2: +0,59 (ngưỡng ±0,75)</title></circle>
+<circle cx="479.1" cy="152" r="4.5" class="m-hollow"><title>TW Android · Kiểm soát User tổng: +0,47 (ngưỡng ±0,71)</title></circle>
+<circle cx="510.2" cy="152" r="6" class="m-accent ring"><title>TW Android · gốc: +0,60, khoảng tin cậy −0,11 đến +0,90</title></circle>
+<text x="624" y="157" class="num">4/5 · 0/5</text>
+<text x="98" y="192" text-anchor="end" class="lbl">VN iOS</text>
+<line x1="189.6" x2="520.0" y1="188" y2="188" class="hair"><title>VN iOS: khoảng tin cậy 95% của hệ số gốc −0,69 đến +0,64</title></line>
+<circle cx="309.1" cy="188" r="4.5" class="m-hollow"><title>VN iOS · Khử xu hướng: −0,21 (ngưỡng ±0,71)</title></circle>
+<circle cx="340.0" cy="188" r="4.5" class="m-hollow"><title>VN iOS · Biến động liền kỳ: −0,08 (ngưỡng ±0,71)</title></circle>
+<circle cx="505.5" cy="188" r="4.5" class="m-hollow"><title>VN iOS · Bỏ T1–T2: +0,58 (ngưỡng ±0,75)</title></circle>
+<circle cx="326.0" cy="188" r="4.5" class="m-hollow"><title>VN iOS · Kiểm soát User tổng: −0,14 (ngưỡng ±0,71)</title></circle>
+<circle cx="350.0" cy="188" r="6" class="m-accent ring"><title>VN iOS · gốc: −0,04, khoảng tin cậy −0,69 đến +0,64</title></circle>
+<text x="624" y="193" class="num">1/5 · 0/5</text>
+<text x="98" y="228" text-anchor="end" class="lbl">TW iOS</text>
+<line x1="183.9" x2="513.1" y1="224" y2="224" class="hair"><title>TW iOS: khoảng tin cậy 95% của hệ số gốc −0,71 đến +0,61</title></line>
+<circle cx="342.6" cy="224" r="4.5" class="m-hollow"><title>TW iOS · Khử xu hướng: −0,07 (ngưỡng ±0,71)</title></circle>
+<circle cx="342.5" cy="224" r="4.5" class="m-hollow"><title>TW iOS · Biến động liền kỳ: −0,07 (ngưỡng ±0,71)</title></circle>
+<circle cx="360.0" cy="224" r="4.5" class="m-hollow"><title>TW iOS · Bỏ T1–T2: 0,00 (ngưỡng ±0,75)</title></circle>
+<circle cx="371.3" cy="224" r="4.5" class="m-hollow"><title>TW iOS · Kiểm soát User tổng: +0,04 (ngưỡng ±0,71)</title></circle>
+<circle cx="338.7" cy="224" r="6" class="m-accent ring"><title>TW iOS · gốc: −0,09, khoảng tin cậy −0,71 đến +0,61</title></circle>
+<text x="624" y="229" class="num">1/5 · 0/5</text>
+<text x="98" y="264" text-anchor="end" class="lbl">JP Android</text>
+<line x1="160.5" x2="473.6" y1="260" y2="260" class="hair"><title>JP Android: khoảng tin cậy 95% của hệ số gốc −0,81 đến +0,45</title></line>
+<circle cx="466.2" cy="260" r="4.5" class="m-hollow"><title>JP Android · Khử xu hướng: +0,42 (ngưỡng ±0,71)</title></circle>
+<circle cx="378.7" cy="260" r="4.5" class="m-hollow"><title>JP Android · Biến động liền kỳ: +0,07 (ngưỡng ±0,71)</title></circle>
+<circle cx="350.4" cy="260" r="4.5" class="m-hollow"><title>JP Android · Bỏ T1–T2: −0,04 (ngưỡng ±0,75)</title></circle>
+<circle cx="423.3" cy="260" r="4.5" class="m-hollow"><title>JP Android · Kiểm soát User tổng: +0,25 (ngưỡng ±0,71)</title></circle>
+<circle cx="285.5" cy="260" r="6" class="m-accent ring"><title>JP Android · gốc: −0,30, khoảng tin cậy −0,81 đến +0,45</title></circle>
+<text x="624" y="265" class="num">3/5 · 0/5</text>
+<text x="98" y="300" text-anchor="end" class="lbl">JP iOS</text>
+<line x1="154.1" x2="457.5" y1="296" y2="296" class="hair"><title>JP iOS: khoảng tin cậy 95% của hệ số gốc −0,83 đến +0,39</title></line>
+<circle cx="269.9" cy="296" r="4.5" class="m-hollow"><title>JP iOS · Khử xu hướng: −0,37 (ngưỡng ±0,71)</title></circle>
+<circle cx="328.3" cy="296" r="4.5" class="m-hollow"><title>JP iOS · Biến động liền kỳ: −0,13 (ngưỡng ±0,71)</title></circle>
+<circle cx="139.4" cy="296" r="4.5" class="m-hollow"><title>JP iOS · Bỏ T1–T2: −0,89 (ngưỡng ±0,75)</title></circle>
+<circle cx="262.2" cy="296" r="4.5" class="m-hollow"><title>JP iOS · Kiểm soát User tổng: −0,40 (ngưỡng ±0,71)</title></circle>
+<circle cx="268.2" cy="296" r="6" class="m-accent ring"><title>JP iOS · gốc: −0,37, khoảng tin cậy −0,83 đến +0,39</title></circle>
+<text x="624" y="301" class="num-strong">0/5 · 1/5</text>
+</svg></div>
+<div class="tw"><table class="t" aria-label="Hệ số từng ô theo 5 cách tính">
+<thead><tr><th>Ô</th><th>Gốc</th><th>Khử xu hướng</th><th>Liền kỳ</th><th>Bỏ T1–T2</th><th>Kiểm soát User tổng</th><th>Số đơn/tháng</th><th>Đọc</th></tr></thead>
+<tbody><tr><td>VN Android</td><td>+0,79</td><td>+0,28</td><td>+0,04</td><td>+0,97</td><td>+0,83</td><td>89–176</td><td>Dương 5/5, vượt ngưỡng 3/5</td></tr>
+<tr><td>ID Android</td><td>+0,62</td><td>−0,38</td><td>−0,32</td><td>+0,39</td><td>+0,71</td><td>95–173</td><td>Đổi dấu theo cách tính</td></tr>
+<tr><td>ID iOS</td><td>+0,60</td><td>+0,21</td><td>+0,09</td><td>+0,39</td><td>+0,68</td><td>43–66</td><td>Dương 5/5, yếu; mẫu nhỏ</td></tr>
+<tr><td>TW Android</td><td>+0,60</td><td>+0,19</td><td>−0,11</td><td>+0,59</td><td>+0,47</td><td>51–85</td><td>Đổi dấu theo cách tính</td></tr>
+<tr><td>VN iOS</td><td>−0,04</td><td>−0,21</td><td>−0,08</td><td>+0,58</td><td>−0,14</td><td>195–419</td><td>Đổi dấu theo cách tính</td></tr>
+<tr><td>TW iOS</td><td>−0,09</td><td>−0,07</td><td>−0,07</td><td>0,00</td><td>+0,04</td><td>92–148</td><td>Quanh 0 ở mọi cách</td></tr>
+<tr><td>JP Android</td><td>−0,30</td><td>+0,42</td><td>+0,07</td><td>−0,04</td><td>+0,25</td><td>160–325</td><td>Đổi dấu theo cách tính</td></tr>
+<tr><td>JP iOS</td><td>−0,37</td><td>−0,37</td><td>−0,13</td><td>−0,89</td><td>−0,40</td><td>574–942</td><td>Âm 5/5, vượt ngưỡng 1/5</td></tr></tbody></table></div>
+<p class="foot">Ngưỡng 5%: ±0,67 (gốc) · ±0,71 (khử xu hướng, liền kỳ, kiểm soát User tổng) · ±0,75 (bỏ T1–T2). Số ô dương theo từng cách: 4 · 4 · 3 · 5 · 6 trên 8. ID iOS và TW Android dưới 100 đơn/tháng nên hệ số nhiễu cao.</p>
+</figure>
+<figure class="breakout">
+<h3 class="chart-title" id="c2t">T1–T9/2026: Admob thấp hơn cùng kỳ ở 67/72 ô-tháng, CR ở 44/72</h3>
+<p class="chart-sub" id="c2d">% so cùng tháng 2025, chung thang −90% đến +130% (giá trị vượt thang bị cắt ở biên) · Nguồn: BusMetrics, số đến ngày 30/09/2026</p>
+<div class="legend"><span><i class="lg-line-gray"></i>Admob so cùng kỳ</span><span><i class="lg-line-accent"></i>CR so cùng kỳ</span></div>
+<div class="chart-box"><svg viewBox="0 0 760 388" role="img" aria-labelledby="c2t c2d" class="chart-svg">
+<text x="0" y="14" class="lbl-strong">JP iOS</text>
+<text x="178" y="14" text-anchor="end" class="num-sm">r −0,37</text>
+<text x="32" y="132.1" text-anchor="end" class="tick-xs">−50%</text>
+<text x="32" y="103.5" text-anchor="end" class="tick-xs">+0%</text>
+<text x="32" y="74.8" text-anchor="end" class="tick-xs">+50%</text>
+<text x="32" y="46.2" text-anchor="end" class="tick-xs">+100%</text>
+<line x1="36" x2="166" y1="100.5" y2="100.5" class="zero"/>
+<path d="M36.0,118.7 L52.2,133.3 L68.5,135.7 L84.8,121.6 L101.0,104.6 L117.2,101.8 L133.5,122.1 L149.8,123.4 L166.0,130.0" class="m-line-gray"/>
+<path d="M36.0,79.7 L52.2,112.4 L68.5,95.4 L84.8,110.5 L101.0,114.0 L117.2,112.9 L133.5,102.3 L149.8,103.9 L166.0,90.5" class="m-line-accent"/>
+<circle cx="36.0" cy="79.7" r="2.6" class="m-accent"><title>JP iOS T1/2026: Admob −32%, CR +36% so cùng kỳ</title></circle>
+<circle cx="52.2" cy="112.4" r="2.6" class="m-accent"><title>JP iOS T2/2026: Admob −57%, CR −21% so cùng kỳ</title></circle>
+<circle cx="68.5" cy="95.4" r="2.6" class="m-accent"><title>JP iOS T3/2026: Admob −61%, CR +9% so cùng kỳ</title></circle>
+<circle cx="84.8" cy="110.5" r="2.6" class="m-accent"><title>JP iOS T4/2026: Admob −37%, CR −17% so cùng kỳ</title></circle>
+<circle cx="101.0" cy="114.0" r="2.6" class="m-accent"><title>JP iOS T5/2026: Admob −7%, CR −24% so cùng kỳ</title></circle>
+<circle cx="117.2" cy="112.9" r="2.6" class="m-accent"><title>JP iOS T6/2026: Admob −2%, CR −22% so cùng kỳ</title></circle>
+<circle cx="133.5" cy="102.3" r="2.6" class="m-accent"><title>JP iOS T7/2026: Admob −38%, CR −3% so cùng kỳ</title></circle>
+<circle cx="149.8" cy="103.9" r="2.6" class="m-accent"><title>JP iOS T8/2026: Admob −40%, CR −6% so cùng kỳ</title></circle>
+<circle cx="166.0" cy="90.5" r="2.6" class="m-accent"><title>JP iOS T9/2026: Admob −52%, CR +17% so cùng kỳ</title></circle>
+<text x="36.0" y="166" text-anchor="middle" class="tick-xs">T1</text>
+<text x="101.0" y="166" text-anchor="middle" class="tick-xs">T5</text>
+<text x="166.0" y="166" text-anchor="end" class="tick-xs">T9</text>
+<text x="194" y="14" class="lbl-strong">JP Android</text>
+<text x="372" y="14" text-anchor="end" class="num-sm">r −0,30</text>
+<line x1="230" x2="360" y1="100.5" y2="100.5" class="zero"/>
+<path d="M230.0,116.2 L246.2,126.2 L262.5,137.0 L278.8,137.1 L295.0,135.6 L311.2,134.6 L327.5,140.5 L343.8,140.2 L360.0,146.3" class="m-line-gray"/>
+<path d="M230.0,95.7 L246.2,114.8 L262.5,114.9 L278.8,93.2 L295.0,82.9 L311.2,77.2 L327.5,73.8 L343.8,100.9 L360.0,88.8" class="m-line-accent"/>
+<circle cx="230.0" cy="95.7" r="2.6" class="m-accent"><title>JP Android T1/2026: Admob −27%, CR +8% so cùng kỳ</title></circle>
+<circle cx="246.2" cy="114.8" r="2.6" class="m-accent"><title>JP Android T2/2026: Admob −45%, CR −25% so cùng kỳ</title></circle>
+<circle cx="262.5" cy="114.9" r="2.6" class="m-accent"><title>JP Android T3/2026: Admob −64%, CR −25% so cùng kỳ</title></circle>
+<circle cx="278.8" cy="93.2" r="2.6" class="m-accent"><title>JP Android T4/2026: Admob −64%, CR +13% so cùng kỳ</title></circle>
+<circle cx="295.0" cy="82.9" r="2.6" class="m-accent"><title>JP Android T5/2026: Admob −61%, CR +31% so cùng kỳ</title></circle>
+<circle cx="311.2" cy="77.2" r="2.6" class="m-accent"><title>JP Android T6/2026: Admob −60%, CR +41% so cùng kỳ</title></circle>
+<circle cx="327.5" cy="73.8" r="2.6" class="m-accent"><title>JP Android T7/2026: Admob −70%, CR +47% so cùng kỳ</title></circle>
+<circle cx="343.8" cy="100.9" r="2.6" class="m-accent"><title>JP Android T8/2026: Admob −69%, CR −1% so cùng kỳ</title></circle>
+<circle cx="360.0" cy="88.8" r="2.6" class="m-accent"><title>JP Android T9/2026: Admob −80%, CR +20% so cùng kỳ</title></circle>
+<text x="230.0" y="166" text-anchor="middle" class="tick-xs">T1</text>
+<text x="295.0" y="166" text-anchor="middle" class="tick-xs">T5</text>
+<text x="360.0" y="166" text-anchor="end" class="tick-xs">T9</text>
+<text x="388" y="14" class="lbl-strong">VN iOS</text>
+<text x="566" y="14" text-anchor="end" class="num-sm">r −0,04</text>
+<line x1="424" x2="554" y1="100.5" y2="100.5" class="zero"/>
+<path d="M424.0,112.2 L440.2,143.8 L456.5,130.1 L472.8,93.2 L489.0,117.7 L505.2,113.5 L521.5,126.6 L537.8,131.1 L554.0,132.2" class="m-line-gray"/>
+<path d="M424.0,28.5 L440.2,43.9 L456.5,97.2 L472.8,85.9 L489.0,106.4 L505.2,110.0 L521.5,95.6 L537.8,112.8 L554.0,124.3" class="m-line-accent"/>
+<circle cx="424.0" cy="28.5" r="2.6" class="m-accent"><title>VN iOS T1/2026: Admob −20%, CR +126% so cùng kỳ</title></circle>
+<circle cx="440.2" cy="43.9" r="2.6" class="m-accent"><title>VN iOS T2/2026: Admob −76%, CR +99% so cùng kỳ</title></circle>
+<circle cx="456.5" cy="97.2" r="2.6" class="m-accent"><title>VN iOS T3/2026: Admob −52%, CR +6% so cùng kỳ</title></circle>
+<circle cx="472.8" cy="85.9" r="2.6" class="m-accent"><title>VN iOS T4/2026: Admob +13%, CR +25% so cùng kỳ</title></circle>
+<circle cx="489.0" cy="106.4" r="2.6" class="m-accent"><title>VN iOS T5/2026: Admob −30%, CR −10% so cùng kỳ</title></circle>
+<circle cx="505.2" cy="110.0" r="2.6" class="m-accent"><title>VN iOS T6/2026: Admob −23%, CR −17% so cùng kỳ</title></circle>
+<circle cx="521.5" cy="95.6" r="2.6" class="m-accent"><title>VN iOS T7/2026: Admob −46%, CR +8% so cùng kỳ</title></circle>
+<circle cx="537.8" cy="112.8" r="2.6" class="m-accent"><title>VN iOS T8/2026: Admob −54%, CR −22% so cùng kỳ</title></circle>
+<circle cx="554.0" cy="124.3" r="2.6" class="m-accent"><title>VN iOS T9/2026: Admob −55%, CR −42% so cùng kỳ</title></circle>
+<text x="424.0" y="166" text-anchor="middle" class="tick-xs">T1</text>
+<text x="489.0" y="166" text-anchor="middle" class="tick-xs">T5</text>
+<text x="554.0" y="166" text-anchor="end" class="tick-xs">T9</text>
+<text x="582" y="14" class="lbl-strong">VN Android</text>
+<text x="760" y="14" text-anchor="end" class="num-sm">r +0,79</text>
+<line x1="618" x2="748" y1="100.5" y2="100.5" class="zero"/>
+<path d="M618.0,89.1 L634.2,127.9 L650.5,122.9 L666.8,122.3 L683.0,116.5 L699.2,126.4 L715.5,124.6 L731.8,135.7 L748.0,141.7" class="m-line-gray"/>
+<path d="M618.0,67.9 L634.2,64.6 L650.5,102.6 L666.8,110.3 L683.0,104.3 L699.2,113.3 L715.5,103.6 L731.8,125.5 L748.0,133.1" class="m-line-accent"/>
+<circle cx="618.0" cy="67.9" r="2.6" class="m-accent"><title>VN Android T1/2026: Admob +20%, CR +57% so cùng kỳ</title></circle>
+<circle cx="634.2" cy="64.6" r="2.6" class="m-accent"><title>VN Android T2/2026: Admob −48%, CR +63% so cùng kỳ</title></circle>
+<circle cx="650.5" cy="102.6" r="2.6" class="m-accent"><title>VN Android T3/2026: Admob −39%, CR −4% so cùng kỳ</title></circle>
+<circle cx="666.8" cy="110.3" r="2.6" class="m-accent"><title>VN Android T4/2026: Admob −38%, CR −17% so cùng kỳ</title></circle>
+<circle cx="683.0" cy="104.3" r="2.6" class="m-accent"><title>VN Android T5/2026: Admob −28%, CR −7% so cùng kỳ</title></circle>
+<circle cx="699.2" cy="113.3" r="2.6" class="m-accent"><title>VN Android T6/2026: Admob −45%, CR −22% so cùng kỳ</title></circle>
+<circle cx="715.5" cy="103.6" r="2.6" class="m-accent"><title>VN Android T7/2026: Admob −42%, CR −5% so cùng kỳ</title></circle>
+<circle cx="731.8" cy="125.5" r="2.6" class="m-accent"><title>VN Android T8/2026: Admob −61%, CR −44% so cùng kỳ</title></circle>
+<circle cx="748.0" cy="133.1" r="2.6" class="m-accent"><title>VN Android T9/2026: Admob −72%, CR −57% so cùng kỳ</title></circle>
+<text x="618.0" y="166" text-anchor="middle" class="tick-xs">T1</text>
+<text x="683.0" y="166" text-anchor="middle" class="tick-xs">T5</text>
+<text x="748.0" y="166" text-anchor="end" class="tick-xs">T9</text>
+<text x="0" y="206" class="lbl-strong">TW iOS</text>
+<text x="178" y="206" text-anchor="end" class="num-sm">r −0,09</text>
+<text x="32" y="324.1" text-anchor="end" class="tick-xs">−50%</text>
+<text x="32" y="295.5" text-anchor="end" class="tick-xs">+0%</text>
+<text x="32" y="266.8" text-anchor="end" class="tick-xs">+50%</text>
+<text x="32" y="238.2" text-anchor="end" class="tick-xs">+100%</text>
+<line x1="36" x2="166" y1="292.5" y2="292.5" class="zero"/>
+<path d="M36.0,316.1 L52.2,329.4 L68.5,325.3 L84.8,321.2 L101.0,299.9 L117.2,315.8 L133.5,327.3 L149.8,314.6 L166.0,324.4" class="m-line-gray"/>
+<path d="M36.0,282.6 L52.2,282.8 L68.5,298.9 L84.8,283.6 L101.0,285.4 L117.2,312.6 L133.5,303.3 L149.8,303.1 L166.0,269.2" class="m-line-accent"/>
+<circle cx="36.0" cy="282.6" r="2.6" class="m-accent"><title>TW iOS T1/2026: Admob −41%, CR +17% so cùng kỳ</title></circle>
+<circle cx="52.2" cy="282.8" r="2.6" class="m-accent"><title>TW iOS T2/2026: Admob −64%, CR +17% so cùng kỳ</title></circle>
+<circle cx="68.5" cy="298.9" r="2.6" class="m-accent"><title>TW iOS T3/2026: Admob −57%, CR −11% so cùng kỳ</title></circle>
+<circle cx="84.8" cy="283.6" r="2.6" class="m-accent"><title>TW iOS T4/2026: Admob −50%, CR +15% so cùng kỳ</title></circle>
+<circle cx="101.0" cy="285.4" r="2.6" class="m-accent"><title>TW iOS T5/2026: Admob −13%, CR +12% so cùng kỳ</title></circle>
+<circle cx="117.2" cy="312.6" r="2.6" class="m-accent"><title>TW iOS T6/2026: Admob −41%, CR −35% so cùng kỳ</title></circle>
+<circle cx="133.5" cy="303.3" r="2.6" class="m-accent"><title>TW iOS T7/2026: Admob −61%, CR −19% so cùng kỳ</title></circle>
+<circle cx="149.8" cy="303.1" r="2.6" class="m-accent"><title>TW iOS T8/2026: Admob −39%, CR −19% so cùng kỳ</title></circle>
+<circle cx="166.0" cy="269.2" r="2.6" class="m-accent"><title>TW iOS T9/2026: Admob −56%, CR +41% so cùng kỳ</title></circle>
+<text x="36.0" y="358" text-anchor="middle" class="tick-xs">T1</text>
+<text x="101.0" y="358" text-anchor="middle" class="tick-xs">T5</text>
+<text x="166.0" y="358" text-anchor="end" class="tick-xs">T9</text>
+<text x="194" y="206" class="lbl-strong">TW Android</text>
+<text x="372" y="206" text-anchor="end" class="num-sm">r +0,60</text>
+<line x1="230" x2="360" y1="292.5" y2="292.5" class="zero"/>
+<path d="M230.0,311.1 L246.2,314.1 L262.5,314.3 L278.8,311.8 L295.0,303.6 L311.2,312.3 L327.5,324.0 L343.8,324.6 L360.0,333.0" class="m-line-gray"/>
+<path d="M230.0,286.6 L246.2,302.9 L262.5,290.2 L278.8,296.6 L295.0,294.3 L311.2,296.5 L327.5,308.9 L343.8,317.0 L360.0,302.9" class="m-line-accent"/>
+<circle cx="230.0" cy="286.6" r="2.6" class="m-accent"><title>TW Android T1/2026: Admob −33%, CR +10% so cùng kỳ</title></circle>
+<circle cx="246.2" cy="302.9" r="2.6" class="m-accent"><title>TW Android T2/2026: Admob −38%, CR −18% so cùng kỳ</title></circle>
+<circle cx="262.5" cy="290.2" r="2.6" class="m-accent"><title>TW Android T3/2026: Admob −38%, CR +4% so cùng kỳ</title></circle>
+<circle cx="278.8" cy="296.6" r="2.6" class="m-accent"><title>TW Android T4/2026: Admob −34%, CR −7% so cùng kỳ</title></circle>
+<circle cx="295.0" cy="294.3" r="2.6" class="m-accent"><title>TW Android T5/2026: Admob −19%, CR −3% so cùng kỳ</title></circle>
+<circle cx="311.2" cy="296.5" r="2.6" class="m-accent"><title>TW Android T6/2026: Admob −35%, CR −7% so cùng kỳ</title></circle>
+<circle cx="327.5" cy="308.9" r="2.6" class="m-accent"><title>TW Android T7/2026: Admob −55%, CR −29% so cùng kỳ</title></circle>
+<circle cx="343.8" cy="317.0" r="2.6" class="m-accent"><title>TW Android T8/2026: Admob −56%, CR −43% so cùng kỳ</title></circle>
+<circle cx="360.0" cy="302.9" r="2.6" class="m-accent"><title>TW Android T9/2026: Admob −71%, CR −18% so cùng kỳ</title></circle>
+<text x="230.0" y="358" text-anchor="middle" class="tick-xs">T1</text>
+<text x="295.0" y="358" text-anchor="middle" class="tick-xs">T5</text>
+<text x="360.0" y="358" text-anchor="end" class="tick-xs">T9</text>
+<text x="388" y="206" class="lbl-strong">ID iOS</text>
+<text x="566" y="206" text-anchor="end" class="num-sm">r +0,60</text>
+<line x1="424" x2="554" y1="292.5" y2="292.5" class="zero"/>
+<path d="M424.0,261.4 L440.2,290.6 L456.5,306.5 L472.8,292.4 L489.0,311.8 L505.2,331.9 L521.5,330.9 L537.8,328.6 L554.0,330.3" class="m-line-gray"/>
+<path d="M424.0,286.4 L440.2,309.9 L456.5,306.8 L472.8,311.5 L489.0,295.3 L505.2,306.8 L521.5,318.2 L537.8,313.8 L554.0,310.4" class="m-line-accent"/>
+<circle cx="424.0" cy="286.4" r="2.6" class="m-accent"><title>ID iOS T1/2026: Admob +54%, CR +10% so cùng kỳ</title></circle>
+<circle cx="440.2" cy="309.9" r="2.6" class="m-accent"><title>ID iOS T2/2026: Admob +3%, CR −30% so cùng kỳ</title></circle>
+<circle cx="456.5" cy="306.8" r="2.6" class="m-accent"><title>ID iOS T3/2026: Admob −24%, CR −25% so cùng kỳ</title></circle>
+<circle cx="472.8" cy="311.5" r="2.6" class="m-accent"><title>ID iOS T4/2026: Admob +0%, CR −33% so cùng kỳ</title></circle>
+<circle cx="489.0" cy="295.3" r="2.6" class="m-accent"><title>ID iOS T5/2026: Admob −34%, CR −5% so cùng kỳ</title></circle>
+<circle cx="505.2" cy="306.8" r="2.6" class="m-accent"><title>ID iOS T6/2026: Admob −69%, CR −25% so cùng kỳ</title></circle>
+<circle cx="521.5" cy="318.2" r="2.6" class="m-accent"><title>ID iOS T7/2026: Admob −67%, CR −45% so cùng kỳ</title></circle>
+<circle cx="537.8" cy="313.8" r="2.6" class="m-accent"><title>ID iOS T8/2026: Admob −63%, CR −37% so cùng kỳ</title></circle>
+<circle cx="554.0" cy="310.4" r="2.6" class="m-accent"><title>ID iOS T9/2026: Admob −66%, CR −31% so cùng kỳ</title></circle>
+<text x="424.0" y="358" text-anchor="middle" class="tick-xs">T1</text>
+<text x="489.0" y="358" text-anchor="middle" class="tick-xs">T5</text>
+<text x="554.0" y="358" text-anchor="end" class="tick-xs">T9</text>
+<text x="582" y="206" class="lbl-strong">ID Android</text>
+<text x="760" y="206" text-anchor="end" class="num-sm">r +0,62</text>
+<line x1="618" x2="748" y1="292.5" y2="292.5" class="zero"/>
+<path d="M618.0,310.0 L634.2,306.3 L650.5,315.5 L666.8,317.4 L683.0,320.3 L699.2,317.7 L715.5,311.5 L731.8,320.4 L748.0,325.2" class="m-line-gray"/>
+<path d="M618.0,233.7 L634.2,283.4 L650.5,272.9 L666.8,283.6 L683.0,304.3 L699.2,309.8 L715.5,312.2 L731.8,321.7 L748.0,315.8" class="m-line-accent"/>
+<circle cx="618.0" cy="233.7" r="2.6" class="m-accent"><title>ID Android T1/2026: Admob −31%, CR +103% so cùng kỳ</title></circle>
+<circle cx="634.2" cy="283.4" r="2.6" class="m-accent"><title>ID Android T2/2026: Admob −24%, CR +16% so cùng kỳ</title></circle>
+<circle cx="650.5" cy="272.9" r="2.6" class="m-accent"><title>ID Android T3/2026: Admob −40%, CR +34% so cùng kỳ</title></circle>
+<circle cx="666.8" cy="283.6" r="2.6" class="m-accent"><title>ID Android T4/2026: Admob −44%, CR +15% so cùng kỳ</title></circle>
+<circle cx="683.0" cy="304.3" r="2.6" class="m-accent"><title>ID Android T5/2026: Admob −49%, CR −21% so cùng kỳ</title></circle>
+<circle cx="699.2" cy="309.8" r="2.6" class="m-accent"><title>ID Android T6/2026: Admob −44%, CR −30% so cùng kỳ</title></circle>
+<circle cx="715.5" cy="312.2" r="2.6" class="m-accent"><title>ID Android T7/2026: Admob −33%, CR −35% so cùng kỳ</title></circle>
+<circle cx="731.8" cy="321.7" r="2.6" class="m-accent"><title>ID Android T8/2026: Admob −49%, CR −51% so cùng kỳ</title></circle>
+<circle cx="748.0" cy="315.8" r="2.6" class="m-accent"><title>ID Android T9/2026: Admob −57%, CR −41% so cùng kỳ</title></circle>
+<text x="618.0" y="358" text-anchor="middle" class="tick-xs">T1</text>
+<text x="683.0" y="358" text-anchor="middle" class="tick-xs">T5</text>
+<text x="748.0" y="358" text-anchor="end" class="tick-xs">T9</text>
+</svg></div>
+<p class="foot">Admob thấp hơn cùng kỳ ở hầu hết ô-tháng; CR dao động quanh 0 ở JP, VN iOS và TW iOS.</p>
+</figure>
+</section>
+
+<section class="chapter" id="ch-03">
+<div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Giữa các ô: hệ số −0,37 đến +0,11, n=8 không đủ lực</h2></div>
+<p class="chapter-lead prose">Mỗi ô là 1 điểm, so mức giảm Admob với mức đổi CR trong cùng cửa sổ.</p>
+<div class="verdict"><div class="v-cell"><span class="v-k">Hệ số 4 cửa sổ</span><span class="v-v">−0,37 đến +0,11</span></div><div class="v-cell"><span class="v-k">Kiểm soát User tổng</span><span class="v-v">−0,28 đến +0,48</span></div><div class="v-cell v-stamp"><span class="v-k">Đọc</span><span class="v-v">Không đủ lực</span></div></div>
+<figure class="breakout">
+<h3 class="chart-title" id="c3t">8 ô T1–T9/2026: tương quan Admob ↔ CR cùng kỳ là −0,37</h3>
+<p class="chart-sub" id="c3d">Mỗi chấm là 1 ô (n=8) · % so cùng kỳ gộp T1–T9 · khoảng tin cậy 95%: −0,85 đến +0,46 · Nguồn: BusMetrics, số đến ngày 30/09/2026</p>
+<div class="chart-box"><svg viewBox="0 0 760 420" role="img" aria-labelledby="c3t c3d" class="chart-svg">
+<line x1="64.0" x2="64.0" y1="26" y2="364" class="grid"/>
+<text x="64.0" y="384" text-anchor="middle" class="tick">−70%</text>
+<line x1="228.0" x2="228.0" y1="26" y2="364" class="grid"/>
+<text x="228.0" y="384" text-anchor="middle" class="tick">−60%</text>
+<line x1="392.0" x2="392.0" y1="26" y2="364" class="grid"/>
+<text x="392.0" y="384" text-anchor="middle" class="tick">−50%</text>
+<line x1="556.0" x2="556.0" y1="26" y2="364" class="grid"/>
+<text x="556.0" y="384" text-anchor="middle" class="tick">−40%</text>
+<line x1="720.0" x2="720.0" y1="26" y2="364" class="grid"/>
+<text x="720.0" y="384" text-anchor="middle" class="tick">−30%</text>
+<line x1="64" x2="720" y1="330.2" y2="330.2" class="grid"/>
+<text x="54" y="334.2" text-anchor="end" class="tick">−30%</text>
+<line x1="64" x2="720" y1="262.6" y2="262.6" class="grid"/>
+<text x="54" y="266.6" text-anchor="end" class="tick">−20%</text>
+<line x1="64" x2="720" y1="195.0" y2="195.0" class="grid"/>
+<text x="54" y="199.0" text-anchor="end" class="tick">−10%</text>
+<line x1="64" x2="720" y1="127.4" y2="127.4" class="zero"/>
+<text x="54" y="131.4" text-anchor="end" class="tick">+0%</text>
+<line x1="64" x2="720" y1="59.8" y2="59.8" class="grid"/>
+<text x="54" y="63.8" text-anchor="end" class="tick">+10%</text>
+<text x="392" y="408" text-anchor="middle" class="axis-lbl">Admob T1–T9/2026 so cùng kỳ (càng sang trái càng giảm sâu)</text>
+<text x="14" y="195" transform="rotate(-90 14 195)" text-anchor="middle" class="axis-lbl">CR so cùng kỳ</text>
+<line x1="146.0" y1="100.6" x2="621.6" y2="214.4" class="fit"/>
+<text x="146.0" y="205.6" class="note-strong">r = −0,37</text>
+<text x="146.0" y="223.6" class="note">kiểm soát User tổng: −0,24</text>
+<circle cx="587.9" cy="176.8" r="6" class="m-dot ring"><title>JP iOS: Admob −38%, CR −7%</title></circle>
+<text x="599.9" y="180.8" text-anchor="start" class="lbl">JP iOS</text>
+<circle cx="200.9" cy="83.0" r="6" class="m-dot ring"><title>JP Android: Admob −62%, CR +7%</title></circle>
+<text x="212.9" y="87.0" text-anchor="start" class="lbl">JP Android</text>
+<circle cx="522.1" cy="86.6" r="6" class="m-dot ring"><title>VN iOS: Admob −42%, CR +6%</title></circle>
+<text x="534.1" y="80.6" text-anchor="start" class="lbl">VN iOS</text>
+<circle cx="506.2" cy="207.5" r="6" class="m-dot ring"><title>VN Android: Admob −43%, CR −12%</title></circle>
+<text x="492.2" y="229.5" text-anchor="end" class="lbl">VN Android</text>
+<circle cx="394.4" cy="113.7" r="6" class="m-dot ring"><title>TW iOS: Admob −50%, CR +2%</title></circle>
+<text x="406.4" y="117.7" text-anchor="start" class="lbl">TW iOS</text>
+<circle cx="488.4" cy="214.8" r="6" class="m-dot ring"><title>TW Android: Admob −44%, CR −13%</title></circle>
+<text x="474.4" y="204.8" text-anchor="end" class="lbl">TW Android</text>
+<circle cx="434.0" cy="309.9" r="6" class="m-dot ring"><title>ID iOS: Admob −47%, CR −27%</title></circle>
+<text x="446.0" y="313.9" text-anchor="start" class="lbl">ID iOS</text>
+<circle cx="518.3" cy="206.8" r="6" class="m-dot ring"><title>ID Android: Admob −42%, CR −12%</title></circle>
+<text x="530.3" y="228.8" text-anchor="start" class="lbl">ID Android</text>
+</svg></div>
+<div class="tw"><table class="t" aria-label="Hệ số giữa các ô theo cửa sổ">
+<thead><tr><th>Cửa sổ</th><th>Hệ số Pearson</th><th>Khoảng tin cậy 95%</th><th>Hệ số thứ hạng</th><th>Kiểm soát User tổng</th></tr></thead>
+<tbody><tr><td>T9</td><td>+0,11</td><td>−0,64 đến +0,76</td><td>+0,07</td><td>+0,06</td></tr>
+<tr><td>T6–T9</td><td>−0,17</td><td>−0,78 đến +0,61</td><td>+0,02</td><td>+0,48</td></tr>
+<tr><td>Quý 1</td><td>−0,29</td><td>−0,83 đến +0,52</td><td>−0,33</td><td>−0,28</td></tr>
+<tr><td>T1–T9</td><td>−0,37</td><td>−0,85 đến +0,46</td><td>−0,07</td><td>−0,24</td></tr></tbody></table></div>
+<p class="foot">Với 8 điểm, hệ số phải đạt |r| ≥0,71 mới có ý nghĩa ở mức 5%; khả năng bắt được tương quan thật r = 0,5 chỉ ~23%. Kết quả là “không đủ lực để kết luận”, không phải “không có quan hệ”.</p>
+</figure>
+</section>
+
+<section class="chapter" id="ch-04">
+<div class="chapter-anchor"><span class="chapter-number">04</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Gộp 8 ô: +0,40 ở mức log, −0,11 sau khử theo ô và tháng</h2></div>
+<p class="chapter-lead prose">Hệ số mức log gộp thô +0,40 chủ yếu do chênh quy mô giữa các ô; trừ trung bình từng ô còn +0,24; trừ thêm trung bình từng tháng trên 8 ô còn −0,11.</p>
+<div class="verdict"><div class="v-cell"><span class="v-k">Gộp thô, mức log</span><span class="v-v">+0,40</span></div><div class="v-cell"><span class="v-k">Khử theo ô và tháng, 6 cách đo</span><span class="v-v">−0,11 đến +0,15</span></div><div class="v-cell v-stamp"><span class="v-k">Đọc</span><span class="v-v">Về gần 0</span></div></div>
+<figure class="breakout">
+<h3 class="chart-title" id="c4t">6 cách đo gộp 8 ô: khử theo ô và tháng còn −0,11 đến +0,15</h3>
+<p class="chart-sub" id="c4d">Hệ số Pearson theo 3 biến thể · biến động tính theo log · T1/2025–T9/2026 · Nguồn: BusMetrics, số đến ngày 30/09/2026</p>
+<div class="legend"><span><i class="lg-gray"></i>Gộp thô</span><span><i class="lg-dot"></i>Khử theo ô</span><span><i class="lg-accent"></i>Khử theo ô và tháng</span></div>
+<div class="chart-box"><svg viewBox="0 0 760 244" role="img" aria-labelledby="c4t c4d" class="chart-svg">
+<line x1="296.5" x2="296.5" y1="10" y2="218" class="grid"/>
+<text x="296.5" y="236" text-anchor="middle" class="tick">−0,20</text>
+<line x1="417.5" x2="417.5" y1="10" y2="218" class="zero"/>
+<text x="417.5" y="236" text-anchor="middle" class="tick">0</text>
+<line x1="538.5" x2="538.5" y1="10" y2="218" class="grid"/>
+<text x="538.5" y="236" text-anchor="middle" class="tick">+0,20</text>
+<line x1="659.5" x2="659.5" y1="10" y2="218" class="grid"/>
+<text x="659.5" y="236" text-anchor="middle" class="tick">+0,40</text>
+<text x="222" y="28" text-anchor="end" class="lbl">Mức (log) (n=168)</text>
+<line x1="353.9" x2="660.0" y1="24" y2="24" class="hair"/>
+<circle cx="660.0" cy="24" r="5" class="m-gray"><title>Mức (log) gộp thô +0,40</title></circle>
+<circle cx="565.3" cy="24" r="5" class="m-dot"><title>Mức (log) khử theo ô +0,24</title></circle>
+<circle cx="353.9" cy="24" r="6" class="m-accent ring"><title>Mức (log) khử theo ô và tháng −0,11</title></circle>
+<text x="353.9" y="14" text-anchor="middle" class="num-sm">−0,11</text>
+<text x="222" y="62" text-anchor="end" class="lbl">Biến động liền kỳ (n=160)</text>
+<line x1="380.9" x2="502.6" y1="58" y2="58" class="hair"/>
+<circle cx="500.6" cy="58" r="5" class="m-gray"><title>Biến động liền kỳ gộp thô +0,14</title></circle>
+<circle cx="502.6" cy="58" r="5" class="m-dot"><title>Biến động liền kỳ khử theo ô +0,14</title></circle>
+<circle cx="380.9" cy="58" r="6" class="m-accent ring"><title>Biến động liền kỳ khử theo ô và tháng −0,06</title></circle>
+<text x="380.9" y="48" text-anchor="middle" class="num-sm">−0,06</text>
+<text x="222" y="96" text-anchor="end" class="lbl">Admob trước 1 tháng (n=152)</text>
+<line x1="486.3" x2="510.3" y1="92" y2="92" class="hair"/>
+<circle cx="486.3" cy="92" r="5" class="m-gray"><title>Admob trước 1 tháng gộp thô +0,11</title></circle>
+<circle cx="488.3" cy="92" r="5" class="m-dot"><title>Admob trước 1 tháng khử theo ô +0,12</title></circle>
+<circle cx="510.3" cy="92" r="6" class="m-accent ring"><title>Admob trước 1 tháng khử theo ô và tháng +0,15</title></circle>
+<text x="510.3" y="82" text-anchor="middle" class="num-sm">+0,15</text>
+<text x="222" y="130" text-anchor="end" class="lbl">Admob trước 2 tháng (n=144)</text>
+<line x1="360.6" x2="364.8" y1="126" y2="126" class="hair"/>
+<circle cx="362.8" cy="126" r="5" class="m-gray"><title>Admob trước 2 tháng gộp thô −0,09</title></circle>
+<circle cx="364.8" cy="126" r="5" class="m-dot"><title>Admob trước 2 tháng khử theo ô −0,09</title></circle>
+<circle cx="360.6" cy="126" r="6" class="m-accent ring"><title>Admob trước 2 tháng khử theo ô và tháng −0,09</title></circle>
+<text x="360.6" y="116" text-anchor="middle" class="num-sm">−0,09</text>
+<text x="222" y="164" text-anchor="end" class="lbl">Admob trước 3 tháng (n=136)</text>
+<line x1="430.5" x2="438.7" y1="160" y2="160" class="hair"/>
+<circle cx="430.5" cy="160" r="5" class="m-gray"><title>Admob trước 3 tháng gộp thô +0,02</title></circle>
+<circle cx="432.0" cy="160" r="5" class="m-dot"><title>Admob trước 3 tháng khử theo ô +0,02</title></circle>
+<circle cx="438.7" cy="160" r="6" class="m-accent ring"><title>Admob trước 3 tháng khử theo ô và tháng +0,04</title></circle>
+<text x="438.7" y="150" text-anchor="middle" class="num-sm">+0,04</text>
+<text x="222" y="198" text-anchor="end" class="lbl">Biến động cùng kỳ (n=72)</text>
+<line x1="348.8" x2="561.5" y1="194" y2="194" class="hair"/>
+<circle cx="492.1" cy="194" r="5" class="m-gray"><title>Biến động cùng kỳ gộp thô +0,12</title></circle>
+<circle cx="561.5" cy="194" r="5" class="m-dot"><title>Biến động cùng kỳ khử theo ô +0,24</title></circle>
+<circle cx="348.8" cy="194" r="6" class="m-accent ring"><title>Biến động cùng kỳ khử theo ô và tháng −0,11</title></circle>
+<text x="348.8" y="184" text-anchor="middle" class="num-sm">−0,11</text>
+</svg></div>
+<p class="foot">Chỉ khử theo tháng (không khử theo ô), biến động cùng kỳ cho −0,21. Giá trị p trong các phép gộp tính như thể ô-tháng độc lập, nên chỉ dùng hệ số để đọc hướng.</p>
+</figure>
+</section>
+
+<section class="chapter" id="ch-05">
+<div class="chapter-anchor"><span class="chapter-number">05</span><span class="chapter-em-dash">—</span><h2 class="chapter-title">Đọc kết quả: cùng chiều nhưng yếu, chưa dùng làm căn cứ điều chỉnh quảng cáo</h2></div>
+<div class="decisions">
+<div class="dec"><h3>Cần quyết: Không</h3><dl>
+<div><dt>Đã đo</dt><dd>Tương quan Admob × CR trong từng ô, giữa 8 ô và gộp 8 ô; trước và sau khử yếu tố người dùng (3 lớp)</dd></div>
+<div><dt>Số làm bằng chứng</dt><dd>Trung bình từng ô +0,23 → +0,43 sau khử, 7/8 ô dương, 1/8 vượt ngưỡng; gộp sau khử tháng chung +0,15; giữa các ô −0,53 đến −0,06</dd></div>
+<div><dt>Kết luận</dt><dd>Sau khử nhiễu người dùng, tương quan nghiêng cùng chiều và đồng đều hơn về dấu, nhưng chưa đủ mạnh để khẳng định</dd></div>
+<div><dt>Nếu cần trả lời câu hỏi tần suất quảng cáo</dt><dd>Cần số lượt hiển thị quảng cáo theo người dùng và thử nghiệm A/B: ~860 đơn/nhóm, ≥5 tháng với 3 ô Android VN·ID·TW (~330 đơn/tháng)</dd></div></dl></div>
+</div>
+<ul class="limits">
+<li><b>Nhiều phép kiểm, mẫu nhỏ</b>Hơn 40 phép kiểm; ở mức 5%, ~2 kết quả “có ý nghĩa” chỉ do ngẫu nhiên. Mỗi ô 9 tháng, giữa các ô 8 điểm.</li>
+<li><b>Admob là doanh thu, không phải số lượt hiển thị</b>BusMetrics không có số lượt hiển thị, eCPM; AdMob chưa kết nối.</li>
+<li><b>Mẫu số CR là lượt cài</b>User tổng = lượt cài lần đầu + cài lại; chương 01 khử phần này bằng MAU và kiểm soát thống kê. BusMetrics không tách đơn mới với đơn gia hạn.</li>
+<li><b>Lớp 3 có ít bậc tự do</b>n=9 với 2 biến kiểm soát còn 5 bậc tự do; ở JP Android và ID iOS, Admob tương quan với MAU +0,89 và +0,86 nên phần Admob còn lại sau kiểm soát nhỏ.</li>
+<li><b>CR gộp 8 ô chịu cơ cấu</b>T9 thực tế −19,3%, giữ cơ cấu User tổng 2025 là −7,5%; các hệ số ở trên tính trên CR từng ô.</li>
+<li><b>Đổi danh mục store giữa chuỗi</b>Android 18/03/2026, iOS 27/03/2026; không tách mẫu số CR trước/sau mốc này.</li>
+<li><b>Phạm vi</b>Chỉ đo tương quan giữa 2 chỉ số; không phân tích nguyên nhân Admob hay CR thay đổi.</li>
+</ul>
+</section>
+
+<footer class="meta"><dl>
+<dt>Ngày báo cáo</dt><dd>03/10/2026 · phiên bản 5</dd>
+<dt>Kỳ</dt><dd>T1/2025–T9/2026 · so cùng kỳ từng tháng T1–T9/2026 · liền kỳ từng tháng</dd>
+<dt>Nguồn</dt><dd><code>products/MA/Raw Data/Business Metrics/{2025,2026}/MA_busMetrics_{JP,VN,TW,ID}_{iOS,Adr}_*.csv</code> · <code>products/MA/Raw Data/Product Performance Metrics/{2025,2026}/MA_productPerf_monthly_*.csv</code></dd>
+<dt>Báo cáo chữ</dt><dd><code>products/MA/Reports/Business/all/2026/10/all_business_all_20261003_admob-cr-correlation_2025-01_2026-09.md</code></dd>
+<dt>Phân tích bởi</dt><dd>leader-mkt (Claude)</dd>
+<dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd>
+</dl></footer>
+</main>
+</div>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, KEY="admob-cr-theme";
+  try{var s=localStorage.getItem(KEY); if(s==="dark"||s==="light") root.setAttribute("data-theme",s);}catch(e){}
+  document.getElementById("themeToggle").addEventListener("click",function(){
+    var cur=root.getAttribute("data-theme");
+    if(!cur){cur=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}
+    var nxt=cur==="dark"?"light":"dark"; root.setAttribute("data-theme",nxt);
+    try{localStorage.setItem(KEY,nxt);}catch(e){}
+  });
+})();
+(function(){
+  if(!("IntersectionObserver" in window)) return;
+  var links={}; document.querySelectorAll(".toc a").forEach(function(a){links[a.getAttribute("href").slice(1)]=a;});
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(e.isIntersecting){Object.keys(links).forEach(function(k){links[k].removeAttribute("aria-current");});
+      var a=links[e.target.id]; if(a) a.setAttribute("aria-current","true");}
+  });},{rootMargin:"-30% 0px -60% 0px"});
+  document.querySelectorAll("section.chapter").forEach(function(sec){io.observe(sec);});
+})();
+</script>
+
+</body>
+</html>

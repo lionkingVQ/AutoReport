@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazii Chat — Brief tính năng</title>
+<meta name="description" content="Brief tính năng Mazii Chat (hỗ trợ thanh toán chuyển khoản) cho đội truyền thông — trạng thái, trải nghiệm mới, phạm vi và góc content gợi ý.">
+<meta name="report-register" content="nghiep-vu">
+<meta name="theme-color" content="#0C0C0D" id="theme-color-meta">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0C0C0D;
+    --bg-raised: #121214;
+    --text: #EDEDED;
+    --n700: #BFBFC4;
+    --n500: #8F8F96;
+    --n300: #5C5C63;
+    --hairline: #27272A;
+    --accent: #2DD4BF;
+    --accent-strong: #2DD4BF;
+    --warn: #F0A830;
+    --font-display: 'Space Grotesk', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --space-xs: 6px;
+    --space-sm: 12px;
+    --space-md: 24px;
+    --space-lg: 48px;
+    --space-xl: 72px;
+    --space-2xl: 96px;
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #FFFFFF;
+    --bg-raised: #F7F7F5;
+    --text: #141414;
+    --n700: #3A3A3D;
+    --n500: #6B6B70;
+    --n300: #A8A8AC;
+    --hairline: #E4E4E2;
+    --accent: #0C8F82;
+    --accent-strong: #0C8F82;
+    --warn: #A6670C;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono, .kpi-value, .pill, time, .doc-code { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+
+  a { color: var(--accent-strong); transition: color 150ms ease; }
+  a.source-link { color: var(--n700); text-decoration-color: var(--hairline); }
+  a.source-link:hover { color: var(--accent-strong); }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-strong);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  button { font-family: var(--font-display); cursor: pointer; touch-action: manipulation; }
+
+  /* ---- page grid ---- */
+  .page-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  .toc-col { display: none; }
+  @media (min-width: 1200px) {
+    .page-grid { grid-template-columns: 200px 1fr; gap: 48px; padding: 0 40px; }
+    .toc-col { display: block; }
+  }
+  .toc { position: sticky; top: 96px; display: flex; flex-direction: column; gap: var(--space-sm); padding-top: var(--space-2xl); }
+  .toc a {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--n500);
+    text-decoration: none;
+    display: flex;
+    gap: 8px;
+    transition: color 150ms ease;
+  }
+  .toc a:hover, .toc a:focus-visible { color: var(--text); }
+  .toc .num { color: var(--n300); }
+
+  .theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 20;
+    background: var(--bg-raised);
+    border: 1px solid var(--hairline);
+    color: var(--n500);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    min-height: 32px;
+    transition: color 150ms ease, border-color 150ms ease;
+  }
+  .theme-toggle:hover { color: var(--text); border-color: var(--n300); }
+
+  main { padding-top: var(--space-2xl); padding-bottom: var(--space-2xl); }
+
+  .prose { max-width: 640px; }
+  .breakout { max-width: 1120px; }
+
+  /* ---- hero ---- */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-strong);
+    margin-bottom: var(--space-md);
+  }
+
+  .hero-statement {
+    font-size: clamp(40px, 6.2vw, 72px);
+    line-height: 1.05;
+    max-width: 900px;
+    margin-bottom: var(--space-md);
+  }
+
+  .hero-lead {
+    font-size: clamp(18px, 2vw, 20px);
+    line-height: 1.6;
+    color: var(--n700);
+    max-width: 600px;
+    margin-bottom: var(--space-xl);
+  }
+
+  /* status banner replaces hero figure — no fabricated number exists for this brief */
+  .status-banner {
+    border: 1px solid var(--warn);
+    border-radius: 6px;
+    background: var(--bg-raised);
+    padding: var(--space-md) var(--space-lg);
+    max-width: 760px;
+    display: flex;
+    gap: var(--space-md);
+    align-items: flex-start;
+    margin-bottom: var(--space-2xl);
+  }
+  .status-banner .pill {
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--warn);
+    border: 1px solid var(--warn);
+    border-radius: 999px;
+    padding: 6px 14px;
+    white-space: nowrap;
+  }
+  .status-banner p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--n700);
+    line-height: 1.6;
+  }
+  .status-banner strong { color: var(--text); }
+
+  /* ---- chapter ---- */
+  .chapter { padding-top: var(--space-2xl); scroll-margin-top: 32px; }
+  .chapter-anchor { display: flex; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md); }
+  .chapter-number { font-family: var(--font-mono); font-size: 20px; color: var(--accent-strong); }
+  .chapter-em-dash { color: var(--n300); }
+  .chapter-title { font-size: clamp(26px, 3vw, 36px); line-height: 1.12; letter-spacing: -0.02em; }
+  .chapter-lead { font-size: 19px; line-height: 1.6; color: var(--n700); max-width: 640px; margin: 0 0 var(--space-lg) 0; }
+
+  .prose p { max-width: 640px; font-size: 16px; color: var(--n700); margin: 0 0 var(--space-md) 0; }
+
+  /* ---- step list (signature: mimics chat thread) ---- */
+  .chat-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 680px;
+    border-top: 1px solid var(--hairline);
+  }
+  .chat-steps li {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: var(--space-md);
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .chat-steps .step-num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    padding-top: 2px;
+  }
+  .chat-steps .step-title { font-weight: 700; margin: 0 0 4px 0; font-size: 16px; }
+  .chat-steps .step-desc { margin: 0; color: var(--n500); font-size: 15px; line-height: 1.55; }
+
+  /* ---- scope table ---- */
+  .scope-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+    max-width: 1120px;
+  }
+  @media (min-width: 800px) {
+    .scope-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .scope-card {
+    border: 1px solid var(--hairline);
+    border-radius: 6px;
+    padding: var(--space-md);
+  }
+  .scope-card .scope-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--n500);
+    margin-bottom: var(--space-sm);
+  }
+  .scope-card ul { margin: 0; padding-left: 18px; color: var(--n700); font-size: 15px; line-height: 1.6; }
+  .scope-card.warn { border-color: var(--warn); }
+  .scope-card.warn .scope-label { color: var(--warn); }
+
+  /* ---- content angle cards ---- */
+  .angle-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+    max-width: 1120px;
+  }
+  @media (min-width: 800px) {
+    .angle-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .angle-card {
+    border-top: 2px solid var(--accent);
+    padding-top: var(--space-md);
+  }
+  .angle-card h3 { font-size: 19px; margin-bottom: var(--space-sm); }
+  .angle-card p { margin: 0; color: var(--n500); font-size: 15px; line-height: 1.6; }
+
+  /* ---- footer ---- */
+  footer {
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--hairline);
+    padding-bottom: var(--space-2xl);
+  }
+  .meta-dl {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-sm) var(--space-lg);
+    max-width: 760px;
+    font-size: 13px;
+  }
+  @media (min-width: 700px) {
+    .meta-dl { grid-template-columns: repeat(2, 1fr); }
+  }
+  .meta-dl dt { color: var(--n300); margin-bottom: 2px; }
+  .meta-dl dd { margin: 0; color: var(--n700); }
+
+  /* ---- reveal motion (núm Motion = 1) ---- */
+  .reveal { opacity: 0; transform: translateY(12px); transition: opacity 400ms ease, transform 400ms ease; }
+  .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .reveal { opacity: 1 !important; transform: none !important; }
+  }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .theme-toggle, .toc-col { display: none !important; }
+    .status-banner { border-color: #000; }
+    .chapter, .reveal { opacity: 1 !important; transform: none !important; break-inside: avoid; }
+    a { color: #000; text-decoration: underline; }
+  }
+
+  @media (max-width: 480px) {
+    .page-grid { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Đổi giao diện sáng/tối">Sáng/Tối</button>
+
+<div class="page-grid">
+  <div class="toc-col">
+    <nav class="toc" aria-label="Mục lục">
+      <a href="#ch-01"><span class="num">01</span> Vấn đề</a>
+      <a href="#ch-02"><span class="num">02</span> Trải nghiệm mới</a>
+      <a href="#ch-03"><span class="num">03</span> Phạm vi & giới hạn</a>
+      <a href="#ch-04"><span class="num">04</span> Góc content</a>
+    </nav>
+  </div>
+
+  <main>
+    <section class="reveal">
+      <div class="eyebrow">Sắp ra mắt · Mazii Chat · Hỗ trợ thanh toán</div>
+      <h1 class="hero-statement">Mazii Chat: xác nhận thanh toán ngay trong app, không cần ra kênh ngoài</h1>
+      <p class="hero-lead">Chat hỗ trợ gắn theo đơn, dùng cho luồng mua gói Premium bằng chuyển khoản. Brief này phục vụ lên nội dung truyền thông — đã lọc bỏ phần kỹ thuật.</p>
+
+      <div class="status-banner">
+        <span class="pill">Chưa ra mắt</span>
+        <p>Đang thiết kế giao diện (Figma) và chờ đội phát triển chốt thời gian làm. Sau khi hoàn thành sẽ <strong>mở dần theo tỉ lệ người dùng</strong>, không bật cho toàn bộ ngay. Nội dung truyền thông dùng khung "sắp ra mắt / đang hoàn thiện" — <strong>không nêu ngày ra mắt cụ thể</strong>.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-01">
+      <div class="chapter-anchor">
+        <span class="chapter-number">01</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Khách phải tự tìm kênh ngoài khi cần hỗ trợ thanh toán</h2>
+      </div>
+      <p class="chapter-lead">Luồng mua gói bằng chuyển khoản đang đẩy khách ra khỏi app mỗi khi cần xác nhận.</p>
+      <div class="prose">
+        <p>Khi mua gói Premium bằng chuyển khoản, nếu cần hỗ trợ xác nhận (ghi sai nội dung chuyển khoản, chưa nhận mã kích hoạt, cần hỏi thêm về gói), khách phải tự liên hệ chăm sóc khách hàng qua kênh ngoài app: Email, Facebook, Zalo, Line, Messenger hoặc số điện thoại.</p>
+        <p>Kênh ngoài làm tăng rủi ro thất lạc thông tin liên hệ và kéo dài thời gian xử lý đơn — rõ hơn ở thị trường Nhật Bản và Indonesia, nơi các kênh liên hệ phổ biến trong nước khó tiếp cận hơn với đội chăm sóc khách hàng.</p>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-02">
+      <div class="chapter-anchor">
+        <span class="chapter-number">02</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">7 điểm trải nghiệm mới sau khi ra mắt</h2>
+      </div>
+      <p class="chapter-lead">Toàn bộ thao tác hỗ trợ nằm gọn trong app/web, không yêu cầu đăng nhập.</p>
+
+      <ol class="chat-steps">
+        <li>
+          <span class="step-num">01</span>
+          <div>
+            <p class="step-title">Mở chat ngay trên màn thanh toán</p>
+            <p class="step-desc">Không cần đăng nhập, không cần rời app.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">02</span>
+          <div>
+            <p class="step-title">Lời chào sẵn + 3 lựa chọn nhanh</p>
+            <p class="step-desc">"Tư vấn gói VIP" · "Hỗ trợ nâng cấp" · "Lỗi thanh toán".</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">03</span>
+          <div>
+            <p class="step-title">Gửi ảnh bằng chứng chuyển khoản</p>
+            <p class="step-desc">Gửi ngay trong khung chat, không cần chuyển qua kênh khác.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">04</span>
+          <div>
+            <p class="step-title">Kênh chính thức có tick xác thực "Mazii ✓"</p>
+            <p class="step-desc">Khách phân biệt được kênh chính chủ, tránh mạo danh.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">05</span>
+          <div>
+            <p class="step-title">Hỗ trợ trong khung giờ 8h–22h hằng ngày</p>
+            <p class="step-desc">Ngoài giờ, tin nhắn vẫn được ghi nhận và phản hồi khi vào giờ làm việc.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">06</span>
+          <div>
+            <p class="step-title">Lịch sử trò chuyện được lưu lại</p>
+            <p class="step-desc">Quay lại app vẫn xem được tin nhắn cũ.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">07</span>
+          <div>
+            <p class="step-title">Kênh liên hệ cũ vẫn còn</p>
+            <p class="step-desc">Zalo, Line, Facebook giữ vai trò phương án dự phòng.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="chapter reveal" id="ch-03">
+      <div class="chapter-anchor">
+        <span class="chapter-number">03</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Phạm vi áp dụng và giới hạn ở bản đầu</h2>
+      </div>
+      <p class="chapter-lead">Ba điều cần biết trước khi đưa tính năng vào nội dung truyền thông.</p>
+
+      <div class="scope-grid">
+        <div class="scope-card">
+          <div class="scope-label">Áp dụng cho</div>
+          <ul>
+            <li>Khách mua gói Premium bằng <strong style="color:var(--text)">chuyển khoản</strong></li>
+          </ul>
+        </div>
+        <div class="scope-card">
+          <div class="scope-label">Chưa áp dụng cho</div>
+          <ul>
+            <li>Mua qua App Store / Google Play (IAP, tự động kích hoạt)</li>
+            <li>Mục Báo lỗi — Góp ý</li>
+          </ul>
+        </div>
+        <div class="scope-card warn">
+          <div class="scope-label">Lưu ý khi viết bài</div>
+          <ul>
+            <li>Chưa có thông báo đẩy ở bản đầu — không viết "sẽ báo khi nhân viên trả lời"</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter reveal" id="ch-04">
+      <div class="chapter-anchor">
+        <span class="chapter-number">04</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Ba góc content gợi ý</h2>
+      </div>
+      <p class="chapter-lead">Chọn một góc làm trục chính, không cần dùng cả ba trong một bài.</p>
+
+      <div class="angle-grid">
+        <div class="angle-card">
+          <h3>Nhanh hơn, tiện hơn</h3>
+          <p>Hỗ trợ ngay trong app — khỏi thoát ra ứng dụng khác để nhắn tin.</p>
+        </div>
+        <div class="angle-card">
+          <h3>An tâm hơn</h3>
+          <p>Kênh chính thức có tick xác thực Mazii — tránh nhầm sang kênh mạo danh.</p>
+        </div>
+        <div class="angle-card">
+          <h3>Thuận tiện cho khách nước ngoài</h3>
+          <p>Không cần tìm số điện thoại hay kênh liên hệ khó tiếp cận ở nước sở tại.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <dl class="meta-dl">
+        <div>
+          <dt>Report date</dt>
+          <dd class="mono">14/10/2026</dd>
+        </div>
+        <div>
+          <dt>Nguồn</dt>
+          <dd>PRD/SRS/US&amp;AC Mazii Chat — <span class="doc-code">DOC-0802 / DOC-0803 / DOC-0804</span>, baocao.eup.ai</dd>
+        </div>
+        <div>
+          <dt>Yêu cầu bởi</dt>
+          <dd>AnhBTN — Leader MKT</dd>
+        </div>
+        <div>
+          <dt>Ghi chú phạm vi</dt>
+          <dd>Bản xem nội bộ, chỉ giữ thông tin phục vụ truyền thông — đã lược phần kỹ thuật/kiến trúc.</dd>
+        </div>
+      </dl>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function () {
+  var KEY = 'mazii-chat-brief-theme';
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  var metaTheme = document.getElementById('theme-color-meta');
+
+  function applyTheme(mode) {
+    if (mode === 'light') {
+      root.setAttribute('data-theme', 'light');
+      metaTheme.setAttribute('content', '#FFFFFF');
+    } else {
+      root.removeAttribute('data-theme');
+      metaTheme.setAttribute('content', '#0C0C0D');
+    }
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (saved) applyTheme(saved);
+
+  btn.addEventListener('click', function () {
+    var isLight = root.getAttribute('data-theme') === 'light';
+    var next = isLight ? 'dark' : 'light';
+    applyTheme(next);
+    try { localStorage.setItem(KEY, next); } catch (e) {}
+  });
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els = document.querySelectorAll('.reveal');
+  if (reduced || !('IntersectionObserver' in window)) {
+    els.forEach(function (el) { el.classList.add('is-visible'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry, i) {
+        if (entry.isIntersecting) {
+          setTimeout(function () { entry.target.classList.add('is-visible'); }, i * 80);
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    els.forEach(function (el) { io.observe(el); });
+  }
+})();
+</script>
+
+</body>
+</html>

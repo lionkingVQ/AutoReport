@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VN Brand Health Snapshot — Mazii Q1/2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0C0C0D;
+  --raise: #121214;
+  --raise-2: #18181B;
+  --hairline: #27272A;
+  --hairline-strong: #3F3F46;
+  --text-primary: #EDEDED;
+  --text-highlight: #FAFAFA;
+  --text-secondary: #A0A0A0;
+  --text-muted: #737373;
+  --primary: #4D9BFF;
+  --primary-dim: rgba(77, 155, 255, 0.6);
+  --primary-faint: rgba(77, 155, 255, 0.18);
+  --primary-glow: rgba(77, 155, 255, 0.08);
+  --positive: #34D399;
+  --negative: #F87171;
+  --warn: #FBBF24;
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 24px;
+  --space-lg: 48px;
+  --space-xl: 72px;
+  --space-2xl: 96px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'ss01', 'cv11';
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+
+/* Hero ambient glow */
+.hero-glow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 900px;
+  height: 600px;
+  background: radial-gradient(ellipse at center, var(--primary-glow) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Sticky compressed header */
+.sticky-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  background: rgba(12, 12, 13, 0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--hairline);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  padding: 0 40px;
+  transform: translateY(-100%);
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sticky-header.visible { transform: translateY(0); }
+.sticky-header .brand-mark { font-weight: 700; font-size: 14px; color: var(--text-highlight); letter-spacing: -0.01em; }
+.sticky-header .hero-mini { font-size: 13px; color: var(--text-secondary); margin-left: 24px; }
+.sticky-progress {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--primary);
+  width: 0%;
+}
+
+/* Page grid */
+.page-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+}
+@media (min-width: 1200px) {
+  .page-grid {
+    grid-template-columns: 200px 1fr;
+    gap: 48px;
+    padding: 0 40px;
+  }
+}
+
+.toc-col { display: none; }
+@media (min-width: 1200px) {
+  .toc-col { display: block; }
+}
+.toc {
+  position: sticky;
+  top: 120px;
+  padding-top: 8px;
+}
+.toc-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+.toc ul { list-style: none; }
+.toc li { margin-bottom: 12px; }
+.toc a {
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  display: flex;
+  gap: 8px;
+  line-height: 1.4;
+  transition: color 200ms;
+}
+.toc a:hover { color: var(--text-highlight); }
+.toc a .num { font-family: 'JetBrains Mono', monospace; color: var(--text-muted); flex-shrink: 0; }
+.toc a.active { color: var(--primary); }
+.toc a.active .num { color: var(--primary); }
+
+/* Hero */
+.hero {
+  padding: 120px 0 var(--space-2xl);
+  position: relative;
+  z-index: 1;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--space-lg);
+}
+.brand-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: #0C0C0D;
+}
+.brand-name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; color: var(--text-highlight); }
+
+.eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-md);
+}
+
+.hero-statement {
+  font-size: clamp(56px, 7vw, 96px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--text-highlight);
+  max-width: 1000px;
+  margin-bottom: var(--space-md);
+}
+.hero-statement .accent { color: var(--primary); }
+
+.hero-lead {
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 640px;
+  margin-bottom: var(--space-xl);
+}
+
+.hero-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xl);
+  align-items: flex-end;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--hairline);
+}
+.hero-figure-block .value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(56px, 7vw, 88px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--primary);
+}
+.hero-figure-block .label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: var(--space-sm);
+  letter-spacing: 0.01em;
+}
+.hero-figure-block .delta {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--positive);
+  padding: 2px 8px;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
+.tag-chips {
+  display: flex;
+  gap: 8px;
+  margin-top: var(--space-xl);
+  flex-wrap: wrap;
+}
+.tag-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 6px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+/* KPI Row */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  padding: var(--space-lg) 0;
+  margin: var(--space-2xl) 0;
+}
+@media (min-width: 768px) {
+  .kpi-row { grid-template-columns: repeat(4, 1fr); }
+}
+.kpi-item {
+  text-align: left;
+  padding: 0 var(--space-md);
+  border-right: 1px solid var(--hairline);
+  position: relative;
+}
+.kpi-item:last-child { border-right: none; }
+@media (max-width: 767px) {
+  .kpi-item:nth-child(even) { border-right: none; }
+  .kpi-item:nth-child(-n+2) { padding-bottom: var(--space-md); border-bottom: 1px solid var(--hairline); margin-bottom: var(--space-md); }
+}
+.kpi-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--text-highlight);
+  display: block;
+}
+.kpi-value .unit { font-size: 22px; color: var(--text-secondary); margin-left: 2px; font-weight: 500; }
+.kpi-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-top: var(--space-sm);
+  display: block;
+}
+.kpi-delta {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--positive);
+  margin-top: 8px;
+}
+.kpi-delta.warn { color: var(--warn); }
+.kpi-delta.neg { color: var(--negative); }
+
+/* Chapter */
+.chapter {
+  padding: var(--space-2xl) 0 var(--space-xl);
+  border-top: 1px solid var(--hairline);
+}
+.chapter-anchor {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin-bottom: var(--space-md);
+}
+.chapter-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+.chapter-em-dash {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.chapter-title {
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--text-highlight);
+}
+.chapter-lead {
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 720px;
+  margin-bottom: var(--space-lg);
+}
+.chapter-lead .em { color: var(--primary); font-weight: 500; }
+.chapter-lead .ok { color: var(--positive); font-weight: 500; }
+
+/* Chart container */
+.chart-frame {
+  background: var(--raise);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.chart-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-highlight);
+  margin-bottom: 4px;
+}
+.chart-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: var(--space-md);
+  font-family: 'JetBrains Mono', monospace;
+}
+.chart-body { position: relative; height: 320px; }
+.chart-body.tall { height: 420px; }
+.chart-body.short { height: 240px; }
+
+/* Two col chart row */
+.chart-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+@media (min-width: 900px) {
+  .chart-grid-2 { grid-template-columns: 1fr 1fr; }
+}
+
+/* Funnel waterfall */
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.funnel-tier {
+  display: grid;
+  grid-template-columns: 110px 1fr 80px 14px;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 14px var(--space-md);
+  background: var(--raise);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  transition: border-color 200ms, transform 200ms;
+}
+.funnel-tier:hover { border-color: var(--hairline-strong); }
+.funnel-tier-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.funnel-tier-bar {
+  height: 32px;
+  background: linear-gradient(90deg, var(--primary-faint) 0%, transparent 100%);
+  border-left: 2px solid var(--primary);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--text-primary);
+  border-radius: 0 4px 4px 0;
+  transform-origin: left;
+  transform: scaleX(0);
+  animation-fill-mode: forwards;
+}
+.funnel-tier-bar .metric { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--text-highlight); margin-right: 8px; }
+.funnel-tier-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: right;
+}
+.funnel-tier-status {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--positive);
+  box-shadow: 0 0 12px rgba(52, 211, 153, 0.5);
+}
+.funnel-tier-status.warn { background: var(--warn); box-shadow: 0 0 12px rgba(251, 191, 36, 0.5); }
+.funnel-tier-status.neg { background: var(--negative); box-shadow: 0 0 12px rgba(248, 113, 113, 0.5); }
+
+/* Heatmap */
+.heatmap {
+  display: grid;
+  grid-template-columns: 100px repeat(4, 1fr);
+  gap: 2px;
+  background: var(--raise);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 8px;
+}
+.heatmap-header, .heatmap-cell, .heatmap-row-label {
+  padding: 12px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  text-align: center;
+}
+.heatmap-header {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--hairline);
+}
+.heatmap-row-label {
+  text-align: left;
+  font-size: 11px;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.heatmap-cell {
+  font-weight: 500;
+  color: var(--text-highlight);
+  border-radius: 3px;
+}
+.heatmap-cell .pct { font-size: 14px; font-weight: 600; display: block; }
+.heatmap-cell .lbl { font-size: 10px; color: rgba(255,255,255,0.7); margin-top: 2px; display: block; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* Perceptual map */
+.perceptual-map {
+  position: relative;
+  background: var(--raise);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  height: 460px;
+  padding: 40px;
+  background-image:
+    linear-gradient(var(--hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hairline) 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: -1px -1px;
+}
+.axis-label {
+  position: absolute;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+.axis-label.top { top: 16px; left: 50%; transform: translateX(-50%); }
+.axis-label.bottom { bottom: 16px; left: 50%; transform: translateX(-50%); }
+.axis-label.left { top: 50%; left: 16px; transform: translateY(-50%) rotate(-90deg); transform-origin: left; }
+.axis-label.right { top: 50%; right: 16px; transform: translateY(-50%) rotate(-90deg); transform-origin: right; }
+
+.axis-line-h { position: absolute; left: 40px; right: 40px; top: 50%; height: 1px; background: var(--hairline-strong); }
+.axis-line-v { position: absolute; top: 40px; bottom: 40px; left: 50%; width: 1px; background: var(--hairline-strong); }
+
+.brand-dot-marker {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+}
+.brand-dot-marker .dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  border: 2px solid var(--bg);
+}
+.brand-dot-marker.mazii .dot {
+  width: 24px;
+  height: 24px;
+  background: var(--primary);
+  box-shadow: 0 0 24px var(--primary-faint);
+}
+.brand-dot-marker .name {
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-highlight);
+  white-space: nowrap;
+}
+.brand-dot-marker.mazii .name { color: var(--primary); font-size: 14px; }
+.brand-dot-marker .meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.whitespace-zone {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  width: 40%;
+  height: 35%;
+  border: 1px dashed var(--primary);
+  border-radius: 6px;
+  background: rgba(77, 155, 255, 0.04);
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 8px 12px;
+}
+.whitespace-zone .label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+/* HBS scoreboard */
+.hbs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hbs-item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto 90px;
+  align-items: center;
+  gap: var(--space-md);
+  padding: 16px var(--space-md);
+  background: var(--raise);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+}
+.hbs-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.hbs-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.hbs-name .desc { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 400; }
+.hbs-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 3px;
+  text-align: center;
+}
+.hbs-status.ok { color: var(--positive); border: 1px solid rgba(52,211,153,0.3); background: rgba(52,211,153,0.06); }
+.hbs-status.partial { color: var(--warn); border: 1px solid rgba(251,191,36,0.3); background: rgba(251,191,36,0.06); }
+.hbs-status.neg { color: var(--negative); border: 1px solid rgba(248,113,113,0.3); background: rgba(248,113,113,0.06); }
+.hbs-bar {
+  width: 90px;
+  height: 4px;
+  background: var(--hairline);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+.hbs-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--positive);
+  transition: width 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-radius: 2px;
+}
+.hbs-bar-fill.partial { background: var(--warn); }
+.hbs-summary {
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  background: rgba(52, 211, 153, 0.04);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.hbs-summary .score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 36px;
+  font-weight: 600;
+  color: var(--positive);
+  line-height: 1;
+}
+.hbs-summary .score-info { flex: 1; }
+.hbs-summary .verdict { font-size: 16px; font-weight: 600; color: var(--text-highlight); margin-bottom: 4px; }
+.hbs-summary .desc { font-size: 13px; color: var(--text-secondary); }
+
+/* Cross-market manifest */
+.manifest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .manifest-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.manifest-card {
+  background: var(--raise);
+  padding: var(--space-md);
+}
+.manifest-card.focus { background: linear-gradient(180deg, rgba(77,155,255,0.08) 0%, var(--raise) 60%); }
+.manifest-market {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+.manifest-card.focus .manifest-market { color: var(--primary); }
+.manifest-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-highlight);
+  margin-top: 8px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.manifest-card.focus .manifest-pct { color: var(--primary); }
+.manifest-volume {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 6px;
+}
+.manifest-detail {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+/* Vocabulary GTM dashboard */
+.gtm-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+@media (min-width: 768px) {
+  .gtm-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.gtm-feature {
+  background: var(--raise);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: var(--space-md);
+  position: relative;
+  overflow: hidden;
+}
+.gtm-feature::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--primary);
+}
+.gtm-feature-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-highlight);
+  margin-bottom: 4px;
+}
+.gtm-feature-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  text-transform: uppercase;
+  margin-bottom: var(--space-md);
+}
+.gtm-feature-desc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.gtm-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin-top: var(--space-lg);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.gtm-phase {
+  padding: 14px var(--space-md);
+  border-right: 1px solid var(--hairline);
+  background: var(--raise);
+}
+.gtm-phase:last-child { border-right: none; }
+.gtm-phase.active {
+  background: linear-gradient(180deg, var(--primary-faint) 0%, var(--raise) 100%);
+}
+.gtm-phase-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.gtm-phase.active .gtm-phase-label { color: var(--primary); }
+.gtm-phase-week {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-highlight);
+  margin-bottom: 8px;
+}
+.gtm-phase-task {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Brand Love metrics */
+.love-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+@media (min-width: 768px) {
+  .love-grid { grid-template-columns: 1fr 1fr; }
+}
+.love-card {
+  background: var(--raise);
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: var(--space-lg) var(--space-md);
+}
+.love-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  text-transform: uppercase;
+  margin-bottom: var(--space-sm);
+}
+.love-headline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 48px;
+  font-weight: 600;
+  color: var(--text-highlight);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin-bottom: var(--space-sm);
+}
+.love-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.love-quote {
+  font-size: 14px;
+  font-style: italic;
+  color: var(--text-secondary);
+  border-left: 2px solid var(--primary);
+  padding-left: 12px;
+  margin-top: var(--space-md);
+  line-height: 1.6;
+}
+
+/* Footer */
+.footer {
+  margin-top: var(--space-2xl);
+  padding: var(--space-xl) 0 var(--space-2xl);
+  border-top: 1px solid var(--hairline);
+}
+.footer-meta {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  font-size: 13px;
+}
+@media (min-width: 768px) {
+  .footer-meta { grid-template-columns: repeat(3, 1fr); }
+}
+.footer-meta dt {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.footer-meta dd {
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.source-link { color: var(--primary); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 200ms; }
+.source-link:hover { border-bottom-color: var(--primary); }
+
+/* Reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal.delay-1 { transition-delay: 80ms; }
+.reveal.delay-2 { transition-delay: 160ms; }
+.reveal.delay-3 { transition-delay: 240ms; }
+
+@keyframes barFill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(var(--w, 1)); }
+}
+</style>
+</head>
+<body>
+
+<div class="hero-glow"></div>
+
+<header class="sticky-header" id="stickyHeader">
+  <div class="brand-mark">Mazii · VN Brand Health</div>
+  <div class="hero-mini">76/100 — Tier A Defense + Amplification</div>
+  <div class="sticky-progress" id="stickyProgress"></div>
+</header>
+
+<div class="page-grid">
+
+  <aside class="toc-col">
+    <nav class="toc">
+      <div class="toc-label">Sections</div>
+      <ul>
+        <li><a href="#equity"><span class="num">01</span> Brand Equity Radar</a></li>
+        <li><a href="#funnel"><span class="num">02</span> Funnel Waterfall</a></li>
+        <li><a href="#drift"><span class="num">03</span> Drift Score</a></li>
+        <li><a href="#perceptual"><span class="num">04</span> Perceptual Map</a></li>
+        <li><a href="#love"><span class="num">05</span> Brand Love</a></li>
+        <li><a href="#vocab"><span class="num">06</span> Vocabulary T4 GTM</a></li>
+        <li><a href="#hbs"><span class="num">07</span> Repositioning Trigger</a></li>
+        <li><a href="#trust"><span class="num">08</span> Trust Restoration</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <main class="content-col">
+
+    <section class="hero">
+      <div class="brand-mark">
+        <div class="brand-dot">M</div>
+        <div class="brand-name">Mazii Strategy</div>
+      </div>
+
+      <div class="eyebrow">Brand Health Snapshot · Vietnam · FY2025 + Q1/2026</div>
+
+      <h1 class="hero-statement">Vietnam là <span class="accent">anchor brand</span> — defend, amplify, không reposition.</h1>
+
+      <p class="hero-lead">Brand equity 76/100, drift &lt;25%, repositioning trigger HBS 0-1/5. Mazii VN đang ở Mature/Dominant. Ưu tiên Q2/2026: Trust Restoration cross-market, Vocabulary T4 GTM, In-App Community content shift, brand love amplification.</p>
+
+      <div class="hero-figures">
+        <div class="hero-figure-block">
+          <div class="value mono"><span id="heroScore">76</span><span style="font-size:0.5em; color:var(--text-secondary)">/100</span></div>
+          <div class="label">Brand Health Score · <span class="mono" style="color:var(--positive)">Tier A — strongest 4 markets</span></div>
+        </div>
+        <div class="hero-figure-block">
+          <div class="value mono" style="color:var(--text-highlight)"><span id="heroDrift">&lt;25</span><span style="font-size:0.6em">%</span></div>
+          <div class="label">Drift Score · <span style="color:var(--positive)">minimal · intended ↔ perceived match</span></div>
+        </div>
+        <div class="hero-figure-block">
+          <div class="value mono" style="color:var(--text-highlight)"><span id="heroHbs">0-1</span><span style="font-size:0.5em; color:var(--text-secondary)">/5</span></div>
+          <div class="label">Repositioning Trigger HBS · <span style="color:var(--positive)">NOT reposition</span></div>
+        </div>
+      </div>
+
+      <div class="tag-chips">
+        <span class="tag-chip">VN</span>
+        <span class="tag-chip">Brand Health Audit</span>
+        <span class="tag-chip">FY2025 + Q1/2026</span>
+        <span class="tag-chip">Confidence Tier B</span>
+        <span class="tag-chip">6,829 reviews mined</span>
+      </div>
+    </section>
+
+    <section class="kpi-row reveal">
+      <div class="kpi-item">
+        <span class="kpi-value mono">85<span class="unit">/100</span></span>
+        <span class="kpi-label">Awareness</span>
+        <span class="kpi-delta">DL share 50.3% iOS · 97.4% Dict segment</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-value mono">75<span class="unit">/100</span></span>
+        <span class="kpi-label">Quality</span>
+        <span class="kpi-delta warn">4.19★ · 64.6% 5★ · 14.2% 1-2★</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-value mono">70<span class="unit">/100</span></span>
+        <span class="kpi-label">Associations</span>
+        <span class="kpi-delta">"đồng hành" + Maziiko + Community</span>
+      </div>
+      <div class="kpi-item">
+        <span class="kpi-value mono">75<span class="unit">/100</span></span>
+        <span class="kpi-label">Loyalty</span>
+        <span class="kpi-delta">Organic 69.2% · D30 8.8% · Re 94.7%</span>
+      </div>
+    </section>
+
+    <!-- 01 — Brand Equity Radar -->
+    <section class="chapter" id="equity">
+      <div class="chapter-anchor">
+        <span class="chapter-number">01</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Brand Equity Radar — VN dẫn 4 markets</h2>
+      </div>
+      <p class="chapter-lead">VN tổng <span class="em">76/100 (Tier A)</span> — 4 trụ cột cân bằng. Cross-market, VN cách JP (58) 18 điểm, gấp đôi TW (38). Mazii VN là <span class="ok">source brand</span> cho portfolio: infrastructure + content sharing với JP/TW/ID hiệu quả khi VN strong.</p>
+
+      <div class="chart-grid-2">
+        <div class="chart-frame reveal">
+          <div class="chart-title">Brand Equity Radar VN — 4 trụ cột</div>
+          <div class="chart-sub">Awareness 85 / Quality 75 / Associations 70 / Loyalty 75</div>
+          <div class="chart-body"><canvas id="radarVN"></canvas></div>
+        </div>
+        <div class="chart-frame reveal delay-1">
+          <div class="chart-title">Cross-market Brand Equity (avg /100)</div>
+          <div class="chart-sub">VN 76 · JP 58 · ID 50 · TW 38</div>
+          <div class="chart-body"><canvas id="crossMarket"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 — Funnel Waterfall -->
+    <section class="chapter" id="funnel">
+      <div class="chapter-anchor">
+        <span class="chapter-number">02</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Brand Health Funnel — healthy throughout</h2>
+      </div>
+      <p class="chapter-lead">Awareness → Familiarity → Consideration → Preference → Usage → Loyalty → Advocacy: <span class="ok">không có bottleneck critical</span>. Gap duy nhất: NPS chưa đo (Advocacy). D30 8.8% mid nhưng acceptable cho Mature stage.</p>
+
+      <div class="funnel reveal">
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Awareness</div>
+          <div class="funnel-tier-bar" style="--w:1.0"><span class="metric">DL share iOS 2025</span></div>
+          <div class="funnel-tier-value">50.3%</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Awareness</div>
+          <div class="funnel-tier-bar" style="--w:0.97"><span class="metric">Dict segment share</span></div>
+          <div class="funnel-tier-value">97.4%</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Familiarity</div>
+          <div class="funnel-tier-bar" style="--w:0.92"><span class="metric">Store impression — high organic</span></div>
+          <div class="funnel-tier-value">High</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Consideration</div>
+          <div class="funnel-tier-bar" style="--w:0.85"><span class="metric">Page view → install</span></div>
+          <div class="funnel-tier-value">High</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Preference</div>
+          <div class="funnel-tier-bar" style="--w:0.69"><span class="metric">Direct/Organic install share</span></div>
+          <div class="funnel-tier-value">69.2%</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Usage</div>
+          <div class="funnel-tier-bar" style="--w:0.78"><span class="metric">MAU + active</span></div>
+          <div class="funnel-tier-value">High</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Loyalty</div>
+          <div class="funnel-tier-bar" style="--w:0.42"><span class="metric">D30 retention</span></div>
+          <div class="funnel-tier-value">8.8%</div>
+          <div class="funnel-tier-status warn"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Loyalty</div>
+          <div class="funnel-tier-bar" style="--w:0.95"><span class="metric">Re Total · Dict revenue share</span></div>
+          <div class="funnel-tier-value">94.7%</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Advocacy</div>
+          <div class="funnel-tier-bar" style="--w:0.88"><span class="metric">Review volume — lớn nhất 4 markets</span></div>
+          <div class="funnel-tier-value">6,829</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Advocacy</div>
+          <div class="funnel-tier-bar" style="--w:0.85"><span class="metric">Social share rate · Fun pillar reach</span></div>
+          <div class="funnel-tier-value">84.8%</div>
+          <div class="funnel-tier-status"></div>
+        </div>
+        <div class="funnel-tier">
+          <div class="funnel-tier-label">Advocacy</div>
+          <div class="funnel-tier-bar" style="--w:0.20"><span class="metric">NPS — chưa đo (Data Gap)</span></div>
+          <div class="funnel-tier-value">—</div>
+          <div class="funnel-tier-status neg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 — Drift Score Heatmap -->
+    <section class="chapter" id="drift">
+      <div class="chapter-anchor">
+        <span class="chapter-number">03</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Drift Score VN — minimal, model cho cross-market</h2>
+      </div>
+      <p class="chapter-lead">Drift VN <span class="ok">&lt;25%</span> — promise "Bạn đồng hành tiếng Nhật tin cậy" đã embed trong perception. So với TW 50-60%, JP/ID 40-50%, VN là <span class="em">benchmark brand health</span>. Chỉ partial drift ở "Sắc bén/Smart" do AI complaints trong 1-2★ reviews.</p>
+
+      <div class="chart-frame reveal">
+        <div class="chart-title">Drift Score Heatmap — 4 markets × 5 attributes</div>
+        <div class="chart-sub">Mức drift % giữa intended ↔ perceived (lower = better)</div>
+        <div class="heatmap" id="driftHeatmap" style="margin-top: var(--space-md)">
+          <div></div>
+          <div class="heatmap-header">VN</div>
+          <div class="heatmap-header">JP</div>
+          <div class="heatmap-header">ID</div>
+          <div class="heatmap-header">TW</div>
+
+          <div class="heatmap-row-label">Tin cậy</div>
+          <div class="heatmap-cell" data-pct="15"><span class="pct">15%</span><span class="lbl">Match</span></div>
+          <div class="heatmap-cell" data-pct="42"><span class="pct">42%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="44"><span class="pct">44%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="55"><span class="pct">55%</span><span class="lbl">High</span></div>
+
+          <div class="heatmap-row-label">Đồng hành</div>
+          <div class="heatmap-cell" data-pct="10"><span class="pct">10%</span><span class="lbl">Strong</span></div>
+          <div class="heatmap-cell" data-pct="40"><span class="pct">40%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="42"><span class="pct">42%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="58"><span class="pct">58%</span><span class="lbl">High</span></div>
+
+          <div class="heatmap-row-label">Compre.</div>
+          <div class="heatmap-cell" data-pct="20"><span class="pct">20%</span><span class="lbl">Match</span></div>
+          <div class="heatmap-cell" data-pct="45"><span class="pct">45%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="48"><span class="pct">48%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="52"><span class="pct">52%</span><span class="lbl">High</span></div>
+
+          <div class="heatmap-row-label">Sắc bén/AI</div>
+          <div class="heatmap-cell" data-pct="35"><span class="pct">35%</span><span class="lbl">Partial</span></div>
+          <div class="heatmap-cell" data-pct="50"><span class="pct">50%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="46"><span class="pct">46%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="60"><span class="pct">60%</span><span class="lbl">High</span></div>
+
+          <div class="heatmap-row-label">Vui (Jester)</div>
+          <div class="heatmap-cell" data-pct="18"><span class="pct">18%</span><span class="lbl">Match</span></div>
+          <div class="heatmap-cell" data-pct="42"><span class="pct">42%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="44"><span class="pct">44%</span><span class="lbl">Drift</span></div>
+          <div class="heatmap-cell" data-pct="55"><span class="pct">55%</span><span class="lbl">High</span></div>
+        </div>
+        <div class="chart-sub" style="margin-top: var(--space-md); margin-bottom: 0">VN drift &lt;25% across all attributes (except AI partial 35%) · Cell intensity = drift %</div>
+      </div>
+    </section>
+
+    <!-- 04 — Perceptual Map -->
+    <section class="chapter" id="perceptual">
+      <div class="chapter-anchor">
+        <span class="chapter-number">04</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Perceptual Map — Mazii dominated whitespace</h2>
+      </div>
+      <p class="chapter-lead">Mazii chiếm <span class="em">"Companion + Cơ bản-to-Chuyên sâu"</span> whitespace lớn. Migii (#2) khoá JLPT specialist, HeyJapan (#3) basic, Yomiwa OCR niche. <span class="ok">Không challenge core</span>.</p>
+
+      <div class="perceptual-map reveal">
+        <div class="axis-label top">Companion practice</div>
+        <div class="axis-label bottom">Tool reference</div>
+        <div class="axis-label left">Cơ bản</div>
+        <div class="axis-label right">Chuyên sâu</div>
+
+        <div class="axis-line-h"></div>
+        <div class="axis-line-v"></div>
+
+        <div class="whitespace-zone">
+          <span class="label">Whitespace · Mazii dominant</span>
+        </div>
+
+        <!-- Mazii (top center-right) -->
+        <div class="brand-dot-marker mazii" style="top: 24%; left: 62%">
+          <div class="dot"></div>
+          <div class="name">Mazii</div>
+          <div class="meta">Companion + 5.5M DL · 4.19★</div>
+        </div>
+
+        <!-- HeyJapan (top-left) -->
+        <div class="brand-dot-marker" style="top: 38%; left: 28%">
+          <div class="dot"></div>
+          <div class="name">HeyJapan</div>
+          <div class="meta">#3 VN · basic learn</div>
+        </div>
+
+        <!-- Migii (bottom-right) -->
+        <div class="brand-dot-marker" style="top: 70%; left: 75%">
+          <div class="dot"></div>
+          <div class="name">Migii JLPT</div>
+          <div class="meta">#2 VN · specialist</div>
+        </div>
+
+        <!-- Yomiwa (bottom-right edge) -->
+        <div class="brand-dot-marker" style="top: 82%; left: 82%">
+          <div class="dot"></div>
+          <div class="name">Yomiwa</div>
+          <div class="meta">OCR niche</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 — Brand Love -->
+    <section class="chapter" id="love">
+      <div class="chapter-anchor">
+        <span class="chapter-number">05</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Brand Love — Community + Mascot + Peer Voice</h2>
+      </div>
+      <p class="chapter-lead">In-App Community ĐÃ hoạt động (skew "Life in JP" — bổ sung "Learn Japanese" theo KB Q2). Social Fun pillar reach <span class="em">84.8%</span>. Mascot Maziiko đã achieve recognition. Review evidence direct: <span class="ok">"không thể thiếu trên hành trình học"</span>.</p>
+
+      <div class="love-grid reveal">
+        <div class="love-card">
+          <div class="love-eyebrow">Social — Fun pillar</div>
+          <div class="love-headline mono">84.8<span style="font-size:0.5em">%</span></div>
+          <div class="love-text">Reach Fun pillar dẫn đầu — mascot Maziiko + peer voice content. KB Q2 direction: amplify, không kill Life in JP.</div>
+        </div>
+        <div class="love-card">
+          <div class="love-eyebrow">Review evidence — 6,829 reviews</div>
+          <div class="love-headline mono">64.6<span style="font-size:0.5em">%</span> <span style="font-size:0.4em; color:var(--text-secondary)">5★</span></div>
+          <div class="love-text">4.19★ trung bình · 4,411 reviews 5★ · "Bạn đồng hành" promise đã embed</div>
+          <div class="love-quote">"đồng hành cùng mình từ lúc sang Nhật" · "trợ thủ đắc lực" · "không thể thiếu trên hành trình học tiếng Nhật" · "Cảm ơn mazii"</div>
+        </div>
+      </div>
+
+      <div class="chart-frame reveal delay-1" style="margin-top: var(--space-md)">
+        <div class="chart-title">Brand Love Pillars — VN signal stack</div>
+        <div class="chart-sub">In-App Community · Social Fun reach · Mascot recognition · Peer Voice testimonial</div>
+        <div class="chart-body"><canvas id="brandLove"></canvas></div>
+      </div>
+    </section>
+
+    <!-- 06 — Vocabulary GTM -->
+    <section class="chapter" id="vocab">
+      <div class="chapter-anchor">
+        <span class="chapter-number">06</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Vocabulary T4/2026 GTM — Major launch dashboard</h2>
+      </div>
+      <p class="chapter-lead">Personalized Notebook + SRS + Flashcard upgrade. <span class="em">Audience expansion within brand</span> (extension, không reposition). Brand health audit này là <span class="ok">baseline trước launch</span>.</p>
+
+      <div class="gtm-grid reveal">
+        <div class="gtm-feature">
+          <div class="gtm-feature-tag">Feature 01</div>
+          <div class="gtm-feature-name">Personalized Notebook</div>
+          <div class="gtm-feature-desc">Sổ tay học từ cá nhân hoá theo trình độ + mục tiêu JLPT. Hook: "sổ tay riêng cho hành trình của bạn".</div>
+        </div>
+        <div class="gtm-feature">
+          <div class="gtm-feature-tag">Feature 02</div>
+          <div class="gtm-feature-name">SRS — Spaced Repetition</div>
+          <div class="gtm-feature-desc">Thuật toán nhớ lâu dựa trên forgetting curve. Drive D30 retention + lifetime user perception.</div>
+        </div>
+        <div class="gtm-feature">
+          <div class="gtm-feature-tag">Feature 03</div>
+          <div class="gtm-feature-name">Flashcard</div>
+          <div class="gtm-feature-desc">Bộ thẻ học từ vựng tích hợp với Notebook + SRS. Visual + audio + ví dụ context.</div>
+        </div>
+      </div>
+
+      <div class="gtm-timeline reveal delay-1">
+        <div class="gtm-phase active">
+          <div class="gtm-phase-label">T4/2026 · Launch</div>
+          <div class="gtm-phase-week mono">W1-2</div>
+          <div class="gtm-phase-task">Push notification campaign · ASO update screenshot/copy · In-App Community ramp up</div>
+        </div>
+        <div class="gtm-phase active">
+          <div class="gtm-phase-label">T4/2026 · Amplify</div>
+          <div class="gtm-phase-week mono">W3-4</div>
+          <div class="gtm-phase-task">Paid Ads creative refresh · Social VN content pillar · Vocabulary stories</div>
+        </div>
+        <div class="gtm-phase">
+          <div class="gtm-phase-label">T5/2026 · Sustain</div>
+          <div class="gtm-phase-week mono">W5-8</div>
+          <div class="gtm-phase-task">UGC peer voice variants · Community moderator hire · Partnership inbound</div>
+        </div>
+        <div class="gtm-phase">
+          <div class="gtm-phase-label">T6/2026 · Measure</div>
+          <div class="gtm-phase-week mono">W9-12</div>
+          <div class="gtm-phase-task">Post-launch effect analysis · D30 retention delta · NPS in-app survey</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 — HBS Repositioning -->
+    <section class="chapter" id="hbs">
+      <div class="chapter-anchor">
+        <span class="chapter-number">07</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Repositioning Trigger HBS — 0-1/5 active</h2>
+      </div>
+      <p class="chapter-lead">5 triggers HBS classical. VN active <span class="ok">0-1/5</span> (chỉ Audience expansion partial — extension, not reposition). Verdict: <span class="em">NOT reposition</span> — defense + amplification only.</p>
+
+      <div class="hbs-list reveal">
+        <div class="hbs-item">
+          <div class="hbs-num">01</div>
+          <div class="hbs-name">Market shift<span class="desc">Stable VN dictionary market — không có shift cấu trúc</span></div>
+          <div class="hbs-status partial">⚠ neutral</div>
+          <div class="hbs-bar"><div class="hbs-bar-fill partial" style="width: 25%"></div></div>
+        </div>
+        <div class="hbs-item">
+          <div class="hbs-num">02</div>
+          <div class="hbs-name">Competitive disruption<span class="desc">Migii + HeyJapan stable, không disrupt core</span></div>
+          <div class="hbs-status ok">✓ no trigger</div>
+          <div class="hbs-bar"><div class="hbs-bar-fill" style="width: 5%"></div></div>
+        </div>
+        <div class="hbs-item">
+          <div class="hbs-num">03</div>
+          <div class="hbs-name">Brand drift &gt; 50%<span class="desc">VN drift &lt;25% — minimal</span></div>
+          <div class="hbs-status ok">✓ no trigger</div>
+          <div class="hbs-bar"><div class="hbs-bar-fill" style="width: 5%"></div></div>
+        </div>
+        <div class="hbs-item">
+          <div class="hbs-num">04</div>
+          <div class="hbs-name">Audience expansion<span class="desc">Vocabulary T4 expand to Learn Japanese segment — extension within brand</span></div>
+          <div class="hbs-status partial">~ partial</div>
+          <div class="hbs-bar"><div class="hbs-bar-fill partial" style="width: 45%"></div></div>
+        </div>
+        <div class="hbs-item">
+          <div class="hbs-num">05</div>
+          <div class="hbs-name">Performance plateau<span class="desc">Mature stage natural plateau · Me/Re thấp = healthy</span></div>
+          <div class="hbs-status ok">✓ no trigger</div>
+          <div class="hbs-bar"><div class="hbs-bar-fill" style="width: 5%"></div></div>
+        </div>
+      </div>
+
+      <div class="hbs-summary reveal delay-1">
+        <div class="score mono">0-1<span style="font-size:0.6em; color:var(--text-secondary)">/5</span></div>
+        <div class="score-info">
+          <div class="verdict">NOT reposition · Defense + Amplification only</div>
+          <div class="desc">VN ở Mature/Dominant. Tactic Q2/2026: amplify brand love + In-App Community shift + Vocabulary T4 GTM. Brand health audit confirm KB Q2 direction.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 08 — Trust Restoration cross-market -->
+    <section class="chapter" id="trust">
+      <div class="chapter-anchor">
+        <span class="chapter-number">08</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Trust Restoration Manifest — VN volume lớn nhất</h2>
+      </div>
+      <p class="chapter-lead">Trust crisis cross-market manifest VN: <span class="em">14.2% reviews 1-2★ = 972 records</span> — volume lớn nhất 4 markets. Pattern: AI không thông minh, lifetime gating complaint, "Bản trả phí không có gì mới hữu ích". <span class="ok">Trust signal eroding ở edge case dù brand promise cốt lõi vẫn match</span>.</p>
+
+      <div class="manifest-grid reveal">
+        <div class="manifest-card focus">
+          <div class="manifest-market">VN — Focus</div>
+          <div class="manifest-pct">14.2<span style="font-size:0.5em; color:var(--text-secondary)">%</span></div>
+          <div class="manifest-volume">972 reviews 1-2★ · n=6,829</div>
+          <div class="manifest-detail">Volume lớn nhất 4 markets. Prioritize CS reply + AI fix + lifetime gating fix.</div>
+        </div>
+        <div class="manifest-card">
+          <div class="manifest-market">JP</div>
+          <div class="manifest-pct">—</div>
+          <div class="manifest-volume">Reviews mid-volume</div>
+          <div class="manifest-detail">Pattern tương tự VN — AI repetitive + paywall friction.</div>
+        </div>
+        <div class="manifest-card">
+          <div class="manifest-market">ID</div>
+          <div class="manifest-pct">—</div>
+          <div class="manifest-volume">Reviews mid-volume</div>
+          <div class="manifest-detail">Localization gap + AI feedback.</div>
+        </div>
+        <div class="manifest-card">
+          <div class="manifest-market">TW</div>
+          <div class="manifest-pct">—</div>
+          <div class="manifest-volume">Reviews lower volume</div>
+          <div class="manifest-detail">ASO localization gap (stt KB) + AI complaints.</div>
+        </div>
+      </div>
+
+      <div class="chart-frame reveal delay-1" style="margin-top: var(--space-md)">
+        <div class="chart-title">VN Review Distribution — 6,829 reviews</div>
+        <div class="chart-sub">5★ 64.6% · 4★ ~14% · 3★ ~7% · 1-2★ 14.2% (972 records)</div>
+        <div class="chart-body short"><canvas id="reviewDist"></canvas></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <dl class="footer-meta">
+        <div>
+          <dt>Report</dt>
+          <dd>Mazii VN — Brand Health & Positioning Audit (Phase B-4)</dd>
+        </div>
+        <div>
+          <dt>Period</dt>
+          <dd>FY2025 + Q1/2026</dd>
+        </div>
+        <div>
+          <dt>Confidence</dt>
+          <dd>Tier B · proxy + 6,829 VN reviews mining + KB Q2/2026</dd>
+        </div>
+        <div>
+          <dt>Source</dt>
+          <dd><a class="source-link" href="../Brand/vn_brand_all_20260504_brand-health-positioning_2025-2026-Q1.md">vn_brand_all_20260504_brand-health-positioning_2025-2026-Q1.md</a></dd>
+        </div>
+        <div>
+          <dt>Analyst</dt>
+          <dd>brand-strategist</dd>
+        </div>
+        <div>
+          <dt>Requested by</dt>
+          <dd>Leader MKT — LuongTD</dd>
+        </div>
+      </dl>
+    </footer>
+
+  </main>
+</div>
+
+<script>
+// ====== Chart.js Editorial Defaults ======
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#A0A0A0';
+Chart.defaults.borderColor = '#27272A';
+
+const C = {
+  primary: '#4D9BFF',
+  primaryDim: 'rgba(77, 155, 255, 0.6)',
+  primaryFaint: 'rgba(77, 155, 255, 0.18)',
+  primaryGlow: 'rgba(77, 155, 255, 0.04)',
+  positive: '#34D399',
+  negative: '#F87171',
+  warn: '#FBBF24',
+  text: '#EDEDED',
+  textSec: '#A0A0A0',
+  textMuted: '#737373',
+  hairline: '#27272A',
+  raise: '#121214'
+};
+
+const editorialBase = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: '#0A0A0A',
+      titleFont: { family: 'JetBrains Mono', size: 12, weight: 500 },
+      bodyFont: { family: 'JetBrains Mono', size: 13 },
+      padding: 12,
+      cornerRadius: 4,
+      borderColor: C.hairline,
+      borderWidth: 1,
+      displayColors: false
+    }
+  }
+};
+
+// ====== 01 Radar VN ======
+new Chart(document.getElementById('radarVN'), {
+  type: 'radar',
+  data: {
+    labels: ['Awareness', 'Quality', 'Associations', 'Loyalty'],
+    datasets: [{
+      label: 'VN',
+      data: [85, 75, 70, 75],
+      backgroundColor: 'rgba(77, 155, 255, 0.18)',
+      borderColor: C.primary,
+      borderWidth: 2.5,
+      pointBackgroundColor: C.primary,
+      pointBorderColor: C.text,
+      pointBorderWidth: 2,
+      pointRadius: 5,
+      pointHoverRadius: 7
+    }]
+  },
+  options: {
+    ...editorialBase,
+    scales: {
+      r: {
+        min: 0,
+        max: 100,
+        ticks: {
+          stepSize: 25,
+          color: C.textMuted,
+          font: { family: 'JetBrains Mono', size: 10 },
+          backdropColor: 'transparent'
+        },
+        grid: { color: C.hairline },
+        angleLines: { color: C.hairline },
+        pointLabels: {
+          color: C.text,
+          font: { family: 'Inter', size: 13, weight: 600 }
+        }
+      }
+    }
+  }
+});
+
+// ====== 01b Cross-market bar ======
+new Chart(document.getElementById('crossMarket'), {
+  type: 'bar',
+  data: {
+    labels: ['VN', 'JP', 'ID', 'TW'],
+    datasets: [{
+      data: [76, 58, 50, 38],
+      backgroundColor: [C.primary, C.primaryDim, 'rgba(77,155,255,0.35)', 'rgba(77,155,255,0.18)'],
+      borderRadius: 4,
+      borderSkipped: false,
+      barThickness: 56
+    }]
+  },
+  options: {
+    ...editorialBase,
+    indexAxis: 'x',
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { color: C.hairline },
+        ticks: { font: { family: 'JetBrains Mono', size: 12, weight: 600 }, color: C.text }
+      },
+      y: {
+        grid: { display: false },
+        border: { display: false },
+        min: 0,
+        max: 100,
+        ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: C.textMuted, stepSize: 25, callback: v => v + '/100' }
+      }
+    },
+    plugins: {
+      ...editorialBase.plugins,
+      tooltip: {
+        ...editorialBase.plugins.tooltip,
+        callbacks: { label: ctx => ctx.parsed.y + '/100 brand equity' }
+      }
+    }
+  },
+  plugins: [{
+    id: 'valueLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      chart.getDatasetMeta(0).data.forEach((bar, i) => {
+        const v = chart.data.datasets[0].data[i];
+        ctx.save();
+        ctx.fillStyle = C.text;
+        ctx.font = '600 14px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(v, bar.x, bar.y - 8);
+        ctx.restore();
+      });
+    }
+  }]
+});
+
+// ====== 05 Brand Love ======
+new Chart(document.getElementById('brandLove'), {
+  type: 'bar',
+  data: {
+    labels: ['Social Fun reach', 'Mascot Maziiko recognition', 'In-App Community active', '5★ review share', 'Peer Voice testimonial', 'Brand search'],
+    datasets: [{
+      data: [84.8, 78, 72, 64.6, 70, 75],
+      backgroundColor: C.primary,
+      borderRadius: 3,
+      barThickness: 18
+    }]
+  },
+  options: {
+    ...editorialBase,
+    indexAxis: 'y',
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { color: C.hairline },
+        min: 0,
+        max: 100,
+        ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: C.textMuted, callback: v => v + '%' }
+      },
+      y: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: { font: { family: 'Inter', size: 12, weight: 500 }, color: C.text }
+      }
+    },
+    plugins: {
+      ...editorialBase.plugins,
+      tooltip: {
+        ...editorialBase.plugins.tooltip,
+        callbacks: { label: ctx => ctx.parsed.x + '% signal strength' }
+      }
+    }
+  }
+});
+
+// ====== 08 Review distribution ======
+new Chart(document.getElementById('reviewDist'), {
+  type: 'bar',
+  data: {
+    labels: ['5★', '4★', '3★', '2★', '1★'],
+    datasets: [{
+      data: [64.6, 14, 7.2, 4.8, 9.4],
+      backgroundColor: [C.positive, 'rgba(52,211,153,0.5)', C.warn, 'rgba(248,113,113,0.6)', C.negative],
+      borderRadius: 3,
+      barThickness: 48
+    }]
+  },
+  options: {
+    ...editorialBase,
+    scales: {
+      x: {
+        grid: { display: false },
+        border: { color: C.hairline },
+        ticks: { font: { family: 'JetBrains Mono', size: 13, weight: 600 }, color: C.text }
+      },
+      y: {
+        grid: { display: false },
+        border: { display: false },
+        ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: C.textMuted, callback: v => v + '%' }
+      }
+    },
+    plugins: {
+      ...editorialBase.plugins,
+      tooltip: {
+        ...editorialBase.plugins.tooltip,
+        callbacks: { label: ctx => ctx.parsed.y + '% of 6,829 reviews' }
+      }
+    }
+  },
+  plugins: [{
+    id: 'valueLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      chart.getDatasetMeta(0).data.forEach((bar, i) => {
+        const v = chart.data.datasets[0].data[i];
+        ctx.save();
+        ctx.fillStyle = C.text;
+        ctx.font = '600 12px JetBrains Mono';
+        ctx.textAlign = 'center';
+        ctx.fillText(v + '%', bar.x, bar.y - 8);
+        ctx.restore();
+      });
+    }
+  }]
+});
+
+// ====== Drift Heatmap coloring ======
+document.querySelectorAll('.heatmap-cell').forEach(cell => {
+  const pct = parseInt(cell.dataset.pct, 10);
+  // Map pct to color: <25 positive, 25-40 primary mid, 40-50 warn-ish, >50 negative
+  let color, bg;
+  if (pct < 25) { bg = `rgba(52, 211, 153, ${0.15 + (25-pct)/100})`; color = '#34D399'; }
+  else if (pct < 40) { bg = `rgba(77, 155, 255, ${0.15 + (pct-25)/120})`; color = '#4D9BFF'; }
+  else if (pct < 50) { bg = `rgba(251, 191, 36, ${0.15 + (pct-40)/100})`; color = '#FBBF24'; }
+  else { bg = `rgba(248, 113, 113, ${0.18 + (pct-50)/100})`; color = '#F87171'; }
+  cell.style.background = bg;
+  cell.querySelector('.pct').style.color = color;
+});
+
+// ====== Funnel bar animation ======
+document.querySelectorAll('.funnel-tier-bar').forEach((bar, i) => {
+  bar.style.animation = `barFill 800ms cubic-bezier(0.22, 1, 0.36, 1) ${i * 60}ms forwards`;
+});
+
+// ====== Reveal animation (IntersectionObserver) ======
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in');
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => revealObs.observe(el));
+
+// ====== Hero count-up ======
+function countUp(el, target, duration = 1200) {
+  const start = performance.now();
+  const isFloat = target % 1 !== 0;
+  function tick(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const v = target * eased;
+    el.textContent = isFloat ? v.toFixed(1) : Math.round(v);
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = target;
+  }
+  requestAnimationFrame(tick);
+}
+countUp(document.getElementById('heroScore'), 76);
+// drift and hbs are static labels — keep as is
+
+// ====== Sticky header + progress ======
+const stickyHeader = document.getElementById('stickyHeader');
+const stickyProgress = document.getElementById('stickyProgress');
+const heroSection = document.querySelector('.hero');
+window.addEventListener('scroll', () => {
+  const heroBottom = heroSection.offsetTop + heroSection.offsetHeight;
+  if (window.scrollY > heroBottom) stickyHeader.classList.add('visible');
+  else stickyHeader.classList.remove('visible');
+
+  const docH = document.documentElement.scrollHeight - window.innerHeight;
+  const prog = (window.scrollY / docH) * 100;
+  stickyProgress.style.width = prog + '%';
+}, { passive: true });
+
+// ====== TOC active state ======
+const tocLinks = document.querySelectorAll('.toc a');
+const sections = Array.from(tocLinks).map(a => document.querySelector(a.getAttribute('href')));
+const tocObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      tocLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => s && tocObs.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,1864 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazii Notification System Redesign — Strategic Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --mazii-blue: #60A5FA;
+  --yellow: #FBBF24;
+  --red: #F87171;
+  --green: #4ADE80;
+  --pink: #F9A8D4;
+  --purple: #C084FC;
+  --orange: #FB923C;
+  --teal: #2DD4BF;
+  --bg: #1E293B;
+  --bg-elevated: #273549;
+  --highlight-bg: #1e3a5f;
+  --text: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --grid: #334155;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.35), 0 2px 4px -2px rgba(0,0,0,0.25);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4), 0 4px 6px -4px rgba(0,0,0,0.3);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #0F172A;
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* ── Header ─────────────────────────────────── */
+.header {
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  padding: 32px 36px;
+  margin-bottom: 28px;
+  border-top: 4px solid var(--mazii-blue);
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.header-logo {
+  width: 48px; height: 48px;
+  background: var(--mazii-blue);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 800; font-size: 20px;
+}
+.header h1 {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.header h1 span { color: var(--mazii-blue); }
+.header-subtitle {
+  font-size: 13px; color: var(--text-secondary); font-weight: 500;
+}
+
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.meta-item {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.meta-item strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── Navigation ─────────────────────────────── */
+.nav {
+  background: var(--bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 12px 16px;
+  margin-bottom: 28px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.nav-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-btn:hover { background: var(--bg-elevated); color: var(--text); }
+.nav-btn.active { background: var(--mazii-blue); color: #fff; }
+
+/* ── Sections ───────────────────────────────── */
+.section {
+  display: none;
+}
+.section.active {
+  display: block;
+}
+
+/* ── Cards ──────────────────────────────────── */
+.card {
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.card-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.card h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 20px 0 12px;
+}
+
+/* ── Stats Row ──────────────────────────────── */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: var(--bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 20px;
+  text-align: center;
+}
+.stat-number {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--mazii-blue);
+  line-height: 1.1;
+}
+.stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.stat-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ── Noti Cards ─────────────────────────────── */
+.noti-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+.noti-card {
+  background: var(--bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 20px;
+  border-left: 4px solid var(--grid);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.noti-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
+}
+.noti-card.p0 { border-left-color: var(--red); }
+.noti-card.p1 { border-left-color: var(--orange); }
+.noti-card.p2 { border-left-color: var(--grid); }
+.noti-card.skip { border-left-color: #475569; opacity: 0.6; }
+
+.noti-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.noti-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.noti-badges {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.badge-p0 { background: rgba(248,113,113,0.15); color: var(--red); }
+.badge-p1 { background: rgba(251,146,60,0.15); color: var(--orange); }
+.badge-p2 { background: rgba(148,163,184,0.15); color: var(--text-secondary); }
+.badge-skip { background: rgba(71,85,105,0.3); color: #64748b; }
+.badge-existing { background: rgba(74,222,128,0.15); color: var(--green); }
+.badge-improve { background: rgba(251,191,36,0.15); color: var(--yellow); }
+.badge-new { background: rgba(96,165,250,0.15); color: var(--mazii-blue); }
+
+.noti-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+.noti-example {
+  background: var(--bg-elevated);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text);
+  font-style: italic;
+  margin-bottom: 10px;
+}
+.noti-meta {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.noti-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Deep Dive Cards ────────────────────────── */
+.deep-card {
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 28px;
+  margin-bottom: 20px;
+  border-left: 5px solid var(--mazii-blue);
+}
+.deep-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.deep-card .priority-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.deep-card .priority-tag.p0 { background: rgba(248,113,113,0.15); color: var(--red); }
+.deep-card .priority-tag.p1 { background: rgba(251,146,60,0.15); color: var(--orange); }
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px 16px;
+  font-size: 13px;
+}
+.spec-label {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.spec-value {
+  color: var(--text);
+}
+.spec-value.highlight {
+  background: rgba(251,191,36,0.15);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* ── Tables ─────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  background: var(--bg-elevated);
+  font-weight: 700;
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 2px solid var(--grid);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--grid);
+  vertical-align: top;
+}
+tr:hover td {
+  background: var(--bg-elevated);
+}
+
+/* ── Priority Matrix ────────────────────────── */
+.priority-matrix {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.pm-cell {
+  background: var(--bg-elevated);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.pm-cell.pm-header {
+  background: var(--mazii-blue);
+  color: #fff;
+  font-weight: 700;
+}
+.pm-cell .pm-label {
+  font-size: 10px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.pm-cell .pm-items {
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ── Timeline / Roadmap ─────────────────────── */
+.timeline {
+  position: relative;
+  padding-left: 40px;
+  margin: 20px 0;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--grid);
+  border-radius: 2px;
+}
+.timeline-item {
+  position: relative;
+  margin-bottom: 24px;
+}
+.timeline-dot {
+  position: absolute;
+  left: -32px;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--mazii-blue);
+  border: 3px solid #0F172A;
+  box-shadow: var(--shadow);
+}
+.timeline-dot.phase2 { background: var(--green); }
+.timeline-dot.phase3 { background: var(--purple); }
+.timeline-dot.phase4 { background: var(--orange); }
+.timeline-dot.ongoing { background: var(--teal); }
+
+.timeline-content {
+  background: var(--bg);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 16px 20px;
+}
+.timeline-content h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.timeline-content .timeline-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mazii-blue);
+  margin-bottom: 8px;
+}
+.timeline-content p {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.timeline-content .dep {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-style: italic;
+  margin-top: 6px;
+}
+
+/* ── Flow Diagram ───────────────────────────── */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.flow-step {
+  background: var(--highlight-bg);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mazii-blue);
+  text-align: center;
+  min-width: 120px;
+}
+.flow-arrow {
+  font-size: 18px;
+  color: var(--grid);
+  padding: 0 6px;
+}
+.flow-step.active {
+  background: var(--mazii-blue);
+  color: #fff;
+}
+
+/* ── Suppression Visual ─────────────────────── */
+.supp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.supp-rule {
+  background: var(--bg-elevated);
+  border-radius: 10px;
+  padding: 16px;
+  border-left: 3px solid var(--yellow);
+}
+.supp-rule h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.supp-rule p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ── Week Calendar ──────────────────────────── */
+.week-cal {
+  display: grid;
+  grid-template-columns: 60px repeat(7, 1fr);
+  gap: 4px;
+  margin: 16px 0;
+  font-size: 11px;
+}
+.wc-header {
+  background: var(--mazii-blue);
+  color: #fff;
+  padding: 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  text-align: center;
+}
+.wc-label {
+  background: var(--bg-elevated);
+  padding: 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.wc-cell {
+  background: var(--bg-elevated);
+  padding: 6px 8px;
+  border-radius: 6px;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.3;
+}
+.wc-cell.sale {
+  background: rgba(248,113,113,0.15);
+  font-weight: 600;
+  color: var(--red);
+}
+.wc-cell.srs {
+  background: rgba(96,165,250,0.15);
+  color: var(--mazii-blue);
+}
+.wc-cell.mkt {
+  background: rgba(251,191,36,0.15);
+  color: var(--yellow);
+}
+.wc-cell.onboard {
+  background: rgba(74,222,128,0.15);
+  color: var(--green);
+}
+
+/* ── KPI Cards ──────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.kpi-card {
+  background: var(--bg-elevated);
+  border-radius: 12px;
+  padding: 16px 20px;
+  border-top: 3px solid var(--mazii-blue);
+}
+.kpi-card h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.kpi-card .kpi-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--mazii-blue);
+}
+.kpi-card .kpi-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.kpi-card .kpi-benchmark {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+/* ── Info Box ───────────────────────────────── */
+.info-box {
+  background: var(--highlight-bg);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 12px 0;
+  font-size: 13px;
+  border-left: 4px solid var(--mazii-blue);
+  color: var(--text);
+}
+.info-box.warning {
+  background: rgba(251,191,36,0.15);
+  border-left-color: var(--yellow);
+  color: var(--text);
+}
+.info-box.success {
+  background: rgba(74,222,128,0.15);
+  border-left-color: var(--green);
+  color: var(--text);
+}
+
+.data-stat {
+  font-size: 12px;
+  color: var(--text);
+  display: block;
+  line-height: 1.4;
+}
+.data-src {
+  font-size: 11px;
+  color: var(--text-secondary);
+  display: block;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.data-src a {
+  color: var(--mazii-blue);
+  text-decoration: none;
+}
+.data-src a:hover { text-decoration: underline; }
+
+code {
+  background: rgba(96,165,250,0.12);
+  color: var(--mazii-blue);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.9em;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+}
+
+.supp-rule h4 { color: var(--text); }
+.supp-rule p { color: var(--text-secondary); }
+
+/* ── Group Header ───────────────────────────── */
+.group-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--grid);
+}
+.group-header .group-icon {
+  font-size: 24px;
+}
+.group-header h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+.group-header .group-priority {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 6px;
+}
+
+/* ── Filter ─────────────────────────────────── */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 6px 14px;
+  border: 2px solid var(--grid);
+  border-radius: 8px;
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn:hover { border-color: var(--mazii-blue); color: var(--mazii-blue); }
+.filter-btn.active { border-color: var(--mazii-blue); background: var(--highlight-bg); color: var(--mazii-blue); }
+
+/* ── Expand / Collapse ──────────────────────── */
+.expandable { cursor: pointer; }
+.expandable .expand-content { display: none; margin-top: 12px; }
+.expandable.open .expand-content { display: block; }
+.expandable .expand-toggle {
+  font-size: 11px;
+  color: var(--mazii-blue);
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+/* ── New User Journey ──────────────────────────── */
+.nuj-timeline {
+  position: relative;
+  margin: 20px 0;
+  overflow-x: auto;
+}
+.nuj-row {
+  display: flex;
+  align-items: stretch;
+  min-width: 900px;
+}
+.nuj-day {
+  flex: 1;
+  min-width: 110px;
+  border-right: 1px solid var(--grid);
+  padding: 0 4px;
+}
+.nuj-day:last-child { border-right: none; }
+.nuj-day-header {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 4px;
+  border-radius: 8px 8px 0 0;
+  background: var(--bg-elevated);
+  color: var(--text);
+  border-bottom: 2px solid var(--grid);
+}
+.nuj-day-header.sale-day {
+  background: rgba(248,113,113,0.2);
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+.nuj-day-header small {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+.nuj-items {
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 60px;
+}
+.nuj-item {
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+.nuj-item.onboard {
+  background: rgba(74,222,128,0.15);
+  color: var(--green);
+}
+.nuj-item.sale-product {
+  background: rgba(248,113,113,0.15);
+  color: var(--red);
+}
+.nuj-item.sale-mkt {
+  background: rgba(251,146,60,0.2);
+  color: var(--orange);
+}
+.nuj-item.srs {
+  background: rgba(96,165,250,0.15);
+  color: var(--mazii-blue);
+}
+.nuj-item.feature {
+  background: rgba(192,132,252,0.15);
+  color: var(--purple);
+}
+.nuj-item.permission {
+  background: rgba(45,212,191,0.15);
+  color: var(--teal);
+}
+.nuj-item.mkt {
+  background: rgba(251,191,36,0.15);
+  color: var(--yellow);
+}
+.nuj-item.suppressed {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.nuj-note {
+  font-size: 10px;
+  color: var(--text-secondary);
+  text-align: center;
+  padding: 2px 4px;
+  font-style: italic;
+}
+.nuj-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.nuj-legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.nuj-legend .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.nuj-scenario {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.nuj-scenario-btn {
+  padding: 6px 14px;
+  border: 2px solid var(--grid);
+  border-radius: 8px;
+  background: var(--bg);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nuj-scenario-btn:hover { border-color: var(--mazii-blue); color: var(--mazii-blue); }
+.nuj-scenario-btn.active { border-color: var(--mazii-blue); background: var(--highlight-bg); color: var(--mazii-blue); }
+
+/* ── Responsive ─────────────────────────────── */
+@media (max-width: 768px) {
+  .noti-grid { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .priority-matrix { grid-template-columns: repeat(3, 1fr); }
+  .week-cal { grid-template-columns: 50px repeat(7, 1fr); font-size: 10px; }
+  .nav { gap: 4px; }
+  .nav-btn { padding: 6px 10px; font-size: 12px; }
+}
+
+/* ── Print ──────────────────────────────────── */
+@media print {
+  .nav { display: none; }
+  .section { display: block !important; page-break-before: always; }
+  .section:first-of-type { page-break-before: avoid; }
+  body { background: #0F172A; }
+  .noti-card:hover { transform: none; box-shadow: var(--shadow); }
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo">M</div>
+    <div>
+      <h1><span>Mazii</span> Notification System Redesign</h1>
+      <div class="header-subtitle">Strategic Proposal — Thiết kế lại toàn bộ hệ thống Notification</div>
+    </div>
+  </div>
+  <div class="meta-grid">
+    <div class="meta-item"><strong>Report Date:</strong> 14/04/2026</div>
+    <div class="meta-item"><strong>Yêu cầu bởi:</strong> Performance - DucND</div>
+    <div class="meta-item"><strong>Phân tích bởi:</strong> In-App Marketing Specialist</div>
+    <div class="meta-item"><strong>North Star:</strong> Retention & DAU/WAU/MAU</div>
+  </div>
+</div>
+
+<!-- ═══════════════════ NAVIGATION ═══════════════ -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showSection('overview')">Tổng quan</button>
+  <button class="nav-btn" onclick="showSection('taxonomy')">Taxonomy (76 loại)</button>
+  <button class="nav-btn" onclick="showSection('deepdive')">Deep Dive P0/P1</button>
+  <button class="nav-btn" onclick="showSection('rules')">Tần suất & Rules</button>
+  <button class="nav-btn" onclick="showSection('measurement')">Đánh giá</button>
+  <button class="nav-btn" onclick="showSection('roadmap')">Roadmap</button>
+</div>
+
+<!-- ═══════════════════ OVERVIEW ═════════════════ -->
+<div class="section active" id="sec-overview">
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-number">76</div>
+      <div class="stat-label">Loại noti brainstorm</div>
+      <div class="stat-sub">11 nhóm chức năng</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--red);">7</div>
+      <div class="stat-label">P0 — Phải có</div>
+      <div class="stat-sub">Triển khai sớm nhất</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--orange);">3</div>
+      <div class="stat-label">P1 — Nên có sớm</div>
+      <div class="stat-sub">Sau P0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--text-secondary);">49</div>
+      <div class="stat-label">P2 — Nice to have</div>
+      <div class="stat-sub">Backlog</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" style="color: #94a3b8;">11</div>
+      <div class="stat-label">Skip</div>
+      <div class="stat-sub">Bỏ qua</div>
+    </div>
+  </div>
+
+  <!-- Priority Summary -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(248,113,113,0.15);">&#9733;</div>
+      <h2>10 loại Noti ưu tiên triển khai (P0 + P1)</h2>
+    </div>
+
+    <h3 style="color: var(--red);">P0 — Phải có, triển khai sớm nhất</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Tên</th><th>Nhóm</th><th>Trạng thái</th><th>Ghi chú</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1.1</td><td><strong>SRS Vocabulary Review</strong></td><td>Learning</td><td><span class="badge badge-improve">Cải thiện</span></td><td><strong>Ưu tiên #1</strong> — sync Product update Learning cuối T4</td></tr>
+          <tr><td>2.1</td><td><strong>Welcome Sequence (+2.3)</strong></td><td>Onboarding</td><td><span class="badge badge-new">Mới</span></td><td>Chuỗi 3 noti: T+2h / T+24h / T+72h, bao gồm First Action Nudge</td></tr>
+          <tr><td>2.2</td><td><strong>Feature Discovery Drip</strong></td><td>Onboarding</td><td><span class="badge badge-new">Mới</span></td><td>+ integrate Feature Promotion. Cần user data xác nhận feature order</td></tr>
+          <tr><td>5.1</td><td><strong>Sale MKT — Open</strong></td><td>Conversion</td><td><span class="badge badge-existing">Đã có</span></td><td>Cải thiện angle: benefit + giá cụ thể</td></tr>
+          <tr><td>5.2</td><td><strong>Sale MKT — Social Proof</strong></td><td>Conversion</td><td><span class="badge badge-existing">Đã có</span></td><td>Cải thiện angle: số người mua + deadline</td></tr>
+          <tr><td>5.3</td><td><strong>Sale MKT — Urgency Close</strong></td><td>Conversion</td><td><span class="badge badge-existing">Đã có</span></td><td>Cải thiện angle: countdown + feature unlock</td></tr>
+          <tr><td>5.6</td><td><strong>Sale Premium Screen</strong></td><td>Conversion</td><td><span class="badge badge-improve">Cải thiện</span></td><td>Rút timing từ 1 ngày → 2-4h</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 style="color: var(--orange); margin-top: 24px;">P1 — Nên có sớm</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Tên</th><th>Nhóm</th><th>Trạng thái</th><th>Ghi chú</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2.5</td><td><strong>Permission Priming</strong></td><td>Onboarding</td><td><span class="badge badge-new">Mới</span></td><td>Kết hợp Onboarding flow + lợi ích SRS</td></tr>
+          <tr><td>5.4</td><td><strong>Sale NU (New User)</strong></td><td>Conversion</td><td><span class="badge badge-improve">Cải thiện</span></td><td>Suppress khi trùng ngày Sale MKT</td></tr>
+          <tr><td>5.7</td><td><strong>Checkout Recovery</strong></td><td>Conversion</td><td><span class="badge badge-new">Mới</span></td><td>Pilot flow chuyển khoản — event PreOrderScr_Continue_Clicked</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Group Overview -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(96,165,250,0.15);">&#128202;</div>
+      <h2>Tổng hợp 11 nhóm chức năng</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nhóm</th><th>Ưu tiên</th><th>P0</th><th>P1</th><th>P2</th><th>Skip</th><th>Dữ liệu hỗ trợ</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Learning & Knowledge</strong></td><td><span class="badge badge-p0">P0</span></td><td>1</td><td>0</td><td>4</td><td>5</td>
+            <td><span class="data-stat">Notebook index <strong>270</strong> — strongest retention signal</span><br><span class="data-src">Mazii Internal T3/2026</span></td>
+          </tr>
+          <tr>
+            <td><strong>2. Onboarding & Activation</strong></td><td><span class="badge badge-p0">P0</span></td><td>2</td><td>1</td><td>1</td><td>1</td>
+            <td><span class="data-stat">D1 Retention hiện tại <strong>13%</strong> · LockScreen activation <strong>9%</strong></span><br><span class="data-src">Mazii Internal T3/2026 · <a href="https://onesignal.com/mobile-app-benchmarks-2024" target="_blank">OneSignal 2024</a>: D7 Education median <strong>17.76%</strong></span></td>
+          </tr>
+          <tr>
+            <td>3. Engagement & Habit</td><td><span class="badge badge-p2">P2</span></td><td>—</td><td>—</td><td>8</td><td>—</td>
+            <td><span class="data-stat">Session/user: returning <strong>2.76x</strong> vs one-time</span><br><span class="data-src">Mazii Internal T3/2026 · <a href="https://blog.duolingo.com/how-streaks-keep-duolingo-learners-committed-to-their-language-goals/" target="_blank">Duolingo (2023)</a>: Streak Wager → D7 <strong>+14%</strong></span></td>
+          </tr>
+          <tr>
+            <td>4. Social & Community</td><td><span class="badge badge-p2">P2</span></td><td>—</td><td>—</td><td>8</td><td>—</td>
+            <td><span class="data-stat">Android push reaction rate <strong>10.7%</strong> · iOS <strong>4.9%</strong></span><br><span class="data-src"><a href="https://www.airship.com/blog/mobile-app-push-notification-benchmarks-for-2023-have-arrived/" target="_blank">Airship 2023</a> ⚠️ chưa verify trực tiếp từ PDF</span></td>
+          </tr>
+          <tr>
+            <td><strong>5. Conversion & Monetization</strong></td><td><span class="badge badge-p0">P0</span></td><td>4</td><td>2</td><td>7</td><td>0</td>
+            <td><span class="data-stat">Paywall CR: returning <strong>5.03%</strong> vs one-time <strong>2.93%</strong> (+72%)</span><br><span class="data-src">Mazii Internal T3/2026</span></td>
+          </tr>
+          <tr>
+            <td>6. Re-engagement & Win-back</td><td><span class="badge badge-p2">P2</span></td><td>0</td><td>0</td><td>6</td><td>0</td>
+            <td><span class="data-stat">Nhận push 90 ngày đầu: retention <strong>~3x cao hơn</strong> · Uninstall rate <strong>45%</strong> sau D30</span><br><span class="data-src"><a href="https://www.airship.com/blog/7-mobile-engagement-statistics-that-show-how-push-notifications-boost-roi/" target="_blank">Airship</a> ⚠️ partial · <a href="https://www.businessofapps.com/marketplace/push-notifications/research/push-notifications-statistics/" target="_blank">Business of Apps 2023</a> ⚠️ chưa verify trực tiếp</span></td>
+          </tr>
+          <tr>
+            <td>7. Content & Trend</td><td><span class="badge badge-p2">P2</span></td><td>—</td><td>—</td><td>5</td><td>—</td>
+            <td><span class="data-stat">Android push reaction rate <strong>10.7%</strong> · iOS <strong>4.9%</strong> — benchmark kỳ vọng</span><br><span class="data-src"><a href="https://www.airship.com/blog/mobile-app-push-notification-benchmarks-for-2023-have-arrived/" target="_blank">Airship 2023</a> ⚠️ chưa verify trực tiếp từ PDF</span></td>
+          </tr>
+          <tr>
+            <td>8. Gamification & Achievement</td><td><span class="badge badge-p2">P2</span></td><td>—</td><td>—</td><td>5</td><td>—</td>
+            <td><span class="data-stat">Weekend Amulet: <strong>+4%</strong> quay lại/tuần · <strong>-5%</strong> mất streak</span><br><span class="data-src"><a href="https://blog.duolingo.com/how-streaks-keep-duolingo-learners-committed-to-their-language-goals/" target="_blank">Duolingo Blog 2023</a> ✅ verified</span></td>
+          </tr>
+          <tr>
+            <td>9. Personalized & AI-driven</td><td><span class="badge badge-skip">Skip</span></td><td>—</td><td>—</td><td>—</td><td>5</td>
+            <td><span class="data-stat">AI assist click: returning users cao hơn <strong>9.6x</strong> (index 961)</span><br><span class="data-src">Mazii Internal T3/2026</span></td>
+          </tr>
+          <tr>
+            <td>10. Transactional & Utility</td><td><span class="badge badge-p2">P2</span></td><td>—</td><td>—</td><td>5</td><td>—</td>
+            <td><span class="data-stat">Renewal reminder: <strong>5-15%</strong> improvement in renewal rate</span><br><span class="data-src"><a href="https://www.ratiotech.com/blog/5-proven-ways-to-reduce-churn-during-saas-renewals" target="_blank">Ratio Blog 2023</a> ⚠️ SaaS chung, không EdTech-specific</span></td>
+          </tr>
+          <tr>
+            <td>11. Feature Promotion</td><td><span style="font-size:12px;">Integrate → Nhóm 2</span></td><td>—</td><td>—</td><td>—</td><td>—</td>
+            <td><span class="data-src">Permission Priming: Education iOS opt-in <strong>37.1%</strong> · Android <strong>39.7%</strong></span><br><span class="data-src"><a href="https://onesignal.com/mobile-app-benchmarks-2024" target="_blank">OneSignal 2024</a> ✅ verified</span></td>
+          </tr>
+          <tr style="font-weight:700; background:var(--bg-elevated);"><td>TỔNG</td><td></td><td>7</td><td>3</td><td>49</td><td>11</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ TAXONOMY ═════════════════ -->
+<div class="section" id="sec-taxonomy">
+
+  <div class="card" style="padding: 16px 20px;">
+    <p style="font-size: 13px; color: var(--text-secondary);">
+      <strong>Cách đọc:</strong>
+      <span class="badge badge-existing">Đã có</span> = đang chạy |
+      <span class="badge badge-improve">Cải thiện</span> = có nhưng cần nâng cấp |
+      <span class="badge badge-new">Mới</span> = đề xuất thêm.
+      Click vào card để xem chi tiết.
+    </p>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterNoti('all', this)">Tất cả (76)</button>
+    <button class="filter-btn" onclick="filterNoti('p0', this)">P0 (7)</button>
+    <button class="filter-btn" onclick="filterNoti('p1', this)">P1 (3)</button>
+    <button class="filter-btn" onclick="filterNoti('p2', this)">P2 (49)</button>
+    <button class="filter-btn" onclick="filterNoti('skip', this)">Skip (11)</button>
+  </div>
+
+  <!-- Group 1: Learning -->
+  <div class="group-header">
+    <span class="group-icon">&#128218;</span>
+    <h3>Nhóm 1: Learning & Knowledge</h3>
+    <span class="group-priority badge badge-p0">P0</span>
+  </div>
+  <div class="noti-grid" id="group-1">
+    <div class="noti-card p0" data-priority="p0"><div class="noti-top"><span class="noti-title">1.1 SRS Vocabulary Review</span><div class="noti-badges"><span class="badge badge-p0">P0</span><span class="badge badge-improve">Cải thiện</span></div></div><div class="noti-desc">Nhắc ôn từ theo FSRS algorithm. Server tính Retrievability, push đúng lúc từ sắp quên.</div><div class="noti-example">"&#9200; 勉強 — 24h rồi, ôn lại nhé! 勉(gắng sức) + 強(mạnh)"</div><div class="noti-meta"><span>&#9881; Algorithm</span><span>&#127919; R, DAU</span><span>&#9733; Ưu tiên #1</span></div></div>
+    <div class="noti-card skip" data-priority="skip"><div class="noti-top"><span class="noti-title">1.2 Forgetting Curve Alert</span><div class="noti-badges"><span class="badge badge-skip">Skip</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Cảnh báo từ sắp "biến mất" — emergency cho từ quá hạn lâu.</div><div class="noti-meta"><span>&#9881; Algorithm</span><span>&#127919; R, DAU</span></div></div>
+    <div class="noti-card skip" data-priority="skip"><div class="noti-top"><span class="noti-title">1.3 Word of the Day</span><div class="noti-badges"><span class="badge badge-skip">Skip</span><span class="badge badge-existing">Đã có</span></div></div><div class="noti-desc">Từ vựng/kanji mỗi ngày. Data chưa sẵn sàng (mẹo nhớ, nghĩa cần sắp xếp lại).</div><div class="noti-meta"><span>&#128197; Scheduled</span><span>&#127919; DAU, R</span></div></div>
+    <div class="noti-card skip" data-priority="skip"><div class="noti-top"><span class="noti-title">1.4 Grammar Point of the Day</span><div class="noti-badges"><span class="badge badge-skip">Skip</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Điểm ngữ pháp ngắn gọn + ví dụ câu thực tế.</div><div class="noti-meta"><span>&#128197; Scheduled</span><span>&#127919; DAU, R</span></div></div>
+    <div class="noti-card skip" data-priority="skip"><div class="noti-top"><span class="noti-title">1.5 Kanji Breakdown</span><div class="noti-badges"><span class="badge badge-skip">Skip</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Phân tích kanji: bộ thủ, nét, từ ghép phổ biến.</div><div class="noti-meta"><span>&#128197; Scheduled</span><span>&#127919; DAU</span></div></div>
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">1.6 Contextual Vocabulary</span><div class="noti-badges"><span class="badge badge-p2">P2</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Push từ đã học + ngữ cảnh mới (báo chí, hội thoại).</div><div class="noti-meta"><span>&#9881; Algorithm + Scheduled</span><span>&#127919; R</span></div></div>
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">1.7 Sentence of the Day + Audio</span><div class="noti-badges"><span class="badge badge-p2">P2</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Câu tiếng Nhật + audio playback trong rich notification.</div><div class="noti-meta"><span>&#128197; Scheduled</span><span>&#127919; DAU</span></div></div>
+    <div class="noti-card skip" data-priority="skip"><div class="noti-top"><span class="noti-title">1.8 Mistake Pattern Alert</span><div class="noti-badges"><span class="badge badge-skip">Skip</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Phát hiện từ hay nhầm → push mini-lesson phân biệt.</div><div class="noti-meta"><span>&#9881; Algorithm</span><span>&#127919; R</span></div></div>
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">1.9 JLPT Countdown + Daily Tip</span><div class="noti-badges"><span class="badge badge-p2">P2</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Đếm ngược JLPT + tip/ngày. Active 4-6 tuần trước thi (T7, T12).</div><div class="noti-meta"><span>&#128197; Seasonal</span><span>&#127919; DAU, R, Rev</span></div></div>
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">1.10 Quiz-in-Notification</span><div class="noti-badges"><span class="badge badge-p2">P2</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Mini quiz trực tiếp trong rich notification — trả lời không cần mở app.</div><div class="noti-meta"><span>&#9881; Algorithm</span><span>&#127919; DAU</span></div></div>
+  </div>
+
+  <!-- Group 2: Onboarding -->
+  <div class="group-header">
+    <span class="group-icon">&#128075;</span>
+    <h3>Nhóm 2: Onboarding & Activation</h3>
+    <span class="group-priority badge badge-p0">P0</span>
+  </div>
+  <div class="noti-grid" id="group-2">
+    <div class="noti-card p0" data-priority="p0"><div class="noti-top"><span class="noti-title">2.1 Welcome Sequence (+2.3)</span><div class="noti-badges"><span class="badge badge-p0">P0</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Chuỗi 3 noti: T+2h/T+24h/T+72h. Bao gồm First Action Nudge (2.3 merged).</div><div class="noti-example">"Chào mừng đến Mazii! &#127884; Thử tra từ đầu tiên bằng camera nhé &#128248;"</div><div class="noti-meta"><span>&#128276; Event (first_open)</span><span>&#127919; Activation</span></div></div>
+    <div class="noti-card p0" data-priority="p0"><div class="noti-top"><span class="noti-title">2.2 Feature Discovery Drip</span><div class="noti-badges"><span class="badge badge-p0">P0</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Chuỗi giới thiệu tính năng: Day 3 Sổ tay → Day 5 Flashcard → Day 8 JLPT → Day 14 AI.</div><div class="noti-example">"Day 3: Bạn đã tra 12 từ — lưu vào Sổ tay để ôn lại bất cứ lúc nào &#128210;"</div><div class="noti-meta"><span>&#128197; Drip</span><span>&#127919; Activation, R</span><span>&#9888;&#65039; Cần user data</span></div></div>
+    <div class="noti-card skip" data-priority="skip"><div class="noti-top"><span class="noti-title">2.4 Goal Setting Prompt</span><div class="noti-badges"><span class="badge badge-skip">Skip</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Gợi ý set mục tiêu JLPT level sau 2-3 session.</div><div class="noti-meta"><span>&#128100; Behavior</span><span>&#127919; R</span></div></div>
+    <div class="noti-card p1" data-priority="p1"><div class="noti-top"><span class="noti-title">2.5 Permission Priming</span><div class="noti-badges"><span class="badge badge-p1">P1</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">In-app screen giải thích lợi ích noti + SRS trước khi hỏi permission. Tăng opt-in rate.</div><div class="noti-meta"><span>&#128241; In-app screen</span><span>&#127919; Reach</span></div></div>
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">2.6 Early Win Celebration</span><div class="noti-badges"><span class="badge badge-p2">P2</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Khen khi user hoàn thành milestone đầu tiên.</div><div class="noti-meta"><span>&#128276; Event</span><span>&#127919; R, Activation</span></div></div>
+  </div>
+
+  <!-- Groups 3-11 abbreviated -->
+  <div class="group-header">
+    <span class="group-icon">&#128170;</span>
+    <h3>Nhóm 3: Engagement & Habit (8 loại)</h3>
+    <span class="group-priority badge badge-p2">P2</span>
+  </div>
+  <div class="noti-grid" id="group-3">
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">3.1-3.8</span><div class="noti-badges"><span class="badge badge-p2">P2</span></div></div><div class="noti-desc">Streak Reminder, Streak Milestone, Weekly Summary, Daily Challenge, Study Session, Learning Goal Check-in, Micro-Learning, Monthly Recap</div><div class="noti-meta"><span>8 loại noti</span><span>&#127919; DAU, R, WAU, MAU</span></div></div>
+  </div>
+
+  <div class="group-header">
+    <span class="group-icon">&#128101;</span>
+    <h3>Nhóm 4: Social & Community (8 loại)</h3>
+    <span class="group-priority badge badge-p2">P2</span>
+  </div>
+  <div class="noti-grid" id="group-4">
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">4.1-4.8</span><div class="noti-badges"><span class="badge badge-p2">P2</span></div></div><div class="noti-desc">Từ Hot, Community Reply, Notebook Liked, Leaderboard, Peer Achievement, Dictionary Contribution, This Day in Japanese, Friend Nudge</div><div class="noti-meta"><span>8 loại noti</span><span>Product chưa ưu tiên</span></div></div>
+  </div>
+
+  <!-- Group 5: Conversion -->
+  <div class="group-header">
+    <span class="group-icon">&#128176;</span>
+    <h3>Nhóm 5: Conversion & Monetization</h3>
+    <span class="group-priority badge badge-p0">P0</span>
+  </div>
+  <div class="noti-grid" id="group-5">
+    <div class="noti-card p0" data-priority="p0"><div class="noti-top"><span class="noti-title">5.1 Sale MKT — Open</span><div class="noti-badges"><span class="badge badge-p0">P0</span><span class="badge badge-existing">Đã có</span></div></div><div class="noti-desc">Mở sale 8h sáng. Angle: lợi ích học tập + giá cụ thể.</div><div class="noti-example">"&#127919; JLPT T7 còn 90 ngày. Hôm nay Mazii giảm 60%"</div><div class="noti-meta"><span>&#128197; Scheduled</span><span>&#127919; Rev</span></div></div>
+    <div class="noti-card p0" data-priority="p0"><div class="noti-top"><span class="noti-title">5.2 Sale MKT — Social Proof</span><div class="noti-badges"><span class="badge badge-p0">P0</span><span class="badge badge-existing">Đã có</span></div></div><div class="noti-desc">Mid-day 12h. Angle: bao nhiêu người đã mua + deadline.</div><div class="noti-example">"&#128293; 2.400 người đã nâng cấp sáng nay — còn 399K"</div><div class="noti-meta"><span>&#128197; Scheduled</span><span>&#127919; Rev</span></div></div>
+    <div class="noti-card p0" data-priority="p0"><div class="noti-top"><span class="noti-title">5.3 Sale MKT — Urgency Close</span><div class="noti-badges"><span class="badge badge-p0">P0</span><span class="badge badge-existing">Đã có</span></div></div><div class="noti-desc">Đếm ngược 20h tối. Angle: countdown + feature unlock.</div><div class="noti-example">"&#9200; 3h nữa hết sale 60% — mở khóa 100+ đề JLPT"</div><div class="noti-meta"><span>&#128197; Scheduled</span><span>&#127919; Rev</span></div></div>
+    <div class="noti-card p1" data-priority="p1"><div class="noti-top"><span class="noti-title">5.4 Sale NU (New User)</span><div class="noti-badges"><span class="badge badge-p1">P1</span><span class="badge badge-improve">Cải thiện</span></div></div><div class="noti-desc">Offer cho new user sau first_open + ≥1 action. Suppress khi trùng Sale MKT.</div><div class="noti-meta"><span>&#128276; Event</span><span>&#127919; Rev</span></div></div>
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">5.5 Sale Comeback</span><div class="noti-badges"><span class="badge badge-p2">P2</span><span class="badge badge-improve">Cải thiện</span></div></div><div class="noti-desc">Offer cho user vắng X ngày. Emotional re-engagement trước.</div><div class="noti-meta"><span>&#128100; Behavior</span><span>&#127919; Rev, R</span></div></div>
+    <div class="noti-card p0" data-priority="p0"><div class="noti-top"><span class="noti-title">5.6 Sale Premium Screen</span><div class="noti-badges"><span class="badge badge-p0">P0</span><span class="badge badge-existing">Đã có</span></div></div><div class="noti-desc">Nudge sau 2-4h khi view Premium screen (rút ngắn từ 1 ngày).</div><div class="noti-meta"><span>&#128100; Behavior</span><span>&#127919; Rev</span></div></div>
+    <div class="noti-card p1" data-priority="p1"><div class="noti-top"><span class="noti-title">5.7 Checkout Recovery</span><div class="noti-badges"><span class="badge badge-p1">P1</span><span class="badge badge-new">Mới</span></div></div><div class="noti-desc">Pilot flow chuyển khoản. Event: PreOrderScr_Continue_Clicked. Không delay 22h-7h (hot lead).</div><div class="noti-meta"><span>&#128276; Event</span><span>&#127919; Rev</span></div></div>
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">5.8-5.13</span><div class="noti-badges"><span class="badge badge-p2">P2</span></div></div><div class="noti-desc">Feature Gate Upsell, Trial Ending, Renewal Reminder, Payment Failed, Win-Back Churned, Price Anchoring</div><div class="noti-meta"><span>6 loại noti</span><span>Backlog</span></div></div>
+  </div>
+
+  <!-- Groups 6-11 -->
+  <div class="group-header">
+    <span class="group-icon">&#128260;</span>
+    <h3>Nhóm 6: Re-engagement & Win-back (6 loại)</h3>
+    <span class="group-priority badge badge-p2">P2</span>
+  </div>
+  <div class="noti-grid" id="group-6">
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">6.1-6.6</span><div class="noti-badges"><span class="badge badge-p2">P2</span></div></div><div class="noti-desc">Early Lapse (3-7d), Medium Lapse (7-14d), Deep Lapse (14-30d), Win-back+Offer (30+d), Seasonal Re-hook, "We've Changed" Update</div><div class="noti-meta"><span>6 loại noti</span><span>&#127919; R</span></div></div>
+  </div>
+
+  <div class="group-header">
+    <span class="group-icon">&#128240;</span>
+    <h3>Nhóm 7: Content & Trend (5 loại)</h3>
+    <span class="group-priority badge badge-p2">P2</span>
+  </div>
+  <div class="noti-grid" id="group-7">
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">7.1-7.5</span><div class="noti-badges"><span class="badge badge-p2">P2</span></div></div><div class="noti-desc">Trend/Chơi chữ, Seasonal/Cultural, Kanji in the Wild, Trending News, Pop Culture Reference. MKT push manual — giữ như hiện tại.</div><div class="noti-meta"><span>5 loại noti</span><span>MKT manual</span></div></div>
+  </div>
+
+  <div class="group-header">
+    <span class="group-icon">&#127942;</span>
+    <h3>Nhóm 8: Gamification (5) | Nhóm 9: AI (5-Skip) | Nhóm 10: Transactional (5)</h3>
+    <span class="group-priority badge badge-p2">P2/Skip</span>
+  </div>
+  <div class="noti-grid" id="group-8-10">
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">Nhóm 8: Gamification</span><div class="noti-badges"><span class="badge badge-p2">P2</span></div></div><div class="noti-desc">Milestone, Badge, JLPT Readiness, Level Today, Top Learner</div><div class="noti-meta"><span>5 loại</span><span>Chưa rõ impact</span></div></div>
+    <div class="noti-card skip" data-priority="skip"><div class="noti-top"><span class="noti-title">Nhóm 9: AI-driven</span><div class="noti-badges"><span class="badge badge-skip">Skip</span></div></div><div class="noti-desc">Learning Recommendation, Adaptive Difficulty, Weak Area, AI Conversation, Personalized Send Time</div><div class="noti-meta"><span>5 loại</span><span>Skip toàn bộ</span></div></div>
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">Nhóm 10: Transactional</span><div class="noti-badges"><span class="badge badge-p2">P2</span></div></div><div class="noti-desc">Payment Confirm, Subscription Status, Offline Data, App Update, Data Sync</div><div class="noti-meta"><span>5 loại</span></div></div>
+  </div>
+
+  <div class="group-header">
+    <span class="group-icon">&#128161;</span>
+    <h3>Nhóm 11: Feature Promotion</h3>
+    <span class="group-priority" style="background:rgba(96,165,250,0.15); color:var(--mazii-blue); padding:4px 12px; border-radius:6px; font-size:12px; font-weight:600;">Integrate → Nhóm 2</span>
+  </div>
+  <div class="noti-grid" id="group-11">
+    <div class="noti-card p2" data-priority="p2"><div class="noti-top"><span class="noti-title">11.1-11.5</span><div class="noti-badges"><span class="badge" style="background:rgba(96,165,250,0.15); color:var(--mazii-blue);">Integrate</span></div></div><div class="noti-desc">Feature Highlight, Feature Unlock Trigger, Widget Discovery, AI Teaser, Platform-Specific. Gộp vào 2.2 Feature Discovery Drip.</div><div class="noti-meta"><span>5 loại → gộp Nhóm 2</span></div></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ DEEP DIVE ════════════════ -->
+<div class="section" id="sec-deepdive">
+
+  <div class="card" style="padding: 16px 20px;">
+    <p style="font-size: 13px;">Logic chi tiết cho <strong>7 loại P0 + 3 loại P1</strong> — trigger, timing, segment, suppression, channel, dependency.</p>
+  </div>
+
+  <!-- 1.1 SRS -->
+  <div class="deep-card">
+    <h3>&#9733; 1.1 SRS Vocabulary Review <span class="priority-tag p0">P0 — Ưu tiên #1</span></h3>
+    <div class="info-box">
+      <strong>Thuật toán FSRS:</strong> R = (1 + (19/81) × (t/S))^(−0.5)<br>
+      R < 0.65 → Forgot | 0.65 ≤ R < 0.8 → Vaguely remember | 0.8 ≤ R < 0.9 → Fairly good | R ≥ 0.9 → Mastered
+    </div>
+    <div class="spec-grid">
+      <span class="spec-label">Trigger</span><span class="spec-value">Algorithm — server tính R, chọn từ R < 0.8 (ưu tiên R thấp nhất)</span>
+      <span class="spec-label">Channel</span><span class="spec-value">Product auto push (server push, không qua Firebase MKT)</span>
+      <span class="spec-label">Segment</span><span class="spec-value">All user có từ trong sổ tay (free + paid)</span>
+      <span class="spec-label">Timing</span><span class="spec-value">19-21h (theo timezone user)</span>
+      <span class="spec-label">Daily cap</span><span class="spec-value">Max 1 SRS noti/ngày. Nhiều từ → gom "Có X từ cần ôn"</span>
+      <span class="spec-label">Suppression</span><span class="spec-value">Bị suppress khi có Sale MKT cùng ngày</span>
+      <span class="spec-label">Cần Product</span><span class="spec-value highlight">S (Stability) per word per user, server push infrastructure, FSRS calculation</span>
+    </div>
+  </div>
+
+  <!-- 2.1 Welcome -->
+  <div class="deep-card">
+    <h3>&#128075; 2.1 Welcome Sequence + 2.3 First Action Nudge (merged) <span class="priority-tag p0">P0</span></h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Timing</th><th>Trigger</th><th>Angle</th></tr></thead>
+        <tbody>
+          <tr><td>W1</td><td>T+2h sau first_open</td><td>first_open + chưa tra từ</td><td>Chào mừng + nudge action đầu tiên</td></tr>
+          <tr><td>W2</td><td>T+24h</td><td>first_open + đã/chưa action</td><td>Feature cốt lõi #2 (Sổ tay/Flashcard)</td></tr>
+          <tr><td>W3</td><td>T+72h</td><td>first_open</td><td>Learning goal / habit formation</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="spec-grid" style="margin-top: 12px;">
+      <span class="spec-label">Segment</span><span class="spec-value">New User (tất cả user mới)</span>
+      <span class="spec-label">Suppression</span><span class="spec-value">User đã convert → dừng. Trùng Sale MKT → delay sang ngày sau.</span>
+      <span class="spec-label">Cần Product</span><span class="spec-value highlight">Track first_open event, drip scheduling (T+2h/24h/72h)</span>
+    </div>
+  </div>
+
+  <!-- 2.2 Feature Discovery -->
+  <div class="deep-card">
+    <h3>&#128161; 2.2 Feature Discovery Drip <span class="priority-tag p0">P0</span></h3>
+    <div class="info-box warning">&#9888;&#65039; Cần user data để xác nhận thứ tự feature. Draft dưới đây cần validate.</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ngày</th><th>Feature</th><th>Trigger condition</th></tr></thead>
+        <tbody>
+          <tr><td>Day 3</td><td>Sổ tay (Notebook)</td><td>Đã tra từ nhưng chưa lưu sổ tay</td></tr>
+          <tr><td>Day 5</td><td>Flashcard / SRS</td><td>Có từ trong sổ tay nhưng chưa dùng Flashcard</td></tr>
+          <tr><td>Day 8</td><td>JLPT Test</td><td>Active ≥5 ngày</td></tr>
+          <tr><td>Day 14</td><td>AI features</td><td>Active ≥10 ngày</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="spec-grid" style="margin-top: 12px;">
+      <span class="spec-label">Segment</span><span class="spec-value">New User active (mở app ≥2 ngày trong 5 ngày)</span>
+      <span class="spec-label">Timing</span><span class="spec-value">19-21h buổi tối</span>
+      <span class="spec-label">Suppression</span><span class="spec-value">Skip nếu user đã dùng feature. Không gửi ngày Sale MKT.</span>
+      <span class="spec-label">Integrate</span><span class="spec-value">Nhóm 11 (Feature Promotion) gộp vào đây</span>
+    </div>
+  </div>
+
+  <!-- 5.1/5.2/5.3 Sale MKT -->
+  <div class="deep-card">
+    <h3>&#128176; 5.1 / 5.2 / 5.3 Sale MKT — 3 Slot <span class="priority-tag p0">P0</span></h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Slot</th><th>Giờ</th><th>Angle</th><th>Tone</th></tr></thead>
+        <tbody>
+          <tr><td><strong>5.1 Open</strong></td><td>8h sáng</td><td>Lợi ích học tập + giá cụ thể. Gắn JLPT/mục tiêu</td><td>Benefit-focused, warm</td></tr>
+          <tr><td><strong>5.2 Social Proof</strong></td><td>12h trưa</td><td>Bao nhiêu người đã mua + còn bao lâu</td><td>FOMO nhẹ</td></tr>
+          <tr><td><strong>5.3 Urgency</strong></td><td>20h tối</td><td>Đếm ngược + feature unlock cụ thể</td><td>Urgency, countdown</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="spec-grid" style="margin-top: 12px;">
+      <span class="spec-label">Segment</span><span class="spec-value">Free users only</span>
+      <span class="spec-label">Suppression</span><span class="spec-value">Tắt Sale NU, Comeback, Premium Screen. Giữ Checkout Recovery.</span>
+      <span class="spec-label">Channel</span><span class="spec-value">Push (Firebase MKT) + in-app banner suốt ngày sale</span>
+    </div>
+  </div>
+
+  <!-- 5.6 Premium Screen -->
+  <div class="deep-card">
+    <h3>&#128178; 5.6 Sale Premium Screen <span class="priority-tag p0">P0</span></h3>
+    <div class="spec-grid">
+      <span class="spec-label">Trigger</span><span class="spec-value">View Premium screen ≥ 10s, không purchase → push sau <strong>2-4h</strong> (rút từ 1 ngày)</span>
+      <span class="spec-label">Segment</span><span class="spec-value">Free user đã view Premium screen</span>
+      <span class="spec-label">Timing</span><span class="spec-value">2-4h sau khi rời. 22h-7h → delay 8h sáng hôm sau</span>
+      <span class="spec-label">Offer</span><span class="spec-value">Config Sale tự động (Daily - 20%)</span>
+      <span class="spec-label">Suppression</span><span class="spec-value">Không gửi nếu cùng ngày Sale MKT. Max 1 lần/user/tuần</span>
+      <span class="spec-label">Channel</span><span class="spec-value">Push + in-app banner khi mở app lần sau</span>
+    </div>
+  </div>
+
+  <!-- 2.5 Permission Priming -->
+  <div class="deep-card">
+    <h3>&#128275; 2.5 Permission Priming <span class="priority-tag p1">P1</span></h3>
+    <div class="flow">
+      <div class="flow-step">Onboarding</div>
+      <div class="flow-arrow">&#10132;</div>
+      <div class="flow-step active">Priming Screen<br><small>Lợi ích SRS + Sale</small></div>
+      <div class="flow-arrow">&#10132;</div>
+      <div class="flow-step">"Bật thông báo"</div>
+      <div class="flow-arrow">&#10132;</div>
+      <div class="flow-step">iOS/Android<br>Permission Dialog</div>
+    </div>
+    <div class="spec-grid" style="margin-top: 12px;">
+      <span class="spec-label">Format</span><span class="spec-value">In-app screen (không phải push)</span>
+      <span class="spec-label">Segment</span><span class="spec-value">New User chưa grant/deny permission</span>
+      <span class="spec-label">Content</span><span class="spec-value">"Nhắc ôn từ đúng lúc (SRS)", "Sale độc quyền", "Từ mới mỗi ngày"</span>
+      <span class="spec-label">Metric</span><span class="spec-value">Opt-in rate trước vs sau priming</span>
+    </div>
+  </div>
+
+  <!-- 5.4 Sale NU -->
+  <div class="deep-card">
+    <h3>&#127873; 5.4 Sale NU — New User <span class="priority-tag p1">P1</span></h3>
+    <div class="spec-grid">
+      <span class="spec-label">Trigger</span><span class="spec-value">first_open + đã hoàn thành ≥1 action</span>
+      <span class="spec-label">Timing</span><span class="spec-value">Sau 1-2h kể từ first_open</span>
+      <span class="spec-label">Segment</span><span class="spec-value">New User (free)</span>
+      <span class="spec-label">Offer</span><span class="spec-value">Config Sale tự động (Daily - 10%)</span>
+      <span class="spec-label">Suppression</span><span class="spec-value highlight"><strong>Sale MKT ưu tiên hơn.</strong> Trùng ngày → suppress Sale NU hoàn toàn. Cách ≥2h với Welcome.</span>
+      <span class="spec-label">Channel</span><span class="spec-value">In-app popup + push sau 1h nếu chưa convert</span>
+    </div>
+  </div>
+
+  <!-- 5.7 Checkout Recovery -->
+  <div class="deep-card">
+    <h3>&#127974; 5.7 Checkout Recovery <span class="priority-tag p1">P1</span></h3>
+    <div class="info-box success"><strong>Pilot:</strong> Flow chuyển khoản trước. Event: <code>PreOrderScr_Continue_Clicked</code></div>
+    <div class="spec-grid">
+      <span class="spec-label">Trigger</span><span class="spec-value">Điền form CK nhưng chưa thanh toán trong 30 phút</span>
+      <span class="spec-label">Timing</span><span class="spec-value">Push sau 1-2h. <strong>Không delay 22h-7h</strong> — hot lead</span>
+      <span class="spec-label">Offer</span><span class="spec-value">Không thêm offer mới. Chỉ nhắc offer đang có</span>
+      <span class="spec-label">Suppression</span><span class="spec-value">Max 1 lần/user/event. Giữ nguyên ngày sale</span>
+      <span class="spec-label">Mở rộng</span><span class="spec-value">Sau pilot → áp dụng IAP, card khi có event tracking</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ RULES ════════════════════ -->
+<div class="section" id="sec-rules">
+
+  <!-- Priority Queue -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(96,165,250,0.15);">&#9881;</div>
+      <h2>Priority Queue — Hệ thống ưu tiên</h2>
+    </div>
+    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">Khi nhiều noti cùng eligible cho 1 user → gửi priority cao hơn, delay thấp hơn.</p>
+
+    <div class="priority-matrix">
+      <div class="pm-cell pm-header">P1<br><small>Transactional</small></div>
+      <div class="pm-cell pm-header" style="background: var(--red);">P2<br><small>Sale Product</small></div>
+      <div class="pm-cell pm-header" style="background: var(--orange);">P3<br><small>Sale MKT</small></div>
+      <div class="pm-cell pm-header" style="background: var(--green);">P4<br><small>Onboarding</small></div>
+      <div class="pm-cell pm-header" style="background: var(--purple);">P5<br><small>Learning</small></div>
+      <div class="pm-cell pm-header" style="background: var(--text-secondary);">P6<br><small>MKT Manual</small></div>
+      <div class="pm-cell"><div class="pm-items">Checkout Recovery (5.7)<br>Payment confirm</div></div>
+      <div class="pm-cell"><div class="pm-items">Sale Premium (5.6)<br>Sale NU (5.4)</div></div>
+      <div class="pm-cell"><div class="pm-items">Sale Open (5.1)<br>Social Proof (5.2)<br>Urgency (5.3)</div></div>
+      <div class="pm-cell"><div class="pm-items">Welcome (2.1)<br>Feature Disc (2.2)<br>Permission (2.5)</div></div>
+      <div class="pm-cell"><div class="pm-items">SRS Review (1.1)</div></div>
+      <div class="pm-cell"><div class="pm-items">Trend/Chơi chữ<br>Tính năng<br>Từ vựng/Quote</div></div>
+    </div>
+
+    <h3>Ngoại lệ quan trọng</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tình huống</th><th>Xử lý</th></tr></thead>
+        <tbody>
+          <tr><td>Ngày sale + Sale NU</td><td><strong style="color:var(--red);">Suppress Sale NU hoàn toàn</strong> — Sale MKT ưu tiên cho dù user mới tải</td></tr>
+          <tr><td>Ngày sale + Sale Premium Screen</td><td>Suppress Sale Premium Screen</td></tr>
+          <tr><td>Ngày sale + SRS</td><td>Delay SRS sang ngày sau hoặc gửi buổi tối</td></tr>
+          <tr><td>Ngày sale + Checkout Recovery</td><td><strong style="color:var(--green);">Giữ Checkout Recovery</strong> — pending order</td></tr>
+          <tr><td>Ngày sale + Onboarding drip</td><td>Delay Onboarding sang ngày sau</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Daily Cap -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(251,191,36,0.15);">&#128226;</div>
+      <h2>Daily Cap</h2>
+    </div>
+    <div class="info-box">
+      <strong>Nguyên tắc:</strong> Chưa có dữ liệu noti ảnh hưởng bounce rate → không áp daily cap chung cho cả MKT + Product (tốn effort đồng bộ). Cap chỉ áp riêng Product Push.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bộ phận</th><th>Cap</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td><strong>MKT Push</strong></td><td><strong>Không cap cứng</strong></td><td>Tự quản qua content calendar. Thường 1-2 noti, sale 3 noti.</td></tr>
+          <tr><td><strong>Product Push</strong></td><td><strong>Max 2/user/ngày</strong></td><td>SRS + Sale auto. Tránh spam trigger tự động.</td></tr>
+          <tr><td><strong>Tổng</strong></td><td><strong>Không cap chung</strong></td><td>Mỗi bộ phận tự quản. Chỉ cần suppression rules chống chồng chéo.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">In-app banner/popup không tính push — không áp cap. Nếu sau này có data opt-out/bounce tăng → revisit.</p>
+  </div>
+
+  <!-- Suppression Rules -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(248,113,113,0.15);">&#128683;</div>
+      <h2>Suppression Rules — Chống chồng chéo</h2>
+    </div>
+    <div class="supp-grid">
+      <div class="supp-rule"><h4>Sale MKT suppress Sale Product</h4><p>Ngày sale → tắt Sale NU, Comeback, Premium Screen. Chỉ giữ Checkout Recovery.</p></div>
+      <div class="supp-rule"><h4>Same-type cooldown</h4><p>Không gửi 2 noti cùng loại trong 24h (VD: 2 SRS, 2 Feature Discovery).</p></div>
+      <div class="supp-rule"><h4>Onboarding window</h4><p>Welcome chỉ active 72h đầu. Feature Discovery chỉ active 30 ngày đầu.</p></div>
+      <div class="supp-rule"><h4>Post-purchase silence</h4><p>Mua Premium → tắt toàn bộ Sale noti (MKT + Product).</p></div>
+      <div class="supp-rule"><h4>Opt-out respect</h4><p>User tắt 1 loại → không chuyển sang loại khác để bù.</p></div>
+      <div class="supp-rule"><h4>Min gap</h4><p>Giữa 2 push bất kỳ → cách tối thiểu 2 tiếng.</p></div>
+    </div>
+  </div>
+
+  <!-- Timing Matrix -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(74,222,128,0.15);">&#9200;</div>
+      <h2>Timing Matrix</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Loại noti</th><th>Khung giờ</th><th>Ghi chú</th></tr></thead>
+        <tbody>
+          <tr><td>SRS Review (1.1)</td><td><strong>19-21h</strong></td><td>Buổi tối, user sẵn sàng ôn</td></tr>
+          <tr><td>Welcome W1 (2.1)</td><td>T+2h</td><td>Realtime trigger</td></tr>
+          <tr><td>Welcome W2/W3</td><td>T+24h / T+72h</td><td>Realtime trigger</td></tr>
+          <tr><td>Feature Discovery (2.2)</td><td><strong>19-21h</strong></td><td>Buổi tối, relax</td></tr>
+          <tr><td>Permission Priming (2.5)</td><td>In-app, khi mở app</td><td>Không phải push</td></tr>
+          <tr><td>Sale MKT Open (5.1)</td><td><strong>8h sáng</strong></td><td>Mở sale đầu ngày</td></tr>
+          <tr><td>Sale MKT Social Proof (5.2)</td><td><strong>12h trưa</strong></td><td>Mid-day reminder</td></tr>
+          <tr><td>Sale MKT Urgency (5.3)</td><td><strong>20h tối</strong></td><td>Đếm ngược cuối ngày</td></tr>
+          <tr><td>Sale NU (5.4)</td><td>T+1-2h</td><td>Intent còn warm</td></tr>
+          <tr><td>Sale Premium Screen (5.6)</td><td>T+2-4h</td><td>22h-7h → delay 8h sáng</td></tr>
+          <tr><td>Checkout Recovery (5.7)</td><td>T+1-2h</td><td style="color:var(--red); font-weight:600;">Không delay 22h-7h — hot lead</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;"><strong>Tránh:</strong> 22h-7h cho tất cả noti (ngoại trừ Checkout Recovery).</p>
+  </div>
+
+  <!-- Week Example -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(74,222,128,0.1);">&#128197;</div>
+      <h2>Ví dụ lịch 1 tuần — có 1 ngày sale (Thứ 4)</h2>
+    </div>
+    <div class="week-cal">
+      <div class="wc-header">Slot</div>
+      <div class="wc-header">T2</div>
+      <div class="wc-header">T3</div>
+      <div class="wc-header" style="background:var(--red);">T4 SALE</div>
+      <div class="wc-header">T5</div>
+      <div class="wc-header">T6</div>
+      <div class="wc-header">T7</div>
+      <div class="wc-header">CN</div>
+
+      <div class="wc-label">8h</div>
+      <div class="wc-cell">—</div>
+      <div class="wc-cell">—</div>
+      <div class="wc-cell sale">Sale Open</div>
+      <div class="wc-cell">—</div>
+      <div class="wc-cell mkt">MKT Trend</div>
+      <div class="wc-cell">—</div>
+      <div class="wc-cell">—</div>
+
+      <div class="wc-label">12-13h</div>
+      <div class="wc-cell">—</div>
+      <div class="wc-cell onboard">Feature Discovery</div>
+      <div class="wc-cell sale">Social Proof</div>
+      <div class="wc-cell">—</div>
+      <div class="wc-cell">—</div>
+      <div class="wc-cell mkt">MKT Tính năng</div>
+      <div class="wc-cell">—</div>
+
+      <div class="wc-label">19-21h</div>
+      <div class="wc-cell srs">SRS Review</div>
+      <div class="wc-cell srs">SRS Review</div>
+      <div class="wc-cell sale">Urgency Close</div>
+      <div class="wc-cell srs">SRS (bù T4)</div>
+      <div class="wc-cell srs">SRS Review</div>
+      <div class="wc-cell srs">SRS Review</div>
+      <div class="wc-cell srs">SRS Review</div>
+    </div>
+    <div style="display:flex; gap:16px; flex-wrap:wrap; margin-top:8px; font-size:11px;">
+      <span style="display:flex; align-items:center; gap:4px;"><span style="width:12px; height:12px; background:rgba(248,113,113,0.15); border-radius:3px; display:inline-block;"></span> Sale MKT</span>
+      <span style="display:flex; align-items:center; gap:4px;"><span style="width:12px; height:12px; background:rgba(96,165,250,0.15); border-radius:3px; display:inline-block;"></span> SRS Review</span>
+      <span style="display:flex; align-items:center; gap:4px;"><span style="width:12px; height:12px; background:rgba(74,222,128,0.15); border-radius:3px; display:inline-block;"></span> Onboarding</span>
+      <span style="display:flex; align-items:center; gap:4px;"><span style="width:12px; height:12px; background:rgba(251,191,36,0.15); border-radius:3px; display:inline-block;"></span> MKT Manual</span>
+    </div>
+  </div>
+
+  <!-- New User Journey -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(74,222,128,0.15);">&#128100;</div>
+      <h2>Ví dụ hành trình New User — 14 ngày đầu</h2>
+    </div>
+    <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Toàn bộ noti mà 1 user mới sẽ nhận, từ lúc cài app đến ngày 14. Chọn scenario để thấy tác động của Sale MKT.</p>
+
+    <div class="nuj-scenario">
+      <button class="nuj-scenario-btn active" onclick="showNujScenario('normal', this)">Tuần bình thường</button>
+      <button class="nuj-scenario-btn" onclick="showNujScenario('sale-d2', this)">Sale MKT rơi vào Day 2</button>
+    </div>
+
+    <!-- Scenario: Normal -->
+    <div class="nuj-timeline" id="nuj-normal">
+      <div class="nuj-row">
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 0<small>Cài app</small></div>
+          <div class="nuj-items">
+            <div class="nuj-item permission">&#128275; Permission Priming<br><span style="font-weight:400; font-size:9px;">In-app onboarding</span></div>
+            <div class="nuj-item sale-product">&#128176; Sale NU<br><span style="font-weight:400; font-size:9px;">T+1-2h popup</span></div>
+            <div class="nuj-item onboard">&#128075; Welcome W1<br><span style="font-weight:400; font-size:9px;">T+2h push</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 1<small>24h sau</small></div>
+          <div class="nuj-items">
+            <div class="nuj-item onboard">&#128075; Welcome W2<br><span style="font-weight:400; font-size:9px;">T+24h push</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h (nếu có từ)</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 2</div>
+          <div class="nuj-items">
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 3<small>72h sau</small></div>
+          <div class="nuj-items">
+            <div class="nuj-item onboard">&#128075; Welcome W3<br><span style="font-weight:400; font-size:9px;">T+72h push</span></div>
+            <div class="nuj-item feature">&#128161; Feature #1<br><span style="font-weight:400; font-size:9px;">VD: Flashcard</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 5</div>
+          <div class="nuj-items">
+            <div class="nuj-item feature">&#128161; Feature #2<br><span style="font-weight:400; font-size:9px;">VD: Grammar</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 8</div>
+          <div class="nuj-items">
+            <div class="nuj-item feature">&#128161; Feature #3<br><span style="font-weight:400; font-size:9px;">VD: Kanji</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 14</div>
+          <div class="nuj-items">
+            <div class="nuj-item feature">&#128161; Feature #4<br><span style="font-weight:400; font-size:9px;">VD: Listening</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+            <div class="nuj-note">+ MKT Manual noti xen kẽ các ngày còn lại</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Scenario: Sale on Day 2 -->
+    <div class="nuj-timeline" id="nuj-sale-d2" style="display: none;">
+      <div class="nuj-row">
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 0<small>Cài app</small></div>
+          <div class="nuj-items">
+            <div class="nuj-item permission">&#128275; Permission Priming<br><span style="font-weight:400; font-size:9px;">In-app onboarding</span></div>
+            <div class="nuj-item sale-product">&#128176; Sale NU<br><span style="font-weight:400; font-size:9px;">T+1-2h popup</span></div>
+            <div class="nuj-item onboard">&#128075; Welcome W1<br><span style="font-weight:400; font-size:9px;">T+2h push</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 1<small>24h sau</small></div>
+          <div class="nuj-items">
+            <div class="nuj-item onboard">&#128075; Welcome W2<br><span style="font-weight:400; font-size:9px;">T+24h push</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header sale-day">&#128293; Day 2<small>SALE MKT</small></div>
+          <div class="nuj-items">
+            <div class="nuj-item sale-mkt">&#128176; Sale Open<br><span style="font-weight:400; font-size:9px;">8h sáng</span></div>
+            <div class="nuj-item sale-mkt">&#128176; Social Proof<br><span style="font-weight:400; font-size:9px;">12h trưa</span></div>
+            <div class="nuj-item sale-mkt">&#128176; Urgency<br><span style="font-weight:400; font-size:9px;">20h tối</span></div>
+            <div class="nuj-item srs suppressed">&#128218; SRS<br><span style="font-weight:400; font-size:9px;">Delay → Day 3</span></div>
+            <div class="nuj-note">Sale NU suppress<br>SRS delay sang ngày sau</div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 3<small>72h sau</small></div>
+          <div class="nuj-items">
+            <div class="nuj-item onboard">&#128075; Welcome W3<br><span style="font-weight:400; font-size:9px;">T+72h push</span></div>
+            <div class="nuj-item srs">&#128218; SRS (bù D2)<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+            <div class="nuj-item feature">&#128161; Feature #1<br><span style="font-weight:400; font-size:9px;">VD: Flashcard</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 5</div>
+          <div class="nuj-items">
+            <div class="nuj-item feature">&#128161; Feature #2<br><span style="font-weight:400; font-size:9px;">VD: Grammar</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 8</div>
+          <div class="nuj-items">
+            <div class="nuj-item feature">&#128161; Feature #3<br><span style="font-weight:400; font-size:9px;">VD: Kanji</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+          </div>
+        </div>
+
+        <div class="nuj-day">
+          <div class="nuj-day-header">Day 14</div>
+          <div class="nuj-items">
+            <div class="nuj-item feature">&#128161; Feature #4<br><span style="font-weight:400; font-size:9px;">VD: Listening</span></div>
+            <div class="nuj-item srs">&#128218; SRS Review<br><span style="font-weight:400; font-size:9px;">19-21h</span></div>
+            <div class="nuj-note">+ MKT Manual noti xen kẽ các ngày còn lại</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="nuj-legend">
+      <span><span class="dot" style="background:rgba(74,222,128,0.4);"></span> Welcome (2.1)</span>
+      <span><span class="dot" style="background:rgba(45,212,191,0.4);"></span> Permission (2.5)</span>
+      <span><span class="dot" style="background:rgba(192,132,252,0.4);"></span> Feature Discovery (2.2)</span>
+      <span><span class="dot" style="background:rgba(96,165,250,0.4);"></span> SRS Review (1.1)</span>
+      <span><span class="dot" style="background:rgba(248,113,113,0.4);"></span> Sale NU (5.4)</span>
+      <span><span class="dot" style="background:rgba(251,146,60,0.4);"></span> Sale MKT (5.1-5.3)</span>
+    </div>
+
+    <div class="info-box" style="margin-top: 16px;">
+      <strong>Tổng kết 14 ngày đầu:</strong> New user nhận ~18-20 noti (3 Welcome + 4 Feature Discovery + ~8-10 SRS + 1 Sale NU + Permission in-app). Trung bình ~1.3 push/ngày — dưới cap Product (2/ngày). Nếu trùng ngày Sale MKT → thêm 3 noti sale, suppress Sale NU + delay SRS.
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ MEASUREMENT ══════════════ -->
+<div class="section" id="sec-measurement">
+
+  <div class="info-box warning" style="margin-bottom: 20px; font-size: 14px; display:flex; align-items:center; gap:10px;">
+    <span style="font-size:20px;">&#128679;</span>
+    <div><strong>Draft — Sẽ chốt sau khi Product confirm triển khai.</strong> Nội dung tab này là hướng đề xuất ban đầu về cách đo lường. KPI targets, benchmark, và framework A/B test sẽ được review & cập nhật chính thức sau khi có dữ liệu thực tế từ Phase 1.</div>
+  </div>
+
+  <!-- KPI per noti -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(96,165,250,0.15);">&#128200;</div>
+      <h2>KPI per loại noti</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Loại noti</th><th>Primary KPI</th><th>Secondary KPI</th><th>Guardrail</th></tr></thead>
+        <tbody>
+          <tr><td>1.1 SRS Review</td><td><strong>Session after push</strong></td><td>Words reviewed / session</td><td>Opt-out < 3%/tháng</td></tr>
+          <tr><td>2.1 Welcome</td><td><strong>D1 retention</strong></td><td>First action completion</td><td>—</td></tr>
+          <tr><td>2.2 Feature Discovery</td><td><strong>Feature adoption rate</strong></td><td>D7 retention</td><td>Opt-out < 5%</td></tr>
+          <tr><td>2.5 Permission</td><td><strong>Opt-in rate</strong></td><td>—</td><td>—</td></tr>
+          <tr><td>5.1/5.2/5.3 Sale MKT</td><td><strong>CR (push → purchase)</strong></td><td>Revenue per push, AOV</td><td>Opt-out < 2%/sale day</td></tr>
+          <tr><td>5.4 Sale NU</td><td><strong>NU CR (D0)</strong></td><td>Revenue per new user</td><td>D1 retention không giảm</td></tr>
+          <tr><td>5.6 Premium Screen</td><td><strong>CR (view → purchase 24h)</strong></td><td>Time to convert</td><td>Opt-out < 2%/tuần</td></tr>
+          <tr><td>5.7 Checkout Recovery</td><td><strong>Recovery rate</strong></td><td>Time to complete</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Benchmarks -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(74,222,128,0.15);">&#127919;</div>
+      <h2>Target Benchmarks</h2>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><h4>Push Open Rate (all)</h4><div class="kpi-value">6%</div><div class="kpi-benchmark">EdTech avg: 5-8% | iOS thấp hơn Android ~2-3%</div></div>
+      <div class="kpi-card"><h4>Push Open Rate (SRS)</h4><div class="kpi-value">10-15%</div><div class="kpi-benchmark">Personalized, high relevance</div></div>
+      <div class="kpi-card"><h4>Push Open Rate (Sale)</h4><div class="kpi-value">4-6%</div><div class="kpi-benchmark">3 noti/sale day → tổng reach cao</div></div>
+      <div class="kpi-card"><h4>Opt-out Rate (monthly)</h4><div class="kpi-value">< 2%</div><div class="kpi-benchmark">EdTech avg: 1-3% | Alert nếu > 1.5%</div></div>
+      <div class="kpi-card" style="border-top-color: var(--green);"><h4>D1 Retention (with Welcome)</h4><div class="kpi-value" style="color:var(--green);">30%+</div><div class="kpi-benchmark">EdTech avg: 25-35%</div></div>
+      <div class="kpi-card" style="border-top-color: var(--green);"><h4>D7 Retention (with SRS)</h4><div class="kpi-value" style="color:var(--green);">20%+</div><div class="kpi-benchmark">EdTech avg: 15-25% | SRS là retention lever chính</div></div>
+      <div class="kpi-card" style="border-top-color: var(--orange);"><h4>Checkout Recovery Rate</h4><div class="kpi-value" style="color:var(--orange);">8-10%</div><div class="kpi-benchmark">Industry avg: 5-15% | Pilot CK trước</div></div>
+      <div class="kpi-card" style="border-top-color: var(--purple);"><h4>Permission Opt-in (priming)</h4><div class="kpi-value" style="color:var(--purple);">55%+</div><div class="kpi-benchmark">Baseline không priming: ~35-45%</div></div>
+    </div>
+  </div>
+
+  <!-- Retention Impact -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(74,222,128,0.1);">&#128200;</div>
+      <h2>Retention Impact Tracking</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metric</th><th>Đo gì</th><th>Cách đo</th></tr></thead>
+        <tbody>
+          <tr><td>D1 Retention</td><td>Welcome Sequence impact</td><td>Cohort có Welcome vs không (A/B hoặc trước/sau)</td></tr>
+          <tr><td>D7 Retention</td><td>SRS + Feature Discovery impact</td><td>Cohort SRS on vs off</td></tr>
+          <tr><td>D14 Retention</td><td>Full noti stack impact</td><td>Cohort full noti vs minimal</td></tr>
+          <tr><td>D30 Retention</td><td>Long-term habit</td><td>Cohort full noti vs minimal</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="info-box warning" style="margin-top: 12px;">
+      <strong>Guardrails:</strong> D1 retention giảm > 5% sau noti mới → dừng, investigate. Opt-out tăng > 50% WoW → dừng, rollback.
+    </div>
+  </div>
+
+  <!-- A/B Test -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(192,132,252,0.15);">&#129514;</div>
+      <h2>A/B Test Framework</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Biến số</th><th>Ví dụ</th><th>Chỉ số đo</th><th>Sample size</th></tr></thead>
+        <tbody>
+          <tr><td>Timing</td><td>SRS 19h vs 21h</td><td>Open rate, Session after push</td><td>5K users/variant, 2 tuần</td></tr>
+          <tr><td>Angle</td><td>Sale: benefit vs urgency vs social</td><td>CR, Revenue per push</td><td>3K users/variant, 1 sale day</td></tr>
+          <tr><td>Frequency</td><td>SRS 1x vs 2x/ngày</td><td>D7 retention, Opt-out</td><td>5K users/variant, 4 tuần</td></tr>
+          <tr><td>Content</td><td>Personalized vs generic</td><td>Open rate, CTA</td><td>3K users/variant, 2 tuần</td></tr>
+          <tr><td>Timing Premium</td><td>2h vs 4h vs 24h delay</td><td>CR within 48h</td><td>2K users/variant, 4 tuần</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">
+      <strong>Decision:</strong> p < 0.05 + Δ > 10% relative + opt-out không tăng quá 20% relative
+    </p>
+  </div>
+
+  <!-- Action Items -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(251,191,36,0.15);">&#9997;</div>
+      <h2>Action Items — Cần Product Implement</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Action</th><th>Noti</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Server push infrastructure cho SRS</td><td>1.1</td><td><span class="badge badge-p0">Cao</span></td></tr>
+          <tr><td>2</td><td>FSRS calculation (R, S per word)</td><td>1.1</td><td><span class="badge badge-p0">Cao</span></td></tr>
+          <tr><td>3</td><td>Welcome drip scheduling (T+2h/24h/72h)</td><td>2.1</td><td><span class="badge badge-p0">Cao</span></td></tr>
+          <tr><td>4</td><td>Feature Discovery drip (Day 3/5/8/14)</td><td>2.2</td><td><span class="badge badge-p0">Cao</span></td></tr>
+          <tr><td>5</td><td>Permission Priming screen Onboarding</td><td>2.5</td><td><span class="badge badge-p1">Trung bình</span></td></tr>
+          <tr><td>6</td><td>Premium screen view duration tracking</td><td>5.6</td><td><span class="badge badge-p1">Trung bình</span></td></tr>
+          <tr><td>7</td><td>Sale NU suppress khi trùng Sale MKT</td><td>5.4</td><td><span class="badge badge-p1">Trung bình</span></td></tr>
+          <tr><td>8</td><td>Checkout Recovery push (PreOrderScr_Continue_Clicked)</td><td>5.7</td><td><span class="badge badge-p1">Trung bình</span></td></tr>
+          <tr><td>9</td><td>GA4 event standardization cho noti tracking</td><td>All</td><td><span class="badge badge-p0">Cao</span></td></tr>
+          <tr><td>10</td><td>Noti opt-out tracking per type</td><td>All</td><td><span class="badge badge-p1">Trung bình</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════ ROADMAP ══════════════════ -->
+<div class="section" id="sec-roadmap">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(96,165,250,0.15);">&#128640;</div>
+      <h2>Roadmap triển khai</h2>
+    </div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <div class="timeline-date">Phase 1 — T5/2026</div>
+          <h4>SRS Review + Sale MKT cải thiện</h4>
+          <p>1.1 SRS Vocabulary Review (FSRS server push) + 5.1/5.2/5.3 Sale MKT (cải thiện angle)</p>
+          <div class="dep">Dependency: Product — FSRS server push infrastructure</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot phase2"></div>
+        <div class="timeline-content">
+          <div class="timeline-date" style="color:var(--green);">Phase 2 — T5-T6/2026</div>
+          <h4>Onboarding Stack + Sale NU</h4>
+          <p>2.1 Welcome Sequence + 2.5 Permission Priming + 5.4 Sale NU (cải thiện suppression)</p>
+          <div class="dep">Dependency: Product — drip scheduling, Onboarding priming screen</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot phase3"></div>
+        <div class="timeline-content">
+          <div class="timeline-date" style="color:var(--purple);">Phase 3 — T6/2026</div>
+          <h4>Sale Premium + Checkout Recovery</h4>
+          <p>5.6 Sale Premium Screen (timing 2-4h) + 5.7 Checkout Recovery (pilot chuyển khoản)</p>
+          <div class="dep">Dependency: Product — view duration tracking, event trigger</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot phase4"></div>
+        <div class="timeline-content">
+          <div class="timeline-date" style="color:var(--orange);">Phase 4 — T7/2026</div>
+          <h4>Feature Discovery Drip</h4>
+          <p>2.2 Feature Discovery Drip — cần user data analysis trước để xác nhận feature order</p>
+          <div class="dep">Dependency: User data analysis + Product drip engine</div>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot ongoing"></div>
+        <div class="timeline-content">
+          <div class="timeline-date" style="color:var(--teal);">Ongoing — Mỗi tháng</div>
+          <h4>A/B Test, Monitor, Optimize</h4>
+          <p>A/B test timing/angle/frequency, monitor KPI per noti type, optimize based on data</p>
+          <div class="dep">Dependency: GA4 tracking standardization</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Next Steps -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(74,222,128,0.1);">&#9989;</div>
+      <h2>Bước tiếp theo</h2>
+    </div>
+    <div style="font-size: 14px; line-height: 2;">
+      <p><strong>1.</strong> Product review proposal này → chốt loại noti triển khai + timeline</p>
+      <p><strong>2.</strong> Sau Product chốt → Update KB (<code>noti-system.md</code>) + tạo KB mới (<code>noti-frequency-rules.md</code>)</p>
+      <p><strong>3.</strong> Pending: Lấy user data cho 2.2 Feature Discovery Drip → xác nhận feature order</p>
+      <p><strong>4.</strong> Phase 1 kick-off: SRS server push + Sale MKT angle improvement</p>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- end dashboard -->
+
+<script>
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function showNujScenario(id, btn) {
+  document.querySelectorAll('.nuj-scenario-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('nuj-normal').style.display = id === 'normal' ? '' : 'none';
+  document.getElementById('nuj-sale-d2').style.display = id === 'sale-d2' ? '' : 'none';
+}
+
+function filterNoti(priority, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  document.querySelectorAll('.noti-card').forEach(card => {
+    if (priority === 'all') {
+      card.style.display = '';
+    } else {
+      card.style.display = card.dataset.priority === priority ? '' : 'none';
+    }
+  });
+
+  // Show/hide group headers based on visible cards
+  document.querySelectorAll('.group-header').forEach(header => {
+    const grid = header.nextElementSibling;
+    if (grid && grid.classList.contains('noti-grid')) {
+      const visibleCards = grid.querySelectorAll('.noti-card:not([style*="display: none"])');
+      header.style.display = visibleCards.length === 0 ? 'none' : '';
+    }
+  });
+}
+</script>
+
+</body>
+</html>

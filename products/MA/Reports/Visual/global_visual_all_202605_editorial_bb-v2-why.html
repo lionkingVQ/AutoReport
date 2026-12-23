@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazii BB v2 — Rationale & Evidence Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0C0C0D;
+  --bg-raise: #141416;
+  --bg-card: #18181B;
+  --hairline: #27272A;
+  --text-primary: #EDEDED;
+  --text-secondary: #A1A1AA;
+  --text-muted: #52525B;
+  --accent: #4D9BFF;
+  --accent-dim: rgba(77,155,255,0.09);
+  --accent-border: rgba(77,155,255,0.22);
+  --brand-red: #D9362A;
+  --red: #EF4444;
+  --red-dim: rgba(239,68,68,0.09);
+  --red-border: rgba(239,68,68,0.22);
+  --green: #10B981;
+  --green-dim: rgba(16,185,129,0.09);
+  --green-border: rgba(16,185,129,0.22);
+  --amber: #F59E0B;
+  --amber-dim: rgba(245,158,11,0.09);
+  --amber-border: rgba(245,158,11,0.22);
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 24px;
+  --space-lg: 48px;
+  --space-xl: 72px;
+  --space-2xl: 96px;
+  --font: 'Inter', -apple-system, sans-serif;
+  --mono: 'Geist Mono', 'Courier New', monospace;
+  --prose: 640px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NAV ── */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(12,12,13,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--hairline);
+  height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px;
+}
+.nav-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.nav-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.nav-meta { font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+
+/* ── HERO ── */
+.hero {
+  position: relative; overflow: hidden;
+  padding: 88px 40px 80px;
+  max-width: 1440px; margin: 0 auto;
+}
+.hero::after {
+  content: '';
+  position: absolute; top: -60px; left: 50%; transform: translateX(-50%);
+  width: 900px; height: 520px;
+  background: radial-gradient(ellipse at 50% 20%, rgba(77,155,255,0.07) 0%, transparent 68%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 500;
+  color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 26px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before {
+  content: ''; display: inline-block;
+  width: 20px; height: 1px; background: var(--accent);
+}
+.hero-h1 {
+  font-size: clamp(40px, 5.2vw, 68px);
+  font-weight: 800; line-height: 1.03; letter-spacing: -0.03em;
+  max-width: 860px; margin-bottom: 22px;
+}
+.hero-h1 .c { color: var(--accent); }
+.hero-lead {
+  font-size: 16px; color: var(--text-secondary);
+  max-width: 520px; line-height: 1.65; margin-bottom: 52px;
+}
+.hero-stats {
+  display: flex; align-items: flex-end; gap: 44px;
+}
+.hs { }
+.hs-val {
+  font-family: var(--mono); font-size: 58px; font-weight: 700;
+  line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.hs-val.r { color: var(--brand-red); }
+.hs-val.a { color: var(--amber); }
+.hs-val.g { color: var(--green); }
+.hs-lbl { font-family: var(--mono); font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+.hs-div { width: 1px; height: 48px; background: var(--hairline); align-self: center; }
+
+/* ── PAGE GRID ── */
+.page-grid {
+  max-width: 1440px; margin: 0 auto;
+  padding: 0 40px;
+  display: grid; grid-template-columns: 1fr;
+}
+@media (min-width: 1200px) {
+  .page-grid { grid-template-columns: 210px 1fr; gap: 56px; }
+  .toc-col { display: block !important; }
+}
+
+/* ── TOC ── */
+.toc-col { display: none; }
+.toc { position: sticky; top: 72px; padding-top: 20px; }
+.toc-label {
+  font-family: var(--mono); font-size: 9.5px; color: var(--text-muted);
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 14px;
+}
+.toc-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 5px 0; text-decoration: none;
+  color: var(--text-muted); font-size: 12px;
+  transition: color 0.18s;
+  border: none; background: none;
+}
+.toc-item:hover, .toc-item.active { color: var(--text-primary); }
+.td { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.td.v { background: var(--green); }
+.td.l { background: var(--amber); }
+.td.g { background: var(--red); }
+.td.p0 { background: var(--brand-red); box-shadow: 0 0 5px rgba(217,54,42,0.6); }
+.td.m { background: var(--text-muted); }
+
+/* ── CONTENT ── */
+.content-col { min-width: 0; padding-top: var(--space-xl); padding-bottom: var(--space-2xl); }
+
+/* ── CHAPTER ── */
+.chapter {
+  margin-bottom: var(--space-xl);
+  padding-bottom: var(--space-xl);
+  border-bottom: 1px solid var(--hairline);
+}
+.chapter:last-child { border-bottom: none; }
+.ch-anchor {
+  display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px;
+}
+.ch-num {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  color: var(--text-muted); letter-spacing: 0.04em;
+}
+.ch-dash { color: var(--hairline); font-size: 15px; }
+.ch-title {
+  font-size: clamp(20px, 2vw, 26px); font-weight: 700;
+  line-height: 1.12; letter-spacing: -0.02em;
+}
+.ch-meta {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.ch-sub {
+  font-family: var(--mono); font-size: 11px; color: var(--text-muted);
+}
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  padding: 3px 9px; border-radius: 4px;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.bd { width: 5px; height: 5px; border-radius: 50%; }
+.badge.v { background: var(--green-dim); color: var(--green); border: 1px solid var(--green-border); }
+.badge.v .bd { background: var(--green); }
+.badge.l { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber-border); }
+.badge.l .bd { background: var(--amber); }
+.badge.a { background: var(--red-dim); color: var(--red); border: 1px solid var(--red-border); }
+.badge.a .bd { background: var(--red); }
+.badge.p0 { background: rgba(217,54,42,0.14); color: var(--brand-red); border: 1px solid rgba(217,54,42,0.32); }
+.badge.p1 { background: var(--amber-dim); color: var(--amber); border: 1px solid var(--amber-border); }
+.badge.p2 { background: rgba(255,255,255,0.04); color: var(--text-muted); border: 1px solid var(--hairline); }
+
+/* ── CHIP ── */
+.chip {
+  display: inline-flex; align-items: center;
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  padding: 2px 6px; border-radius: 3px;
+}
+.chip.g { background: var(--green-dim); color: var(--green); }
+.chip.a { background: var(--amber-dim); color: var(--amber); }
+.chip.r { background: var(--red-dim); color: var(--red); }
+
+/* ── P0 ALERT ── */
+.p0-alert {
+  display: flex; gap: 13px; align-items: flex-start;
+  padding: 14px 18px;
+  background: rgba(217,54,42,0.08);
+  border: 1px solid rgba(217,54,42,0.28);
+  border-radius: 6px; margin-bottom: 22px;
+}
+.p0-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.p0-text { font-size: 13.5px; color: #FCA5A5; line-height: 1.6; }
+.p0-text strong { color: #FECACA; }
+
+/* ── EVIDENCE GRID ── */
+.ev-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; margin: 18px 0;
+}
+@media (max-width: 780px) { .ev-grid { grid-template-columns: 1fr; } }
+.ev-block { border-radius: 6px; overflow: hidden; }
+.ev-head {
+  padding: 8px 15px;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.ev-block.ev .ev-head { background: var(--green-dim); color: var(--green); border-bottom: 1px solid var(--green-border); }
+.ev-block.gap .ev-head { background: var(--amber-dim); color: var(--amber); border-bottom: 1px solid var(--amber-border); }
+.ev-block.crit .ev-head { background: var(--red-dim); color: var(--red); border-bottom: 1px solid var(--red-border); }
+.ev-body {
+  background: var(--bg-card);
+  border: 1px solid var(--hairline); border-top: none;
+  border-radius: 0 0 6px 6px;
+}
+.ev-row {
+  display: flex; gap: 10px; justify-content: space-between; align-items: flex-start;
+  padding: 10px 15px; border-bottom: 1px solid var(--hairline);
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 0.32s, transform 0.32s;
+}
+.ev-row.vis { opacity: 1; transform: none; }
+.ev-row:last-child { border-bottom: none; }
+.ev-txt { font-size: 12.5px; color: var(--text-secondary); line-height: 1.52; }
+.ev-txt strong { color: var(--text-primary); font-weight: 600; }
+.ev-src { font-family: var(--mono); font-size: 9.5px; color: var(--text-muted); margin-top: 3px; }
+
+/* ── CONF MATRIX ── */
+.conf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px; margin: 18px 0;
+}
+.conf-card {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 15px;
+  background: var(--bg-card); border: 1px solid var(--hairline); border-radius: 6px;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity 0.38s, transform 0.38s;
+}
+.conf-card.vis { opacity: 1; transform: none; }
+.conf-bar { width: 3px; border-radius: 2px; align-self: stretch; min-height: 36px; flex-shrink: 0; }
+.conf-bar.v { background: var(--green); }
+.conf-bar.l { background: var(--amber); }
+.conf-bar.g { background: var(--red); }
+.conf-ttl { font-size: 12.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 5px; line-height: 1.35; }
+.conf-sub { font-family: var(--mono); font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+/* ── WHY BLOCK ── */
+.why {
+  margin-top: 18px; padding: 15px 18px;
+  background: var(--accent-dim); border: 1px solid var(--accent-border); border-radius: 6px;
+}
+.why-lbl {
+  font-family: var(--mono); font-size: 9.5px; color: var(--accent);
+  font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 7px;
+}
+.why p { font-size: 13px; color: rgba(237,237,237,0.74); line-height: 1.62; }
+.why strong { color: rgba(237,237,237,0.92); }
+.why .pend { color: var(--amber); font-style: italic; }
+
+/* ── PROSE ── */
+.prose { max-width: var(--prose); }
+.prose p { font-size: 14.5px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 12px; }
+.prose strong { color: var(--text-primary); }
+
+/* ── ACTION TABLE ── */
+.act-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.act-table th {
+  text-align: left; padding: 8px 12px;
+  font-family: var(--mono); font-size: 9.5px; font-weight: 600;
+  color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;
+  border-bottom: 1px solid var(--hairline);
+}
+.act-table td { padding: 11px 12px; border-bottom: 1px solid var(--hairline); color: var(--text-secondary); vertical-align: top; }
+.act-table tr:last-child td { border-bottom: none; }
+.act-table tr:hover td { background: rgba(255,255,255,0.018); }
+.act-main { color: var(--text-primary); font-size: 13.5px; }
+.act-owner { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
+.act-time { font-family: var(--mono); font-size: 10.5px; white-space: nowrap; }
+
+/* ── FOOTER ── */
+footer {
+  max-width: 1440px; margin: 0 auto;
+  padding: var(--space-lg) 40px;
+  border-top: 1px solid var(--hairline);
+}
+.foot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px; }
+.foot-item dt { font-family: var(--mono); font-size: 9.5px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.foot-item dd { font-size: 12.5px; color: var(--text-secondary); }
+
+/* ── REVEAL ── */
+.reveal { opacity: 0; transform: translateY(12px); transition: opacity 0.48s cubic-bezier(0.22,1,0.36,1), transform 0.48s cubic-bezier(0.22,1,0.36,1); }
+.reveal.vis { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand"><div class="nav-dot"></div>MAZII</div>
+  <div class="nav-meta">Brand Backbone v2 — Rationale & Evidence · 26/05/2026</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Brand Strategy · Internal · 2026-05-26</div>
+  <h1 class="hero-h1">BB v2 có 10 quyết định lớn.<br><span class="c">2 cần fix trước khi distribute.</span></h1>
+  <p class="hero-lead">Evidence map cho từng quyết định trong Brand Backbone v2 — nguồn data ủng hộ, gap chưa có proof, và gợi ý WHY language để thêm vào proposal.</p>
+  <div class="hero-stats">
+    <div class="hs">
+      <div class="hs-val r">2</div>
+      <div class="hs-lbl">P0 — Fix ngay</div>
+    </div>
+    <div class="hs-div"></div>
+    <div class="hs">
+      <div class="hs-val a">6</div>
+      <div class="hs-lbl">Likely — Cần bổ sung</div>
+    </div>
+    <div class="hs-div"></div>
+    <div class="hs">
+      <div class="hs-val g">2</div>
+      <div class="hs-lbl">Verified — Solid</div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE GRID -->
+<div class="page-grid">
+
+  <!-- TOC -->
+  <div class="toc-col">
+    <nav class="toc">
+      <div class="toc-label">Nội dung</div>
+      <a class="toc-item" href="#map"><span class="td m"></span>00 Overview</a>
+      <a class="toc-item" href="#d1"><span class="td l"></span>01 Tagline &amp; Territory</a>
+      <a class="toc-item" href="#d2"><span class="td l"></span>02 P1 Foreign Worker</a>
+      <a class="toc-item" href="#d3"><span class="td l"></span>03 Portfolio Referral</a>
+      <a class="toc-item" href="#d4"><span class="td p0"></span>04 Competitive Frame ⚠</a>
+      <a class="toc-item" href="#d5"><span class="td p0"></span>05 Personality Conflict ⚠</a>
+      <a class="toc-item" href="#d6"><span class="td l"></span>06 POD Claims</a>
+      <a class="toc-item" href="#d7"><span class="td l"></span>07 Brand Promise</a>
+      <a class="toc-item" href="#d8"><span class="td v"></span>08 Taiwan Playbook</a>
+      <a class="toc-item" href="#d9"><span class="td l"></span>09 Vision 2030</a>
+      <a class="toc-item" href="#actions"><span class="td m"></span>10 Action Items</a>
+    </nav>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-col">
+
+    <!-- 00 OVERVIEW -->
+    <section class="chapter reveal" id="map">
+      <div class="ch-anchor">
+        <span class="ch-num">00</span><span class="ch-dash">—</span>
+        <h2 class="ch-title">Confidence Overview</h2>
+      </div>
+      <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:18px; font-family:var(--mono);">10 quyết định · màu bar = mức evidence hiện có</p>
+      <div class="conf-grid">
+        <div class="conf-card"><div class="conf-bar l"></div><div><div class="conf-ttl">Tagline "gặp tiếng Nhật là hiểu đúng ngay"</div><div class="conf-sub"><span class="chip a">🟡 Likely</span>Chưa có internal behavior data</div></div></div>
+        <div class="conf-card"><div class="conf-bar l"></div><div><div class="conf-ttl">P1 Foreign Worker = Growth Engine</div><div class="conf-sub"><span class="chip a">🟡 Likely</span>User composition chưa xác nhận</div></div></div>
+        <div class="conf-card"><div class="conf-bar l"></div><div><div class="conf-ttl">Territory: Lookup, không phải Learning</div><div class="conf-sub"><span class="chip a">🟡 Likely</span>Learning features vẫn có trong app</div></div></div>
+        <div class="conf-card"><div class="conf-bar g"></div><div><div class="conf-ttl">Competitive Frame — MOJi vắng mặt</div><div class="conf-sub"><span class="chip r">⚠ P0</span>Fix ngay trước khi distribute</div></div></div>
+        <div class="conf-card"><div class="conf-bar g"></div><div><div class="conf-ttl">Personality: Sage 75% + Caregiver 25%</div><div class="conf-sub"><span class="chip r">⚠ P0</span>Conflict với KB brand-voice</div></div></div>
+        <div class="conf-card"><div class="conf-bar l"></div><div><div class="conf-ttl">POD: 270K từ + 12 UI languages</div><div class="conf-sub"><span class="chip a">🟡 Mixed</span>12 languages chưa validate</div></div></div>
+        <div class="conf-card"><div class="conf-bar l"></div><div><div class="conf-ttl">Brand Promise "Mazii luôn ở đây"</div><div class="conf-sub"><span class="chip a">🟡 Likely</span>Baseline KPI chưa documented</div></div></div>
+        <div class="conf-card"><div class="conf-bar v"></div><div><div class="conf-ttl">Taiwan Re-entry Playbook</div><div class="conf-sub"><span class="chip g">✅ Verified</span>Crisis data solid</div></div></div>
+        <div class="conf-card"><div class="conf-bar l"></div><div><div class="conf-ttl">Vision 2030 — Asian learner ecosystem</div><div class="conf-sub"><span class="chip a">🟡 Likely</span>Cần trust baseline</div></div></div>
+        <div class="conf-card"><div class="conf-bar v"></div><div><div class="conf-ttl">Mascot Maziiko</div><div class="conf-sub"><span class="chip g">✅ Verified</span>Character bible P0 Q3/2026</div></div></div>
+      </div>
+    </section>
+
+    <!-- 01 TAGLINE -->
+    <section class="chapter reveal" id="d1">
+      <div class="ch-anchor"><span class="ch-num">01</span><span class="ch-dash">—</span><h2 class="ch-title">Tagline &amp; Positioning Territory</h2></div>
+      <div class="ch-meta"><span class="badge l"><span class="bd"></span>Likely</span><span class="ch-sub">Direction đúng · Internal data chưa validate</span></div>
+      <div class="prose"><p><strong>"Gặp tiếng Nhật là hiểu đúng ngay"</strong> — positioning build on dictionary brand strength 10+ năm của Mazii và nhu cầu thực của foreign workers tại JP. Territory "lookup companion, not learning app" cần internal behavior data để fully confirm.</p></div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">Evidence ủng hộ</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>4.13M foreign residents tại JP</strong> thường xuyên gặp tiếng Nhật đột ngột trong công việc (email trưởng phòng, hợp đồng, biển hiệu)</div><div class="ev-src">Japan Immigration 06/2025 · Verified</div></div><span class="chip g">✅</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>"Point camera at signs, menus, text"</strong> = use case #1 khi sống ở Nhật (Reddit r/japanlife, GaijinPot, JLPT Samurai reviews)</div><div class="ev-src">External research 04/2026 · Likely</div></div><span class="chip a">🟡</span></div>
+            <div class="ev-row"><div><div class="ev-txt">VN Dominant <strong>50.3% iOS share</strong> — brand đã gắn với "từ điển tiếng Nhật" qua ASO title + social content 10+ năm</div><div class="ev-src">Sensor Tower 2025 · Verified</div></div><span class="chip g">✅</span></div>
+          </div>
+        </div>
+        <div class="ev-block gap">
+          <div class="ev-head">Gaps chưa có proof</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt">Không có <strong>internal behavior data</strong> — lookup vs flashcard vs JLPT feature usage ratio. Nếu 40% user chủ yếu dùng JLPT, "not a learning app" sẽ conflict</div><div class="ev-src">Firebase/GA4 · Missing</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Không có <strong>user research nội bộ</strong> confirm "hiểu đúng ngay" resonates — evidence hiện tại là external, không phải interview trực tiếp</div><div class="ev-src">User research · Missing</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Mazii vẫn có <strong>learning features</strong> (flashcard, JLPT, grammar) — BB chưa giải thích narrative tại sao có features này nhưng "không phải learning app"</div><div class="ev-src">Product vs Brand gap</div></div><span class="chip a">!</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-lbl">Gợi ý WHY cho proposal</div>
+        <p>Hai driver hội tụ: (1) <strong>Market insight</strong> — 4.13M foreign residents tại JP, use case #1 là nhận diện tiếng Nhật đột ngột trong ngữ cảnh thực; (2) <strong>Brand heritage</strong> — Mazii đã chiếm dominant 50.3% iOS VN với brand "từ điển" — positioning này build on strength, không phải shift. <span class="pend">[Bổ sung: internal behavior data (lookup vs learning ratio) từ Firebase trước khi finalize.]</span></p>
+      </div>
+    </section>
+
+    <!-- 02 P1 -->
+    <section class="chapter reveal" id="d2">
+      <div class="ch-anchor"><span class="ch-num">02</span><span class="ch-dash">—</span><h2 class="ch-title">P1 Foreign Worker = Growth Engine</h2></div>
+      <div class="ch-meta"><span class="badge l"><span class="bd"></span>Likely</span><span class="ch-sub">Market data mạnh · User composition chưa xác nhận</span></div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">Evidence ủng hộ</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>681K VN residents</strong> tại JP (record high 2025), trong đó 462K+ workers (TITP/SSW/Engineer)</div><div class="ev-src">Japan Immigration 2025 · Verified</div></div><span class="chip g">✅</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>Indonesian workers +47.5% YoY</strong> tăng trưởng lớn nhất trong sending countries, chưa có competitor dominant</div><div class="ev-src">Japan Immigration 2025 · Verified</div></div><span class="chip g">✅</span></div>
+            <div class="ev-row"><div><div class="ev-txt">WTP cao: pre-departure workers sẵn sàng đầu tư tiếng Nhật 3-6 tháng trước khi đi → higher urgency = higher retention + ARPPU</div><div class="ev-src">TW positioning research 04/2026 · Likely</div></div><span class="chip a">🟡</span></div>
+          </div>
+        </div>
+        <div class="ev-block gap">
+          <div class="ev-head">Gaps chưa có proof</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>"40% Play reviews JP là VN"</strong> là proxy duy nhất — không phải official breakdown. P1 = Growth Engine có thể chỉ đúng cho VN segment, chưa verify ID/NP/PH</div><div class="ev-src">User nationality data · Missing</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">"Indo +47.5% YoY" là số Japan Immigration nói chung, <strong>KHÔNG phải Mazii user growth</strong> — cần làm rõ attribution trong document</div><div class="ev-src">Attribution clarity needed</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>Revenue per segment</strong> chưa có — không biết P1 vs P2 JLPT ai generate revenue cao hơn để justify "P1 ưu tiên nhất"</div><div class="ev-src">Business analytics · Missing</div></div><span class="chip a">!</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-lbl">Gợi ý WHY cho proposal</div>
+        <p>Hai driver: (1) Quy mô đang tăng — 4.13M foreign residents, Indonesian workers +47.5% YoY; (2) Nhu cầu khẩn cấp — P1 cần tiếng Nhật để không mắc lỗi trong công việc hàng ngày, generating high-frequency lookup và higher WTP. <span class="pend">[Bổ sung: làm rõ "Indo +47.5%" là Japan Immigration data, không phải Mazii growth; cần breakdown user JP theo nationality.]</span></p>
+      </div>
+    </section>
+
+    <!-- 03 PORTFOLIO -->
+    <section class="chapter reveal" id="d3">
+      <div class="ch-anchor"><span class="ch-num">03</span><span class="ch-dash">—</span><h2 class="ch-title">Territory Phân Chia eUp Portfolio</h2></div>
+      <div class="ch-meta"><span class="badge l"><span class="bd"></span>Likely</span><span class="ch-sub">Logic chiến lược đúng · Execution risk cao</span></div>
+      <div class="prose"><p>Mazii own lookup. Migii own JLPT. Todaii own reading. HeyJapan own beginner. Referral architecture theo need — không tranh territory nội bộ.</p></div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">Evidence ủng hộ</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>Todaii Japanese</strong>: 2.3M downloads, content NHK/Asahi/BBC, AI Chat 72 kịch bản — reading product có proof</div><div class="ev-src">Competitor research 04/2026 · Verified</div></div><span class="chip g">✅</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>Migii JLPT</strong>: eUp internal, 1.7M downloads, 30K+ câu hỏi, 100% JLPT focus — territory đã rõ, không cannibalize</div><div class="ev-src">Internal data · Verified</div></div><span class="chip g">✅</span></div>
+          </div>
+        </div>
+        <div class="ev-block gap">
+          <div class="ev-head">Gaps / Risks</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>Todaii có dark pattern</strong> nghiêm trọng (fake "X" ad button) và ASO score yếu 57/100 — referral tới Todaii có thể tạo bad experience, ảnh hưởng Mazii brand</div><div class="ev-src">Competitor research 04/2026</div></div><span class="chip r">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Không có <strong>cross-app funnel data</strong>: bao nhiêu % Mazii user thực sự install Migii/Todaii? Return path từ Migii về Mazii đã được design chưa?</div><div class="ev-src">Analytics · Missing</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>HeyJapan</strong>: không có data về product quality, rating, readiness — BB v2 gửi "beginner day 1" sang HeyJapan nhưng chưa verify sẵn sàng nhận</div><div class="ev-src">HeyJapan audit · Missing</div></div><span class="chip a">!</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 MOJI P0 -->
+    <section class="chapter reveal" id="d4">
+      <div class="ch-anchor"><span class="ch-num">04</span><span class="ch-dash">—</span><h2 class="ch-title">Competitive Frame — MOJi Vắng Mặt</h2></div>
+      <div class="ch-meta"><span class="badge p0">P0 — Fix ngay</span><span class="ch-sub">Đối thủ thực tế lớn nhất JP/TW không được nhắc tới</span></div>
+      <div class="p0-alert">
+        <div class="p0-icon">⚠</div>
+        <div class="p0-text">BB v2 frame Mazii chống lại <strong>Jisho, Tflat, Google Translate, Duolingo, Anki</strong> — indirect/different-segment competitors. <strong>MOJi辞書</strong>, đối thủ dictionary trực tiếp tại JP (Revenue #1) và TW (Revenue #2), hoàn toàn vắng mặt. Cần bổ sung trước khi distribute bất kỳ đâu.</div>
+      </div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">Evidence về MOJi threat</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>Revenue #1 JP / #2 TW</strong> (Sensor Tower). ~$50K/tháng. Ecosystem 6+ apps: MOJiTest, MOJiKaiwa, MOJi Reading, MOJiKana</div><div class="ev-src">Sensor Tower + Research 04/2026 · Verified</div></div><span class="chip r">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>Pricing 3–5× rẻ hơn Mazii</strong>: $1.99/tháng · $7.99/năm · $39.99 lifetime vs Mazii ~$25–37/năm</div><div class="ev-src">App Store pricing · Verified</div></div><span class="chip r">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>Feature parity bao gồm AI</strong> (pronunciation, grammar correction, conversation) — không thể dùng AI gap làm differentiation vs MOJi</div><div class="ev-src">KB positioning-tw.md, 17/04 · Verified</div></div><span class="chip r">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>TW PTT NIHONGO: 0 mention Mazii</strong>. MOJi dominant, teacher advocacy moat. 4.8★ iOS</div><div class="ev-src">KB positioning-tw.md · Verified</div></div><span class="chip r">!</span></div>
+          </div>
+        </div>
+        <div class="ev-block crit">
+          <div class="ev-head">Implication chiến lược</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt">Mazii <strong>không thể win bằng feature war hay price war</strong> vs MOJi. Differentiation phải qua execution: VN community depth, Asian learner context, cross-market leverage, brand personality</div><div class="ev-src">Strategic analysis · Likely</div></div><span class="chip a">→</span></div>
+            <div class="ev-row"><div><div class="ev-txt">BB v2 đang <strong>frame chống lại old/indirect competitors</strong> thay vì đối thủ thực trong monetized markets — reader nội bộ sẽ nhận ra ngay</div><div class="ev-src">Gap analysis</div></div><span class="chip r">!</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-lbl">Gợi ý thêm vào Phần 6 (Competitive Frame)</div>
+        <p>Thêm dòng: <strong>MOJi辞書</strong> | "Pricing aggressive ($7.99/năm), ecosystem 6 apps, AI parity, teacher advocacy TW" | Mazii differentiate qua: <strong>marketing execution + Vietnamese community depth + Asian learner emotional context + cross-market leverage</strong> — không phải feature hay price war.</p>
+      </div>
+    </section>
+
+    <!-- 05 PERSONALITY P0 -->
+    <section class="chapter reveal" id="d5">
+      <div class="ch-anchor"><span class="ch-num">05</span><span class="ch-dash">—</span><h2 class="ch-title">Brand Personality — Sage vs Explorer Conflict</h2></div>
+      <div class="ch-meta"><span class="badge p0">P0 — Resolve trước khi distribute</span></div>
+      <div class="p0-alert">
+        <div class="p0-icon">⚠</div>
+        <div class="p0-text">
+          <strong>BB v2:</strong> Sage primary 75% + Caregiver secondary 25%.<br>
+          <strong>KB brand-voice-mazii.md:</strong> Explorer primary + Sage secondary + Jester.<br>
+          Hai tài liệu authoritative describe archetype khác nhau. Cần BO/Brand Lead sign-off để sync trước khi distribute.
+        </div>
+      </div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">Ủng hộ Sage primary (BB v2)</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt">"Người anh/chị học giỏi tiếng Nhật, đã sống ở Nhật" — Sage archetype (knowledge, wisdom, guidance from experience)</div><div class="ev-src">BB v2 Phần 9</div></div><span class="chip a">🟡</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Lookup utility = Sage function: "tra đúng, hiểu sâu" — knowledge-sharing, không phải adventure/exploration</div><div class="ev-src">Brand archetype reasoning</div></div><span class="chip a">🟡</span></div>
+          </div>
+        </div>
+        <div class="ev-block crit">
+          <div class="ev-head">Ủng hộ Explorer primary (KB brand-voice)</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt">Inferred từ <strong>1,816 posts thực tế</strong> (5 platform, T1/2025–T3/2026) — Explorer match content viral: tò mò, khám phá, "Người Nhật có 50 từ chỉ mưa"</div><div class="ev-src">Social analysis · Likely</div></div><span class="chip a">🟡</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Mascot Maziiko: "vui vẻ, hài hước, thông minh" = Explorer + Jester, không phải Sage thuần túy</div><div class="ev-src">KB product/global.md · Verified</div></div><span class="chip a">🟡</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-lbl">Options để resolve</div>
+        <p><strong>A.</strong> BB v2 đúng (Sage primary đã BO sign-off) → update KB brand-voice để sync. <strong>B.</strong> KB brand-voice đúng (từ 1,816 posts thực tế) → BB v2 cần điều chỉnh. <strong>C.</strong> Cả hai đúng nhưng khác context — Sage cho lookup/UX, Explorer cho social/content. Cần BO xác nhận option nào và ghi lý do vào cả hai documents.</p>
+      </div>
+    </section>
+
+    <!-- 06 POD -->
+    <section class="chapter reveal" id="d6">
+      <div class="ch-anchor"><span class="ch-num">06</span><span class="ch-dash">—</span><h2 class="ch-title">POD Claims — 270K Từ · 12 UI Languages</h2></div>
+      <div class="ch-meta"><span class="badge l"><span class="bd"></span>Mixed</span><span class="ch-sub">270K solid · 12 languages RTB chưa validate active users</span></div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">270K từ — Likely solid</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt">Competitors: <strong>Jisho ~170K, Shirabe Jisho 170K+, Takoboto 200K+</strong>. Nếu 270K chính xác → Mazii lớn nhất trong các dictionary app đã research</div><div class="ev-src">Competitor research 04/2026 · Likely</div></div><span class="chip a">🟡</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Community contribution realtime: in-app community đã hoạt động, có user — "270K" có thể gồm JMdict base + community entries</div><div class="ev-src">KB positioning-vn.md · Verified</div></div><span class="chip g">✅</span></div>
+          </div>
+        </div>
+        <div class="ev-block gap">
+          <div class="ev-head">12 UI Languages — Assumption</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt">Tính năng <strong>tồn tại</strong> nhưng <strong>active users per language không có</strong> — nếu 11/12 languages có &lt;100 users/tháng, đây là misleading RTB trong Ads/ASO</div><div class="ev-src">Analytics · Missing</div></div><span class="chip r">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">BB v2 tự flag: <em>"lock claim cho đến khi validate active user per language"</em> — tự nhận là assumption</div><div class="ev-src">BB v2 Phần 11.4</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Competitor <strong>Yomiwa: 20+ UI languages</strong> — "12 languages" cần cross-check differentiation vs Yomiwa trước khi dùng trong messaging</div><div class="ev-src">Competitor research · Likely</div></div><span class="chip a">!</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 BRAND PROMISE -->
+    <section class="chapter reveal" id="d7">
+      <div class="ch-anchor"><span class="ch-num">07</span><span class="ch-dash">—</span><h2 class="ch-title">Brand Promise — "Mazii Luôn Ở Đây"</h2></div>
+      <div class="ch-meta"><span class="badge l"><span class="bd"></span>Likely</span><span class="ch-sub">Direction đúng · Baseline KPI hiện tại chưa documented</span></div>
+      <div class="prose"><p>Promise aligns với Sage/Caregiver archetype và 10+ năm longevity. Vấn đề: BB v2 ghi target KPI nhưng không ghi current baseline — reader không biết đây là aspiration hay current reality.</p></div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">Evidence ủng hộ</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>10+ năm hoạt động</strong>, hàng triệu users verified qua App Store/Play Store — longevity là proof mạnh nhất của "luôn ở đây"</div><div class="ev-src">App Store / Play Store · Verified</div></div><span class="chip g">✅</span></div>
+          </div>
+        </div>
+        <div class="ev-block gap">
+          <div class="ev-head">Gaps — Promises không có baseline</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>Crash rate &lt;0.5%</strong> — target, không phải current rate. Proposal cần ghi rõ: target hay hiện trạng?</div><div class="ev-src">Product · Missing baseline</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>Lookup speed &lt;2 giây</strong> — target được đặt ra nhưng không có measured baseline hiện tại</div><div class="ev-src">Engineering · Missing baseline</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>CS SLA 24h</strong> — được claim trong Brand Values nhưng không có data về current achievement rate</div><div class="ev-src">CS data · Missing</div></div><span class="chip a">!</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="why">
+        <div class="why-lbl">Gợi ý WHY cho proposal</div>
+        <p>Thêm 1 bảng phân biệt <strong>"Current state vs Target state"</strong> cho mỗi Brand Promise KPI. Giúp reader (leadership/team) hiểu đây là aspirational promise cần đầu tư để đạt — không phải claim về hiện trạng.</p>
+      </div>
+    </section>
+
+    <!-- 08 TAIWAN -->
+    <section class="chapter reveal" id="d8">
+      <div class="ch-anchor"><span class="ch-num">08</span><span class="ch-dash">—</span><h2 class="ch-title">Taiwan Re-entry Playbook</h2></div>
+      <div class="ch-meta"><span class="badge v"><span class="bd"></span>Verified</span><span class="ch-sub">Section có evidence tốt nhất trong BB v2 · Resource allocation chưa assigned</span></div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">Crisis data — Verified</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt">Revenue TW <strong>−39.6% YoY</strong> Q1/2026 (iOS −44.4%, Android −33.3%)</div><div class="ev-src">Business Metrics Q1/2026 · Verified</div></div><span class="chip g">✅</span></div>
+            <div class="ev-row"><div><div class="ev-txt">CPI iOS +27% (12,254 TWD), Android +22% (8,477 TWD). Social FB −91.7%, IG −86%</div><div class="ev-src">UA + Social data Q1/2026 · Verified</div></div><span class="chip g">✅</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>PTT NIHONGO: 0 mention Mazii</strong> — major trust gap vs MOJi. Me/Re 51% ổn nhưng absolute Re collapse</div><div class="ev-src">KB positioning-tw.md · Verified</div></div><span class="chip g">✅</span></div>
+          </div>
+        </div>
+        <div class="ev-block gap">
+          <div class="ev-head">Gaps trong Playbook</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>Discrepancy số:</strong> BB v2 ghi −42% YoY, KB ghi −39.6% — cần align 1 số trước khi finalize</div><div class="ev-src">Data consistency</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">3 hypotheses (H1 Traditional CN UI, H2 offline/OCR, H3 pricing) không có <strong>prior probability ranking</strong> — test budget $5K có thể không đủ test song song cả 3</div><div class="ev-src">Hypothesis design</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Phase 1 "20+ TW user interviews" T7/2026 — <strong>resource chưa assigned</strong> (ai làm, budget bao nhiêu)</div><div class="ev-src">Resource planning · Missing</div></div><span class="chip a">!</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 09 VISION -->
+    <section class="chapter reveal" id="d9">
+      <div class="ch-anchor"><span class="ch-num">09</span><span class="ch-dash">—</span><h2 class="ch-title">Vision 2030 — "Đáng Tin Cậy Nhất Cho Người Học Châu Á"</h2></div>
+      <div class="ch-meta"><span class="badge l"><span class="bd"></span>Likely</span><span class="ch-sub">Direction phù hợp · Cần measurement framework</span></div>
+      <div class="ev-grid">
+        <div class="ev-block ev">
+          <div class="ev-head">Evidence ủng hộ</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt"><strong>"Châu Á" scope achievable:</strong> VN 681K + Indo +47.5% + Nepal +71% YoY + TW Contender 19.7% — multi-market Asian learner base đang tồn tại</div><div class="ev-src">KB positioning-global.md · Verified</div></div><span class="chip g">✅</span></div>
+            <div class="ev-row"><div><div class="ev-txt"><strong>Trust-first là defensible moat</strong> — MOJi compete bằng price, Duolingo compete bằng scale. Trust khó copy hơn feature/price</div><div class="ev-src">Competitive analysis · Likely</div></div><span class="chip a">🟡</span></div>
+            <div class="ev-row"><div><div class="ev-txt">Không claim "#1 thế giới" — <strong>decision đúng</strong>: VN Dominant nhưng JP/TW/ID còn Contender/Growth stage, over-claim sẽ mất credibility</div><div class="ev-src">KB positioning-global.md · Verified</div></div><span class="chip g">✅</span></div>
+          </div>
+        </div>
+        <div class="ev-block gap">
+          <div class="ev-head">Gaps</div>
+          <div class="ev-body">
+            <div class="ev-row"><div><div class="ev-txt">Không có <strong>current trust baseline</strong> (NPS, aided awareness, brand sentiment) — Vision 2030 không measurable nếu không có 2026 baseline</div><div class="ev-src">Brand measurement · Missing</div></div><span class="chip a">!</span></div>
+            <div class="ev-row"><div><div class="ev-txt">"Hệ sinh thái" implies portfolio integration tốt — <strong>Todaii dark pattern + HeyJapan unverified</strong> = vision phụ thuộc sibling products improve significantly</div><div class="ev-src">Portfolio risk</div></div><span class="chip a">!</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 ACTIONS -->
+    <section class="chapter reveal" id="actions">
+      <div class="ch-anchor"><span class="ch-num">10</span><span class="ch-dash">—</span><h2 class="ch-title">Action Items Trước Khi Finalize</h2></div>
+      <div class="ch-meta"><span class="ch-sub">P0 phải xong trước khi distribute · P1 trước final · P2 trong Q3/2026</span></div>
+      <table class="act-table">
+        <thead><tr><th style="width:54px">Pri</th><th>Action</th><th>Owner</th><th>Timeline</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge p0" style="font-size:9.5px">P0</span></td><td class="act-main">Thêm MOJi辞書 vào Phần 6 Competitive Frame với differentiation rõ ràng</td><td class="act-owner">Brand Lead / Leader MKT</td><td class="act-time" style="color:var(--brand-red)">Ngay</td></tr>
+          <tr><td><span class="badge p0" style="font-size:9.5px">P0</span></td><td class="act-main">Resolve Sage vs Explorer archetype conflict — sync BB v2 với KB brand-voice, BO sign-off</td><td class="act-owner">BO + Brand Lead</td><td class="act-time" style="color:var(--brand-red)">Trước distribute</td></tr>
+          <tr><td><span class="badge p1" style="font-size:9.5px">P1</span></td><td class="act-main">Thêm bảng "Current state vs Target" cho Brand Promise KPIs (crash rate, lookup speed, CS SLA)</td><td class="act-owner">Product + CS</td><td class="act-time" style="color:var(--amber)">Trước final</td></tr>
+          <tr><td><span class="badge p1" style="font-size:9.5px">P1</span></td><td class="act-main">Verify "270K từ" — JMdict base + community contribution, cross-check chất lượng</td><td class="act-owner">Product</td><td class="act-time" style="color:var(--amber)">Trước final</td></tr>
+          <tr><td><span class="badge p1" style="font-size:9.5px">P1</span></td><td class="act-main">Align số TW revenue YoY: BB v2 ghi −42%, KB ghi −39.6%</td><td class="act-owner">Business</td><td class="act-time" style="color:var(--amber)">Trước final</td></tr>
+          <tr><td><span class="badge p2" style="font-size:9.5px">P2</span></td><td class="act-main">Analytics: active users per UI language — validate "12 languages" RTB hay không</td><td class="act-owner">Product / Analytics</td><td class="act-time">Q3/2026</td></tr>
+          <tr><td><span class="badge p2" style="font-size:9.5px">P2</span></td><td class="act-main">Internal behavior data: lookup vs learning feature ratio (Firebase) để validate territory claim</td><td class="act-owner">Analytics</td><td class="act-time">Q3/2026</td></tr>
+          <tr><td><span class="badge p2" style="font-size:9.5px">P2</span></td><td class="act-main">Mazii user JP nationality breakdown + revenue per persona segment</td><td class="act-owner">Research + Business</td><td class="act-time">Q3/2026</td></tr>
+          <tr><td><span class="badge p2" style="font-size:9.5px">P2</span></td><td class="act-main">Audit HeyJapan quality + Todaii dark pattern fix trước khi referral architecture đi vào onboarding</td><td class="act-owner">BO / Product</td><td class="act-time">Q3/2026</td></tr>
+          <tr><td><span class="badge p2" style="font-size:9.5px">P2</span></td><td class="act-main">Trust baseline: NPS + aided awareness + brand sentiment — benchmark cho Vision 2030</td><td class="act-owner">Research</td><td class="act-time">Q3/2026</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+  </div><!-- /content-col -->
+</div><!-- /page-grid -->
+
+<footer>
+  <div class="foot-grid">
+    <div class="foot-item"><dt>Report Date</dt><dd>26/05/2026</dd></div>
+    <div class="foot-item"><dt>Nguồn dữ liệu</dt><dd>KB strategy/ · insights/ · brand/ · Sensor Tower Q1/2026 · Japan Immigration 2025</dd></div>
+    <div class="foot-item"><dt>Phân tích bởi</dt><dd>Strategic Consultant (AI)</dd></div>
+    <div class="foot-item"><dt>Yêu cầu bởi</dt><dd>Leader MKT — LuongTD</dd></div>
+    <div class="foot-item"><dt>Source</dt><dd>Reports/Brand/global_brand_all_20260526_backbone-v2-why.md</dd></div>
+  </div>
+</footer>
+
+<script>
+// Reveal chapters
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); revealObs.unobserve(e.target); }});
+}, { threshold: 0.06 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// Stagger conf-cards + ev-rows
+const staggerObs = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.querySelectorAll('.conf-card, .ev-row').forEach((el, i) => {
+      el.style.transitionDelay = `${i * 55}ms`;
+      el.classList.add('vis');
+    });
+    staggerObs.unobserve(entry.target);
+  });
+}, { threshold: 0.04 });
+document.querySelectorAll('.conf-grid, .ev-grid').forEach(el => staggerObs.observe(el));
+
+// TOC active
+const tocLinks = document.querySelectorAll('.toc-item');
+const sections = document.querySelectorAll('.chapter[id]');
+const tocObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      tocLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === `#${e.target.id}`));
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => tocObs.observe(s));
+</script>
+</body>
+</html>

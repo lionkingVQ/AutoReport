@@ -1,0 +1,57 @@
+UAQ Framework — Google Ads JP Android,,,,,,,,,,,
+Report Date: 20/04/2026,,,,,,,,,,,
+Market: Japan Android,,,,,,,,,,,
+Nguồn: Google Analytics 4 — Mazii,,,,,,,,,,,
+,,,,,,,,,,,
+=== SHEET 1: DATA TABLE ===,,,,,,,,,,,
+Ad Group,Active Users,Avg Eng Time (s),Avg Eng Time,Events/Session,Sessions/User,First Opens,New User %,Bounce Rate %,UAQ Score,Tier,Is Retargeting
+Từ điển - ID,145,937,15m37s,60.96,7.83,24,16.6%,4.3%,100,TOP,No
+Tiếng Anh - dịch tra cứu,2583,264,4m24s,61.47,7.08,628,24.3%,8.2%,90,TOP,No
+Tiếng Anh - Từ điển,1714,389,6m29s,51.00,10.66,386,22.5%,9.5%,90,TOP,No
+VI - Ôn thi JLPT,169,344,5m44s,42.01,19.86,0,0.0%,4.3%,90,TOP,YES - Retargeting
+Tiếng Anh - Kanji,531,236,3m56s,52.97,12.41,72,13.6%,5.5%,80,TOP,No
+JLPT,1062,603,10m03s,120.86,2.86,917,86.3%,5.6%,75,TOP,No
+Dịch & Tra cứu,435,280,4m40s,58.61,5.16,338,77.7%,4.3%,67.5,GOOD,No
+Học tiếng Nhật,1135,339,5m39s,53.07,2.53,966,85.1%,5.9%,65,GOOD,No
+Tiếng Anh - JLPT (mới),266,171,2m51s,38.62,3.45,121,45.5%,21.0%,12.5,LOW,No
+(not set),77809,282,4m42s,44.20,8.02,2414,3.1%,14.4%,N/A,Unattributed,No
+TOTALS,79740,,,,,,,,,,
+,,,,,,,,,,,
+=== SHEET 2: UAQ SCORE BREAKDOWN ===,,,,,,,,,,,
+Ad Group,EngTime Score (max 20),Events Score (max 20),Sessions Score (max 25),Bounce Score (max 35),UAQ Total (max 100),Tier
+Từ điển - ID,20,20,25,35,100,TOP
+Tiếng Anh - dịch tra cứu,10,20,25,35,90,TOP
+Tiếng Anh - Từ điển,20,10,25,35,90,TOP
+VI - Ôn thi JLPT,20,10,25,35,90,TOP (Retargeting)
+Tiếng Anh - Kanji,10,10,25,35,80,TOP
+JLPT,20,20,0,35,75,TOP
+Dịch & Tra cứu,10,10,12.5,35,67.5,GOOD
+Học tiếng Nhật,20,10,0,35,65,GOOD
+Tiếng Anh - JLPT (mới),0,0,12.5,0,12.5,LOW
+,,,,,,,,,,,
+=== SHEET 3: FORMULA & BENCHMARKS ===,,,,,,,,,,,
+FORMULA: UAQ Score = EngTime(20%) + Events(20%) + Sessions(25%) + Low Bounce(35%),,,,,,,,,,,
+,,,,,,,,,,,
+Dimension,Metric,Weight,Score LOW (0pts),Threshold,Score MED (0.5pts),Threshold,Score HIGH (1.0pts)
+Engagement,Avg Eng Time (s),20%,0 pts,< 180s,10 pts,180–300s,20 pts (> 300s)
+Engagement,Events / Session,20%,0 pts,< 40,10 pts,40–60,20 pts (> 60)
+Retention,Sessions / User,25%,0 pts,< 3,12.5 pts,3–7,25 pts (> 7)
+Quality Filter,Bounce Rate,35%,0 pts,> 15%,17.5 pts,10–15%,35 pts (< 10%)
+,,,,,,,,,,,
+TIER THRESHOLDS,,,,,,,,,,,
+Tier,Score Range,Color,Meaning
+TOP,≥ 70,Green,Chất lượng cao — scale budget
+GOOD,50–69,Yellow,Chất lượng trung bình — theo dõi & tối ưu
+LOW,< 50,Red,Chất lượng thấp — review / tạm dừng
+,,,,,,,,,,,
+=== SHEET 4: MISSING METRICS ===,,,,,,,,,,,
+Priority,Metric,Why Needed,Formula / How to Use,Data Source,Status
+P0,D1 / D7 / D30 Retention,LTV proxy — user có quay lại sau install không?,Retention by ad group → predict LTV,GA4 Cohort Report → filter by Session Google Ads ad group name,Missing
+P0,Activation Rate,% user hoàn thành core action đầu tiên,# users triggered 'first_study' / Total installs per ad group,Firebase event → GA4 Conversion,Missing
+P0,Paywall View Rate,% user đến được màn hình paywall,# paywall_view events / Total installs per ad group,Firebase event 'paywall_view' → GA4,Missing
+P1,Trial / Subscription Conversion Rate,Ai thực sự trả tiền? Ultimate quality signal.,# subscriptions / Total installs per ad group,RevenueCat → GA4 import hoặc BigQuery,Missing
+P1,Feature Depth,# distinct features used per user — breadth of activation,Unique event_name count per user_id per ad group,Firebase aggregation per ad group,Missing
+P1,CPI per Ad Group,Quality-Adjusted CPI — cheap install + low quality = waste,CPI = Spend / Installs per ad group · then divide by UAQ Score,Google Ads → match ad group name,Missing
+P2,Push Notification Opt-in Rate,Proxy intent to return · corr. D7 retention,# opted-in / Total installs per ad group,Firebase Messaging → GA4,Missing
+P2,Onboarding Completion Rate,% user finish onboarding · dropout step → expectation gap with creative,Funnel: install → step1 → step2 → complete per ad group,Firebase funnel event → GA4,Missing
+P2,ARPPU / LTV per Ad Group,Revenue per paying user per group → Quality-Adjusted ROAS,LTV = ARPPU × avg subscription months per ad group cohort,RevenueCat cohort + Google Ads linking,Missing

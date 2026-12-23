@@ -1,0 +1,531 @@
+<title>JP · Chẩn đoán CR & Sale NU</title>
+<meta name="theme-color" content="#0C0C0D">
+<style>
+:root{
+  /* LIGHT palette (default, un-stamped system-light) */
+  --bg:#F7F6F3; --bg-2:#FFFFFF; --ink:#141414; --ink-2:#3A3A3E; --muted:#6B6B72;
+  --hair:#E4E1DA; --hair-2:color-mix(in srgb,var(--hair) 55%,var(--ink));
+  --accent:#B5791A; --accent-tint:rgba(181,121,26,.10);
+  --pos:#2F8F5B; --neg:#C2453B;
+  --band:rgba(181,121,26,.09);
+  --shadow:0 1px 2px rgba(20,20,20,.05);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C0C0D; --bg-2:#141416; --ink:#ECECEC; --ink-2:#B9B9BF; --muted:#7C7C85;
+    --hair:#242427; --hair-2:color-mix(in srgb,var(--hair) 60%,var(--ink-2));
+    --accent:#F2B857; --accent-tint:rgba(242,184,87,.12);
+    --pos:#4ADE80; --neg:#F26D63;
+    --band:rgba(242,184,87,.10);
+    --shadow:none;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C0C0D; --bg-2:#141416; --ink:#ECECEC; --ink-2:#B9B9BF; --muted:#7C7C85;
+  --hair:#242427; --hair-2:color-mix(in srgb,var(--hair) 60%,var(--ink-2));
+  --accent:#F2B857; --accent-tint:rgba(242,184,87,.12);
+  --pos:#4ADE80; --neg:#F26D63;
+  --band:rgba(242,184,87,.10);
+  --shadow:none;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Inter var",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px; line-height:1.6; letter-spacing:-0.006em;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.mono{font-family:"SF Mono",ui-monospace,"JetBrains Mono","Cascadia Code",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; letter-spacing:0}
+.tnum{font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance; margin:0}
+a{color:var(--accent); transition:color .15s ease}
+::selection{background:var(--accent-tint)}
+:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
+
+/* ---- layout grid ---- */
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px}
+.page{display:grid; grid-template-columns:1fr; gap:0}
+.toc-col{display:none}
+@media (min-width:1180px){
+  .page{grid-template-columns:200px minmax(0,760px); gap:64px; justify-content:center; padding:0 8px}
+  .toc-col{display:block}
+}
+.toc{position:sticky; top:96px; font-size:13px}
+.toc .ey{color:var(--muted); text-transform:uppercase; letter-spacing:.14em; font-size:10.5px; font-weight:600; margin-bottom:14px}
+.toc a{display:block; color:var(--ink-2); text-decoration:none; padding:6px 0; border-top:1px solid var(--hair); letter-spacing:-.01em}
+.toc a .n{color:var(--accent); font-weight:600; margin-right:8px; font-variant-numeric:tabular-nums}
+.toc a{transition:color .15s ease}
+.toc a:hover{color:var(--ink)}
+.content{min-width:0; max-width:760px}
+
+/* ---- topbar ---- */
+.topbar{position:sticky; top:0; z-index:20; background:color-mix(in srgb,var(--bg) 86%,transparent); backdrop-filter:blur(10px); border-bottom:1px solid var(--hair)}
+.topbar-in{display:flex; align-items:center; justify-content:space-between; padding:11px 24px; max-width:1200px; margin:0 auto}
+.brandtag{font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.brandtag b{color:var(--ink)}
+.tgl{display:inline-flex; gap:2px; border:1px solid var(--hair-2); border-radius:6px; padding:2px; background:var(--bg-2)}
+.tgl button{font:inherit; font-size:12px; cursor:pointer; border:0; background:transparent; color:var(--muted); padding:4px 9px; border-radius:4px; line-height:1; transition:background .15s ease,color .15s ease}
+.tgl button[aria-pressed="true"]{background:var(--accent-tint); color:var(--accent); font-weight:600}
+
+/* ---- hero ---- */
+.hero{padding:72px 0 40px}
+.eyebrow{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted); font-weight:600; margin-bottom:22px}
+.hero h1{font-size:clamp(38px,6.4vw,68px); font-weight:800; line-height:1.0; letter-spacing:-0.035em}
+.hero h1 .mk{color:var(--accent)}
+.hero .lead{font-size:clamp(18px,2.2vw,21px); color:var(--ink-2); max-width:600px; margin:26px 0 0; line-height:1.5}
+.herofig{display:flex; flex-wrap:wrap; gap:14px 34px; margin-top:40px; align-items:flex-end}
+.hf{display:flex; flex-direction:column; gap:3px}
+.hf .v{font-size:clamp(30px,4.4vw,46px); font-weight:700; line-height:1; letter-spacing:-.03em}
+.hf .v.big{font-size:clamp(44px,7vw,68px)}
+.hf .l{font-size:12.5px; color:var(--muted); letter-spacing:.01em}
+.neg{color:var(--neg)} .pos{color:var(--pos)}
+.hr-note{margin-top:30px; font-size:13.5px; color:var(--muted); max-width:640px; border-top:1px solid var(--hair); padding-top:16px}
+
+/* ---- ledger (signature) ---- */
+.ledger{margin:14px 0 8px; display:grid; gap:12px}
+.led{border:1px solid var(--hair); border-radius:6px; background:var(--bg-2); box-shadow:var(--shadow); overflow:hidden}
+.led-grid{display:grid; grid-template-columns:1fr; }
+@media(min-width:640px){.led-grid{grid-template-columns:1fr 1fr}}
+.led .cell{padding:16px 18px}
+.led .cell.myth{border-bottom:1px solid var(--hair)}
+@media(min-width:640px){.led .cell.myth{border-bottom:0; border-right:1px solid var(--hair)}}
+.led .tag{font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; margin-bottom:7px}
+.led .tag.m{color:var(--muted)}
+.led .tag.t{color:var(--accent)}
+.led .myth p{margin:0; color:var(--ink-2); text-decoration:line-through; text-decoration-color:var(--neg); text-decoration-thickness:1.5px}
+.led .truth p{margin:0; color:var(--ink); font-weight:500}
+.led .truth .mono{color:var(--accent); font-weight:600}
+
+/* ---- chapters ---- */
+.chapter{padding:64px 0 8px; border-top:1px solid var(--hair); margin-top:56px; scroll-margin-top:80px}
+.chapter:first-of-type{border-top:0}
+.chapter-anchor{display:flex; align-items:baseline; gap:14px; margin-bottom:8px}
+.chapter-number{font-family:ui-monospace,monospace; color:var(--accent); font-size:15px; font-weight:600}
+.chapter-title{font-size:clamp(26px,3.6vw,38px); font-weight:700; letter-spacing:-.028em; line-height:1.05}
+.chapter-lead{font-size:19px; color:var(--ink-2); max-width:640px; margin:16px 0 30px; line-height:1.5}
+.chapter p{max-width:640px; color:var(--ink-2)}
+.chapter p strong,.chapter li strong{color:var(--ink); font-weight:600}
+.chapter ul{max-width:640px; color:var(--ink-2); padding-left:20px}
+.chapter li{margin:7px 0}
+
+/* ---- chart frame ---- */
+.fig{margin:30px 0 34px}
+.fig.bleed{max-width:920px}
+.chart-title{font-size:19px; font-weight:650; letter-spacing:-.015em; margin:0 0 4px; color:var(--ink)}
+.chart-sub{font-size:13px; color:var(--muted); margin:0 0 16px; max-width:640px; line-height:1.45}
+.chart-box{border:1px solid var(--hair); border-radius:6px; background:var(--bg-2); padding:18px 16px 12px; box-shadow:var(--shadow); overflow-x:auto}
+.chart-src{font-size:11.5px; color:var(--muted); margin-top:9px}
+.chart-src a{color:var(--muted); text-decoration:underline; text-underline-offset:2px}
+.legend{display:flex; flex-wrap:wrap; gap:14px; margin:2px 0 12px; font-size:12.5px; color:var(--ink-2)}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.legend i{width:13px; height:3px; border-radius:2px; display:inline-block}
+.svgchart{display:block; width:100%; min-width:480px; height:auto}
+.svgchart text{fill:var(--muted); font-family:ui-monospace,"SF Mono",monospace; font-size:10.5px; font-variant-numeric:tabular-nums}
+.svgchart .axis{stroke:var(--hair-2)}
+.svgchart .gl{stroke:var(--hair); stroke-dasharray:2 4}
+.svgchart .lbl{fill:var(--ink); font-family:inherit; font-weight:600}
+
+/* ---- stat strip ---- */
+.strip{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--hair); border:1px solid var(--hair); border-radius:6px; overflow:hidden; margin:26px 0 8px}
+@media(min-width:560px){.strip{grid-template-columns:1fr 1fr 1fr 1fr}}
+.strip .c{background:var(--bg-2); padding:15px 16px}
+.strip .c .v{font-size:24px; font-weight:700; letter-spacing:-.02em; line-height:1.1}
+.strip .c .l{font-size:11.5px; color:var(--muted); margin-top:4px}
+.strip .c .d{font-size:12px; margin-top:2px; font-weight:600}
+
+/* ---- table ---- */
+.tbl-wrap{overflow-x:auto; border:1px solid var(--hair); border-radius:6px; margin:24px 0}
+table{border-collapse:collapse; width:100%; font-size:14px; min-width:520px}
+th,td{text-align:left; padding:11px 14px; border-bottom:1px solid var(--hair)}
+thead th{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:600; background:var(--bg-2)}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right; font-family:ui-monospace,monospace; font-variant-numeric:tabular-nums}
+.pill{display:inline-block; font-size:11px; font-weight:600; padding:2px 8px; border-radius:20px; letter-spacing:.01em}
+.pill.ok{color:var(--pos); background:color-mix(in srgb,var(--pos) 14%,transparent)}
+.pill.bad{color:var(--neg); background:color-mix(in srgb,var(--neg) 14%,transparent)}
+.pill.warn{color:var(--accent); background:var(--accent-tint)}
+
+/* ---- callout / layers ---- */
+.layer{border:1px solid var(--hair); border-radius:6px; background:var(--bg-2); padding:18px 20px; margin:14px 0; box-shadow:var(--shadow)}
+.layer h4{margin:0 0 4px; font-size:16px; font-weight:650; display:flex; align-items:center; gap:10px}
+.layer .lnum{font-family:ui-monospace,monospace; font-size:12px; color:var(--accent); border:1px solid var(--hair-2); border-radius:4px; padding:2px 7px}
+.layer p{margin:6px 0 0; font-size:14.5px}
+.layer .who{font-size:12px; color:var(--muted); margin-top:8px}
+.kill{display:grid; gap:8px; margin:16px 0}
+.kill .k{display:flex; gap:12px; align-items:baseline; font-size:14px; color:var(--ink-2); padding:10px 0; border-top:1px solid var(--hair)}
+.kill .k b{color:var(--neg); font-family:ui-monospace,monospace; font-size:12.5px; white-space:nowrap; min-width:132px}
+
+.note{font-size:13.5px; color:var(--muted)}
+footer{border-top:1px solid var(--hair); margin-top:72px; padding:34px 0 60px}
+footer dl{display:grid; grid-template-columns:auto 1fr; gap:8px 20px; max-width:640px; font-size:13.5px; margin:0}
+footer dt{color:var(--muted)}
+footer dd{margin:0; color:var(--ink-2)}
+.rev{opacity:0; transform:translateY(12px); transition:opacity .5s ease, transform .5s cubic-bezier(.22,1,.36,1)}
+.rev.in{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){.rev{opacity:1; transform:none; transition:none}}
+@media print{
+  .topbar,.toc-col,.tgl{display:none} body{background:#fff; color:#000}
+  .chart-box,.layer,.led,.strip{break-inside:avoid}
+}
+</style>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brandtag">Mazii · <b>JP Business</b> · Chẩn đoán CR + Sale NU</div>
+    <div class="tgl" role="group" aria-label="Giao diện sáng tối">
+      <button id="tl" type="button" aria-pressed="false">Sáng</button>
+      <button id="td" type="button" aria-pressed="false">Tối</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="page">
+
+  <nav class="toc-col" aria-label="Mục lục">
+    <div class="toc">
+      <div class="ey">Nội dung</div>
+      <a href="#ch01"><span class="n">01</span>Mất user, không phải CR</a>
+      <a href="#ch02"><span class="n">02</span>Hai nền ngược nhau</a>
+      <a href="#ch03"><span class="n">03</span>Cú sốc giá đầu 2026</a>
+      <a href="#ch04"><span class="n">04</span>Dư địa của guardrail</a>
+      <a href="#ch05"><span class="n">05</span>Giải pháp 4 lớp</a>
+    </div>
+  </nav>
+
+  <main class="content">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="eyebrow">Mazii · Nhật Bản · Android + iOS · YoY Jan–Jul 2026 · 17/08/2026</div>
+      <h1>CR không phải thủ phạm.<br>Thủ phạm là <span class="mk">mất người dùng</span>.</h1>
+      <p class="lead">Data cả năm (585 ngày/nền) lật lại chẩn đoán từ cửa sổ 8 ngày: doanh thu JP giảm thật, nhưng vì tệp install co lại — không phải vì tỷ lệ chuyển đổi sụp.</p>
+      <div class="herofig">
+        <div class="hf"><span class="v big neg tnum">−18,6%</span><span class="l">Transfer blended YoY</span></div>
+        <div class="hf"><span class="v neg tnum">−21,0%</span><span class="l">User (thủ phạm chính)</span></div>
+        <div class="hf"><span class="v tnum" style="color:var(--muted)">−2,1%</span><span class="l">CR (≈ phẳng)</span></div>
+        <div class="hf"><span class="v pos tnum">+5,3%</span><span class="l">ARPPU</span></div>
+      </div>
+      <p class="hr-note"><strong style="color:var(--ink)">Đọc đúng tỷ lệ tiền:</strong> trần offer NU ~<span class="mono">+180 đơn/tháng ≈ 78tr VND</span> (~15% nền) « lỗ do <span class="mono">User −21% ≈ −110tr/tháng</span>. Tiền nằm ở <strong style="color:var(--ink)">traffic Android + product iOS</strong>, không ở offer. Offer là lever bổ trợ.</p>
+      <p class="hr-note" style="margin-top:12px">Scope: Re = Transfer only (IAP + Mobile, loại Admob &amp; Web). So sánh 7 tháng comparable Jan–Jul 2026 vs 2025. Số đã được Codex tính lại độc lập, khớp &lt;1%; chẩn đoán qua 2 vòng phản biện The Evil (9 + 6 agent).</p>
+    </section>
+
+    <!-- LEDGER signature -->
+    <section aria-label="Giả định và sự thật">
+      <div class="eyebrow" style="margin-bottom:16px">Giả định ban đầu &nbsp;→&nbsp; Sự thật từ data</div>
+      <div class="ledger">
+        <div class="led"><div class="led-grid">
+          <div class="cell myth"><div class="tag m">Giả định</div><p>"CR giảm hơi khủng khiếp YoY."</p></div>
+          <div class="cell truth"><div class="tag t">Sự thật</div><p>CR blended chỉ <span class="mono">−2,1%</span> — gần như phẳng. Cú sụt thật nằm ở <b>User −21%</b>.</p></div>
+        </div></div>
+        <div class="led"><div class="led-grid">
+          <div class="cell myth"><div class="tag m">Giả định</div><p>"Newcomer dùng Android → tăng giá bóp CR Android."</p></div>
+          <div class="cell truth"><div class="tag t">Sự thật</div><p>Android CR <span class="mono">+6%</span> YoY. Vấn đề Android là <b>TRAFFIC</b> (User −33%, Organic −41%) → route UA/ASO.</p></div>
+        </div></div>
+        <div class="led"><div class="led-grid">
+          <div class="cell myth"><div class="tag m">Giả định</div><p>"iOS CR cũng giảm ngang ngửa vì giá."</p></div>
+          <div class="cell truth"><div class="tag t">Sự thật</div><p>iOS CR <span class="mono">−20%</span> (đúng, giảm thật) nhưng gốc là <b>mix paid + lỗi v6.8.0 + ChatGPT</b>, không phải chỉ giá.</p></div>
+        </div></div>
+        <div class="led"><div class="led-grid">
+          <div class="cell myth"><div class="tag m">Giả định</div><p>"Sale NU 70% là giải pháp, +31% CR."</p></div>
+          <div class="cell truth"><div class="tag t">Sự thật</div><p>Hướng đúng, nhưng <span class="mono">+31%</span> chỉ là <b>trần hấp thụ ARPPU</b>, không phải dự báo. Phải gate ẩn + A/B độ sâu.</p></div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- CH 01 -->
+    <section class="chapter" id="ch01">
+      <div class="chapter-anchor"><span class="chapter-number">01</span><h2 class="chapter-title">Doanh thu giảm vì mất user, không phải vì CR</h2></div>
+      <p class="chapter-lead">Phân rã Transfer = User × CR × ARPPU cho 7 tháng comparable. Ba lực, một thủ phạm rõ ràng.</p>
+      <div class="fig bleed rev">
+        <div class="chart-title">User kéo doanh thu xuống; CR gần như đứng yên; ARPPU đỡ ngược một phần</div>
+        <p class="chart-sub">Đóng góp từng yếu tố vào Transfer blended −18,6% YoY (Jan–Jul 2026 vs 2025). Đơn vị: % YoY của từng thành phần.</p>
+        <div class="chart-box"><div id="c_decomp"></div></div>
+        <div class="chart-src">Nguồn: MA_busMetrics_JP_{Adr,iOS}_2025-01_2026-08-08.csv · Transfer only · số đến hết tháng 7/2026 (T8 loại vì chưa đủ ngày) · Codex verified &lt;1%</div>
+      </div>
+      <div class="strip rev">
+        <div class="c"><div class="v neg tnum">−21,0%</div><div class="l">User blended</div><div class="d neg">thủ phạm chính</div></div>
+        <div class="c"><div class="v tnum" style="color:var(--muted)">−2,1%</div><div class="l">CR blended</div><div class="d" style="color:var(--muted)">≈ phẳng</div></div>
+        <div class="c"><div class="v pos tnum">+5,3%</div><div class="l">ARPPU blended</div><div class="d pos">đỡ ngược</div></div>
+        <div class="c"><div class="v neg tnum">−22,7%</div><div class="l">Số đơn</div><div class="d neg">theo user</div></div>
+      </div>
+      <p>Cửa sổ 8 ngày (report 10/08) kết luận "CR là thủ phạm, Transfer −55,7%" — sai vì dính sale spike tháng 8/2025 và mẫu quá nhỏ. Nhìn cả năm: mức giảm nền thực ~<strong>−18,6%</strong>, và nó đến từ <strong>tệp install co lại</strong>, không phải phễu chuyển đổi hỏng.</p>
+    </section>
+
+    <!-- CH 02 -->
+    <section class="chapter" id="ch02">
+      <div class="chapter-anchor"><span class="chapter-number">02</span><h2 class="chapter-title">Một CR "phẳng", hai nền đi ngược nhau</h2></div>
+      <p class="chapter-lead">CR blended −2,1% là ảo ảnh gộp. Tách ra: Android đi lên, iOS đi xuống — và cả hai đều đang nói điều đáng lo.</p>
+      <div class="fig bleed rev">
+        <div class="chart-title">iOS CR rơi và không hồi; Android CR "tăng" nhưng phần lớn là ảo</div>
+        <p class="chart-sub">%CR theo tháng (Số đơn Transfer / User tổng), 2025-01 → 2026-07. Đường iOS được tô đậm — đây là nơi conversion thật sự yếu.</p>
+        <div class="legend" id="lg_cr"></div>
+        <div class="chart-box"><div id="c_cr"></div></div>
+        <div class="chart-src">Nguồn: BM daily JP · iOS 2025-03-04 đã cap artifact (10.389 organic ảo)</div>
+      </div>
+      <ul>
+        <li><strong>Android CR +6% là artifact + mùa vụ.</strong> Mất −41% organic (user rác/low-intent) → mẫu số co lại → CR ratio tự tăng cơ học. Đỉnh +47% tháng 7 trùng mùa JLPT. Đây là <em>triệu chứng</em> của khủng hoảng traffic, không phải conversion khỏe.</li>
+        <li><strong>iOS CR −20% là giảm thật, dai dẳng</strong> — âm mọi tháng Apr–Jul (−18/−24/−22/−3). Gốc: mix nguồn paid (+25% user Ads, CR thấp hơn organic) + regression v6.8.0 (dịch câu hỏng/crash) + user chuyển ChatGPT.</li>
+      </ul>
+      <div class="fig rev">
+        <div class="chart-title">Vì sao CR blended "phẳng": iOS kéo xuống, mix kéo lên</div>
+        <p class="chart-sub">Phân rã ΔCR blended YoY thành hiệu ứng nội-nền và hiệu ứng dịch cơ cấu user (Codex tính độc lập).</p>
+        <div class="chart-box"><div id="c_shift"></div></div>
+        <div class="chart-src">Within-platform −0,53pp · Mix (user dịch sang iOS: 37,3%→46,6%) +0,45pp · Net −0,09pp</div>
+      </div>
+    </section>
+
+    <!-- CH 03 -->
+    <section class="chapter" id="ch03">
+      <div class="chapter-anchor"><span class="chapter-number">03</span><h2 class="chapter-title">Cú sốc giá đầu 2026 — có thật, nhưng đã dịu</h2></div>
+      <p class="chapter-lead">Giả thuyết của anh đúng một phần: tăng giá 21/01/2026 CÓ bóp CR — nhưng đó là cú sốc đầu năm, ARPPU đã hạ về band và CR đã hồi.</p>
+      <div class="fig bleed rev">
+        <div class="chart-title">ARPPU đỉnh Jan–Feb 2026 trùng đúng đáy CR — rồi cả hai đảo chiều</div>
+        <p class="chart-sub">ARPPU blended (nghìn VND/đơn) và %CR blended theo tháng. Dải mờ = guardrail ARPPU mục tiêu 430–450k. Đường dọc = mốc tăng giá 21/01/2026 (bậc sale +50%).</p>
+        <div class="chart-box"><div id="c_arppu"></div></div>
+        <div class="chart-box" style="margin-top:10px"><div id="c_crline"></div></div>
+        <div class="chart-src">Nguồn: BM daily JP + Price History (App Store, verified) · ARPPU hiện ~444k, đã trong band</div>
+      </div>
+      <p><strong>Quan hệ ARPPU↔CR nghịch có thật</strong> — ủng hộ độ nhạy giá. Nhưng ở tầng cả năm, ARPPU chỉ <strong>+5,3%</strong> (modest, không "khủng khiếp"), và <strong>elasticity KHÔNG ước lượng được</strong> từ data hiện có (Codex xác nhận: thiếu price-tier/exposure/holdout, 2 control cho dấu trái ngược). Hệ quả: mọi con số CR lift là kịch bản — <strong>phải A/B, cấm mô hình hoá thành dự báo</strong>.</p>
+    </section>
+
+    <!-- CH 04 -->
+    <section class="chapter" id="ch04">
+      <div class="chapter-anchor"><span class="chapter-number">04</span><h2 class="chapter-title">Guardrail ARPPU 430–450k: chỗ nào còn dư địa?</h2></div>
+      <p class="chapter-lead">Baseline hiện tại: 1.127 đơn/tháng, ARPPU 444k — đã nằm trong band. Sàn 430k chỉ còn ~15,8tr VND/tháng "ngân sách pha loãng". Nghịch lý: discount SÂU trên hero Lifetime lại an toàn hơn giảm gói ngắn.</p>
+      <div class="fig bleed rev">
+        <div class="chart-title">Discount sâu Lifetime cho nhiều dư địa nhất; gói ngắn phá sàn sau vài chục đơn</div>
+        <p class="chart-sub">Số đơn incremental tối đa có thể thêm trước khi ARPPU blended chạm sàn 430k (Codex sim, giả định 100% incremental). Đây là TRẦN hấp thụ, không phải dự báo CR.</p>
+        <div class="chart-box"><div id="c_headroom"></div></div>
+        <div class="chart-src">Nguồn: scripts/offer_economics_sim.py (Codex build, chạy thật 48 kịch bản)</div>
+      </div>
+      <p>Lifetime <strong>−70% (383k)</strong> nằm gần sàn nên thêm được nhiều (~336 đơn); Lifetime <strong>−60% (500k)</strong> nằm TRÊN sàn → dư địa vô hạn, cannibalization ~0 nhưng chỉ rẻ hơn realized ~5% (kém hấp dẫn). Gói ngắn 3M (220k) phá sàn sau +77 đơn. <strong>Nhưng dư địa chỉ đúng nếu đơn là incremental thật</strong> — nếu người vốn mua 528k lọt xuống 383k thì pha loãng ARPPU mà không thêm CR.</p>
+      <div class="fig rev">
+        <div class="chart-title">3 kịch bản offer: Base giữ được sàn, Aggressive thủng</div>
+        <p class="chart-sub">Gated deep Lifetime −70%, theo tỉ lệ cannibalization (Codex sim). "Thủng" = ARPPU rơi dưới 430k.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Kịch bản</th><th class="num">Incremental</th><th class="num">Cannibalized</th><th class="num">ARPPU mới</th><th class="num">CR mới</th><th>Guardrail</th></tr></thead>
+            <tbody>
+              <tr><td>Conservative</td><td class="num">+100</td><td class="num">20</td><td class="num">436,7k</td><td class="num">5,39%</td><td><span class="pill ok">Giữ</span></td></tr>
+              <tr><td><strong>Base (khuyến nghị)</strong></td><td class="num">+180</td><td class="num">40</td><td class="num">431,2k</td><td class="num">5,74%</td><td><span class="pill ok">Giữ (mỏng)</span></td></tr>
+              <tr><td>Aggressive</td><td class="num">+300</td><td class="num">90</td><td class="num">422,0k</td><td class="num">6,27%</td><td><span class="pill bad">Thủng</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Cannibalization — không phải volume — là failure mode: 90 đơn cannibalized (12% hero base) kéo ARPPU thủng sàn dù CR +26,6%. Chạy ở <strong>Base sizing, cap 300 đơn/tháng</strong>.</p>
+      </div>
+    </section>
+
+    <!-- CH 05 -->
+    <section class="chapter" id="ch05">
+      <div class="chapter-anchor"><span class="chapter-number">05</span><h2 class="chapter-title">Giải pháp — 4 lớp, sắp theo rủi ro tăng dần</h2></div>
+      <p class="chapter-lead">Offer là lever CR bổ trợ, mạnh nhất trên iOS. Đòn bẩy doanh thu lớn hơn là traffic (Android) + product (iOS) — chạy song song. Giá & offer đồng nhất 2 nền (ràng buộc cứng: lệch = khủng hoảng thương hiệu).</p>
+
+      <div class="layer rev"><h4><span class="lnum">L0</span>Fix gốc — route song song, tác động lớn nhất</h4>
+        <p>Android traffic/organic −41% → <strong>UA/ASO</strong> (lever doanh thu #1). iOS regression v6.8.0 + AI substitution → <strong>Product/QA</strong>. iOS mix nguồn paid CR thấp → <strong>UA</strong> (chất lượng nguồn).</p>
+        <div class="who">Owner: UA Leader · Product/QA · Song song với offer, không chờ</div>
+      </div>
+      <div class="layer rev"><h4><span class="lnum">L1</span>Lever CR zero-ARPPU — chạy TRƯỚC, không rủi ro guardrail</h4>
+        <p><strong>Source-aware paywall sequencing:</strong> cold paid install → hoãn paywall tới sau aha; organic → giữ sớm. Đánh trực diện phần CR iOS tụt do mix Ads. <strong>Contextual feature-lock trigger:</strong> bật paywall tại điểm chạm intent (Dict lookup-streak / JLPT quiz — <em>không dùng OCR</em>: chỉ 0,5% usage). Cả hai không đổi giá + dựng sẵn hạ tầng aha cho L2.</p>
+        <div class="who">Owner: Performance / Product · Reversible, đo qua A/B</div>
+      </div>
+      <div class="layer rev"><h4><span class="lnum">L2</span>Offer NU — ý tưởng của anh, đã sửa &amp; kỷ luật</h4>
+        <p>Deep Lifetime giao dạng <strong>promo cá nhân ẩn, có hạn</strong> (paywall app-controlled chọn SKU bậc-giá tạo sẵn, byte-identical 2 store, parity trên điểm giá ¥). Giá Lifetime công khai giữ làm neo. <strong>A/B −60% (an toàn) vs −70% (sâu)</strong> — không cố định 70%. Triple gate: NU + first-weeks + sau aha (<em>gate theo hành vi, KHÔNG theo quốc tịch/nền tảng</em> → tự dồn về iOS mà giữ giá đồng nhất). Sizing Base ~180 đơn/tháng, cap 300.</p>
+        <div class="who">Owner: Monetization / Product · Đo bằng A/B đồng thời (bên dưới)</div>
+      </div>
+      <div class="layer rev"><h4><span class="lnum">L3</span>LTV counterweight — thứ cấp, mùa vụ</h4>
+        <p>Exam-cycle Annual (−50% ~325k PayUpfront) tại JLPT prep <strong>Oct–Nov</strong>, cap volume, <strong>mutually exclusive với Config5</strong> Annual −30% (reconcile, không stack), đo bằng renewal rate. Xây tệp tái tục cho iOS renew erosion.</p>
+        <div class="who">Owner: Monetization · Go/kill theo renewal rate</div>
+      </div>
+
+      <h3 style="margin:38px 0 6px; font-size:20px; letter-spacing:-.02em">Kill-switch bắt buộc arm</h3>
+      <div class="kill">
+        <div class="k"><b>ARPPU &lt; 435k</b><span>Pause redemptions ngay trong tuần; &lt; 430k → hard kill.</span></div>
+        <div class="k"><b>Cannib &gt; 20%</b><span>Cannibalization vượt 20% redemptions hoặc 60 đơn/tháng → siết gate.</span></div>
+        <div class="k"><b>Android &gt; 35%</b><span>Redemption Android vượt 35% → siết (Android là pha loãng thuần, CR đã hồi).</span></div>
+        <div class="k"><b>Full-price −10%</b><span>Lifetime full-price giảm &gt;10% MoM → deal-training tripwire → kill.</span></div>
+        <div class="k"><b>CR &lt; +5% / 4wk</b><span>Sau 4 tuần CR lift &lt; +5% mà ARPPU pha loãng → kill, route Product.</span></div>
+        <div class="k"><b>Admob giảm</b><span>Offer convert user đang xem ads → mất Admob của họ (~44% Re JP). Net = Δ(Transfer) − Δ(Admob mất); tổng Re giảm → escalate Finance.</span></div>
+      </div>
+
+      <h3 style="margin:34px 0 6px; font-size:20px; letter-spacing:-.02em">Firewall đo lường (bỏ qua = kết luận vô nghĩa)</h3>
+      <ul>
+        <li><strong>Concurrent randomized holdout</strong>, KHÔNG before/after — iOS CR vốn đang tự hồi (Mar −42 → Jul −3) sẽ ghi công nhầm cho offer.</li>
+        <li>Treatment = <strong>Config5 + offer mới</strong> · Control = <strong>Config5 alone</strong> (baseline đã gồm Config5). Sticky per-user, hash identical 2 nền.</li>
+        <li>Pre-register split <strong>PLATFORM × SOURCE</strong> (không pool — chống Simpson). Kỳ vọng lift dồn iOS + paid-cold; Android arm ~0.</li>
+        <li>Primary metric = <strong>rev-per-eligible-install (CR × ARPPU) + blended ARPPU ≥ 430k</strong>. CR-up một mình KHÔNG đạt.</li>
+        <li>Đo tại receipt/store level · giữ holdout deal-training bền · offer arbitration 1 offer/user.</li>
+        <li><strong>Power thống kê:</strong> segment iOS-newcomer nhỏ → dễ thiếu power. Pre-compute MDE + n; horizon cố định nhiều tuần / sequential test; underpowered → quyết định chỉ ở mức directional.</li>
+        <li><strong>Tỷ lệ cannibalization</strong> trong 3 kịch bản = <em>assumption</em> (chính là elasticity chưa đo được), không phải input đã biết → kịch bản là sensitivity, không phải dự báo.</li>
+      </ul>
+      <p class="note" style="margin-top:22px">Cần quyết: (1) Duyệt lộ trình 4 lớp — L1 zero-risk chạy trước; (2) Route Android→UA/ASO + iOS→Product song song. Offer một mình không đảo được User −21% hay Android −33%.</p>
+    </section>
+
+    <footer>
+      <dl>
+        <dt>Ngày báo cáo</dt><dd>17/08/2026</dd>
+        <dt>Period</dt><dd>YoY Jan–Jul 2026 vs 2025 · theo tháng 2025-01 → 2026-07 · Transfer only</dd>
+        <dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd>
+        <dt>Phân tích</dt><dd>leader-mkt (Claude) · kiểm chứng số Codex · phản biện The Evil (9 agent + report)</dd>
+        <dt>Nguồn</dt><dd>Reports/Business/jp/2026/08/jp_business_all_20260817_cr-diagnosis-nu-offer_2025-01_2026-07.md · Raw Data BM JP · offer_economics_sim.py</dd>
+      </dl>
+    </footer>
+
+  </main>
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var root=document.documentElement;
+  try{root.lang="vi"}catch(e){}
+  var stored=null; try{stored=localStorage.getItem("jpcr-theme")}catch(e){}
+  function apply(t){ if(t){root.setAttribute("data-theme",t);}
+    var dark = t==="dark" || (!t && matchMedia("(prefers-color-scheme:dark)").matches);
+    document.querySelector('meta[name=theme-color]').setAttribute("content", dark?"#0C0C0D":"#F7F6F3");
+    document.getElementById("tl").setAttribute("aria-pressed", String(t==="light"));
+    document.getElementById("td").setAttribute("aria-pressed", String(t==="dark"));
+    setTimeout(renderAll,30);
+  }
+  document.getElementById("tl").onclick=function(){try{localStorage.setItem("jpcr-theme","light")}catch(e){} apply("light")};
+  document.getElementById("td").onclick=function(){try{localStorage.setItem("jpcr-theme","dark")}catch(e){} apply("dark")};
+  if(stored) apply(stored); else apply(null);
+
+  var css=getComputedStyle(root);
+  function C(n){return getComputedStyle(root).getPropertyValue(n).trim()}
+
+  var MONTHS=["01/25","02","03","04","05","06","07","08","09","10","11","12","01/26","02","03","04","05","06","07"];
+  var D={
+    cr_adr:[0.9,1.3,1.75,1.76,2.0,1.86,1.45,1.81,1.72,1.52,1.78,2.61,0.98,0.97,1.31,1.98,2.61,2.62,2.13],
+    cr_ios:[3.87,6.31,9.63,9.06,10.55,9.82,7.09,7.82,7.17,5.69,5.68,6.16,5.26,4.99,5.55,7.47,8.06,7.7,6.87],
+    cr_bl:[2.03,3.29,4.61,4.41,5.23,4.8,3.5,3.99,3.81,3.24,3.52,4.48,2.9,2.63,3.21,4.75,5.29,5.14,4.43],
+    arppu_bl:[420.3,455.7,443.5,435.4,421.7,420.4,448.4,433.3,453.0,427.8,418.5,436.8,481.5,478.3,452.0,465.0,441.4,446.2,445.5]
+  };
+
+  function el(tag,attrs,kids){var e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(var k in attrs)e.setAttribute(k,attrs[k]); if(kids)kids.forEach(function(c){e.appendChild(c)}); return e;}
+  function svgRoot(w,h){var s=el("svg",{viewBox:"0 0 "+w+" "+h,class:"svgchart",preserveAspectRatio:"xMidYMid meet"});s.setAttribute("width","100%");s.setAttribute("height",h);return s;}
+  function txt(x,y,s,attrs){var t=el("text",attrs||{});t.setAttribute("x",x);t.setAttribute("y",y);t.textContent=s;return t;}
+
+  // ---- line chart (multi-series, monthly) ----
+  function lineChart(id, series, opts){
+    opts=opts||{}; var box=document.getElementById(id); if(!box)return; box.innerHTML="";
+    var W=760,H=opts.h||300,mL=42,mR=52,mT=14,mB=26;
+    var s=svgRoot(W,H);
+    var all=[]; series.forEach(function(se){all=all.concat(se.data)});
+    var ymin=opts.ymin!=null?opts.ymin:Math.min.apply(null,all);
+    var ymax=opts.ymax!=null?opts.ymax:Math.max.apply(null,all);
+    ymin=Math.min(ymin, opts.ymin!=null?opts.ymin:ymin);
+    var pad=(ymax-ymin)*0.08; ymax+=pad; if(opts.ymin==null)ymin=Math.max(0,ymin-pad);
+    var n=MONTHS.length;
+    function X(i){return mL+(W-mL-mR)*(i/(n-1))}
+    function Y(v){return mT+(H-mT-mB)*(1-(v-ymin)/(ymax-ymin))}
+    // guardrail band
+    if(opts.band){var y1=Y(opts.band[1]),y2=Y(opts.band[0]);
+      s.appendChild(el("rect",{x:mL,y:y1,width:W-mL-mR,height:(y2-y1),fill:C("--band")}));
+      s.appendChild(txt(W-mR+3,y1+4,opts.band[1]+"",{"font-size":"9"}));
+      s.appendChild(txt(W-mR+3,y2+3,opts.band[0]+"",{"font-size":"9"}));
+    }
+    // gridlines + y labels
+    var ticks=opts.ticks||4;
+    for(var g=0;g<=ticks;g++){var v=ymin+(ymax-ymin)*g/ticks; var yy=Y(v);
+      s.appendChild(el("line",{x1:mL,y1:yy,x2:W-mR,y2:yy,class:"gl"}));
+      s.appendChild(txt(mL-6,yy+3,opts.fmt?opts.fmt(v):Math.round(v),{"text-anchor":"end"}));
+    }
+    // vertical marker
+    if(opts.vline!=null){var vx=X(opts.vline);
+      s.appendChild(el("line",{x1:vx,y1:mT,x2:vx,y2:H-mB,stroke:C("--accent"),"stroke-width":"1","stroke-dasharray":"3 3"}));
+      if(opts.vlabel)s.appendChild(txt(vx+4,mT+10,opts.vlabel,{fill:C("--accent"),"font-size":"9.5"}));
+    }
+    // x labels (every 3)
+    for(var i=0;i<n;i+=3){s.appendChild(txt(X(i),H-8,MONTHS[i],{"text-anchor":"middle","font-size":"9.5"}))}
+    // series
+    series.forEach(function(se){
+      var d=""; se.data.forEach(function(v,i){d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)+" "});
+      s.appendChild(el("path",{d:d,fill:"none",stroke:se.color,"stroke-width":se.emph?2.6:1.6,"stroke-linejoin":"round","stroke-linecap":"round","opacity":se.dim?0.5:1,"stroke-dasharray":se.dash||"none"}));
+      // end label
+      var lastX=X(n-1),lastY=Y(se.data[n-1]);
+      s.appendChild(txt(lastX+5,lastY+3,se.label,{fill:se.color,"font-family":"inherit","font-weight":"600","font-size":"10.5"}));
+      if(se.emph){se.data.forEach(function(v,i){if(i%1===0){}});}
+    });
+    box.appendChild(s);
+  }
+
+  // ---- horizontal bars ----
+  function barsH(id, items, opts){
+    opts=opts||{}; var box=document.getElementById(id); if(!box)return; box.innerHTML="";
+    var W=760, rowH=opts.rowH||44, mT=8, mB=20, mL=opts.mL||150, mR=54;
+    var H=mT+mB+items.length*rowH;
+    var s=svgRoot(W,H);
+    var vals=items.map(function(it){return it.v});
+    var maxv=opts.max!=null?opts.max:Math.max.apply(null,vals.map(Math.abs));
+    var zeroBase=opts.signed;
+    var plotW=W-mL-mR;
+    function X(v){ if(zeroBase){var mid=mL+plotW/2; return mid + (v/maxv)*(plotW/2-4);} return mL + (v/maxv)*plotW;}
+    if(zeroBase){var mid=mL+plotW/2; s.appendChild(el("line",{x1:mid,y1:mT,x2:mid,y2:H-mB,class:"axis"}));}
+    else s.appendChild(el("line",{x1:mL,y1:mT,x2:mL,y2:H-mB,class:"axis"}));
+    items.forEach(function(it,i){
+      var y=mT+i*rowH+rowH/2;
+      s.appendChild(txt(mL-10,y+4,it.name,{"text-anchor":"end","fill":it.strong?C("--ink"):C("--muted"),"font-family":"inherit","font-size":"12.5","font-weight":it.strong?"600":"500"}));
+      var bx0=zeroBase?(mL+plotW/2):mL, bx1=X(it.v);
+      var x=Math.min(bx0,bx1), w=Math.abs(bx1-bx0);
+      s.appendChild(el("rect",{x:x,y:y-9,width:Math.max(w,1.5),height:18,rx:2,fill:it.color||C("--accent"),opacity:it.dim?0.55:1}));
+      s.appendChild(txt(bx1+(it.v<0?-6:6),y+4,it.vlabel,{"text-anchor":it.v<0?"end":"start","fill":it.color||C("--ink"),"font-size":"11.5","font-weight":"600"}));
+    });
+    box.appendChild(s);
+  }
+
+  function renderAll(){
+    var muted=C("--muted"), accent=C("--accent"), neg=C("--neg"), pos=C("--pos"), ink=C("--ink"), ink2=C("--ink-2");
+    // 01 decomposition
+    barsH("c_decomp",[
+      {name:"User",v:-21.0,vlabel:"−21,0%",color:neg,strong:true},
+      {name:"CR",v:-2.1,vlabel:"−2,1%",color:muted},
+      {name:"ARPPU",v:5.3,vlabel:"+5,3%",color:pos},
+      {name:"= Transfer",v:-18.6,vlabel:"−18,6%",color:accent,strong:true}
+    ],{signed:true,max:25,mL:110});
+    // 02 CR lines
+    document.getElementById("lg_cr").innerHTML=
+      '<span><i style="background:'+accent+'"></i>iOS (đậm — conversion yếu)</span>'+
+      '<span><i style="background:'+ink2+'"></i>Android</span>'+
+      '<span><i style="background:'+muted+'"></i>Blended</span>';
+    lineChart("c_cr",[
+      {data:D.cr_adr,color:ink2,label:"Adr",dim:true},
+      {data:D.cr_bl,color:muted,label:"Bl",dim:true,dash:"4 3"},
+      {data:D.cr_ios,color:accent,label:"iOS",emph:true}
+    ],{ymin:0,ymax:11,ticks:4,fmt:function(v){return v.toFixed(0)+"%"},vline:12,vlabel:"tăng giá 21/01"});
+    // 02 shift decomposition
+    barsH("c_shift",[
+      {name:"Nội-nền (iOS kéo)",v:-0.53,vlabel:"−0,53pp",color:neg,strong:true},
+      {name:"Dịch mix → iOS",v:0.45,vlabel:"+0,45pp",color:pos},
+      {name:"= Net blended",v:-0.09,vlabel:"−0,09pp",color:muted,strong:true}
+    ],{signed:true,max:0.7,mL:150,rowH:40});
+    // 03 ARPPU + guardrail
+    lineChart("c_arppu",[{data:D.arppu_bl,color:accent,label:"ARPPU",emph:true}],
+      {ymin:410,ymax:490,ticks:4,fmt:function(v){return Math.round(v)+"k"},band:[430,450],vline:12,vlabel:"21/01",h:210});
+    lineChart("c_crline",[{data:D.cr_bl,color:ink2,label:"CR",emph:true}],
+      {ymin:2,ymax:6,ticks:4,fmt:function(v){return v.toFixed(0)+"%"},vline:12,vlabel:"21/01",h:190});
+    // 04 headroom
+    barsH("c_headroom",[
+      {name:"Lifetime −70% (383k)",v:336,vlabel:"+336",color:accent,strong:true},
+      {name:"Lifetime −60% (500k)",v:400,vlabel:"∞ (trên sàn)",color:pos,dim:true},
+      {name:"Annual −50% (325k)",v:155,vlabel:"+155",color:ink2},
+      {name:"3M −30% (220k)",v:77,vlabel:"+77",color:neg}
+    ],{max:420,mL:172,rowH:42});
+  }
+  renderAll();
+  addEventListener("resize",function(){clearTimeout(window._rt);window._rt=setTimeout(renderAll,180)});
+
+  // reveal
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:0.12});
+    document.querySelectorAll(".rev").forEach(function(x){io.observe(x)});
+  } else document.querySelectorAll(".rev").forEach(function(x){x.classList.add("in")});
+})();
+</script>

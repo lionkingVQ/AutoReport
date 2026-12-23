@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Intelligence Q1/2026 YoY — Mazii vs Competitors</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --mazii-blue: #60A5FA; --mazii-pri: #C084FC; --yellow: #FBBF24;
+  --red: #F87171; --green: #4ADE80; --orange: #FB923C;
+  --bg: #0F172A; --bg-elevated: #1E293B; --bg-card: #273549;
+  --text: #F1F5F9; --text-secondary: #94A3B8; --text-muted: #64748B;
+  --border: #334155;
+  --shadow-md: 0 4px 8px -2px rgba(0,0,0,0.4);
+  --shadow-lg: 0 16px 24px -8px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 30px rgba(96, 165, 250, 0.15);
+}
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.dashboard { max-width: 1400px; margin: 0 auto; padding: 24px 20px 60px; }
+
+.header {
+  background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-card) 100%);
+  border-radius: 24px; box-shadow: var(--shadow-lg);
+  padding: 36px 40px; margin-bottom: 28px;
+  border: 1px solid var(--border); position: relative; overflow: hidden;
+}
+.header::before { content: ""; position: absolute; top: -50%; right: -10%; width: 400px; height: 400px; background: radial-gradient(circle, rgba(96,165,250,0.12) 0%, transparent 70%); pointer-events: none; }
+.header-top { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; position: relative; }
+.header-logo { width: 56px; height: 56px; background: linear-gradient(135deg, var(--mazii-blue), var(--mazii-pri)); border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 24px; box-shadow: var(--shadow-glow); }
+.header h1 { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.2; }
+.header h1 span { background: linear-gradient(135deg, var(--mazii-blue), var(--mazii-pri)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.header .subtitle { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin-top: 5px; }
+.meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 22px; position: relative; }
+.meta-item { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.meta-label { font-size: 10px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+.meta-value { font-size: 13px; color: var(--text); font-weight: 600; margin-top: 3px; }
+
+.tabs { display: flex; gap: 6px; margin-bottom: 22px; background: var(--bg-elevated); padding: 6px; border-radius: 14px; border: 1px solid var(--border); overflow-x: auto; }
+.tab { flex: 1; min-width: 140px; padding: 12px 18px; background: transparent; border: none; color: var(--text-secondary); font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 10px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tab:hover { background: var(--bg-card); color: var(--text); }
+.tab.active { background: linear-gradient(135deg, var(--mazii-blue), #4F8DCC); color: #fff; box-shadow: var(--shadow-md); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.story-hero { background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card)); border-radius: 20px; padding: 28px 32px; margin-bottom: 22px; border: 1px solid var(--border); border-left: 6px solid var(--mazii-blue); }
+.story-eyebrow { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-muted); margin-bottom: 10px; }
+.story-headline { font-size: 22px; font-weight: 800; line-height: 1.35; letter-spacing: -0.4px; margin-bottom: 10px; }
+.story-headline .h-num { color: var(--mazii-blue); font-weight: 900; }
+.story-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+.story-sub strong { color: var(--text); }
+
+.kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.kpi-tile { background: var(--bg-elevated); border-radius: 12px; padding: 16px 18px; border: 1px solid var(--border); border-top: 4px solid var(--mazii-blue); }
+.kpi-tile.platform-ios { border-top-color: var(--mazii-blue); }
+.kpi-tile.platform-adr { border-top-color: var(--green); }
+.kpi-cap { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-secondary); }
+.kpi-cap-label { font-size: 12px; font-weight: 600; color: var(--text); margin-top: 2px; }
+.kpi-num { font-size: 24px; font-weight: 900; letter-spacing: -1px; margin: 6px 0 3px; line-height: 1; }
+.kpi-num.red { color: var(--red); } .kpi-num.green { color: var(--green); }
+.kpi-num.yellow { color: var(--yellow); } .kpi-num.neutral { color: var(--text); }
+.kpi-foot { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+
+.h-section { font-size: 15px; font-weight: 700; color: var(--text); margin: 26px 0 14px; padding-left: 12px; border-left: 4px solid var(--mazii-blue); display: flex; align-items: center; gap: 8px; }
+.h-section .badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+.h-section .badge.abs { background: rgba(192,132,252,0.15); color: var(--mazii-pri); }
+.h-section .badge.dl { background: rgba(96,165,250,0.15); color: var(--mazii-blue); }
+.h-section .badge.rev { background: rgba(74,222,128,0.15); color: var(--green); }
+.h-section .badge.both { background: rgba(192,132,252,0.15); color: var(--mazii-pri); }
+.h-section .badge.fin { background: rgba(251,191,36,0.15); color: var(--yellow); }
+
+.chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 980px) { .chart-grid-2 { grid-template-columns: 1fr; } }
+.chart-card { background: var(--bg-elevated); border-radius: 14px; padding: 20px; box-shadow: var(--shadow-md); border: 1px solid var(--border); }
+.chart-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chart-title .metric-tag { font-size: 9px; padding: 2px 7px; border-radius: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.chart-title .metric-tag.dl { background: rgba(96,165,250,0.15); color: var(--mazii-blue); }
+.chart-title .metric-tag.rev { background: rgba(74,222,128,0.15); color: var(--green); }
+.chart-title .metric-tag.abs { background: rgba(192,132,252,0.15); color: var(--mazii-pri); }
+.chart-title .metric-tag.fin { background: rgba(251,191,36,0.15); color: var(--yellow); }
+.chart-subtitle { font-size: 11px; color: var(--text-secondary); margin: 3px 0 14px; }
+.chart-wrap { position: relative; height: 260px; }
+.chart-wrap.tall { height: 340px; }
+
+.tbl-wrap { background: var(--bg-elevated); border-radius: 14px; padding: 20px; box-shadow: var(--shadow-md); overflow-x: auto; border: 1px solid var(--border); margin-bottom: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--bg-card); color: var(--text); padding: 10px 12px; text-align: left; font-weight: 700; border-bottom: 2px solid var(--border); font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+td.neg { color: var(--red); } td.pos { color: var(--green); }
+tr.mazii-row td { background: rgba(192,132,252,0.06); font-weight: 700; }
+tr.others-row td { background: rgba(148,163,184,0.05); color: var(--text-secondary); font-style: italic; }
+
+.note-block { background: rgba(96, 165, 250, 0.06); border-left: 3px solid var(--mazii-blue); border-radius: 10px; padding: 16px 20px; font-size: 12px; color: var(--text-secondary); margin-top: 24px; }
+.note-block strong { color: var(--text); }
+.note-block code { background: rgba(255,255,255,0.05); padding: 1px 6px; border-radius: 4px; font-size: 11px; font-family: 'Consolas', monospace; }
+.note-block p { margin: 6px 0; }
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="header-logo">M</div>
+      <div style="flex: 1;">
+        <h1>Market <span>Intelligence</span> Q1/2026 YoY — Absolute size + Financial Health</h1>
+        <div class="subtitle">Mazii vs Competitors · 7 segments (VN, JP, TW × iOS+Adr · ID Adr) · DL + Rev + Me/Re + Net Profit + LTV proxy</div>
+      </div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><div class="meta-label">Period</div><div class="meta-value">Q1/26 vs Q1/25 (90d)</div></div>
+      <div class="meta-item"><div class="meta-label">Mazii Re</div><div class="meta-value">IAP+Mobile+Web (loại Admob)</div></div>
+      <div class="meta-item"><div class="meta-label">Comp source</div><div class="meta-value">Sensor Tower</div></div>
+      <div class="meta-item"><div class="meta-label">Currency</div><div class="meta-value">25k VND/USD (share calc)</div></div>
+      <div class="meta-item"><div class="meta-label">Yêu cầu</div><div class="meta-value">Leader MKT - LuongTD</div></div>
+      <div class="meta-item"><div class="meta-label">Ngày</div><div class="meta-value">2026-05-11</div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="overview"><span>📊</span> Overview</button>
+    <button class="tab" data-tab="vn"><span>🇻🇳</span> Vietnam</button>
+    <button class="tab" data-tab="jp"><span>🇯🇵</span> Japan</button>
+    <button class="tab" data-tab="tw"><span>🇹🇼</span> Taiwan</button>
+    <button class="tab" data-tab="id"><span>🇮🇩</span> ID Adr</button>
+  </div>
+
+  <!-- ============ OVERVIEW TAB ============ -->
+  <div class="tab-content active" id="tab-overview">
+    <div class="story-hero">
+      <div class="story-eyebrow">EXECUTIVE SUMMARY — Q1/2026 vs Q1/2025</div>
+      <div class="story-headline">Mazii Δ DL &lt; 0 ở <span class="h-num">7/7 segments</span>. Mazii Δ Net Profit &gt; 0 ở <span class="h-num">2/7 segments</span> (VN iOS, VN Adr). JP iOS Δ Net Profit -3% (ME cắt -31% offset Re cắt -10%).</div>
+      <div class="story-sub">
+        Market size Q1/26 absolute: <strong>ID Adr 519,776 DL (lớn nhất)</strong> · <strong>JP iOS 146,912 DL · 138k USD Rev (Rev lớn nhất)</strong> · TW Adr +17% DL YoY (đang tăng) · VN Adr -18% DL (đang giảm).<br>
+        Me/Re_NoAdmob Q1/26 cao nhất: <strong>TW Adr 77.6%</strong>, ID Adr 73.3%, JP Adr 64.9%. Thấp nhất: <strong>VN iOS 15.7%</strong>.<br>
+        Net Profit YoY: VN iOS +60%, VN Adr +34%, JP iOS -3%, JP Adr -19%, TW iOS -41%, TW Adr -34%, ID Adr -29%.
+      </div>
+    </div>
+
+    <h2 class="h-section">Diagnosis Matrix Q1 YoY <span class="badge both">DL + Rev + Net Profit</span></h2>
+    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">7 segments × 9 chỉ số. VN cả 2 platforms: Net Profit + LTV + Me/Re cùng cải thiện. JP iOS: Net Profit gần phẳng dù Re giảm (ME cắt offset). TW iOS/Adr + ID Adr: Net Profit giảm 29-41%. ID Adr Me/Re tăng 16.8 ppt.</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2">Market</th><th rowspan="2">Plat</th>
+            <th colspan="2">Downloads</th>
+            <th colspan="2">Revenue / Re</th>
+            <th colspan="2">Financial</th>
+            <th rowspan="2">Δ DL Share</th>
+          </tr>
+          <tr>
+            <th>Mazii Δ</th><th>Market Δ</th>
+            <th>Mazii Δ Re</th><th>Market Δ Rev</th>
+            <th>Net Profit Δ</th><th>Me/Re Δ ppt</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>VN</td><td>iOS</td><td class="num neg">-23.2%</td><td class="num neg">-5.7%</td><td class="num pos">+48.5%</td><td class="num pos">+23.8%</td><td class="num pos">+60.2%</td><td class="num pos">-6.1</td><td class="num neg">-4.7</td></tr>
+          <tr><td>VN</td><td>Adr</td><td class="num neg">-15.9%</td><td class="num neg">-19.5%</td><td class="num pos">+30.3%</td><td class="num pos">+25.5%</td><td class="num pos">+34.2%</td><td class="num pos">-2.0</td><td class="num pos">+1.0</td></tr>
+          <tr><td>JP</td><td>iOS</td><td class="num neg">-17.5%</td><td class="num pos">+30.3%</td><td class="num neg">-9.9%</td><td class="num">+0.1%</td><td class="num neg">-2.9%</td><td class="num pos">-5.8</td><td class="num neg">-9.6</td></tr>
+          <tr><td>JP</td><td>Adr</td><td class="num neg">-20.4%</td><td class="num">-0.1%</td><td class="num neg">-26.9%</td><td class="num neg">-7.0%</td><td class="num neg">-19.2%</td><td class="num pos">-3.4</td><td class="num neg">-5.5</td></tr>
+          <tr><td>TW</td><td>iOS</td><td class="num neg">-52.9%</td><td class="num">+0.3%</td><td class="num neg">-46.6%</td><td class="num">-0.5%</td><td class="num neg">-40.8%</td><td class="num pos">-4.9</td><td class="num neg">-12.4</td></tr>
+          <tr><td>TW</td><td>Adr</td><td class="num neg">-36.3%</td><td class="num pos">+16.6%</td><td class="num neg">-33.3%</td><td class="num">+3.5%</td><td class="num neg">-34.3%</td><td class="num neg">+0.3</td><td class="num neg">-12.6</td></tr>
+          <tr><td>ID</td><td>Adr</td><td class="num neg">-29.9%</td><td class="num neg">-6.6%</td><td class="num pos">+15.0%</td><td class="num pos">+21.8%</td><td class="num neg">-29.4%</td><td class="num neg">+16.8</td><td class="num neg">-4.6</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">Me/Re Δ ppt = (Me/Re Q1/26) − (Me/Re Q1/25). Âm = Me/Re giảm. Dương = Me/Re tăng.</div>
+    </div>
+
+    <h2 class="h-section">Mazii vs Market — Gap analysis <span class="badge both">Δ ppt vs Market</span></h2>
+    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Mazii Δ DL kém market 17.5-53.2 ppt ở 6/7 segments, riêng VN Adr hơn market 3.6 ppt. Gap Rev: Mazii hơn market ở VN (cả 2 platforms +5 đến +25 ppt), kém market 6.8 đến 46.1 ppt ở 5/7 còn lại.</div>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Gap Δ DL (Mazii − Market, ppt) <span class="metric-tag dl">DL</span></div>
+        <div class="chart-subtitle">Âm = Mazii Δ DL kém market · Dương = Mazii hơn market</div>
+        <div class="chart-wrap"><canvas id="ov_gap_dl_ppt"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Gap Δ Rev (Mazii − Market, ppt) <span class="metric-tag rev">Rev</span></div>
+        <div class="chart-subtitle">VN dương cả 2 platforms · TW iOS/Adr âm sâu nhất</div>
+        <div class="chart-wrap"><canvas id="ov_gap_rev_ppt"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">Tương quan ME với DL và Re <span class="badge fin">ME correlation</span></h2>
+    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">TW cả 2 platforms: Δ DL theo sát Δ ME (gap 1.5-3.3 ppt, 1:1). JP cả 2 platforms: Δ DL giảm chậm hơn Δ ME 10-13 ppt (organic buffer). VN+ID 3 segments: ME tăng nhưng DL âm — ID Adr gap DL-ME -79 ppt là worst.</div>
+    <div class="chart-card">
+      <div class="chart-title">Δ ME vs Δ DL vs Δ Re per segment (Q1 YoY)</div>
+      <div class="chart-subtitle">Khi 3 bar đồng đều = cắt UA đồng pha với DL/Re. Khi ME ngược chiều DL/Re = efficiency issue</div>
+      <div class="chart-wrap tall"><canvas id="ov_me_corr"></canvas></div>
+    </div>
+
+    <div class="tbl-wrap" style="margin-top: 12px;">
+      <table>
+        <thead><tr><th>Market</th><th>Plat</th><th>Δ ME</th><th>Δ DL</th><th>DL−ME gap</th><th>Δ Re</th><th>Re−ME gap</th><th>Tương quan</th></tr></thead>
+        <tbody>
+          <tr><td>TW</td><td>iOS</td><td class="num neg">-51.4%</td><td class="num neg">-52.9%</td><td class="num">-1.5</td><td class="num neg">-46.6%</td><td class="num pos">+4.8</td><td>DL ≈ ME (1:1)</td></tr>
+          <tr><td>TW</td><td>Adr</td><td class="num neg">-33.0%</td><td class="num neg">-36.3%</td><td class="num">-3.3</td><td class="num neg">-33.3%</td><td class="num">-0.3</td><td>DL ≈ ME (1:1)</td></tr>
+          <tr><td>JP</td><td>iOS</td><td class="num neg">-30.5%</td><td class="num neg">-17.5%</td><td class="num pos">+13.0</td><td class="num neg">-9.9%</td><td class="num pos">+20.6</td><td>DL/Re giảm chậm hơn ME</td></tr>
+          <tr><td>JP</td><td>Adr</td><td class="num neg">-30.5%</td><td class="num neg">-20.4%</td><td class="num pos">+10.1</td><td class="num neg">-26.9%</td><td class="num pos">+3.6</td><td>DL chậm hơn ME, Re ≈ ME</td></tr>
+          <tr><td>VN</td><td>iOS</td><td class="num pos">+6.6%</td><td class="num neg">-23.2%</td><td class="num neg">-29.8</td><td class="num pos">+48.5%</td><td class="num pos">+41.9</td><td>ME nhẹ, DL âm, Re ROI cao</td></tr>
+          <tr><td>VN</td><td>Adr</td><td class="num pos">+22.9%</td><td class="num neg">-15.9%</td><td class="num neg">-38.8</td><td class="num pos">+30.3%</td><td class="num pos">+7.4</td><td>ME tăng, Re tăng nhanh hơn</td></tr>
+          <tr><td>ID</td><td>Adr</td><td class="num pos">+49.1%</td><td class="num neg">-29.9%</td><td class="num neg">-79.0</td><td class="num pos">+15.0%</td><td class="num neg">-34.1</td><td>ME tăng 49%, DL/Re không theo</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="h-section">Total Market Size — Q1/2026 absolute <span class="badge abs">Absolute</span></h2>
+    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">DL lớn nhất ID Adr 520k (gấp 4× JP iOS). Rev USD lớn nhất JP iOS $138k (gấp 1.6× TW iOS). RPD market Q1/26: JP iOS $0.94/DL cao nhất, ID Adr $0.05/DL thấp nhất (chênh 19×).</div>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Total Downloads Q1/26 (Mazii + competitors) <span class="metric-tag dl">DL</span></div>
+        <div class="chart-subtitle">ID Adr 520k DL — lớn nhất. JP iOS 147k. TW iOS 82k.</div>
+        <div class="chart-wrap"><canvas id="ov_market_dl_abs"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Total Revenue Q1/26 USD (Mazii + competitors) <span class="metric-tag rev">Rev</span></div>
+        <div class="chart-subtitle">JP iOS 138k USD Rev — lớn nhất. TW iOS 88k. ID Adr 26k.</div>
+        <div class="chart-wrap"><canvas id="ov_market_rev_abs"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">Market Trajectory Monthly — Absolute (15 tháng) <span class="badge abs">Absolute</span></h2>
+    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">ID Adr dao động 136-225k/tháng. JP iOS uptrend nhẹ từ T9/25. Rev JP iOS dao động 42-56k USD/tháng, gần flat YoY. ID Adr Rev tăng từ 5.8k Q1/25 lên 8.8k Q1/26.</div>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">Total Market Downloads monthly <span class="metric-tag dl">DL</span></div>
+        <div class="chart-subtitle">ID Adr trajectory chính · các segment khác plot theo trục Y phụ</div>
+        <div class="chart-wrap tall"><canvas id="ov_traj_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Total Market Revenue USD monthly <span class="metric-tag rev">Rev</span></div>
+        <div class="chart-subtitle">JP iOS Rev lead · TW iOS #2</div>
+        <div class="chart-wrap tall"><canvas id="ov_traj_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">Mazii Financial Health Q1 YoY <span class="badge fin">Me/Re + Net Profit + LTV</span></h2>
+    <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">VN cả 2 platforms: 3 chỉ số cùng cải thiện. JP iOS: Net Profit -3% (gần phẳng), LTV +9%. JP Adr + TW iOS/Adr: Net Profit giảm 19-41% nhưng LTV proxy vẫn tăng nhẹ. ID Adr: Me/Re tăng 16.8 ppt (xấu nhất), Net Profit -29%, LTV +64%.</div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2">Market</th><th rowspan="2">Plat</th>
+            <th colspan="3">Me/Re_NoAdmob</th>
+            <th colspan="3">Net Profit (Re_NoAdmob − ME) M VND</th>
+            <th colspan="3">LTV proxy = Transfer/User (VND)</th>
+          </tr>
+          <tr>
+            <th>Q1/25</th><th>Q1/26</th><th>Δ ppt</th>
+            <th>Q1/25</th><th>Q1/26</th><th>YoY %</th>
+            <th>Q1/25</th><th>Q1/26</th><th>YoY %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>VN</td><td>iOS</td><td class="num">21.8%</td><td class="num">15.7%</td><td class="num pos">-6.1</td><td class="num">284.0</td><td class="num">455.0</td><td class="num pos">+60.2%</td><td class="num">7,240</td><td class="num">14,001</td><td class="num pos">+93.4%</td></tr>
+          <tr><td>VN</td><td>Adr</td><td class="num">34.7%</td><td class="num">32.7%</td><td class="num pos">-2.0</td><td class="num">117.9</td><td class="num">158.3</td><td class="num pos">+34.2%</td><td class="num">4,874</td><td class="num">7,546</td><td class="num pos">+54.8%</td></tr>
+          <tr><td>JP</td><td>iOS</td><td class="num">25.1%</td><td class="num">19.3%</td><td class="num pos">-5.8</td><td class="num">790.8</td><td class="num">767.6</td><td class="num neg">-2.9%</td><td class="num">22,903</td><td class="num">25,010</td><td class="num pos">+9.2%</td></tr>
+          <tr><td>JP</td><td>Adr</td><td class="num">68.3%</td><td class="num">64.9%</td><td class="num pos">-3.4</td><td class="num">104.7</td><td class="num">84.6</td><td class="num neg">-19.2%</td><td class="num">5,633</td><td class="num">5,171</td><td class="num neg">-8.2%</td></tr>
+          <tr><td>TW</td><td>iOS</td><td class="num">54.4%</td><td class="num">49.5%</td><td class="num pos">-4.9</td><td class="num">167.9</td><td class="num">99.3</td><td class="num neg">-40.8%</td><td class="num">13,981</td><td class="num">15,851</td><td class="num pos">+13.4%</td></tr>
+          <tr><td>TW</td><td>Adr</td><td class="num">77.3%</td><td class="num">77.6%</td><td class="num neg">+0.3</td><td class="num">37.8</td><td class="num">24.8</td><td class="num neg">-34.3%</td><td class="num">6,224</td><td class="num">6,519</td><td class="num pos">+4.7%</td></tr>
+          <tr><td>ID</td><td>Adr</td><td class="num">56.5%</td><td class="num">73.3%</td><td class="num neg">+16.8</td><td class="num">50.9</td><td class="num">36.0</td><td class="num neg">-29.4%</td><td class="num">874</td><td class="num">1,433</td><td class="num pos">+63.9%</td></tr>
+        </tbody>
+      </table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
+        Me/Re_NoAdmob = ME Tổng / (Re − Admob). Net Profit = Re_NoAdmob − ME Tổng. LTV proxy = Transfer (IAP+Mobile) / User Tổng — VND per user.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VIETNAM TAB ============ -->
+  <div class="tab-content" id="tab-vn">
+    <div class="story-hero">
+      <div class="story-eyebrow">🇻🇳 VIETNAM — VN iOS + VN Adr</div>
+      <div class="story-headline">Net Profit Δ +60% iOS / +34% Adr · LTV proxy Δ +93% iOS / +55% Adr · Me/Re_NoAdmob giảm cả 2 platforms</div>
+      <div class="story-sub">
+        Q1/26 Total Market: VN iOS <strong>61,881 DL · 36,647 USD Rev</strong> (Δ -17% DL / +24% Rev) · VN Adr <strong>79,998 DL · 10,223 USD Rev</strong> (Δ -18% DL / +26% Rev).<br>
+        Mazii Re_NoAdmob: VN iOS 540M VND (Δ +48.5%) · VN Adr 235M VND (Δ +30.3%). ME: VN iOS +6.6% · VN Adr +22.9%.
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile platform-ios"><div class="kpi-cap">VN iOS</div><div class="kpi-cap-label">Net Profit Q1/26</div><div class="kpi-num green">455M VND</div><div class="kpi-foot">+60.2% YoY · Me/Re 15.7% (-6.1 ppt)</div></div>
+      <div class="kpi-tile platform-ios"><div class="kpi-cap">VN iOS</div><div class="kpi-cap-label">LTV proxy Q1/26</div><div class="kpi-num green">14,001 VND/user</div><div class="kpi-foot">+93.4% YoY · Transfer per user</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">VN Adr</div><div class="kpi-cap-label">Net Profit Q1/26</div><div class="kpi-num green">158M VND</div><div class="kpi-foot">+34.2% YoY · Me/Re 32.7% (-2.0 ppt)</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">VN Adr</div><div class="kpi-cap-label">LTV proxy Q1/26</div><div class="kpi-num green">7,546 VND/user</div><div class="kpi-foot">+54.8% YoY</div></div>
+    </div>
+
+    <h2 class="h-section">VN — Total Market Size (absolute) <span class="badge abs">Absolute</span></h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">VN — Total Market DL monthly <span class="metric-tag dl">DL</span></div>
+        <div class="chart-subtitle">VN iOS đỉnh T5/25 (35.7k), Adr đỉnh T5-T6/25 (50.8k). Q1/26 đi xuống vs Q1/25</div>
+        <div class="chart-wrap tall"><canvas id="vn_traj_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">VN — Total Market Rev USD monthly <span class="metric-tag rev">Rev</span></div>
+        <div class="chart-subtitle">VN iOS Rev 6.5-13k USD/tháng · VN Adr Rev 1.7-3.9k USD/tháng</div>
+        <div class="chart-wrap tall"><canvas id="vn_traj_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">VN — Mazii Financial Health trajectory <span class="badge fin">Me/Re + Net Profit</span></h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">VN — Mazii Net Profit (M VND) monthly <span class="metric-tag fin">Net Profit</span></div>
+        <div class="chart-subtitle">VN iOS Net Profit Q1/26 trung bình 151M/month · VN Adr 53M/month</div>
+        <div class="chart-wrap tall"><canvas id="vn_netprofit"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">VN — Mazii Me/Re_NoAdmob % monthly <span class="metric-tag fin">Me/Re</span></div>
+        <div class="chart-subtitle">VN iOS Me/Re Q1/26 11-23% · VN Adr 18-55% (volatile)</div>
+        <div class="chart-wrap tall"><canvas id="vn_mere"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">VN — Mazii vs Market Δ Q1 YoY</h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">VN iOS — Mazii vs Market <span class="metric-tag both">DL + Rev</span></div>
+        <div class="chart-wrap"><canvas id="vn_ios_compare"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">VN Adr — Mazii vs Market <span class="metric-tag both">DL + Rev</span></div>
+        <div class="chart-wrap"><canvas id="vn_adr_compare"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">VN — Share trajectory 15 tháng</h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">VN — Mazii Download share % <span class="metric-tag dl">DL share</span></div>
+        <div class="chart-wrap"><canvas id="vn_share_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">VN — Mazii Revenue share % <span class="metric-tag rev">Rev share</span></div>
+        <div class="chart-wrap"><canvas id="vn_share_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">VN — Top 5 Competitors + Mazii + Others (share %)</h2>
+    <div class="tbl-wrap">
+      <table id="vn_ios_table"></table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">VN iOS — Total Q1/26: 61,881 DL · 36,647 USD Rev · 36 apps trong "Others"</div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="vn_adr_table"></table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">VN Adr — Total Q1/26: 79,998 DL · 10,223 USD Rev · 24 apps trong "Others"</div>
+    </div>
+  </div>
+
+  <!-- ============ JAPAN TAB ============ -->
+  <div class="tab-content" id="tab-jp">
+    <div class="story-hero">
+      <div class="story-eyebrow">🇯🇵 JAPAN — JP iOS + JP Adr</div>
+      <div class="story-headline">JP iOS Net Profit Q1/26 <span class="h-num">767.6M VND</span> (Δ -2.9% YoY, gần flat dù Δ ME -31%) · JP Adr Net Profit Δ -19% · Me/Re_NoAdmob giảm cả 2 platforms</div>
+      <div class="story-sub">
+        Q1/26 Total Market: JP iOS <strong>146,912 DL · 137,850 USD Rev</strong> (Δ +13% DL / +0.1% Rev) · JP Adr <strong>118,995 DL · 44,164 USD Rev</strong> (Δ -9% DL / -7% Rev).<br>
+        JP iOS Δ Net Profit chỉ -2.9% dù Mazii Δ Re -10% — ME cắt -31% offset gần hết. JP Adr Δ Net Profit -19% theo Re Δ -27%.
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile platform-ios"><div class="kpi-cap">JP iOS</div><div class="kpi-cap-label">Net Profit Q1/26</div><div class="kpi-num neutral">768M VND</div><div class="kpi-foot">-2.9% YoY · Me/Re 19.3% (-5.8 ppt)</div></div>
+      <div class="kpi-tile platform-ios"><div class="kpi-cap">JP iOS</div><div class="kpi-cap-label">LTV proxy Q1/26</div><div class="kpi-num green">25,010 VND/user</div><div class="kpi-foot">+9.2% YoY</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">JP Adr</div><div class="kpi-cap-label">Net Profit Q1/26</div><div class="kpi-num red">85M VND</div><div class="kpi-foot">-19.2% YoY · Me/Re 64.9% (-3.4 ppt)</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">JP Adr</div><div class="kpi-cap-label">LTV proxy Q1/26</div><div class="kpi-num red">5,171 VND/user</div><div class="kpi-foot">-8.2% YoY</div></div>
+    </div>
+
+    <h2 class="h-section">JP — Total Market Size (absolute) <span class="badge abs">Absolute</span></h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">JP — Total Market DL monthly <span class="metric-tag dl">DL</span></div>
+        <div class="chart-subtitle">JP iOS Δ DL +13% YoY (trend lên) · JP Adr Δ DL -9% YoY</div>
+        <div class="chart-wrap tall"><canvas id="jp_traj_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">JP — Total Market Rev USD monthly <span class="metric-tag rev">Rev</span></div>
+        <div class="chart-subtitle">JP iOS Rev 38-55k USD/tháng (gần flat) · JP Adr 12-20k USD/tháng (declining)</div>
+        <div class="chart-wrap tall"><canvas id="jp_traj_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">JP — Mazii Financial Health trajectory <span class="badge fin">Me/Re + Net Profit</span></h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">JP — Mazii Net Profit (M VND) monthly <span class="metric-tag fin">Net Profit</span></div>
+        <div class="chart-subtitle">JP iOS Q1/26 trung bình 256M/month · JP Adr 28M/month</div>
+        <div class="chart-wrap tall"><canvas id="jp_netprofit"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">JP — Mazii Me/Re_NoAdmob % monthly <span class="metric-tag fin">Me/Re</span></div>
+        <div class="chart-subtitle">JP iOS 10-26% (range thấp) · JP Adr 35-89% (range cao, volatile)</div>
+        <div class="chart-wrap tall"><canvas id="jp_mere"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">JP — Mazii vs Market Δ Q1 YoY</h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">JP iOS — Mazii vs Market <span class="metric-tag both">DL + Rev</span></div>
+        <div class="chart-wrap"><canvas id="jp_ios_compare"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">JP Adr — Mazii vs Market <span class="metric-tag both">DL + Rev</span></div>
+        <div class="chart-wrap"><canvas id="jp_adr_compare"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">JP — Share trajectory 15 tháng</h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">JP — Mazii Download share % <span class="metric-tag dl">DL share</span></div>
+        <div class="chart-wrap"><canvas id="jp_share_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">JP — Mazii Revenue share % <span class="metric-tag rev">Rev share</span></div>
+        <div class="chart-wrap"><canvas id="jp_share_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">JP — Top 5 Competitors + Mazii + Others (share %)</h2>
+    <div class="tbl-wrap">
+      <table id="jp_ios_table"></table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">JP iOS — Total Q1/26: 146,912 DL · 137,850 USD Rev · 40 apps trong "Others"</div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="jp_adr_table"></table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">JP Adr — Total Q1/26: 118,995 DL · 44,164 USD Rev · 32 apps trong "Others"</div>
+    </div>
+  </div>
+
+  <!-- ============ TAIWAN TAB ============ -->
+  <div class="tab-content" id="tab-tw">
+    <div class="story-hero">
+      <div class="story-eyebrow">🇹🇼 TAIWAN — TW iOS + TW Adr</div>
+      <div class="story-headline">TW iOS Net Profit Δ <span class="h-num">-41%</span> · TW Adr Net Profit Δ <span class="h-num">-34%</span> · LTV proxy tăng nhẹ cả 2 platforms (filter user còn lại)</div>
+      <div class="story-sub">
+        Q1/26 Total Market: TW iOS <strong>82,013 DL · 87,572 USD Rev</strong> (Δ -14% DL / -0.5% Rev) · TW Adr <strong>71,243 DL · 38,041 USD Rev</strong> (Δ -3% DL / +3.5% Rev).<br>
+        Mazii Δ DL / Δ ME ≈ 1:1 cả 2 platforms TW (iOS -53%/-51%, Adr -36%/-33%). Me/Re_NoAdmob TW Adr 77.6% (cao nhất trong 7 segments).
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile platform-ios"><div class="kpi-cap">TW iOS</div><div class="kpi-cap-label">Net Profit Q1/26</div><div class="kpi-num red">99M VND</div><div class="kpi-foot">-40.8% YoY · Me/Re 49.5% (-4.9 ppt)</div></div>
+      <div class="kpi-tile platform-ios"><div class="kpi-cap">TW iOS</div><div class="kpi-cap-label">LTV proxy Q1/26</div><div class="kpi-num green">15,851 VND/user</div><div class="kpi-foot">+13.4% YoY · cao thứ 2 sau JP iOS</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">TW Adr</div><div class="kpi-cap-label">Net Profit Q1/26</div><div class="kpi-num red">25M VND</div><div class="kpi-foot">-34.3% YoY · Me/Re 77.6% (+0.3 ppt)</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">TW Adr</div><div class="kpi-cap-label">LTV proxy Q1/26</div><div class="kpi-num green">6,519 VND/user</div><div class="kpi-foot">+4.7% YoY</div></div>
+    </div>
+
+    <h2 class="h-section">TW — Total Market Size (absolute) <span class="badge abs">Absolute</span></h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">TW — Total Market DL monthly <span class="metric-tag dl">DL</span></div>
+        <div class="chart-subtitle">TW iOS Δ DL -14% YoY · TW Adr Δ DL -3% (gần flat)</div>
+        <div class="chart-wrap tall"><canvas id="tw_traj_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">TW — Total Market Rev USD monthly <span class="metric-tag rev">Rev</span></div>
+        <div class="chart-subtitle">TW iOS Rev 26-33k USD/tháng (gần flat) · TW Adr 11-14k USD/tháng (uptrend nhẹ)</div>
+        <div class="chart-wrap tall"><canvas id="tw_traj_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">TW — Mazii Financial Health trajectory <span class="badge fin">Me/Re + Net Profit</span></h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">TW — Mazii Net Profit (M VND) monthly <span class="metric-tag fin">Net Profit</span></div>
+        <div class="chart-subtitle">TW iOS Q1/26 trung bình 33M/month · TW Adr 8M/month</div>
+        <div class="chart-wrap tall"><canvas id="tw_netprofit"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">TW — Mazii Me/Re_NoAdmob % monthly <span class="metric-tag fin">Me/Re</span></div>
+        <div class="chart-subtitle">TW iOS 26-66% · TW Adr 41-99% (range cao)</div>
+        <div class="chart-wrap tall"><canvas id="tw_mere"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">TW — Mazii vs Market Δ Q1 YoY</h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">TW iOS — Mazii vs Market <span class="metric-tag both">DL + Rev</span></div>
+        <div class="chart-wrap"><canvas id="tw_ios_compare"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">TW Adr — Mazii vs Market <span class="metric-tag both">DL + Rev</span></div>
+        <div class="chart-wrap"><canvas id="tw_adr_compare"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">TW — Share trajectory 15 tháng</h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">TW — Mazii Download share % <span class="metric-tag dl">DL share</span></div>
+        <div class="chart-wrap"><canvas id="tw_share_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">TW — Mazii Revenue share % <span class="metric-tag rev">Rev share</span></div>
+        <div class="chart-wrap"><canvas id="tw_share_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">TW — Top 5 Competitors + Mazii + Others (share %)</h2>
+    <div class="tbl-wrap">
+      <table id="tw_ios_table"></table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">TW iOS — Total Q1/26: 82,013 DL · 87,572 USD Rev · 33 apps trong "Others"</div>
+    </div>
+    <div class="tbl-wrap">
+      <table id="tw_adr_table"></table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">TW Adr — Total Q1/26: 71,243 DL · 38,041 USD Rev · 30 apps trong "Others"</div>
+    </div>
+  </div>
+
+  <!-- ============ ID Adr TAB ============ -->
+  <div class="tab-content" id="tab-id">
+    <div class="story-hero">
+      <div class="story-eyebrow">🇮🇩 INDONESIA Adr only (ID iOS bỏ qua do base nhỏ)</div>
+      <div class="story-headline">ID Adr Net Profit Δ <span class="h-num">-29.4%</span> · Me/Re_NoAdmob tăng <span class="h-num">+16.8 ppt</span> (56.5% → 73.3%) · LTV proxy Δ <span class="h-num">+64%</span></div>
+      <div class="story-sub">
+        Q1/26 Total Market ID Adr: <strong>519,776 DL · 26,485 USD Rev</strong> (Δ -12% DL / +22% Rev — market value tăng dù DL giảm).<br>
+        Mazii Δ ME +49% nhưng Δ Re chỉ +15% → Me/Re tăng. Net Profit Q1/26 36M VND (-29% YoY). Bunpo capture share DL +18.7 ppt (2.7% → 21.4%).
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">ID Adr</div><div class="kpi-cap-label">Net Profit Q1/26</div><div class="kpi-num red">36M VND</div><div class="kpi-foot">-29.4% YoY</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">ID Adr</div><div class="kpi-cap-label">Me/Re_NoAdmob Q1/26</div><div class="kpi-num red">73.3%</div><div class="kpi-foot">+16.8 ppt vs Q1/25 (56.5%)</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">ID Adr</div><div class="kpi-cap-label">LTV proxy Q1/26</div><div class="kpi-num green">1,433 VND/user</div><div class="kpi-foot">+63.9% YoY</div></div>
+      <div class="kpi-tile platform-adr"><div class="kpi-cap">ID Adr</div><div class="kpi-cap-label">Mazii Δ ME / Δ Re</div><div class="kpi-num yellow">+49% / +15%</div><div class="kpi-foot">ME tăng nhanh hơn Re</div></div>
+    </div>
+
+    <h2 class="h-section">ID Adr — Total Market Size (absolute) <span class="badge abs">Absolute</span></h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">ID Adr — Total Market DL monthly <span class="metric-tag dl">DL</span></div>
+        <div class="chart-subtitle">Δ DL -12% YoY · 520k Q1/26 vs 590k Q1/25</div>
+        <div class="chart-wrap tall"><canvas id="id_traj_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">ID Adr — Total Market Rev USD monthly <span class="metric-tag rev">Rev</span></div>
+        <div class="chart-subtitle">Δ Rev +22% YoY · 26k USD Q1/26 vs 22k USD Q1/25</div>
+        <div class="chart-wrap tall"><canvas id="id_traj_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">ID Adr — Mazii Financial Health trajectory <span class="badge fin">Me/Re + Net Profit</span></h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">ID Adr — Mazii Net Profit (M VND) monthly <span class="metric-tag fin">Net Profit</span></div>
+        <div class="chart-subtitle">Q1/26 trung bình 12M/month · Q1/25 17M/month</div>
+        <div class="chart-wrap tall"><canvas id="id_netprofit"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">ID Adr — Mazii Me/Re_NoAdmob % monthly <span class="metric-tag fin">Me/Re</span></div>
+        <div class="chart-subtitle">2025 fluctuate 33-107% · Q1/26 42-92% (tăng so 2025 H2)</div>
+        <div class="chart-wrap tall"><canvas id="id_mere"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">ID Adr — Mazii vs Market Δ Q1 YoY</h2>
+    <div class="chart-card">
+      <div class="chart-title">ID Adr — Mazii vs Market <span class="metric-tag both">DL + Rev</span></div>
+      <div class="chart-wrap"><canvas id="id_adr_compare"></canvas></div>
+    </div>
+
+    <h2 class="h-section">ID Adr — Share trajectory 15 tháng</h2>
+    <div class="chart-grid-2">
+      <div class="chart-card">
+        <div class="chart-title">ID Adr — Mazii Download share % <span class="metric-tag dl">DL share</span></div>
+        <div class="chart-wrap"><canvas id="id_share_dl"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">ID Adr — Mazii Revenue share % <span class="metric-tag rev">Rev share</span></div>
+        <div class="chart-wrap"><canvas id="id_share_rev"></canvas></div>
+      </div>
+    </div>
+
+    <h2 class="h-section">ID Adr — Top 5 Competitors + Mazii + Others (share %)</h2>
+    <div class="tbl-wrap">
+      <table id="id_adr_table"></table>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">ID Adr — Total Q1/26: 519,776 DL · 26,485 USD Rev · 31 apps trong "Others"</div>
+    </div>
+
+    <div class="note-block">
+      <p><strong>Methodology:</strong> Q1/2026 (T1-T3, 90d) vs Q1/2025. Mazii from BM, Competitors from Sensor Tower, MOJi ecosystem gộp 5 publishers. Re_NoAdmob = IAP+Mobile+Web. Transfer = IAP+Mobile. LTV proxy = Transfer/User. Net Profit = Re_NoAdmob − ME Tổng. VND → USD rate 25,000 (chỉ cho share calc).</p>
+      <p><strong>Others column:</strong> Tổng các competitor không nằm trong Top 5 (24-40 apps per segment). Mazii + Top 5 + Others = 100% per segment.</p>
+      <p><strong>ID iOS bỏ qua:</strong> Q1/26 toàn segment ~51k DL, Bunpo ~12k DL (#1), Mazii ~11k (#3). % YoY ở base nhỏ không stable.</p>
+      <p><strong>Data files:</strong> <code>Raw Data/_filtered/market_intel_prep/</code> · báo cáo MD: <code>Reports/Business/global/2026/05/global_business_all_20260511_market-intel_Q1-2026YoY.md</code></p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('tab-' + t.dataset.tab).classList.add('active');
+}));
+
+const months = ['25-01','25-02','25-03','25-04','25-05','25-06','25-07','25-08','25-09','25-10','25-11','25-12','26-01','26-02','26-03'];
+
+// === DATA: monthly absolute total market (DL + Rev USD) ===
+const totalAbs = {
+  VN_iOS: { dl: [17779,26705,30457,30022,35702,22967,26213,21008,28964,23642,23328,22556,21174,14152,26555], rev: [6536,10057,13009,10428,12882,9996,8354,10935,11009,10892,10581,10173,13085,10755,12807] },
+  VN_Adr: { dl: [28357,33086,36241,32924,50770,49614,43724,33325,29995,28650,25107,24329,26875,25092,28031], rev: [1729,2784,3634,3065,3265,2879,2187,3337,3905,3209,3607,3361,3514,3683,3026] },
+  JP_iOS: { dl: [36369,41724,51535,46910,48410,52632,44891,43169,50280,48626,49453,43027,51019,47688,48205], rev: [38002,46769,52875,51494,55705,54245,47379,48100,52495,49150,48169,46736,51459,44012,42379] },
+  JP_Adr: { dl: [42894,43794,44316,46959,50635,53957,45096,43250,47539,45047,43049,32078,44083,39734,35178], rev: [13940,15083,18483,19205,19515,19917,16969,17205,17537,15671,16437,17471,16737,15787,11640] },
+  TW_iOS: { dl: [30050,31974,33669,27295,23505,23469,23991,26459,31044,26733,25695,25881,25399,23157,33457], rev: [25835,30779,31383,27079,29047,29437,28065,30619,32727,32986,32242,31218,27705,25979,33889] },
+  TW_Adr: { dl: [22651,24361,26210,21582,22074,21364,20817,18580,19267,21197,22169,21717,22782,22776,25685], rev: [11393,12051,13326,12842,11341,12378,12846,13225,13797,12902,12908,14364,13954,12313,11775] },
+  ID_Adr: { dl: [186214,182582,221144,225207,212723,195869,183512,165530,182516,161980,140015,135719,201187,179230,139359], rev: [5773,6639,9339,8591,8514,9043,8340,8358,7956,7742,7941,8043,9162,9263,8060] }
+};
+
+// === DATA: Mazii Net Profit + Me/Re monthly ===
+const maziiFin = {
+  VN_iOS: { np: [44.9,106.0,133.1,91.0,58.6,106.9,102.3,136.5,152.7,127.4,136.3,129.3,151.2,142.7,161.2], mere: [23.2,12.0,27.8,40.3,70.9,30.2,11.3,12.5,15.8,24.3,21.2,13.1,23.1,11.4,11.4] },
+  VN_Adr: { np: [29.0,42.8,46.1,10.4,-87.2,7.1,40.9,59.3,71.0,52.4,62.3,65.1,37.4,65.7,55.2], mere: [28.0,26.5,43.8,85.7,210.6,89.3,18.8,22.7,23.2,31.8,29.3,15.1,54.9,18.3,23.1] },
+  JP_iOS: { np: [111.7,311.6,367.5,446.5,516.2,444.6,278.6,335.3,350.3,257.3,229.4,249.2,314.2,216.8,236.6], mere: [42.3,14.8,25.9,10.4,10.6,15.7,23.6,12.5,15.8,21.8,24.6,21.4,18.2,20.5,19.6] },
+  JP_Adr: { np: [25.8,63.6,15.4,90.4,99.3,70.2,11.2,69.7,83.8,40.2,32.6,69.6,31.7,25.8,27.1], mere: [65.5,40.5,89.7,39.7,41.6,55.8,89.9,46.9,39.3,62.3,67.4,35.3,59.4,67.1,67.9] },
+  TW_iOS: { np: [53.2,70.8,43.9,43.5,40.1,57.0,39.3,57.4,30.0,39.8,36.5,66.8,29.7,38.7,30.9], mere: [50.1,46.7,65.9,61.4,53.9,33.7,42.9,25.7,64.7,53.3,54.2,32.8,49.5,40.3,57.6] },
+  TW_Adr: { np: [14.0,21.8,2.0,17.8,13.2,8.9,16.0,31.8,23.6,19.0,0.8,21.1,8.9,0.5,15.5], mere: [72.4,66.0,96.1,65.8,74.1,78.6,72.7,40.7,61.3,64.9,97.9,54.3,73.8,98.6,64.1] },
+  ID_Adr: { np: [-1.6,20.5,32.0,23.1,1.1,28.6,19.4,32.3,26.8,33.5,33.7,23.5,26.4,4.9,4.7], mere: [107.4,45.3,44.6,59.3,98.1,55.7,56.6,37.5,50.8,34.9,33.4,38.4,42.0,85.1,91.7] }
+};
+
+// === DATA: Mazii share monthly ===
+const shareDL = {
+  VN_Adr: [36.4,39.2,37.9,38.0,30.1,29.2,34.3,39.7,40.5,42.1,41.5,41.7,40.4,35.8,40.4],
+  VN_iOS: [74.2,63.7,65.6,59.3,52.5,68.7,63.1,73.5,52.8,63.4,57.2,55.6,65.4,67.5,57.0],
+  JP_Adr: [45.5,43.3,45.3,45.8,41.6,39.7,42.9,43.8,41.6,41.0,35.2,32.0,39.7,38.6,39.1],
+  JP_iOS: [32.9,30.0,41.9,26.1,26.4,23.8,24.5,25.0,24.5,26.7,24.8,26.6,29.1,24.1,24.3],
+  TW_Adr: [39.3,38.1,32.7,34.0,33.5,30.0,30.0,32.0,35.1,30.8,23.1,21.1,22.4,26.5,22.9],
+  TW_iOS: [29.5,28.2,25.1,29.7,24.4,16.6,13.6,15.8,19.2,19.2,17.5,16.6,15.9,15.0,14.6],
+  ID_Adr: [22.7,23.5,22.1,26.1,25.0,25.4,24.0,23.5,23.0,23.7,23.7,22.2,17.2,17.0,20.8]
+};
+const shareRev = {
+  VN_Adr: [93.2,83.7,90.2,95.3,96.6,92.4,92.2,91.9,94.8,95.8,97.8,91.3,94.4,87.3,94.9],
+  VN_iOS: [35.8,47.9,56.7,58.5,62.5,61.3,55.2,57.0,65.9,61.8,65.4,58.5,60.1,59.9,56.8],
+  JP_Adr: [21.4,28.4,32.1,31.2,34.9,31.9,26.2,30.5,31.5,27.2,24.3,24.6,18.7,19.9,29.1],
+  JP_iOS: [20.4,31.3,37.5,38.7,41.4,38.9,30.8,31.9,31.7,26.8,25.3,27.1,29.9,24.8,27.8],
+  TW_Adr: [17.8,21.3,15.5,16.3,17.9,13.4,18.2,16.2,17.7,16.8,11.8,12.9,9.7,11.1,14.7],
+  TW_iOS: [16.5,17.3,16.4,16.6,12.0,11.7,9.8,10.1,10.4,10.3,9.9,12.7,8.5,10.0,8.6],
+  ID_Adr: [15.1,22.6,24.8,26.5,26.7,28.5,21.4,24.7,27.4,26.6,25.5,19.0,19.9,14.1,28.1]
+};
+
+// === Q1 YoY data per segment ===
+const yoyData = {
+  VN_iOS: { mazii_dl: -23.2, market_dl: -5.7, mazii_rev: 48.5, market_rev: 23.8 },
+  VN_Adr: { mazii_dl: -15.9, market_dl: -19.5, mazii_rev: 30.3, market_rev: 25.5 },
+  JP_iOS: { mazii_dl: -17.5, market_dl: 30.3, mazii_rev: -9.9, market_rev: 0.1 },
+  JP_Adr: { mazii_dl: -20.4, market_dl: -0.1, mazii_rev: -26.9, market_rev: -7.0 },
+  TW_iOS: { mazii_dl: -52.9, market_dl: 0.3, mazii_rev: -46.6, market_rev: -0.5 },
+  TW_Adr: { mazii_dl: -36.3, market_dl: 16.6, mazii_rev: -33.3, market_rev: 3.5 },
+  ID_Adr: { mazii_dl: -29.9, market_dl: -6.6, mazii_rev: 15.0, market_rev: 21.8 }
+};
+
+// === Top 5 + Mazii + Others share data [Entity, DL_25, DL_26, Rev_25, Rev_26] ===
+// Others row computed from totals
+const top5shareWithOthers = {
+  vn_ios: { entities: [
+    ['Mazii', 66.97, 62.27, 49.10, 58.89],
+    ['Migii', 8.15, 8.93, 4.98, 4.80],
+    ['HeyJapan', 7.47, 6.94, 2.26, 2.01],
+    ['Todaii', 3.43, 4.96, 5.82, 5.69],
+    ['MochiKanji', 4.61, 3.98, 5.95, 4.65],
+    ['JKanji Study', 2.23, 2.57, 1.83, 1.26],
+    ['Others (36 apps)', 7.14, 10.35, 30.06, 22.70]
+  ]},
+  vn_adr: { entities: [
+    ['Mazii', 37.91, 38.95, 88.61, 92.00],
+    ['HeyJapan', 24.30, 17.91, 1.11, 0.27],
+    ['Migii', 9.26, 12.54, 2.87, 0.12],
+    ['YuSpeak', 5.24, 7.62, 0.46, 0.32],
+    ['Todaii', 6.04, 5.43, 1.14, 0.45],
+    ['Bunpo', 0.22, 3.81, 1.46, 5.64],
+    ['Others (24 apps)', 17.03, 13.75, 4.35, 1.21]
+  ]},
+  jp_ios: { entities: [
+    ['Mazii', 35.54, 25.89, 30.66, 27.60],
+    ['Migii', 8.78, 11.49, 8.04, 10.44],
+    ['漢字検索', 11.61, 8.27, 0.42, 0.33],
+    ['Todaii', 8.51, 7.74, 8.76, 8.22],
+    ['MOJi (ecosystem)', 6.06, 7.05, 21.49, 18.83],
+    ['Bunpo', 3.96, 6.64, 5.63, 9.58],
+    ['Others (40 apps)', 25.54, 32.93, 25.00, 25.00]
+  ]},
+  jp_adr: { entities: [
+    ['Mazii', 44.70, 39.17, 27.77, 21.83],
+    ['Migii', 7.82, 8.89, 9.24, 8.83],
+    ['Bunpo', 4.10, 8.73, 8.24, 15.42],
+    ['Todaii', 5.93, 8.39, 6.23, 7.54],
+    ['漢字検索', 3.61, 3.91, 0.19, 0.43],
+    ['たのしいひらがな', 5.94, 3.83, 2.64, 2.70],
+    ['Others (32 apps)', 27.90, 27.08, 45.69, 43.25]
+  ]},
+  tw_ios: { entities: [
+    ['Mazii', 27.51, 15.12, 16.73, 8.98],
+    ['MARU', 25.41, 29.28, 14.98, 17.97],
+    ['MOJi (ecosystem)', 15.67, 19.56, 21.27, 20.66],
+    ['Todaii', 11.83, 10.78, 16.90, 19.38],
+    ['HeyJapan', 9.44, 9.76, 7.18, 8.23],
+    ['Migii', 3.24, 7.91, 5.34, 11.25],
+    ['Others (33 apps)', 6.91, 7.59, 17.60, 13.53]
+  ]},
+  tw_adr: { entities: [
+    ['Mazii', 36.51, 23.90, 18.10, 11.67],
+    ['HeyJapan', 30.47, 31.73, 28.32, 27.49],
+    ['Todaii', 9.82, 14.21, 10.94, 14.60],
+    ['Migii', 6.45, 9.70, 11.04, 12.08],
+    ['MOJi (ecosystem)', 4.95, 8.01, 9.96, 10.51],
+    ['學學日文', 2.55, 3.12, 1.89, 1.85],
+    ['Others (30 apps)', 9.24, 9.32, 19.75, 21.79]
+  ]},
+  id_adr: { entities: [
+    ['Mazii', 22.73, 18.10, 21.56, 20.36],
+    ['Bunpo', 2.70, 21.36, 15.00, 31.26],
+    ['Migii', 10.38, 16.99, 8.73, 5.93],
+    ['HeyJapan', 15.42, 10.85, 8.28, 7.81],
+    ['Hirakana', 6.24, 6.45, 0.15, 0.11],
+    ['LJ Beginners', 10.52, 5.69, 0.49, 0.25],
+    ['Others (31 apps)', 32.01, 20.58, 45.79, 34.28]
+  ]}
+};
+
+const C = { mazii: '#C084FC', dl: '#60A5FA', rev: '#4ADE80', red: '#F87171', green: '#4ADE80', gray: '#64748B', purple: '#C084FC', yellow: '#FBBF24', orange: '#FB923C' };
+
+function fmtNum(v) { return v >= 1000 ? (v/1000).toFixed(1) + 'k' : v.toFixed(0); }
+
+function lineChart(canvasId, datasets, yFmt) {
+  new Chart(document.getElementById(canvasId).getContext('2d'), {
+    type: 'line',
+    data: { labels: months, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94A3B8', font: { size: 11 }, usePointStyle: true } }, tooltip: { mode: 'index', intersect: false } },
+      scales: {
+        x: { ticks: { color: '#64748B', font: { size: 10 } }, grid: { color: 'rgba(71,85,105,0.2)' } },
+        y: { ticks: { color: '#94A3B8', callback: yFmt }, grid: { color: 'rgba(71,85,105,0.2)' } }
+      },
+      interaction: { mode: 'index', intersect: false }
+    }
+  });
+}
+
+function compareDLRev(canvasId, segKey) {
+  const d = yoyData[segKey];
+  new Chart(document.getElementById(canvasId).getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Mazii', 'Market'],
+      datasets: [
+        { label: 'Δ Downloads', data: [d.mazii_dl, d.market_dl], backgroundColor: C.dl, borderRadius: 6, barPercentage: 0.7 },
+        { label: 'Δ Revenue', data: [d.mazii_rev, d.market_rev], backgroundColor: C.rev, borderRadius: 6, barPercentage: 0.7 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: '#94A3B8', font: { size: 12 } } }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + (ctx.raw>0?'+':'') + ctx.raw + '%' } } },
+      scales: {
+        x: { ticks: { color: '#F1F5F9', font: { size: 13, weight: 700 } }, grid: { display: false } },
+        y: { ticks: { color: '#94A3B8', callback: v => v + '%' }, grid: { color: 'rgba(71,85,105,0.2)' } }
+      }
+    }
+  });
+}
+
+function shareTable(tableId, rows, segLabel) {
+  // rows: [Entity, DL_25, DL_26, Rev_25, Rev_26]
+  // Last row = Others
+  let html = '<thead><tr><th>Entity</th><th>DL share Q1/25</th><th>DL share Q1/26</th><th>Δ DL ppt</th><th>Rev share Q1/25</th><th>Rev share Q1/26</th><th>Δ Rev ppt</th></tr></thead><tbody>';
+  rows.forEach((r, i) => {
+    const isMazii = r[0] === 'Mazii';
+    const isOthers = r[0].startsWith('Others');
+    const dDL = (r[2] - r[1]); const dRev = (r[4] - r[3]);
+    const cls = isMazii ? 'mazii-row' : (isOthers ? 'others-row' : '');
+    const dDLcls = dDL > 0.5 ? 'pos' : (dDL < -0.5 ? 'neg' : '');
+    const dRevcls = dRev > 0.5 ? 'pos' : (dRev < -0.5 ? 'neg' : '');
+    html += `<tr class="${cls}"><td>${r[0]}</td><td class="num">${r[1].toFixed(2)}%</td><td class="num">${r[2].toFixed(2)}%</td><td class="num ${dDLcls}">${dDL>0?'+':''}${dDL.toFixed(2)}</td><td class="num">${r[3].toFixed(2)}%</td><td class="num">${r[4].toFixed(2)}%</td><td class="num ${dRevcls}">${dRev>0?'+':''}${dRev.toFixed(2)}</td></tr>`;
+  });
+  html += '</tbody>';
+  document.getElementById(tableId).innerHTML = html;
+}
+
+// ============ OVERVIEW: Gap analysis (Mazii vs Market ppt) ============
+const gapSegments = ['VN_iOS','VN_Adr','JP_iOS','JP_Adr','TW_iOS','TW_Adr','ID_Adr'];
+const gapData = {
+  dl: [-17.5, +3.6, -47.8, -20.3, -53.2, -52.9, -23.3],
+  rev: [+24.7, +4.8, -10.0, -19.9, -46.1, -36.8, -6.8]
+};
+
+function gapPptChart(canvasId, dataArr, label) {
+  new Chart(document.getElementById(canvasId).getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: gapSegments.map(s => s.replace('_',' ')),
+      datasets: [{
+        label: label,
+        data: dataArr,
+        backgroundColor: dataArr.map(v => v > 0 ? C.green : (v < -30 ? '#DC2626' : C.red)),
+        borderRadius: 6,
+        barPercentage: 0.65
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => (ctx.raw>0?'+':'') + ctx.raw + ' ppt' } } },
+      scales: {
+        x: { ticks: { color: '#94A3B8', font: { size: 11, weight: 600 } }, grid: { display: false } },
+        y: { ticks: { color: '#94A3B8', callback: v => (v>0?'+':'') + v + ' ppt' }, grid: { color: 'rgba(71,85,105,0.2)' } }
+      }
+    }
+  });
+}
+gapPptChart('ov_gap_dl_ppt', gapData.dl, 'Δ DL gap (Mazii − Market) ppt');
+gapPptChart('ov_gap_rev_ppt', gapData.rev, 'Δ Rev gap (Mazii − Market) ppt');
+
+// ============ OVERVIEW: ME correlation chart ============
+new Chart(document.getElementById('ov_me_corr').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: ['TW iOS','TW Adr','JP iOS','JP Adr','VN iOS','VN Adr','ID Adr'],
+    datasets: [
+      { label: 'Δ ME (UA spend)', data: [-51.4, -33.0, -30.5, -30.5, +6.6, +22.9, +49.1], backgroundColor: C.purple, borderRadius: 4, barPercentage: 0.3 },
+      { label: 'Δ Downloads', data: [-52.9, -36.3, -17.5, -20.4, -23.2, -15.9, -29.9], backgroundColor: C.dl, borderRadius: 4, barPercentage: 0.3 },
+      { label: 'Δ Revenue', data: [-46.6, -33.3, -9.9, -26.9, +48.5, +30.3, +15.0], backgroundColor: C.green, borderRadius: 4, barPercentage: 0.3 }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#94A3B8' } }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + (ctx.raw>0?'+':'') + ctx.raw + '%' } } },
+    scales: {
+      x: { ticks: { color: '#94A3B8', font: { size: 11, weight: 600 } }, grid: { display: false } },
+      y: { ticks: { color: '#94A3B8', callback: v => (v>0?'+':'') + v + '%' }, grid: { color: 'rgba(71,85,105,0.2)' } }
+    }
+  }
+});
+
+// ============ OVERVIEW: Market size absolute Q1/26 + trajectory ============
+const segLabels = ['ID Adr','JP iOS','JP Adr','TW iOS','TW Adr','VN iOS','VN Adr'];
+const segKeys = ['ID_Adr','JP_iOS','JP_Adr','TW_iOS','TW_Adr','VN_iOS','VN_Adr'];
+const q1Tot = { dl_25: {VN_iOS:74941, VN_Adr:97684, JP_iOS:129628, JP_Adr:131004, TW_iOS:95693, TW_Adr:73222, ID_Adr:589940},
+  dl_26: {VN_iOS:61881, VN_Adr:79998, JP_iOS:146912, JP_Adr:118995, TW_iOS:82013, TW_Adr:71243, ID_Adr:519776},
+  rev_25: {VN_iOS:29601, VN_Adr:8147, JP_iOS:137645, JP_Adr:47506, TW_iOS:87996, TW_Adr:36769, ID_Adr:21751},
+  rev_26: {VN_iOS:36647, VN_Adr:10223, JP_iOS:137850, JP_Adr:44164, TW_iOS:87572, TW_Adr:38041, ID_Adr:26485} };
+
+new Chart(document.getElementById('ov_market_dl_abs').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: segLabels,
+    datasets: [
+      { label: 'Q1/2025 Total DL', data: segKeys.map(k => q1Tot.dl_25[k]), backgroundColor: '#475569', borderRadius: 6, barPercentage: 0.7 },
+      { label: 'Q1/2026 Total DL', data: segKeys.map(k => q1Tot.dl_26[k]), backgroundColor: C.dl, borderRadius: 6, barPercentage: 0.7 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94A3B8' } }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toLocaleString() + ' DL' } } }, scales: { x: { ticks: { color: '#94A3B8' }, grid: { display: false } }, y: { ticks: { color: '#94A3B8', callback: v => fmtNum(v) }, grid: { color: 'rgba(71,85,105,0.2)' } } } }
+});
+
+new Chart(document.getElementById('ov_market_rev_abs').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: segLabels,
+    datasets: [
+      { label: 'Q1/2025 Total Rev USD', data: segKeys.map(k => q1Tot.rev_25[k]), backgroundColor: '#475569', borderRadius: 6, barPercentage: 0.7 },
+      { label: 'Q1/2026 Total Rev USD', data: segKeys.map(k => q1Tot.rev_26[k]), backgroundColor: C.rev, borderRadius: 6, barPercentage: 0.7 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#94A3B8' } }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.raw.toLocaleString() } } }, scales: { x: { ticks: { color: '#94A3B8' }, grid: { display: false } }, y: { ticks: { color: '#94A3B8', callback: v => '$' + fmtNum(v) }, grid: { color: 'rgba(71,85,105,0.2)' } } } }
+});
+
+// Overview trajectory: all 7 segments DL + Rev
+const palette = { ID_Adr: '#FB923C', JP_iOS: '#60A5FA', JP_Adr: '#4F8DCC', TW_iOS: '#4ADE80', TW_Adr: '#16A34A', VN_iOS: '#C084FC', VN_Adr: '#A855F7' };
+
+lineChart('ov_traj_dl',
+  Object.entries(totalAbs).map(([k,v]) => ({ label: k.replace('_',' '), data: v.dl, borderColor: palette[k], backgroundColor: 'transparent', tension: 0.25, borderWidth: 2, pointRadius: 2 })),
+  v => fmtNum(v)
+);
+lineChart('ov_traj_rev',
+  Object.entries(totalAbs).map(([k,v]) => ({ label: k.replace('_',' '), data: v.rev, borderColor: palette[k], backgroundColor: 'transparent', tension: 0.25, borderWidth: 2, pointRadius: 2 })),
+  v => '$' + fmtNum(v)
+);
+
+// ============ PER MARKET TABS ============
+function plotMarketTab(mkt, platforms) {
+  // platforms: array of 'iOS'/'Adr'
+  // trajectory DL + Rev (combined per market)
+  lineChart(mkt.toLowerCase()+'_traj_dl',
+    platforms.map(p => ({ label: mkt+' '+p, data: totalAbs[mkt+'_'+p].dl, borderColor: p==='iOS'?C.dl:C.green, backgroundColor: 'transparent', tension: 0.25, borderWidth: 2.5, pointRadius: 3, borderDash: p==='iOS'?[6,4]:[] })),
+    v => fmtNum(v)
+  );
+  lineChart(mkt.toLowerCase()+'_traj_rev',
+    platforms.map(p => ({ label: mkt+' '+p, data: totalAbs[mkt+'_'+p].rev, borderColor: p==='iOS'?C.dl:C.green, backgroundColor: 'transparent', tension: 0.25, borderWidth: 2.5, pointRadius: 3, borderDash: p==='iOS'?[6,4]:[] })),
+    v => '$' + fmtNum(v)
+  );
+  // financial
+  lineChart(mkt.toLowerCase()+'_netprofit',
+    platforms.map(p => ({ label: mkt+' '+p+' Net Profit', data: maziiFin[mkt+'_'+p].np, borderColor: p==='iOS'?C.dl:C.green, backgroundColor: 'transparent', tension: 0.25, borderWidth: 2.5, pointRadius: 3, borderDash: p==='iOS'?[6,4]:[] })),
+    v => v + 'M'
+  );
+  lineChart(mkt.toLowerCase()+'_mere',
+    platforms.map(p => ({ label: mkt+' '+p+' Me/Re', data: maziiFin[mkt+'_'+p].mere, borderColor: p==='iOS'?C.dl:C.green, backgroundColor: 'transparent', tension: 0.25, borderWidth: 2.5, pointRadius: 3, borderDash: p==='iOS'?[6,4]:[] })),
+    v => v + '%'
+  );
+  // share trajectory
+  lineChart(mkt.toLowerCase()+'_share_dl',
+    platforms.map(p => ({ label: mkt+' '+p, data: shareDL[mkt+'_'+p], borderColor: p==='iOS'?C.dl:C.green, backgroundColor: 'transparent', tension: 0.3, borderWidth: 2.5, pointRadius: 3, borderDash: p==='iOS'?[6,4]:[] })),
+    v => v + '%'
+  );
+  lineChart(mkt.toLowerCase()+'_share_rev',
+    platforms.map(p => ({ label: mkt+' '+p, data: shareRev[mkt+'_'+p], borderColor: p==='iOS'?C.dl:C.green, backgroundColor: 'transparent', tension: 0.3, borderWidth: 2.5, pointRadius: 3, borderDash: p==='iOS'?[6,4]:[] })),
+    v => v + '%'
+  );
+  // compare bars + share tables
+  platforms.forEach(p => {
+    const seg = (mkt+'_'+p).toLowerCase();
+    compareDLRev(seg + '_compare', mkt + '_' + p);
+    shareTable(seg + '_table', top5shareWithOthers[seg].entities, mkt + ' ' + p);
+  });
+}
+
+plotMarketTab('VN', ['iOS','Adr']);
+plotMarketTab('JP', ['iOS','Adr']);
+plotMarketTab('TW', ['iOS','Adr']);
+plotMarketTab('ID', ['Adr']);
+</script>
+</body>
+</html>

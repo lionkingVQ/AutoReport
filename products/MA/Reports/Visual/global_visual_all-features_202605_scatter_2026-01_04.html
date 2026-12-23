@@ -1,0 +1,1750 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>All Features — 4-Quadrant Map · Mazii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#0C0C0D; --raise:#121214; --hair:#27272A; --hair-2:#1F1F22;
+  --text:#EDEDED; --text-sec:#A0A0A0; --text-tri:#6B6B70;
+  --primary:#4D9BFF;
+  --ai:#FFB700;
+  --free:#9CA3AF;
+}
+*{box-sizing:border-box; margin:0; padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Montserrat', system-ui, sans-serif;
+  font-weight:400; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh; padding:48px 32px;
+}
+.container{max-width:1600px; margin:0 auto}
+.eyebrow{
+  font-family:'Geist Mono', monospace; font-size:11px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.12em; text-transform:uppercase;
+  margin-bottom:16px;
+}
+.title{
+  font-size:clamp(36px, 4.5vw, 56px); font-weight:700; line-height:1.05;
+  letter-spacing:-.03em; color:#FAFAFA; margin-bottom:16px; max-width:1100px;
+}
+.lead{
+  font-size:18px; line-height:1.55; color:var(--text-sec);
+  max-width:760px; margin-bottom:24px;
+}
+
+.threshold-note{
+  display:flex; gap:24px; flex-wrap:wrap; padding:16px 0;
+  border-top:1px solid var(--hair); border-bottom:1px solid var(--hair);
+  margin-bottom:24px;
+}
+
+/* Tab navigation */
+.tabs{
+  display:flex; gap:0; border-bottom:1px solid var(--hair); margin-bottom:32px;
+}
+.tab-btn{
+  font-family:'Montserrat', sans-serif; font-size:14px; font-weight:600;
+  padding:14px 24px; border:none; background:transparent;
+  color:var(--text-sec); cursor:pointer;
+  border-bottom:2px solid transparent;
+  margin-bottom:-1px; transition:all .2s ease;
+  letter-spacing:-.01em;
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--primary); border-bottom-color:var(--primary)}
+.tab-btn .count{
+  font-family:'Geist Mono', monospace; font-size:11px; font-weight:500;
+  color:var(--text-tri); margin-left:6px; letter-spacing:.04em;
+}
+.tab-btn.active .count{color:var(--primary)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* Single chart panel */
+.single-chart-wrap{
+  position:relative; background:var(--raise); border:1px solid var(--hair);
+  border-radius:8px; padding:32px;
+}
+.single-chart-canvas{position:relative; width:100%; height:720px}
+
+.filter-bar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px}
+.filter-btn{
+  font-family:'Geist Mono', monospace; font-size:11px; font-weight:500;
+  letter-spacing:.04em; text-transform:uppercase;
+  padding:8px 14px; border:1px solid var(--hair); border-radius:3px;
+  background:transparent; color:var(--text-sec); cursor:pointer;
+  transition:all .2s ease;
+}
+.filter-btn:hover{color:var(--text); border-color:var(--text-tri)}
+.filter-btn.active{background:rgba(77,155,255,.1); border-color:var(--primary); color:var(--primary)}
+
+.quadrant-label-overlay{
+  position:absolute; font-family:'Geist Mono',monospace; font-size:10px;
+  color:var(--text-tri); letter-spacing:.08em; text-transform:uppercase;
+  pointer-events:none; padding:6px 10px; background:rgba(12,12,13,.7);
+  border-radius:3px; backdrop-filter:blur(8px); z-index:5;
+}
+.qtl-overlay{top:56px; left:64px}
+.qtr-overlay{top:56px; right:48px}
+.qbl-overlay{bottom:72px; left:64px}
+.qbr-overlay{bottom:72px; right:48px}
+
+/* Compare view */
+.compare-controls{
+  display:flex; gap:24px; flex-wrap:wrap; align-items:center;
+  padding:16px 20px; background:var(--raise); border:1px solid var(--hair);
+  border-radius:6px; margin-bottom:24px;
+}
+.compare-selector, .compare-mode, .compare-filter{
+  display:flex; gap:8px; align-items:center;
+}
+.compare-selector label, .compare-mode label, .compare-filter label{
+  font-family:'Geist Mono', monospace; font-size:11px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.04em; text-transform:uppercase;
+}
+.compare-selector select{
+  font-family:'Montserrat', sans-serif; font-size:13px; font-weight:500;
+  padding:8px 12px; border:1px solid var(--hair); border-radius:3px;
+  background:#0C0C0D; color:var(--text); cursor:pointer; min-width:160px;
+}
+.compare-selector select:focus{outline:none; border-color:var(--primary)}
+.mode-btn, .cmp-filter-btn{
+  font-family:'Geist Mono', monospace; font-size:11px; font-weight:500;
+  letter-spacing:.04em; text-transform:uppercase;
+  padding:7px 12px; border:1px solid var(--hair); border-radius:3px;
+  background:transparent; color:var(--text-sec); cursor:pointer;
+  transition:all .2s ease;
+}
+.mode-btn:hover, .cmp-filter-btn:hover{color:var(--text); border-color:var(--text-tri)}
+.mode-btn.active, .cmp-filter-btn.active{
+  background:rgba(77,155,255,.1); border-color:var(--primary); color:var(--primary);
+}
+
+.compare-side{
+  display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:32px;
+}
+@media (max-width:1100px){.compare-side{grid-template-columns:1fr}}
+
+.compare-panel{
+  background:var(--raise); border:1px solid var(--hair); border-radius:8px;
+  overflow:hidden;
+}
+.compare-title{
+  padding:16px 20px; border-bottom:1px solid var(--hair-2);
+  font-size:18px; font-weight:700; color:#FAFAFA; letter-spacing:-.01em;
+}
+.compare-title span{display:inline-block; margin-right:8px}
+
+.overlay-legend{
+  display:flex; gap:24px; flex-wrap:wrap; margin-top:16px;
+  padding:14px 20px; background:var(--raise); border:1px solid var(--hair); border-radius:6px;
+}
+.overlay-legend-item{
+  display:flex; align-items:center; gap:10px;
+  font-family:'Geist Mono', monospace; font-size:12px;
+  color:var(--text-sec);
+}
+.overlay-legend-shape{
+  width:14px; height:14px; display:inline-block;
+}
+.overlay-legend-shape.a{background:rgba(77,155,255,.6); border:1.5px solid #4D9BFF; border-radius:50%}
+.overlay-legend-shape.b{
+  width:0; height:0; background:transparent;
+  border-left:8px solid transparent; border-right:8px solid transparent;
+  border-bottom:14px solid rgba(255,183,0,.6);
+}
+
+.compare-delta-section{margin-top:48px}
+.delta-title{font-size:22px; font-weight:700; color:#FAFAFA; margin-bottom:6px; letter-spacing:-.02em}
+.delta-sub{font-family:'Geist Mono', monospace; font-size:11px; color:var(--text-tri); margin-bottom:20px; letter-spacing:.04em}
+.delta-arrow.up{color:var(--pos)}
+.delta-arrow.down{color:var(--neg)}
+
+/* Page footer with metadata */
+.page-footer{
+  margin-top:64px; padding:32px 0 24px;
+  border-top:1px solid var(--hair);
+}
+.page-footer-dl{
+  display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+  gap:24px; margin-bottom:24px;
+}
+.page-footer-dl dt{
+  font-family:'Geist Mono', monospace; font-size:10px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.08em; text-transform:uppercase;
+  margin-bottom:6px;
+}
+.page-footer-dl dd{
+  font-size:13px; color:var(--text-sec); line-height:1.45;
+}
+.page-footer-dl dd strong{color:var(--text); font-weight:500}
+.page-footer-end{
+  font-family:'Geist Mono', monospace; font-size:11px; color:var(--text-tri);
+  letter-spacing:.06em; padding-top:20px; border-top:1px solid var(--hair-2);
+}
+.threshold-item{
+  font-family:'Geist Mono', monospace; font-size:12px; font-weight:500;
+  color:var(--text-sec); letter-spacing:.02em;
+}
+.threshold-item strong{color:var(--text)}
+.threshold-item .dot{
+  display:inline-block; width:10px; height:10px; border-radius:50%;
+  margin-right:6px; vertical-align:middle;
+}
+.dot.free{background:var(--free)}
+.dot.premium{background:var(--primary)}
+.dot.ai{background:var(--ai)}
+
+.quadrants{
+  display:grid; grid-template-columns:repeat(2, 1fr); gap:20px;
+  margin-bottom:48px;
+}
+@media (max-width:1100px){.quadrants{grid-template-columns:1fr}}
+
+.quad{
+  background:var(--raise); border:1px solid var(--hair); border-radius:8px;
+  padding:24px; display:flex; flex-direction:column;
+}
+.quad-header{
+  display:flex; align-items:baseline; justify-content:space-between;
+  margin-bottom:6px; gap:12px;
+}
+.quad-tag{
+  font-family:'Geist Mono', monospace; font-size:10px; font-weight:600;
+  color:var(--primary); letter-spacing:.1em; text-transform:uppercase;
+}
+.quad-count{
+  font-family:'Geist Mono', monospace; font-size:11px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.02em;
+}
+.quad-title{
+  font-size:22px; font-weight:700; color:#FAFAFA; line-height:1.2;
+  letter-spacing:-.02em; margin-bottom:6px;
+}
+.quad-sub{
+  font-family:'Geist Mono', monospace; font-size:11px; color:var(--text-tri);
+  letter-spacing:.02em; margin-bottom:16px;
+}
+.quad-canvas{position:relative; width:100%; height:340px; margin-bottom:16px}
+
+.quad-list{
+  font-size:12px; color:var(--text-sec); line-height:1.55;
+  padding-top:12px; border-top:1px solid var(--hair-2);
+  max-height:140px; overflow-y:auto;
+}
+.quad-list-item{
+  display:flex; align-items:center; gap:8px; padding:4px 0;
+}
+.quad-list-item .name{flex:1; color:var(--text); font-size:12px}
+.quad-list-item .meta{
+  font-family:'Geist Mono', monospace; font-size:10px; color:var(--text-tri);
+  letter-spacing:.02em;
+}
+
+.divider-line{
+  position:absolute; background:var(--hair); pointer-events:none; z-index:1;
+}
+
+.legend-foot{
+  display:flex; gap:24px; flex-wrap:wrap;
+  padding:20px 0; border-top:1px solid var(--hair); margin-top:8px;
+}
+.foot-item{
+  font-family:'Geist Mono', monospace; font-size:11px; color:var(--text-tri);
+  letter-spacing:.02em;
+}
+.foot-item strong{color:var(--text)}
+
+.table-section{margin-top:48px}
+.table-title{
+  font-size:24px; font-weight:700; color:#FAFAFA; margin-bottom:8px;
+  letter-spacing:-.02em;
+}
+.table-sub{
+  font-family:'Geist Mono', monospace; font-size:11px; color:var(--text-tri);
+  letter-spacing:.04em; margin-bottom:24px;
+}
+table.data-table{width:100%; border-collapse:collapse; font-size:13px}
+table.data-table thead th{
+  text-align:left; padding:12px 14px;
+  font-family:'Geist Mono', monospace; font-size:11px; font-weight:500;
+  color:var(--text-tri); letter-spacing:.04em; text-transform:uppercase;
+  border-bottom:1px solid var(--hair);
+  cursor:pointer; user-select:none;
+}
+table.data-table thead th:hover{color:var(--text)}
+table.data-table thead th.sortable::after{content:" ↕"; opacity:.4; font-size:9px}
+table.data-table thead th.sort-asc::after{content:" ↑"; opacity:1; color:var(--primary)}
+table.data-table thead th.sort-desc::after{content:" ↓"; opacity:1; color:var(--primary)}
+table.data-table tbody td{padding:11px 14px; border-bottom:1px solid var(--hair-2); vertical-align:middle}
+table.data-table tbody tr:hover td{background:rgba(255,255,255,.02)}
+.cat-pill{
+  display:inline-block; font-family:'Geist Mono', monospace;
+  font-size:10px; font-weight:600; padding:3px 8px; border-radius:3px;
+  letter-spacing:.04em; text-transform:uppercase;
+}
+.cat-pill.free{background:rgba(156,163,175,.12); color:var(--free); border:1px solid rgba(156,163,175,.3)}
+.cat-pill.premium{background:rgba(77,155,255,.12); color:var(--primary); border:1px solid rgba(77,155,255,.3)}
+.cat-pill.ai{background:rgba(255,183,0,.12); color:var(--ai); border:1px solid rgba(255,183,0,.3)}
+.quad-pill{
+  display:inline-block; font-family:'Geist Mono', monospace; font-size:10px;
+  font-weight:500; padding:2px 6px; border-radius:3px; letter-spacing:.02em;
+  background:rgba(255,255,255,.04); color:var(--text-sec);
+}
+td.num{font-family:'Geist Mono', monospace; font-variant-numeric:tabular-nums; color:var(--text); text-align:right; white-space:nowrap}
+td.feature{font-weight:500; color:#FAFAFA}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="eyebrow">All Features Map · 4-Quadrant View · RU only · 01–04/2026 · DucND — PO</div>
+  <h1 class="title">45 tính năng phân theo 4 chiến lược</h1>
+  <p class="lead">Chia trục X (reach) tại <strong>100,000 RU</strong> và trục Y (frequency) tại <strong>10 events/RU</strong>. Mỗi tính năng nằm vào 1 trong 4 quadrant với strategic implication khác nhau.</p>
+
+  <div class="threshold-note">
+    <div class="threshold-item">Threshold reach: <strong>100k RU</strong></div>
+    <div class="threshold-item">Threshold frequency: <strong>10 events/RU</strong></div>
+    <div class="threshold-item"><span class="dot free"></span>Free (24)</div>
+    <div class="threshold-item"><span class="dot premium"></span>Premium locked (15)</div>
+    <div class="threshold-item"><span class="dot ai"></span>AI locked (6)</div>
+    <div class="threshold-item">Bubble size = RU purchases</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="split">4 ô tách riêng <span class="count">2×2 grid</span></button>
+    <button class="tab-btn" data-tab="combined">Tổng quan all <span class="count">all markets</span></button>
+    <button class="tab-btn" data-tab="market-Japan">🇯🇵 Nhật <span class="count">JP</span></button>
+    <button class="tab-btn" data-tab="market-Vietnam">🇻🇳 Việt Nam <span class="count">VN</span></button>
+    <button class="tab-btn" data-tab="market-Indo">🇮🇩 Indo <span class="count">ID</span></button>
+    <button class="tab-btn" data-tab="market-Taiwan">🇹🇼 Đài Loan <span class="count">TW</span></button>
+    <button class="tab-btn" data-tab="market-US">🇺🇸 US <span class="count">US</span></button>
+    <button class="tab-btn" data-tab="compare">⇄ Compare <span class="count">2 markets</span></button>
+  </div>
+
+  <!-- TAB 1: 4 ô tách riêng -->
+  <div class="tab-panel active" id="panel-split">
+  <div class="quadrants">
+
+    <!-- Q1: Core Anchor -->
+    <div class="quad">
+      <div class="quad-header">
+        <span class="quad-tag" style="color:#31CC66">↗ Core Anchor</span>
+        <span class="quad-count" id="count-core">— features</span>
+      </div>
+      <div class="quad-title">High reach × High frequency</div>
+      <div class="quad-sub">≥ 100k RU · ≥ 10 events/RU · "Cốt lõi product — must-protect"</div>
+      <div class="quad-canvas"><canvas id="q-core"></canvas></div>
+      <div class="quad-list" id="list-core"></div>
+    </div>
+
+    <!-- Q2: Niche Power -->
+    <div class="quad">
+      <div class="quad-header">
+        <span class="quad-tag" style="color:#FFB700">↖ Niche Power</span>
+        <span class="quad-count" id="count-niche">— features</span>
+      </div>
+      <div class="quad-title">Low reach × High frequency</div>
+      <div class="quad-sub">&lt; 100k RU · ≥ 10 events/RU · "Power user feature — opportunity to scale"</div>
+      <div class="quad-canvas"><canvas id="q-niche"></canvas></div>
+      <div class="quad-list" id="list-niche"></div>
+    </div>
+
+    <!-- Q3: Broad-Shallow -->
+    <div class="quad">
+      <div class="quad-header">
+        <span class="quad-tag" style="color:#4D9BFF">↘ Broad-Shallow</span>
+        <span class="quad-count" id="count-broad">— features</span>
+      </div>
+      <div class="quad-title">High reach × Low frequency</div>
+      <div class="quad-sub">≥ 100k RU · &lt; 10 events/RU · "Reach lớn nhưng chưa habit — engagement gap"</div>
+      <div class="quad-canvas"><canvas id="q-broad"></canvas></div>
+      <div class="quad-list" id="list-broad"></div>
+    </div>
+
+    <!-- Q4: Neglected -->
+    <div class="quad">
+      <div class="quad-header">
+        <span class="quad-tag" style="color:#FF6B5E">↙ Neglected</span>
+        <span class="quad-count" id="count-neg">— features</span>
+      </div>
+      <div class="quad-title">Low reach × Low frequency</div>
+      <div class="quad-sub">&lt; 100k RU · &lt; 10 events/RU · "Underutilized — discoverability hoặc kill candidate"</div>
+      <div class="quad-canvas"><canvas id="q-neg"></canvas></div>
+      <div class="quad-list" id="list-neg"></div>
+    </div>
+
+  </div>
+
+  <div class="legend-foot">
+    <div class="foot-item"><strong>Source:</strong> Firebase event tracking 10 files · 01-04/2026 · weighted RU aggregate · filter RU ≥ 500</div>
+    <div class="foot-item"><strong>Note:</strong> Tracking gaps — Tra cứu chuyên sâu AI thiếu Adr · Giải nghĩa từ AI thiếu iOS · Học tập-Khám phá thiếu Adr</div>
+  </div>
+  </div><!-- /panel-split -->
+
+  <!-- TAB 2: 1 biểu đồ tổng, chia 4 ô bằng đường kẻ -->
+  <div class="tab-panel" id="panel-combined">
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">Tất cả (45)</button>
+      <button class="filter-btn" data-filter="Free">Free (24)</button>
+      <button class="filter-btn" data-filter="Premium">Premium (15)</button>
+      <button class="filter-btn" data-filter="AI">AI (6)</button>
+    </div>
+    <div class="single-chart-wrap">
+      <div class="quadrant-label-overlay qtl-overlay">↖ Niche Power · low reach × high freq</div>
+      <div class="quadrant-label-overlay qtr-overlay">↗ Core Anchor · high reach × high freq</div>
+      <div class="quadrant-label-overlay qbl-overlay">↙ Neglected · low reach × low freq</div>
+      <div class="quadrant-label-overlay qbr-overlay">↘ Broad-Shallow · high reach × low freq</div>
+      <div class="single-chart-canvas"><canvas id="combinedScatter"></canvas></div>
+    </div>
+    <div class="legend-foot">
+      <div class="foot-item"><strong>Đường chia:</strong> X = 100k RU (vertical) · Y = 10 events/RU (horizontal) — màu primary, hairline</div>
+      <div class="foot-item"><strong>Filter:</strong> Click pill trên để focus 1 category. Bubble size = purchases.</div>
+    </div>
+  </div><!-- /panel-combined -->
+
+  <!-- TABS 3-7: Per-market combined charts -->
+  <div class="tab-panel" id="panel-market-Japan">
+    <div class="filter-bar" data-market="Japan">
+      <button class="filter-btn active" data-filter="all">Tất cả</button>
+      <button class="filter-btn" data-filter="Free">Free</button>
+      <button class="filter-btn" data-filter="Premium">Premium</button>
+      <button class="filter-btn" data-filter="AI">AI</button>
+      <span class="threshold-display" id="thresh-Japan" style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--text-tri);margin-left:auto;align-self:center"></span>
+    </div>
+    <div class="single-chart-wrap">
+      <div class="quadrant-label-overlay qtl-overlay">↖ Niche Power</div>
+      <div class="quadrant-label-overlay qtr-overlay">↗ Core Anchor</div>
+      <div class="quadrant-label-overlay qbl-overlay">↙ Neglected</div>
+      <div class="quadrant-label-overlay qbr-overlay">↘ Broad-Shallow</div>
+      <div class="single-chart-canvas"><canvas id="market-Japan-chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-market-Vietnam">
+    <div class="filter-bar" data-market="Vietnam">
+      <button class="filter-btn active" data-filter="all">Tất cả</button>
+      <button class="filter-btn" data-filter="Free">Free</button>
+      <button class="filter-btn" data-filter="Premium">Premium</button>
+      <button class="filter-btn" data-filter="AI">AI</button>
+      <span class="threshold-display" id="thresh-Vietnam" style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--text-tri);margin-left:auto;align-self:center"></span>
+    </div>
+    <div class="single-chart-wrap">
+      <div class="quadrant-label-overlay qtl-overlay">↖ Niche Power</div>
+      <div class="quadrant-label-overlay qtr-overlay">↗ Core Anchor</div>
+      <div class="quadrant-label-overlay qbl-overlay">↙ Neglected</div>
+      <div class="quadrant-label-overlay qbr-overlay">↘ Broad-Shallow</div>
+      <div class="single-chart-canvas"><canvas id="market-Vietnam-chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-market-Indo">
+    <div class="filter-bar" data-market="Indo">
+      <button class="filter-btn active" data-filter="all">Tất cả</button>
+      <button class="filter-btn" data-filter="Free">Free</button>
+      <button class="filter-btn" data-filter="Premium">Premium</button>
+      <button class="filter-btn" data-filter="AI">AI</button>
+      <span class="threshold-display" id="thresh-Indo" style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--text-tri);margin-left:auto;align-self:center"></span>
+    </div>
+    <div class="single-chart-wrap">
+      <div class="quadrant-label-overlay qtl-overlay">↖ Niche Power</div>
+      <div class="quadrant-label-overlay qtr-overlay">↗ Core Anchor</div>
+      <div class="quadrant-label-overlay qbl-overlay">↙ Neglected</div>
+      <div class="quadrant-label-overlay qbr-overlay">↘ Broad-Shallow</div>
+      <div class="single-chart-canvas"><canvas id="market-Indo-chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-market-Taiwan">
+    <div class="filter-bar" data-market="Taiwan">
+      <button class="filter-btn active" data-filter="all">Tất cả</button>
+      <button class="filter-btn" data-filter="Free">Free</button>
+      <button class="filter-btn" data-filter="Premium">Premium</button>
+      <button class="filter-btn" data-filter="AI">AI</button>
+      <span class="threshold-display" id="thresh-Taiwan" style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--text-tri);margin-left:auto;align-self:center"></span>
+    </div>
+    <div class="single-chart-wrap">
+      <div class="quadrant-label-overlay qtl-overlay">↖ Niche Power</div>
+      <div class="quadrant-label-overlay qtr-overlay">↗ Core Anchor</div>
+      <div class="quadrant-label-overlay qbl-overlay">↙ Neglected</div>
+      <div class="quadrant-label-overlay qbr-overlay">↘ Broad-Shallow</div>
+      <div class="single-chart-canvas"><canvas id="market-Taiwan-chart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-market-US">
+    <div class="filter-bar" data-market="US">
+      <button class="filter-btn active" data-filter="all">Tất cả</button>
+      <button class="filter-btn" data-filter="Free">Free</button>
+      <button class="filter-btn" data-filter="Premium">Premium</button>
+      <button class="filter-btn" data-filter="AI">AI</button>
+      <span class="threshold-display" id="thresh-US" style="font-family:'Geist Mono',monospace;font-size:11px;color:var(--text-tri);margin-left:auto;align-self:center"></span>
+    </div>
+    <div class="single-chart-wrap">
+      <div class="quadrant-label-overlay qtl-overlay">↖ Niche Power</div>
+      <div class="quadrant-label-overlay qtr-overlay">↗ Core Anchor</div>
+      <div class="quadrant-label-overlay qbl-overlay">↙ Neglected</div>
+      <div class="quadrant-label-overlay qbr-overlay">↘ Broad-Shallow</div>
+      <div class="single-chart-canvas"><canvas id="market-US-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- TAB 8: Compare 2 markets -->
+  <div class="tab-panel" id="panel-compare">
+    <div class="compare-controls">
+      <div class="compare-selector">
+        <label>Market A:</label>
+        <select id="market-a">
+          <option value="Japan">🇯🇵 Nhật Bản</option>
+          <option value="Vietnam">🇻🇳 Việt Nam</option>
+          <option value="Indo">🇮🇩 Indonesia</option>
+          <option value="Taiwan" selected>🇹🇼 Đài Loan</option>
+          <option value="US">🇺🇸 US</option>
+        </select>
+      </div>
+      <div class="compare-selector">
+        <label>Market B:</label>
+        <select id="market-b">
+          <option value="Japan" selected>🇯🇵 Nhật Bản</option>
+          <option value="Vietnam">🇻🇳 Việt Nam</option>
+          <option value="Indo">🇮🇩 Indonesia</option>
+          <option value="Taiwan">🇹🇼 Đài Loan</option>
+          <option value="US">🇺🇸 US</option>
+        </select>
+      </div>
+      <div class="compare-mode">
+        <label>Mode:</label>
+        <button class="mode-btn active" data-mode="side">Side-by-side</button>
+        <button class="mode-btn" data-mode="overlay">Overlay</button>
+      </div>
+      <div class="compare-filter">
+        <label>Category:</label>
+        <button class="cmp-filter-btn active" data-filter="all">All</button>
+        <button class="cmp-filter-btn" data-filter="Free">Free</button>
+        <button class="cmp-filter-btn" data-filter="Premium">Premium</button>
+        <button class="cmp-filter-btn" data-filter="AI">AI</button>
+      </div>
+    </div>
+
+    <!-- Side-by-side mode -->
+    <div class="compare-side" id="compare-side">
+      <div class="compare-panel">
+        <div class="compare-title"><span id="title-a">Market A</span></div>
+        <div class="single-chart-wrap" style="padding:20px">
+          <div class="quadrant-label-overlay qtl-overlay">↖ Niche</div>
+          <div class="quadrant-label-overlay qtr-overlay">↗ Core</div>
+          <div class="quadrant-label-overlay qbl-overlay">↙ Neglected</div>
+          <div class="quadrant-label-overlay qbr-overlay">↘ Broad</div>
+          <div class="single-chart-canvas" style="height:540px"><canvas id="compare-chart-a"></canvas></div>
+        </div>
+      </div>
+      <div class="compare-panel">
+        <div class="compare-title"><span id="title-b">Market B</span></div>
+        <div class="single-chart-wrap" style="padding:20px">
+          <div class="quadrant-label-overlay qtl-overlay">↖ Niche</div>
+          <div class="quadrant-label-overlay qtr-overlay">↗ Core</div>
+          <div class="quadrant-label-overlay qbl-overlay">↙ Neglected</div>
+          <div class="quadrant-label-overlay qbr-overlay">↘ Broad</div>
+          <div class="single-chart-canvas" style="height:540px"><canvas id="compare-chart-b"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay mode -->
+    <div class="compare-overlay" id="compare-overlay" style="display:none">
+      <div class="single-chart-wrap">
+        <div class="quadrant-label-overlay qtl-overlay">↖ Niche Power</div>
+        <div class="quadrant-label-overlay qtr-overlay">↗ Core Anchor</div>
+        <div class="quadrant-label-overlay qbl-overlay">↙ Neglected</div>
+        <div class="quadrant-label-overlay qbr-overlay">↘ Broad-Shallow</div>
+        <div class="single-chart-canvas" style="height:680px"><canvas id="compare-chart-overlay"></canvas></div>
+      </div>
+      <div class="overlay-legend" id="overlay-legend"></div>
+    </div>
+
+    <!-- Delta table — features with biggest position shift -->
+    <div class="compare-delta-section">
+      <h3 class="delta-title">Top 10 tính năng khác biệt lớn nhất A vs B</h3>
+      <p class="delta-sub">Δ Users% và Δ Avg% (relative). Tính năng có gap lớn nhất giữa 2 market.</p>
+      <table class="data-table" id="deltaTable">
+        <thead>
+          <tr>
+            <th>Tính năng</th>
+            <th>Category</th>
+            <th>A · Users</th>
+            <th>A · Avg</th>
+            <th>B · Users</th>
+            <th>B · Avg</th>
+            <th>Δ Users (×)</th>
+            <th>Δ Avg (×)</th>
+          </tr>
+        </thead>
+        <tbody id="deltaBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="table-section">
+    <h2 class="table-title">Danh sách 45 tính năng — sortable</h2>
+    <p class="table-sub">Click cột header để sort · default sort: RU users descending</p>
+    <table class="data-table" id="dataTable">
+      <thead>
+        <tr>
+          <th data-sort="label">Tính năng</th>
+          <th data-sort="category">Category</th>
+          <th data-sort="quadrant">Quadrant</th>
+          <th class="sortable sort-desc" data-sort="users" data-numeric="1">RU Users</th>
+          <th class="sortable" data-sort="avg" data-numeric="1">Avg Event/RU</th>
+          <th class="sortable" data-sort="cr" data-numeric="1">CR RU %</th>
+          <th class="sortable" data-sort="purchases" data-numeric="1">Purchases</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <footer class="page-footer">
+    <dl class="page-footer-dl">
+      <div>
+        <dt>Người làm</dt>
+        <dd><strong>DucND</strong> — PO</dd>
+      </div>
+      <div>
+        <dt>Ngày</dt>
+        <dd>15/05/2026</dd>
+      </div>
+      <div>
+        <dt>Period</dt>
+        <dd>01/01 – 30/04/2026 · 4 months · RU only</dd>
+      </div>
+      <div>
+        <dt>Data source</dt>
+        <dd>Firebase event tracking · 10 files (5 markets × 2 OS) · 45 features</dd>
+      </div>
+      <div>
+        <dt>Báo cáo gốc</dt>
+        <dd><a href="../Business/global_business_all_20260511_inapp-feature-aha-revenue_2026-01_04.md" style="color:var(--text);border-bottom:1px solid var(--hair)">inapp-feature-aha-revenue · 2026-01_04</a></dd>
+      </div>
+      <div>
+        <dt>Liên quan</dt>
+        <dd><a href="global_visual_all_202605_editorial_2026-01_04.html" style="color:var(--text);border-bottom:1px solid var(--hair)">Editorial visualization</a></dd>
+      </div>
+    </dl>
+    <div class="page-footer-end">Mazii In-App · Locked + Free Features Map · DucND PO</div>
+  </footer>
+</div>
+
+<script>
+const DATA = [
+ {"label":"Vào màn tra từ","category":"Free","users":798822,"avg":38.75,"cr":0.383,"purchases":3059},
+ {"label":"Tra từ vựng","category":"Free","users":762432,"avg":91.00,"cr":0.431,"purchases":3288},
+ {"label":"Tra dịch câu","category":"Free","users":652272,"avg":39.47,"cr":0.313,"purchases":2043},
+ {"label":"Tra chi tiết","category":"Free","users":426259,"avg":21.68,"cr":0.384,"purchases":1636},
+ {"label":"Tra viết tay","category":"Free","users":396593,"avg":34.59,"cr":0.205,"purchases":814},
+ {"label":"Tra Kanji","category":"Free","users":389521,"avg":17.10,"cr":0.229,"purchases":892},
+ {"label":"Study Hub","category":"Free","users":240820,"avg":7.13,"cr":0.732,"purchases":1762},
+ {"label":"Dịch văn bản","category":"Free","users":229482,"avg":15.30,"cr":0.560,"purchases":1284},
+ {"label":"Tra Bộ thủ","category":"Free","users":216119,"avg":2.64,"cr":0.163,"purchases":353},
+ {"label":"Tra ví dụ","category":"Free","users":211921,"avg":6.10,"cr":0.156,"purchases":330},
+ {"label":"Tra ngữ pháp","category":"Free","users":209801,"avg":21.38,"cr":0.163,"purchases":342},
+ {"label":"JLPT đề thi","category":"Premium","users":176815,"avg":5.38,"cr":0.881,"purchases":1558},
+ {"label":"Dịch hình ảnh OCR","category":"Premium","users":155713,"avg":8.89,"cr":0.153,"purchases":238},
+ {"label":"Tra voice","category":"Free","users":154372,"avg":5.56,"cr":0.111,"purchases":172},
+ {"label":"Tra cứu chuyên sâu AI","category":"AI","users":147004,"avg":4.25,"cr":0.158,"purchases":232},
+ {"label":"Cộng đồng","category":"Free","users":140732,"avg":4.94,"cr":1.472,"purchases":2071},
+ {"label":"Luyện đọc báo","category":"Premium","users":99653,"avg":3.34,"cr":0.456,"purchases":454},
+ {"label":"Study - JLPT","category":"Free","users":90325,"avg":3.80,"cr":0.609,"purchases":550},
+ {"label":"Luyện viết Kanji","category":"Premium","users":89993,"avg":2.33,"cr":0.450,"purchases":405},
+ {"label":"Trò chuyện tự do AI","category":"AI","users":79673,"avg":1.98,"cr":0.973,"purchases":775},
+ {"label":"Tra Nhật-Nhật","category":"Free","users":65991,"avg":2.01,"cr":0.164,"purchases":108},
+ {"label":"Chi tiết sổ tay","category":"Free","users":62396,"avg":19.99,"cr":0.643,"purchases":401},
+ {"label":"Thêm sổ tay","category":"Free","users":61630,"avg":30.26,"cr":0.440,"purchases":271},
+ {"label":"Giải nghĩa từ AI","category":"AI","users":57881,"avg":2.70,"cr":0.121,"purchases":70},
+ {"label":"Dịch hội thoại","category":"Premium","users":43263,"avg":1.71,"cr":0.543,"purchases":235},
+ {"label":"Hội thoại chủ đề AI","category":"AI","users":41938,"avg":1.65,"cr":0.553,"purchases":232},
+ {"label":"Flashcard FREE","category":"Free","users":39306,"avg":6.81,"cr":0.745,"purchases":293},
+ {"label":"Tra Nhật-Anh","category":"Free","users":35777,"avg":2.61,"cr":0.190,"purchases":68},
+ {"label":"Bubble Search (Adr)","category":"Free","users":35491,"avg":37.11,"cr":0.366,"purchases":130},
+ {"label":"Đặt mục tiêu","category":"Free","users":31100,"avg":1.45,"cr":1.003,"purchases":312},
+ {"label":"Dịch màn hình (Adr)","category":"Premium","users":29895,"avg":2.25,"cr":0.428,"purchases":128},
+ {"label":"Chấm phát âm AI","category":"AI","users":28596,"avg":2.61,"cr":0.210,"purchases":60},
+ {"label":"Study - Chuyên ngành","category":"Free","users":27623,"avg":3.57,"cr":0.554,"purchases":153},
+ {"label":"Chế độ dịch AI","category":"AI","users":27293,"avg":1.70,"cr":1.946,"purchases":531},
+ {"label":"Ôn lịch sử Flashcard","category":"Premium","users":24499,"avg":1.55,"cr":0.882,"purchases":216},
+ {"label":"Từ vựng màn khóa (Adr)","category":"Premium","users":23716,"avg":1.37,"cr":0.481,"purchases":114},
+ {"label":"Học tập - Khám phá","category":"Premium","users":21224,"avg":2.80,"cr":0.636,"purchases":135},
+ {"label":"Tra cứu Video","category":"Premium","users":21037,"avg":1.71,"cr":0.228,"purchases":48},
+ {"label":"Practice Quiz","category":"Premium","users":20351,"avg":2.95,"cr":0.771,"purchases":157},
+ {"label":"Bàn phím dịch (iOS)","category":"Premium","users":19720,"avg":1.25,"cr":0.664,"purchases":131},
+ {"label":"Practice Test","category":"Premium","users":14426,"avg":1.52,"cr":0.596,"purchases":86},
+ {"label":"Thử thách hằng ngày","category":"Free","users":11658,"avg":23.15,"cr":0.257,"purchases":30},
+ {"label":"Practice Speak/Write","category":"Premium","users":11101,"avg":1.49,"cr":0.721,"purchases":80},
+ {"label":"Widget","category":"Free","users":5542,"avg":1.61,"cr":1.804,"purchases":100},
+ {"label":"Đổi giọng đọc","category":"Premium","users":5032,"avg":1.37,"cr":2.305,"purchases":116}
+];
+
+const X_THRESH = 100000;
+const Y_THRESH = 10;
+
+function quadrantOf(d){
+  const highX = d.users >= X_THRESH;
+  const highY = d.avg >= Y_THRESH;
+  if(highX && highY) return 'core';
+  if(!highX && highY) return 'niche';
+  if(highX && !highY) return 'broad';
+  return 'neglected';
+}
+DATA.forEach(d => d.quadrant = quadrantOf(d));
+
+const COL = {
+  Free:   {bg:'rgba(156,163,175,0.55)', border:'#9CA3AF'},
+  Premium:{bg:'rgba(77,155,255,0.6)', border:'#4D9BFF'},
+  AI:     {bg:'rgba(255,183,0,0.6)', border:'#FFB700'}
+};
+
+function radius(p){ return Math.max(4, Math.min(30, Math.sqrt(p) * 0.85)); }
+
+const quadrants = {
+  core:      {label:'Core Anchor', data: DATA.filter(d=>d.quadrant==='core')},
+  niche:     {label:'Niche Power', data: DATA.filter(d=>d.quadrant==='niche')},
+  broad:     {label:'Broad-Shallow', data: DATA.filter(d=>d.quadrant==='broad')},
+  neglected: {label:'Neglected', data: DATA.filter(d=>d.quadrant==='neglected')}
+};
+
+// Set counts
+document.getElementById('count-core').textContent = quadrants.core.data.length + ' features';
+document.getElementById('count-niche').textContent = quadrants.niche.data.length + ' features';
+document.getElementById('count-broad').textContent = quadrants.broad.data.length + ' features';
+document.getElementById('count-neg').textContent = quadrants.neglected.data.length + ' features';
+
+const labelPlugin = {
+  id:'pointLabels',
+  afterDatasetsDraw(chart){
+    const {ctx} = chart;
+    chart.data.datasets.forEach((dataset, di) => {
+      const meta = chart.getDatasetMeta(di);
+      dataset.data.forEach((pt, i) => {
+        const el = meta.data[i]; if(!el) return;
+        const {x, y} = el.getProps(['x','y']);
+        ctx.save();
+        ctx.font = '500 10px "Geist Mono", monospace';
+        ctx.fillStyle = '#EDEDED';
+        ctx.textBaseline = 'middle';
+        const offset = el.options.radius + 5;
+        ctx.fillText(pt.label, x + offset, y);
+        ctx.restore();
+      });
+    });
+  }
+};
+
+function buildChart(canvasId, points, xRange, yRange){
+  const cats = ['Free','Premium','AI'];
+  const datasets = cats.map(c => ({
+    label: c,
+    data: points.filter(d => d.category === c).map(d => ({
+      x: d.users, y: d.avg, r: radius(d.purchases),
+      label: d.label, cr: d.cr, purchases: d.purchases
+    })),
+    backgroundColor: COL[c].bg, borderColor: COL[c].border, borderWidth: 1.5
+  }));
+
+  return new Chart(document.getElementById(canvasId), {
+    type:'bubble', data:{datasets},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      layout:{padding:{right:140, top:8, bottom:4, left:4}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#0A0A0A', borderColor:'#27272A', borderWidth:1,
+          titleFont:{family:'Geist Mono',size:11,weight:'500'},
+          bodyFont:{family:'Geist Mono',size:12},
+          padding:12, cornerRadius:4, displayColors:false,
+          titleColor:'#6B6B70', bodyColor:'#EDEDED',
+          callbacks:{
+            title: items => items[0].raw.label,
+            label: ctx => {
+              const d = ctx.raw;
+              return [
+                `Category: ${ctx.dataset.label}`,
+                `RU: ${d.x.toLocaleString()}`,
+                `Avg Event/RU: ${d.y.toFixed(2)}`,
+                `CR_RU: ${d.cr.toFixed(2)}%`,
+                `Purchases: ${d.purchases.toLocaleString()}`
+              ];
+            }
+          }
+        }
+      },
+      scales:{
+        x:{
+          type:'logarithmic',
+          title:{display:true, text:'RU Users (log)', color:'#A0A0A0',
+            font:{family:'Montserrat', size:11, weight:500}, padding:{top:8}},
+          grid:{display:false}, border:{color:'#27272A'},
+          ticks:{
+            color:'#6B6B70', font:{family:'Geist Mono', size:10},
+            callback:v => {
+              if(v >= 1000000) return (v/1000000) + 'M';
+              if(v >= 1000) return (v/1000) + 'k';
+              return v;
+            }
+          },
+          min: xRange[0], max: xRange[1]
+        },
+        y:{
+          type:'logarithmic',
+          title:{display:true, text:'Avg Event/RU (log)', color:'#A0A0A0',
+            font:{family:'Montserrat', size:11, weight:500}, padding:{bottom:8}},
+          grid:{display:false}, border:{display:false},
+          ticks:{color:'#6B6B70', font:{family:'Geist Mono', size:10}},
+          min: yRange[0], max: yRange[1]
+        }
+      }
+    },
+    plugins:[labelPlugin]
+  });
+}
+
+// 4 charts with appropriate ranges
+buildChart('q-core', quadrants.core.data, [80000, 1200000], [9, 130]);
+buildChart('q-niche', quadrants.niche.data, [3000, 120000], [9, 80]);
+buildChart('q-broad', quadrants.broad.data, [80000, 1200000], [1.5, 11]);
+buildChart('q-neg', quadrants.neglected.data, [3000, 120000], [1, 11]);
+
+// =========== TAB SWITCHING ===========
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    // Lazy init charts when first opened
+    if(btn.dataset.tab === 'combined' && !window._combinedChart){
+      initCombinedChart();
+    }
+    if(btn.dataset.tab.startsWith('market-')){
+      const market = btn.dataset.tab.replace('market-','');
+      if(!window._marketCharts[market]){
+        initMarketChart(market);
+      }
+    }
+    if(btn.dataset.tab === 'compare' && !window._compareInit){
+      initCompareView();
+      window._compareInit = true;
+    }
+  });
+});
+
+// =========== TAB 2: Combined chart with divider lines ===========
+function buildCombinedDatasets(filter){
+  const cats = ['Free','Premium','AI'];
+  return cats.map(c => ({
+    label: c,
+    data: DATA.filter(d => d.category === c && (filter === 'all' || filter === c)).map(d => ({
+      x: d.users, y: d.avg, r: radius(d.purchases),
+      label: d.label, cr: d.cr, purchases: d.purchases
+    })),
+    backgroundColor: COL[c].bg, borderColor: COL[c].border, borderWidth: 1.5
+  }));
+}
+
+// Custom plugin: draw dividing lines at X=100k and Y=10
+const dividerPlugin = {
+  id: 'quadrantDividers',
+  beforeDatasetsDraw(chart){
+    const {ctx, chartArea, scales} = chart;
+    if(!chartArea) return;
+    const xPos = scales.x.getPixelForValue(100000);
+    const yPos = scales.y.getPixelForValue(10);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(77,155,255,0.45)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 4]);
+
+    // Vertical line at X=100k
+    if(xPos >= chartArea.left && xPos <= chartArea.right){
+      ctx.beginPath();
+      ctx.moveTo(xPos, chartArea.top);
+      ctx.lineTo(xPos, chartArea.bottom);
+      ctx.stroke();
+    }
+    // Horizontal line at Y=10
+    if(yPos >= chartArea.top && yPos <= chartArea.bottom){
+      ctx.beginPath();
+      ctx.moveTo(chartArea.left, yPos);
+      ctx.lineTo(chartArea.right, yPos);
+      ctx.stroke();
+    }
+
+    // Threshold labels next to lines
+    ctx.setLineDash([]);
+    ctx.font = '500 10px "Geist Mono", monospace';
+    ctx.fillStyle = 'rgba(77,155,255,0.9)';
+    if(xPos >= chartArea.left && xPos <= chartArea.right){
+      ctx.fillText('100k RU', xPos + 4, chartArea.top + 12);
+    }
+    if(yPos >= chartArea.top && yPos <= chartArea.bottom){
+      ctx.fillText('10 events/RU', chartArea.left + 6, yPos - 4);
+    }
+    ctx.restore();
+  }
+};
+
+function initCombinedChart(){
+  window._combinedChart = new Chart(document.getElementById('combinedScatter'), {
+    type:'bubble',
+    data:{datasets: buildCombinedDatasets('all')},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      layout:{padding:{right:160, top:24, bottom:8, left:8}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#0A0A0A', borderColor:'#27272A', borderWidth:1,
+          titleFont:{family:'Geist Mono',size:11,weight:'500'},
+          bodyFont:{family:'Geist Mono',size:12},
+          padding:14, cornerRadius:4, displayColors:false,
+          titleColor:'#6B6B70', bodyColor:'#EDEDED',
+          callbacks:{
+            title: items => items[0].raw.label,
+            label: ctx => {
+              const d = ctx.raw;
+              return [
+                `Category: ${ctx.dataset.label}`,
+                `RU: ${d.x.toLocaleString()}`,
+                `Avg Event/RU: ${d.y.toFixed(2)}`,
+                `CR_RU: ${d.cr.toFixed(2)}%`,
+                `Purchases: ${d.purchases.toLocaleString()}`
+              ];
+            }
+          }
+        }
+      },
+      scales:{
+        x:{
+          type:'logarithmic',
+          title:{display:true, text:'Số người dùng (RU)', color:'#A0A0A0',
+            font:{family:'Montserrat', size:13, weight:500}, padding:{top:12}},
+          grid:{display:false}, border:{color:'#27272A'},
+          ticks:{
+            color:'#6B6B70', font:{family:'Geist Mono', size:11},
+            callback:v => {
+              if(v >= 1000000) return (v/1000000) + 'M';
+              if(v >= 1000) return (v/1000) + 'k';
+              return v;
+            }
+          },
+          min:3000, max:1200000
+        },
+        y:{
+          type:'logarithmic',
+          title:{display:true, text:'Tần suất sử dụng — Avg Event/RU (4 tháng)', color:'#A0A0A0',
+            font:{family:'Montserrat', size:13, weight:500}, padding:{bottom:12}},
+          grid:{display:false}, border:{display:false},
+          ticks:{color:'#6B6B70', font:{family:'Geist Mono', size:11}},
+          min:1, max:120
+        }
+      }
+    },
+    plugins:[labelPlugin, dividerPlugin]
+  });
+
+  // Filter buttons for combined chart
+  document.querySelectorAll('#panel-combined .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#panel-combined .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window._combinedChart.data.datasets = buildCombinedDatasets(btn.dataset.filter);
+      window._combinedChart.update();
+    });
+  });
+}
+
+// List items below each chart
+function renderList(quadId, listElId){
+  const sorted = [...quadrants[quadId].data].sort((a,b) => b.purchases - a.purchases);
+  document.getElementById(listElId).innerHTML = sorted.map(d => `
+    <div class="quad-list-item">
+      <span class="cat-pill ${d.category.toLowerCase()}" style="font-size:9px; padding:2px 6px">${d.category[0]}</span>
+      <span class="name">${d.label}</span>
+      <span class="meta">${d.users >= 1000 ? (d.users/1000).toFixed(0)+'k' : d.users} · ${d.avg.toFixed(1)} · ${d.cr.toFixed(2)}% · ${d.purchases}p</span>
+    </div>
+  `).join('');
+}
+renderList('core', 'list-core');
+renderList('niche', 'list-niche');
+renderList('broad', 'list-broad');
+renderList('neglected', 'list-neg');
+
+// =========== PER-MARKET DATA ===========
+const MARKET_DATA = {
+  "Japan": [
+    {"label":"Vào màn tra từ","category":"Free","users":501642,"avg":48.46,"cr":0.395,"purchases":1979},
+    {"label":"Tra từ vựng","category":"Free","users":479913,"avg":108.08,"cr":0.438,"purchases":2104},
+    {"label":"Tra dịch câu","category":"Free","users":431976,"avg":47.08,"cr":0.301,"purchases":1302},
+    {"label":"Tra viết tay","category":"Free","users":285061,"avg":37.93,"cr":0.205,"purchases":584},
+    {"label":"Tra chi tiết","category":"Free","users":284828,"avg":23.74,"cr":0.370,"purchases":1053},
+    {"label":"Tra Kanji","category":"Free","users":264526,"avg":17.10,"cr":0.210,"purchases":555},
+    {"label":"Tra ví dụ","category":"Free","users":144990,"avg":6.23,"cr":0.139,"purchases":202},
+    {"label":"Tra Bộ thủ","category":"Free","users":143308,"avg":2.66,"cr":0.136,"purchases":195},
+    {"label":"Tra ngữ pháp","category":"Free","users":138133,"avg":24.68,"cr":0.138,"purchases":190},
+    {"label":"Study Hub","category":"Free","users":135505,"avg":6.86,"cr":0.779,"purchases":1056},
+    {"label":"Dịch văn bản","category":"Free","users":134383,"avg":15.27,"cr":0.554,"purchases":744},
+    {"label":"Tra cứu chuyên sâu AI","category":"AI","users":112479,"avg":4.34,"cr":0.145,"purchases":163},
+    {"label":"Dịch hình ảnh OCR","category":"Premium","users":110716,"avg":8.31,"cr":0.125,"purchases":138},
+    {"label":"Tra voice","category":"Free","users":107572,"avg":4.88,"cr":0.076,"purchases":82},
+    {"label":"JLPT đề thi","category":"Premium","users":96430,"avg":4.69,"cr":0.968,"purchases":933},
+    {"label":"Cộng đồng","category":"Free","users":77451,"avg":4.06,"cr":1.647,"purchases":1276},
+    {"label":"Trò chuyện tự do AI","category":"AI","users":51688,"avg":2.00,"cr":0.878,"purchases":454},
+    {"label":"Study - JLPT","category":"Free","users":49482,"avg":4.20,"cr":0.689,"purchases":341},
+    {"label":"Giải nghĩa từ AI","category":"AI","users":45246,"avg":2.84,"cr":0.111,"purchases":50},
+    {"label":"Luyện viết Kanji","category":"Premium","users":43891,"avg":2.47,"cr":0.535,"purchases":235},
+    {"label":"Luyện đọc báo","category":"Premium","users":42589,"avg":3.88,"cr":0.556,"purchases":237},
+    {"label":"Tra Nhật-Nhật","category":"Free","users":42401,"avg":2.05,"cr":0.137,"purchases":58},
+    {"label":"Thêm sổ tay","category":"Free","users":37126,"avg":31.17,"cr":0.361,"purchases":134},
+    {"label":"Chi tiết sổ tay","category":"Free","users":36886,"avg":23.27,"cr":0.618,"purchases":228},
+    {"label":"Hội thoại chủ đề AI","category":"AI","users":23995,"avg":1.69,"cr":0.529,"purchases":127},
+    {"label":"Flashcard FREE","category":"Free","users":23280,"avg":7.57,"cr":0.825,"purchases":192},
+    {"label":"Tra Nhật-Anh","category":"Free","users":22443,"avg":2.68,"cr":0.174,"purchases":39},
+    {"label":"Dịch hội thoại","category":"Premium","users":21926,"avg":1.64,"cr":0.579,"purchases":127},
+    {"label":"Đặt mục tiêu","category":"Free","users":17202,"avg":1.30,"cr":1.192,"purchases":205},
+    {"label":"Chế độ dịch AI","category":"AI","users":16717,"avg":1.68,"cr":2.130,"purchases":356},
+    {"label":"Chấm phát âm AI","category":"AI","users":16321,"avg":2.36,"cr":0.116,"purchases":19},
+    {"label":"Học tập - Khám phá","category":"Premium","users":15854,"avg":3.00,"cr":0.593,"purchases":94},
+    {"label":"Study - Chuyên ngành","category":"Free","users":15468,"avg":3.09,"cr":0.582,"purchases":90},
+    {"label":"Bubble Search (Adr)","category":"Free","users":15037,"avg":44.91,"cr":0.386,"purchases":58},
+    {"label":"Tra cứu Video","category":"Premium","users":13268,"avg":1.75,"cr":0.241,"purchases":32},
+    {"label":"Bàn phím dịch (iOS)","category":"Premium","users":13235,"avg":1.24,"cr":0.740,"purchases":98},
+    {"label":"Ôn lịch sử Flashcard","category":"Premium","users":12727,"avg":1.58,"cr":1.069,"purchases":136},
+    {"label":"Practice Quiz","category":"Premium","users":11336,"avg":2.96,"cr":0.794,"purchases":90},
+    {"label":"Dịch màn hình (Adr)","category":"Premium","users":9705,"avg":2.26,"cr":0.495,"purchases":48},
+    {"label":"Practice Test","category":"Premium","users":8867,"avg":1.53,"cr":0.654,"purchases":58},
+    {"label":"Từ vựng màn khóa (Adr)","category":"Premium","users":7403,"avg":1.40,"cr":0.581,"purchases":43},
+    {"label":"Practice Speak/Write","category":"Premium","users":6643,"avg":1.50,"cr":0.813,"purchases":54},
+    {"label":"Thử thách hằng ngày","category":"Free","users":6188,"avg":28.50,"cr":0.307,"purchases":19},
+    {"label":"Widget","category":"Free","users":2946,"avg":1.60,"cr":1.731,"purchases":51},
+    {"label":"Đổi giọng đọc","category":"Premium","users":2491,"avg":1.32,"cr":2.650,"purchases":66}
+  ],
+  "Vietnam": [
+    {"label":"Vào màn tra từ","category":"Free","users":200729,"avg":24.91,"cr":0.311,"purchases":625},
+    {"label":"Tra từ vựng","category":"Free","users":187076,"avg":67.98,"cr":0.340,"purchases":636},
+    {"label":"Tra dịch câu","category":"Free","users":154969,"avg":24.86,"cr":0.232,"purchases":359},
+    {"label":"Tra chi tiết","category":"Free","users":87056,"avg":17.44,"cr":0.324,"purchases":282},
+    {"label":"Tra viết tay","category":"Free","users":86955,"avg":28.98,"cr":0.186,"purchases":162},
+    {"label":"Tra Kanji","category":"Free","users":82264,"avg":19.21,"cr":0.243,"purchases":200},
+    {"label":"Tra Bộ thủ","category":"Free","users":46526,"avg":2.78,"cr":0.161,"purchases":75},
+    {"label":"Study Hub","category":"Free","users":46474,"avg":6.40,"cr":0.714,"purchases":332},
+    {"label":"Tra ngữ pháp","category":"Free","users":42147,"avg":21.68,"cr":0.130,"purchases":55},
+    {"label":"Dịch văn bản","category":"Free","users":41662,"avg":10.90,"cr":0.550,"purchases":229},
+    {"label":"Tra ví dụ","category":"Free","users":40236,"avg":5.00,"cr":0.129,"purchases":52},
+    {"label":"JLPT đề thi","category":"Premium","users":33034,"avg":4.76,"cr":0.875,"purchases":289},
+    {"label":"Tra voice","category":"Free","users":32073,"avg":6.35,"cr":0.128,"purchases":41},
+    {"label":"Cộng đồng","category":"Free","users":30582,"avg":4.28,"cr":1.279,"purchases":391},
+    {"label":"Tra cứu chuyên sâu AI","category":"AI","users":29078,"avg":3.94,"cr":0.165,"purchases":48},
+    {"label":"Dịch hình ảnh OCR","category":"Premium","users":28869,"avg":9.13,"cr":0.177,"purchases":51},
+    {"label":"Trò chuyện tự do AI","category":"AI","users":19873,"avg":1.97,"cr":0.765,"purchases":152},
+    {"label":"Luyện viết Kanji","category":"Premium","users":18164,"avg":2.52,"cr":0.462,"purchases":84},
+    {"label":"Luyện đọc báo","category":"Premium","users":16472,"avg":3.28,"cr":0.413,"purchases":68},
+    {"label":"Study - JLPT","category":"Free","users":15783,"avg":3.19,"cr":0.608,"purchases":96},
+    {"label":"Hội thoại chủ đề AI","category":"AI","users":12652,"avg":1.68,"cr":0.553,"purchases":70},
+    {"label":"Thêm sổ tay","category":"Free","users":12551,"avg":31.40,"cr":0.494,"purchases":62},
+    {"label":"Tra Nhật-Nhật","category":"Free","users":12534,"avg":1.90,"cr":0.128,"purchases":16},
+    {"label":"Chi tiết sổ tay","category":"Free","users":10361,"avg":22.33,"cr":0.811,"purchases":84},
+    {"label":"Giải nghĩa từ AI","category":"AI","users":10035,"avg":1.84,"cr":0.080,"purchases":8},
+    {"label":"Bubble Search (Adr)","category":"Free","users":7703,"avg":40.82,"cr":0.273,"purchases":21},
+    {"label":"Tra Nhật-Anh","category":"Free","users":7454,"avg":2.59,"cr":0.161,"purchases":12},
+    {"label":"Flashcard FREE","category":"Free","users":7275,"avg":5.58,"cr":0.811,"purchases":59},
+    {"label":"Dịch hội thoại","category":"Premium","users":7141,"avg":1.62,"cr":0.602,"purchases":43},
+    {"label":"Chấm phát âm AI","category":"AI","users":6227,"avg":3.05,"cr":0.273,"purchases":17},
+    {"label":"Chế độ dịch AI","category":"AI","users":6036,"avg":1.60,"cr":1.706,"purchases":103},
+    {"label":"Đặt mục tiêu","category":"Free","users":5948,"avg":1.58,"cr":0.908,"purchases":54},
+    {"label":"Bàn phím dịch (iOS)","category":"Premium","users":5496,"avg":1.26,"cr":0.473,"purchases":26},
+    {"label":"Từ vựng màn khóa (Adr)","category":"Premium","users":5056,"avg":1.46,"cr":0.534,"purchases":27},
+    {"label":"Dịch màn hình (Adr)","category":"Premium","users":4825,"avg":1.87,"cr":0.352,"purchases":17},
+    {"label":"Study - Chuyên ngành","category":"Free","users":4745,"avg":4.21,"cr":0.653,"purchases":31},
+    {"label":"Ôn lịch sử Flashcard","category":"Premium","users":4540,"avg":1.50,"cr":0.881,"purchases":40},
+    {"label":"Practice Quiz","category":"Premium","users":4068,"avg":3.24,"cr":0.885,"purchases":36},
+    {"label":"Tra cứu Video","category":"Premium","users":3825,"avg":1.64,"cr":0.105,"purchases":4},
+    {"label":"Học tập - Khám phá","category":"Premium","users":3166,"avg":2.39,"cr":0.695,"purchases":22},
+    {"label":"Practice Test","category":"Premium","users":2635,"avg":1.52,"cr":0.683,"purchases":18},
+    {"label":"Practice Speak/Write","category":"Premium","users":2334,"avg":1.48,"cr":0.728,"purchases":17},
+    {"label":"Thử thách hằng ngày","category":"Free","users":1885,"avg":18.47,"cr":0.318,"purchases":6},
+    {"label":"Widget","category":"Free","users":1289,"avg":1.74,"cr":1.629,"purchases":21},
+    {"label":"Đổi giọng đọc","category":"Premium","users":1107,"avg":1.37,"cr":1.626,"purchases":18}
+  ],
+  "Indo": [
+    {"label":"Tra từ vựng","category":"Free","users":55330,"avg":45.29,"cr":0.524,"purchases":290},
+    {"label":"Vào màn tra từ","category":"Free","users":54853,"avg":15.35,"cr":0.359,"purchases":197},
+    {"label":"Study Hub","category":"Free","users":44132,"avg":9.09,"cr":0.530,"purchases":234},
+    {"label":"Dịch văn bản","category":"Free","users":40955,"avg":21.30,"cr":0.498,"purchases":204},
+    {"label":"JLPT đề thi","category":"Premium","users":37665,"avg":8.01,"cr":0.621,"purchases":234},
+    {"label":"Tra dịch câu","category":"Free","users":37113,"avg":24.38,"cr":0.641,"purchases":238},
+    {"label":"Tra chi tiết","category":"Free","users":35363,"avg":18.40,"cr":0.566,"purchases":200},
+    {"label":"Luyện đọc báo","category":"Premium","users":32802,"avg":2.43,"cr":0.277,"purchases":91},
+    {"label":"Tra Kanji","category":"Free","users":26788,"avg":16.86,"cr":0.284,"purchases":76},
+    {"label":"Cộng đồng","category":"Free","users":24096,"avg":8.63,"cr":1.158,"purchases":279},
+    {"label":"Luyện viết Kanji","category":"Premium","users":24058,"avg":1.99,"cr":0.258,"purchases":62},
+    {"label":"Study - JLPT","category":"Free","users":19762,"avg":3.56,"cr":0.349,"purchases":69},
+    {"label":"Tra ngữ pháp","category":"Free","users":19372,"avg":5.37,"cr":0.294,"purchases":57},
+    {"label":"Tra Bộ thủ","category":"Free","users":19118,"avg":2.30,"cr":0.272,"purchases":52},
+    {"label":"Tra ví dụ","category":"Free","users":16528,"avg":5.67,"cr":0.212,"purchases":35},
+    {"label":"Tra viết tay","category":"Free","users":15165,"avg":12.39,"cr":0.191,"purchases":29},
+    {"label":"Dịch hình ảnh OCR","category":"Premium","users":12861,"avg":13.72,"cr":0.280,"purchases":36},
+    {"label":"Dịch màn hình (Adr)","category":"Premium","users":12613,"avg":2.48,"cr":0.357,"purchases":45},
+    {"label":"Dịch hội thoại","category":"Premium","users":11617,"avg":1.74,"cr":0.344,"purchases":40},
+    {"label":"Chi tiết sổ tay","category":"Free","users":10577,"avg":8.47,"cr":0.454,"purchases":48},
+    {"label":"Bubble Search (Adr)","category":"Free","users":10442,"avg":26.16,"cr":0.402,"purchases":42},
+    {"label":"Từ vựng màn khóa (Adr)","category":"Premium","users":9823,"avg":1.29,"cr":0.366,"purchases":36},
+    {"label":"Tra voice","category":"Free","users":8558,"avg":4.55,"cr":0.245,"purchases":21},
+    {"label":"Flashcard FREE","category":"Free","users":7291,"avg":6.29,"cr":0.411,"purchases":30},
+    {"label":"Thêm sổ tay","category":"Free","users":6712,"avg":20.04,"cr":0.402,"purchases":27},
+    {"label":"Tra Nhật-Nhật","category":"Free","users":6251,"avg":1.72,"cr":0.192,"purchases":12},
+    {"label":"Study - Chuyên ngành","category":"Free","users":5879,"avg":4.24,"cr":0.340,"purchases":20},
+    {"label":"Ôn lịch sử Flashcard","category":"Premium","users":5386,"avg":1.45,"cr":0.353,"purchases":19},
+    {"label":"Trò chuyện tự do AI","category":"AI","users":5093,"avg":1.97,"cr":2.258,"purchases":115},
+    {"label":"Đặt mục tiêu","category":"Free","users":4856,"avg":1.83,"cr":0.618,"purchases":30},
+    {"label":"Practice Quiz","category":"Premium","users":4098,"avg":2.76,"cr":0.537,"purchases":22},
+    {"label":"Tra Nhật-Anh","category":"Free","users":3362,"avg":1.66,"cr":0.178,"purchases":6},
+    {"label":"Chế độ dịch AI","category":"AI","users":2683,"avg":1.91,"cr":0.895,"purchases":24},
+    {"label":"Chấm phát âm AI","category":"AI","users":2651,"avg":2.55,"cr":0.226,"purchases":6},
+    {"label":"Thử thách hằng ngày","category":"Free","users":2588,"avg":15.41,"cr":0.155,"purchases":4},
+    {"label":"Practice Test","category":"Premium","users":2420,"avg":1.48,"cr":0.331,"purchases":8},
+    {"label":"Tra cứu Video","category":"Premium","users":2369,"avg":1.44,"cr":0.169,"purchases":4},
+    {"label":"Tra cứu chuyên sâu AI","category":"AI","users":1904,"avg":4.79,"cr":0.315,"purchases":6},
+    {"label":"Practice Speak/Write","category":"Premium","users":1697,"avg":1.39,"cr":0.412,"purchases":7},
+    {"label":"Học tập - Khám phá","category":"Premium","users":971,"avg":2.06,"cr":1.030,"purchases":10},
+    {"label":"Bàn phím dịch (iOS)","category":"Premium","users":882,"avg":1.30,"cr":0.454,"purchases":4},
+    {"label":"Widget","category":"Free","users":831,"avg":1.53,"cr":2.647,"purchases":22},
+    {"label":"Đổi giọng đọc","category":"Premium","users":814,"avg":1.40,"cr":1.843,"purchases":15},
+    {"label":"Hội thoại chủ đề AI","category":"AI","users":799,"avg":1.48,"cr":1.126,"purchases":9},
+    {"label":"Giải nghĩa từ AI","category":"AI","users":759,"avg":4.64,"cr":0.132,"purchases":1}
+  ],
+  "Taiwan": [
+    {"label":"Vào màn tra từ","category":"Free","users":33332,"avg":20.83,"cr":0.714,"purchases":238},
+    {"label":"Tra từ vựng","category":"Free","users":32233,"avg":60.91,"cr":0.732,"purchases":236},
+    {"label":"Tra dịch câu","category":"Free","users":22757,"avg":23.44,"cr":0.571,"purchases":130},
+    {"label":"Tra chi tiết","category":"Free","users":15658,"avg":16.35,"cr":0.575,"purchases":90},
+    {"label":"Tra Kanji","category":"Free","users":12988,"avg":5.06,"cr":0.423,"purchases":55},
+    {"label":"Study Hub","category":"Free","users":12841,"avg":6.00,"cr":1.028,"purchases":132},
+    {"label":"Dịch văn bản","category":"Free","users":10132,"avg":10.02,"cr":0.957,"purchases":97},
+    {"label":"Tra ngữ pháp","category":"Free","users":8587,"avg":5.79,"cr":0.466,"purchases":40},
+    {"label":"Tra ví dụ","category":"Free","users":8586,"avg":9.60,"cr":0.466,"purchases":40},
+    {"label":"JLPT đề thi","category":"Premium","users":8583,"avg":4.16,"cr":1.072,"purchases":92},
+    {"label":"Cộng đồng","category":"Free","users":7592,"avg":4.66,"cr":1.528,"purchases":116},
+    {"label":"Luyện đọc báo","category":"Premium","users":7014,"avg":4.49,"cr":0.741,"purchases":52},
+    {"label":"Tra viết tay","category":"Free","users":6492,"avg":24.19,"cr":0.524,"purchases":34},
+    {"label":"Tra Bộ thủ","category":"Free","users":5965,"avg":2.12,"cr":0.469,"purchases":28},
+    {"label":"Tra voice","category":"Free","users":5289,"avg":14.06,"cr":0.435,"purchases":23},
+    {"label":"Study - JLPT","category":"Free","users":4739,"avg":2.74,"cr":0.886,"purchases":42},
+    {"label":"Thêm sổ tay","category":"Free","users":4582,"avg":34.46,"cr":0.960,"purchases":44},
+    {"label":"Tra Nhật-Nhật","category":"Free","users":4271,"avg":2.37,"cr":0.515,"purchases":22},
+    {"label":"Chi tiết sổ tay","category":"Free","users":4119,"avg":15.61,"cr":0.995,"purchases":41},
+    {"label":"Hội thoại chủ đề AI","category":"AI","users":4050,"avg":1.42,"cr":0.568,"purchases":23},
+    {"label":"Luyện viết Kanji","category":"Premium","users":3266,"avg":1.41,"cr":0.704,"purchases":23},
+    {"label":"Tra cứu chuyên sâu AI","category":"AI","users":3249,"avg":3.38,"cr":0.431,"purchases":14},
+    {"label":"Chấm phát âm AI","category":"AI","users":3171,"avg":2.83,"cr":0.536,"purchases":17},
+    {"label":"Đặt mục tiêu","category":"Free","users":2868,"avg":1.46,"cr":0.732,"purchases":21},
+    {"label":"Trò chuyện tự do AI","category":"AI","users":2607,"avg":1.81,"cr":1.803,"purchases":47},
+    {"label":"Dịch màn hình (Adr)","category":"Premium","users":2369,"avg":1.70,"cr":0.633,"purchases":15},
+    {"label":"Tra Nhật-Anh","category":"Free","users":2365,"avg":3.30,"cr":0.465,"purchases":11},
+    {"label":"Dịch hội thoại","category":"Premium","users":2300,"avg":2.46,"cr":1.043,"purchases":24},
+    {"label":"Dịch hình ảnh OCR","category":"Premium","users":2264,"avg":5.72,"cr":0.442,"purchases":10},
+    {"label":"Bubble Search (Adr)","category":"Free","users":1726,"avg":21.89,"cr":0.463,"purchases":8},
+    {"label":"Giải nghĩa từ AI","category":"AI","users":1724,"avg":3.08,"cr":0.638,"purchases":11},
+    {"label":"Ôn lịch sử Flashcard","category":"Premium","users":1681,"avg":1.71,"cr":1.130,"purchases":19},
+    {"label":"Chế độ dịch AI","category":"AI","users":1658,"avg":1.79,"cr":2.774,"purchases":46},
+    {"label":"Tra cứu Video","category":"Premium","users":1366,"avg":1.87,"cr":0.586,"purchases":8},
+    {"label":"Study - Chuyên ngành","category":"Free","users":1329,"avg":3.99,"cr":0.903,"purchases":12},
+    {"label":"Flashcard FREE","category":"Free","users":1203,"avg":3.52,"cr":0.998,"purchases":12},
+    {"label":"Từ vựng màn khóa (Adr)","category":"Premium","users":1187,"avg":1.38,"cr":0.421,"purchases":5},
+    {"label":"Học tập - Khám phá","category":"Premium","users":1170,"avg":1.88,"cr":0.769,"purchases":9},
+    {"label":"Thử thách hằng ngày","category":"Free","users":909,"avg":18.33,"cr":0.110,"purchases":1},
+    {"label":"Practice Quiz","category":"Premium","users":719,"avg":2.55,"cr":1.252,"purchases":9},
+    {"label":"Đổi giọng đọc","category":"Premium","users":542,"avg":1.53,"cr":2.583,"purchases":14},
+    {"label":"Practice Test","category":"Premium","users":449,"avg":1.67,"cr":0.445,"purchases":2},
+    {"label":"Widget","category":"Free","users":401,"avg":1.48,"cr":1.247,"purchases":5},
+    {"label":"Practice Speak/Write","category":"Premium","users":358,"avg":1.90,"cr":0.559,"purchases":2}
+  ],
+  "US": [
+    {"label":"Vào màn tra từ","category":"Free","users":8266,"avg":13.33,"cr":0.242,"purchases":20},
+    {"label":"Tra từ vựng","category":"Free","users":7880,"avg":40.66,"cr":0.279,"purchases":22},
+    {"label":"Tra dịch câu","category":"Free","users":5457,"avg":21.70,"cr":0.257,"purchases":14},
+    {"label":"Tra chi tiết","category":"Free","users":3354,"avg":15.94,"cr":0.328,"purchases":11},
+    {"label":"Tra Kanji","category":"Free","users":2955,"avg":12.95,"cr":0.203,"purchases":6},
+    {"label":"Tra viết tay","category":"Free","users":2920,"avg":14.23,"cr":0.171,"purchases":5},
+    {"label":"Dịch văn bản","category":"Free","users":2350,"avg":13.30,"cr":0.426,"purchases":10},
+    {"label":"Study Hub","category":"Free","users":1868,"avg":6.15,"cr":0.428,"purchases":8},
+    {"label":"Tra ví dụ","category":"Free","users":1581,"avg":7.46,"cr":0.063,"purchases":1},
+    {"label":"Tra ngữ pháp","category":"Free","users":1562,"avg":5.76,"cr":0.000,"purchases":0},
+    {"label":"Tra Bộ thủ","category":"Free","users":1202,"avg":2.28,"cr":0.250,"purchases":3},
+    {"label":"JLPT đề thi","category":"Premium","users":1103,"avg":4.50,"cr":0.907,"purchases":10},
+    {"label":"Cộng đồng","category":"Free","users":1011,"avg":6.24,"cr":0.890,"purchases":9},
+    {"label":"Dịch hình ảnh OCR","category":"Premium","users":1003,"avg":10.20,"cr":0.299,"purchases":3},
+    {"label":"Tra voice","category":"Free","users":880,"avg":18.37,"cr":0.568,"purchases":5},
+    {"label":"Luyện đọc báo","category":"Premium","users":776,"avg":3.26,"cr":0.773,"purchases":6},
+    {"label":"Thêm sổ tay","category":"Free","users":659,"avg":31.71,"cr":0.607,"purchases":4},
+    {"label":"Luyện viết Kanji","category":"Premium","users":614,"avg":4.44,"cr":0.163,"purchases":1},
+    {"label":"Bubble Search (Adr)","category":"Free","users":583,"avg":28.13,"cr":0.172,"purchases":1},
+    {"label":"Study - JLPT","category":"Free","users":559,"avg":2.46,"cr":0.358,"purchases":2},
+    {"label":"Tra Nhật-Nhật","category":"Free","users":534,"avg":2.33,"cr":0.000,"purchases":0},
+    {"label":"Chi tiết sổ tay","category":"Free","users":453,"avg":7.57,"cr":0.000,"purchases":0},
+    {"label":"Hội thoại chủ đề AI","category":"AI","users":442,"avg":1.41,"cr":0.679,"purchases":3},
+    {"label":"Trò chuyện tự do AI","category":"AI","users":412,"avg":1.77,"cr":1.699,"purchases":7},
+    {"label":"Dịch màn hình (Adr)","category":"Premium","users":383,"avg":2.85,"cr":0.783,"purchases":3},
+    {"label":"Tra cứu chuyên sâu AI","category":"AI","users":294,"avg":4.57,"cr":0.340,"purchases":1},
+    {"label":"Dịch hội thoại","category":"Premium","users":279,"avg":1.70,"cr":0.358,"purchases":1},
+    {"label":"Flashcard FREE","category":"Free","users":257,"avg":3.20,"cr":0.000,"purchases":0},
+    {"label":"Từ vựng màn khóa (Adr)","category":"Premium","users":247,"avg":1.38,"cr":1.215,"purchases":3},
+    {"label":"Đặt mục tiêu","category":"Free","users":226,"avg":1.67,"cr":0.885,"purchases":2},
+    {"label":"Chấm phát âm AI","category":"AI","users":226,"avg":6.84,"cr":0.442,"purchases":1},
+    {"label":"Tra cứu Video","category":"Premium","users":209,"avg":1.82,"cr":0.000,"purchases":0},
+    {"label":"Study - Chuyên ngành","category":"Free","users":202,"avg":3.04,"cr":0.000,"purchases":0},
+    {"label":"Chế độ dịch AI","category":"AI","users":199,"avg":3.30,"cr":1.005,"purchases":2},
+    {"label":"Ôn lịch sử Flashcard","category":"Premium","users":165,"avg":1.70,"cr":1.212,"purchases":2},
+    {"label":"Tra Nhật-Anh","category":"Free","users":153,"avg":2.27,"cr":0.000,"purchases":0},
+    {"label":"Practice Quiz","category":"Premium","users":130,"avg":2.14,"cr":0.000,"purchases":0},
+    {"label":"Giải nghĩa từ AI","category":"AI","users":117,"avg":7.42,"cr":0.000,"purchases":0}
+  ]
+};
+
+// Threshold per market — median of users (X axis), Y always 10 events/RU
+function median(arr){
+  const s = [...arr].sort((a,b)=>a-b);
+  return s.length % 2 ? s[(s.length-1)/2] : (s[s.length/2-1] + s[s.length/2]) / 2;
+}
+function nicelyRoundedMedian(values){
+  const m = median(values);
+  // Round to nearest "nice" number: 1k, 2k, 5k, 10k, 20k, 50k, 100k...
+  const log = Math.log10(m);
+  const order = Math.floor(log);
+  const mantissa = m / Math.pow(10, order);
+  let nice;
+  if (mantissa < 1.5) nice = 1;
+  else if (mantissa < 3) nice = 2;
+  else if (mantissa < 7) nice = 5;
+  else nice = 10;
+  return nice * Math.pow(10, order);
+}
+
+const MARKET_THRESH = {};
+Object.keys(MARKET_DATA).forEach(m => {
+  const users = MARKET_DATA[m].map(d => d.users);
+  MARKET_THRESH[m] = {
+    x: nicelyRoundedMedian(users),
+    y: 10  // Universal: 10 events/RU
+  };
+});
+
+window._marketCharts = {};
+window._marketFilters = {};
+Object.keys(MARKET_DATA).forEach(m => { window._marketFilters[m] = 'all'; });
+
+function buildMarketDatasets(market, filter){
+  const data = MARKET_DATA[market];
+  const cats = ['Free','Premium','AI'];
+  return cats.map(c => ({
+    label: c,
+    data: data.filter(d => d.category === c && (filter === 'all' || filter === c)).map(d => ({
+      x: d.users, y: d.avg, r: radius(d.purchases),
+      label: d.label, cr: d.cr, purchases: d.purchases
+    })),
+    backgroundColor: COL[c].bg, borderColor: COL[c].border, borderWidth: 1.5
+  }));
+}
+
+function makeMarketDividerPlugin(market){
+  return {
+    id: 'marketDividers_'+market,
+    beforeDatasetsDraw(chart){
+      const {ctx, chartArea, scales} = chart;
+      if(!chartArea) return;
+      const xT = MARKET_THRESH[market].x;
+      const yT = MARKET_THRESH[market].y;
+      const xPos = scales.x.getPixelForValue(xT);
+      const yPos = scales.y.getPixelForValue(yT);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(77,155,255,0.45)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([6, 4]);
+      if(xPos >= chartArea.left && xPos <= chartArea.right){
+        ctx.beginPath(); ctx.moveTo(xPos, chartArea.top); ctx.lineTo(xPos, chartArea.bottom); ctx.stroke();
+      }
+      if(yPos >= chartArea.top && yPos <= chartArea.bottom){
+        ctx.beginPath(); ctx.moveTo(chartArea.left, yPos); ctx.lineTo(chartArea.right, yPos); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.font = '500 10px "Geist Mono", monospace';
+      ctx.fillStyle = 'rgba(77,155,255,0.9)';
+      const xLabel = xT >= 1000 ? (xT/1000) + 'k RU' : xT + ' RU';
+      if(xPos >= chartArea.left && xPos <= chartArea.right){
+        ctx.fillText(xLabel, xPos + 4, chartArea.top + 12);
+      }
+      if(yPos >= chartArea.top && yPos <= chartArea.bottom){
+        ctx.fillText(yT + ' events/RU', chartArea.left + 6, yPos - 4);
+      }
+      ctx.restore();
+    }
+  };
+}
+
+function initMarketChart(market){
+  const data = MARKET_DATA[market];
+  const maxUsers = Math.max(...data.map(d => d.users));
+  const minUsers = Math.min(...data.map(d => d.users));
+  const maxAvg = Math.max(...data.map(d => d.avg));
+  // X range with padding
+  const xMin = Math.max(50, minUsers / 1.5);
+  const xMax = maxUsers * 1.6;
+  const yMax = Math.max(120, maxAvg * 1.3);
+
+  // Display threshold info
+  document.getElementById('thresh-' + market).textContent =
+    `Threshold: ${MARKET_THRESH[market].x >= 1000 ? (MARKET_THRESH[market].x/1000)+'k' : MARKET_THRESH[market].x} RU × 10 events/RU`;
+
+  window._marketCharts[market] = new Chart(document.getElementById('market-' + market + '-chart'), {
+    type:'bubble',
+    data:{datasets: buildMarketDatasets(market, 'all')},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      layout:{padding:{right:160, top:24, bottom:8, left:8}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#0A0A0A', borderColor:'#27272A', borderWidth:1,
+          titleFont:{family:'Geist Mono',size:11,weight:'500'},
+          bodyFont:{family:'Geist Mono',size:12},
+          padding:14, cornerRadius:4, displayColors:false,
+          titleColor:'#6B6B70', bodyColor:'#EDEDED',
+          callbacks:{
+            title: items => items[0].raw.label,
+            label: ctx => {
+              const d = ctx.raw;
+              return [
+                `Market: ${market}`,
+                `Category: ${ctx.dataset.label}`,
+                `RU: ${d.x.toLocaleString()}`,
+                `Avg Event/RU: ${d.y.toFixed(2)}`,
+                `CR_RU: ${d.cr.toFixed(2)}%`,
+                `Purchases: ${d.purchases.toLocaleString()}`
+              ];
+            }
+          }
+        }
+      },
+      scales:{
+        x:{
+          type:'logarithmic',
+          title:{display:true, text:'Số người dùng (RU) — ' + market, color:'#A0A0A0',
+            font:{family:'Montserrat', size:13, weight:500}, padding:{top:12}},
+          grid:{display:false}, border:{color:'#27272A'},
+          ticks:{
+            color:'#6B6B70', font:{family:'Geist Mono', size:11},
+            callback:v => {
+              if(v >= 1000000) return (v/1000000) + 'M';
+              if(v >= 1000) return (v/1000) + 'k';
+              return v;
+            }
+          },
+          min: xMin, max: xMax
+        },
+        y:{
+          type:'logarithmic',
+          title:{display:true, text:'Tần suất sử dụng — Avg Event/RU', color:'#A0A0A0',
+            font:{family:'Montserrat', size:13, weight:500}, padding:{bottom:12}},
+          grid:{display:false}, border:{display:false},
+          ticks:{color:'#6B6B70', font:{family:'Geist Mono', size:11}},
+          min: 1, max: yMax
+        }
+      }
+    },
+    plugins:[labelPlugin, makeMarketDividerPlugin(market)]
+  });
+
+  // Filter buttons within this market panel
+  document.querySelectorAll('#panel-market-' + market + ' .filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#panel-market-' + market + ' .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window._marketFilters[market] = btn.dataset.filter;
+      window._marketCharts[market].data.datasets = buildMarketDatasets(market, btn.dataset.filter);
+      window._marketCharts[market].update();
+    });
+  });
+}
+
+// =========== COMPARE 2 MARKETS ===========
+const MARKET_LABELS = {Japan:'🇯🇵 Nhật Bản', Vietnam:'🇻🇳 Việt Nam', Indo:'🇮🇩 Indonesia', Taiwan:'🇹🇼 Đài Loan', US:'🇺🇸 US'};
+const COMPARE_COL = {
+  A: {bg:'rgba(77,155,255,0.6)', border:'#4D9BFF', name:'Market A'},
+  B: {bg:'rgba(255,183,0,0.6)', border:'#FFB700', name:'Market B'}
+};
+
+window._compareState = {
+  marketA: 'Taiwan',
+  marketB: 'Japan',
+  mode: 'side',
+  filter: 'all',
+  chartA: null,
+  chartB: null,
+  chartOverlay: null
+};
+
+function buildCompareDatasets(market, filter, colorScheme){
+  // colorScheme: 'category' (use Free/Premium/AI colors) or 'A'/'B' for overlay
+  const data = MARKET_DATA[market];
+  if(colorScheme === 'category'){
+    const cats = ['Free','Premium','AI'];
+    return cats.map(c => ({
+      label: c,
+      data: data.filter(d => d.category === c && (filter === 'all' || filter === c)).map(d => ({
+        x: d.users, y: d.avg, r: radius(d.purchases),
+        label: d.label, cr: d.cr, purchases: d.purchases, market
+      })),
+      backgroundColor: COL[c].bg, borderColor: COL[c].border, borderWidth: 1.5
+    }));
+  } else {
+    // Overlay mode: single dataset per market with distinctive color
+    const c = COMPARE_COL[colorScheme];
+    return [{
+      label: MARKET_LABELS[market],
+      data: data.filter(d => filter === 'all' || d.category === filter).map(d => ({
+        x: d.users, y: d.avg, r: radius(d.purchases),
+        label: d.label, cr: d.cr, purchases: d.purchases, market, category: d.category
+      })),
+      backgroundColor: c.bg, borderColor: c.border, borderWidth: 1.5,
+      pointStyle: colorScheme === 'B' ? 'triangle' : 'circle'
+    }];
+  }
+}
+
+function makeCompareDividerPlugin(market){
+  return {
+    id: 'compareDivider_' + market,
+    beforeDatasetsDraw(chart){
+      const {ctx, chartArea, scales} = chart;
+      if(!chartArea) return;
+      const xT = MARKET_THRESH[market].x;
+      const yT = MARKET_THRESH[market].y;
+      const xPos = scales.x.getPixelForValue(xT);
+      const yPos = scales.y.getPixelForValue(yT);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(77,155,255,0.45)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([6, 4]);
+      if(xPos >= chartArea.left && xPos <= chartArea.right){
+        ctx.beginPath(); ctx.moveTo(xPos, chartArea.top); ctx.lineTo(xPos, chartArea.bottom); ctx.stroke();
+      }
+      if(yPos >= chartArea.top && yPos <= chartArea.bottom){
+        ctx.beginPath(); ctx.moveTo(chartArea.left, yPos); ctx.lineTo(chartArea.right, yPos); ctx.stroke();
+      }
+      ctx.setLineDash([]);
+      ctx.font = '500 9px "Geist Mono", monospace';
+      ctx.fillStyle = 'rgba(77,155,255,0.9)';
+      const xLabel = xT >= 1000 ? (xT/1000) + 'k' : xT;
+      if(xPos >= chartArea.left && xPos <= chartArea.right){
+        ctx.fillText(xLabel + ' RU', xPos + 3, chartArea.top + 11);
+      }
+      if(yPos >= chartArea.top && yPos <= chartArea.bottom){
+        ctx.fillText(yT + ' ev/RU', chartArea.left + 4, yPos - 3);
+      }
+      ctx.restore();
+    }
+  };
+}
+
+function makeCompareChart(canvasId, market, filter){
+  const data = MARKET_DATA[market];
+  const maxUsers = Math.max(...data.map(d => d.users));
+  const minUsers = Math.min(...data.map(d => d.users));
+  const maxAvg = Math.max(...data.map(d => d.avg));
+  const xMin = Math.max(50, minUsers / 1.5);
+  const xMax = maxUsers * 1.6;
+  const yMax = Math.max(120, maxAvg * 1.3);
+
+  return new Chart(document.getElementById(canvasId), {
+    type:'bubble',
+    data:{datasets: buildCompareDatasets(market, filter, 'category')},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      layout:{padding:{right:130, top:20, bottom:8, left:8}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#0A0A0A', borderColor:'#27272A', borderWidth:1,
+          titleFont:{family:'Geist Mono',size:11,weight:'500'},
+          bodyFont:{family:'Geist Mono',size:12},
+          padding:12, cornerRadius:4, displayColors:false,
+          titleColor:'#6B6B70', bodyColor:'#EDEDED',
+          callbacks:{
+            title: items => items[0].raw.label,
+            label: ctx => {
+              const d = ctx.raw;
+              return [
+                `Market: ${MARKET_LABELS[d.market]}`,
+                `Category: ${ctx.dataset.label}`,
+                `RU: ${d.x.toLocaleString()}`,
+                `Avg Event/RU: ${d.y.toFixed(2)}`,
+                `CR_RU: ${d.cr.toFixed(2)}%`,
+                `Purchases: ${d.purchases.toLocaleString()}`
+              ];
+            }
+          }
+        }
+      },
+      scales:{
+        x:{
+          type:'logarithmic',
+          title:{display:true, text:'RU Users — ' + market, color:'#A0A0A0',
+            font:{family:'Montserrat', size:12, weight:500}, padding:{top:8}},
+          grid:{display:false}, border:{color:'#27272A'},
+          ticks:{
+            color:'#6B6B70', font:{family:'Geist Mono', size:10},
+            callback:v => {
+              if(v >= 1000000) return (v/1000000) + 'M';
+              if(v >= 1000) return (v/1000) + 'k';
+              return v;
+            }
+          },
+          min: xMin, max: xMax
+        },
+        y:{
+          type:'logarithmic',
+          title:{display:true, text:'Avg Event/RU', color:'#A0A0A0',
+            font:{family:'Montserrat', size:12, weight:500}, padding:{bottom:8}},
+          grid:{display:false}, border:{display:false},
+          ticks:{color:'#6B6B70', font:{family:'Geist Mono', size:10}},
+          min: 1, max: yMax
+        }
+      }
+    },
+    plugins:[labelPlugin, makeCompareDividerPlugin(market)]
+  });
+}
+
+function makeOverlayChart(canvasId, marketA, marketB, filter){
+  // Combine x/y range from both markets
+  const both = [...MARKET_DATA[marketA], ...MARKET_DATA[marketB]];
+  const xMin = Math.max(50, Math.min(...both.map(d => d.users)) / 1.5);
+  const xMax = Math.max(...both.map(d => d.users)) * 1.6;
+  const yMax = Math.max(120, Math.max(...both.map(d => d.avg)) * 1.3);
+
+  const datasetA = buildCompareDatasets(marketA, filter, 'A')[0];
+  const datasetB = buildCompareDatasets(marketB, filter, 'B')[0];
+
+  return new Chart(document.getElementById(canvasId), {
+    type:'bubble',
+    data:{datasets:[datasetA, datasetB]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      layout:{padding:{right:160, top:20, bottom:8, left:8}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          backgroundColor:'#0A0A0A', borderColor:'#27272A', borderWidth:1,
+          titleFont:{family:'Geist Mono',size:11,weight:'500'},
+          bodyFont:{family:'Geist Mono',size:12},
+          padding:12, cornerRadius:4, displayColors:false,
+          titleColor:'#6B6B70', bodyColor:'#EDEDED',
+          callbacks:{
+            title: items => items[0].raw.label,
+            label: ctx => {
+              const d = ctx.raw;
+              return [
+                `Market: ${MARKET_LABELS[d.market]}`,
+                `Category: ${d.category}`,
+                `RU: ${d.x.toLocaleString()}`,
+                `Avg Event/RU: ${d.y.toFixed(2)}`,
+                `CR_RU: ${d.cr.toFixed(2)}%`,
+                `Purchases: ${d.purchases.toLocaleString()}`
+              ];
+            }
+          }
+        }
+      },
+      scales:{
+        x:{
+          type:'logarithmic',
+          title:{display:true, text:'RU Users (cả 2 market)', color:'#A0A0A0',
+            font:{family:'Montserrat', size:13, weight:500}, padding:{top:10}},
+          grid:{display:false}, border:{color:'#27272A'},
+          ticks:{
+            color:'#6B6B70', font:{family:'Geist Mono', size:11},
+            callback:v => {
+              if(v >= 1000000) return (v/1000000) + 'M';
+              if(v >= 1000) return (v/1000) + 'k';
+              return v;
+            }
+          },
+          min: xMin, max: xMax
+        },
+        y:{
+          type:'logarithmic',
+          title:{display:true, text:'Avg Event/RU', color:'#A0A0A0',
+            font:{family:'Montserrat', size:13, weight:500}, padding:{bottom:10}},
+          grid:{display:false}, border:{display:false},
+          ticks:{color:'#6B6B70', font:{family:'Geist Mono', size:11}},
+          min: 1, max: yMax
+        }
+      }
+    }
+    // No labelPlugin or divider for overlay — too cluttered
+  });
+}
+
+function renderDeltaTable(marketA, marketB, filter){
+  const dataA = MARKET_DATA[marketA];
+  const dataB = MARKET_DATA[marketB];
+  const mapA = new Map(dataA.map(d => [d.label, d]));
+  const mapB = new Map(dataB.map(d => [d.label, d]));
+
+  const rows = [];
+  // Union of feature labels
+  const allLabels = new Set([...mapA.keys(), ...mapB.keys()]);
+  allLabels.forEach(label => {
+    const a = mapA.get(label);
+    const b = mapB.get(label);
+    if(!a || !b) return;
+    if(filter !== 'all' && a.category !== filter) return;
+    // Skip if either has too few users (noise)
+    if(a.users < 200 || b.users < 200) return;
+    const usersRatio = a.users / b.users;
+    const avgRatio = a.avg / b.avg;
+    // Score = how different they are (geometric distance from 1)
+    const score = Math.max(Math.abs(Math.log(usersRatio)), Math.abs(Math.log(avgRatio)));
+    rows.push({label, category:a.category, a, b, usersRatio, avgRatio, score});
+  });
+  rows.sort((x, y) => y.score - x.score);
+  const top = rows.slice(0, 10);
+
+  const tbody = document.getElementById('deltaBody');
+  tbody.innerHTML = top.map(r => {
+    const usersArrow = r.usersRatio > 1.2 ? `<span class="delta-arrow up">▲</span>` : (r.usersRatio < 0.83 ? `<span class="delta-arrow down">▼</span>` : '');
+    const avgArrow = r.avgRatio > 1.2 ? `<span class="delta-arrow up">▲</span>` : (r.avgRatio < 0.83 ? `<span class="delta-arrow down">▼</span>` : '');
+    return `
+      <tr>
+        <td class="feature">${r.label}</td>
+        <td><span class="cat-pill ${r.category.toLowerCase()}">${r.category}</span></td>
+        <td class="num">${r.a.users.toLocaleString()}</td>
+        <td class="num">${r.a.avg.toFixed(2)}</td>
+        <td class="num">${r.b.users.toLocaleString()}</td>
+        <td class="num">${r.b.avg.toFixed(2)}</td>
+        <td class="num">${usersArrow} ${r.usersRatio.toFixed(2)}×</td>
+        <td class="num">${avgArrow} ${r.avgRatio.toFixed(2)}×</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function refreshCompare(){
+  const {marketA, marketB, mode, filter} = window._compareState;
+  document.getElementById('title-a').textContent = MARKET_LABELS[marketA];
+  document.getElementById('title-b').textContent = MARKET_LABELS[marketB];
+
+  // Destroy existing charts
+  if(window._compareState.chartA){ window._compareState.chartA.destroy(); }
+  if(window._compareState.chartB){ window._compareState.chartB.destroy(); }
+  if(window._compareState.chartOverlay){ window._compareState.chartOverlay.destroy(); }
+
+  if(mode === 'side'){
+    document.getElementById('compare-side').style.display = 'grid';
+    document.getElementById('compare-overlay').style.display = 'none';
+    window._compareState.chartA = makeCompareChart('compare-chart-a', marketA, filter);
+    window._compareState.chartB = makeCompareChart('compare-chart-b', marketB, filter);
+  } else {
+    document.getElementById('compare-side').style.display = 'none';
+    document.getElementById('compare-overlay').style.display = 'block';
+    window._compareState.chartOverlay = makeOverlayChart('compare-chart-overlay', marketA, marketB, filter);
+    // Update legend
+    document.getElementById('overlay-legend').innerHTML = `
+      <div class="overlay-legend-item"><span class="overlay-legend-shape a"></span>${MARKET_LABELS[marketA]} (circle)</div>
+      <div class="overlay-legend-item"><span class="overlay-legend-shape b"></span>${MARKET_LABELS[marketB]} (triangle)</div>
+      <div class="overlay-legend-item">Bubble size = purchases · Hover xem detail</div>
+    `;
+  }
+
+  renderDeltaTable(marketA, marketB, filter);
+}
+
+function initCompareView(){
+  // Setup selectors
+  document.getElementById('market-a').addEventListener('change', e => {
+    window._compareState.marketA = e.target.value;
+    refreshCompare();
+  });
+  document.getElementById('market-b').addEventListener('change', e => {
+    window._compareState.marketB = e.target.value;
+    refreshCompare();
+  });
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window._compareState.mode = btn.dataset.mode;
+      refreshCompare();
+    });
+  });
+  document.querySelectorAll('.cmp-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cmp-filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window._compareState.filter = btn.dataset.filter;
+      refreshCompare();
+    });
+  });
+  refreshCompare();
+}
+
+// Table render + sort
+let sortState = {col:'users', dir:'desc'};
+const QUAD_NAMES = {core:'Core Anchor', niche:'Niche Power', broad:'Broad-Shallow', neglected:'Neglected'};
+function renderTable(){
+  const sorted = [...DATA].sort((a,b) => {
+    const av = a[sortState.col], bv = b[sortState.col];
+    if(typeof av === 'string') return sortState.dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+    return sortState.dir === 'asc' ? av - bv : bv - av;
+  });
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = sorted.map(d => `
+    <tr>
+      <td class="feature">${d.label}</td>
+      <td><span class="cat-pill ${d.category.toLowerCase()}">${d.category}</span></td>
+      <td><span class="quad-pill">${QUAD_NAMES[d.quadrant]}</span></td>
+      <td class="num">${d.users.toLocaleString()}</td>
+      <td class="num">${d.avg.toFixed(2)}</td>
+      <td class="num">${d.cr.toFixed(2)}%</td>
+      <td class="num">${d.purchases.toLocaleString()}</td>
+    </tr>
+  `).join('');
+  document.querySelectorAll('#dataTable thead th').forEach(th => {
+    th.classList.remove('sort-asc','sort-desc');
+    if(th.dataset.sort === sortState.col){
+      th.classList.add(sortState.dir === 'asc' ? 'sort-asc' : 'sort-desc');
+    }
+  });
+}
+document.querySelectorAll('#dataTable thead th').forEach(th => {
+  th.classList.add('sortable');
+  th.addEventListener('click', () => {
+    const col = th.dataset.sort;
+    if(sortState.col === col){
+      sortState.dir = sortState.dir === 'asc' ? 'desc' : 'asc';
+    } else {
+      sortState.col = col;
+      sortState.dir = th.dataset.numeric ? 'desc' : 'asc';
+    }
+    renderTable();
+  });
+});
+renderTable();
+</script>
+</body>
+</html>

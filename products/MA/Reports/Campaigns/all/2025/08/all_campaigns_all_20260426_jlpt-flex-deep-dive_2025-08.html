@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JLPT Flex Điểm — Nhả Vía Đỗ Đạt | Deep Dive | Mazii</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #050a14;
+    --card: rgba(20, 28, 48, 0.7);
+    --card-border: rgba(99, 122, 175, 0.18);
+    --text: #f0f2f8;
+    --text-muted: #8a93a8;
+    --text-dim: #5a6275;
+    --accent: #e63946;          /* Red — Tự hào, JLPT energy */
+    --accent-glow: #ff6b75;
+    --accent2: #06d6a0;         /* Green — Bứt phá, growth */
+    --gold: #f4a261;            /* Gold/orange — sale 50% */
+    --gold-deep: #c97f1e;
+    --green: #06d6a0;
+    --red: #e63946;
+    --orange: #f4a261;
+    --purple: #8338ec;
+    --blue: #4cc9f0;
+    --pink: #ff69b4;
+    --line: rgba(126, 142, 184, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at top, rgba(230, 57, 70, 0.10), transparent 60%),
+      radial-gradient(ellipse at 80% 0%, rgba(76, 201, 240, 0.08), transparent 50%),
+      radial-gradient(ellipse at 0% 100%, rgba(244, 162, 97, 0.06), transparent 50%);
+    color: var(--text);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+  h1, h2, h3, h4 { font-family: "Plus Jakarta Sans", "Inter", sans-serif; letter-spacing: -0.02em; line-height: 1.15; }
+  h1 { font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; }
+  h2 { font-size: clamp(1.8rem, 3.2vw, 2.6rem); font-weight: 800; margin-bottom: 0.5em; }
+  h3 { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5em; }
+  h4 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4em; }
+  p { color: var(--text-muted); }
+  a { color: var(--accent-glow); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: "JetBrains Mono", monospace; }
+
+  /* Nav */
+  .nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(5, 10, 20, 0.85);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 32px; max-width: 1280px; margin: 0 auto; }
+  .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1rem; }
+  .nav-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .nav-links { display: flex; gap: 18px; font-size: 0.9rem; color: var(--text-muted); }
+  .nav-links a { color: var(--text-muted); }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero { padding: 120px 0 80px; position: relative; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    background: rgba(230, 57, 70, 0.12);
+    border: 1px solid rgba(230, 57, 70, 0.3);
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--accent-glow);
+    margin-bottom: 24px;
+    font-weight: 500;
+  }
+  .hero-tag::before { content: '●'; color: var(--accent); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .hero h1 {
+    background: linear-gradient(135deg, #ffffff 0%, #ffd6a0 50%, #f4a261 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 24px;
+    max-width: 1000px;
+  }
+  .hero-sub {
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    color: var(--text-muted);
+    max-width: 800px;
+    margin-bottom: 48px;
+  }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 72px; }
+  .meta-pill {
+    padding: 8px 16px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-family: "JetBrains Mono", monospace;
+  }
+  .meta-pill strong { color: var(--text); margin-left: 6px; }
+
+  /* KPI tiles */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 80px; }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    padding: 28px 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .kpi:hover { border-color: rgba(230, 57, 70, 0.5); transform: translateY(-4px); }
+  .kpi::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+  }
+  .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 8px; font-weight: 600; }
+  .kpi-value { font-family: "Plus Jakarta Sans", sans-serif; font-size: 2.2rem; font-weight: 800; color: var(--text); margin-bottom: 6px; line-height: 1; }
+  .kpi-delta { font-size: 0.85rem; font-weight: 500; }
+  .delta-up { color: var(--green); }
+  .delta-down { color: var(--red); }
+  .delta-flat { color: var(--text-muted); }
+
+  /* Section */
+  .section { padding: 80px 0; border-top: 1px solid var(--line); }
+  .section-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--accent);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+  .section-eyebrow::before { content: ''; width: 28px; height: 1px; background: var(--accent); }
+  .section-title { margin-bottom: 16px; }
+  .section-lede { font-size: 1.1rem; color: var(--text-muted); max-width: 760px; margin-bottom: 48px; }
+
+  /* Story phase timeline */
+  .timeline {
+    position: relative;
+    padding: 40px 0;
+  }
+  .phases {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    position: relative; padding-top: 80px;
+  }
+  @media (max-width: 800px) { .phases { grid-template-columns: 1fr; } }
+  .phase {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 28px 26px;
+    position: relative;
+  }
+  .phase-number {
+    position: absolute; top: -78px; left: 50%; transform: translateX(-50%);
+    width: 52px; height: 52px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1.1rem;
+    color: var(--text);
+    border: 3px solid var(--bg);
+    background: var(--accent);
+    box-shadow: 0 0 24px rgba(230, 57, 70, 0.5);
+  }
+  .phase-1 .phase-number { background: var(--blue); box-shadow: 0 0 24px rgba(76, 201, 240, 0.4); }
+  .phase-2 .phase-number { background: var(--accent); box-shadow: 0 0 28px rgba(230, 57, 70, 0.7); }
+  .phase-3 .phase-number { background: var(--gold); color: #000; box-shadow: 0 0 24px rgba(244, 162, 97, 0.5); }
+  .phase-name { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 1.4rem; margin-bottom: 4px; }
+  .phase-date { font-family: "JetBrains Mono", monospace; font-size: 0.85rem; color: var(--text-dim); margin-bottom: 16px; }
+  .phase-key { font-style: italic; color: var(--text); margin-bottom: 14px; line-height: 1.45; }
+  .phase-stats { display: flex; flex-direction: column; gap: 8px; }
+  .phase-stat { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 6px 0; border-top: 1px dashed var(--line); }
+  .phase-stat strong { color: var(--text); font-weight: 600; }
+
+  /* Big idea */
+  .big-idea {
+    margin-top: 48px;
+    padding: 48px 40px;
+    background: linear-gradient(135deg, rgba(230, 57, 70, 0.08), rgba(244, 162, 97, 0.05));
+    border: 1px solid rgba(230, 57, 70, 0.2);
+    border-radius: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .big-idea::before {
+    content: '"';
+    position: absolute;
+    top: -40px; left: 24px;
+    font-size: 280px;
+    line-height: 1;
+    color: rgba(230, 57, 70, 0.07);
+    font-family: "Georgia", serif;
+  }
+  .big-idea-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent); margin-bottom: 16px; font-weight: 600; }
+  .big-idea-quote {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 24px;
+    position: relative; z-index: 2;
+  }
+  .big-idea-source { font-size: 0.85rem; color: var(--text-dim); font-family: "JetBrains Mono", monospace; }
+
+  /* Money post hero */
+  .moneypost {
+    display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px;
+    background: linear-gradient(135deg, rgba(244, 162, 97, 0.08), rgba(230, 57, 70, 0.06));
+    border: 1px solid rgba(244, 162, 97, 0.25);
+    border-radius: 24px;
+    padding: 40px;
+    margin-bottom: 48px;
+  }
+  @media (max-width: 900px) { .moneypost { grid-template-columns: 1fr; } }
+  .moneypost-visual {
+    background: linear-gradient(135deg, #2a1810, #1a1004);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 360px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+  }
+  .post-mockup-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .post-mockup-avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #f4a261, #e63946);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+  }
+  .post-mockup-meta { font-size: 0.85rem; }
+  .post-mockup-meta strong { display: block; color: var(--text); }
+  .post-mockup-meta span { color: var(--text-dim); font-size: 0.78rem; }
+  .post-mockup-text {
+    font-size: 1.1rem;
+    color: var(--text);
+    line-height: 1.55;
+    flex: 1;
+    margin-bottom: 16px;
+    font-style: italic;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 0;
+  }
+  .post-mockup-engagement {
+    display: flex; gap: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  .moneypost-info { padding: 8px 0; }
+  .moneypost-tag { display: inline-block; padding: 4px 12px; background: var(--gold); color: #000; border-radius: 999px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  .moneypost h3 { font-size: 1.8rem; margin-bottom: 12px; }
+  .moneypost-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 24px; }
+  .ms-tile { padding: 14px; background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 10px; }
+  .ms-tile-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 4px; }
+  .ms-tile-value { font-family: "Plus Jakarta Sans", sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--text); }
+
+  /* Market grid */
+  .market-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 32px; }
+  @media (max-width: 1000px) { .market-grid { grid-template-columns: repeat(2, 1fr); } }
+  .market-card {
+    padding: 28px 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .market-card.win { border-color: rgba(6, 214, 160, 0.3); }
+  .market-card.fail { border-color: rgba(230, 57, 70, 0.3); }
+  .market-card.mid { border-color: rgba(244, 162, 97, 0.3); }
+  .market-flag { font-size: 2rem; margin-bottom: 8px; }
+  .market-name { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 800; font-size: 1.4rem; margin-bottom: 6px; }
+  .market-verdict { font-size: 0.85rem; padding: 4px 10px; display: inline-block; border-radius: 6px; font-weight: 600; margin-bottom: 16px; }
+  .verdict-win { background: rgba(6, 214, 160, 0.15); color: var(--green); }
+  .verdict-fail { background: rgba(230, 57, 70, 0.15); color: var(--red); }
+  .verdict-mid { background: rgba(244, 162, 97, 0.15); color: var(--orange); }
+  .market-row { display: flex; justify-content: space-between; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 0.88rem; }
+  .market-row span:first-child { color: var(--text-muted); }
+  .market-row span:last-child { color: var(--text); font-weight: 600; }
+
+  /* Daily chart */
+  .chart-card {
+    padding: 32px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    margin-bottom: 24px;
+  }
+  .chart-title { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 1.1rem; margin-bottom: 6px; }
+  .chart-sub { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; }
+  .bars { display: flex; gap: 8px; height: 280px; padding: 0 6px 36px; align-items: stretch; }
+  .bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; position: relative; min-width: 0; }
+  .bar-fill {
+    width: 100%;
+    background: linear-gradient(180deg, var(--accent), #b32735);
+    border-radius: 4px 4px 0 0;
+    transition: all 0.3s;
+    position: relative;
+    min-height: 4px;
+  }
+  .bar-fill.sale { background: linear-gradient(180deg, var(--gold), var(--gold-deep)); box-shadow: 0 0 16px rgba(244, 162, 97, 0.5); }
+  .bar-fill.peak { background: linear-gradient(180deg, var(--green), #04a87f); box-shadow: 0 0 18px rgba(6, 214, 160, 0.5); }
+  .bar-fill:hover { filter: brightness(1.2); }
+  .bar-num {
+    position: absolute; top: -22px;
+    font-family: "JetBrains Mono", monospace; font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+  .bar-label { font-size: 0.65rem; color: var(--text-dim); margin-top: 8px; white-space: nowrap; font-family: "JetBrains Mono", monospace; text-align: center; align-self: center; }
+  .chart-legend { display: flex; gap: 18px; margin-top: 24px; font-size: 0.78rem; color: var(--text-muted); flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  /* Insights */
+  .insights { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  @media (max-width: 800px) { .insights { grid-template-columns: 1fr; } }
+  .insight {
+    padding: 28px 26px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .insight:hover { border-color: rgba(230, 57, 70, 0.4); }
+  .insight-num {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-size: 0.9rem;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .insight-num span:first-child {
+    width: 32px; height: 32px;
+    background: rgba(230, 57, 70, 0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .insight h4 { color: var(--text); margin-bottom: 12px; font-size: 1.05rem; line-height: 1.35; }
+  .insight p { font-size: 0.92rem; }
+  .insight-therefore {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
+    font-size: 0.88rem;
+    color: var(--accent-glow);
+  }
+  .insight-therefore strong { color: var(--gold); margin-right: 4px; }
+
+  /* Posts grid */
+  .posts-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 1000px) { .posts-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .posts-grid { grid-template-columns: 1fr; } }
+  .post-card {
+    padding: 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    transition: all 0.3s;
+    display: flex; flex-direction: column;
+  }
+  .post-card:hover { transform: translateY(-4px); border-color: rgba(244, 162, 97, 0.4); }
+  .post-card-meta { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.78rem; color: var(--text-dim); font-family: "JetBrains Mono", monospace; }
+  .post-card-content {
+    color: var(--text);
+    font-size: 0.92rem;
+    line-height: 1.5;
+    margin-bottom: 14px;
+    flex: 1;
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .post-card-stats { display: flex; gap: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.85rem; }
+  .post-card-stat { display: flex; flex-direction: column; }
+  .post-card-stat strong { color: var(--text); font-weight: 700; font-family: "Plus Jakarta Sans", sans-serif; }
+  .post-card-stat span { color: var(--text-dim); font-size: 0.72rem; }
+  .post-card-link { margin-top: 12px; font-size: 0.78rem; color: var(--accent-glow); }
+  .market-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 600; }
+  .tag-vn { background: rgba(220, 38, 127, 0.15); color: #f472b6; }
+  .tag-jp { background: rgba(230, 57, 70, 0.15); color: #fca5a5; }
+  .tag-id { background: rgba(220, 38, 38, 0.15); color: #fb7185; }
+  .tag-tw { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+  .tag-en { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+
+  /* Maneki-neko illustration */
+  .neko-section {
+    background: linear-gradient(135deg, rgba(244, 162, 97, 0.06), rgba(230, 57, 70, 0.04));
+    border-radius: 24px;
+    padding: 56px 48px;
+    margin: 48px 0;
+    border: 1px solid var(--card-border);
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 48px;
+    align-items: center;
+  }
+  @media (max-width: 800px) { .neko-section { grid-template-columns: 1fr; padding: 32px 24px; } }
+  .neko-canvas {
+    position: relative;
+    height: 360px;
+    background: linear-gradient(180deg, #1a0c0c 0%, #2a1810 60%, #0f0808 100%);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+  }
+  .neko-canvas svg { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; }
+  .neko-info { padding: 8px; }
+
+  /* Recos */
+  .recos-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+  @media (max-width: 900px) { .recos-grid { grid-template-columns: 1fr; } }
+  .reco-group {
+    padding: 28px 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+  }
+  .reco-group h3 { color: var(--accent); font-size: 1rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 18px; }
+  .reco-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+  .reco-item {
+    padding: 14px 14px 14px 36px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 0.88rem;
+    color: var(--text);
+    position: relative;
+    line-height: 1.45;
+  }
+  .reco-item::before {
+    content: attr(data-letter);
+    position: absolute;
+    left: 12px; top: 14px;
+    width: 18px; height: 18px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  /* Psych */
+  .psych { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) { .psych { grid-template-columns: 1fr; } }
+  .psych-card {
+    padding: 28px 24px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+  }
+  .psych-card h4 { color: var(--accent-glow); font-size: 1rem; margin-bottom: 12px; }
+  .psych-card-mech { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; color: var(--gold); margin-bottom: 16px; }
+  .psych-card p { font-size: 0.9rem; }
+
+  /* Compare table */
+  .compare-card {
+    padding: 32px;
+    background: linear-gradient(135deg, rgba(230, 57, 70, 0.04), rgba(76, 201, 240, 0.04));
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .compare-row { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 0.8fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; font-size: 0.92rem; }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-head { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 600; }
+  .compare-row strong { font-family: "JetBrains Mono", monospace; }
+  .winner-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: rgba(6, 214, 160, 0.15); color: var(--green); }
+
+  /* Scorecard */
+  .scorecard {
+    padding: 40px;
+    background: linear-gradient(135deg, rgba(6, 214, 160, 0.05), rgba(76, 201, 240, 0.04));
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+  .scorecard-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 0.8fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: center; font-size: 0.92rem; }
+  .scorecard-row:last-child { border-bottom: none; }
+  .scorecard-head { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); font-weight: 600; }
+  .status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+  .status-win { background: rgba(6, 214, 160, 0.15); color: var(--green); }
+  .status-fail { background: rgba(230, 57, 70, 0.15); color: var(--red); }
+  .status-mid { background: rgba(244, 162, 97, 0.15); color: var(--orange); }
+
+  .footer {
+    margin-top: 80px;
+    padding: 48px 0;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+  .footer p { color: var(--text-dim); margin-bottom: 8px; }
+
+  .grad-text { background: linear-gradient(135deg, var(--accent-glow), var(--gold)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .accent-text { color: var(--accent-glow); }
+  .gold-text { color: var(--gold); }
+  .green-text { color: var(--green); }
+  .red-text { color: var(--red); }
+
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-dot"></div>
+      <span>Mazii · JLPT Flex Deep Dive</span>
+    </div>
+    <div class="nav-links">
+      <a href="#hero">Tổng quan</a>
+      <a href="#story">Câu chuyện</a>
+      <a href="#data">Dữ liệu</a>
+      <a href="#money">Money Post</a>
+      <a href="#psych">Tâm lý</a>
+      <a href="#future">Nếu làm lại</a>
+    </div>
+  </div>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="wrap">
+    <div class="hero-tag">Trigger-Event Campaign Analysis · 25/08/2025 — Công bố điểm JLPT</div>
+    <h1>Nhả Vía Đỗ Đạt — Khi trigger event có sẵn ưu việt hơn drama tự tạo.</h1>
+    <p class="hero-sub">
+      Một campaign 11 ngày ride wave moment cảm xúc cao nhất năm của JLPT learner. Doanh thu 876M VND (115% KPI). JP Transfer +148.6% PoP. TW IG Reels viral 4.6M reach. Và bài học lớn nhất: trigger-driven beats drama-driven.
+    </p>
+    <div class="hero-meta">
+      <span class="meta-pill">Period:<strong>20–30/08/2025</strong></span>
+      <span class="meta-pill">Trigger:<strong>25/08 công bố điểm JLPT</strong></span>
+      <span class="meta-pill">Markets:<strong>VN · JP · ID · TW · EN</strong></span>
+      <span class="meta-pill">Phân tích bởi:<strong>Researcher + BM Analyst</strong></span>
+      <span class="meta-pill">Yêu cầu:<strong>Leader MKT — LuongTD</strong></span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Doanh thu Total</div>
+        <div class="kpi-value">876M<span style="font-size:1rem; color:var(--text-dim); font-weight:500;"> VND</span></div>
+        <div class="kpi-delta delta-up">115% KPI · BEAT ✅</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Reach owned</div>
+        <div class="kpi-value">1.26M</div>
+        <div class="kpi-delta delta-up">158% KPI · TW IG dominate</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">JP Transfer PoP</div>
+        <div class="kpi-value">+148%</div>
+        <div class="kpi-delta delta-up">Best market · Phase 3 winner</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Chi phí</div>
+        <div class="kpi-value">6.6M</div>
+        <div class="kpi-delta delta-up">41% budget · Under spend</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="section" id="story">
+  <div class="wrap">
+    <span class="section-eyebrow">01 · Câu chuyện</span>
+    <h2 class="section-title">3 hồi của một wave cảm xúc.</h2>
+    <p class="section-lede">
+      Mazii không tạo cảm xúc — Mazii ride wave cảm xúc đã có sẵn (ngày công bố điểm JLPT). 11 ngày, 3 phase, 1 cú trigger event = result outperform Better Me trên gần như mọi metric.
+    </p>
+
+    <div class="timeline">
+      <div class="phases">
+        <div class="phase phase-1">
+          <div class="phase-number">1</div>
+          <div class="phase-name">Teasing</div>
+          <div class="phase-date">20–23/08 · 4 ngày · Countdown</div>
+          <p class="phase-key">"Manifest từ hôm nay là đẹp nha cả nhà" — countdown ngày biết điểm + tips xem điểm + meme manifest.</p>
+          <div class="phase-stats">
+            <div class="phase-stat"><span>Đơn VN</span> <strong>95 (24/d)</strong></div>
+            <div class="phase-stat"><span>TW IG Reel viral</span> <strong>2.32M reach (22/8)</strong></div>
+            <div class="phase-stat"><span>Top reach P1</span> <strong>2.32M (TW)</strong></div>
+            <div class="phase-stat"><span>Mood</span> <strong>Anticipation</strong></div>
+          </div>
+        </div>
+        <div class="phase phase-2">
+          <div class="phase-number">2</div>
+          <div class="phase-name">Booming</div>
+          <div class="phase-date">24–25/08 · 2 ngày · Trigger event</div>
+          <p class="phase-key">25/8 sáng 8h — VN biết điểm. 24/8 đêm 22h — JP biết điểm. Sale 50% Premium + minigame "Khoe điểm Nhả vía".</p>
+          <div class="phase-stats">
+            <div class="phase-stat"><span>Đơn VN</span> <strong class="green-text">69 (34/d)</strong></div>
+            <div class="phase-stat"><span>Sale 25/8 VN</span> <strong class="green-text">53 đơn ⭐</strong></div>
+            <div class="phase-stat"><span>UGC viral</span> <strong class="gold-text">507K reach (cậu bé 11 tuổi)</strong></div>
+            <div class="phase-stat"><span>Mood</span> <strong>Peak emotion</strong></div>
+          </div>
+        </div>
+        <div class="phase phase-3">
+          <div class="phase-number">3</div>
+          <div class="phase-name">Sustain</div>
+          <div class="phase-date">26–30/08 · 5 ngày · Conversion window</div>
+          <p class="phase-key">JP Phase 3 mới là PEAK doanh thu thực sự — 388 đơn (78/d), Transfer 165M (33M/d), CR_NU 11.86%.</p>
+          <div class="phase-stats">
+            <div class="phase-stat"><span>Đơn JP</span> <strong class="green-text">388 (78/d) ⭐</strong></div>
+            <div class="phase-stat"><span>JP Transfer Phase 3</span> <strong class="green-text">165M</strong></div>
+            <div class="phase-stat"><span>JP Peak day 26/8</span> <strong class="gold-text">124 đơn ⚡</strong></div>
+            <div class="phase-stat"><span>JP CR_NU Phase 3</span> <strong class="gold-text">11.86%</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="big-idea">
+      <div class="big-idea-label">Big Idea — Nhả Vía Đỗ Đạt</div>
+      <p class="big-idea-quote">
+        Mỗi điểm số là một câu chuyện nỗ lực. Vui mừng hay tiếc nuối — vẫn là một cột mốc đáng được vinh danh.
+      </p>
+      <div class="big-idea-source">— [Mazii] JLPT Flex Điểm Campaign 0825 · sheet "Masterplan" · Sub Message Phase 1</div>
+    </div>
+  </div>
+</section>
+
+<!-- TẠI SAO -->
+<section class="section">
+  <div class="wrap">
+    <span class="section-eyebrow">02 · Tại sao</span>
+    <h2 class="section-title">6 lý do hội tụ tại 1 ngày.</h2>
+    <p class="section-lede">
+      Campaign này không phải nói "Hãy mua Premium". Campaign này nói "Bạn vừa biết điểm — Mazii có ở đây" — và để moment cảm xúc làm phần còn lại.
+    </p>
+    <div class="insights">
+      <div class="insight">
+        <div class="insight-num"><span>📅</span> 01 Trigger event</div>
+        <h4>Ngày công bố điểm = peak emotion lớn nhất năm của JLPT learner.</h4>
+        <p>2 tháng anticipation từ ngày thi 7/2025 → 25/8 8h sáng VN biết điểm. Mazii ride wave có sẵn, không tạo emotion mới.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🎎</span> 02 Cultural ritual</div>
+        <h4>"Nhả vía" là social ritual VN có sẵn.</h4>
+        <p>Người đỗ chia sẻ may mắn cho người chưa đỗ qua khoe điểm + tips. Mazii = platform cho ritual này.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🌏</span> 03 Multi-market localization</div>
+        <h4>"Berbagi Berkah" (ID), "發紅包送好運" (TW) — cultural translation chuẩn.</h4>
+        <p>ID: tạ ơn chúa + chia sẻ phước lành (Hồi giáo). TW: phát hồng bao may mắn (Tết Trung). Concept fit cao.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>💰</span> 04 Sale 50% timing</div>
+        <h4>Sale 25-26/8 trùng 100% moment biết điểm.</h4>
+        <p>User vừa biết điểm = ready commit kỳ tiếp (N4→N3, N3→N2). Sale 50% Lifetime Premium = perfect timing.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🎨</span> 05 UGC mass-scale</div>
+        <h4>Minigame 100 giải × 5 thị trường = ~50tr VND prize pool.</h4>
+        <p>Mỗi user = 1 micro-influencer. Khoe điểm + tag Mazii = organic reach amplification.</p>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🎯</span> 06 CR cao của tệp post-exam</div>
+        <h4>Tệp "vừa biết điểm" có CR ~3.8% — gấp 2x baseline.</h4>
+        <p>Note nội bộ Mazii: <em>"Tệp chuyển đổi cao - CR chuyển đổi của tệp này trong giai đoạn này ~3,8%"</em>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA -->
+<section class="section" id="data">
+  <div class="wrap">
+    <span class="section-eyebrow">03 · Dữ liệu</span>
+    <h2 class="section-title">4 thị trường — JP là winner thực sự.</h2>
+    <p class="section-lede">
+      VN bùng nổ với UGC viral. JP doanh thu cứu cả campaign (Transfer +148.6% PoP). ID growth lớn nhất % vượt KPI. TW reach viral nhưng không convert — pattern lặp lại từ Better Me.
+    </p>
+
+    <div class="market-grid">
+      <div class="market-card win">
+        <div class="market-flag">🇻🇳</div>
+        <div class="market-name">Vietnam</div>
+        <div class="market-verdict verdict-win">★ WIN — Concept fit 9/10</div>
+        <div class="market-row"><span>Re YoY</span><span class="green-text">+31%</span></div>
+        <div class="market-row"><span>Transfer PoP</span><span class="green-text">+35.1%</span></div>
+        <div class="market-row"><span>CR_NU</span><span class="green-text">5.99%</span></div>
+        <div class="market-row"><span>%KPI doanh thu</span><span class="green-text">107%</span></div>
+        <div class="market-row"><span>Sale 25/8 peak</span><span>53 đơn (T2!)</span></div>
+        <div class="market-row"><span>UGC viral</span><span>507K reach</span></div>
+      </div>
+      <div class="market-card win">
+        <div class="market-flag">🇯🇵</div>
+        <div class="market-name">Japan</div>
+        <div class="market-verdict verdict-win">★★ WINNER — Concept fit 9/10</div>
+        <div class="market-row"><span>Re YoY</span><span class="green-text">-2%</span></div>
+        <div class="market-row"><span>Transfer PoP</span><span class="green-text">+148.6% ⭐</span></div>
+        <div class="market-row"><span>CR_NU Phase 3</span><span class="green-text">11.86%</span></div>
+        <div class="market-row"><span>%KPI doanh thu</span><span class="green-text">125%</span></div>
+        <div class="market-row"><span>Peak 26/8</span><span class="gold-text">124 đơn ⚡</span></div>
+        <div class="market-row"><span>Phase 3 Transfer</span><span class="gold-text">165M (5d)</span></div>
+      </div>
+      <div class="market-card win">
+        <div class="market-flag">🇮🇩</div>
+        <div class="market-name">Indonesia</div>
+        <div class="market-verdict verdict-win">★ WIN — Concept fit 7/10</div>
+        <div class="market-row"><span>Re YoY</span><span class="green-text">+24%</span></div>
+        <div class="market-row"><span>Transfer PoP</span><span class="green-text">+94.4%</span></div>
+        <div class="market-row"><span>CR_NU PoP</span><span class="green-text">+55.9%</span></div>
+        <div class="market-row"><span>%KPI doanh thu</span><span class="green-text">140% ⭐</span></div>
+        <div class="market-row"><span>Minigame play</span><span class="red-text">0 người ⛔</span></div>
+        <div class="market-row"><span>Issue</span><span>KYC barrier</span></div>
+      </div>
+      <div class="market-card mid">
+        <div class="market-flag">🇹🇼</div>
+        <div class="market-name">Taiwan</div>
+        <div class="market-verdict verdict-mid">◐ MIXED — Reach win, Re fail</div>
+        <div class="market-row"><span>Re YoY</span><span class="red-text">-27%</span></div>
+        <div class="market-row"><span>Transfer PoP</span><span class="green-text">+24.1%</span></div>
+        <div class="market-row"><span>CR_NU</span><span>4.49% (flat)</span></div>
+        <div class="market-row"><span>%KPI doanh thu</span><span class="orange">97%</span></div>
+        <div class="market-row"><span>IG Reels reach</span><span class="gold-text">3.37M (top)</span></div>
+        <div class="market-row"><span>Insight</span><span>Meme &gt; campaign</span></div>
+      </div>
+    </div>
+
+    <!-- Daily JP chart -->
+    <div class="chart-card">
+      <div class="chart-title">JP — Daily orders qua 11 ngày campaign</div>
+      <div class="chart-sub">JP Phase 3 (26-30/8) = peak doanh thu thực sự. Sale day 26/8 = 124 đơn — peak campaign cross-market. Pattern: JP user cần thời gian "ngấm" emotion → quyết mua trong 5-7 ngày sau trigger.</div>
+      <div class="bars">
+        <div class="bar"><div class="bar-num">34</div><div class="bar-fill" style="height: 27%"></div><div class="bar-label">20/08</div></div>
+        <div class="bar"><div class="bar-num">31</div><div class="bar-fill" style="height: 25%"></div><div class="bar-label">21/08</div></div>
+        <div class="bar"><div class="bar-num">33</div><div class="bar-fill" style="height: 27%"></div><div class="bar-label">22/08</div></div>
+        <div class="bar"><div class="bar-num">19</div><div class="bar-fill" style="height: 15%"></div><div class="bar-label">23/08</div></div>
+        <div class="bar"><div class="bar-num">30</div><div class="bar-fill sale" style="height: 24%"></div><div class="bar-label">24/08🔥</div></div>
+        <div class="bar"><div class="bar-num">106</div><div class="bar-fill sale" style="height: 85%"></div><div class="bar-label">25/08🔥</div></div>
+        <div class="bar"><div class="bar-num">124</div><div class="bar-fill peak" style="height: 100%"></div><div class="bar-label">26/08⭐🔥</div></div>
+        <div class="bar"><div class="bar-num">104</div><div class="bar-fill" style="height: 84%"></div><div class="bar-label">27/08</div></div>
+        <div class="bar"><div class="bar-num">77</div><div class="bar-fill" style="height: 62%"></div><div class="bar-label">28/08</div></div>
+        <div class="bar"><div class="bar-num">43</div><div class="bar-fill" style="height: 35%"></div><div class="bar-label">29/08</div></div>
+        <div class="bar"><div class="bar-num">40</div><div class="bar-fill" style="height: 32%"></div><div class="bar-label">30/08</div></div>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background: var(--accent);"></span>Daily JP order count</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--gold);"></span>Sale day</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--green);"></span>Peak day</span>
+      </div>
+    </div>
+
+    <!-- Daily VN chart -->
+    <div class="chart-card">
+      <div class="chart-title">VN — Daily orders qua 11 ngày campaign</div>
+      <div class="chart-sub">Sale 25/8 (Thứ 2) = 53 đơn — phá rule "T2 không hiệu quả" của Mazii. Trigger event override day-of-week heuristic. Note nội bộ: <em>"Tatic: Sale đón đầu kết quả thi tốt và nên được triển khai tiếp"</em>.</div>
+      <div class="bars">
+        <div class="bar"><div class="bar-num">26</div><div class="bar-fill" style="height: 49%"></div><div class="bar-label">20/08</div></div>
+        <div class="bar"><div class="bar-num">35</div><div class="bar-fill" style="height: 66%"></div><div class="bar-label">21/08</div></div>
+        <div class="bar"><div class="bar-num">15</div><div class="bar-fill" style="height: 28%"></div><div class="bar-label">22/08</div></div>
+        <div class="bar"><div class="bar-num">19</div><div class="bar-fill" style="height: 36%"></div><div class="bar-label">23/08</div></div>
+        <div class="bar"><div class="bar-num">16</div><div class="bar-fill sale" style="height: 30%"></div><div class="bar-label">24/08🔥</div></div>
+        <div class="bar"><div class="bar-num">53</div><div class="bar-fill peak" style="height: 100%"></div><div class="bar-label">25/08⭐🔥</div></div>
+        <div class="bar"><div class="bar-num">43</div><div class="bar-fill sale" style="height: 81%"></div><div class="bar-label">26/08🔥</div></div>
+        <div class="bar"><div class="bar-num">35</div><div class="bar-fill" style="height: 66%"></div><div class="bar-label">27/08</div></div>
+        <div class="bar"><div class="bar-num">33</div><div class="bar-fill" style="height: 62%"></div><div class="bar-label">28/08</div></div>
+        <div class="bar"><div class="bar-num">23</div><div class="bar-fill" style="height: 43%"></div><div class="bar-label">29/08</div></div>
+        <div class="bar"><div class="bar-num">16</div><div class="bar-fill" style="height: 30%"></div><div class="bar-label">30/08</div></div>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-dot" style="background: var(--accent);"></span>Daily VN order count</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--gold);"></span>Sale day</span>
+        <span class="legend-item"><span class="legend-dot" style="background: var(--green);"></span>Peak day</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MONEY POST -->
+<section class="section" id="money">
+  <div class="wrap">
+    <span class="section-eyebrow">04 · Hero creative</span>
+    <h2 class="section-title">2 viral hits — 1 meme TW + 1 UGC VN.</h2>
+    <p class="section-lede">
+      Top reach campaign không phải post "official" Nhả vía. Là 1 meme TW IG sushi-mistake (2.32M reach) và 1 UGC VN cậu bé 11 tuổi N3 manten (507K reach). Lesson: trigger content > brand content.
+    </p>
+
+    <div class="moneypost">
+      <div class="moneypost-visual">
+        <div class="post-mockup-header">
+          <div class="post-mockup-avatar">M</div>
+          <div class="post-mockup-meta">
+            <strong>mazii.tw</strong>
+            <span>22/08/2025 · IG Reel · 36 weeks ago</span>
+          </div>
+        </div>
+        <div class="post-mockup-text">
+          🍣<br><br>
+          "萬萬沒想到喔 🤣🤣"<br>
+          <span style="font-size: 0.9rem; color: var(--text-muted); font-style: normal;">(Never expected this!)</span><br><br>
+          <span style="font-size: 0.85rem; color: var(--text-dim); font-style: normal;">Sushi etiquette fail meme — wasabi mistake → Alzheimer's joke. Source: Network/網絡</span>
+        </div>
+        <div class="post-mockup-engagement">
+          <span>❤️ 44.8K</span>
+          <span>💬 105</span>
+          <span>↗ 8.2K shares</span>
+        </div>
+      </div>
+
+      <div class="moneypost-info">
+        <div class="moneypost-tag">★ TW IG Money Reel · 2.32M reach</div>
+        <h3>Tại sao TW IG Reels viral 4.6M reach</h3>
+        <p style="color: var(--text); margin-bottom: 14px;">
+          5 reels TW > 1M reach mỗi cái. Total 4.6M reach từ 13 post. KHÔNG phải post "Nhả vía" official, mà là JLPT-themed meme reels (nguồn 網絡 - mạng).
+        </p>
+        <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--gold);">①</span>
+            <strong>Cultural humor universal</strong> — sushi mistake là Japanese cultural reference, hoạt động cho audience học JLPT.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--gold);">②</span>
+            <strong>Network sourced content</strong> — Mazii không tạo, chỉ aggregate viral content có sẵn → low effort, high return.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--gold);">③</span>
+            <strong>Hashtag spam JLPT levels</strong> — N5-N1 + 日本語能力試験 → algo detect đúng audience.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--gold);">④</span>
+            <strong>Reel format short</strong> — IG Reels algorithm favor video &lt;60s, dễ share.
+          </li>
+        </ul>
+        <div class="moneypost-stats">
+          <div class="ms-tile"><div class="ms-tile-label">Reach</div><div class="ms-tile-value">2.32M</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Reactions</div><div class="ms-tile-value">44.8K</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Comments</div><div class="ms-tile-value">105</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Shares</div><div class="ms-tile-value">8.2K</div></div>
+        </div>
+        <p style="margin-top: 16px; font-size: 0.85rem;">
+          🔗 <a href="https://www.instagram.com/reel/DNp6g8-S83d/" target="_blank">Xem reel gốc trên Instagram →</a>
+        </p>
+      </div>
+    </div>
+
+    <!-- VN UGC -->
+    <div class="moneypost" style="background: linear-gradient(135deg, rgba(6, 214, 160, 0.08), rgba(76, 201, 240, 0.06)); border-color: rgba(6, 214, 160, 0.25);">
+      <div class="moneypost-visual" style="background: linear-gradient(135deg, #0a1f1a, #061410);">
+        <div class="post-mockup-header">
+          <div class="post-mockup-avatar" style="background: linear-gradient(135deg, var(--green), #04a87f);">M</div>
+          <div class="post-mockup-meta">
+            <strong>Mazii Việt Nam (Page clone)</strong>
+            <span>25/08/2025 · Photo · UGC organic</span>
+          </div>
+        </div>
+        <div class="post-mockup-text">
+          🏆<br><br>
+          "Đỉnh chóp cậu bé 11 tuổi đạt N3 với 2 kỹ năng manten"<br><br>
+          <span style="font-size: 0.85rem; color: var(--text-dim); font-style: normal;">Real user UGC. Cre ảnh: Bạn Doãn Minh Thúy. Cậu bé 11 tuổi (lớp 3) đỗ N3 + 2 manten (満点) = unexpected achievement.</span>
+        </div>
+        <div class="post-mockup-engagement">
+          <span>❤️ 4,529</span>
+          <span>💬 25</span>
+          <span>↗ 114 shares</span>
+        </div>
+      </div>
+
+      <div class="moneypost-info">
+        <div class="moneypost-tag" style="background: var(--green); color: #000;">★ VN Money UGC · 507K reach</div>
+        <h3>Tại sao UGC organic outperform booking</h3>
+        <p style="color: var(--text); margin-bottom: 14px;">
+          507K reach từ 1 post UGC > 192K reach từ 4 KOL booking VN. Mazii team chỉ repost với credit, hoàn toàn organic.
+        </p>
+        <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 10px; margin-top: 16px;">
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--green);">①</span>
+            <strong>Underdog story</strong> — cậu bé 11 tuổi đỗ N3 + 2 manten = unexpected achievement, mạnh hơn N1 adult.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--green);">②</span>
+            <strong>Aspiration trigger</strong> — user adult: "tôi cũng có thể" → motivation mua Premium ôn.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--green);">③</span>
+            <strong>Real person + credit</strong> — không phải stock content, không phải ads.
+          </li>
+          <li style="padding-left: 24px; position: relative; font-size: 0.92rem;">
+            <span style="position: absolute; left: 0; color: var(--green);">④</span>
+            <strong>Page clone với follower thấp</strong> — algo boost mạnh khi có post quality cao.
+          </li>
+        </ul>
+        <div class="moneypost-stats">
+          <div class="ms-tile"><div class="ms-tile-label">Reach</div><div class="ms-tile-value">507K</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Reactions</div><div class="ms-tile-value">4.5K</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Comments</div><div class="ms-tile-value">25</div></div>
+          <div class="ms-tile"><div class="ms-tile-label">Shares</div><div class="ms-tile-value">114</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other top posts -->
+    <h3 style="margin-top: 48px; margin-bottom: 24px;">Top campaign posts khác (verified URL từ audit data)</h3>
+    <div class="posts-grid">
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-tw">TW IG</span><span>12/08</span></div>
+        <div class="post-card-content">真的無言😑 (Speechless) — JLPT meme. Source: 網絡 (Network). Hashtag spam: #mazii #日語 #jlpt #jlptn1 #日本語能力試験 #日文學習</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>1.20M</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>73.8K</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>164</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.instagram.com/reel/DNPMgR_SaE6/" target="_blank">→ Xem TW IG Reel viral #2</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-tw">TW IG</span><span>19/08</span></div>
+        <div class="post-card-content">這也太可以了藍藍 — JLPT meme. Network sourced viral content for JLPT learner audience.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>453K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>32.7K</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>14.0K</strong><span>Share ⭐</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.instagram.com/reel/DNiWiAqS-ZT/" target="_blank">→ TW IG Reel #3</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-vn">VN main</span><span>24/08</span></div>
+        <div class="post-card-content">✨️ NHẢ VÍA ĐỖ ĐẠT JLPT — Cre: Trí Lữ Nihog Go. Khoe điểm + nhả vía cho cộng đồng. Top "official" campaign post của VN.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>99.7K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>988</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>76</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.facebook.com/1115234413954614/posts/1212870417524346" target="_blank">→ VN Nhả vía official</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-id">ID IG</span><span>25/08</span></div>
+        <div class="post-card-content">"Sebar berkah lulus bareng Mazii! ✨ Belajar konsisten, hasilnya pun maksimal." Carousel album 2 ảnh — celebrate JLPT success stories.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>67.3K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>393</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>2</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.instagram.com/p/DNxXwA74qxr/" target="_blank">→ ID Sebar berkah</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-vn">VN main</span><span>25/08</span></div>
+        <div class="post-card-content">"Biết ông Tám không 89/180 điểm JLPT 嵐" — meme "ông Tám" (gossip uncle), self-deprecating humor về điểm JLPT khiêm tốn. Relate Bứt phá segment.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>62.4K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>729</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>25</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.facebook.com/1115234413954614/posts/1213283377483050" target="_blank">→ Ông Tám meme</a>
+      </div>
+      <div class="post-card">
+        <div class="post-card-meta"><span class="market-tag tag-tw">TW IG</span><span>25/08</span></div>
+        <div class="post-card-content">"✅ 模擬考：滿分 ✅ 正式考：滿分 大家的 JLPT 成績怎麼樣呢？一起分享一下吧～" Carousel — TW Flex album encouraging score sharing.</div>
+        <div class="post-card-stats">
+          <div class="post-card-stat"><strong>214K</strong><span>Reach</span></div>
+          <div class="post-card-stat"><strong>1.1K</strong><span>React</span></div>
+          <div class="post-card-stat"><strong>26</strong><span>Cmt</span></div>
+        </div>
+        <a class="post-card-link" href="https://www.instagram.com/p/DNw6NO75HVz/" target="_blank">→ TW Flex album</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MASCOT/VISUAL CONCEPT -->
+<section class="section">
+  <div class="wrap">
+    <span class="section-eyebrow">05 · Visual concept</span>
+    <h2 class="section-title">Maneki-neko — mèo vẫy tay may mắn.</h2>
+    <p class="section-lede">
+      Visual concept Mazii: mèo AI Mazii dáng maneki-neko (mèo Nhật Bản vẫy tay may mắn). Concept fit perfect với "Nhả vía" — mèo vẫy = chia sẻ may mắn. Per-market costume: batik ID, áo Tết Trung TW.
+    </p>
+
+    <div class="neko-section">
+      <div class="neko-canvas">
+        <svg viewBox="0 0 600 360" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="goldGlow" cx="0.5" cy="0.5" r="0.7">
+              <stop offset="0%" stop-color="#f4a261" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#f4a261" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="catBody" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e8e8e8" />
+            </linearGradient>
+          </defs>
+          <rect width="600" height="360" fill="#1a0c0c" />
+          <!-- gold radial glow -->
+          <circle cx="300" cy="200" r="200" fill="url(#goldGlow)" />
+
+          <!-- Floating coins/particles -->
+          <circle cx="80" cy="80" r="6" fill="#f4a261" opacity="0.7"/>
+          <text x="80" y="85" font-size="8" text-anchor="middle" fill="#000" font-weight="700">¥</text>
+          <circle cx="500" cy="100" r="5" fill="#f4a261" opacity="0.6"/>
+          <text x="500" y="104" font-size="7" text-anchor="middle" fill="#000" font-weight="700">¥</text>
+          <circle cx="120" cy="220" r="4" fill="#f4a261" opacity="0.5"/>
+          <circle cx="480" cy="240" r="5" fill="#f4a261" opacity="0.6"/>
+          <text x="480" y="244" font-size="7" text-anchor="middle" fill="#000" font-weight="700">¥</text>
+
+          <!-- Stars -->
+          <text x="60" y="40" font-size="14" fill="#fff" opacity="0.5">✨</text>
+          <text x="540" y="50" font-size="14" fill="#fff" opacity="0.6">⭐</text>
+          <text x="100" y="290" font-size="12" fill="#fff" opacity="0.4">✨</text>
+          <text x="510" y="290" font-size="12" fill="#fff" opacity="0.5">⭐</text>
+
+          <!-- Maneki-neko body -->
+          <ellipse cx="300" cy="280" rx="100" ry="60" fill="url(#catBody)" />
+          <!-- Head -->
+          <circle cx="300" cy="200" r="75" fill="url(#catBody)" />
+          <!-- Ears -->
+          <polygon points="245,150 240,100 280,140" fill="#ffffff" />
+          <polygon points="355,150 360,100 320,140" fill="#ffffff" />
+          <polygon points="248,140 250,115 270,135" fill="#ffb3c1" />
+          <polygon points="352,140 350,115 330,135" fill="#ffb3c1" />
+
+          <!-- Eyes (closed happy) -->
+          <path d="M 270 195 Q 275 188 280 195" stroke="#1a0c0c" stroke-width="3" fill="none" stroke-linecap="round" />
+          <path d="M 320 195 Q 325 188 330 195" stroke="#1a0c0c" stroke-width="3" fill="none" stroke-linecap="round" />
+
+          <!-- Nose & mouth -->
+          <ellipse cx="300" cy="215" rx="4" ry="3" fill="#ff69b4" />
+          <path d="M 296 220 Q 300 226 304 220" stroke="#1a0c0c" stroke-width="2" fill="none" stroke-linecap="round" />
+          <path d="M 290 222 Q 287 230 282 228" stroke="#1a0c0c" stroke-width="1.5" fill="none" stroke-linecap="round" />
+          <path d="M 310 222 Q 313 230 318 228" stroke="#1a0c0c" stroke-width="1.5" fill="none" stroke-linecap="round" />
+
+          <!-- Whiskers -->
+          <line x1="240" y1="210" x2="265" y2="215" stroke="#1a0c0c" stroke-width="1" opacity="0.6" />
+          <line x1="240" y1="220" x2="265" y2="220" stroke="#1a0c0c" stroke-width="1" opacity="0.6" />
+          <line x1="335" y1="215" x2="360" y2="210" stroke="#1a0c0c" stroke-width="1" opacity="0.6" />
+          <line x1="335" y1="220" x2="360" y2="220" stroke="#1a0c0c" stroke-width="1" opacity="0.6" />
+
+          <!-- Collar with bell (red) -->
+          <rect x="252" y="265" width="96" height="14" rx="4" fill="#e63946" />
+          <circle cx="300" cy="280" r="8" fill="#f4a261" stroke="#c97f1e" stroke-width="2" />
+          <circle cx="300" cy="280" r="2" fill="#1a0c0c" />
+
+          <!-- Right paw raised UP (waving — maneki-neko) -->
+          <ellipse cx="395" cy="225" rx="20" ry="32" fill="url(#catBody)" transform="rotate(-30 395 225)" />
+          <ellipse cx="385" cy="195" rx="14" ry="14" fill="url(#catBody)" />
+
+          <!-- Left paw down -->
+          <ellipse cx="220" cy="295" rx="22" ry="30" fill="url(#catBody)" />
+
+          <!-- Sign held in left paw -->
+          <rect x="180" y="280" width="80" height="36" rx="4" fill="#f4a261" stroke="#c97f1e" stroke-width="2" />
+          <text x="220" y="295" font-size="9" text-anchor="middle" fill="#1a0c0c" font-weight="700" font-family="Inter">JLPT</text>
+          <text x="220" y="308" font-size="11" text-anchor="middle" fill="#1a0c0c" font-weight="800" font-family="Inter">合格 ✨</text>
+
+          <!-- "Nhả vía" text floating -->
+          <text x="300" y="60" font-size="18" text-anchor="middle" fill="#f4a261" font-weight="800" font-family="Plus Jakarta Sans">NHẢ VÍA ĐỖ ĐẠT</text>
+          <text x="300" y="80" font-size="12" text-anchor="middle" fill="#ff6b75" font-weight="500" font-style="italic" font-family="Inter">Berbagi Berkah · 發紅包送好運</text>
+        </svg>
+      </div>
+      <div class="neko-info">
+        <h3 style="margin-bottom: 14px;">3 content pillar campaign</h3>
+        <p style="margin-bottom: 18px; font-size: 0.95rem;">
+          Theo biên bản họp: <em>"NS đảm bảo 3 content pillar (thông tin JLPT, minigame, CTKM)"</em>. Mỗi pillar có visual + tone riêng:
+        </p>
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px; font-size: 0.9rem;">
+          <li style="padding: 12px 14px; background: rgba(76, 201, 240, 0.08); border-left: 3px solid var(--blue); border-radius: 6px;">
+            <strong style="color: var(--blue);">📊 Pillar 1 — Thông tin JLPT</strong><br>
+            Countdown ngày biết điểm · Hướng dẫn xem điểm · Manifest "Tương truyền nhìn bài này điểm cao" · Cảnh báo sắp có điểm
+          </li>
+          <li style="padding: 12px 14px; background: rgba(230, 57, 70, 0.08); border-left: 3px solid var(--accent); border-radius: 6px;">
+            <strong style="color: var(--accent-glow);">🎮 Pillar 2 — Minigame</strong><br>
+            "Khoe điểm Nhả vía" 100 giải × 5 thị trường · 2 segment: Tự hào (cao) + Bứt phá (thấp) · 60 giải Tương tác
+          </li>
+          <li style="padding: 12px 14px; background: rgba(244, 162, 97, 0.08); border-left: 3px solid var(--gold); border-radius: 6px;">
+            <strong style="color: var(--gold);">💰 Pillar 3 — CTKM</strong><br>
+            Sale 50% Premium 25-26/8 · Sale 60% in Megalive Sensei Nihongo 24/8 · Mã KOL HT50/BD50/MAZII
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Minigame fail analysis -->
+    <h3 style="margin-top: 48px; margin-bottom: 16px;">⚠️ Minigame post-mortem: 100 giải × 5 thị trường = ~28 người chơi</h3>
+    <div style="padding: 32px; background: linear-gradient(135deg, rgba(230, 57, 70, 0.06), rgba(244, 162, 97, 0.04)); border: 1px solid rgba(230, 57, 70, 0.15); border-radius: 16px; margin-bottom: 24px;">
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px;">
+        <div style="text-align: center; padding: 16px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+          <div style="font-size: 2rem; margin-bottom: 4px;">🇻🇳</div>
+          <div style="font-family: Plus Jakarta Sans; font-weight: 800; font-size: 1.6rem; color: var(--gold);">12</div>
+          <div style="font-size: 0.78rem; color: var(--text-dim);">Page 8 + Clone 4</div>
+        </div>
+        <div style="text-align: center; padding: 16px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+          <div style="font-size: 2rem; margin-bottom: 4px;">🇮🇩</div>
+          <div style="font-family: Plus Jakarta Sans; font-weight: 800; font-size: 1.6rem; color: var(--red);">0 ⛔</div>
+          <div style="font-size: 0.78rem; color: var(--text-dim);">Total fail</div>
+        </div>
+        <div style="text-align: center; padding: 16px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+          <div style="font-size: 2rem; margin-bottom: 4px;">🇹🇼</div>
+          <div style="font-family: Plus Jakarta Sans; font-weight: 800; font-size: 1.6rem; color: var(--orange);">8</div>
+          <div style="font-size: 0.78rem; color: var(--text-dim);">After thể lệ change</div>
+        </div>
+        <div style="text-align: center; padding: 16px; background: rgba(0,0,0,0.2); border-radius: 10px;">
+          <div style="font-size: 2rem; margin-bottom: 4px;">🇬🇧</div>
+          <div style="font-family: Plus Jakarta Sans; font-weight: 800; font-size: 1.6rem; color: var(--text-dim);">~</div>
+          <div style="font-size: 0.78rem; color: var(--text-dim);">No data</div>
+        </div>
+      </div>
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.6;">
+        <strong style="color: var(--accent-glow);">Root cause</strong> (theo Tổng kết sheet): <em>"Rào cản thể lệ: Yêu cầu đăng bài trên trang cá nhân và tag page khiến user ngần ngại"</em> + <em>"Phần thưởng: Số lượng giải nhiều nhưng mức thưởng chưa thực sự hấp dẫn"</em> + <em>"Hình ảnh: Thiết kế chưa thực sự ấn tượng"</em>.
+      </p>
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.6; margin-top: 12px;">
+        <strong style="color: var(--green);">Fix tested in TW</strong>: Đăng lại với thể lệ rút ngắn + push story 1 lần/ngày → tăng từ 0 lên 8 người. <strong>Lesson:</strong> friction reduction là single biggest lever cho minigame UGC.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- PSYCHOLOGY -->
+<section class="section" id="psych">
+  <div class="wrap">
+    <span class="section-eyebrow">06 · Tâm lý</span>
+    <h2 class="section-title">3 trigger cộng hợp tại 1 ngày.</h2>
+    <p class="section-lede">
+      Ngày công bố điểm JLPT không chỉ là 1 information event. Nó là 1 emotional + social + commitment moment hội tụ — và Mazii ngồi đúng chỗ để hứng cả 3.
+    </p>
+
+    <div class="psych">
+      <div class="psych-card">
+        <h4>① Emotional Peak</h4>
+        <p class="psych-card-mech">Anticipation → Release · Apr 1996 study</p>
+        <p>2 tháng anticipation từ ngày thi 7/2025 → 25/8 8h sáng = peak emotion (joy hoặc disappointment). User tìm chỗ <strong>express emotion</strong> ngay tức thì — Mazii social = chỗ post flex hoặc post xin vía.</p>
+      </div>
+      <div class="psych-card">
+        <h4>② Social Reciprocity</h4>
+        <p class="psych-card-mech">Cialdini · Influence 1984</p>
+        <p>"Nhả vía" là social ritual VN: người đỗ chia sẻ "may mắn" cho người chưa đỗ. Post flex = perform social role + receive social reward (like/comment chúc mừng). Mazii = platform cho ritual này — không phải tạo behavior mới.</p>
+      </div>
+      <div class="psych-card">
+        <h4>③ Forward Commitment</h4>
+        <p class="psych-card-mech">Foot-in-the-door · Freedman & Fraser 1966</p>
+        <p>Người đỗ N4 → muốn đăng ký N3 → cần ôn → cần Premium. Người chưa đỗ → muốn ôn lại → cần Premium. Sale 50% timing = perfect <strong>commit moment</strong>. JP Phase 3 CR_NU 11.86% prove cơ chế này.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 48px; margin-bottom: 16px;">Tại sao TW reach viral nhưng không convert?</h3>
+    <div style="padding: 28px; background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;">
+      <p style="color: var(--text); font-size: 0.95rem; line-height: 1.65; margin-bottom: 12px;">
+        <strong>TW IG: 4.6M reach (top market)</strong> nhưng <strong style="color: var(--red);">đơn TW chỉ +12% PoP</strong> (vs JP +118%, ID +84%, VN +19%).
+      </p>
+      <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.65;">
+        <strong>Hypothesis cumulative:</strong>
+      </p>
+      <ul style="list-style: none; padding: 0; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem;">
+        <li style="padding-left: 20px; position: relative;"><span style="position: absolute; left: 0; color: var(--accent);">•</span> TW user dùng Mazii cho <strong>học hằng ngày</strong> (meme), nhưng JLPT là <strong>decision khác</strong></li>
+        <li style="padding-left: 20px; position: relative;"><span style="position: absolute; left: 0; color: var(--accent);">•</span> TW có <strong>MOJi Dict</strong> ($1.86 RPD) — alternative khi cần upgrade</li>
+        <li style="padding-left: 20px; position: relative;"><span style="position: absolute; left: 0; color: var(--accent);">•</span> "紅包" (hồng bao) cultural resonance cho <strong>Tết Lunar</strong> (T1), không phải tháng 8 → off-timing</li>
+        <li style="padding-left: 20px; position: relative;"><span style="position: absolute; left: 0; color: var(--accent);">•</span> TW retention thấp hơn VN 35-50% → user mới khó convert</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- SCORECARD -->
+<section class="section">
+  <div class="wrap">
+    <span class="section-eyebrow">07 · Bảng tổng kết</span>
+    <h2 class="section-title">KPI vs Actual — bảng số tổng.</h2>
+    <p class="section-lede">
+      Doanh thu BEAT KPI 115%. Reach BEAT 158%. Engagement BEAT 112%. ARPU BEAT 126%. Chi phí chỉ 41% budget. Booking + Minigame underperform — nhưng tổng thể campaign efficient cao.
+    </p>
+    <div class="scorecard">
+      <div class="scorecard-row scorecard-head">
+        <span>Hạng mục</span><span>KPI</span><span>Actual</span><span>%KPI</span><span>Status</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Doanh thu Total</span>
+        <span class="mono">760M VND</span>
+        <span class="mono">876M VND</span>
+        <span class="mono">115.3%</span>
+        <span class="status-badge status-win">BEAT</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Số đơn</span>
+        <span class="mono">1,455</span>
+        <span class="mono">1,331</span>
+        <span class="mono">91.5%</span>
+        <span class="status-badge status-mid">Below</span>
+      </div>
+      <div class="scorecard-row">
+        <span>ARPPU</span>
+        <span class="mono">522K</span>
+        <span class="mono">658K</span>
+        <span class="mono">126%</span>
+        <span class="status-badge status-win">Beat</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Reach owned</span>
+        <span class="mono">800K</span>
+        <span class="mono">1.26M</span>
+        <span class="mono">158%</span>
+        <span class="status-badge status-win">Crush</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Engagement</span>
+        <span class="mono">10K</span>
+        <span class="mono">11.2K</span>
+        <span class="mono">112%</span>
+        <span class="status-badge status-win">Beat</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Booking videos</span>
+        <span class="mono">—</span>
+        <span class="mono">6</span>
+        <span class="mono">—</span>
+        <span class="status-badge status-mid">Low</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Booking đơn từ mã</span>
+        <span class="mono">50</span>
+        <span class="mono">11</span>
+        <span class="mono">22%</span>
+        <span class="status-badge status-fail">Fail</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Minigame play</span>
+        <span class="mono">—</span>
+        <span class="mono">~28</span>
+        <span class="mono">—</span>
+        <span class="status-badge status-fail">Fail</span>
+      </div>
+      <div class="scorecard-row">
+        <span>Chi phí</span>
+        <span class="mono">16M</span>
+        <span class="mono">6.6M</span>
+        <span class="mono">41%</span>
+        <span class="status-badge status-win">Under budget ✓</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTERFACTUAL -->
+<section class="section" id="future">
+  <div class="wrap">
+    <span class="section-eyebrow">08 · Nếu làm lại</span>
+    <h2 class="section-title">17 thay đổi cụ thể nếu chạy JLPT Flex v2.</h2>
+    <p class="section-lede">
+      Strategic / Creative / Localization / Vận hành / Metrics — phân theo 5 nhóm. Apply cho campaign JLPT Flex v2 dự kiến 25/08/2026.
+    </p>
+
+    <div class="recos-grid">
+      <div class="reco-group">
+        <h3>STRATEGIC</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="A"><strong>Mở rộng Phase 3 JP từ 5 → 7 ngày.</strong> JP Phase 3 momentum 165M / 5d → kéo 2 ngày nữa = thêm ~150 đơn JP.</li>
+          <li class="reco-item" data-letter="B"><strong>Tăng budget JP gấp đôi.</strong> JP đạt 125% KPI với 50% budget. Bottleneck là budget, không concept.</li>
+          <li class="reco-item" data-letter="C"><strong>Skip TW emotional event, ALL-IN meme reels.</strong> 1 reel 2.32M vs all camp posts 192K. Daily JLPT meme = winning formula.</li>
+          <li class="reco-item" data-letter="D"><strong>Tách "campaign" khỏi "minigame".</strong> Hiện tại minigame là phần campaign nên phải có visual + KPI riêng. Tách thành standalone activity.</li>
+        </ul>
+      </div>
+      <div class="reco-group">
+        <h3>CREATIVE</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="E"><strong>Đơn giản hóa minigame: comment + like only.</strong> Friction "post bài cá nhân + tag" = top-3 lý do fail.</li>
+          <li class="reco-item" data-letter="F"><strong>Tăng "Bứt phá" prizes.</strong> 50% audience không đỗ. Tăng từ 20/100 → 40/100 giải Bứt phá.</li>
+          <li class="reco-item" data-letter="G"><strong>UGC scout system — proactive.</strong> Cậu bé 11 tuổi N3 = 507K reach organic. Build workflow scout user post viral.</li>
+          <li class="reco-item" data-letter="H"><strong>Pop-up "Báo cáo điểm cá nhân" giống Spotify Wrapped.</strong> "Bạn đã làm 50 đề N3 trên Mazii — hôm nay biết điểm chưa?"</li>
+        </ul>
+      </div>
+      <div class="reco-group">
+        <h3>LOCALIZATION</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="I"><strong>ID — Reframe Hari Ulang Tahun Mazii ID.</strong> "Berkah" OK nhưng minigame fail. Thử "Mazii kasih hadiah ulang tahun" + partner Pesantren.</li>
+          <li class="reco-item" data-letter="J"><strong>TW — Skip "紅包", focus daily meme.</strong> 紅包 cultural fit Tết Lunar, không tháng 8.</li>
+          <li class="reco-item" data-letter="K"><strong>JP — Tách audience VN-origin vs non-VN.</strong> VN-origin: copy cù nhây. Non-VN: tone neutral "Share your JLPT score".</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="recos-grid">
+      <div class="reco-group">
+        <h3>VẬN HÀNH</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="L"><strong>Booking lead time ≥2 tuần.</strong> Hiện 1 tuần = quá gấp. Build KOC permanent list + warm-up trước event.</li>
+          <li class="reco-item" data-letter="M"><strong>Livestream Sensei Nihongo KPI tracking.</strong> Setup view peak, đơn từ mã unique, retention sau live.</li>
+          <li class="reco-item" data-letter="N"><strong>Cộng đồng in-app — full-time owner.</strong> 2 campaign liên tiếp KPI 0/9 và 0/20 bài. Channel này có potential cao.</li>
+          <li class="reco-item" data-letter="O"><strong>Calendar 2026 — 4-6 livestream/năm theo trigger event.</strong> Bi-annual JLPT + Tết + Lễ tốt nghiệp.</li>
+        </ul>
+      </div>
+      <div class="reco-group">
+        <h3>METRICS</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="P"><strong>Tách "Re from sale" vs "Re from organic".</strong> Sale 25-26/8 = 96 đơn VN. Organic Phase 3 = 150 đơn VN. Cần biết attribution.</li>
+          <li class="reco-item" data-letter="Q"><strong>CR by source: NU vs Returning vs Re-install.</strong> CR_NU 5.99% VN — không biết source nào convert tốt nhất.</li>
+          <li class="reco-item" data-letter="R"><strong>Sentiment monitoring realtime.</strong> Comment "ngại post điểm public" cần được capture sớm để switch tactic.</li>
+        </ul>
+      </div>
+      <div class="reco-group">
+        <h3>BRAND HEALTH</h3>
+        <ul class="reco-list">
+          <li class="reco-item" data-letter="S"><strong>Brand love continuous cultivation.</strong> 2 campaign liên tiếp prove VN brand love là driver. Continue invest UGC + community.</li>
+          <li class="reco-item" data-letter="T"><strong>TW market re-evaluation.</strong> 2 campaign liên tiếp TW underperform. Quyết định: cut spend hoặc switch sang content marketing only.</li>
+          <li class="reco-item" data-letter="U"><strong>ID growth opportunity.</strong> ID +140% KPI dấu hiệu tích cực. Invest more ID marketing (Tahun Baru, Lebaran trigger).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSIGHTS -->
+<section class="section">
+  <div class="wrap">
+    <span class="section-eyebrow">09 · Insight chốt</span>
+    <h2 class="section-title grad-text">7 insight có hành động ngay.</h2>
+    <p class="section-lede">
+      Top-line takeaways từ deep dive — sắp xếp theo impact lên decision-making cho calendar campaign 2026.
+    </p>
+    <div class="insights">
+      <div class="insight">
+        <div class="insight-num"><span>📅</span> 01</div>
+        <h4>Trigger-event campaign > self-created drama.</h4>
+        <p>JLPT Flex 115% KPI vs Better Me 71% KPI. Campaign ride existing emotion (ngày biết điểm) ưu việt hơn campaign tự tạo emotion (fake death).</p>
+        <div class="insight-therefore"><strong>→</strong> Calendar 2026 priority: JLPT bi-annual T8 + T1, Tết, Lễ tốt nghiệp.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🇯🇵</span> 02</div>
+        <h4>JP Phase 3 (5 ngày sustained) > Phase 2 (2 ngày burst).</h4>
+        <p>JP Phase 3 165M Transfer / 5d vs Phase 2 59M / 2d. JP user cần thời gian "ngấm" emotion → quyết mua.</p>
+        <div class="insight-therefore"><strong>→</strong> JP sale window ≥5 ngày sau trigger event, không chỉ 2-3 ngày.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🇹🇼</span> 03</div>
+        <h4>TW IG Reels meme > TW campaign content.</h4>
+        <p>1 reel 2.32M reach vs all official camp posts 192K. TW concept fit là viral cultural meme, không brand drama.</p>
+        <div class="insight-therefore"><strong>→</strong> TW strategy = scale meme reels lên 30/tháng (vs 13 hiện tại).</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🎁</span> 04</div>
+        <h4>Minigame KYC = friction killer.</h4>
+        <p>0 ID, 12 VN, 8 TW participants. Yêu cầu CCCD + STK + ảnh điểm cho 50tr giải = mismatch user behavior.</p>
+        <div class="insight-therefore"><strong>→</strong> Format mới: comment/like only + random draw 1000 user × 50K (thay 100 giải × 500K).</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>📅</span> 05</div>
+        <h4>Day-of-week không matter khi có trigger event.</h4>
+        <p>Sale 25/8 (Thứ 2) = 53 đơn VN — phá rule "T2 không hiệu quả" của Mazii. Trigger event override day heuristic.</p>
+        <div class="insight-therefore"><strong>→</strong> Schedule sale theo trigger calendar, không theo day-of-week.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🌟</span> 06</div>
+        <h4>UGC organic > Booking KOC.</h4>
+        <p>507K reach UGC (cậu bé 11 tuổi N3) vs 6 đơn từ booking VN (chi 1.75M). UGC chân thực có sức mạnh > content team production.</p>
+        <div class="insight-therefore"><strong>→</strong> Build UGC scout system: 1 person scout viral user post hằng tuần.</div>
+      </div>
+      <div class="insight">
+        <div class="insight-num"><span>🤝</span> 07</div>
+        <h4>Sensei Nihongo Megalive — partnership type cần scale.</h4>
+        <p>Co-branded livestream 24/8 với đối tác chất lượng (cùng công ty mẹ Nihongonomori) = winning format. Hiện 1 lần/năm.</p>
+        <div class="insight-therefore"><strong>→</strong> Calendar 2026: 4-6 livestream partnership/năm theo trigger event.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wrap">
+    <p>📘 Báo cáo deep dive — synthesis từ 4 source data layers</p>
+    <p>Campaign masterplan xlsx (23 sheets) · Business Metrics 4 markets × 3 platforms × T8/2025 daily · Social Audited 8 page CSVs (3,080 rows → 105 campaign posts, 7.14M reach) · WebFetch verify 4 post URL chính (TW IG Reels + VN main + ID IG)</p>
+    <p style="margin-top: 16px;">Mazii Strategy · Q3 2025 campaign · Researcher + BM Analyst</p>
+  </div>
+</footer>
+
+</body>
+</html>

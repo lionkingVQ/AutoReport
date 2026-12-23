@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2 chân dung người thi JLPT & hành trình 3 pha biết điểm</title>
+<style>
+  :root{
+    --bg:#faf7f2; --panel:#ffffff; --ink:#1b1b1a; --ink-soft:#5c574f; --ink-faint:#8a8378;
+    --hair:#e7e0d5; --hair-strong:#d8cfc0;
+    --blue:#1371e2; --blue-soft:#3b89e7; --amber:#c9780a; --amber-bg:#fff4dd;
+    --red:#d9362a; --red-bg:#fbeae8; --green:#1e9e50; --green-bg:#e6f6ec;
+    --grid:rgba(27,27,26,.05);
+    --mono:ui-monospace,"Cascadia Code","Consolas","SF Mono",Menlo,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#141210; --panel:#1c1916; --ink:#f2ede4; --ink-soft:#b3ab9d; --ink-faint:#867d6e;
+    --hair:#2c2823; --hair-strong:#3a352e; --blue:#4d9bff; --blue-soft:#6fb0ff; --amber:#ffb700;
+    --amber-bg:#2a2213; --red:#ff6b5e; --red-bg:#2c1714; --green:#4bd07f; --green-bg:#132417; --grid:rgba(242,237,228,.06);}}
+  :root[data-theme="light"]{--bg:#faf7f2;--panel:#ffffff;--ink:#1b1b1a;--ink-soft:#5c574f;--ink-faint:#8a8378;--hair:#e7e0d5;--hair-strong:#d8cfc0;--blue:#1371e2;--blue-soft:#3b89e7;--amber:#c9780a;--amber-bg:#fff4dd;--red:#d9362a;--red-bg:#fbeae8;--green:#1e9e50;--green-bg:#e6f6ec;--grid:rgba(27,27,26,.05);}
+  :root[data-theme="dark"]{--bg:#141210;--panel:#1c1916;--ink:#f2ede4;--ink-soft:#b3ab9d;--ink-faint:#867d6e;--hair:#2c2823;--hair-strong:#3a352e;--blue:#4d9bff;--blue-soft:#6fb0ff;--amber:#ffb700;--amber-bg:#2a2213;--red:#ff6b5e;--red-bg:#2c1714;--green:#4bd07f;--green-bg:#132417;--grid:rgba(242,237,228,.06);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  .theme-btn{position:fixed;top:14px;right:14px;z-index:20;background:var(--panel);border:1px solid var(--hair-strong);color:var(--ink-soft);border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:7px 12px;cursor:pointer}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:600}
+  header.hero{padding:80px 0 20px}
+  .hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:18px 0 0;max-width:20ch;text-wrap:balance}
+  .hero .lead{font-size:clamp(16px,1.9vw,19px);color:var(--ink-soft);max-width:64ch;margin:20px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .chip{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--ink-soft);border:1px solid var(--hair-strong);border-radius:999px;padding:5px 11px}
+  .chip.hot{color:var(--blue);border-color:var(--blue)}
+  .method{margin:26px 0 0;background:var(--panel);border:1px solid var(--hair);border-radius:12px;padding:14px 18px;font-size:13.5px;color:var(--ink-soft);max-width:80ch}
+  .method b{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:1fr;gap:26px;margin:36px 0 0}
+  @media(min-width:940px){.grid{grid-template-columns:1fr 1fr;gap:28px}}
+  .persona{border:1px solid var(--hair);border-radius:16px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+  .p-head{padding:22px 22px 20px;border-bottom:1px solid var(--hair)}
+  .p-top{display:flex;gap:15px;align-items:center}
+  .seal{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:24px;border:2px solid;background:var(--bg)}
+  .pA .seal{color:var(--blue);border-color:var(--blue)}
+  .pB .seal{color:var(--amber);border-color:var(--amber)}
+  .p-name{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+  .p-name small{display:block;font-weight:500;font-size:12px;color:var(--ink-faint);font-family:var(--mono);margin-top:3px;letter-spacing:.02em}
+  .p-arch{font-size:14.5px;color:var(--ink);margin:14px 0 0}
+  .p-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tagm{font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:6px;letter-spacing:.02em}
+  .pA .tagm{background:var(--blue);color:#fff}
+  .pB .tagm{background:var(--amber);color:#241a08}
+  .tagm.ghost{background:transparent;border:1px solid var(--hair-strong);color:var(--ink-soft)}
+  .jtbd{margin:14px 0 0;font-size:14px;font-style:italic;color:var(--ink-soft);border-left:3px solid var(--hair-strong);padding-left:12px}
+  .pA .jtbd{border-color:var(--blue)} .pB .jtbd{border-color:var(--amber)}
+  .phases{padding:6px 22px 22px}
+  .ph{padding:20px 0;border-bottom:1px dashed var(--hair)}
+  .ph:last-child{border-bottom:none}
+  .ph-tag{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+  .ph-tag i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;color:#fff}
+  .ph1 i{background:var(--blue)} .ph2 i{background:var(--amber);color:#241a08} .ph3 i{background:var(--red)}
+  .dims{display:flex;flex-direction:column;gap:9px}
+  .dim{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start}
+  .dim .k{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;padding-top:3px;font-weight:700}
+  .dim.psy .k{color:var(--ink-faint)} .dim.beh .k{color:var(--ink-faint)}
+  .dim.pain .k{color:var(--red)} .dim.ins .k{color:var(--blue)}
+  .pB .dim.ins .k{color:var(--amber)}
+  .dim .v{font-size:14px;color:var(--ink)}
+  .quote{margin:12px 0 0;background:var(--bg);border:1px solid var(--hair);border-radius:9px;padding:10px 13px;font-size:13px;font-style:italic;color:var(--ink-soft)}
+  .quote b{font-style:normal;color:var(--ink);font-weight:600}
+  .synth{padding:52px 0 20px}
+  .synth h2{font-size:clamp(21px,2.8vw,28px);font-weight:800;margin:0 0 18px}
+  .cards2{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:820px){.cards2{grid-template-columns:1fr 1fr}}
+  .rec{border:1px solid var(--hair);border-radius:12px;padding:18px 20px;background:var(--panel)}
+  .rec h3{margin:0 0 6px;font-size:15px}
+  .rec.pA h3{color:var(--blue)} .rec.pB h3{color:var(--amber)}
+  .rec ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--ink)}
+  .rec ul li{margin-bottom:6px}
+  footer{padding:34px 0 66px;margin-top:30px;border-top:1px solid var(--hair);color:var(--ink-faint);font-size:12.5px}
+  footer .cav{background:var(--amber-bg);border:1px solid var(--hair);border-radius:10px;padding:12px 15px;color:var(--ink-soft);max-width:84ch;margin-bottom:14px}
+  footer .cav b{color:var(--ink)}
+  footer dl{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;max-width:680px;font-family:var(--mono);font-size:12px}
+  footer dt{color:var(--ink-faint)} footer dd{margin:0;color:var(--ink-soft)}
+  @media (prefers-reduced-motion:no-preference){
+    .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .5s ease}
+    .reveal.on{opacity:1;transform:none}
+  }
+</style>
+
+<button class="theme-btn" id="themeBtn" type="button">◐ Giao diện</button>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Persona · Người thi JLPT Việt Nam · Giai đoạn biết điểm</div>
+    <h1>Hai chân dung & hành trình 3 pha quanh ngày biết điểm</h1>
+    <p class="lead">Cặp đối chiếu <b>đỗ vs trượt</b>: cùng một hành trình cảm xúc nhưng rẽ hai kết cục ở ngày công bố — <b>Minh đỗ</b> (advocacy + upsell), <b>Trang trượt</b> (an ủi + win-back). Cả hai rút thẳng từ hành vi &amp; lời thật trong <b>1.628 bình luận</b> (kỳ 7/2025 + 12/2025).</p>
+    <div class="chips">
+      <span class="chip hot">Grounded: 1.628 comment thật</span>
+      <span class="chip">2 kỳ biết điểm</span>
+      <span class="chip">Trước · Trong · Sau</span>
+    </div>
+    <div class="method"><b>Cách đọc:</b> hành vi, painpoint và <i>trích dẫn</i> là <b>bằng chứng thật</b> từ comment (Tier A). Tên "Minh / Trang", tuổi, nghề là <b>khung minh hoạ</b> để dễ hình dung (Tier C — không phải người thật). "Cầu may / xin vía" hiểu theo nghĩa văn hoá dân gian & manifest (đúng cách brand gọi "nhả vía"), không gắn vào tôn giáo.</div>
+  </header>
+
+  <div class="grid">
+
+    <!-- PERSONA A -->
+    <div class="persona pA reveal">
+      <div class="p-head">
+        <div class="p-top">
+          <div class="seal">M</div>
+          <div class="p-name">Minh — hành trình ĐỖ<small>khung minh hoạ · 22 · Việt Nam · N2 lần 2 · sắp tốt nghiệp đi làm</small></div>
+        </div>
+        <p class="p-arch">Sinh viên năm cuối coi <b>N2 là "tấm vé" vào công việc</b>. Lần 2 nên ôn có phương pháp, tự tin hơn; cầu may để xả áp lực chứ không vì mất kiểm soát. <b>Kết cục: ✅ thi đỗ.</b></p>
+        <div class="p-meta">
+          <span class="tagm">✅ Thi đỗ · advocacy + upsell</span>
+          <span class="tagm ghost">N2 gắn cơ hội việc làm</span>
+        </div>
+        <p class="jtbd">JTBD: "Tôi cần N2 để chốt tấm vé đi làm — cho tôi sự chắc chắn và một chỗ trút áp lực trong lúc chờ."</p>
+      </div>
+      <div class="phases">
+        <div class="ph ph1">
+          <span class="ph-tag ph1"><i>1</i> Trước — chờ điểm</span>
+          <div class="dims">
+            <div class="dim psy"><span class="k">Tâm lý</span><span class="v">Áp lực cao (N2 gắn thẳng cơ hội việc làm/tốt nghiệp) nhưng lần 2 nên bớt hoảng; cầu may để xả.</span></div>
+            <div class="dim beh"><span class="k">Hành vi</span><span class="v">Xin vía đỗ N2; manifest "không liệt đọc hiểu"; luyện đề nước rút.</span></div>
+            <div class="dim pain"><span class="k">Pain</span><span class="v">Đỗ/trượt N2 ảnh hưởng trực tiếp cơ hội việc làm; vẫn sợ liệt 1 kỹ năng.</span></div>
+            <div class="dim ins"><span class="k">Insight</span><span class="v">Gắn N2 với cột mốc sự nghiệp; brand "phát vía" + how-to tra điểm.</span></div>
+          </div>
+          <div class="quote"><b>"Xin vía đỗ N2 ạ"</b> · "n2 full cây mà qua n1 còn 107 :("</div>
+        </div>
+        <div class="ph ph2">
+          <span class="ph-tag ph2"><i>2</i> Trong — ngày công bố</span>
+          <div class="dims">
+            <div class="dim psy"><span class="k">Tâm lý</span><span class="v">Hồi hộp cực đại, canh giờ; đỗ → vỡ oà nhẹ nhõm.</span></div>
+            <div class="dim beh"><span class="k">Hành vi</span><span class="v">Canh giờ mở web; khoe kèm khiêm tốn + cảm ơn app.</span></div>
+            <div class="dim pain"><span class="k">Pain</span><span class="v">Server nghẽn đúng lúc căng nhất.</span></div>
+            <div class="dim ins"><span class="k">Insight</span><span class="v">Hiện diện đúng giờ; hứng khoảnh khắc ĐỖ để làm advocacy (có xin phép).</span></div>
+          </div>
+          <div class="quote"><b>"Đỗ rồi haha, cảm ơn Mazii ❤️"</b> · "Đã đỗ 😂"</div>
+        </div>
+        <div class="ph ph3">
+          <span class="ph-tag ph3"><i>3</i> Sau — tiêu hoá kết quả</span>
+          <div class="dims">
+            <div class="dim psy"><span class="k">Tâm lý</span><span class="v">Nhẹ nhõm, biết ơn, chuyển mục tiêu (đi làm / nhắm N1).</span></div>
+            <div class="dim beh"><span class="k">Hành vi</span><span class="v">Giới thiệu app cho bạn; nhả vía cho người khác; sẵn lòng làm testimonial.</span></div>
+            <div class="dim pain"><span class="k">Pain</span><span class="v">Nhẹ — mục tiêu mới (N1) còn xa, dễ ngừng học sau khi đạt N2.</span></div>
+            <div class="dim ins"><span class="k">Insight</span><span class="v">Chuyển người đỗ thành UGC/testimonial (CÓ consent) + upsell lộ trình N1 / duy trì.</span></div>
+          </div>
+          <div class="quote"><b>"MAZII ĐÃ GIÚP MÌNH THI ĐỖ JLPT N2"</b> · "Mình cũng hay học qua Mazii và đã đỗ"</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERSONA B -->
+    <div class="persona pB reveal">
+      <div class="p-head">
+        <div class="p-top">
+          <div class="seal">T</div>
+          <div class="p-name">Trang — hành trình TRƯỢT<small>khung minh hoạ · 25 · Nhật Bản · thực tập sinh · N3 lần 1</small></div>
+        </div>
+        <p class="p-arch">Vừa làm vừa học, quỹ thời gian ôn hẹp giữa ca làm ở Nhật. Thi N3 lần đầu cho công việc/tư cách lưu trú → dễ trượt, và cú trượt đầu dễ làm nản. <b>Kết cục: ❌ thi trượt.</b></p>
+        <div class="p-meta">
+          <span class="tagm">❌ Thi trượt · an ủi + win-back</span>
+          <span class="tagm ghost">Nhóm mong manh · ưu tiên giữ nhất</span>
+        </div>
+        <p class="jtbd">JTBD: "Tôi vừa làm vừa học, chỉ cần qua N3 cho công việc — giúp tôi vá phần yếu mà không phải tốn thêm một kỳ thi đắt đỏ nữa."</p>
+      </div>
+      <div class="phases">
+        <div class="ph ph1">
+          <span class="ph-tag ph1"><i>1</i> Trước — chờ điểm</span>
+          <div class="dims">
+            <div class="dim psy"><span class="k">Tâm lý</span><span class="v">Hồi hộp + thiếu tự tin (lần đầu, ít thời gian ôn giữa ca làm); cầu may.</span></div>
+            <div class="dim beh"><span class="k">Hành vi</span><span class="v">Xin vía "đủ đậu thôi"; sợ liệt nghe/đọc (kanji "lú não").</span></div>
+            <div class="dim pain"><span class="k">Pain</span><span class="v">Quỹ thời gian ôn hẹp nơi đất khách; lần đầu nên mông lung.</span></div>
+            <div class="dim ins"><span class="k">Insight</span><span class="v">Nội dung ngắn/tiện học tranh thủ + đồng cảm với TTS bận; tuyến "cứu kỹ năng yếu".</span></div>
+          </div>
+          <div class="quote"><b>"Xin vía đủ đậu thôi ko cần manten 🍀"</b> · "Xin vía tháng sau thi n4 đỗ chứ kanji vẫn lú não quá"</div>
+        </div>
+        <div class="ph ph2">
+          <span class="ph-tag ph2"><i>2</i> Trong — ngày công bố</span>
+          <div class="dims">
+            <div class="dim psy"><span class="k">Tâm lý</span><span class="v">Mở điểm → trượt; hụt hẫng, cay.</span></div>
+            <div class="dim beh"><span class="k">Hành vi</span><span class="v">Kể lại "vừa tra trượt", "不合格 đớn"; tự trào cho đỡ tủi.</span></div>
+            <div class="dim pain"><span class="k">Pain</span><span class="v">Trượt lần đầu, cảm giác phí công + lo cho công việc/tư cách lưu trú.</span></div>
+            <div class="dim ins"><span class="k">Insight</span><span class="v">Đúng lúc cần an ủi + lối ra rõ, KHÔNG bị so sánh (tránh post thần đồng/điểm cao).</span></div>
+          </div>
+          <div class="quote"><b>"Vừa tra trượt N4 rùiii ạ"</b> · "不合格 nó mới đớn kk"</div>
+        </div>
+        <div class="ph ph3">
+          <span class="ph-tag ph3"><i>3</i> Sau — tiêu hoá kết quả</span>
+          <div class="dims">
+            <div class="dim psy"><span class="k">Tâm lý</span><span class="v">Buồn, cân nhắc thi lại; nguy cơ bỏ cuộc.</span></div>
+            <div class="dim beh"><span class="k">Hành vi</span><span class="v">Tính kỳ sau; tìm cách cày phần yếu; rất nhạy chi phí thi lại.</span></div>
+            <div class="dim pain"><span class="k">Pain</span><span class="v">"Nhẹ lòng nặng tiền thi lại" + lệ phí/đi lại ở Nhật + áp lực TTS → churn-risk cao.</span></div>
+            <div class="dim ins"><span class="k">Insight</span><span class="v">Win-back: "học lại rẻ hơn thi lại" + gói cứu kỹ năng + lịch học cho người bận.</span></div>
+          </div>
+          <div class="quote"><b>"Biết điểm rồi nhẹ lòng quá, nặng mỗi cái tiền thi lại thôi"</b> · "rớt 3 lần r nhưng chưa đỗ N5 😭"</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HOW TO USE -->
+  <section class="synth reveal">
+    <h2>Dùng 2 persona này thế nào</h2>
+    <div class="cards2">
+      <div class="rec pA">
+        <h3>Với Minh (đỗ) — advocacy + upsell</h3>
+        <ul>
+          <li><b>Hứng khoảnh khắc đỗ thành advocacy:</b> mời làm testimonial/UGC (bắt buộc xin phép) — người vừa đỗ N2 vì việc làm là câu chuyện thuyết phục nhất.</li>
+          <li><b>Upsell lộ trình tiếp theo (N1 / duy trì)</b> ngay khi cảm xúc đỗ còn nóng, tránh để họ ngừng học sau N2.</li>
+          <li>Vẫn dùng tuyến <b>"nhả vía / phát vía" + how-to tra điểm</b> ở pha trước/trong để nuôi tương tác.</li>
+        </ul>
+      </div>
+      <div class="rec pB">
+        <h3>Với Trang (trượt) — an ủi + win-back</h3>
+        <ul>
+          <li><b>Ưu tiên win-back nhóm này</b> ngay sau khi có điểm: an ủi + lối ra cụ thể (không bán gắt, không so sánh).</li>
+          <li>Khung chèn = <b>"học lại rẻ hơn thi lại"</b> + <b>gói cứu kỹ năng yếu (Nghe/Đọc)</b> — test bằng landing/pre-order nhỏ trước khi build.</li>
+          <li>Đóng gói cho <b>người vừa làm vừa học ở Nhật</b>: bài học ngắn, tranh thủ giờ nghỉ; nhắm bằng ngôn ngữ của họ ("trượt", "thi lại tốn").</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="cav"><b>Lưu ý &amp; brand-safety:</b> persona là <b>tổng hợp hành vi thật</b> từ corpus, không phải một cá nhân. Tên/tuổi/nghề và kết cục đỗ/trượt là <b>kịch bản minh hoạ</b> để thể hiện 2 nhánh hành trình (corpus có bằng chứng cho cả 2 nhánh). Khi làm content: khoe điểm người thật <b>phải xin phép trước</b> (đã có 2/2 kỳ chủ thể phản đối — mẹ bé 11 tuổi &amp; anh Lâm Tú); tránh khoe trẻ em/điểm tuyệt đối gây so sánh. "Cầu may / xin vía" dùng theo nghĩa văn hoá dân gian, không gắn tôn giáo.</div>
+    <dl>
+      <dt>Nguồn</dt><dd>1.628 comment người thi (kỳ 7/2025: 727 · kỳ 12/2025: 901), bóc công khai không đăng nhập</dd>
+      <dt>Báo cáo gốc</dt><dd>vn_research_facebook_20260813_jlpt-result-psychology_2025-08 (v2, đã qua The Evil)</dd>
+      <dt>Yêu cầu bởi</dt><dd>Campaign Holder - AnhBTN</dd>
+    </dl>
+  </footer>
+</div>
+
+<script>
+  (function(){
+    var b=document.getElementById('themeBtn');
+    b.addEventListener('click',function(){
+      var c=document.documentElement.getAttribute('data-theme');
+      var n=c==='dark'?'light':(c==='light'?'dark':(window.matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark'));
+      document.documentElement.setAttribute('data-theme',n);
+    });
+    if('IntersectionObserver' in window){
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target);}});},{threshold:.08});
+      document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+    } else {document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('on');});}
+  })();
+</script>
+</html>

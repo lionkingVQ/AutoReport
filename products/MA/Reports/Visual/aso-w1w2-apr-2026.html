@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASO Dashboard — Mazii — W1+W2 Apr 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --mz-blue:#1371E2; --mz-blue-light:#3B89E7; --mz-blue-pale:#E7F1FC;
+    --mz-red:#D9362A; --mz-yellow:#FFB700; --mz-green:#31CC66;
+    --mz-pink:#FF9BCB; --mz-purple:#A252D5;
+    --mz-black:#1B1B1A; --mz-gray:#64748B; --mz-gray-light:#F1F5F9;
+    --mz-border:#E2E8F0; --mz-bg:#FAFBFC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Montserrat',sans-serif;background:var(--mz-bg);color:var(--mz-black);line-height:1.5;padding:24px;}
+  .container{max-width:1400px;margin:0 auto;}
+  .header{background:linear-gradient(135deg,var(--mz-purple) 0%,var(--mz-blue) 100%);color:#fff;padding:32px;border-radius:12px;margin-bottom:24px;box-shadow:0 4px 12px rgba(162,82,213,0.2);}
+  .header h1{font-size:28px;font-weight:800;margin-bottom:6px;}
+  .header .subtitle{font-size:14px;opacity:0.9;font-weight:500;}
+  .header .tag{display:inline-block;background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;margin-top:10px;}
+
+  .metadata{background:#fff;border-radius:12px;padding:20px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+  .metadata table{width:100%;border-collapse:collapse;font-size:13px;}
+  .metadata td{padding:8px 12px;border-bottom:1px solid var(--mz-border);}
+  .metadata td:first-child{font-weight:600;color:var(--mz-gray);width:170px;}
+  .metadata tr:last-child td{border-bottom:none;}
+  .metadata a{color:var(--mz-blue);text-decoration:none;}
+  .metadata a:hover{text-decoration:underline;}
+
+  .data-gap{background:#FCE4E4;border:2px solid var(--mz-red);color:#7A1A13;padding:18px;border-radius:10px;margin-bottom:20px;font-size:13px;}
+  .data-gap h3{color:var(--mz-red);margin-bottom:8px;font-size:15px;}
+  .data-gap ul{margin-top:8px;padding-left:22px;}
+
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+  .kpi{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05);border-left:4px solid var(--mz-blue);}
+  .kpi.warn{border-left-color:var(--mz-yellow);}
+  .kpi.alert{border-left-color:var(--mz-red);}
+  .kpi.ok{border-left-color:var(--mz-green);}
+  .kpi .label{font-size:11px;color:var(--mz-gray);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+  .kpi .value{font-size:26px;font-weight:800;color:var(--mz-black);margin-bottom:6px;}
+  .kpi .sub{font-size:11px;color:var(--mz-gray);font-weight:500;}
+
+  .section{background:#fff;border-radius:12px;padding:24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+  .section h2{font-size:18px;font-weight:700;margin-bottom:4px;color:var(--mz-black);}
+  .section .desc{font-size:13px;color:var(--mz-gray);margin-bottom:18px;}
+  .chart-wrap{position:relative;height:320px;margin-bottom:10px;}
+  .chart-wrap.tall{height:380px;}
+  .narrative{background:var(--mz-blue-pale);border-left:3px solid var(--mz-blue);padding:14px 16px;border-radius:6px;font-size:13px;color:#0c458a;margin-top:14px;line-height:1.6;}
+  .narrative.alert{background:#FCE4E4;border-left-color:var(--mz-red);color:#7A1A13;}
+  .narrative.ok{background:#E6F7EC;border-left-color:var(--mz-green);color:#155c2e;}
+  .narrative b{color:inherit;font-weight:700;}
+
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+
+  .findings{background:#fff;padding:24px;border-radius:12px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+  .findings h2{font-size:18px;margin-bottom:14px;font-weight:700;}
+  .finding{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--mz-border);}
+  .finding:last-child{border-bottom:none;}
+  .finding .num{flex-shrink:0;width:28px;height:28px;background:var(--mz-blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  .finding.warn .num{background:var(--mz-yellow);}
+  .finding.alert .num{background:var(--mz-red);}
+  .finding.ok .num{background:var(--mz-green);}
+  .finding .text{font-size:14px;line-height:1.6;}
+  .finding .text b{color:var(--mz-blue);}
+
+  table.data{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;}
+  table.data th{background:var(--mz-gray-light);padding:10px 12px;text-align:left;font-weight:600;color:var(--mz-gray);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;}
+  table.data td{padding:10px 12px;border-bottom:1px solid var(--mz-border);}
+  table.data tr:hover{background:var(--mz-gray-light);}
+  table.data .num{text-align:right;font-variant-numeric:tabular-nums;}
+  table.data .pos{color:var(--mz-green);font-weight:600;}
+  table.data .neg{color:var(--mz-red);font-weight:600;}
+  table.data .neu{color:var(--mz-gray);}
+  table.data .highlight{background:#FCE4E4;}
+  table.data .highlight-ok{background:#E6F7EC;}
+
+  .action-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .action{background:#fff;border-left:4px solid var(--mz-red);padding:14px 16px;border-radius:6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+  .action.p1{border-left-color:var(--mz-yellow);}
+  .action.p2{border-left-color:var(--mz-blue);}
+  .action .tag{display:inline-block;background:var(--mz-red);color:#fff;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;margin-bottom:6px;}
+  .action.p1 .tag{background:var(--mz-yellow);}
+  .action.p2 .tag{background:var(--mz-blue);}
+  .action .title{font-weight:700;margin-bottom:4px;}
+  .action .why{color:var(--mz-gray);font-size:12px;margin-top:4px;}
+
+  .footer{text-align:center;font-size:12px;color:var(--mz-gray);padding:20px;}
+  .footer a{color:var(--mz-blue);text-decoration:none;}
+
+  @media (max-width:900px){
+    .kpi-row{grid-template-columns:1fr 1fr;}
+    .grid-2,.action-list{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <h1>ASO Performance — Mazii iOS App Store</h1>
+    <div class="subtitle">Báo cáo Tuần 1 + Tuần 2 tháng 4/2026 · BySource breakdown · 5 thị trường</div>
+    <span class="tag">OVERVIEW + SOURCE-LEVEL</span>
+  </div>
+
+  <div class="metadata">
+    <table>
+      <tr><td>Report Date</td><td>13/04/2026</td></tr>
+      <tr><td>Period</td><td>Apr 01–11, 2026 (<b>11 ngày</b>) · W1 = 7d · W2 = 4d (partial)</td></tr>
+      <tr><td>So sánh</td><td>Liền kỳ: Mar 21–31/2026 (11d) · YoY: Apr 1–11/2025 (11d)</td></tr>
+      <tr><td>Nguồn</td><td>
+        <a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Install/Install_iOS_BySource_2026-04.csv">Install_iOS_BySource_2026-04.csv</a> ·
+        <a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Install/Install_iOS_Total_2026-04.csv">Install_iOS_Total_2026-04.csv</a> ·
+        <a href="../../Raw%20Data/UA/ASO/App%20Store%20Connect/Impression/Impression_iOS_Total_2026-04.csv">Impression_iOS_Total</a>
+      </td></tr>
+      <tr><td>Báo cáo gốc</td><td><a href="../ASO/aso-report-all-markets-w1w2-apr-2026.md">aso-report-all-markets-w1w2-apr-2026.md</a></td></tr>
+      <tr><td>Phân tích bởi</td><td>ua-aso-specialist (Claude)</td></tr>
+      <tr><td>Yêu cầu bởi</td><td><b>UA - TrungDT</b></td></tr>
+    </table>
+  </div>
+
+  <!-- DATA GAP WARNING -->
+  <div class="data-gap">
+    <h3>⚠️ DATA GAP — ANDROID PLAY STORE</h3>
+    Play Console KHÔNG có data Apr 2026. File mới nhất dừng ngày <b>31/03/2026</b>. Báo cáo này chỉ cover iOS App Store. Android analysis cần data mới.
+    <ul>
+      <li>Store listing (PPV + Installs + CR) per market — chưa có Apr</li>
+      <li>Keyword, UTM, TrafficType — chưa có Apr</li>
+      <li><b>Action P0:</b> Export Play Console data Apr 1–14 trong tuần này</li>
+    </ul>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">Total iOS Downloads</div>
+      <div class="value">14,196</div>
+      <div class="sub">11 ngày · 1,290/day · 5 core markets = 97%</div>
+    </div>
+    <div class="kpi ok">
+      <div class="label">App Store Search</div>
+      <div class="value">11,972</div>
+      <div class="sub"><b>84.3%</b> share · −18% YoY</div>
+    </div>
+    <div class="kpi alert">
+      <div class="label">App Referrer</div>
+      <div class="value">1,294</div>
+      <div class="sub">🔴 <b>−61% YoY</b> (was 3,354) · cross-promo dừng?</div>
+    </div>
+    <div class="kpi warn">
+      <div class="label">CR Avg Daily</div>
+      <div class="value">7.81%</div>
+      <div class="sub">Range 5.67% – 9.93% · W2 cải thiện</div>
+    </div>
+  </div>
+
+  <!-- KEY FINDINGS -->
+  <div class="findings">
+    <h2>🎯 Key Findings</h2>
+    <div class="finding alert">
+      <div class="num">1</div>
+      <div class="text"><b>🔴 App Referrer −61% YoY</b> (3,354 → 1,294 downloads). Confirms KB hypothesis "cross-promotion Todaii/Migii đã dừng hoặc thay đổi". Không chỉ JP mà <b>toàn cầu</b>. Mất ~2,060 downloads/11 ngày so với YoY.</div>
+    </div>
+    <div class="finding warn">
+      <div class="num">2</div>
+      <div class="text"><b>App Store Search 84.3% share</b> — kênh chính. Trong đó Paid ASA ~35% (4,969), <b>Organic Search ~49% (7,003 → 637/day)</b>. YoY −18% — có thể do Apr 2025 có Google GLOBAL UAC push lên Apple search, hoặc organic search visibility giảm thực.</div>
+    </div>
+    <div class="finding warn">
+      <div class="num">3</div>
+      <div class="text"><b>iOS Impressions giảm 51%</b> từ peak 37,648 (05/04) → đáy 18,444 (11/04). W2 StoreSearch daily −5.5%. Signal visibility giảm cuối kỳ — cần điều tra: competitor bid JLPT kw? Seasonal? ASO asset change?</div>
+    </div>
+    <div class="finding ok">
+      <div class="num">4</div>
+      <div class="text"><b>ID iOS tăng W2 +15%/day</b> (119.3 → 137.5) — outlier tích cực khi các market khác giảm. Timing trùng post-Eid (~20/03 end Ramadan). Worth replicating pattern.</div>
+    </div>
+    <div class="finding">
+      <div class="num">5</div>
+      <div class="text"><b>App Store Browse W2 +7%</b> — kênh duy nhất tăng. Browse = user duyệt curated/category. Tăng có thể là signal featured placement hoặc category ranking improvement. Đáng theo dõi.</div>
+    </div>
+  </div>
+
+  <!-- CHART: DAILY DOWNLOADS + IMPRESSIONS + CR -->
+  <div class="section">
+    <h2>📈 Daily Trend — Downloads · Impressions · CR (11 ngày)</h2>
+    <div class="desc">Peak impressions CN 05/04 (37,648) nhưng CR đáy 5.67% cùng ngày. Cuối kỳ impressions giảm mạnh nhưng CR cao kỷ lục (9.93%).</div>
+    <div class="chart-wrap tall"><canvas id="chartDaily"></canvas></div>
+    <div class="narrative">
+      <b>Pattern:</b> Impressions peak CN 05/04 (user rảnh, browse nhiều) nhưng CR đáy 5.67% cùng ngày → nhiều traffic nhưng ít convert. Cuối kỳ impressions giảm 51% mà CR 9.31–9.93% → <b>ít traffic nhưng chất lượng hơn</b> (search intent rõ hơn).
+    </div>
+  </div>
+
+  <!-- CHART: BY SOURCE BREAKDOWN -->
+  <div class="section">
+    <h2>🔀 Downloads by Source — 11 ngày</h2>
+    <div class="desc">Search dominant (84.3%). App Referrer −61% YoY là red flag quan trọng nhất.</div>
+    <div class="grid-2">
+      <div>
+        <div class="chart-wrap"><canvas id="chartSourcePie"></canvas></div>
+      </div>
+      <div>
+        <div class="chart-wrap"><canvas id="chartSourceYoY"></canvas></div>
+      </div>
+    </div>
+    <div class="narrative alert">
+      <b>🔴 App Referrer YoY:</b> Apr 2025 = 3,354 → Apr 2026 = 1,294 (<b>−61%</b>). KB đã ghi "AppReferrer JP −63% Q1→Q2/2025 chưa hồi phục" — data mới confirm đây là trend toàn cầu, không chỉ JP. Hypothesis: cross-promotion Todaii/Migii đã dừng. Cần verify với team sản phẩm ngay.
+    </div>
+  </div>
+
+  <!-- Source W1 vs W2 -->
+  <div class="section">
+    <h2>📅 W1 vs W2 by Source (daily run rate)</h2>
+    <div class="desc">Search −5.5% (đóng góp chính vào giảm tổng), Browse +7% (bất thường), AppReferrer −2.2%.</div>
+    <div class="chart-wrap"><canvas id="chartSourceW1W2"></canvas></div>
+    <table class="data">
+      <thead>
+        <tr><th>Source</th><th class="num">W1/day</th><th class="num">W2/day</th><th class="num">Δ/day</th><th class="num">Share Apr %</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>App Store Search</b></td><td class="num">1,110.4</td><td class="num">1,049.8</td><td class="num neg">−5.5%</td><td class="num">84.3%</td></tr>
+        <tr><td>App Referrer</td><td class="num">118.6</td><td class="num">116.0</td><td class="num neg">−2.2%</td><td class="num">9.1%</td></tr>
+        <tr class="highlight-ok"><td>App Store Browse</td><td class="num">52.6</td><td class="num">56.2</td><td class="num pos">+7.0%</td><td class="num">4.2%</td></tr>
+        <tr><td>Unavailable</td><td class="num">15.7</td><td class="num">13.2</td><td class="num neg">−15.7%</td><td class="num">1.1%</td></tr>
+        <tr><td>Web Referrer</td><td class="num">14.0</td><td class="num">14.0</td><td class="num neu">0.0%</td><td class="num">1.1%</td></tr>
+        <tr><td>Institutional Purchase</td><td class="num">2.9</td><td class="num">0.0</td><td class="num neg">−100%</td><td class="num">0.1%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- BY MARKET -->
+  <div class="section">
+    <h2>🌏 Downloads by Market — 11 ngày</h2>
+    <div class="desc">JP ≈ VN (lệch 50). 5 core markets chiếm 97% downloads iOS.</div>
+    <div class="grid-2">
+      <div>
+        <div class="chart-wrap"><canvas id="chartMarketPie"></canvas></div>
+      </div>
+      <div>
+        <div class="chart-wrap"><canvas id="chartMarketW1W2"></canvas></div>
+      </div>
+    </div>
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Market</th><th class="num">Downloads 11d</th><th class="num">Share%</th>
+          <th class="num">W1/day</th><th class="num">W2/day</th><th class="num">Δ W1→W2</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>JP</b></td><td class="num">5,066</td><td class="num">35.7%</td><td class="num">468.6</td><td class="num">446.5</td><td class="num neg">−4.7%</td></tr>
+        <tr><td><b>VN</b></td><td class="num">5,016</td><td class="num">35.3%</td><td class="num">473.1</td><td class="num">426.0</td><td class="num neg">−10.0% ⚠️</td></tr>
+        <tr><td>TW</td><td class="num">1,662</td><td class="num">11.7%</td><td class="num">153.1</td><td class="num">147.5</td><td class="num neg">−3.7%</td></tr>
+        <tr class="highlight-ok"><td>ID</td><td class="num">1,385</td><td class="num">9.8%</td><td class="num">119.3</td><td class="num">137.5</td><td class="num pos">+15.3% ✅</td></tr>
+        <tr><td>US</td><td class="num">309</td><td class="num">2.2%</td><td class="num">29.1</td><td class="num">26.2</td><td class="num neg">−9.9%</td></tr>
+        <tr><td>HK+KR+CN+TH</td><td class="num">261</td><td class="num">1.8%</td><td class="num">24.4</td><td class="num">22.7</td><td class="num neg">−7.0%</td></tr>
+        <tr style="background:var(--mz-blue-pale);font-weight:700;"><td>TOTAL</td><td class="num">14,196</td><td class="num">100%</td><td class="num">1,314</td><td class="num">1,249</td><td class="num neg">−4.9%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ORGANIC vs PAID -->
+  <div class="section">
+    <h2>🔬 Organic vs Paid Decomposition (estimate)</h2>
+    <div class="desc">Paid ASA ~35%, Organic ~65%. Organic Search vẫn là kênh #1 nhưng −18% YoY.</div>
+    <div class="chart-wrap"><canvas id="chartOrganic"></canvas></div>
+    <div class="narrative">
+      <b>Caveat:</b> ASA paid estimate dựa trên paid ads report (5,421 installs × 11/12 ≈ 4,969). Apple's attribution giữa paid và organic search có overlap (redownloads, brand search). Số là approximation, không precise.
+      <br><b>Implication:</b> Organic vẫn chiếm ~65% — ASO fix JP (KB proposal title + katakana マジー + 辞書) sẽ tác động trực tiếp đến bucket này.
+    </div>
+  </div>
+
+  <!-- SOURCE SHARE DAILY -->
+  <div class="section">
+    <h2>📊 Source Share Daily Trend (%)</h2>
+    <div class="desc">Share Search tương đối ổn định 83–85%, trừ 11/04 drop xuống 80.7%.</div>
+    <div class="chart-wrap tall"><canvas id="chartSourceShare"></canvas></div>
+    <div class="narrative">
+      Ngày 11/04: Search share <b>80.7%</b> (trung bình 84.5%), AppRef share tăng lên <b>11.6%</b>. Có thể noise 1 ngày, hoặc signal search visibility giảm cuối kỳ. Cần data ngày 12–14/04 để xác nhận.
+    </div>
+  </div>
+
+  <!-- JP DEEP DIVE -->
+  <div class="section">
+    <h2>🇯🇵 JP Deep Dive (correlate với KB)</h2>
+    <div class="desc">JP iOS 5,066 downloads 11d. Paid ASA push mạnh nhưng organic JP vẫn không hồi phục.</div>
+    <table class="data">
+      <thead><tr><th>Metric</th><th class="num">Value</th><th>Context từ KB</th></tr></thead>
+      <tbody>
+        <tr><td>JP iOS Downloads 11d</td><td class="num">5,066 (461/day)</td><td class="neu">—</td></tr>
+        <tr><td>Paid ASA 11d (estimate)</td><td class="num">~2,900 (264/day)</td><td class="neu">ASA CPI 10,698, +53% spend PoP</td></tr>
+        <tr><td>Implied non-paid 11d</td><td class="num">~2,166 (197/day)</td><td class="neu">KB: organic T7-T12/25 ~186/day → <b>flat, không hồi phục</b></td></tr>
+        <tr><td>ASO Score JP iOS</td><td class="num neg">48/100</td><td class="neu">KB audit 05/04 · Below Average</td></tr>
+        <tr><td>StoreSearch Impressions JP Mar 21-31</td><td class="num">37,799 (3,436/day)</td><td class="neu">KB: stable 2025, +12.7% YoY Q1/26</td></tr>
+        <tr><td>AppReferrer JP Q4/25</td><td class="num neg">476/tháng avg</td><td class="neu">KB: Q1/25 = 1,437 → −67% chưa hồi phục</td></tr>
+      </tbody>
+    </table>
+    <div class="narrative alert">
+      <b>Red flag:</b> JP iOS tổng tăng PoP phần lớn do ASA paid push (+53% spend). <b>Organic JP iOS vẫn đứng yên ở ~197/day suốt 6 tháng qua</b>. ASO fix (proposal KB: title + katakana マジー + JLPT kw) là đòn bẩy duy nhất để tăng organic.
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="section">
+    <h2>⚡ Action Plan</h2>
+    <div class="desc">5 P0 tuần này · 3 P1 tuần sau · 3 P2 theo dõi.</div>
+    <div class="action-list">
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">Export Android Play Console Apr 1–14</div>
+        <div>Store, Keyword, UTM, TrafficType cho tất cả market. Data gap nghiêm trọng.</div>
+        <div class="why">Owner: UA Leader / Data</div>
+      </div>
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">🔴 Investigate App Referrer −61% YoY</div>
+        <div>Check với team Todaii/Migii cross-promotion còn active không? Từ khi nào dừng? Mất ~2,060 downloads/11d vs YoY.</div>
+        <div class="why">Owner: UA Leader</div>
+      </div>
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">Export iOS per-source per-country Apr</div>
+        <div>BySource hiện chỉ aggregate — cần split theo market để action từng thị trường.</div>
+        <div class="why">Owner: UA Leader / Data</div>
+      </div>
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">Investigate iOS Impressions −51% + Search −5.5% W2</div>
+        <div>Check competitor bid JLPT kw, seasonal, ASO asset change, data glitch.</div>
+        <div class="why">Owner: TrungDT</div>
+      </div>
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">Verify VN iOS W2 −10% signal</div>
+        <div>Khớp với paid VN W2 −11%. Cần 3–5 ngày data thêm để confirm trend.</div>
+        <div class="why">Owner: TrungDT</div>
+      </div>
+
+      <div class="action p1">
+        <span class="tag">P1</span>
+        <div class="title">Launch ASO fix JP iOS theo proposal producer</div>
+        <div>Title + katakana マジー + keyword 辞書. KB: ASO Score 48, organic flat 6 tháng.</div>
+        <div class="why">Owner: ASO Producer</div>
+      </div>
+      <div class="action p1">
+        <span class="tag">P1</span>
+        <div class="title">Replicate ID W2 +15% pattern</div>
+        <div>Post-Eid pickup? Test scale ID organic traffic qua content + ASO.</div>
+        <div class="why">Owner: ASO Specialist</div>
+      </div>
+      <div class="action p1">
+        <span class="tag">P1</span>
+        <div class="title">Audit competitor JLPT Test AI Sensei JP</div>
+        <div>Check weekly rank kw "JLPT". KB: scale 60x/10 tháng, có thể đẩy bid CPC.</div>
+        <div class="why">Owner: ASO Specialist</div>
+      </div>
+
+      <div class="action p2">
+        <span class="tag">P2</span>
+        <div class="title">Setup weekly ASO dashboard auto-refresh</div>
+        <div>Tránh data gap tương lai (tình trạng Android hiện tại).</div>
+        <div class="why">Owner: UA Leader</div>
+      </div>
+      <div class="action p2">
+        <span class="tag">P2</span>
+        <div class="title">Theo dõi CR iOS weekly trend</div>
+        <div>9.93% cuối W2 là signal tốt — xem có duy trì khi traffic tăng lại không.</div>
+        <div class="why">Owner: TrungDT</div>
+      </div>
+      <div class="action p2">
+        <span class="tag">P2</span>
+        <div class="title">Theo dõi Browse W2 +7% trend</div>
+        <div>Source duy nhất tăng — có thể signal featured placement. Nếu tiếp tục → dig.</div>
+        <div class="why">Owner: ASO Specialist</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>Report: <a href="../ASO/aso-report-all-markets-w1w2-apr-2026.md">aso-report-all-markets-w1w2-apr-2026.md</a> · Generated 2026-04-13 · Next review 20/04 sau khi có Android data + iOS per-source per-country</p>
+    <p>Mazii Marketing Intelligence Hub · ua-aso-specialist + visualizer</p>
+  </div>
+
+</div>
+
+<script>
+Chart.defaults.font.family = "'Montserrat', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#1B1B1A';
+
+const C = {
+  blue:'#1371E2', blueLight:'#3B89E7', bluePale:'#E7F1FC',
+  red:'#D9362A', yellow:'#FFB700', green:'#31CC66',
+  pink:'#FF9BCB', purple:'#A252D5', gray:'#64748B'
+};
+
+const days = ['01/04','02/04','03/04','04/04 T7','05/04 CN','06/04','07/04','08/04','09/04','10/04','11/04 T7'];
+
+// Daily: downloads + impressions + CR
+new Chart(document.getElementById('chartDaily'), {
+  data:{
+    labels: days,
+    datasets:[
+      {type:'bar', label:'Downloads', data:[1441,1385,1206,1174,1215,1388,1390,1349,1297,1238,1113],
+       backgroundColor:C.bluePale, borderColor:C.blue, borderWidth:1.5, yAxisID:'y'},
+      {type:'line', label:'Impressions', data:[26637,32323,30106,31730,37648,35836,28361,28246,26823,21805,18444],
+       borderColor:C.purple, backgroundColor:C.purple, tension:0.3, yAxisID:'y1', pointRadius:3},
+      {type:'line', label:'CR %', data:[8.90,7.22,7.06,6.47,5.67,7.00,8.35,8.09,7.98,9.31,9.93],
+       borderColor:C.red, backgroundColor:C.red, tension:0.3, yAxisID:'y2', pointRadius:4, pointBackgroundColor:'#fff', pointBorderWidth:2},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top', align:'end'}, tooltip:{mode:'index', intersect:false}},
+    scales:{
+      y:{position:'left', title:{display:true, text:'Downloads'}, grid:{color:'#F1F5F9'}},
+      y1:{position:'right', title:{display:true, text:'Impressions'}, grid:{display:false}},
+      y2:{display:false, beginAtZero:false}
+    }
+  }
+});
+
+// Source pie
+new Chart(document.getElementById('chartSourcePie'), {
+  type:'doughnut',
+  data:{
+    labels:['App Store Search (84.3%)','App Referrer (9.1%)','App Store Browse (4.2%)','Unavailable (1.1%)','Web Referrer (1.1%)','Institutional (0.1%)'],
+    datasets:[{
+      data:[11972, 1294, 593, 163, 154, 20],
+      backgroundColor:[C.blue, C.red, C.green, C.gray, C.yellow, C.pink],
+      borderWidth:2, borderColor:'#fff'
+    }]
+  },
+  options:{responsive:true, maintainAspectRatio:false, cutout:'55%',
+    plugins:{title:{display:true,text:'Source Share (% of 14,196)'}, legend:{position:'right', labels:{padding:10, font:{size:11}}}}
+  }
+});
+
+// YoY comparison
+new Chart(document.getElementById('chartSourceYoY'), {
+  type:'bar',
+  data:{
+    labels:['Search','App Referrer','Browse','Web Referrer'],
+    datasets:[
+      {label:'Apr 1-11, 2025', data:[14572, 3354, 630, 108], backgroundColor:C.gray, borderRadius:4},
+      {label:'Mar 21-31, 2026', data:[11085, 1369, 549, 163], backgroundColor:C.yellow, borderRadius:4},
+      {label:'Apr 1-11, 2026', data:[11972, 1294, 593, 154], backgroundColor:C.blue, borderRadius:4},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{title:{display:true,text:'YoY + PoP Comparison (4 tracked sources)'}, legend:{position:'top'}, tooltip:{mode:'index', intersect:false}},
+    scales:{y:{beginAtZero:true, title:{display:true,text:'Downloads'}, grid:{color:'#F1F5F9'}}}
+  }
+});
+
+// W1 vs W2 by source (daily run rate)
+new Chart(document.getElementById('chartSourceW1W2'), {
+  type:'bar',
+  data:{
+    labels:['Search','App Referrer','Browse','Unavailable','Web Referrer','Institutional'],
+    datasets:[
+      {label:'W1 daily', data:[1110.4, 118.6, 52.6, 15.7, 14.0, 2.9], backgroundColor:C.bluePale, borderColor:C.blue, borderWidth:1.5, borderRadius:4},
+      {label:'W2 daily', data:[1049.8, 116.0, 56.2, 13.2, 14.0, 0], backgroundColor:C.blue, borderRadius:4},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top'}, tooltip:{mode:'index', intersect:false}},
+    scales:{y:{beginAtZero:true, type:'logarithmic', title:{display:true,text:'Downloads/day (log)'}, grid:{color:'#F1F5F9'}}}
+  }
+});
+
+// Market pie
+new Chart(document.getElementById('chartMarketPie'), {
+  type:'doughnut',
+  data:{
+    labels:['JP (35.7%)','VN (35.3%)','TW (11.7%)','ID (9.8%)','US (2.2%)','Others (1.8%)'],
+    datasets:[{
+      data:[5066, 5016, 1662, 1385, 309, 261],
+      backgroundColor:[C.blue, C.red, C.yellow, C.green, C.purple, C.gray],
+      borderWidth:2, borderColor:'#fff'
+    }]
+  },
+  options:{responsive:true, maintainAspectRatio:false, cutout:'55%',
+    plugins:{title:{display:true,text:'Downloads by Market'}, legend:{position:'right', labels:{padding:10, font:{size:11}}}}
+  }
+});
+
+// W1 vs W2 by market
+new Chart(document.getElementById('chartMarketW1W2'), {
+  type:'bar',
+  data:{
+    labels:['JP','VN','TW','ID','US'],
+    datasets:[
+      {label:'W1/day', data:[468.6, 473.1, 153.1, 119.3, 29.1], backgroundColor:C.bluePale, borderColor:C.blue, borderWidth:1.5, borderRadius:4},
+      {label:'W2/day', data:[446.5, 426.0, 147.5, 137.5, 26.2], backgroundColor:C.blue, borderRadius:4},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{title:{display:true,text:'W1 vs W2 Daily by Market'}, legend:{position:'top'}, tooltip:{mode:'index', intersect:false}},
+    scales:{y:{beginAtZero:true, title:{display:true,text:'Downloads/day'}, grid:{color:'#F1F5F9'}}}
+  }
+});
+
+// Organic vs Paid
+new Chart(document.getElementById('chartOrganic'), {
+  type:'bar',
+  data:{
+    labels:['Downloads 11d (estimate)'],
+    datasets:[
+      {label:'Paid ASA (~35%)', data:[4969], backgroundColor:C.red, borderRadius:2},
+      {label:'Organic Search (~49%)', data:[7003], backgroundColor:C.blue, borderRadius:2},
+      {label:'Organic Browse (4.2%)', data:[593], backgroundColor:C.green, borderRadius:2},
+      {label:'App Referral (9.1%)', data:[1294], backgroundColor:C.yellow, borderRadius:2},
+      {label:'Other (2.4%)', data:[337], backgroundColor:C.gray, borderRadius:2},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{legend:{position:'top'}, tooltip:{mode:'index', intersect:false}},
+    scales:{x:{stacked:true, beginAtZero:true, grid:{color:'#F1F5F9'}}, y:{stacked:true}}
+  }
+});
+
+// Source share daily
+new Chart(document.getElementById('chartSourceShare'), {
+  type:'bar',
+  data:{
+    labels: days,
+    datasets:[
+      {label:'Search', data:[85.2,85.1,83.5,84.6,84.5,83.4,85.0,85.2,85.3,84.4,80.7], backgroundColor:C.blue, borderRadius:2},
+      {label:'App Referrer', data:[9.2,8.2,9.9,8.4,8.6,10.2,8.6,8.3,8.6,9.0,11.6], backgroundColor:C.red, borderRadius:2},
+      {label:'Browse', data:[2.9,2.5,4.4,5.1,5.0,3.7,4.7,4.0,4.4,4.5,5.2], backgroundColor:C.green, borderRadius:2},
+      {label:'Khác', data:[2.7,4.2,2.2,1.9,1.9,2.7,1.6,2.5,1.7,2.0,2.5], backgroundColor:C.gray, borderRadius:2},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top'}, tooltip:{mode:'index', intersect:false}},
+    scales:{x:{stacked:true}, y:{stacked:true, max:100, ticks:{callback:v=>v+'%'}, grid:{color:'#F1F5F9'}}}
+  }
+});
+</script>
+</body>
+</html>

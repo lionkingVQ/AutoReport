@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Handbook — Mazii 2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* === CSS Variables === */
+    :root {
+      --bg:          #0C0C0D;
+      --bg-raise:    #131315;
+      --bg-surface:  #1C1C1F;
+      --hairline:    #2A2A2E;
+
+      --text-primary:   #EDEDED;
+      --text-secondary: #A0A0A0;
+      --text-tertiary:  #5A5A60;
+
+      --accent:       #4D9BFF;
+      --accent-hover: #6AADFF;
+      --green:        #3DCA6E;
+      --yellow:       #FFB700;
+      --red:          #FF6B6B;
+
+      --space-xs:  6px;
+      --space-sm:  12px;
+      --space-md:  24px;
+      --space-lg:  48px;
+      --space-xl:  72px;
+      --space-2xl: 96px;
+    }
+
+    /* === Reset === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === Page Grid === */
+    .page-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    @media (min-width: 1200px) {
+      .page-grid {
+        grid-template-columns: 210px 1fr;
+        gap: 48px;
+        padding: 0 40px;
+      }
+    }
+
+    /* === TOC === */
+    .toc-col { display: none; }
+    @media (min-width: 1200px) {
+      .toc-col { display: block; padding-top: 200px; }
+      .toc      { position: sticky; top: 96px; }
+    }
+    .toc-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 14px;
+    }
+    .toc-list { list-style: none; }
+    .toc-list li { margin-bottom: 2px; }
+    .toc-list a {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      transition: color 0.2s, background 0.2s;
+    }
+    .toc-list a:hover { color: var(--accent); background: var(--bg-surface); }
+    .toc-list a.active { color: var(--accent); font-weight: 600; }
+    .toc-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: var(--accent);
+      min-width: 18px;
+      opacity: 0.7;
+    }
+
+    /* === Content === */
+    .content-col { min-width: 0; }
+
+    /* === Hero === */
+    .hero-section { padding: var(--space-xl) 0 var(--space-xl); }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: var(--space-md);
+    }
+    .hero-statement {
+      font-size: clamp(44px, 5.5vw, 68px);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      max-width: 820px;
+    }
+    .hero-statement .accent { color: var(--accent); }
+    .hero-lead {
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin-top: 18px;
+    }
+
+    /* === AARRR === */
+    .aarrr-wrap { margin-top: 48px; overflow-x: auto; padding-bottom: 4px; }
+    .aarrr-flow {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      min-width: 520px;
+    }
+    .aarrr-item {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+    .aarrr-box {
+      flex: 1;
+      padding: 14px 10px;
+      text-align: center;
+      border-radius: 7px;
+    }
+    .aarrr-box.ua {
+      background: var(--bg-surface);
+      border: 1px solid var(--hairline);
+    }
+    .aarrr-box.per {
+      background: var(--accent);
+    }
+    .aarrr-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .aarrr-box.ua .aarrr-tag  { color: var(--text-tertiary); }
+    .aarrr-box.per .aarrr-tag { color: rgba(255,255,255,0.55); }
+    .aarrr-name {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: block;
+    }
+    .aarrr-box.ua .aarrr-name  { color: var(--text-secondary); }
+    .aarrr-box.per .aarrr-name { color: #fff; }
+    .aarrr-arrow {
+      font-size: 14px;
+      color: var(--hairline);
+      padding: 0 5px;
+      flex-shrink: 0;
+    }
+
+    /* === Chapter === */
+    .chapter {
+      padding: var(--space-lg) 0;
+      border-top: 1px solid var(--hairline);
+    }
+    .chapter-anchor {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .chapter-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+    .chapter-em-dash { color: var(--hairline); font-size: 18px; }
+    .chapter-title {
+      font-size: clamp(26px, 3vw, 38px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .chapter-lead {
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 620px;
+      margin-bottom: 36px;
+    }
+    .sub-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 32px 0 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hairline);
+      letter-spacing: -0.01em;
+    }
+
+    /* === Prose === */
+    .prose {
+      max-width: 640px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+    .prose p { margin-bottom: 14px; }
+    .prose strong { color: var(--text-primary); font-weight: 600; }
+
+    /* === Definition Box === */
+    .def-box {
+      background: var(--bg-raise);
+      border: 1px solid var(--hairline);
+      border-radius: 7px;
+      padding: 18px 22px;
+      max-width: 640px;
+      margin: 16px 0 24px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+    .def-box strong { color: var(--text-primary); font-weight: 700; }
+    .def-box .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    /* === Callout === */
+    .callout {
+      background: rgba(255, 183, 0, 0.07);
+      border-left: 3px solid var(--yellow);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      max-width: 640px;
+      margin: 20px 0;
+    }
+    .callout-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #D4960A;
+      margin-bottom: 7px;
+    }
+    .callout-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #C8A84A;
+    }
+    .callout-body em { font-style: italic; }
+
+    /* === Case study callout === */
+    .callout.case {
+      background: rgba(77, 155, 255, 0.07);
+      border-left-color: var(--accent);
+    }
+    .callout.case .callout-label { color: var(--accent); }
+    .callout.case .callout-body  { color: #7EB8FF; }
+
+    /* === Tables === */
+    .table-wrap {
+      max-width: 640px;
+      margin: 16px 0;
+      overflow-x: auto;
+    }
+    .table-wrap.wide { max-width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      padding: 9px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--hairline);
+    }
+    tbody td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--text-secondary);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    tbody td:first-child {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--bg-raise); }
+
+    /* === Priority badges === */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .badge.p1 { background: rgba(255,107,107,0.15); color: var(--red); }
+    .badge.p2 { background: rgba(77,155,255,0.15); color: var(--accent); }
+    .badge.p3 { background: rgba(61,202,110,0.15); color: var(--green); }
+    .badge.p4 { background: var(--bg-surface); color: var(--text-tertiary); }
+
+    /* === Funnel Steps === */
+    .funnel { max-width: 500px; margin: 20px 0; display: flex; flex-direction: column; gap: 3px; }
+    .funnel-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--bg-raise);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      position: relative;
+    }
+    .funnel-step + .funnel-step::before {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 3px;
+      background: var(--hairline);
+      position: absolute;
+      top: -3px;
+      left: 28px;
+    }
+    .funnel-step.aha { background: var(--accent); border-color: var(--accent); }
+    .funnel-step.aha .funnel-name { color: #fff; }
+    .funnel-step.aha .funnel-sub  { color: rgba(255,255,255,0.65); }
+    .funnel-step.aha .funnel-num  { color: rgba(255,255,255,0.5); }
+    .funnel-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      min-width: 18px;
+      padding-top: 2px;
+    }
+    .funnel-name { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+    .funnel-sub  { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+
+    /* === Lifecycle Stages === */
+    .lifecycle { display: flex; gap: 4px; margin: 16px 0 24px; overflow-x: auto; padding-bottom: 4px; }
+    .stage {
+      flex: 1;
+      min-width: 88px;
+      padding: 12px 10px;
+      border-radius: 6px;
+      text-align: center;
+    }
+    .stage-name { font-size: 11px; font-weight: 700; margin-bottom: 5px; }
+    .stage-desc { font-size: 10px; line-height: 1.4; opacity: 0.8; }
+    .s1 { background: rgba(77,155,255,0.12); color: #7EB8FF; }
+    .s2 { background: rgba(61,202,110,0.12); color: #5FD98A; }
+    .s3 { background: rgba(61,202,110,0.25); color: #3DCA6E; }
+    .s4 { background: rgba(255,183,0,0.12); color: #D4960A; }
+    .s5 { background: rgba(77,155,255,0.25); color: var(--accent); }
+    .s6 { background: var(--bg-surface); color: var(--text-tertiary); }
+
+    /* === Habit Loop === */
+    .habit-loop { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 16px 0 24px; }
+    .loop-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .loop-circle {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .loop-example {
+      font-size: 10px;
+      color: var(--text-tertiary);
+      text-align: center;
+      max-width: 85px;
+      line-height: 1.4;
+    }
+    .loop-arrow { font-size: 18px; color: var(--hairline); margin-bottom: 22px; }
+    .lc-trigger  { background: rgba(77,155,255,0.15); color: #7EB8FF; }
+    .lc-action   { background: rgba(77,155,255,0.30); color: var(--accent); }
+    .lc-reward   { background: rgba(61,202,110,0.20); color: var(--green); }
+    .lc-invest   { background: rgba(255,183,0,0.15); color: #D4960A; }
+
+    /* === 2-col compare === */
+    .col2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 640px; margin: 16px 0; }
+    .col2-card {
+      padding: 16px;
+      border-radius: 7px;
+      border: 1px solid var(--hairline);
+    }
+    .col2-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .col2-card.bm  { border-color: rgba(255,107,107,0.35); }
+    .col2-card.bm  .col2-title { color: var(--red); }
+    .col2-card.ga4 { border-color: rgba(77,155,255,0.35); }
+    .col2-card.ga4 .col2-title { color: var(--accent); }
+    .col2-card.dict { border-color: rgba(61,202,110,0.35); }
+    .col2-card.dict .col2-title { color: var(--green); }
+    .col2-card.exam .col2-title { color: var(--text-tertiary); }
+    .col2-row {
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-bottom: 7px;
+    }
+    .col2-row strong { color: var(--text-primary); font-weight: 600; }
+
+    /* === Revenue Formula === */
+    .formula {
+      background: var(--bg-raise);
+      border: 1px solid var(--hairline);
+      border-radius: 7px;
+      padding: 20px 24px;
+      max-width: 460px;
+      margin: 16px 0 24px;
+    }
+    .formula-line {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 2;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .formula-line .fa { color: var(--accent); font-weight: 700; }
+    .formula-divider {
+      border: none;
+      border-top: 1px solid var(--hairline);
+      margin: 10px 0;
+    }
+
+    /* === User Cards === */
+    .user-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 640px; margin: 16px 0; }
+    .user-card {
+      padding: 15px;
+      border-radius: 7px;
+      border: 1px solid var(--hairline);
+      background: var(--bg-raise);
+    }
+    .uc-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 7px;
+    }
+    .uc-def     { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 5px; line-height: 1.45; }
+    .uc-example { font-size: 11px; color: var(--text-tertiary); font-style: italic; line-height: 1.45; }
+
+    /* === Cross-team === */
+    .cross-team { margin: 28px 0 0; max-width: 640px; }
+    .ct-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      margin-bottom: 10px;
+    }
+    .ct-items { display: flex; flex-direction: column; gap: 6px; }
+    .ct-item { display: flex; gap: 10px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+    .ct-who {
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 52px;
+      flex-shrink: 0;
+    }
+
+    /* === Animations === */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    .stagger > * {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .stagger.in > *:nth-child(1) { opacity:1; transform:translateY(0); transition-delay:  0ms; }
+    .stagger.in > *:nth-child(2) { opacity:1; transform:translateY(0); transition-delay: 60ms; }
+    .stagger.in > *:nth-child(3) { opacity:1; transform:translateY(0); transition-delay:120ms; }
+    .stagger.in > *:nth-child(4) { opacity:1; transform:translateY(0); transition-delay:180ms; }
+    .stagger.in > *:nth-child(5) { opacity:1; transform:translateY(0); transition-delay:240ms; }
+    .stagger.in > *:nth-child(6) { opacity:1; transform:translateY(0); transition-delay:300ms; }
+    .stagger.in > *:nth-child(7) { opacity:1; transform:translateY(0); transition-delay:360ms; }
+    .stagger.in > *:nth-child(8) { opacity:1; transform:translateY(0); transition-delay:420ms; }
+    .stagger.in > *:nth-child(n+9) { opacity:1; transform:translateY(0); transition-delay:480ms; }
+
+    /* === Footer === */
+    footer {
+      border-top: 1px solid var(--hairline);
+      padding: 36px 0 48px;
+      margin-top: var(--space-2xl);
+    }
+    .footer-dl { display: flex; flex-direction: column; gap: 7px; }
+    .footer-row { display: flex; gap: 16px; font-size: 12px; color: var(--text-tertiary); }
+    .footer-key {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      min-width: 110px;
+      padding-top: 1px;
+    }
+
+    /* === Responsive === */
+    @media (max-width: 640px) {
+      .col2, .user-cards { grid-template-columns: 1fr; }
+      .lifecycle { flex-wrap: nowrap; }
+      .habit-loop { gap: 6px; }
+      .loop-circle { width: 64px; height: 64px; }
+      .hero-statement { font-size: clamp(36px, 9vw, 52px); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-grid">
+
+  <!-- ============ TOC ============ -->
+  <aside class="toc-col">
+    <nav class="toc">
+      <div class="toc-label">Nội dung</div>
+      <ul class="toc-list">
+        <li><a href="#ch00"><span class="toc-num">00</span>Performance là gì?</a></li>
+        <li><a href="#ch01"><span class="toc-num">01</span>Activation</a></li>
+        <li><a href="#ch02"><span class="toc-num">02</span>Retention</a></li>
+        <li><a href="#ch03"><span class="toc-num">03</span>Revenue</a></li>
+        <li><a href="#ch04"><span class="toc-num">04</span>Referral</a></li>
+        <li><a href="#ch05"><span class="toc-num">05</span>Phụ lục</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- ============ CONTENT ============ -->
+  <main class="content-col">
+
+    <!-- HERO -->
+    <section class="hero-section">
+      <div class="eyebrow">Performance Handbook · Mazii · 2026</div>
+      <h1 class="hero-statement">
+        Mọi thứ xảy ra<br><span class="accent">sau khi user cài app.</span>
+      </h1>
+      <p class="hero-lead">
+        Tài liệu onboarding cho vị trí Performance — từ Activation đến Revenue, với AARRR làm khung xương. Dành cho nhân sự mới muốn hiểu bức tranh toàn cảnh ngay từ ngày đầu.
+      </p>
+
+      <!-- AARRR diagram -->
+      <div class="aarrr-wrap">
+        <div class="aarrr-flow stagger">
+          <div class="aarrr-item">
+            <div class="aarrr-box ua">
+              <span class="aarrr-tag">UA</span>
+              <span class="aarrr-name">Acquisition</span>
+            </div>
+          </div>
+          <div class="aarrr-arrow">›</div>
+          <div class="aarrr-item">
+            <div class="aarrr-box per">
+              <span class="aarrr-tag">Per</span>
+              <span class="aarrr-name">Activation</span>
+            </div>
+          </div>
+          <div class="aarrr-arrow">›</div>
+          <div class="aarrr-item">
+            <div class="aarrr-box per">
+              <span class="aarrr-tag">Per</span>
+              <span class="aarrr-name">Retention</span>
+            </div>
+          </div>
+          <div class="aarrr-arrow">›</div>
+          <div class="aarrr-item">
+            <div class="aarrr-box per">
+              <span class="aarrr-tag">Per</span>
+              <span class="aarrr-name">Revenue</span>
+            </div>
+          </div>
+          <div class="aarrr-arrow">›</div>
+          <div class="aarrr-item">
+            <div class="aarrr-box per">
+              <span class="aarrr-tag">Per</span>
+              <span class="aarrr-name">Referral</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 00 ===== -->
+    <section class="chapter" id="ch00">
+      <div class="chapter-anchor">
+        <span class="chapter-number">00</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Performance là gì?</h2>
+      </div>
+      <p class="chapter-lead">UA đưa người vào app. Per chịu trách nhiệm cho mọi thứ xảy ra sau đó.</p>
+
+      <div class="def-box reveal">
+        "Performance là bộ phận chịu trách nhiệm cho mọi thứ xảy ra <strong>sau khi user cài app</strong> — từ lần đầu mở app đến khi họ trả tiền và giới thiệu bạn bè."
+      </div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>Ý nghĩa</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>CR (Conversion Rate)</td><td>% user free → trả tiền</td></tr>
+            <tr><td>ARPPU</td><td>Doanh thu trung bình trên mỗi user trả tiền</td></tr>
+            <tr><td>D7 / D30 Retention</td><td>% user còn dùng app sau 7 và 30 ngày</td></tr>
+            <tr><td>Số đơn</td><td>Tổng giao dịch thành công trong kỳ</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 01: ACTIVATION ===== -->
+    <section class="chapter" id="ch01">
+      <div class="chapter-anchor">
+        <span class="chapter-number">01</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Activation</h2>
+      </div>
+      <p class="chapter-lead">Activation không phải lần đầu mở app — mà là khoảnh khắc user thấy app thật sự có ích.</p>
+
+      <div class="def-box reveal">
+        <strong>Aha Moment</strong> — Khoảnh khắc user nghĩ <em>"wow, cái này đúng thứ mình cần."</em>
+        Tìm Aha Moment bằng cohort analysis: nhóm user nào có D7 retention cao nhất? Họ làm gì trong 24h đầu? Đó chính là Aha Moment.
+      </div>
+
+      <!-- Funnel -->
+      <div class="sub-heading">Funnel Activation</div>
+      <div class="funnel reveal">
+        <div class="funnel-step">
+          <span class="funnel-num">01</span>
+          <div><div class="funnel-name">Install</div><div class="funnel-sub">App được tải về thiết bị</div></div>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-num">02</span>
+          <div><div class="funnel-name">Open App</div><div class="funnel-sub">Mở app lần đầu — first_open event</div></div>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-num">03</span>
+          <div><div class="funnel-name">Onboarding</div><div class="funnel-sub">Trả lời câu hỏi, cấp permission</div></div>
+        </div>
+        <div class="funnel-step">
+          <span class="funnel-num">04</span>
+          <div><div class="funnel-name">Core Feature</div><div class="funnel-sub">Sử dụng tính năng chính lần đầu</div></div>
+        </div>
+        <div class="funnel-step aha">
+          <span class="funnel-num">05</span>
+          <div><div class="funnel-name">✦ Aha Moment</div><div class="funnel-sub">Điểm bắt đầu hình thành thói quen dùng app</div></div>
+        </div>
+      </div>
+
+      <!-- Case study -->
+      <div class="callout case reveal">
+        <div class="callout-label">📋 Case Study</div>
+        <div class="callout-body">
+          Nhiều app nhật ngữ từng bắt buộc đăng nhập trước khi dùng. Khi bỏ login bắt buộc khỏi onboarding, drop-off ngay bước đầu giảm rõ rệt — user có thể trải nghiệm giá trị app trước khi phải cam kết tài khoản.
+        </div>
+      </div>
+
+      <!-- D0 Segment -->
+      <div class="sub-heading">Segment từ D0 — Câu hỏi Onboarding</div>
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>Câu hỏi</th><th>Segment</th><th>Personalize</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>"Bạn học tiếng Nhật vì mục đích gì?"</td>
+              <td>JLPT / Du lịch / Công việc / Yêu thích văn hóa</td>
+              <td>Onboarding flow, noti tone, feature highlight</td>
+            </tr>
+            <tr>
+              <td>"Trình độ hiện tại?"</td>
+              <td>N5 / N4 / N3 / N2+</td>
+              <td>Độ khó flashcard, từ vựng gợi ý</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout reveal">
+        <div class="callout-label">💡 Ví dụ đời thường</div>
+        <div class="callout-body">
+          Khi nhân viên mới vào công ty, HR hỏi <em>"Anh/chị muốn phát triển về hướng nào?"</em> để assign mentor phù hợp. Câu hỏi onboarding trong app làm điều tương tự — giúp Per biết user thuộc nhóm nào để cá nhân hóa trải nghiệm ngay từ D0.
+        </div>
+      </div>
+
+      <div class="cross-team reveal">
+        <div class="ct-label">Liên hệ team khác</div>
+        <div class="ct-items">
+          <div class="ct-item"><span class="ct-who">UA</span><span>Cung cấp install quality → Per phân tích D1 retention theo nguồn (Facebook vs ASA vs Organic) để feedback về creative/targeting</span></div>
+          <div class="ct-item"><span class="ct-who">Social</span><span>Organic install từ TikTok có onboarding behavior khác paid install → cần segment riêng khi phân tích</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 02: RETENTION ===== -->
+    <section class="chapter" id="ch02">
+      <div class="chapter-anchor">
+        <span class="chapter-number">02</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Retention</h2>
+      </div>
+      <p class="chapter-lead">Giữ user quay lại — qua đúng kênh, đúng thời điểm, với đúng nội dung.</p>
+
+      <!-- 2a: IAM -->
+      <div class="sub-heading">2a — IAM (In-App Marketing)</div>
+      <p class="prose" style="margin-bottom: 20px;">IAM là tập hợp kênh Per dùng để giữ user quay lại và engage với app. 3 kênh chính: Push Notification, In-App Banner, và Popup.</p>
+
+      <div class="sub-heading" style="border-top: none; margin-top: 0; padding-top: 0; font-size: 14px; color: var(--text-secondary);">Push Notification (Firebase)</div>
+      <div class="def-box reveal" style="font-size: 14px;">
+        Daily cap: tối đa <strong>2 noti/ngày</strong> bình thường · <strong>3 noti/ngày</strong> trong ngày sale.<br>
+        Format: Title <strong>≤ 30 ký tự</strong> (emoji đếm 2) · Description <strong>≤ 50 ký tự</strong>.<br>
+        Timing tốt nhất: 7–9h (Từ vựng/Quote) · 19–21h (SRS Reminder) · 20h (Sale urgency close).
+      </div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>Loại noti</th><th>Nhóm</th><th>P</th><th>Mô tả ngắn</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sale MKT</td>
+              <td>MKT Manual</td>
+              <td><span class="badge p1">P1</span></td>
+              <td>Chỉ ngày sale. 3 lần/ngày: 8h (benefit) / 12h (FOMO nhẹ) / 20h (urgency)</td>
+            </tr>
+            <tr>
+              <td>Trend / Thời điểm</td>
+              <td>MKT Manual</td>
+              <td><span class="badge p2">P2</span></td>
+              <td>Bắt trend, sự kiện JP/VN hot. 3–4×/tuần. Tone vui, gần gũi</td>
+            </tr>
+            <tr>
+              <td>Tính năng</td>
+              <td>MKT Manual</td>
+              <td><span class="badge p2">P2</span></td>
+              <td>Tăng feature adoption. 2–3×/tuần. Tone educational, show benefit cụ thể</td>
+            </tr>
+            <tr>
+              <td>Từ vựng / Quote</td>
+              <td>MKT Manual</td>
+              <td><span class="badge p2">P2</span></td>
+              <td>Daily value. 3–5×/tuần. Sáng 7–9h hoặc tối 20–22h</td>
+            </tr>
+            <tr>
+              <td>Sale Logic</td>
+              <td>Product Auto</td>
+              <td><span class="badge p3">P3</span></td>
+              <td>Trigger tự động: first_open / vắng X ngày / thăm màn Premium</td>
+            </tr>
+            <tr>
+              <td>SRS Reminder</td>
+              <td>Product Auto</td>
+              <td><span class="badge p4">P4</span></td>
+              <td>Nhắc ôn từ vựng đến hạn. Bị suppress khi có Sale MKT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- In-App Banner -->
+      <div class="sub-heading" style="border-top: none; font-size: 14px; color: var(--text-secondary);">In-App Banner (Adsinhouse)</div>
+      <p class="prose" style="margin-bottom: 14px;">Banner hiển thị trực tiếp trong app khi user mở lên, không cần click thông báo. Config qua JSON → export CSV → upload Adsinhouse.</p>
+
+      <div class="col2 reveal">
+        <div class="col2-card ga4">
+          <div class="col2-title">Feature Banner</div>
+          <div class="col2-row"><strong>Dẫn đến:</strong> Tính năng cụ thể trong app</div>
+          <div class="col2-row"><strong>Lưu ý:</strong> Cần phối hợp dev để có deeplink chính xác — link sai → trang trống hoặc crash</div>
+        </div>
+        <div class="col2-card bm">
+          <div class="col2-title">Sale Banner</div>
+          <div class="col2-row"><strong>Dẫn đến:</strong> Paywall (màn hình mua gói)</div>
+          <div class="col2-row"><strong>Lưu ý:</strong> Không cần deeplink phức tạp, dẫn thẳng đến paywall khi có sale đang chạy</div>
+        </div>
+      </div>
+
+      <div class="callout reveal">
+        <div class="callout-label">💡 Ví dụ đời thường</div>
+        <div class="callout-body">
+          Nhận tin nhắn từ ngân hàng mỗi ngày thì bực — nhưng nhận <em>"Hóa đơn điện sắp đến hạn"</em> đúng lúc thì hữu ích. Push notification cũng vậy — gửi đúng lúc user cần thì mở, gửi sai lúc thì bị tắt thông báo.
+        </div>
+      </div>
+
+      <!-- 2b: GA4 -->
+      <div class="sub-heading">2b — Theo dõi In-App (GA4)</div>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>Metric GA4</th><th>Ý nghĩa</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Average Engagement Time per Session</td>
+              <td>Thời gian user thực sự tương tác trong 1 session (không chỉ để app mở đó)</td>
+            </tr>
+            <tr>
+              <td>Engaged Sessions per User</td>
+              <td>Số session "thật" trung bình mỗi user (session ≥ 10 giây hoặc có conversion event)</td>
+            </tr>
+            <tr>
+              <td>Engagement Rate</td>
+              <td>% session được tính là engaged / tổng session</td>
+            </tr>
+            <tr>
+              <td>Events per Session</td>
+              <td>Số hành động trung bình user thực hiện trong 1 session</td>
+            </tr>
+            <tr>
+              <td>DAU / MAU</td>
+              <td>Stickiness — tỷ lệ user quay lại mỗi ngày so với cả tháng</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- BM vs GA4 -->
+      <div class="sub-heading" style="border-top: none; font-size: 14px; color: var(--text-secondary);">"Returning User" — BM và GA4 định nghĩa khác nhau</div>
+      <div class="col2 reveal">
+        <div class="col2-card bm">
+          <div class="col2-title">BM (Business Metrics)</div>
+          <div class="col2-row"><strong>Là:</strong> User đã gỡ app và <strong>cài lại</strong> (re-install)</div>
+          <div class="col2-row"><strong>Đếm:</strong> Install event</div>
+          <div class="col2-row"><strong>Tiệm phở:</strong> Khách từng đến, dọn đi nơi khác, nay quay lại thành phố và vào ăn lại</div>
+        </div>
+        <div class="col2-card ga4">
+          <div class="col2-title">GA4</div>
+          <div class="col2-row"><strong>Là:</strong> User đã dùng app rồi <strong>quay lại mở app lần 2+</strong></div>
+          <div class="col2-row"><strong>Đếm:</strong> Session event</div>
+          <div class="col2-row"><strong>Tiệm phở:</strong> Khách quen ghé ăn lần thứ 2 trong tháng</div>
+        </div>
+      </div>
+
+      <!-- Lifecycle -->
+      <div class="sub-heading" style="border-top: none; font-size: 14px; color: var(--text-secondary);">Lifecycle Stages</div>
+      <div class="lifecycle stagger">
+        <div class="stage s1"><div class="stage-name">New</div><div class="stage-desc">D0–D2<br>Vừa install, chưa chắc giá trị</div></div>
+        <div class="stage s2"><div class="stage-name">Activated</div><div class="stage-desc">Đạt Aha Moment, bắt đầu habit</div></div>
+        <div class="stage s3"><div class="stage-name">Engaged</div><div class="stage-desc">Dùng thường xuyên, session meaningful</div></div>
+        <div class="stage s4"><div class="stage-name">Lapsed</div><div class="stage-desc">Ngừng dùng ≥ X ngày</div></div>
+        <div class="stage s5"><div class="stage-name">Subscriber</div><div class="stage-desc">Đã trả tiền, dùng Premium</div></div>
+        <div class="stage s6"><div class="stage-name">Churned</div><div class="stage-desc">Uninstall hoặc không active dài hạn</div></div>
+      </div>
+
+      <!-- Habit Loop -->
+      <div class="sub-heading" style="border-top: none; font-size: 14px; color: var(--text-secondary);">Habit Loop (Nir Eyal)</div>
+      <div class="habit-loop stagger">
+        <div class="loop-item">
+          <div class="loop-circle lc-trigger">Trigger</div>
+          <div class="loop-example">Noti nhắc ôn từ (SRS)</div>
+        </div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-item">
+          <div class="loop-circle lc-action">Action</div>
+          <div class="loop-example">Mở app, ôn flashcard</div>
+        </div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-item">
+          <div class="loop-circle lc-reward">Reward</div>
+          <div class="loop-example">Xem số từ đã nhớ, streak tăng</div>
+        </div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-item">
+          <div class="loop-circle lc-invest">Investment</div>
+          <div class="loop-example">Tự tạo thêm flashcard, thêm từ</div>
+        </div>
+        <div class="loop-arrow" style="color: #D4960A; font-weight: 700;">↩</div>
+      </div>
+
+      <div class="cross-team reveal">
+        <div class="ct-label">Liên hệ team khác</div>
+        <div class="ct-items">
+          <div class="ct-item"><span class="ct-who">UA</span><span>Segment "Engaged users" trong GA4 → export Custom Audience → Facebook/Google remarketing</span></div>
+          <div class="ct-item"><span class="ct-who">Social</span><span>Content calendar của Social align với IAM calendar để tránh overload cùng ngày</span></div>
+          <div class="ct-item"><span class="ct-who">Product</span><span>Engagement decay signal → báo cáo cho Product về feature cần cải thiện</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 03: REVENUE ===== -->
+    <section class="chapter" id="ch03">
+      <div class="chapter-anchor">
+        <span class="chapter-number">03</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Revenue</h2>
+      </div>
+      <p class="chapter-lead">Doanh thu là kết quả của mọi effort từ Activation đến Retention. Phân rã được Revenue thì biết kéo đòn bẩy nào.</p>
+
+      <!-- Formula -->
+      <div class="sub-heading">Công thức phân rã Revenue</div>
+      <div class="formula reveal">
+        <div class="formula-line"><span class="fa">Re</span> = Số đơn × ARPPU</div>
+        <div class="formula-line" style="padding-left: 32px; color: var(--text-tertiary); font-size: 12px; line-height: 1.8;">= (NU × CR) × ARPPU</div>
+        <hr class="formula-divider">
+        <div class="formula-line"><span class="fa">Re</span> = IAP + Transfer + Admob</div>
+      </div>
+
+      <!-- User Types -->
+      <div class="sub-heading">NU / RU / AU / Total User</div>
+      <div class="user-cards stagger">
+        <div class="user-card">
+          <div class="uc-tag">NU — New User</div>
+          <div class="uc-def">Install lần đầu tiên. Chưa bao giờ cài app trước đây.</div>
+          <div class="uc-example">Tiệm phở: khách lần đầu bước vào tiệm</div>
+        </div>
+        <div class="user-card">
+          <div class="uc-tag">RU — Returning (BM)</div>
+          <div class="uc-def">Đã gỡ app, cài lại (re-install). Không phải "user cũ mở app lại".</div>
+          <div class="uc-example">Tiệm phở: khách từng đến, dọn đi nơi khác, nay về lại thành phố</div>
+        </div>
+        <div class="user-card">
+          <div class="uc-tag">AU — Active User</div>
+          <div class="uc-def">User có session trong kỳ. Người thực sự đang dùng app.</div>
+          <div class="uc-example">Tiệm phở: số người thực sự ngồi ăn trong tháng</div>
+        </div>
+        <div class="user-card">
+          <div class="uc-tag">Total User</div>
+          <div class="uc-def">Tổng cumulative từ trước đến nay. Ít dùng trong phân tích kỳ.</div>
+          <div class="uc-example">Tiệm phở: tổng số người đã từng đặt chân vào tiệm từ ngày mở cửa</div>
+        </div>
+      </div>
+
+      <!-- CR & Sale tiers -->
+      <div class="sub-heading">CR — Conversion Rate (Paywall)</div>
+      <p class="prose" style="margin-bottom: 16px;">CR là % user free chuyển thành trả tiền. Phụ thuộc vào: thiết kế paywall (urgency, anchoring, offer), timing (sale hay không sale), và segment (user đã reach Aha Moment chưa).</p>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>Sale tier</th><th>Trigger</th><th>Mức giảm</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Daily price</td><td>Giá gốc mặc định</td><td>—</td></tr>
+            <tr><td>Sale NU</td><td>first_open event</td><td>Daily − 10%</td></tr>
+            <tr><td>Sale tự động</td><td>User vào màn Premium, chưa mua → 1 ngày sau</td><td>Daily − 20%</td></tr>
+            <tr><td>Sale Marketing</td><td>Manual campaign theo lịch MKT</td><td>−30% đến −70%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ARPPU & ARPU -->
+      <div class="sub-heading">ARPPU &amp; ARPU</div>
+      <div class="col2 reveal">
+        <div class="col2-card ga4">
+          <div class="col2-title">ARPPU</div>
+          <div class="col2-row"><strong>Công thức:</strong> Re / Số user <em>trả tiền</em></div>
+          <div class="col2-row"><strong>Ý nghĩa:</strong> Mỗi người đã mở ví, họ đóng góp bao nhiêu doanh thu?</div>
+          <div class="col2-row"><strong>Bị ảnh hưởng bởi:</strong> Cơ cấu gói (Monthly/Annual/Lifetime), thị trường (JP cao hơn VN do PPP), sale depth</div>
+        </div>
+        <div class="col2-card bm">
+          <div class="col2-title">ARPU</div>
+          <div class="col2-row"><strong>Công thức:</strong> Re / <em>Tổng</em> Active Users</div>
+          <div class="col2-row"><strong>Ý nghĩa:</strong> Mỗi người dùng app (kể cả free) đóng góp bao nhiêu doanh thu trung bình?</div>
+          <div class="col2-row"><strong>Dùng để:</strong> So sánh hiệu quả monetization tổng thể giữa các thị trường</div>
+        </div>
+      </div>
+      <div class="def-box reveal" style="font-size: 13px; margin-bottom: 8px;">
+        ARPPU luôn cao hơn ARPU — vì ARPU chia cho cả tệp free users (mẫu số lớn hơn nhiều). Gap giữa ARPPU và ARPU càng lớn → tỷ lệ trả tiền càng thấp, hoặc free-to-paid funnel đang có vấn đề.
+      </div>
+      <div class="callout reveal" style="margin-bottom: 24px;">
+        <div class="callout-label">💡 Ví dụ đời thường</div>
+        <div class="callout-body">
+          Tiệm phở có 100 khách vào xem menu, 10 người gọi ăn, mỗi người tiêu trung bình 80k.<br>
+          ARPPU = 80k (trên người <em>gọi ăn</em>). ARPU = 8k (trên <em>tổng người vào tiệm</em>).<br>
+          Muốn tăng doanh thu: tăng số người gọi ăn (CR) <em>hoặc</em> tăng giá trị mỗi đơn (ARPPU) — hoặc cả hai.
+        </div>
+      </div>
+
+      <!-- Admob -->
+      <div class="sub-heading">Admob</div>
+      <div class="def-box reveal">
+        <span class="mono">Re_Admob = DAU × Sessions × eCPM × Fill Rate / 1000</span>
+      </div>
+
+      <div class="col2 reveal">
+        <div class="col2-card dict">
+          <div class="col2-title">App từ điển (Mazii)</div>
+          <div class="col2-row">DAU cao, user tra từ nhiều lần/ngày → nhiều session → <strong>Admob tốt</strong> dù eCPM không cao</div>
+        </div>
+        <div class="col2-card exam">
+          <div class="col2-title">App luyện thi (exam prep)</div>
+          <div class="col2-row">User chỉ mở app khi chuẩn bị thi → ít session → <strong>Admob thấp</strong> hơn dù cùng tệp user</div>
+        </div>
+      </div>
+      <p class="prose reveal" style="font-size: 13px; color: var(--text-tertiary); margin-top: 8px;">
+        Trade-off quan trọng: Admob tỷ lệ nghịch với subscription — user trả tiền sẽ ít xem quảng cáo hơn.
+      </p>
+
+      <div class="callout reveal">
+        <div class="callout-label">💡 Ví dụ đời thường</div>
+        <div class="callout-body">
+          Khi bạn đang xem mãi 1 đôi giày trên Shopee mà không mua, hôm sau mở app thấy đúng đôi đó <em>"Flash Sale còn 2 tiếng"</em> — đó là CR optimization. Per làm điều tương tự: đúng offer, đúng người, đúng thời điểm.
+        </div>
+      </div>
+
+      <div class="cross-team reveal">
+        <div class="ct-label">Liên hệ team khác</div>
+        <div class="ct-items">
+          <div class="ct-item"><span class="ct-who">UA</span><span>CR thấp → Per báo UA kiểm soát CAC; CR cao → UA có thể scale budget</span></div>
+          <div class="ct-item"><span class="ct-who">Social</span><span>Sale campaign cần Social amplify cùng thời điểm để tăng impact</span></div>
+          <div class="ct-item"><span class="ct-who">Leader</span><span>Per là người đầu tiên được gọi khi Re có biến động</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 04: REFERRAL ===== -->
+    <section class="chapter" id="ch04">
+      <div class="chapter-anchor">
+        <span class="chapter-number">04</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Referral</h2>
+      </div>
+      <p class="chapter-lead">Referral là tăng trưởng "miễn phí" nhất — user tự giới thiệu app cho người khác mà không cần Per làm gì.</p>
+
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>Metric</th><th>Ý nghĩa</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>K-factor (Viral Coefficient)</td>
+              <td>Mỗi user hiện tại giới thiệu được bao nhiêu user mới? K &gt; 1 = viral growth</td>
+            </tr>
+            <tr>
+              <td>NPS (Net Promoter Score)</td>
+              <td>Đo mức độ sẵn sàng giới thiệu (thang 0–10). NPS &gt; 50 là tốt</td>
+            </tr>
+            <tr>
+              <td>Organic Install %</td>
+              <td>% install từ organic — proxy cho referral + brand awareness</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="def-box reveal">
+        <strong>Tại sao Mazii hiện chưa có Referral program?</strong> Mazii bán nhiều gói Lifetime (mua 1 lần, dùng mãi) → không có renewal cycle → khó gamify chương trình refer. User đã mua Lifetime không có "moment" định kỳ để nhắc giới thiệu.
+      </div>
+
+      <div class="sub-heading">Cơ hội tương lai</div>
+      <div class="prose reveal">
+        <p>• Friend Referral cho gói Trial — mời bạn → cả 2 được thêm 7 ngày trial</p>
+        <p>• Share achievement hoặc vocabulary → earned media trên social</p>
+        <p>• NPS survey → identify promoters → target for referral ask</p>
+      </div>
+
+      <div class="cross-team reveal">
+        <div class="ct-label">Liên hệ team khác</div>
+        <div class="ct-items">
+          <div class="ct-item"><span class="ct-who">Social</span><span>User-generated content (review, share flashcard) = earned media → hỗ trợ UA organic</span></div>
+          <div class="ct-item"><span class="ct-who">UA</span><span>Khi K-factor cải thiện, UA có thể giảm paid budget và tăng organic content</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CHAPTER 05: PHỤ LỤC ===== -->
+    <section class="chapter" id="ch05">
+      <div class="chapter-anchor">
+        <span class="chapter-number">05</span>
+        <span class="chapter-em-dash">—</span>
+        <h2 class="chapter-title">Phụ lục</h2>
+      </div>
+
+      <!-- 5a -->
+      <div class="sub-heading">5a — Bảng chỉ số tổng hợp theo AARRR</div>
+      <div class="table-wrap wide reveal">
+        <table>
+          <thead>
+            <tr><th>Stage</th><th>Metric</th><th>Công thức / Định nghĩa</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Activation</td><td>D1 Retention</td><td>% user mở app ngày D+1 sau install</td></tr>
+            <tr><td>Activation</td><td>Activation Rate</td><td>(User đạt Aha Moment) / (Total Install)</td></tr>
+            <tr><td>Activation</td><td>Onboarding Completion Rate</td><td>% user hoàn thành flow onboarding</td></tr>
+            <tr><td>Activation</td><td>Time-to-Aha</td><td>Thời gian từ install đến Aha Moment</td></tr>
+            <tr><td>Retention</td><td>D7 Retention</td><td>% user còn dùng app sau 7 ngày</td></tr>
+            <tr><td>Retention</td><td>D30 Retention</td><td>% user còn dùng app sau 30 ngày</td></tr>
+            <tr><td>Retention</td><td>DAU / MAU</td><td>Stickiness ratio</td></tr>
+            <tr><td>Retention</td><td>Push Open Rate</td><td>% user mở notification</td></tr>
+            <tr><td>Retention</td><td>Push CTR</td><td>% user click sau khi mở notification</td></tr>
+            <tr><td>Revenue</td><td>Re (Revenue)</td><td>Tổng doanh thu trong kỳ</td></tr>
+            <tr><td>Revenue</td><td>Số đơn</td><td>Tổng giao dịch thành công</td></tr>
+            <tr><td>Revenue</td><td>ARPPU</td><td>Re / Số user <em>trả tiền</em>. Phản ánh giá trị mỗi paying user</td></tr>
+            <tr><td>Revenue</td><td>ARPU</td><td>Re / Tổng Active Users (kể cả free). Luôn thấp hơn ARPPU</td></tr>
+            <tr><td>Revenue</td><td>Paywall CR</td><td>% user thấy paywall → mua</td></tr>
+            <tr><td>Revenue</td><td>Monthly Churn Rate</td><td>% subscriber hủy trong tháng</td></tr>
+            <tr><td>Revenue</td><td>LTV / CAC ratio</td><td>Lifetime value / Cost to acquire</td></tr>
+            <tr><td>Revenue</td><td>Admob eCPM</td><td>Doanh thu per 1,000 impression quảng cáo</td></tr>
+            <tr><td>Referral</td><td>K-factor</td><td>Số user mới trung bình mỗi user giới thiệu</td></tr>
+            <tr><td>Referral</td><td>NPS</td><td>Net Promoter Score (thang 0–10)</td></tr>
+            <tr><td>Referral</td><td>Organic Install %</td><td>% install từ organic (proxy referral + brand awareness)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 5b -->
+      <div class="sub-heading">5b — Cross-team Workflow Matrix</div>
+      <div class="table-wrap wide reveal">
+        <table>
+          <thead>
+            <tr><th>Tình huống</th><th>Per làm gì</th><th>↔ UA</th><th>↔ Social</th><th>↔ Product</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Re tăng</td>
+              <td>Phân tích: Số đơn × ARPPU tăng nhờ đâu?</td>
+              <td>CR cao → có thể scale budget</td>
+              <td>Amplify message đang win</td>
+              <td>Feature nào contribute vào aha moment?</td>
+            </tr>
+            <tr>
+              <td>Re giảm</td>
+              <td>Decompose: IAP vs Transfer vs Admob giảm</td>
+              <td>CR giảm → kiểm soát CAC trước khi scale</td>
+              <td>Giảm sale push nếu brand sentiment xấu</td>
+              <td>Release gần nhất có ảnh hưởng funnel?</td>
+            </tr>
+            <tr>
+              <td>CR drop</td>
+              <td>Deep dive paywall funnel: impression → view → purchase</td>
+              <td>Giảm bid — không waste budget trên traffic không convert</td>
+              <td>Align message sale vs social content</td>
+              <td>Paywall có bug? A/B test gì đang chạy?</td>
+            </tr>
+            <tr>
+              <td>Retention decay</td>
+              <td>Check: D7 giảm từ nguồn nào? (Organic vs Paid)</td>
+              <td>Feedback: creative nào kéo user chất lượng thấp?</td>
+              <td>Cần content reinforce habit (tip học, quote)</td>
+              <td>Feature nào không dùng → engagement drop</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 5c -->
+      <div class="sub-heading">5c — Toolkit</div>
+      <div class="table-wrap reveal">
+        <table>
+          <thead>
+            <tr><th>Tool</th><th>Dùng để</th><th>Ghi chú</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Firebase</td>
+              <td>Event tracking, Remote Config, A/B test</td>
+              <td>Source of truth cho funnel events</td>
+            </tr>
+            <tr>
+              <td>GA4</td>
+              <td>Engagement analytics, Audience segment</td>
+              <td>Segment export → Custom Audience Facebook/Google</td>
+            </tr>
+            <tr>
+              <td>Adsinhouse</td>
+              <td>Banner/Popup management</td>
+              <td>Config qua JSON → CSV → upload</td>
+            </tr>
+            <tr>
+              <td>BM Daily File</td>
+              <td>Business metrics source of truth</td>
+              <td>Re, Số đơn, ARPPU, CR, NU, RU, CPI (daily)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-dl">
+        <div class="footer-row"><span class="footer-key">Ngày tạo</span><span>22/04/2026</span></div>
+        <div class="footer-row"><span class="footer-key">Loại</span><span>Internal Handbook — Onboarding</span></div>
+        <div class="footer-row"><span class="footer-key">Nguồn</span><span>knowledge-base/product/ · knowledge-base/data-notes/metric-definitions.md · knowledge-base/product/noti-system.md</span></div>
+        <div class="footer-row"><span class="footer-key">Tạo bởi</span><span>Performance Team · Mazii</span></div>
+      </div>
+    </footer>
+
+  </main>
+</div><!-- .page-grid -->
+
+<script>
+  // === IntersectionObserver: reveal + stagger ===
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+  document.querySelectorAll('.reveal, .stagger').forEach(el => io.observe(el));
+
+  // === TOC active highlight ===
+  const chapters = document.querySelectorAll('.chapter');
+  const tocLinks = document.querySelectorAll('.toc-list a');
+
+  const tocIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tocLinks.forEach(l => l.classList.remove('active'));
+        const link = document.querySelector(`.toc-list a[href="#${e.target.id}"]`);
+        if (link) link.classList.add('active');
+      }
+    });
+  }, { threshold: 0.35 });
+
+  chapters.forEach(c => tocIO.observe(c));
+
+  // === Trigger hero stagger on load ===
+  window.addEventListener('load', () => {
+    document.querySelector('.aarrr-flow')?.classList.add('in');
+  });
+</script>
+
+</body>
+</html>

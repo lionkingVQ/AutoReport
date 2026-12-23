@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market Intelligence Dashboard — Mazii vs Competitors 2025-2026 [WIREFRAME]</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --mazii-blue: #60A5FA;
+  --yellow: #FBBF24;
+  --red: #F87171;
+  --green: #4ADE80;
+  --orange: #FB923C;
+  --teal: #2DD4BF;
+  --purple: #C084FC;
+  --bg: #1E293B;
+  --bg-elevated: #273549;
+  --bg-card: #334155;
+  --text: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #64748B;
+  --border: #475569;
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.35), 0 2px 4px -2px rgba(0,0,0,0.25);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.4), 0 4px 6px -4px rgba(0,0,0,0.3);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: #0F172A;
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dashboard {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* Header */
+.header {
+  background: linear-gradient(135deg, var(--bg) 0%, var(--bg-elevated) 100%);
+  border-radius: 20px;
+  box-shadow: var(--shadow-lg);
+  padding: 36px 40px;
+  margin-bottom: 32px;
+  border-top: 5px solid var(--mazii-blue);
+}
+.header-top {
+  display: flex; align-items: center; gap: 18px; margin-bottom: 20px;
+}
+.header-logo {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--mazii-blue), var(--purple));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 800; font-size: 22px;
+}
+.header h1 {
+  font-size: 26px; font-weight: 800; letter-spacing: -0.4px;
+}
+.header h1 span { color: var(--mazii-blue); }
+.header .subtitle { font-size: 14px; color: var(--text-secondary); font-weight: 500; margin-top: 4px; }
+
+.status-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(251, 191, 36, 0.15);
+  color: var(--yellow);
+  padding: 8px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+.status-pill::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--yellow);
+}
+
+.meta-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px; margin-top: 24px;
+}
+.meta-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 16px;
+}
+.meta-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+.meta-value { font-size: 14px; color: var(--text); font-weight: 600; margin-top: 4px; }
+
+/* Section */
+.section { margin-bottom: 40px; }
+.section-header {
+  display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px;
+  border-bottom: 1px solid var(--border); padding-bottom: 12px;
+}
+.section-number {
+  background: var(--mazii-blue); color: #fff;
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 14px;
+}
+.section-title { font-size: 20px; font-weight: 700; }
+.section-desc { font-size: 13px; color: var(--text-secondary); margin-left: auto; }
+
+/* Cards grid */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.kpi-card {
+  background: var(--bg-elevated);
+  border-radius: 14px; padding: 22px;
+  box-shadow: var(--shadow-md);
+  border-left: 4px solid var(--mazii-blue);
+  position: relative;
+}
+.kpi-card.danger { border-left-color: var(--red); }
+.kpi-card.warning { border-left-color: var(--yellow); }
+.kpi-card.success { border-left-color: var(--green); }
+
+.kpi-label { font-size: 12px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; }
+.kpi-value { font-size: 28px; font-weight: 800; margin: 8px 0; letter-spacing: -0.5px; }
+.kpi-delta { font-size: 13px; font-weight: 600; }
+.kpi-delta.up { color: var(--green); }
+.kpi-delta.down { color: var(--red); }
+.kpi-delta.flat { color: var(--text-secondary); }
+.kpi-subtext { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+
+/* Diagnosis matrix */
+.diag-matrix {
+  background: var(--bg-elevated);
+  border-radius: 14px; padding: 24px;
+  box-shadow: var(--shadow-md);
+}
+.diag-table {
+  width: 100%; border-collapse: collapse; font-size: 13px;
+}
+.diag-table th {
+  background: var(--bg-card); color: var(--text);
+  padding: 12px; text-align: left; font-weight: 700;
+  border-bottom: 2px solid var(--border);
+}
+.diag-table td {
+  padding: 12px; border-bottom: 1px solid var(--border);
+}
+.diag-table tr:last-child td { border-bottom: none; }
+.tag {
+  display: inline-block; padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 700;
+}
+.tag.red { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+.tag.orange { background: rgba(251, 146, 60, 0.15); color: var(--orange); }
+.tag.yellow { background: rgba(251, 191, 36, 0.15); color: var(--yellow); }
+.tag.green { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+.tag.gray { background: rgba(148, 163, 184, 0.15); color: var(--text-secondary); }
+
+/* Chart placeholder */
+.chart-placeholder {
+  background: var(--bg-elevated);
+  border-radius: 14px;
+  border: 2px dashed var(--border);
+  min-height: 280px;
+  display: flex; align-items: center; justify-content: center;
+  flex-direction: column; gap: 8px;
+  color: var(--text-muted);
+}
+.chart-placeholder .icon { font-size: 32px; opacity: 0.5; }
+.chart-placeholder .label { font-size: 14px; font-weight: 600; }
+.chart-placeholder .desc { font-size: 12px; }
+
+/* Two-col grid */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* Footer note */
+.note-block {
+  background: rgba(96, 165, 250, 0.08);
+  border-left: 3px solid var(--mazii-blue);
+  border-radius: 8px; padding: 16px 20px;
+  font-size: 13px; color: var(--text-secondary);
+}
+.note-block strong { color: var(--text); }
+
+/* Wireframe banner */
+.wireframe-banner {
+  background: linear-gradient(90deg, rgba(251, 191, 36, 0.15), rgba(251, 191, 36, 0.05));
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: var(--yellow);
+  padding: 12px 20px; border-radius: 10px;
+  margin-bottom: 28px;
+  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+}
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+  <!-- WIREFRAME BANNER -->
+  <div class="wireframe-banner">
+    ⚠️ <strong>WIREFRAME / SKELETON</strong> — Dashboard layout demo. Data placeholder. Sẽ fill khi Sensor Tower 2026 export về (T4/2026).
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-top">
+      <div class="header-logo">M</div>
+      <div style="flex: 1;">
+        <h1>Market <span>Intelligence</span> — Mazii vs Competitors</h1>
+        <div class="subtitle">VN · JP · TW · ID — iOS & Android — 2025 baseline + 2026 Q1</div>
+      </div>
+      <div class="status-pill">DRAFT — Waiting 2026 data</div>
+    </div>
+    <div class="meta-grid">
+      <div class="meta-item"><div class="meta-label">Period (Mazii)</div><div class="meta-value">2025 full + 2026 Q1 (90d)</div></div>
+      <div class="meta-item"><div class="meta-label">Period (Competitor)</div><div class="meta-value">2025 full · 2026 chờ data</div></div>
+      <div class="meta-item"><div class="meta-label">Source</div><div class="meta-value">Sensor Tower + Mazii BM</div></div>
+      <div class="meta-item"><div class="meta-label">Markets</div><div class="meta-value">VN · JP · TW · ID</div></div>
+      <div class="meta-item"><div class="meta-label">Phân tích bởi</div><div class="meta-value">Leader MKT - LuongTD</div></div>
+      <div class="meta-item"><div class="meta-label">Ngày báo cáo</div><div class="meta-value">2026-05-11</div></div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: HEADLINE KPIs -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <div class="section-title">Headline Metrics — Mazii YoY Q1 (2025 → 2026)</div>
+      <div class="section-desc">8 segments · Δ Downloads + Δ Revenue</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card success"><div class="kpi-label">VN iOS · Revenue</div><div class="kpi-value">+28.5%</div><div class="kpi-delta up">↑ Re YoY</div><div class="kpi-subtext">453M → 582M VND</div></div>
+      <div class="kpi-card success"><div class="kpi-label">VN Adr · Revenue</div><div class="kpi-value">+17.6%</div><div class="kpi-delta up">↑ Re YoY</div><div class="kpi-subtext">232M → 273M VND</div></div>
+      <div class="kpi-card danger"><div class="kpi-label">JP Adr · Revenue</div><div class="kpi-value">-40.0%</div><div class="kpi-delta down">↓ Re YoY</div><div class="kpi-subtext">865M → 519M VND</div></div>
+      <div class="kpi-card danger"><div class="kpi-label">TW iOS · Downloads</div><div class="kpi-value">-52.9%</div><div class="kpi-delta down">↓ DL YoY</div><div class="kpi-subtext">26,321 → 12,400</div></div>
+      <div class="kpi-card danger"><div class="kpi-label">TW iOS · Revenue</div><div class="kpi-value">-47.4%</div><div class="kpi-delta down">↓ Re YoY</div><div class="kpi-subtext">405M → 213M VND</div></div>
+      <div class="kpi-card warning"><div class="kpi-label">ID Adr · Downloads</div><div class="kpi-value">-29.9%</div><div class="kpi-delta down">↓ DL YoY</div><div class="kpi-subtext">134k → 94k (vẫn lớn)</div></div>
+      <div class="kpi-card warning"><div class="kpi-label">JP iOS · Downloads</div><div class="kpi-value">-17.5%</div><div class="kpi-delta down">↓ DL YoY</div><div class="kpi-subtext">46,070 → 38,030</div></div>
+      <div class="kpi-card warning"><div class="kpi-label">VN iOS · Downloads</div><div class="kpi-value">-23.2%</div><div class="kpi-delta down">↓ DL YoY</div><div class="kpi-subtext">50,186 → 38,536</div></div>
+    </div>
+  </div>
+
+  <!-- SECTION 2: DIAGNOSIS MATRIX -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <div class="section-title">Diagnosis: Market vs Mazii (2025 Q1 → Q4 trajectory)</div>
+      <div class="section-desc">5/8 segments: Mazii issue · 2/8: Mazii better · 1/8: mixed</div>
+    </div>
+    <div class="diag-matrix">
+      <table class="diag-table">
+        <thead>
+          <tr><th>Market</th><th>Platform</th><th>Phân loại</th><th>Mazii Δ DL</th><th>Market Δ DL</th><th>Diagnosis</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>VN</td><td>iOS</td><td><span class="tag red">🟥 Mazii issue</span></td><td>-18.6%</td><td>+5.0%</td><td>Market growing, Mazii dropping</td></tr>
+          <tr><td>VN</td><td>Adr</td><td><span class="tag yellow">🟨 Mazii better</span></td><td>-11.9%</td><td>-23.8%</td><td>Share gain in shrinking market</td></tr>
+          <tr><td>JP</td><td>iOS</td><td><span class="tag red">🟥 Mazii issue</span></td><td>-20.4%</td><td>+19.5%</td><td>Competitive pressure</td></tr>
+          <tr><td>JP</td><td>Adr</td><td><span class="tag red">🟥 Mazii issue</span></td><td>-25.1%</td><td>+3.5%</td><td>Market flat, Mazii drop sâu</td></tr>
+          <tr><td>TW</td><td>iOS</td><td><span class="tag red">🟥 Mazii issue (severe)</span></td><td>-47.1%</td><td>-19.3%</td><td>Drop sâu 2.4× market</td></tr>
+          <tr><td>TW</td><td>Adr</td><td><span class="tag red">🟥 Mazii issue (severe)</span></td><td>-39.3%</td><td>-9.1%</td><td>Drop sâu 4.3× market</td></tr>
+          <tr><td>ID</td><td>iOS</td><td><span class="tag orange">🟧 Both decline</span></td><td>-12.6%</td><td>-3.4%</td><td>Mixed signal</td></tr>
+          <tr><td>ID</td><td>Adr</td><td><span class="tag yellow">🟨 Mazii better</span></td><td>-24.2%</td><td>-27.1%</td><td>Share gain trong shrinkage</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SECTION 3: TRAJECTORY CHARTS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <div class="section-title">Trajectory — Mazii vs Market 2025 monthly</div>
+      <div class="section-desc">Line chart per Market×Platform · placeholder</div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-placeholder">
+        <div class="icon">📊</div>
+        <div class="label">JP iOS — Downloads monthly 2025</div>
+        <div class="desc">Mazii vs Migii · MOJi · Todaii · 漢字検索</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">📊</div>
+        <div class="label">JP Adr — Downloads monthly 2025</div>
+        <div class="desc">Mazii vs Migii · Todaii · Bunpo · YuSpeak</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">📊</div>
+        <div class="label">VN iOS — Downloads monthly 2025</div>
+        <div class="desc">Mazii vs Migii · HeyJapan · MochiKanji · jdict</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">📊</div>
+        <div class="label">VN Adr — Downloads monthly 2025</div>
+        <div class="desc">Mazii vs HeyJapan · Migii · YuSpeak · MochiKanji</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">📊</div>
+        <div class="label">TW iOS — Downloads monthly 2025</div>
+        <div class="desc">Mazii vs MARU · Todaii · HeyJapan · MOJi · Migii</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">📊</div>
+        <div class="label">TW Adr — Downloads monthly 2025</div>
+        <div class="desc">Mazii vs HeyJapan · Todaii · Migii · MOJi</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">📊</div>
+        <div class="label">ID iOS — Downloads monthly 2025</div>
+        <div class="desc">Mazii vs Migii · MARU · Kana · Japanese Kanji Study</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">📊</div>
+        <div class="label">ID Adr — Downloads monthly 2025</div>
+        <div class="desc">Mazii vs Migii · HeyJapan · Hirakana · BNR · Hiragana Pro</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: TOP COMPETITORS -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <div class="section-title">Top 10 Competitors per Market × Platform (2025)</div>
+      <div class="section-desc">Rank theo Downloads + Revenue · placeholder bảng</div>
+    </div>
+    <div class="chart-placeholder" style="min-height: 200px;">
+      <div class="icon">🏆</div>
+      <div class="label">Bảng Top 10 per M×P × 8 segments</div>
+      <div class="desc">Data: Raw Data/_filtered/market_intel_prep/competitor_shortlist_2025.csv (108 rows · 38 unique apps)</div>
+    </div>
+  </div>
+
+  <!-- SECTION 5: REVENUE LEADERBOARD -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <div class="section-title">Revenue Leaderboard 2025</div>
+      <div class="section-desc">USD revenue 12 tháng · top 5 per segment</div>
+    </div>
+    <div class="grid-2">
+      <div class="chart-placeholder">
+        <div class="icon">💰</div>
+        <div class="label">JP iOS Revenue 2025</div>
+        <div class="desc">MOJi $103k · Mazii $56k · Migii $46k · Todaii $39k · Bunpo $25k</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">💰</div>
+        <div class="label">TW iOS Revenue 2025</div>
+        <div class="desc">Todaii $56k · MOJi $55k · MARU $48k · Mazii $36k · Aoi $33k</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">💰</div>
+        <div class="label">VN iOS Revenue 2025</div>
+        <div class="desc">Mazii $13k · jdict $10k · Todaii $6k · Migii $5k · MochiKanji $4k</div>
+      </div>
+      <div class="chart-placeholder">
+        <div class="icon">💰</div>
+        <div class="label">ID Adr Revenue 2025</div>
+        <div class="desc">Bunpo $15k · HeyJapan $10k · Todaii $9k · Migii $9k · Mazii $8k</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 6: NOTES -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">6</div>
+      <div class="section-title">Notes &amp; Data Gap</div>
+    </div>
+    <div class="note-block">
+      <strong>Data gap (current):</strong> Sensor Tower competitor data 2026 (Q1 + T4) chưa có — đang chờ Sếp export.
+      Bản dashboard này hiện chỉ phản ánh <strong>baseline 2025 + Mazii YoY internal Q1</strong>.
+      Khi data về sẽ fill: chart trajectory 2026, refresh competitor rank, lock diagnosis upgrade.<br><br>
+      <strong>Caveats:</strong>
+      (1) Sensor Tower track top 25-57 apps per segment — "Market total" là proxy macro, không phải full market.
+      (2) Mazii share VN iOS &gt;100% các tháng T1-T8/2025 — Sensor Tower có thể không track Mazii dưới Unified Name khác. <strong>Cần verify</strong>.
+      (3) Mazii BM T4(01-18)/2026 chưa được include trong extract aggregate (file pattern T4(01-18)_2026 có thể chưa được script recognize).
+      <br><br>
+      <strong>Files prep:</strong>
+      <code>Raw Data/_filtered/market_intel_prep/</code> chứa 5 CSV: competitor_shortlist_2025, top_apps_2025_full_aggregate, all_apps_monthly_2025, market_total_monthly_2025, mazii_share_trajectory_2025, mazii_bm_2025_Q1, mazii_bm_2026_Q1plusT4, mazii_yoy_25Q1_vs_26Q1.
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

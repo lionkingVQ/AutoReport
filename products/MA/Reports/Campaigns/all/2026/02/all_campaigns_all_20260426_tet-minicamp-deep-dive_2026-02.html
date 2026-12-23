@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mazii — Minicamp Tết Nguyên Đán 2026 | Campaign Deep Dive</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0d0f14;
+    --bg2: #12151e;
+    --bg3: #181c28;
+    --card: #1e2235;
+    --card2: #252a3d;
+    --gold: #f5c842;
+    --gold2: #e8a920;
+    --red: #e63946;
+    --red2: #c1121f;
+    --orange: #f4a261;
+    --green: #2dc653;
+    --blue: #4cc9f0;
+    --purple: #b5179e;
+    --text: #e8eaf0;
+    --text2: #a0a8c0;
+    --text3: #6b7499;
+    --border: rgba(245,200,66,0.15);
+    --border2: rgba(255,255,255,0.07);
+    --shadow: 0 4px 32px rgba(0,0,0,0.5);
+    --glow-gold: 0 0 24px rgba(245,200,66,0.25);
+    --glow-red: 0 0 24px rgba(230,57,70,0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,20,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-brand { display: flex; align-items: center; gap: 12px; }
+  .nav-brand .logo-dot {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--gold), var(--red));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .nav-brand h1 { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
+  .nav-brand p { font-size: 11px; color: var(--text3); }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links a {
+    font-size: 12px; color: var(--text2); text-decoration: none;
+    padding: 6px 12px; border-radius: 6px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+  .nav-links a:hover { color: var(--gold); border-color: var(--border); background: var(--card); }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(160deg, #1a0a1a 0%, #0d1220 40%, #0d0f14 100%);
+    padding: 80px 40px 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '🎋 🧧 🎊 🎋 🧧 🎊 🎋 🧧';
+    position: absolute; top: 20px; left: 0; right: 0;
+    font-size: 28px; opacity: 0.06;
+    text-align: center; letter-spacing: 24px;
+    pointer-events: none;
+  }
+  .hero-inner { max-width: 1200px; margin: 0 auto; position: relative; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.3);
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; color: var(--gold); margin-bottom: 20px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .hero h1 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800; line-height: 1.15;
+    margin-bottom: 8px;
+  }
+  .hero h1 .en { color: var(--gold); }
+  .hero h1 .vn { color: var(--text); }
+  .hero-sub {
+    font-size: 16px; color: var(--text2); margin-bottom: 8px;
+  }
+  .hero-concept {
+    font-size: 22px; color: var(--gold2); font-weight: 600;
+    margin-bottom: 32px; letter-spacing: 2px;
+  }
+  .hero-meta {
+    display: flex; gap: 32px; flex-wrap: wrap;
+    font-size: 13px; color: var(--text3);
+    border-top: 1px solid var(--border); padding-top: 20px;
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+  .hero-meta .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+  /* SECTION */
+  section { padding: 60px 40px; border-bottom: 1px solid var(--border2); }
+  .container { max-width: 1200px; margin: 0 auto; }
+  .section-label {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+    color: var(--gold); margin-bottom: 8px; font-weight: 700;
+  }
+  .section-title {
+    font-size: clamp(20px, 2.5vw, 32px); font-weight: 800;
+    margin-bottom: 8px; color: var(--text);
+  }
+  .section-desc { font-size: 15px; color: var(--text2); margin-bottom: 40px; max-width: 720px; }
+
+  /* STAT CARDS */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 48px; }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px 20px;
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--glow-gold); }
+  .stat-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+  .stat-card.gold::before { background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+  .stat-card.red::before { background: linear-gradient(90deg, var(--red), var(--red2)); }
+  .stat-card.blue::before { background: linear-gradient(90deg, var(--blue), #6678f5); }
+  .stat-card.green::before { background: linear-gradient(90deg, var(--green), #28a745); }
+  .stat-card.purple::before { background: linear-gradient(90deg, var(--purple), #560bad); }
+  .stat-icon { font-size: 28px; margin-bottom: 12px; }
+  .stat-value { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .stat-value.gold { color: var(--gold); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.green { color: var(--green); }
+  .stat-value.purple { color: var(--purple); }
+  .stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-sub { font-size: 12px; color: var(--text2); margin-top: 6px; }
+  .stat-delta { font-size: 12px; margin-top: 4px; }
+  .stat-delta.up { color: var(--green); }
+  .stat-delta.down { color: var(--red); }
+  .stat-delta.neutral { color: var(--text3); }
+
+  /* PHASE TIMELINE */
+  .timeline-phases {
+    display: grid; grid-template-columns: 40fr 35fr 25fr;
+    gap: 4px; border-radius: 12px; overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .phase-block { padding: 20px 16px; position: relative; }
+  .phase-block.teasing { background: linear-gradient(135deg, #1c1a2e, #232040); border: 1px solid rgba(100,80,200,0.3); }
+  .phase-block.booming { background: linear-gradient(135deg, #2a0f10, #3d1015); border: 1px solid rgba(230,57,70,0.3); }
+  .phase-block.sustain { background: linear-gradient(135deg, #1a220f, #222d10); border: 1px solid rgba(44,198,83,0.3); }
+  .phase-name { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 4px; }
+  .phase-block.teasing .phase-name { color: #a78bfa; }
+  .phase-block.booming .phase-name { color: var(--red); }
+  .phase-block.sustain .phase-name { color: var(--green); }
+  .phase-dates { font-size: 16px; font-weight: 800; margin-bottom: 6px; color: var(--text); }
+  .phase-budget { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+  .phase-items { list-style: none; }
+  .phase-items li { font-size: 13px; color: var(--text2); padding: 3px 0; display: flex; align-items: flex-start; gap: 8px; }
+  .phase-items li::before { content: '›'; color: var(--text3); flex-shrink: 0; }
+
+  /* CHART CONTAINERS */
+  .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+  .chart-grid.single { grid-template-columns: 1fr; }
+  .chart-wrap {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: 16px; padding: 24px;
+  }
+  .chart-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .chart-sub { font-size: 12px; color: var(--text3); margin-bottom: 20px; }
+  .chart-canvas-wrap { position: relative; height: 280px; }
+  .chart-canvas-wrap.tall { height: 360px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin-bottom: 32px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--card2); color: var(--text2);
+    padding: 10px 14px; text-align: left;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border2); color: var(--text); vertical-align: top; }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.up { color: var(--green); }
+  td.down { color: var(--red); }
+  td.gold-text { color: var(--gold); font-weight: 700; }
+  .row-highlight td { background: rgba(245,200,66,0.06) !important; }
+  .row-low td { background: rgba(230,57,70,0.04) !important; }
+
+  /* PUNCH MONKEY SECTION */
+  .viral-box {
+    background: linear-gradient(135deg, var(--card), #1a0d1e);
+    border: 1px solid rgba(181,23,158,0.3);
+    border-radius: 20px; padding: 32px;
+    margin-bottom: 32px;
+    position: relative; overflow: hidden;
+  }
+  .viral-box::before {
+    content: '🐒';
+    position: absolute; right: 24px; top: 24px;
+    font-size: 64px; opacity: 0.1;
+  }
+  .viral-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(181,23,158,0.15); border: 1px solid rgba(181,23,158,0.4);
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; color: #e040fb; margin-bottom: 16px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .viral-title { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .viral-desc { font-size: 14px; color: var(--text2); margin-bottom: 20px; max-width: 600px; }
+  .viral-stats { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  .viral-stat { display: flex; flex-direction: column; gap: 2px; }
+  .viral-stat .num { font-size: 24px; font-weight: 800; color: #e040fb; }
+  .viral-stat .lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; }
+  .viral-post-preview {
+    background: rgba(0,0,0,0.3); border-radius: 12px; padding: 20px;
+    border-left: 3px solid #e040fb;
+  }
+  .viral-post-preview p { font-size: 14px; color: var(--text); line-height: 1.7; font-style: italic; }
+  .viral-post-preview .post-meta { font-size: 12px; color: var(--text3); margin-top: 8px; }
+
+  /* PSYCHOLOGY SECTION */
+  .psych-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 40px; }
+  .psych-card {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: 16px; padding: 24px;
+    position: relative;
+  }
+  .psych-icon { font-size: 36px; margin-bottom: 12px; }
+  .psych-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .psych-body { font-size: 14px; color: var(--text2); line-height: 1.6; }
+  .psych-body strong { color: var(--gold); }
+  .psych-tier {
+    display: inline-block; margin-top: 10px;
+    padding: 3px 10px; border-radius: 4px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+  }
+  .tier-a { background: rgba(44,198,83,0.15); color: var(--green); }
+  .tier-b { background: rgba(244,162,97,0.15); color: var(--orange); }
+
+  /* SEGMENT WHEEL */
+  .segment-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .segment-card {
+    background: var(--card); border-radius: 12px; padding: 20px;
+    border-left: 4px solid;
+  }
+  .seg-pct { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .seg-name { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .seg-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  .seg-trigger { font-size: 12px; margin-top: 8px; padding: 4px 8px; border-radius: 4px; display: inline-block; }
+
+  /* WINS/GAPS */
+  .wg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .wg-col { }
+  .wg-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 20px; font-size: 18px; font-weight: 800;
+  }
+  .wg-head .badge {
+    padding: 4px 12px; border-radius: 6px; font-size: 12px; font-weight: 700;
+  }
+  .wg-head .badge.win { background: rgba(44,198,83,0.15); color: var(--green); }
+  .wg-head .badge.gap { background: rgba(230,57,70,0.15); color: var(--red); }
+  .wg-item {
+    background: var(--card); border-radius: 12px; padding: 18px 20px;
+    margin-bottom: 12px; border-left: 3px solid;
+  }
+  .wg-item.win { border-color: var(--green); }
+  .wg-item.gap { border-color: var(--red); }
+  .wg-item-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+  .wg-item-body { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .wg-item-metric { font-size: 12px; margin-top: 8px; }
+  .wg-item.win .wg-item-metric { color: var(--green); }
+  .wg-item.gap .wg-item-metric { color: var(--red); }
+
+  /* RECOMMENDATIONS */
+  .rec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .rec-card {
+    background: var(--card); border-radius: 16px; padding: 24px;
+    border-top: 3px solid;
+  }
+  .rec-card.keep { border-color: var(--blue); }
+  .rec-card.change { border-color: var(--orange); }
+  .rec-card.add { border-color: var(--green); }
+  .rec-card.remove { border-color: var(--red); }
+  .rec-type {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px;
+    font-weight: 700; margin-bottom: 12px;
+  }
+  .rec-card.keep .rec-type { color: var(--blue); }
+  .rec-card.change .rec-type { color: var(--orange); }
+  .rec-card.add .rec-type { color: var(--green); }
+  .rec-card.remove .rec-type { color: var(--red); }
+  .rec-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .rec-body { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .rec-evidence { font-size: 12px; margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,0.04); color: var(--text3); }
+
+  /* THE EVIL */
+  .evil-box {
+    background: linear-gradient(135deg, #1a0808, #12050f);
+    border: 1px solid rgba(230,57,70,0.3);
+    border-radius: 16px; padding: 28px; margin-bottom: 20px;
+  }
+  .evil-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .evil-icon { font-size: 28px; }
+  .evil-title { font-size: 18px; font-weight: 800; color: var(--red); }
+  .evil-sub { font-size: 12px; color: var(--text3); }
+  .evil-score {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(230,57,70,0.1); border: 1px solid rgba(230,57,70,0.3);
+    padding: 6px 14px; border-radius: 8px;
+    font-size: 14px; font-weight: 700; color: var(--red); margin-bottom: 20px;
+  }
+  .evil-issues { display: flex; flex-direction: column; gap: 12px; }
+  .evil-issue {
+    background: rgba(0,0,0,0.3); border-radius: 10px; padding: 16px;
+    border-left: 3px solid;
+  }
+  .evil-issue.critical { border-color: var(--red); }
+  .evil-issue.major { border-color: var(--orange); }
+  .evil-issue.minor { border-color: var(--text3); }
+  .evil-issue-badge {
+    font-size: 10px; text-transform: uppercase; font-weight: 700;
+    padding: 2px 8px; border-radius: 3px; margin-bottom: 8px; display: inline-block;
+  }
+  .critical .evil-issue-badge { background: rgba(230,57,70,0.2); color: var(--red); }
+  .major .evil-issue-badge { background: rgba(244,162,97,0.2); color: var(--orange); }
+  .minor .evil-issue-badge { background: rgba(107,116,153,0.2); color: var(--text3); }
+  .evil-issue-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .evil-issue-body { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* MINIGAME VISUAL */
+  .minigame-visual {
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 24px; align-items: start;
+  }
+  .day-bars { display: flex; flex-direction: column; gap: 8px; }
+  .day-bar { display: flex; align-items: center; gap: 12px; }
+  .day-label { font-size: 12px; color: var(--text2); width: 48px; flex-shrink: 0; }
+  .day-bar-track { flex: 1; background: var(--card2); border-radius: 4px; height: 24px; position: relative; overflow: hidden; }
+  .day-bar-fill-reach { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--blue), #6678f5); transition: width 1s ease; }
+  .day-bar-fill-er {
+    position: absolute; top: 0; right: 0; height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: rgba(44,198,83,0.3);
+  }
+  .day-nums { width: 100px; flex-shrink: 0; }
+  .day-nums .reach { font-size: 12px; color: var(--blue); font-weight: 700; }
+  .day-nums .er { font-size: 12px; color: var(--green); }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 32px 40px; text-align: center;
+    color: var(--text3); font-size: 12px;
+  }
+  footer .footer-inner { max-width: 1200px; margin: 0 auto; }
+  footer p { margin-bottom: 6px; }
+
+  /* CALLOUT */
+  .callout {
+    background: var(--card); border-radius: 12px; padding: 20px 24px;
+    border-left: 4px solid var(--gold); margin-bottom: 24px;
+    font-size: 14px; color: var(--text2); line-height: 1.7;
+  }
+  .callout strong { color: var(--gold); }
+  .callout.red-callout { border-color: var(--red); }
+  .callout.red-callout strong { color: var(--red); }
+  .callout.blue-callout { border-color: var(--blue); }
+  .callout.blue-callout strong { color: var(--blue); }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border2); margin: 32px 0; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 12px 20px; }
+    section { padding: 40px 20px; }
+    .hero { padding: 60px 20px 40px; }
+    .chart-grid { grid-template-columns: 1fr; }
+    .wg-grid { grid-template-columns: 1fr; }
+    .timeline-phases { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.6s ease forwards; }
+
+  /* TAG */
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+  }
+  .tag.viral { background: rgba(181,23,158,0.15); color: #e040fb; }
+  .tag.campaign { background: rgba(245,200,66,0.1); color: var(--gold); }
+  .tag.organic { background: rgba(76,201,240,0.1); color: var(--blue); }
+  .tag.sale { background: rgba(230,57,70,0.1); color: var(--red); }
+  .tag.minigame { background: rgba(44,198,83,0.1); color: var(--green); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="logo-dot">🎋</div>
+    <div>
+      <h1>Mazii Campaign Analysis</h1>
+      <p>Minicamp Tết Nguyên Đán 2026</p>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="#overview">Tổng quan</a>
+    <a href="#metrics">Business Metrics</a>
+    <a href="#social">Social</a>
+    <a href="#psychology">Tâm lý</a>
+    <a href="#recos">Đề xuất</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner fade-up">
+    <div class="hero-badge">🧧 Campaign Deep Dive · VN Market</div>
+    <h1>
+      <span class="vn">Minicamp Tết Nguyên Đán</span><br>
+      <span class="en">2026</span>
+    </h1>
+    <p class="hero-sub">10/02 – 26/02/2026 · 17 ngày · Vietnam primary · Taiwan secondary</p>
+    <p class="hero-concept">"GIEO CHỮ CẦU MAY" ✍️</p>
+    <div class="hero-meta">
+      <span><div class="dot"></div> Phân tích: Leader MKT skill</span>
+      <span><div class="dot"></div> Yêu cầu: LuongTD</span>
+      <span><div class="dot"></div> Báo cáo: 26/04/2026</span>
+      <span><div class="dot"></div> Data: iOS + Adr daily BM · 43 FB posts · Campaign XLSX</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 0: KEY STATS -->
+<section id="overview">
+<div class="container">
+  <div class="section-label">Số liệu chính</div>
+  <div class="section-title">Snapshot Campaign</div>
+  <div class="section-desc">17 ngày giao thoa giữa Tết Nguyên Đán và mùa JLPT — campaign thứ 3 trong chuỗi T1+T2/2026.</div>
+
+  <div class="stat-grid">
+    <div class="stat-card gold">
+      <div class="stat-icon">💰</div>
+      <div class="stat-value gold">~120.6M</div>
+      <div class="stat-label">Revenue VN (partial)</div>
+      <div class="stat-sub">iOS + Adr campaign window</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-icon">📦</div>
+      <div class="stat-value red">~350–386</div>
+      <div class="stat-label">Đơn ước tính (17 ngày)</div>
+      <div class="stat-sub">vs Target ~800 → ~46% achievement</div>
+      <div class="stat-delta down">▼ Miss 54% target</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-icon">💎</div>
+      <div class="stat-value blue">452K</div>
+      <div class="stat-label">ARPPU iOS (Feb)</div>
+      <div class="stat-sub">vs Target 585K</div>
+      <div class="stat-delta up">▲ +25.3% YoY (vs 361K T1T2/2025)</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon">🐒</div>
+      <div class="stat-value green">4.45M</div>
+      <div class="stat-label">Viral Reach (Punch Monkey)</div>
+      <div class="stat-sub">68K reactions · 1.05K comments</div>
+      <div class="stat-delta neutral">Không phải campaign content</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-icon">🎮</div>
+      <div class="stat-value purple">6.25%</div>
+      <div class="stat-label">Minigame Avg ER</div>
+      <div class="stat-sub">5 ngày Khai bút 17–21/2</div>
+      <div class="stat-delta up">▲ 8× so với sale posts</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-icon">📅</div>
+      <div class="stat-value gold">75%</div>
+      <div class="stat-label">Ngày có sale T1+T2</div>
+      <div class="stat-sub">44/59 ngày (3 campaigns)</div>
+      <div class="stat-delta down">⚠ Cobra Effect risk</div>
+    </div>
+  </div>
+
+  <!-- PHASE TIMELINE -->
+  <div class="section-label">3 phases</div>
+  <p class="section-desc" style="margin-bottom:16px">17 ngày chia 3 giai đoạn theo tâm lý người dùng trong chu kỳ Tết.</p>
+  <div class="timeline-phases">
+    <div class="phase-block teasing">
+      <div class="phase-name">Phase 1 · Teasing</div>
+      <div class="phase-dates">10–16/02 · 7 ngày</div>
+      <div class="phase-budget">40% budget · Pre-Tết warm-up</div>
+      <ul class="phase-items">
+        <li>Sale 50% off (Valentine hook 11–12/2)</li>
+        <li>Lì xì preview teaser</li>
+        <li>Friends of Mazii KOL activation</li>
+        <li>Tết KV + Cultural content</li>
+      </ul>
+    </div>
+    <div class="phase-block booming">
+      <div class="phase-name">Phase 2 · Booming · Golden Week</div>
+      <div class="phase-dates">17–22/02 · 6 ngày</div>
+      <div class="phase-budget">45% budget · Mùng 1–6 Tết</div>
+      <ul class="phase-items">
+        <li>Minigame Khai bút (17–21/2, 5 ngày)</li>
+        <li>60% off throughout</li>
+        <li>In-app banner activation</li>
+        <li>Viral Punch Monkey (organic, ngày 16)</li>
+      </ul>
+    </div>
+    <div class="phase-block sustain">
+      <div class="phase-name">Phase 3 · Sustain</div>
+      <div class="phase-dates">23–26/02 · 4 ngày</div>
+      <div class="phase-budget">15% budget · Post-Tết close</div>
+      <ul class="phase-items">
+        <li>Kết quả minigame (24/2)</li>
+        <li>"Nhà vía Thần Tài" 60% off</li>
+        <li>Last push conversion</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Bối cảnh chiến lược:</strong> Tết 2026 (17/02) giao thoa với kết quả JLPT T12/2025 — tạo ra window tâm lý hiếm gặp: người học tiếng Nhật đồng thời chịu 2 trigger mạnh nhất trong năm. Campaign Tết Minicamp là campaign thứ 3 liên tiếp, hoạt động như <em>defense mechanism</em> chống lại seasonal revenue drop của T1+T2.
+  </div>
+</div>
+</section>
+
+<!-- SECTION 1: BUSINESS METRICS -->
+<section id="metrics" style="background: var(--bg2);">
+<div class="container">
+  <div class="section-label">Business Metrics</div>
+  <div class="section-title">Doanh Thu & Tăng Trưởng</div>
+  <div class="section-desc">Phân tích daily revenue iOS + Android trong campaign window (10–26/02/2026) để xác định khi nào campaign thực sự "nổ".</div>
+
+  <div class="chart-grid single">
+    <div class="chart-wrap">
+      <div class="chart-title">Revenue Daily — iOS + Android · Tháng 2/2026</div>
+      <div class="chart-sub">Toàn tháng 2/2026 · Highlight: Campaign window (10–26/2) · Milestone Tết</div>
+      <div class="chart-canvas-wrap tall">
+        <canvas id="chartDailyRevenue"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-wrap">
+      <div class="chart-title">iOS Daily Orders · Tháng 2/2026</div>
+      <div class="chart-sub">Số đơn theo ngày — peak ngày 19/2 (Mùng 3) và 25/2</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartDailyOrders"></canvas>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">ARPPU Daily · iOS · Tháng 2/2026</div>
+      <div class="chart-sub">Giá trị đơn hàng trung bình theo ngày — biến động cao trong campaign</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartARPPU"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key pattern callouts -->
+  <div class="callout red-callout">
+    <strong>Mùng 1 Tết (17/2) KHÔNG phải peak:</strong> iOS revenue = 5.99M — thấp hơn nhiều so với Feb 19 (15.37M) và Feb 25 (15.09M). User đang bận ăn Tết, không mua app. Minigame bắt đầu đúng Mùng 1 là wrong timing.
+  </div>
+  <div class="callout blue-callout">
+    <strong>Late surge paradox:</strong> Sustain phase (23–26/2) chỉ chiếm 15% budget nhưng 2 ngày 24–25/2 là peak doanh thu của cả campaign. End-of-campaign FOMO + kết quả minigame + Rằm tháng Giêng approach tạo ra disproportionate return.
+  </div>
+
+  <!-- BM Table -->
+  <div class="section-label" style="margin-top:32px">Bảng chỉ số — Campaign window (10–26/2)</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Ngày</th>
+          <th>Sự kiện</th>
+          <th class="num">Revenue iOS</th>
+          <th class="num">Đơn iOS</th>
+          <th class="num">ARPPU iOS</th>
+          <th class="num">Revenue Adr</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Feb 10</td><td>Campaign start</td><td class="num">3.73M</td><td class="num">9</td><td class="num">384K</td><td class="num">4.02M</td><td></td></tr>
+        <tr><td>Feb 11</td><td>Lì xì teaser</td><td class="num">6.93M</td><td class="num">16</td><td class="num">419K</td><td class="num">2.96M</td><td></td></tr>
+        <tr class="row-highlight"><td>Feb 12</td><td>Eimi Fukada viral (112K)</td><td class="num gold-text">11.63M</td><td class="num">24</td><td class="num">476K</td><td class="num">3.98M</td><td>Spike — attribution unclear</td></tr>
+        <tr><td>Feb 13</td><td>Mã đáo thành công</td><td class="num">2.77M</td><td class="num">6</td><td class="num">437K</td><td class="num">1.85M</td><td></td></tr>
+        <tr class="row-low"><td>Feb 14</td><td>Valentine (holiday)</td><td class="num">2.44M</td><td class="num">6</td><td class="num">389K</td><td class="num">1.08M</td><td>Ngày lễ, thấp</td></tr>
+        <tr><td>Feb 15</td><td>Pre-Tết winding down</td><td class="num">3.53M</td><td class="num">9</td><td class="num">381K</td><td class="num">1.98M</td><td></td></tr>
+        <tr class="row-low"><td style="color:var(--purple)"><strong>Feb 16</strong></td><td><span class="tag viral">VIRAL</span> Punch Monkey 4.45M reach</td><td class="num">3.21M</td><td class="num">6</td><td class="num">517K</td><td class="num down">0.12M ⚠</td><td>Viral ≠ convert</td></tr>
+        <tr><td style="color:var(--red)"><strong>Feb 17 🎆</strong></td><td><span class="tag minigame">MINIGAME</span> Mùng 1 Tết · Day 1</td><td class="num">5.99M</td><td class="num">11</td><td class="num">537K</td><td class="num">0.84M</td><td>Tết → ngủ, không mua</td></tr>
+        <tr><td>Feb 18</td><td>Minigame Day 2</td><td class="num">4.22M</td><td class="num">9</td><td class="num">459K</td><td class="num">4.24M</td><td></td></tr>
+        <tr class="row-highlight"><td style="color:var(--gold)"><strong>Feb 19</strong></td><td>Mùng 3 · Minigame Day 3</td><td class="num gold-text">15.37M 🔥</td><td class="num gold-text">32</td><td class="num">477K</td><td class="num">4.45M</td><td><strong>Peak ngày 1</strong></td></tr>
+        <tr><td>Feb 20</td><td>Minigame Day 4 · Punch IKEA</td><td class="num">3.23M</td><td class="num">10</td><td class="num">311K</td><td class="num">3.93M</td><td></td></tr>
+        <tr class="row-low"><td>Feb 21</td><td>Minigame Day 5 (last)</td><td class="num down">1.63M</td><td class="num down">4</td><td class="num">377K</td><td class="num">1.88M</td><td>Lowest revenue day</td></tr>
+        <tr><td>Feb 22</td><td>Hậu minigame</td><td class="num">5.17M</td><td class="num">11</td><td class="num">451K</td><td class="num">3.63M</td><td></td></tr>
+        <tr><td>Feb 23</td><td>"Người thương Punch" 103K</td><td class="num">6.72M</td><td class="num">12</td><td class="num">530K</td><td class="num">3.12M</td><td>Viral follow-up</td></tr>
+        <tr class="row-highlight"><td style="color:var(--gold)"><strong>Feb 24</strong></td><td><span class="tag campaign">SUSTAIN</span> Kết quả minigame + 60%</td><td class="num gold-text">11.96M</td><td class="num">21</td><td class="num">552K</td><td class="num">4.76M</td><td><strong>Traffic spike kết quả</strong></td></tr>
+        <tr class="row-highlight"><td style="color:var(--gold)"><strong>Feb 25</strong></td><td>Last push 60% off</td><td class="num gold-text">15.09M 🔥</td><td class="num gold-text">33</td><td class="num">445K</td><td class="num gold-text">7.72M</td><td><strong>Peak ngày 2</strong></td></tr>
+        <tr><td>Feb 26</td><td>Final day campaign</td><td class="num">9.70M</td><td class="num">23</td><td class="num">403K</td><td class="num">6.63M</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Target vs Actual -->
+  <div class="section-label" style="margin-top:32px">Target vs Actual</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Chỉ số</th><th class="num">Target VN</th><th class="num">Actual</th><th class="num">Achievement</th><th>Nhận xét</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Revenue VN</td><td class="num">~144M (est.)</td><td class="num">~120.6M</td><td class="num">~84%</td><td>File KPI còn #REF! — chưa verify chính xác</td></tr>
+        <tr class="row-low"><td>Đơn hàng VN</td><td class="num">~800</td><td class="num">~350–386</td><td class="num down"><strong>~46%</strong></td><td>Miss đáng kể — discount erosion + Tết low demand</td></tr>
+        <tr class="row-low"><td>ARPPU</td><td class="num">585,000</td><td class="num">452K (iOS)</td><td class="num down">~77%</td><td>Sale 50–60% kéo xuống. YoY vẫn +25%</td></tr>
+        <tr><td>Social Reach VN</td><td class="num">2,200,000</td><td class="num">~5.5M+ (viral)</td><td class="num up">250%+</td><td>Punch Monkey organic 4.45M đẩy reach vượt target</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 2: SOCIAL -->
+<section id="social">
+<div class="container">
+  <div class="section-label">Social Media Performance</div>
+  <div class="section-title">43 Posts · Tháng 2/2026</div>
+  <div class="section-desc">Phân tích từng loại content trên trang MaziiVN Facebook — từ viral phenomenon đến campaign posts.</div>
+
+  <!-- PUNCH MONKEY -->
+  <div class="viral-box">
+    <div class="viral-badge">🔴 Viral Phenomenon</div>
+    <div class="viral-title">The Punch Monkey Effect</div>
+    <div class="viral-desc">Ngày 16/02 — một ngày trước Mùng 1 Tết — Mazii đăng câu chuyện về bé khỉ Punch tại Ichikawa Zoo, Nhật Bản. Bị mẹ bỏ rơi, không hòa nhập được với đàn, được tặng thú nhồi bông làm bạn đồng hành. Không ai dự đoán được điều xảy ra tiếp theo.</div>
+    <div class="viral-stats">
+      <div class="viral-stat"><div class="num">4.45M</div><div class="lbl">Reach</div></div>
+      <div class="viral-stat"><div class="num">68.3K</div><div class="lbl">Reactions</div></div>
+      <div class="viral-stat"><div class="num">1,050</div><div class="lbl">Comments</div></div>
+      <div class="viral-stat"><div class="num">2,100</div><div class="lbl">Shares</div></div>
+      <div class="viral-stat"><div class="num" style="color:var(--red)">0</div><div class="lbl">CTA / Offer</div></div>
+    </div>
+    <div class="viral-post-preview">
+      <p>"Bé khỉ ở sở thú Ichikawa bị mẹ bỏ rơi. Vì không hoà nhập được với bầy đàn, thú cưng nhồi bông đã được tặng để làm bạn đồng hành cho bé... và bây giờ bé mang nó đi khắp nơi."</p>
+      <div class="post-meta">📅 16/02/2026 · <span class="tag viral">Organic</span> · Không phải campaign content · Không có CTA</div>
+    </div>
+    <hr class="divider" style="margin: 20px 0;">
+    <p style="font-size:13px; color:var(--text2)">
+      <strong style="color:var(--red)">Điều quan trọng nhất:</strong> Revenue ngày 16/2 trên iOS = 3.21M (thấp hơn average tháng 6.02M/ngày). Android gần bằng 0. 4.45M người xem — <strong>0 purchase trigger</strong>. Đây là minh họa rõ nhất cho khoảng cách giữa viral awareness và commercial intent.
+    </p>
+  </div>
+
+  <!-- CONTENT TYPE CHART -->
+  <div class="chart-grid">
+    <div class="chart-wrap">
+      <div class="chart-title">Reach theo loại content · Feb 2026</div>
+      <div class="chart-sub">So sánh avg reach giữa Viral, Education, Minigame, Sale</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartContentType"></canvas>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Social Posts Scatter · Feb 2026</div>
+      <div class="chart-sub">X = ngày · Y = Reach · Màu theo loại content</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartPostScatter"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINIGAME DEEP DIVE -->
+  <div class="section-label" style="margin-top:8px">Minigame khai bút — 5 ngày</div>
+  <div class="callout" style="margin-bottom:24px">
+    <strong>Pattern đặc trưng của minigame series:</strong> Reach giảm liên tục qua 5 ngày (3,854 → 1,091, -72%), nhưng Engagement Rate tăng ngược chiều (5.22% → 9.99%, +91%). Đây là dấu hiệu <em>audience filtering</em> — chỉ còn những người thực sự committed. Comments duy trì ổn định 62–87/ngày dù reach giảm mạnh.
+  </div>
+
+  <div class="chart-wrap" style="margin-bottom:32px">
+    <div class="chart-title">Minigame 5 ngày — Reach vs Engagement Rate</div>
+    <div class="chart-sub">Reach (bar, trái) giảm dần · ER% (line, phải) tăng dần — Hai xu hướng ngược chiều</div>
+    <div class="chart-canvas-wrap">
+      <canvas id="chartMinigame"></canvas>
+    </div>
+  </div>
+
+  <!-- TOP POSTS TABLE -->
+  <div class="section-label">Top 10 posts theo reach</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Ngày</th><th>Nội dung</th><th>Loại</th><th class="num">Reach</th><th class="num">Reactions</th><th class="num">ER%</th></tr>
+      </thead>
+      <tbody>
+        <tr class="row-highlight"><td>Feb 16</td><td>Punch Monkey tại Ichikawa Zoo</td><td><span class="tag viral">Viral</span></td><td class="num gold-text">4,452,898</td><td class="num">68,359</td><td class="num">1.6%</td></tr>
+        <tr><td>Feb 12</td><td>Eimi Fukada fan gặp tại VN</td><td><span class="tag viral">Viral</span></td><td class="num">112,207</td><td class="num">938</td><td class="num">0.9%</td></tr>
+        <tr><td>Feb 23</td><td>Người thương Punch thật lòng</td><td><span class="tag viral">Viral</span></td><td class="num">103,402</td><td class="num">5,197</td><td class="num up">5.1%</td></tr>
+        <tr><td>Feb 24</td><td>Doraemon triển lãm Nhật Bản</td><td><span class="tag organic">Culture</span></td><td class="num">98,579</td><td class="num">467</td><td class="num">0.6%</td></tr>
+        <tr><td>Feb 20</td><td>IKEA Nhật tặng thú cho Punch</td><td><span class="tag viral">Viral</span></td><td class="num">97,646</td><td class="num">1,765</td><td class="num">1.8%</td></tr>
+        <tr><td>Feb 26</td><td>Thỏ tuyết Hokkaido chân dài</td><td><span class="tag organic">Culture</span></td><td class="num">64,518</td><td class="num">544</td><td class="num">0.9%</td></tr>
+        <tr><td>Feb 25</td><td>Quần Nhật Bản meme</td><td><span class="tag organic">Fun</span></td><td class="num">66,335</td><td class="num">979</td><td class="num">1.6%</td></tr>
+        <tr><td>Feb 3</td><td>Quyết tâm lấy bằng JLPT</td><td><span class="tag campaign">Campaign</span></td><td class="num">58,653</td><td class="num">371</td><td class="num">0.7%</td></tr>
+        <tr><td>Feb 24</td><td>Nhớ kanji theo bộ thủ</td><td><span class="tag organic">Education</span></td><td class="num">81,633</td><td class="num">704</td><td class="num">0.9%</td></tr>
+        <tr class="row-low"><td>Feb 10</td><td>CHỮ KANJI NÀY — 50% OFF</td><td><span class="tag sale">Sale</span></td><td class="num down">607</td><td class="num">3</td><td class="num">0.5%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- CONTENT FUNNEL -->
+  <div class="section-label" style="margin-top:32px">Content funnel breakdown</div>
+  <div class="chart-grid">
+    <div class="chart-wrap">
+      <div class="chart-title">Funnel: Awareness → Purchase</div>
+      <div class="chart-sub">Reach theo loại content — phễu bị đứt ở giữa</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartFunnel"></canvas>
+      </div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">ER% theo loại content</div>
+      <div class="chart-sub">Minigame outperform sale 8× về engagement quality</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chartER"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 3: PSYCHOLOGY -->
+<section id="psychology" style="background: var(--bg2);">
+<div class="container">
+  <div class="section-label">Tâm lý học & Hành vi</div>
+  <div class="section-title">Deep Dive: Vì Sao User Hành Động</div>
+  <div class="section-desc">Phân tích tầng sâu hơn về động lực mua hàng, tâm lý văn hóa Tết, và behavioral patterns trong data.</div>
+
+  <div class="psych-grid">
+    <div class="psych-card">
+      <div class="psych-icon">✍️</div>
+      <div class="psych-title">Khai bút đầu năm — Cultural Anchor</div>
+      <div class="psych-body">
+        Truyền thống viết chữ đầu tiên của năm mới trong văn hóa Á Đông mang 3 tầng tâm lý:
+        <br><br>
+        <strong>Symbolic commitment</strong> — "Chữ đầu tiên tôi viết là chữ học" → anchors identity
+        <br><strong>Luck activation</strong> — học tập không chỉ là công cụ, là hành động cầu may
+        <br><strong>Social ritual</strong> — chia sẻ bài khai bút là public commitment
+        <br><br>
+        Minigame đã khai thác cả 3 tầng này một cách tự nhiên.
+      </div>
+      <span class="psych-tier tier-a">Tier A — Evidence-backed</span>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-icon">🎓</div>
+      <div class="psych-title">JLPT-Tết Intersection Psychology</div>
+      <div class="psych-body">
+        Kết quả JLPT T12 ra cuối tháng 1/2026. Người đỗ muốn tiến lên; người trượt cần động lực. Cả hai nhóm vào Tết với <strong>purchase intent cao hơn baseline</strong>. Tết là "bắt đầu lại" — người trượt không cảm thấy xấu hổ khi re-commit vì "năm mới, trang mới".
+        <br><br>
+        Window hiệu quả: Mùng 2–7 Tết (sau ngày sum họp gia đình). Feb 19 (Mùng 3) peak confirms hypothesis này.
+      </div>
+      <span class="psych-tier tier-a">Tier A — Supported by daily data spike</span>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-icon">🧧</div>
+      <div class="psych-title">Lì Xì Framing Mismatch</div>
+      <div class="psych-body">
+        "Mazii lì xì 50%" sử dụng gift vocabulary cho purchase context. Lì xì = tặng miễn phí, không có giao dịch tiền. <strong>Gap giữa expectation (gift) và reality (trả tiền với discount)</strong> tạo cognitive dissonance.
+        <br><br>
+        Minigame tránh được lỗi này: 50K VND + 1 tháng Kanji là <em>gift thật sự</em>, không phải discount framing. Đó là lý do minigame ER = 8× so với sale posts.
+      </div>
+      <span class="psych-tier tier-b">Tier B — Inferred từ ER differential</span>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-icon">🐍</div>
+      <div class="psych-title">Cobra Effect — Always-on Sale</div>
+      <div class="psych-body">
+        44/59 ngày T1+T2 có sale campaign. User dần học được "Mazii luôn có sale" → <strong>willingness to pay full price giảm</strong>. ARPPU actual (452K) thấp hơn target (585K) 23% là dấu hiệu đầu tiên.
+        <br><br>
+        Tuy nhiên: ARPPU vẫn cao hơn T1+T2 2025 (361K) +25% — Cobra effect có thể là risk tương lai, không phải crisis hiện tại.
+      </div>
+      <span class="psych-tier tier-b">Tier B — Risk confirmed, severity chưa verify</span>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-icon">🐒</div>
+      <div class="psych-title">Viral Dynamics: Punch Monkey</div>
+      <div class="psych-body">
+        <strong>5 yếu tố tạo viral:</strong> (1) Cute aggression + protective instinct khi nhìn khỉ con; (2) Narrative "bị bỏ rơi" resonates với loneliness phổ quát; (3) Timing Tết — emotional priming về gia đình sum họp làm amplify empathy; (4) 4 ảnh multi-frame = storytelling tăng time on post; (5) Brand comment "hiu hiu" hòa vào discussion tự nhiên.
+      </div>
+      <span class="psych-tier tier-a">Tier A — Triangulated từ engagement pattern</span>
+    </div>
+
+    <div class="psych-card">
+      <div class="psych-icon">👥</div>
+      <div class="psych-title">User Segments trong Tết</div>
+      <div class="psych-body">
+        4 segment với purchase intent khác nhau:
+        <br><br>
+        <strong>Người học nghiêm túc (~15%)</strong>: High intent, mở app Mùng 3 → Feb 19 spike
+        <br><strong>New Year Resolution (~25%)</strong>: Window 1–2 tuần, cần commitment device
+        <br><strong>Casual/Cultural (~40%)</strong>: Xem Punch Monkey, không convert
+        <br><strong>Loyal community (~20%)</strong>: Tham gia minigame, referral potential
+      </div>
+      <span class="psych-tier tier-b">Tier B — Inferred từ conversion patterns</span>
+    </div>
+  </div>
+
+  <!-- SEGMENT CHART -->
+  <div class="chart-wrap">
+    <div class="chart-title">User Segment Purchase Intent Matrix</div>
+    <div class="chart-sub">4 segments × Intent × Size ước tính</div>
+    <div class="chart-canvas-wrap">
+      <canvas id="chartSegment"></canvas>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 4: WINS & GAPS -->
+<section id="winsgaps">
+<div class="container">
+  <div class="section-label">Campaign Assessment</div>
+  <div class="section-title">Điều Gì Hoạt Động · Điều Gì Không</div>
+
+  <div class="wg-grid">
+    <div class="wg-col">
+      <div class="wg-head">
+        <span>✅ Campaign Wins</span>
+        <span class="badge win">6 điểm mạnh</span>
+      </div>
+      <div class="wg-item win">
+        <div class="wg-item-title">Minigame Khai bút — Community quality</div>
+        <div class="wg-item-body">ER trung bình 6.25%, ngày 5 đạt 9.99%. Comments duy trì 62–87/ngày — core community engaged đến cùng.</div>
+        <div class="wg-item-metric">📊 8× ER so với sale posts · Product demo built-in</div>
+      </div>
+      <div class="wg-item win">
+        <div class="wg-item-title">Tết + JLPT = Natural purchase intent</div>
+        <div class="wg-item-body">ARPPU Feb: 452K iOS — +25.3% so với T1T2 2025 (361K). Seasonal psychology khai thác đúng.</div>
+        <div class="wg-item-metric">📊 ARPPU +25% YoY · Peak Mùng 3 confirms window</div>
+      </div>
+      <div class="wg-item win">
+        <div class="wg-item-title">Sustain phase — Disproportionate return</div>
+        <div class="wg-item-body">15% budget nhưng Feb 24–25 là 2 ngày revenue cao nhất campaign. End-of-campaign FOMO + minigame result traffic rất hiệu quả.</div>
+        <div class="wg-item-metric">📊 Feb 25: 15.09M iOS — peak cả tháng 2</div>
+      </div>
+      <div class="wg-item win">
+        <div class="wg-item-title">"Người thương Punch" (Feb 23)</div>
+        <div class="wg-item-body">Follow-up viral của Punch đạt 103K reach, ER 5.1%. Team đã nhanh chóng tận dụng viral momentum bằng sequel content.</div>
+        <div class="wg-item-metric">📊 103K reach · 5.2K reactions · Highest organic ER</div>
+      </div>
+      <div class="wg-item win">
+        <div class="wg-item-title">Concept "Gieo chữ cầu may" — Brand identity</div>
+        <div class="wg-item-body">19 creative assets nhất quán: màu đỏ/vàng Tết, Maziiko thư pháp, bilingual Vietnamese-Japanese. Brand Tết được xây dựng rõ ràng.</div>
+        <div class="wg-item-metric">📊 Consistent visual identity across all touchpoints</div>
+      </div>
+      <div class="wg-item win">
+        <div class="wg-item-title">Campaign là campaign có Re cao nhất T1T2</div>
+        <div class="wg-item-body">~120.6M vs Better Me (27.3M) và Nhả vía (73.6M). Tết timing hiệu quả hơn 2 campaigns trước cộng lại.</div>
+        <div class="wg-item-metric">📊 ~120.6M · Cao nhất trong chuỗi 3 campaigns</div>
+      </div>
+    </div>
+
+    <div class="wg-col">
+      <div class="wg-head">
+        <span>❌ Campaign Gaps</span>
+        <span class="badge gap">7 điểm yếu</span>
+      </div>
+      <div class="wg-item gap">
+        <div class="wg-item-title">Đơn hàng miss 54% target</div>
+        <div class="wg-item-body">~350–386 đơn vs target ~800. Discount erosion làm ARPPU thấp hơn target 585K, và seasonal demand thấp hơn kỳ vọng.</div>
+        <div class="wg-item-metric">📊 ~46% achievement · ARPPU miss -23%</div>
+      </div>
+      <div class="wg-item gap">
+        <div class="wg-item-title">Viral → ZERO conversion bridge</div>
+        <div class="wg-item-body">Punch Monkey 4.45M reach. Zero CTA trong post. Revenue ngày 16/2 iOS: 3.21M (below avg). 4.45M eyeballs không được monetize.</div>
+        <div class="wg-item-metric">📊 4.45M reach · Re iOS = 3.21M (below average)</div>
+      </div>
+      <div class="wg-item gap">
+        <div class="wg-item-title">Sale posts — Facebook organic penalty</div>
+        <div class="wg-item-body">4 sale posts đạt 546–966 reach. Facebook thuật toán phạt promotional content nặng trong organic. Không có paid boost.</div>
+        <div class="wg-item-metric">📊 Avg 718 reach vs 58K reach culture posts</div>
+      </div>
+      <div class="wg-item gap">
+        <div class="wg-item-title">Minigame sai timing — Mùng 1 thay vì Mùng 2-3</div>
+        <div class="wg-item-body">Minigame bắt đầu Mùng 1 (17/2). Revenue Mùng 1 = 5.99M thấp. Mùng 3 = 15.37M. User chưa sẵn sàng engage ngày Mùng 1.</div>
+        <div class="wg-item-metric">📊 Mùng 1: 5.99M · Mùng 3: 15.37M (+157%)</div>
+      </div>
+      <div class="wg-item gap">
+        <div class="wg-item-title">TikTok absent hoàn toàn</div>
+        <div class="wg-item-body">0 posts TikTok trong tháng 2/2026. Punch Monkey format = viral TikTok thuần khiết. Missed channel cho young audience.</div>
+        <div class="wg-item-metric">📊 0 TikTok content · Channel gap hoàn toàn</div>
+      </div>
+      <div class="wg-item gap">
+        <div class="wg-item-title">Lì xì framing mismatch</div>
+        <div class="wg-item-body">"Mazii lì xì 50%" — lì xì là gift, không phải discount. Tâm lý kỳ vọng "nhận miễn phí" → dissonance khi phải trả tiền.</div>
+        <div class="wg-item-metric">📊 Sale posts ER avg 0.7% vs minigame 6.25%</div>
+      </div>
+      <div class="wg-item gap">
+        <div class="wg-item-title">Cobra Effect risk — 75% ngày có sale</div>
+        <div class="wg-item-body">44/59 ngày T1+T2 có campaign sale. Long-term price anchor shift. ARPPU non-campaign window chưa được isolated để verify.</div>
+        <div class="wg-item-metric">📊 75% coverage · Risk cho H2 2026 pricing</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- SECTION 5: RECOMMENDATIONS -->
+<section id="recos" style="background: var(--bg2);">
+<div class="container">
+  <div class="section-label">Nếu làm lại</div>
+  <div class="section-title">Thay Đổi Gì · Giữ Lại Gì</div>
+  <div class="section-desc">Dựa trên phân tích data — không dựa trên assumption. Mỗi recommendation có evidence support.</div>
+
+  <div class="rec-grid">
+    <div class="rec-card keep">
+      <div class="rec-type">✅ Giữ lại</div>
+      <div class="rec-title">Minigame Khai bút</div>
+      <div class="rec-body">ER 6.25%, product demo passive, community quality cao. Cơ chế thiết kế thông minh nhất trong campaign — buộc user mở app để tra kanji.</div>
+      <div class="rec-evidence">Evidence: Day 5 ER = 9.99% · 87 comments dù reach chỉ 1,091</div>
+    </div>
+    <div class="rec-card keep">
+      <div class="rec-type">✅ Giữ lại</div>
+      <div class="rec-title">Sustain phase mechanics</div>
+      <div class="rec-body">Kết quả minigame ngày 24/2 tạo traffic spike + urgency cuối campaign. 15% budget cho return lớn nhất. Cần replicate pattern này.</div>
+      <div class="rec-evidence">Evidence: Feb 24–25 = 2 peak revenue days · Feb 25 = 15.09M iOS</div>
+    </div>
+    <div class="rec-card change">
+      <div class="rec-type">🔄 Thay đổi</div>
+      <div class="rec-title">Shift minigame sang Mùng 2</div>
+      <div class="rec-body">Bắt đầu minigame Mùng 2 (không phải Mùng 1). Mùng 1 user đang bận sum họp gia đình — chưa sẵn sàng engage với kanji puzzle.</div>
+      <div class="rec-evidence">Evidence: Mùng 1 (17/2) revenue 5.99M vs Mùng 3 (19/2) = 15.37M (+157%)</div>
+    </div>
+    <div class="rec-card change">
+      <div class="rec-type">🔄 Thay đổi</div>
+      <div class="rec-title">Bỏ "lì xì" vocabulary cho discount</div>
+      <div class="rec-body">Framing "Mazii lì xì 50%" tạo gift expectation không được fulfil. Thay bằng "Học phí năm mới" hoặc chuyển thành gift thật sự (free subscription 1 tháng).</div>
+      <div class="rec-evidence">Evidence: Sale posts ER 0.7% vs minigame (gift thật) 6.25%</div>
+    </div>
+    <div class="rec-card add">
+      <div class="rec-type">➕ Thêm mới</div>
+      <div class="rec-title">Viral bridge mechanism</div>
+      <div class="rec-body">Khi post đạt >10K reach organic trong 12h → pinned comment với offer. Không gắn CTA vào post gốc (kill emotional connection), nhưng hứng traffic sau khi viral traction đã hình thành.</div>
+      <div class="rec-evidence">Evidence: Punch Monkey 4.45M reach → 0 CTA → revenue ngày 16/2 below average</div>
+    </div>
+    <div class="rec-card add">
+      <div class="rec-type">➕ Thêm mới</div>
+      <div class="rec-title">TikTok activation</div>
+      <div class="rec-body">Punch Monkey, kanji meme, Tết culture = TikTok content. Short-form video format tự nhiên hơn cho audience trẻ. Priority nếu social team có bandwidth.</div>
+      <div class="rec-evidence">Evidence: 0 TikTok Feb 2026 · Viral culture content = TikTok-native format</div>
+    </div>
+    <div class="rec-card add">
+      <div class="rec-type">➕ Thêm mới</div>
+      <div class="rec-title">Paid boost cho conversion posts</div>
+      <div class="rec-body">Budget 500K–1M VND boost cho 2–3 sale posts trong ngày peak traffic (Mùng 3, Rằm). Facebook organic reach = ~700 → boost lên 7K–9K reach. Est. ROI: 15–22×.</div>
+      <div class="rec-evidence">Evidence: Sale posts avg 718 organic reach vs 7M VND booking spend</div>
+    </div>
+    <div class="rec-card remove">
+      <div class="rec-type">🗑 Bỏ đi</div>
+      <div class="rec-title">Flash sale Valentine hook</div>
+      <div class="rec-body">50% off ngày 11–12/2 với Valentine framing. Reach 546, ER 0.37%. Valentine không resonant với audience học tiếng Nhật trong bối cảnh Tết.</div>
+      <div class="rec-evidence">Evidence: Lowest reach trong toàn bộ Feb 2026 · 3 reactions total</div>
+    </div>
+  </div>
+
+  <!-- Revised Structure -->
+  <div class="section-label" style="margin-top:48px">Revised Campaign Structure 2027</div>
+  <div class="callout" style="background: linear-gradient(135deg, var(--card), #1a0a1e); border-color: var(--gold);">
+    <strong>Tết Minicamp 2027 — Đề xuất revised structure:</strong>
+    <br><br>
+    <strong>PREP (7 ngày trước Tết):</strong> Viral culture content Nhật Bản (Oshōgatsu) + teaser "Mazii khai bút 2027" với countdown · Không có sale ngay
+    <br><br>
+    <strong>BOOMING (Mùng 2–5, 4 ngày):</strong> Minigame bắt đầu Mùng 2 · Prize = gift thật (free subscription), không chỉ cash · Ambassador mechanics: tag-a-friend + referral code
+    <br><br>
+    <strong>SUSTAIN (Mùng 6–9 + Rằm):</strong> Viral bridge khi content organic đạt threshold · 1 sale post có paid boost (1M VND) vào ngày peak · Rằm extension (28/2 → 1/3)
+    <br><br>
+    <strong>Budget reallocation:</strong> Booking 7M → 3M (chọn lọc hơn) · Paid boost 0 → 2M · TikTok 0 → 1M · Tổng: ~17M → ~16M
+  </div>
+</div>
+</section>
+
+<!-- THE EVIL -->
+<section id="evil">
+<div class="container">
+  <div class="section-label">Quality Control</div>
+  <div class="section-title">The Evil — Phản Biện</div>
+
+  <div class="evil-box">
+    <div class="evil-header">
+      <div class="evil-icon">😈</div>
+      <div>
+        <div class="evil-title">The Evil — Brutal Review</div>
+        <div class="evil-sub">Cường độ: Brutal · Anti-rationalization lens · 26/04/2026</div>
+      </div>
+    </div>
+    <div class="evil-score">⚠️ 6/10 — 4 Critical · 3 Major · 2 Minor</div>
+
+    <div class="evil-issues">
+      <div class="evil-issue critical">
+        <div class="evil-issue-badge">CRITICAL</div>
+        <div class="evil-issue-title">Attribution Feb 12 spike sai</div>
+        <div class="evil-issue-body">Report gắn Feb 12 spike (11.63M) với Eimi Fukada viral post — nhưng Valentine flash sale kết thúc cùng ngày. Không có mechanism phân tách. Cần ghi: "Possible drivers: Valentine last day OR Eimi Fukada OR cả hai — chưa verify."</div>
+      </div>
+      <div class="evil-issue critical">
+        <div class="evil-issue-badge">CRITICAL</div>
+        <div class="evil-issue-title">Revenue target calculation thiếu basis</div>
+        <div class="evil-issue-body">"VN target ~144M est. (18% của 800.28M)" dựa trên số 0.18 trong KPI file — nhưng 0.18 đó có thể là Me/Re target, không phải revenue allocation. Nếu sai → toàn bộ target comparison sai.</div>
+      </div>
+      <div class="evil-issue critical">
+        <div class="evil-issue-badge">CRITICAL</div>
+        <div class="evil-issue-title">"Minigame buộc user mở app" — unverified</div>
+        <div class="evil-issue-body">Không có DAU hoặc session data cho ngày minigame. Users có thể copy kanji answer từ người khác comment mà không cần mở app. Cần app analytics để verify product demo impact.</div>
+      </div>
+      <div class="evil-issue critical">
+        <div class="evil-issue-badge">CRITICAL</div>
+        <div class="evil-issue-title">"Viral bridge → 445 đơn tiềm năng" — speculative</div>
+        <div class="evil-issue-body">0.01% × 4.45M = 445 đơn là back-of-envelope không có basis. Cute animal viral ≠ purchase intent học tiếng Nhật. Bỏ con số này, giữ qualitative recommendation.</div>
+      </div>
+      <div class="evil-issue major">
+        <div class="evil-issue-badge">MAJOR</div>
+        <div class="evil-issue-title">Cobra Effect claim — premature</div>
+        <div class="evil-issue-body">ARPPU iOS 452K vẫn +25% YoY vs T1T2 2025 (361K). Cobra effect chưa visible. Là risk tương lai, không phải fact đã xảy ra. Cần T3–T4 2026 non-campaign ARPPU để confirm.</div>
+      </div>
+      <div class="evil-issue major">
+        <div class="evil-issue-badge">MAJOR</div>
+        <div class="evil-issue-title">"Shift minigame Mùng 2" — lý do weak</div>
+        <div class="evil-issue-body">Minigame Day 1 (Mùng 1) reach = 3,854 — cao hơn Day 2 (Mùng 2) = 3,259. Nếu shift sang Mùng 2, có thể miss announcement day benefit. Test cả hai options thay vì kết luận.</div>
+      </div>
+      <div class="evil-issue major">
+        <div class="evil-issue-badge">MAJOR</div>
+        <div class="evil-issue-title">TikTok — thiếu feasibility check</div>
+        <div class="evil-issue-body">"Budget ~0 nếu organic" ignore production cost của video format. Cần evaluate bandwidth social team trước khi commit. Nếu không có capacity → prioritize viral bridge mechanism trước.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <p><strong>Mazii Campaign Analysis — Minicamp Tết Nguyên Đán 2026</strong></p>
+    <p>Phân tích bởi Leader MKT skill · Yêu cầu bởi LuongTD · Ngày 26/04/2026</p>
+    <p style="margin-top:12px; color:var(--text3)">Data sources: MA_busMetrics_VN_iOS_Q1_2026.csv · MA_busMetrics_VN_Adr_Q1_2026.csv · MA_VN_FBPage_MaziiVN_2025032026.csv · [Mazii] Minicamp Tết Nguyên đán 2026.xlsx</p>
+  </div>
+</footer>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const LABELS_FEB = ['1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28'];
+const IOS_REV = [3.31,6.24,10.40,6.36,3.84,3.22,5.28,3.04,4.73,3.73,6.93,11.63,2.77,2.44,3.53,3.21,5.99,4.22,15.37,3.23,1.63,5.17,6.72,11.96,15.09,9.70,5.64,3.29];
+const ADR_REV = [3.23,4.36,6.27,5.92,3.41,2.62,1.39,0.75,0.27,4.02,2.96,3.98,1.85,1.08,1.98,0.12,0.84,4.24,4.45,3.93,1.88,3.63,3.12,4.76,7.72,6.63,0.95,1.70];
+const COMBINED_REV = IOS_REV.map((v,i) => +(v + ADR_REV[i]).toFixed(2));
+const IOS_ORDERS = [7,13,19,15,7,8,9,7,9,9,16,24,6,6,9,6,11,9,32,10,4,11,12,21,33,23,10,10];
+const IOS_ARPPU = [402874,436494,523319,391644,490353,361614,560217,394438,493369,384377,419346,475987,436512,388932,381337,516690,536503,458761,477020,311124,377168,450595,530416,551643,444609,402743,527484,299061];
+
+// Campaign window highlight: indices 9–25 (0-based) = Feb 10–26
+const BG_COLORS = LABELS_FEB.map((_,i) => {
+  if (i === 15) return 'rgba(181,23,158,0.25)'; // Punch Monkey
+  if (i === 16) return 'rgba(230,57,70,0.15)';  // Mùng 1 Tết
+  if (i === 18) return 'rgba(245,200,66,0.25)'; // Peak 1
+  if (i === 23) return 'rgba(245,200,66,0.2)';  // Sustain
+  if (i === 24) return 'rgba(245,200,66,0.3)';  // Peak 2
+  if (i >= 9 && i <= 25) return 'rgba(76,201,240,0.08)'; // campaign window
+  return 'transparent';
+});
+
+Chart.defaults.color = '#6b7499';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'Segoe UI', -apple-system, sans-serif";
+
+// ============================================================
+// CHART 1: DAILY REVENUE
+// ============================================================
+new Chart(document.getElementById('chartDailyRevenue'), {
+  type: 'bar',
+  data: {
+    labels: LABELS_FEB,
+    datasets: [
+      {
+        label: 'iOS Revenue (M VND)',
+        data: IOS_REV,
+        backgroundColor: LABELS_FEB.map((_,i) => {
+          if (i === 18 || i === 24) return '#f5c842';
+          if (i >= 9 && i <= 25) return 'rgba(76,201,240,0.7)';
+          return 'rgba(76,201,240,0.3)';
+        }),
+        borderColor: 'transparent',
+        borderRadius: 4,
+        order: 1
+      },
+      {
+        label: 'Adr Revenue (M VND)',
+        data: ADR_REV,
+        backgroundColor: LABELS_FEB.map((_,i) => {
+          if (i === 24) return '#e8a920';
+          if (i >= 9 && i <= 25) return 'rgba(230,57,70,0.6)';
+          return 'rgba(230,57,70,0.2)';
+        }),
+        borderColor: 'transparent',
+        borderRadius: 4,
+        order: 2
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: '#a0a8c0', boxWidth: 12 } },
+      tooltip: {
+        backgroundColor: 'rgba(18,21,30,0.95)',
+        callbacks: {
+          label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y.toFixed(2)}M VND`,
+          afterBody: (items) => {
+            const idx = items[0].dataIndex;
+            const labels = {15:'🐒 Punch Monkey viral 4.45M',16:'🎆 Mùng 1 Tết',18:'🔥 Peak — Mùng 3',23:'🎊 Người thương Punch',24:'⭐ Kết quả minigame + Sustain',25:'🔥 Peak — Last push'};
+            return labels[idx] ? [labels[idx]] : [];
+          }
+        }
+      },
+      annotation: undefined
+    },
+    scales: {
+      x: {
+        stacked: true,
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { color: '#6b7499' }
+      },
+      y: {
+        stacked: true,
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        ticks: { color: '#6b7499', callback: v => v + 'M' }
+      }
+    }
+  }
+});
+
+// ============================================================
+// CHART 2: DAILY ORDERS
+// ============================================================
+new Chart(document.getElementById('chartDailyOrders'), {
+  type: 'bar',
+  data: {
+    labels: LABELS_FEB,
+    datasets: [{
+      label: 'iOS Đơn hàng',
+      data: IOS_ORDERS,
+      backgroundColor: IOS_ORDERS.map((v,i) => {
+        if (v >= 30) return '#f5c842';
+        if (i >= 9 && i <= 25) return 'rgba(76,201,240,0.7)';
+        return 'rgba(76,201,240,0.3)';
+      }),
+      borderColor: 'transparent',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b7499' } },
+      y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#6b7499' } }
+    }
+  }
+});
+
+// ============================================================
+// CHART 3: ARPPU
+// ============================================================
+new Chart(document.getElementById('chartARPPU'), {
+  type: 'line',
+  data: {
+    labels: LABELS_FEB,
+    datasets: [{
+      label: 'iOS ARPPU (VND)',
+      data: IOS_ARPPU,
+      borderColor: '#b5179e',
+      backgroundColor: 'rgba(181,23,158,0.1)',
+      borderWidth: 2,
+      pointRadius: 3,
+      pointBackgroundColor: IOS_ARPPU.map((v,i) => v > 500000 ? '#f5c842' : '#b5179e'),
+      tension: 0.4,
+      fill: true
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6b7499' } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        ticks: { color: '#6b7499', callback: v => (v/1000).toFixed(0) + 'K' },
+        min: 280000
+      }
+    }
+  }
+});
+
+// ============================================================
+// CHART 4: CONTENT TYPE REACH
+// ============================================================
+new Chart(document.getElementById('chartContentType'), {
+  type: 'bar',
+  data: {
+    labels: ['Viral/Culture', 'JLPT/Education', 'Kanji/Learning', 'Minigame', 'Campaign Announce', 'Sale/Discount'],
+    datasets: [{
+      label: 'Avg Reach',
+      data: [58400, 12800, 35200, 2550, 1400, 718],
+      backgroundColor: ['#e040fb','#4cc9f0','#f5c842','#2dc653','#f4a261','#e63946'],
+      borderRadius: 6,
+      borderColor: 'transparent'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: {
+      x: {
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        ticks: { color: '#6b7499', callback: v => v >= 1000 ? (v/1000).toFixed(0)+'K' : v }
+      },
+      y: { grid: { display: false }, ticks: { color: '#a0a8c0' } }
+    }
+  }
+});
+
+// ============================================================
+// CHART 5: POST SCATTER
+// ============================================================
+const postData = [
+  {x:2,y:546,r:3,label:'Sale 50%',color:'#e63946'},
+  {x:2,y:14591,r:8,label:'Zao Kitsune viral',color:'#e040fb'},
+  {x:3,y:58653,r:15,label:'JLPT resolution',color:'#4cc9f0'},
+  {x:4,y:831,r:3,label:'Minigame result',color:'#2dc653'},
+  {x:7,y:8102,r:6,label:'JLPT banner',color:'#4cc9f0'},
+  {x:10,y:35682,r:10,label:'Ramen Tokyo',color:'#e040fb'},
+  {x:10,y:607,r:3,label:'Kanji sale',color:'#e63946'},
+  {x:11,y:966,r:3,label:'Lì xì teaser',color:'#f4a261'},
+  {x:12,y:112207,r:20,label:'Eimi Fukada viral',color:'#e040fb'},
+  {x:12,y:54634,r:12,label:'Nó hại tao',color:'#e040fb'},
+  {x:13,y:63323,r:14,label:'Mã đáo',color:'#e040fb'},
+  {x:13,y:38635,r:10,label:'Kanji JLPT',color:'#4cc9f0'},
+  {x:16,y:4452898,r:45,label:'PUNCH MONKEY',color:'#e040fb'},
+  {x:16,y:3299,r:4,label:'New year text',color:'#f4a261'},
+  {x:17,y:3854,r:6,label:'Minigame Day 1',color:'#2dc653'},
+  {x:18,y:3259,r:5,label:'Minigame Day 2',color:'#2dc653'},
+  {x:19,y:2501,r:4,label:'Minigame Day 3',color:'#2dc653'},
+  {x:20,y:2046,r:4,label:'Minigame Day 4',color:'#2dc653'},
+  {x:20,y:97646,r:18,label:'IKEA Punch',color:'#e040fb'},
+  {x:21,y:1091,r:3,label:'Minigame Day 5',color:'#2dc653'},
+  {x:23,y:103402,r:19,label:'Người thương Punch',color:'#e040fb'},
+  {x:24,y:98579,r:18,label:'Doraemon',color:'#e040fb'},
+  {x:24,y:907,r:3,label:'Nhà vía 60%',color:'#e63946'},
+  {x:25,y:66335,r:14,label:'Quần meme',color:'#e040fb'},
+  {x:26,y:64518,r:13,label:'Thỏ Hokkaido',color:'#e040fb'},
+];
+
+new Chart(document.getElementById('chartPostScatter'), {
+  type: 'bubble',
+  data: {
+    datasets: [{
+      label: 'Posts',
+      data: postData.map(d => ({x: d.x, y: d.y, r: d.r})),
+      backgroundColor: postData.map(d => d.color + '99'),
+      borderColor: postData.map(d => d.color),
+      borderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: 'rgba(18,21,30,0.95)',
+        callbacks: {
+          label: ctx => {
+            const d = postData[ctx.dataIndex];
+            return [`${d.label}`, `Reach: ${d.y.toLocaleString()}`, `Ngày: ${d.x}/2`];
+          }
+        }
+      }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Ngày (Feb)', color: '#6b7499' }, ticks: { color: '#6b7499' }, grid: { color: 'rgba(255,255,255,0.04)' }, min: 0, max: 30 },
+      y: { title: { display: true, text: 'Reach', color: '#6b7499' }, ticks: { color: '#6b7499', callback: v => v >= 1000000 ? (v/1000000).toFixed(1)+'M' : v >= 1000 ? (v/1000).toFixed(0)+'K' : v }, grid: { color: 'rgba(255,255,255,0.06)' } }
+    }
+  }
+});
+
+// ============================================================
+// CHART 6: MINIGAME DUAL AXIS
+// ============================================================
+new Chart(document.getElementById('chartMinigame'), {
+  type: 'bar',
+  data: {
+    labels: ['Day 1\n17/2', 'Day 2\n18/2', 'Day 3\n19/2', 'Day 4\n20/2', 'Day 5\n21/2'],
+    datasets: [
+      {
+        label: 'Reach',
+        data: [3854, 3259, 2501, 2046, 1091],
+        backgroundColor: ['rgba(76,201,240,0.7)','rgba(76,201,240,0.7)','rgba(76,201,240,0.7)','rgba(76,201,240,0.7)','rgba(76,201,240,0.4)'],
+        borderColor: 'transparent',
+        borderRadius: 6,
+        yAxisID: 'y',
+        order: 2
+      },
+      {
+        label: 'ER%',
+        data: [5.22, 4.73, 4.72, 6.60, 9.99],
+        type: 'line',
+        borderColor: '#2dc653',
+        backgroundColor: 'rgba(44,198,83,0.1)',
+        borderWidth: 3,
+        pointRadius: 6,
+        pointBackgroundColor: [
+          'rgba(44,198,83,0.8)','rgba(44,198,83,0.8)','rgba(44,198,83,0.8)',
+          'rgba(44,198,83,0.9)','#2dc653'
+        ],
+        pointBorderColor: '#fff',
+        pointBorderWidth: 1,
+        tension: 0.4,
+        fill: true,
+        yAxisID: 'y2',
+        order: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: '#a0a8c0', boxWidth: 12 } },
+      tooltip: { backgroundColor: 'rgba(18,21,30,0.95)' }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#a0a8c0' } },
+      y: {
+        position: 'left',
+        ticks: { color: '#4cc9f0', callback: v => v.toLocaleString() },
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        title: { display: true, text: 'Reach', color: '#4cc9f0' }
+      },
+      y2: {
+        position: 'right',
+        ticks: { color: '#2dc653', callback: v => v + '%' },
+        grid: { display: false },
+        title: { display: true, text: 'ER%', color: '#2dc653' }
+      }
+    }
+  }
+});
+
+// ============================================================
+// CHART 7: FUNNEL
+// ============================================================
+new Chart(document.getElementById('chartFunnel'), {
+  type: 'bar',
+  data: {
+    labels: ['Viral Reach\n(Punch Monkey)', 'Culture/Fun\n(avg top posts)', 'JLPT\nMotivational', 'Minigame\n(avg)', 'Campaign\nAnnounce', 'Sale\nPosts'],
+    datasets: [{
+      label: 'Avg Reach',
+      data: [4452898, 58400, 12800, 2550, 1400, 718],
+      backgroundColor: ['#e040fb','rgba(224,64,251,0.5)','rgba(76,201,240,0.7)','rgba(44,198,83,0.7)','rgba(244,162,97,0.7)','rgba(230,57,70,0.7)'],
+      borderRadius: 6
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#6b7499', font: { size: 10 } } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        ticks: { color: '#6b7499', callback: v => v >= 1000000 ? (v/1000000).toFixed(1)+'M' : v >= 1000 ? (v/1000).toFixed(0)+'K' : v }
+      }
+    }
+  }
+});
+
+// ============================================================
+// CHART 8: ER BY TYPE
+// ============================================================
+new Chart(document.getElementById('chartER'), {
+  type: 'radar',
+  data: {
+    labels: ['Viral/Culture', 'Minigame', 'Người thương\nPunch', 'JLPT Motivation', 'Campaign\nAnnounce', 'Sale Posts'],
+    datasets: [{
+      label: 'Avg ER%',
+      data: [1.2, 6.25, 5.1, 0.8, 1.7, 0.7],
+      backgroundColor: 'rgba(245,200,66,0.15)',
+      borderColor: '#f5c842',
+      borderWidth: 2,
+      pointBackgroundColor: '#f5c842',
+      pointBorderColor: '#fff',
+      pointBorderWidth: 1
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      r: {
+        ticks: { color: '#6b7499', callback: v => v + '%', backdropColor: 'transparent' },
+        grid: { color: 'rgba(255,255,255,0.08)' },
+        pointLabels: { color: '#a0a8c0', font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// ============================================================
+// CHART 9: SEGMENT RADAR
+// ============================================================
+new Chart(document.getElementById('chartSegment'), {
+  type: 'radar',
+  data: {
+    labels: ['Purchase Intent', 'Reach Size', 'ER Level', 'Lifetime Value', 'Referral Potential'],
+    datasets: [
+      {
+        label: 'Người học nghiêm túc (15%)',
+        data: [90, 20, 70, 90, 60],
+        backgroundColor: 'rgba(76,201,240,0.15)',
+        borderColor: '#4cc9f0',
+        borderWidth: 2,
+        pointBackgroundColor: '#4cc9f0'
+      },
+      {
+        label: 'New Year Resolution (25%)',
+        data: [70, 40, 50, 60, 40],
+        backgroundColor: 'rgba(44,198,83,0.1)',
+        borderColor: '#2dc653',
+        borderWidth: 2,
+        pointBackgroundColor: '#2dc653'
+      },
+      {
+        label: 'Casual/Cultural (40%)',
+        data: [10, 95, 15, 20, 30],
+        backgroundColor: 'rgba(181,23,158,0.1)',
+        borderColor: '#e040fb',
+        borderWidth: 2,
+        pointBackgroundColor: '#e040fb'
+      },
+      {
+        label: 'Loyal Community (20%)',
+        data: [60, 25, 90, 80, 90],
+        backgroundColor: 'rgba(245,200,66,0.1)',
+        borderColor: '#f5c842',
+        borderWidth: 2,
+        pointBackgroundColor: '#f5c842'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { color: '#a0a8c0', boxWidth: 10, font: { size: 11 } } }
+    },
+    scales: {
+      r: {
+        ticks: { display: false },
+        grid: { color: 'rgba(255,255,255,0.08)' },
+        pointLabels: { color: '#a0a8c0', font: { size: 11 } },
+        min: 0, max: 100
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>

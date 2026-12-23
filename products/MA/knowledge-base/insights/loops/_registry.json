@@ -1,0 +1,78 @@
+[
+  {
+    "id": "content--google-uac--new",
+    "family": "content",
+    "channel": "google-uac",
+    "stage": "new",
+    "verifier": "capture",
+    "adapter": "google_ads_content",
+    "project": "MA",
+    "gate_level": "green",
+    "status": "active",
+    "note": "Google App Campaign install (ACi) = new user, high-intent capture. Verifier capture-v1 đã duyệt 27/06."
+  },
+  {
+    "id": "research--insight--all",
+    "family": "research",
+    "channel": "insight",
+    "stage": "all",
+    "verifier": "research",
+    "adapter": "research",
+    "project": "MA",
+    "gate_level": "yellow",
+    "status": "active",
+    "note": "Research calibration loop. Unit = claim/dự đoán trong report. Verifier research-v1 CHỜ DUYỆT (rubric chất lượng lúc-viết + calibration lúc-resolve = số thật). Gate yellow: thu thập+chấm OK, hành động rút ra phải người gác tới khi duyệt. Nguồn = claims_inbox.jsonl (researcher emit)."
+  },
+  {
+    "id": "change--google-ads--all",
+    "family": "change",
+    "channel": "google-ads",
+    "stage": "all",
+    "verifier": "delta",
+    "adapter": "google_ads_changes",
+    "project": "MA",
+    "gate_level": "yellow",
+    "status": "active",
+    "playbook_scope": "product",
+    "note": "Thay đổi cấu hình Google Ads (ngân sách · CPA mục tiêu · creative · quốc gia/ngôn ngữ) → kết quả cấp campaign sau thay đổi, bóc đối chứng cùng thị trường. Nguồn = bản xuất 'Báo cáo lịch sử thay đổi' đã tách theo sản phẩm (scripts/gads_change_history_ingest.py) + google_ads_campaign_daily. Verifier delta-v0 CHỜ DUYỆT; gate yellow: thu thập+chấm OK, quy tắc rút ra phải người gác tới khi duyệt. Tương quan có hướng, không phải nhân quả."
+  },
+  {
+    "id": "change--asa--all",
+    "family": "change",
+    "channel": "asa",
+    "stage": "all",
+    "verifier": "delta",
+    "adapter": "asa_changes",
+    "project": "MA",
+    "gate_level": "yellow",
+    "status": "active",
+    "playbook_scope": "product",
+    "note": "Thay đổi cấu hình Apple Search Ads (bid từ khoá · bid mặc định nhóm · CPA goal · ngân sách campaign · thêm từ khoá/từ khoá phủ định) → CPI và lượt cài cấp ad group/campaign sau thay đổi, bóc đối chứng cùng thị trường + loại campaign. Nguồn = nhật ký thay đổi Apple Ads (scripts/asa_change_history_pull.py, Apple chỉ cho lùi 183 ngày nên lịch sử bắt đầu từ lúc kéo đầu) + asa_adgroup_daily_usd cùng sản phẩm. Verifier delta-v0 CHỜ DUYỆT; gate yellow: thu thập+chấm OK, quy tắc rút ra phải người gác tới khi duyệt. Tương quan có hướng, không phải nhân quả: bid thường được chỉnh SAU khi CPI xấu đi."
+  },
+  {
+    "id": "autopilot--google-ads--all",
+    "family": "change",
+    "channel": "google-ads",
+    "stage": "all",
+    "verifier": "delta_v1",
+    "adapter": "uac_autopilot",
+    "project": "MA",
+    "gate_level": "yellow",
+    "status": "active",
+    "playbook_scope": "product",
+    "note": "Hành động của UAC Autopilot (ngân sách · tCPA · bật/tắt) → kết quả cấp campaign sau thay đổi. Nguồn T1 = bản xuất sổ đã làm sạch (knowledge-base/actions/uac-autopilot/) + google_ads_campaign_daily + conv_action_daily (install) + GA4 uac_quality (đối chứng organic, CPR3). Verifier delta-v1 = delta-v0 + ε + CPR3 + đối chứng organic + nền nhiễu ngày giả, CHỜ DUYỆT; gate yellow: bài học chỉ sinh đề xuất, không mở AUTO cho luật nào tới khi verifier được duyệt. Tương quan có hướng, không phải nhân quả."
+  },
+  {
+    "id": "autopilot--asa--all",
+    "family": "change",
+    "channel": "asa",
+    "stage": "all",
+    "verifier": "delta",
+    "adapter": "asa_autopilot",
+    "project": "MA",
+    "gate_level": "yellow",
+    "status": "active",
+    "playbook_scope": "product",
+    "note": "Hành động của ASA Autopilot (máy tự ghi, LuongTD cấp toàn quyền 06/11/2026) → CPI và lượt cài sau thay đổi, bóc đối chứng cùng thị trường + loại camp. Nguồn = sổ máy đã làm sạch (scripts/asa_autopilot/core/ledger.py export_sanitized; bản xuất tuần knowledge-base/actions/) — giá trị cũ/mới chính xác, luật, bằng chứng lúc quyết. Verifier delta-v0 dùng chung CHỜ DUYỆT; gate yellow: bài học rút ra chỉ thành đề xuất chỉnh dải policy (commit + KICHHOAT). Chưa có hành động nào tới khi chạy thật."
+  }
+]

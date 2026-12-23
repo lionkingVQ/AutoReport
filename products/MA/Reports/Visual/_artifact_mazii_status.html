@@ -1,0 +1,1180 @@
+<title>Mazii · Tổng quan dự án</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  color-scheme:light;
+  --bg:#F6F5F2; --surface:#FFFFFF; --text:#16171C; --text-soft:#5C5E68; --text-faint:#8A8C95;
+  --hairline:#E4E2DA; --accent:#4A4FC4; --pos:#1C8C4E; --neg:#C43A3F;
+  --surface-2:var(--bg); --hairline-2:var(--hairline); --accent-2:var(--accent);
+  --grid:var(--hairline); --shade:var(--hairline);
+  --accent-tint:color-mix(in srgb,var(--accent) 12%,transparent);
+  --font-display:"Charter","Sitka Text","Iowan Old Style","Palatino Linotype",Cambria,Georgia,serif;
+  --font-sans:system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --font-mono:"JetBrains Mono","SF Mono","Cascadia Mono",ui-monospace,"Consolas",monospace;
+  --font-jp:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Meiryo",var(--font-sans);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --bg:#0C0D11; --surface:#141519; --text:#ECEEF3; --text-soft:#9B9EA9; --text-faint:#6E717C;
+  --hairline:#262832; --accent:#8791F0; --pos:#57CD8E; --neg:#FF7B7E;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0C0D11; --surface:#141519; --text:#ECEEF3; --text-soft:#9B9EA9; --text-faint:#6E717C;
+  --hairline:#262832; --accent:#8791F0; --pos:#57CD8E; --neg:#FF7B7E;
+}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans);
+  font-size:16px;line-height:1.55;letter-spacing:0;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;font-weight:700}
+.mono{font-family:"JetBrains Mono","SF Mono",ui-monospace,"Consolas",monospace;font-variant-numeric:tabular-nums}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+
+/* ---- top bar ---- */
+.topbar{border-bottom:1px solid var(--hairline);background:var(--bg);
+  position:sticky;top:0;z-index:40}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;
+  padding-top:16px;padding-bottom:16px;gap:16px}
+.brandline{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brandline .mk{font-family:var(--font-display);font-weight:800;font-size:20px;letter-spacing:-.01em}
+.brandline .sep{color:var(--hairline-2)}
+.brandline .rt{font-size:12.5px;color:var(--text-soft);letter-spacing:.02em}
+.theme-btn{font-family:var(--font-mono);font-size:12px;color:var(--text-soft);
+  background:transparent;border:1px solid var(--hairline);border-radius:5px;
+  padding:6px 11px;cursor:pointer;line-height:1;min-height:32px;touch-action:manipulation}
+.theme-btn:hover{border-color:var(--hairline-2);color:var(--text)}
+
+/* ---- tabs ---- */
+.tabbar{border-bottom:1px solid var(--hairline);background:var(--bg);
+  position:sticky;top:57px;z-index:30}
+.tabbar .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabbar .wrap::-webkit-scrollbar{display:none}
+.tab{appearance:none;background:transparent;border:0;cursor:pointer;
+  padding:16px 8px 14px;margin-right:20px;position:relative;white-space:nowrap;
+  display:flex;flex-direction:column;gap:2px;min-height:44px;touch-action:manipulation}
+.tab .kj{font-family:var(--font-jp);font-size:13px;color:var(--text-faint);letter-spacing:.04em;line-height:1}
+.tab .lb{font-family:var(--font-sans);font-size:14px;font-weight:600;color:var(--text-soft);letter-spacing:.01em}
+.tab[aria-selected="true"] .lb{color:var(--text)}
+.tab[aria-selected="true"] .kj{color:var(--accent)}
+.tab::after{content:"";position:absolute;left:0;right:20px;bottom:-1px;height:2px;
+  background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .18s ease}
+.tab[aria-selected="true"]::after{transform:scaleX(1)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+
+/* ---- panels ---- */
+.panel{display:none;padding:56px 0 40px}
+.panel.active{display:block;animation:fade .4s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.js .reveal{opacity:0;transform:translateY(14px);
+  transition:opacity .55s cubic-bezier(.22,1,.36,1),transform .55s cubic-bezier(.22,1,.36,1)}
+.js .reveal.in{opacity:1;transform:none}
+.mcard{transition:border-color .2s ease}
+.mcard:hover{border-color:var(--hairline-2)}
+.stagecard{transition:border-color .2s ease}
+.stagecard:hover{border-color:var(--hairline-2)}
+.fcell{transition:background .2s ease}
+
+/* ---- eyebrow / headword ---- */
+.headword{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.headword .kj{font-family:var(--font-jp);font-size:22px;font-weight:600;color:var(--accent);letter-spacing:.02em}
+.headword .en{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--text-faint)}
+.hero-h{font-size:clamp(30px,4.2vw,50px);line-height:1.05;letter-spacing:-.025em;max-width:20ch;margin-top:6px}
+.hero-lead{font-size:19px;line-height:1.55;color:var(--text-soft);max-width:60ch;margin-top:18px}
+.hero-lead b{color:var(--text);font-weight:600}
+
+/* ---- KPI row ---- */
+.kpi-row{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--hairline);
+  border-bottom:1px solid var(--hairline);margin:40px 0}
+.kpi{flex:1 1 180px;padding:22px 22px 20px;border-right:1px solid var(--hairline)}
+.kpi:last-child{border-right:0}
+.kpi .v{font-family:var(--font-mono);font-size:32px;font-weight:600;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--text-soft);margin-top:9px;line-height:1.35}
+.kpi .d{font-family:var(--font-mono);font-size:12.5px;margin-top:7px;font-variant-numeric:tabular-nums}
+.d.neg{color:var(--neg)} .d.pos{color:var(--pos)}
+.v.accent{color:var(--accent)}
+
+/* ---- chapters / prose ---- */
+.chapter{margin:64px 0 0}
+.chapter-anchor{display:flex;align-items:baseline;gap:14px;margin-bottom:6px;scroll-margin-top:120px}
+.chapter-number{font-family:var(--font-mono);font-size:14px;color:var(--accent);font-weight:500}
+.chapter-em{color:var(--hairline-2)}
+.chapter-title{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;line-height:1.1}
+.chapter-lead{font-size:18px;color:var(--text-soft);max-width:64ch;margin:12px 0 8px;line-height:1.55}
+.prose{max-width:66ch}
+.prose p{margin:14px 0;color:var(--text-soft);line-height:1.62}
+.prose p b,.prose li b{color:var(--text);font-weight:600}
+.prose ul{margin:14px 0;padding-left:0;list-style:none}
+.prose li{position:relative;padding-left:20px;margin:9px 0;color:var(--text-soft);line-height:1.55}
+.prose li::before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;
+  border-radius:2px;background:var(--accent)}
+
+/* ---- feature grid ---- */
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
+  background:var(--hairline);border:1px solid var(--hairline);border-radius:6px;overflow:hidden;margin:28px 0}
+@media (min-width:760px){.fgrid{grid-template-columns:repeat(3,1fr)}}
+.fcell{background:var(--surface);padding:20px}
+.fcell .fh{font-family:var(--font-jp);font-size:12px;color:var(--accent);letter-spacing:.02em}
+.fcell h4{font-family:var(--font-display);font-size:17px;font-weight:700;margin:6px 0 6px;letter-spacing:-.01em}
+.fcell p{font-size:14px;color:var(--text-soft);line-height:1.5}
+
+/* ---- status pills / market chips ---- */
+.stagegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:24px 0}
+.stagecard{border:1px solid var(--hairline);border-radius:6px;padding:18px;background:var(--surface)}
+.stagecard .m{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stagecard .mn{font-family:var(--font-display);font-weight:700;font-size:20px}
+.pill{font-family:var(--font-mono);font-size:11px;letter-spacing:.03em;padding:3px 9px;border-radius:20px;
+  border:1px solid var(--hairline-2);color:var(--text-soft);white-space:nowrap}
+.pill.mature{border-color:var(--accent);color:var(--accent)}
+.pill.growth{border-color:var(--pos);color:var(--pos)}
+.stagecard .desc{font-size:13.5px;color:var(--text-soft);margin-top:10px;line-height:1.5}
+
+/* ---- chart figure ---- */
+.figure{margin:32px 0;border-top:1px solid var(--hairline);padding-top:22px}
+.chart-title{font-family:var(--font-display);font-size:20px;font-weight:700;letter-spacing:-.015em;line-height:1.25;max-width:40ch}
+.chart-sub{font-size:13.5px;color:var(--text-soft);margin-top:6px;max-width:60ch;line-height:1.45}
+.chart-box{margin-top:22px;overflow-x:auto}
+.chart-box svg.cx{width:100%;height:auto;min-width:520px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:12.5px;color:var(--text-soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.source{font-family:var(--font-mono);font-size:11.5px;color:var(--text-faint);margin-top:14px;letter-spacing:.01em}
+
+/* ---- SVG chart element styles (theme via var) ---- */
+.cx text{font-family:var(--font-mono);fill:var(--text-soft)}
+.cx-lab{font-family:var(--font-sans)!important;font-size:14px;font-weight:600;fill:var(--text)!important}
+.cx-val{font-size:13px;font-weight:600;fill:var(--text)!important}
+.cx-delta{font-size:11.5px} .cx-delta.neg{fill:var(--neg)!important} .cx-delta.pos{fill:var(--pos)!important}
+.cx-bar-base{fill:var(--accent);opacity:.32}
+.cx-bar-sub{fill:var(--accent);opacity:.85}
+.cx-axis{stroke:var(--hairline-2);stroke-width:1}
+.cx-axiscap{font-size:11px;fill:var(--text-faint)}
+.cx-div.neg{fill:var(--neg);opacity:.85} .cx-div.pos{fill:var(--pos);opacity:.85}
+.cx-divval{font-size:11px;fill:var(--text-soft)}
+.cx-seg.cx-transfer{fill:var(--accent);opacity:.85}
+.cx-seg.cx-admob{fill:var(--accent);opacity:.38}
+.cx-seg.cx-web{fill:var(--text-soft);opacity:.4}
+.cx .cx-segpct{font-size:11.5px;font-weight:600}
+.cx .cx-segpct.lt{fill:#fff} .cx .cx-segpct.dk{fill:var(--text)}
+.cx-grid{stroke:var(--grid);stroke-width:1}
+.cx-ytick,.cx-xtick{font-size:11px;fill:var(--text-faint)}
+.cx-ref{stroke:var(--text-soft);stroke-width:1;stroke-dasharray:4 4;opacity:.7}
+.cx-reflab{font-size:11px;fill:var(--text-soft)}
+.cx-target{fill:var(--accent)}
+.cx .cx-targetlab{font-size:11px;fill:var(--accent);font-weight:600}
+.cx-line-focus{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.cx-line-focus-dot{fill:var(--accent)}
+.cx .cx-line-focus-lab{fill:var(--accent);font-weight:600}
+.cx-line-mute{fill:none;stroke:var(--text-soft);stroke-width:2;stroke-dasharray:5 4;stroke-linejoin:round;stroke-linecap:round}
+.cx-line-mute-dot{fill:var(--text-soft)}
+.cx .cx-line-mute-lab{fill:var(--text-soft)}
+.cx-l1{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.cx-l2{fill:none;stroke:var(--accent);stroke-opacity:.72;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cx-l3{fill:none;stroke:var(--accent);stroke-opacity:.5;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cx-l4{fill:none;stroke:var(--accent);stroke-opacity:.34;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.cx-l1-dot{fill:var(--accent)} .cx-l2-dot{fill:var(--accent);opacity:.72}
+.cx-l3-dot{fill:var(--accent);opacity:.5} .cx-l4-dot{fill:var(--accent);opacity:.34}
+.cx .cx-l1-lab{fill:var(--text);font-weight:600} .cx .cx-l2-lab{fill:var(--text)}
+.cx .cx-l3-lab{fill:var(--text-soft)} .cx .cx-l4-lab{fill:var(--text-soft)}
+/* 4 màu phân biệt thị trường: 3 hue + 1 mực trung tính (ID) — màu KHÔNG mang nghĩa tốt/xấu */
+.cx-mkjp{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.cx-mkvn{fill:none;stroke:var(--pos);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.cx-mktw{fill:none;stroke:var(--neg);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.cx-mkid{fill:none;stroke:var(--text);stroke-width:2.2;stroke-dasharray:6 3;stroke-linejoin:round;stroke-linecap:round}
+.cx-mkjp-dot{fill:var(--accent)} .cx-mkvn-dot{fill:var(--pos)}
+.cx-mktw-dot{fill:var(--neg)} .cx-mkid-dot{fill:var(--text)}
+.cx .cx-mkjp-lab{fill:var(--accent);font-weight:600} .cx .cx-mkvn-lab{fill:var(--pos);font-weight:600}
+.cx .cx-mktw-lab{fill:var(--neg);font-weight:600} .cx .cx-mkid-lab{fill:var(--text);font-weight:600}
+.cx-band{fill:var(--text-soft);opacity:.1}
+.cx .cx-bandlab{font-size:10px;fill:var(--text-faint)}
+.cx-endlab{font-size:12px}
+.cx-annot{font-size:11.5px;fill:var(--text-soft)}
+.cx-bench{fill:var(--accent);opacity:.3}
+.cx-bench-hl{fill:var(--accent);opacity:.9}
+.cx-bench-neo{fill:var(--pos);opacity:.55}
+.cx .cx-tag-alarm{font-size:11px;fill:var(--neg);font-weight:600}
+.cx .cx-tag-ok{font-size:11px;fill:var(--text-faint)}
+
+/* ---- data table ---- */
+.tbl-wrap{overflow-x:auto;margin:26px 0;border:1px solid var(--hairline);border-radius:6px}
+table.data{border-collapse:collapse;width:100%;min-width:620px;font-size:13.5px}
+table.data.compact{min-width:340px}
+table.data th,table.data td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--hairline);
+  font-variant-numeric:tabular-nums;font-family:var(--font-mono)}
+table.data th{font-family:var(--font-sans);font-weight:600;color:var(--text-soft);font-size:12px;
+  text-align:right;letter-spacing:.01em;background:var(--surface-2);position:sticky;top:0}
+table.data td:first-child,table.data th:first-child{text-align:left;font-family:var(--font-display);
+  font-weight:700;font-size:15px}
+table.data tr:last-child td{border-bottom:0}
+td.neg{color:var(--neg)} td.pos{color:var(--pos)}
+.tnote{font-size:12px;color:var(--text-faint);margin-top:8px;line-height:1.5}
+
+/* ---- platform sub-section ---- */
+.platsec{margin:44px 0 0;padding-top:8px}
+.plathead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  border-bottom:2px solid var(--accent);padding-bottom:10px;margin-bottom:6px}
+.plathead .pk{font-family:var(--font-display);font-weight:800;font-size:26px;letter-spacing:-.02em}
+.plathead .pm{font-family:var(--font-mono);font-size:13px;color:var(--text-soft)}
+.plathead .pm .neg{color:var(--neg)} .plathead .pm .pos{color:var(--pos)}
+
+/* ---- market deep cards ---- */
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:26px 0}
+.mcard{border:1px solid var(--hairline);border-radius:6px;background:var(--surface);padding:22px}
+.mcard .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;
+  padding-bottom:12px;border-bottom:1px solid var(--hairline)}
+.mcard .top .n{font-family:var(--font-display);font-weight:700;font-size:22px}
+.mcard .row{margin:11px 0}
+.mcard .rl{font-size:11px;font-family:var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint)}
+.mcard .rv{font-size:14px;color:var(--text-soft);line-height:1.5;margin-top:3px}
+.mcard .rv b{color:var(--text);font-weight:600}
+.tagrp{display:inline-block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.03em;
+  padding:2px 8px;border-radius:4px;background:var(--accent-tint);color:var(--accent);margin-top:4px}
+
+/* ---- callout ---- */
+.callout{border-top:1px solid var(--hairline);border-bottom:1px solid var(--hairline);
+  padding:20px 0;margin:30px 0;display:flex;gap:16px;align-items:flex-start}
+.callout .ic{font-family:var(--font-mono);font-size:12px;color:var(--accent);letter-spacing:.06em;
+  white-space:nowrap;padding-top:2px;font-weight:600}
+.callout .tx{font-size:14.5px;color:var(--text-soft);line-height:1.6;max-width:70ch}
+.callout .tx b{color:var(--text)}
+.callout.warn .ic{color:var(--neg)}
+
+/* ---- placeholder ---- */
+.placeholder{border:1px dashed var(--hairline-2);border-radius:6px;padding:26px;margin:26px 0;
+  background:var(--surface-2)}
+.placeholder .ph{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.placeholder p{font-size:14.5px;color:var(--text-soft);margin-top:8px;line-height:1.55;max-width:70ch}
+
+/* ---- retention hero band ---- */
+.retband{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;
+  border:1px solid var(--hairline);border-radius:6px;overflow:hidden;margin:24px 0}
+.retband .cell{padding:20px;border-right:1px solid var(--hairline)}
+.retband .cell:last-child{border-right:0}
+.retband .cv{font-family:var(--font-mono);font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.retband .cl{font-size:12.5px;color:var(--text-soft);margin-top:8px;line-height:1.4}
+.retband .cv.neg{color:var(--neg)}
+
+/* ---- timeline ---- */
+.tl{margin:26px 0;border-left:2px solid var(--hairline);padding-left:0}
+.tlrow{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:12px 0 12px 20px;position:relative;
+  border-bottom:1px solid var(--hairline)}
+.tlrow:last-child{border-bottom:0}
+.tlrow::before{content:"";position:absolute;left:-7px;top:18px;width:10px;height:10px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--accent)}
+.tlrow.milestone::before{background:var(--accent)}
+.tlrow .ph{font-family:var(--font-mono);font-size:12px;color:var(--accent);font-weight:600}
+.tlrow .pd{font-size:11px;color:var(--text-faint);font-family:var(--font-mono);margin-top:2px}
+.tlrow .pt{font-size:14px;color:var(--text-soft);line-height:1.5}
+.tlrow .pt b{color:var(--text);font-weight:600}
+
+/* ---- footer ---- */
+.foot{border-top:1px solid var(--hairline);margin-top:72px;padding:36px 0 60px}
+.foot dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 40px}
+.foot dt{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint)}
+.foot dd{font-size:13.5px;color:var(--text-soft);margin-top:5px;line-height:1.5}
+.foot .src{font-family:var(--font-mono);font-size:12px}
+
+.acc{color:var(--accent);font-weight:600}
+.jp{font-family:var(--font-jp)}
+
+@media (max-width:640px){
+  .hero-h{font-size:28px}
+  .kpi{flex-basis:50%;border-right:1px solid var(--hairline)}
+  .tbl-wrap{margin-left:-24px;margin-right:-24px;border-radius:0;border-left:0;border-right:0}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .js .reveal{opacity:1!important;transform:none!important}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .topbar,.tabbar,.theme-btn{display:none!important}
+  .panel{display:block!important;page-break-before:always}
+  .figure,.tbl-wrap,.mcard,table{break-inside:avoid}
+}
+</style>
+<script>document.documentElement.className+=' js';</script>
+
+
+<header class="topbar"><div class="wrap">
+  <div class="brandline">
+    <span class="mk">Mazii</span><span class="sep">/</span>
+    <span class="rt">Tổng quan dự án · Kỳ số liệu T6/2025–T7/2026 · Cập nhật 14/08/2026</span>
+  </div>
+  <button class="theme-btn" id="themeBtn" aria-label="Đổi giao diện sáng/tối">☾ Tối</button>
+</div></header>
+
+<nav class="tabbar" role="tablist" aria-label="Mục báo cáo"><div class="wrap">
+  <button class="tab" role="tab" data-tab="t1" aria-selected="true"><span class="kj">概要</span><span class="lb">Tổng quan</span></button>
+  <button class="tab" role="tab" data-tab="t2" aria-selected="false"><span class="kj">事業</span><span class="lb">Kinh doanh</span></button>
+  <button class="tab" role="tab" data-tab="tc" aria-selected="false"><span class="kj">市場</span><span class="lb">Thị trường</span></button>
+  <button class="tab" role="tab" data-tab="t3" aria-selected="false"><span class="kj">ブランド</span><span class="lb">Định vị</span></button>
+  <button class="tab" role="tab" data-tab="t4" aria-selected="false"><span class="kj">製品</span><span class="lb">Sản phẩm</span></button>
+</div></nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1 ============ -->
+<section class="panel" id="t1" role="tabpanel">
+  <div class="headword"><span class="kj">概要</span><span class="en">Tab 01 · Tổng quan</span></div>
+  <h1 class="hero-h">Mazii — từ điển &amp; nền tảng học tiếng Nhật, vận hành đa thị trường.</h1>
+  <p class="hero-lead">Từ điển tiếng Nhật lớn nhất thế giới với <b>~5,5 triệu người dùng/năm</b>. Chạy trên Android, iOS và Web; kiếm tiền chủ yếu qua gói trả phí (Transfer/IAP) cộng quảng cáo (Admob). Báo cáo gói gọn <b>hiện trạng kinh doanh, định vị và sản phẩm</b> của dự án.</p>
+
+  <div class="figure reveal">
+    <div class="chart-title">Doanh thu báo cáo giảm, nhưng phần lớn là do Product cắt Admob</div>
+    <div class="chart-sub">Tổng iOS + Android 4 thị trường: Re báo cáo (gồm Admob) vs ex-Admob (phần MKT can thiệp), triệu VND, T6/25–T7/26. ~81% mức giảm YoY nằm ở Admob (Product chủ động cắt + retention giảm); ex-Admob chỉ giảm ~9%. Trục cắt (không từ 0).</div>
+    <div class="chart-box"><svg viewBox="0 0 780 270" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<rect x="144.5" y="28" width="43.2" height="202.0" class="cx-band"/>
+<text x="166.1" y="40" class="cx-bandlab" text-anchor="middle">Product cắt Admob T8–9/25</text>
+<line x1="58" y1="230.0" x2="620" y2="230.0" class="cx-grid"/>
+<text x="50" y="234.0" class="cx-ytick" text-anchor="end">600M</text>
+<line x1="58" y1="179.5" x2="620" y2="179.5" class="cx-grid"/>
+<text x="50" y="183.5" class="cx-ytick" text-anchor="end">900M</text>
+<line x1="58" y1="129.0" x2="620" y2="129.0" class="cx-grid"/>
+<text x="50" y="133.0" class="cx-ytick" text-anchor="end">1200M</text>
+<line x1="58" y1="78.5" x2="620" y2="78.5" class="cx-grid"/>
+<text x="50" y="82.5" class="cx-ytick" text-anchor="end">1500M</text>
+<line x1="58" y1="28.0" x2="620" y2="28.0" class="cx-grid"/>
+<text x="50" y="32.0" class="cx-ytick" text-anchor="end">1800M</text>
+<text x="58.0" y="248.0" class="cx-xtick" text-anchor="middle">6/25</text>
+<text x="101.2" y="248.0" class="cx-xtick" text-anchor="middle">7/25</text>
+<text x="144.5" y="248.0" class="cx-xtick" text-anchor="middle">8/25</text>
+<text x="187.7" y="248.0" class="cx-xtick" text-anchor="middle">9/25</text>
+<text x="230.9" y="248.0" class="cx-xtick" text-anchor="middle">10</text>
+<text x="274.2" y="248.0" class="cx-xtick" text-anchor="middle">11</text>
+<text x="317.4" y="248.0" class="cx-xtick" text-anchor="middle">12</text>
+<text x="360.6" y="248.0" class="cx-xtick" text-anchor="middle">1/26</text>
+<text x="403.8" y="248.0" class="cx-xtick" text-anchor="middle">2</text>
+<text x="447.1" y="248.0" class="cx-xtick" text-anchor="middle">3</text>
+<text x="490.3" y="248.0" class="cx-xtick" text-anchor="middle">4</text>
+<text x="533.5" y="248.0" class="cx-xtick" text-anchor="middle">5</text>
+<text x="576.8" y="248.0" class="cx-xtick" text-anchor="middle">6</text>
+<text x="620.0" y="248.0" class="cx-xtick" text-anchor="middle">7/26</text>
+<polyline points="58.0,36.1 101.2,81.5 144.5,83.0 187.7,38.3 230.9,64.1 274.2,66.5 317.4,101.8 360.6,109.2 403.8,156.1 447.1,138.5 490.3,111.4 533.5,122.6 576.8,105.1 620.0,147.9" class="cx-line-mute"/>
+<polyline points="58.0,141.8 101.2,190.2 144.5,170.8 187.7,153.8 230.9,181.1 274.2,187.6 317.4,188.2 360.6,180.8 403.8,206.7 447.1,192.1 490.3,175.8 533.5,196.0 576.8,182.3 620.0,202.8" class="cx-line-focus"/>
+<circle cx="620.0" cy="147.9" r="3.4" class="cx-line-mute-dot"/>
+<text x="629.0" y="151.9" class="cx-endlab cx-line-mute-lab">Re báo cáo</text>
+<circle cx="620.0" cy="202.8" r="3.4" class="cx-line-focus-dot"/>
+<text x="629.0" y="206.8" class="cx-endlab cx-line-focus-lab">ex-Admob</text>
+</svg></div>
+    <div class="legend"><span><i style="background:var(--text-soft)"></i>Re báo cáo (gồm Admob)</span><span><i style="background:var(--accent)"></i>ex-Admob (phần MKT)</span></div>
+    <div class="source">Nguồn: Business Metrics · số T6/2025–T7/2026</div>
+  </div>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em">—</span><h2 class="chapter-title">Sản phẩm làm gì</h2></div>
+    <p class="chapter-lead">Không chỉ là từ điển tra cứu — Mazii gộp tra từ, dịch, học và luyện thi vào một app.</p>
+  </div>
+  <div class="fgrid reveal">
+    <div class="fcell"><div class="fh jp">辞書</div><h4>Từ điển Nhật – Việt/Anh</h4><p>Tra từ vựng và Hán tự (kanji) — kho từ điển tiếng Nhật lớn nhất thế giới, là tính năng lõi (hero feature).</p></div>
+    <div class="fcell"><div class="fh jp">翻訳</div><h4>Dịch đa phương thức</h4><p>Dịch qua hình ảnh, văn bản và giọng nói; OCR kanji (đã xác nhận nhận diện kanji tốt hơn Google Translate).</p></div>
+    <div class="fcell"><div class="fh jp">単語</div><h4>Học từ vựng · SRS</h4><p>Personalized Notebook + Flashcard + hệ lặp lại ngắt quãng (SRS) riêng — nâng cấp lớn tháng 4/2026. Không dùng Anki.</p></div>
+    <div class="fcell"><div class="fh jp">ニュース</div><h4>Đọc báo song ngữ</h4><p>Tin tức tiếng Nhật kèm hỗ trợ tra từ tại chỗ — luyện đọc theo ngữ cảnh thật.</p></div>
+    <div class="fcell"><div class="fh jp">JLPT</div><h4>Luyện thi JLPT</h4><p>Bộ đề luyện thi năng lực tiếng Nhật (~100 đề) — segment lớn, có tính mùa vụ quanh kỳ thi.</p></div>
+    <div class="fcell"><div class="fh jp">コミュ</div><h4>Cộng đồng in-app</h4><p>Hỏi đáp, học cùng nhau ngay trong app — nền tảng cho gắn kết và giữ chân người dùng.</p></div>
+  </div>
+  <p class="prose" style="color:var(--text-soft)">Linh vật <b class="acc">Maziiko</b> — vui vẻ, hài hước, luôn sẵn sàng hỗ trợ — là gương mặt nhận diện xuyên suốt các điểm chạm.</p>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em">—</span><h2 class="chapter-title">Bốn thị trường chính</h2></div>
+    <p class="chapter-lead">Trọng tâm hiện tại là JP · VN · TW · ID. Mỗi thị trường ở một giai đoạn khác nhau nên chiến lược cũng khác.</p>
+  </div>
+  <div class="stagegrid reveal">
+    <div class="stagecard"><div class="m"><span class="mn">JP <span class="jp" style="font-size:13px;color:var(--text-faint)">日本</span></span><span class="pill mature">Mature · Contender #2</span></div><div class="desc">Thị trường doanh thu lớn nhất (~2/3 tổng). Ưu tiên: tối ưu hiệu suất, dựng lại lượt cài từ tìm kiếm store.</div></div>
+    <div class="stagecard"><div class="m"><span class="mn">VN <span class="jp" style="font-size:13px;color:var(--text-faint)">越南</span></span><span class="pill mature">Mature · Dominant #1</span></div><div class="desc">Dẫn đầu thị trường (~50% share), định vị "Bạn đồng hành tiếng Nhật". Ưu tiên: phòng thủ + tăng doanh thu/người.</div></div>
+    <div class="stagecard"><div class="m"><span class="mn">TW <span class="jp" style="font-size:13px;color:var(--text-faint)">台湾</span></span><span class="pill growth">Growth · Contender</span></div><div class="desc">Đang tăng trưởng nhưng mất lượt tải. Ưu tiên: tối ưu CPI + giữ lượng user.</div></div>
+    <div class="stagecard"><div class="m"><span class="mn">ID <span class="jp" style="font-size:13px;color:var(--text-faint)">印尼</span></span><span class="pill growth">Growth · Contender</span></div><div class="desc">Volume cài lớn nhất nhưng chuyển đổi thấp nhất. Ưu tiên: fix CR + tăng ARPPU.</div></div>
+  </div>
+  <div class="prose">
+    <p><b>Ưu tiên kinh doanh 2026:</b> cải thiện <b>retention</b>; giữ <b>CR và ARPPU</b> không giảm.</p>
+    <ul>
+      <li><b>TW</b> — tối ưu CPI + giữ lượng user (chưa ưu tiên mở kênh thanh toán).</li>
+      <li><b>ID</b> — fix CR + tăng ARPPU.</li>
+    </ul>
+    <p><b>Tầm nhìn 2030:</b> hệ sinh thái tiếng Nhật số 1 thế giới. <span style="color:var(--text-faint)">(US đã đưa ra khỏi nhóm trọng tâm kỳ này.)</span></p>
+  </div>
+
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="panel" id="t2" role="tabpanel">
+  <div class="headword"><span class="kj">事業</span><span class="en">Tab 02 · Kinh doanh</span></div>
+  <h2 class="hero-h">Doanh thu giảm chủ yếu ở Admob — vì hai lý do, không chỉ do cắt chủ động.</h2>
+  <p class="hero-lead">Doanh thu báo cáo (gồm Admob) giảm <b>~27% YoY</b>, trong đó <b>~81% nằm ở Admob</b>. Bóc Admob ra, <b>doanh thu MKT can thiệp (ex-Admob) chỉ giảm ~9% YoY</b> (iOS −6%, Android −15%); purchase CR ở tổng gần đi ngang, ARPPU tăng.</p>
+  <div class="prose" style="max-width:70ch">
+    <p style="margin-top:18px">Admob giảm vì <b>hai lý do</b>:</p>
+    <ul>
+      <li>Product <b>chủ động cắt</b> quảng cáo — ứng phó khi retention giảm (ads hại trải nghiệm).</li>
+      <li><b>Retention / user giảm → ít lượt hiển thị</b>.</li>
+    </ul>
+  </div>
+
+  <div class="callout reveal">
+    <div class="ic">3 ĐIỂM THEO DÕI</div>
+    <div class="tx">Ngoài Admob, ba điểm thực sự cần theo dõi: (1) <b>Android ex-Admob −15%</b> (mềm hơn iOS −6%); (2) <b>organic bào mòn</b> — vấn đề volume, không phải mất hạng (xem tab Thị trường); (3) <b>ID purchase CR giảm thật</b> (do 2 đợt tăng giá).</div>
+  </div>
+
+  <div class="platsec reveal">
+      <div class="plathead"><span class="pk">iOS</span>
+        <span class="pm">ex-Admob <span class="neg">-6% YoY</span> · báo cáo <span class="neg">-20%</span> · Admob 31% Re</span></div>
+      <div class="kpi-row reveal">
+    <div class="kpi"><div class="v accent mono">-6%</div><div class="l">Doanh thu <b>ex-Admob</b> YoY — phần MKT can thiệp (536M)</div><div class="d neg mono">▼ thước đo đúng của MKT</div></div>
+    <div class="kpi"><div class="v mono">-20%</div><div class="l">Doanh thu báo cáo YoY (gồm Admob), 775M</div><div class="d mono" style="color:var(--text-faint)">Admob chiếm ~81% mức giảm</div></div>
+    <div class="kpi"><div class="v mono">3.89%</div><div class="l">Purchase CR T7/2026 (+1% YoY)</div><div class="d pos mono">chuyển đổi giữ</div></div>
+    <div class="kpi"><div class="v mono">-34%</div><div class="l">Lượt cài organic YoY (paid +65%)</div><div class="d neg mono">▼ organic bào mòn</div></div>
+    </div>
+      <div class="tbl-wrap reveal"><table class="data">
+    <thead><tr><th>TT</th><th>Re T7/26</th><th>YoY</th><th>ex-Admob YoY</th><th>PoP</th><th>User tổng (ΔYoY)</th><th>CR (ΔYoY)</th><th>ARPPU (ΔYoY)</th><th>Me/Re*</th></tr></thead>
+    <tbody><tr><td>JP</td><td>565.2M</td><td class="neg">-21.5%</td><td class="neg">-5.5%</td><td class="neg">-26.5%</td><td>11,167 <span class="pos">(+1%)</span></td><td>6.89% <span class="neg">(-3%)</span></td><td>448,294 <span class="neg">(-4%)</span></td><td>24.8%</td></tr>
+<tr><td>VN</td><td>128.3M</td><td class="neg">-7.6%</td><td class="pos">+0.2%</td><td class="neg">-12.5%</td><td>13,848 <span class="neg">(-16%)</span></td><td>2.21% <span class="pos">(+8%)</span></td><td>377,509 <span class="pos">(+10%)</span></td><td>12.2%</td></tr>
+<tr><td>TW</td><td>68.5M</td><td class="neg">-13.9%</td><td class="neg">-6.5%</td><td class="pos">+14.8%</td><td>3,505 <span class="pos">(+7%)</span></td><td>3.59% <span class="neg">(-19%)</span></td><td>510,250 <span class="pos">(+8%)</span></td><td>53.2%</td></tr>
+<tr><td>ID</td><td>12.8M</td><td class="neg">-51.0%</td><td class="neg">-48.1%</td><td class="neg">-37.2%</td><td>3,464 <span class="neg">(-26%)</span></td><td>1.24% <span class="neg">(-45%)</span></td><td>268,087 <span class="pos">(+28%)</span></td><td>0.0%</td></tr></tbody></table></div>
+      <p class="tnote">YoY = T7/25→T7/26 (thật) · PoP = T6/26→T7/26 (chuẩn hoá theo ngày) · ex-Admob YoY = (Re−Admob) T7/25→T7/26. User tổng = lượt cài/tháng (organic+paid). CR = Số đơn/Lượt cài (purchase, KHÁC onboarding CR). ARPPU = Transfer/Số đơn. * Me/Re = ME (chi phí ads)/(Re−Admob), chưa phân bổ lương/booking/branding. VND quy đổi.</p>
+      <div class="figure reveal">
+    <div class="chart-title">Tách phần Admob Product cắt, doanh thu iOS chỉ giảm ~6% YoY</div>
+    <div class="chart-sub">Re báo cáo (gồm Admob) vs Re ex-Admob (Transfer+Web — phần MKT can thiệp), triệu VND, T6/25–T7/26. Admob chiếm ~81% mức giảm báo cáo. Trục cắt (không từ 0).</div>
+    <div class="chart-box"><svg viewBox="0 0 780 320" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<rect x="146.0" y="30" width="44.0" height="248.0" class="cx-band"/>
+<text x="168.0" y="42" class="cx-bandlab" text-anchor="middle">Product cắt Admob T8–9/25</text>
+<line x1="58" y1="278.0" x2="630" y2="278.0" class="cx-grid"/>
+<text x="50" y="282.0" class="cx-ytick" text-anchor="end">500M</text>
+<line x1="58" y1="216.0" x2="630" y2="216.0" class="cx-grid"/>
+<text x="50" y="220.0" class="cx-ytick" text-anchor="end">675M</text>
+<line x1="58" y1="154.0" x2="630" y2="154.0" class="cx-grid"/>
+<text x="50" y="158.0" class="cx-ytick" text-anchor="end">850M</text>
+<line x1="58" y1="92.0" x2="630" y2="92.0" class="cx-grid"/>
+<text x="50" y="96.0" class="cx-ytick" text-anchor="end">1025M</text>
+<line x1="58" y1="30.0" x2="630" y2="30.0" class="cx-grid"/>
+<text x="50" y="34.0" class="cx-ytick" text-anchor="end">1200M</text>
+<text x="58.0" y="296.0" class="cx-xtick" text-anchor="middle">6/25</text>
+<text x="102.0" y="296.0" class="cx-xtick" text-anchor="middle">7/25</text>
+<text x="146.0" y="296.0" class="cx-xtick" text-anchor="middle">8/25</text>
+<text x="190.0" y="296.0" class="cx-xtick" text-anchor="middle">9/25</text>
+<text x="234.0" y="296.0" class="cx-xtick" text-anchor="middle">10</text>
+<text x="278.0" y="296.0" class="cx-xtick" text-anchor="middle">11</text>
+<text x="322.0" y="296.0" class="cx-xtick" text-anchor="middle">12</text>
+<text x="366.0" y="296.0" class="cx-xtick" text-anchor="middle">1/26</text>
+<text x="410.0" y="296.0" class="cx-xtick" text-anchor="middle">2</text>
+<text x="454.0" y="296.0" class="cx-xtick" text-anchor="middle">3</text>
+<text x="498.0" y="296.0" class="cx-xtick" text-anchor="middle">4</text>
+<text x="542.0" y="296.0" class="cx-xtick" text-anchor="middle">5</text>
+<text x="586.0" y="296.0" class="cx-xtick" text-anchor="middle">6</text>
+<text x="630.0" y="296.0" class="cx-xtick" text-anchor="middle">7/26</text>
+<polyline points="58.0,45.2 102.0,113.4 146.0,121.8 190.0,63.4 234.0,94.4 278.0,87.1 322.0,129.8 366.0,123.5 410.0,205.0 454.0,180.5 498.0,121.2 542.0,141.9 586.0,113.8 630.0,180.6" class="cx-line-mute"/>
+<polyline points="58.0,174.5 102.0,252.8 146.0,228.9 190.0,204.7 234.0,242.1 278.0,251.5 322.0,249.7 366.0,224.2 410.0,273.3 454.0,253.7 498.0,217.0 542.0,256.7 586.0,235.9 630.0,265.2" class="cx-line-focus"/>
+<circle cx="630.0" cy="180.6" r="3.4" class="cx-line-mute-dot"/>
+<text x="639.0" y="184.6" class="cx-endlab cx-line-mute-lab">Re báo cáo</text>
+<circle cx="630.0" cy="265.2" r="3.4" class="cx-line-focus-dot"/>
+<text x="639.0" y="269.2" class="cx-endlab cx-line-focus-lab">ex-Admob</text>
+</svg></div><div class="legend"><span><i style="background:var(--text-soft)"></i>Re báo cáo (gồm Admob)</span><span><i style="background:var(--accent)"></i>ex-Admob (phần MKT)</span></div><div class="source">Nguồn: Business Metrics · <a class="source-link" href="../../Raw%20Data/Business%20Metrics/">Raw Data/Business Metrics</a> · T6/2025–T7/2026</div></div>
+      <div class="figure reveal">
+    <div class="chart-title">Quỹ đạo doanh thu 14 tháng theo thị trường (iOS)</div>
+    <div class="chart-sub">Doanh thu <b>báo cáo (gồm Admob)</b> mỗi thị trường quy về chỉ số 100 tại T6/2025 để so hình dạng quỹ đạo; độ lớn tuyệt đối xem bảng trên. Đây là quỹ đạo tương đối, <b>KHÔNG loại mùa vụ</b> — endpoint dưới/trên 100 chưa loại được yếu tố mùa; so đã loại mùa dùng cột YoY ở bảng.</div>
+    <div class="chart-box"><svg viewBox="0 0 780 320" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<line x1="58" y1="278.0" x2="630" y2="278.0" class="cx-grid"/>
+<text x="50" y="282.0" class="cx-ytick" text-anchor="end">40</text>
+<line x1="58" y1="216.0" x2="630" y2="216.0" class="cx-grid"/>
+<text x="50" y="220.0" class="cx-ytick" text-anchor="end">65</text>
+<line x1="58" y1="154.0" x2="630" y2="154.0" class="cx-grid"/>
+<text x="50" y="158.0" class="cx-ytick" text-anchor="end">90</text>
+<line x1="58" y1="92.0" x2="630" y2="92.0" class="cx-grid"/>
+<text x="50" y="96.0" class="cx-ytick" text-anchor="end">115</text>
+<line x1="58" y1="30.0" x2="630" y2="30.0" class="cx-grid"/>
+<text x="50" y="34.0" class="cx-ytick" text-anchor="end">140</text>
+<text x="58.0" y="296.0" class="cx-xtick" text-anchor="middle">6/25</text>
+<text x="102.0" y="296.0" class="cx-xtick" text-anchor="middle">7/25</text>
+<text x="146.0" y="296.0" class="cx-xtick" text-anchor="middle">8/25</text>
+<text x="190.0" y="296.0" class="cx-xtick" text-anchor="middle">9/25</text>
+<text x="234.0" y="296.0" class="cx-xtick" text-anchor="middle">10</text>
+<text x="278.0" y="296.0" class="cx-xtick" text-anchor="middle">11</text>
+<text x="322.0" y="296.0" class="cx-xtick" text-anchor="middle">12</text>
+<text x="366.0" y="296.0" class="cx-xtick" text-anchor="middle">1/26</text>
+<text x="410.0" y="296.0" class="cx-xtick" text-anchor="middle">2</text>
+<text x="454.0" y="296.0" class="cx-xtick" text-anchor="middle">3</text>
+<text x="498.0" y="296.0" class="cx-xtick" text-anchor="middle">4</text>
+<text x="542.0" y="296.0" class="cx-xtick" text-anchor="middle">5</text>
+<text x="586.0" y="296.0" class="cx-xtick" text-anchor="middle">6</text>
+<text x="630.0" y="296.0" class="cx-xtick" text-anchor="middle">7/26</text>
+<line x1="58" y1="129.2" x2="630" y2="129.2" class="cx-ref"/>
+<text x="638" y="133.2" class="cx-reflab">Mốc T6/25 = 100</text>
+<polyline points="58.0,129.2 102.0,168.4 146.0,188.2 190.0,154.4 234.0,174.8 278.0,169.6 322.0,198.5 366.0,190.8 410.0,246.0 454.0,239.0 498.0,186.1 542.0,185.0 586.0,161.3 630.0,213.2" class="cx-mkjp"/>
+<polyline points="58.0,129.2 102.0,181.3 146.0,124.4 190.0,75.0 234.0,93.3 278.0,84.9 322.0,130.6 366.0,74.1 410.0,139.3 454.0,96.8 498.0,113.0 542.0,167.0 586.0,177.1 630.0,196.2" class="cx-mkvn"/>
+<polyline points="58.0,129.2 102.0,170.3 146.0,157.4 190.0,130.2 234.0,127.8 278.0,133.6 322.0,92.5 366.0,208.8 410.0,197.8 454.0,171.3 498.0,167.2 542.0,223.5 586.0,227.0 630.0,199.0" class="cx-mktw"/>
+<polyline points="58.0,129.2 102.0,168.5 146.0,172.2 190.0,150.2 234.0,193.2 278.0,200.6 322.0,233.7 366.0,267.6 410.0,248.4 454.0,209.9 498.0,251.0 542.0,271.0 586.0,219.6 630.0,274.8" class="cx-mkid"/>
+<circle cx="630.0" cy="196.2" r="3.4" class="cx-mkvn-dot"/>
+<text x="639.0" y="200.2" class="cx-endlab cx-mkvn-lab">VN</text>
+<circle cx="630.0" cy="199.0" r="3.4" class="cx-mktw-dot"/>
+<text x="639.0" y="215.2" class="cx-endlab cx-mktw-lab">TW</text>
+<circle cx="630.0" cy="213.2" r="3.4" class="cx-mkjp-dot"/>
+<text x="639.0" y="230.2" class="cx-endlab cx-mkjp-lab">JP</text>
+<circle cx="630.0" cy="274.8" r="3.4" class="cx-mkid-dot"/>
+<text x="639.0" y="278.8" class="cx-endlab cx-mkid-lab">ID</text>
+</svg></div><div class="legend"><span><i style="background:var(--accent)"></i>JP</span><span><i style="background:var(--pos)"></i>VN</span><span><i style="background:var(--neg)"></i>TW</span><span><i style="background:var(--text)"></i>ID</span><span style="color:var(--text-faint)">— màu chỉ để phân biệt thị trường, không mang nghĩa tốt/xấu</span></div><div class="source">Nguồn: Business Metrics · <a class="source-link" href="../../Raw%20Data/Business%20Metrics/">Raw Data/Business Metrics</a> · T6/2025–T7/2026</div></div>
+      <div class="figure reveal">
+    <div class="chart-title">Organic iOS bào mòn, paid được đẩy mạnh để bù</div>
+    <div class="chart-sub">Lượt cài iOS theo tháng, organic vs paid, 4 thị trường gộp. Organic giảm chủ yếu do <b>cầu tìm kiếm category co lại</b> — thứ hạng store của Mazii vẫn giữ/tăng, không bị đối thủ đẩy khỏi từ khoá; chi tiết tab Thị trường. Paid +65% YoY. n = lượt cài thực.</div>
+    <div class="chart-box"><svg viewBox="0 0 780 320" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<line x1="58" y1="278.0" x2="630" y2="278.0" class="cx-grid"/>
+<text x="50" y="282.0" class="cx-ytick" text-anchor="end">0K</text>
+<line x1="58" y1="216.0" x2="630" y2="216.0" class="cx-grid"/>
+<text x="50" y="220.0" class="cx-ytick" text-anchor="end">8K</text>
+<line x1="58" y1="154.0" x2="630" y2="154.0" class="cx-grid"/>
+<text x="50" y="158.0" class="cx-ytick" text-anchor="end">15K</text>
+<line x1="58" y1="92.0" x2="630" y2="92.0" class="cx-grid"/>
+<text x="50" y="96.0" class="cx-ytick" text-anchor="end">22K</text>
+<line x1="58" y1="30.0" x2="630" y2="30.0" class="cx-grid"/>
+<text x="50" y="34.0" class="cx-ytick" text-anchor="end">30K</text>
+<text x="58.0" y="296.0" class="cx-xtick" text-anchor="middle">6/25</text>
+<text x="102.0" y="296.0" class="cx-xtick" text-anchor="middle">7/25</text>
+<text x="146.0" y="296.0" class="cx-xtick" text-anchor="middle">8/25</text>
+<text x="190.0" y="296.0" class="cx-xtick" text-anchor="middle">9/25</text>
+<text x="234.0" y="296.0" class="cx-xtick" text-anchor="middle">10</text>
+<text x="278.0" y="296.0" class="cx-xtick" text-anchor="middle">11</text>
+<text x="322.0" y="296.0" class="cx-xtick" text-anchor="middle">12</text>
+<text x="366.0" y="296.0" class="cx-xtick" text-anchor="middle">1/26</text>
+<text x="410.0" y="296.0" class="cx-xtick" text-anchor="middle">2</text>
+<text x="454.0" y="296.0" class="cx-xtick" text-anchor="middle">3</text>
+<text x="498.0" y="296.0" class="cx-xtick" text-anchor="middle">4</text>
+<text x="542.0" y="296.0" class="cx-xtick" text-anchor="middle">5</text>
+<text x="586.0" y="296.0" class="cx-xtick" text-anchor="middle">6</text>
+<text x="630.0" y="296.0" class="cx-xtick" text-anchor="middle">7/26</text>
+<polyline points="58.0,68.1 102.0,55.8 146.0,66.0 190.0,52.5 234.0,82.6 278.0,108.8 322.0,119.0 366.0,79.8 410.0,144.7 454.0,95.8 498.0,133.6 542.0,150.5 586.0,129.0 630.0,131.5" class="cx-line-focus"/>
+<polyline points="58.0,181.8 102.0,206.6 146.0,200.3 190.0,183.8 234.0,163.9 278.0,166.3 322.0,174.2 366.0,172.4 410.0,177.6 454.0,170.2 498.0,170.9 542.0,174.2 586.0,164.1 630.0,160.1" class="cx-line-mute"/>
+<circle cx="630.0" cy="131.5" r="3.4" class="cx-line-focus-dot"/>
+<text x="639.0" y="135.5" class="cx-endlab cx-line-focus-lab">Organic</text>
+<circle cx="630.0" cy="160.1" r="3.4" class="cx-line-mute-dot"/>
+<text x="639.0" y="164.1" class="cx-endlab cx-line-mute-lab">Paid</text>
+</svg></div><div class="legend"><span><i style="background:var(--accent)"></i>Organic</span><span><i style="background:var(--text-soft)"></i>Paid</span></div><div class="source">Nguồn: Business Metrics · <a class="source-link" href="../../Raw%20Data/Business%20Metrics/">Raw Data/Business Metrics</a> · T6/2025–T7/2026</div></div>
+    </div>
+  <div class="platsec reveal">
+      <div class="plathead"><span class="pk">Android</span>
+        <span class="pm">ex-Admob <span class="neg">-15% YoY</span> · báo cáo <span class="neg">-40%</span> · Admob 28% Re</span></div>
+      <div class="kpi-row reveal">
+    <div class="kpi"><div class="v accent mono">-15%</div><div class="l">Doanh thu <b>ex-Admob</b> YoY — phần MKT can thiệp (226M)</div><div class="d neg mono">▼ thước đo đúng của MKT</div></div>
+    <div class="kpi"><div class="v mono">-40%</div><div class="l">Doanh thu báo cáo YoY (gồm Admob), 313M</div><div class="d mono" style="color:var(--text-faint)">Admob chiếm ~81% mức giảm</div></div>
+    <div class="kpi"><div class="v mono">0.78%</div><div class="l">Purchase CR T7/2026 (-8% YoY)</div><div class="d neg mono">chuyển đổi giảm</div></div>
+    <div class="kpi"><div class="v mono">-25%</div><div class="l">Lượt cài organic YoY (paid -7%)</div><div class="d neg mono">▼ organic bào mòn</div></div>
+    </div>
+      <div class="tbl-wrap reveal"><table class="data">
+    <thead><tr><th>TT</th><th>Re T7/26</th><th>YoY</th><th>ex-Admob YoY</th><th>PoP</th><th>User tổng (ΔYoY)</th><th>CR (ΔYoY)</th><th>ARPPU (ΔYoY)</th><th>Me/Re*</th></tr></thead>
+    <tbody><tr><td>JP</td><td>175.7M</td><td class="neg">-45.6%</td><td class="pos">+0.7%</td><td class="neg">-26.0%</td><td>10,971 <span class="neg">(-43%)</span></td><td>2.33% <span class="pos">(+61%)</span></td><td>437,821 <span class="pos">(+11%)</span></td><td>75.0%</td></tr>
+<tr><td>VN</td><td>57.1M</td><td class="neg">-13.9%</td><td class="neg">-5.0%</td><td class="neg">-12.1%</td><td>12,130 <span class="neg">(-19%)</span></td><td>1.01% <span class="pos">(+1%)</span></td><td>392,686 <span class="pos">(+17%)</span></td><td>56.0%</td></tr>
+<tr><td>TW</td><td>34.4M</td><td class="neg">-50.3%</td><td class="neg">-49.4%</td><td class="neg">-9.2%</td><td>4,359 <span class="neg">(-30%)</span></td><td>1.38% <span class="neg">(-25%)</span></td><td>493,919 <span class="neg">(-3%)</span></td><td>73.0%</td></tr>
+<tr><td>ID</td><td>45.7M</td><td class="neg">-23.0%</td><td class="neg">-19.6%</td><td class="neg">-10.0%</td><td>44,047 <span class="neg">(-0%)</span></td><td>0.27% <span class="neg">(-30%)</span></td><td>306,911 <span class="pos">(+15%)</span></td><td>70.3%</td></tr></tbody></table></div>
+      <p class="tnote">YoY = T7/25→T7/26 (thật) · PoP = T6/26→T7/26 (chuẩn hoá theo ngày) · ex-Admob YoY = (Re−Admob) T7/25→T7/26. User tổng = lượt cài/tháng (organic+paid). CR = Số đơn/Lượt cài (purchase, KHÁC onboarding CR). ARPPU = Transfer/Số đơn. * Me/Re = ME (chi phí ads)/(Re−Admob), chưa phân bổ lương/booking/branding. VND quy đổi.</p>
+      <div class="figure reveal">
+    <div class="chart-title">Kể cả ex-Admob, doanh thu Android vẫn giảm ~15% YoY</div>
+    <div class="chart-sub">Re báo cáo (gồm Admob) vs Re ex-Admob (Transfer+Web — phần MKT can thiệp), triệu VND, T6/25–T7/26. Admob chiếm ~81% mức giảm báo cáo. Trục cắt (không từ 0).</div>
+    <div class="chart-box"><svg viewBox="0 0 780 320" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<rect x="146.0" y="30" width="44.0" height="248.0" class="cx-band"/>
+<text x="168.0" y="42" class="cx-bandlab" text-anchor="middle">Product cắt Admob T8–9/25</text>
+<line x1="58" y1="278.0" x2="630" y2="278.0" class="cx-grid"/>
+<text x="50" y="282.0" class="cx-ytick" text-anchor="end">200M</text>
+<line x1="58" y1="216.0" x2="630" y2="216.0" class="cx-grid"/>
+<text x="50" y="220.0" class="cx-ytick" text-anchor="end">325M</text>
+<line x1="58" y1="154.0" x2="630" y2="154.0" class="cx-grid"/>
+<text x="50" y="158.0" class="cx-ytick" text-anchor="end">450M</text>
+<line x1="58" y1="92.0" x2="630" y2="92.0" class="cx-grid"/>
+<text x="50" y="96.0" class="cx-ytick" text-anchor="end">575M</text>
+<line x1="58" y1="30.0" x2="630" y2="30.0" class="cx-grid"/>
+<text x="50" y="34.0" class="cx-ytick" text-anchor="end">700M</text>
+<text x="58.0" y="296.0" class="cx-xtick" text-anchor="middle">6/25</text>
+<text x="102.0" y="296.0" class="cx-xtick" text-anchor="middle">7/25</text>
+<text x="146.0" y="296.0" class="cx-xtick" text-anchor="middle">8/25</text>
+<text x="190.0" y="296.0" class="cx-xtick" text-anchor="middle">9/25</text>
+<text x="234.0" y="296.0" class="cx-xtick" text-anchor="middle">10</text>
+<text x="278.0" y="296.0" class="cx-xtick" text-anchor="middle">11</text>
+<text x="322.0" y="296.0" class="cx-xtick" text-anchor="middle">12</text>
+<text x="366.0" y="296.0" class="cx-xtick" text-anchor="middle">1/26</text>
+<text x="410.0" y="296.0" class="cx-xtick" text-anchor="middle">2</text>
+<text x="454.0" y="296.0" class="cx-xtick" text-anchor="middle">3</text>
+<text x="498.0" y="296.0" class="cx-xtick" text-anchor="middle">4</text>
+<text x="542.0" y="296.0" class="cx-xtick" text-anchor="middle">5</text>
+<text x="586.0" y="296.0" class="cx-xtick" text-anchor="middle">6</text>
+<text x="630.0" y="296.0" class="cx-xtick" text-anchor="middle">7/26</text>
+<polyline points="58.0,82.2 102.0,120.4 146.0,113.0 190.0,63.2 234.0,95.8 278.0,113.2 322.0,157.3 366.0,188.0 410.0,212.1 454.0,194.7 498.0,197.8 542.0,201.5 586.0,189.4 630.0,222.0" class="cx-line-mute"/>
+<polyline points="58.0,212.7 102.0,245.8 146.0,221.8 190.0,205.6 234.0,233.8 278.0,239.9 322.0,244.0 366.0,258.0 410.0,265.4 454.0,250.1 498.0,253.3 542.0,257.1 586.0,245.8 630.0,265.3" class="cx-line-focus"/>
+<circle cx="630.0" cy="222.0" r="3.4" class="cx-line-mute-dot"/>
+<text x="639.0" y="226.0" class="cx-endlab cx-line-mute-lab">Re báo cáo</text>
+<circle cx="630.0" cy="265.3" r="3.4" class="cx-line-focus-dot"/>
+<text x="639.0" y="269.3" class="cx-endlab cx-line-focus-lab">ex-Admob</text>
+</svg></div><div class="legend"><span><i style="background:var(--text-soft)"></i>Re báo cáo (gồm Admob)</span><span><i style="background:var(--accent)"></i>ex-Admob (phần MKT)</span></div><div class="source">Nguồn: Business Metrics · <a class="source-link" href="../../Raw%20Data/Business%20Metrics/">Raw Data/Business Metrics</a> · T6/2025–T7/2026</div></div>
+      <div class="figure reveal">
+    <div class="chart-title">Quỹ đạo doanh thu 14 tháng theo thị trường (Android)</div>
+    <div class="chart-sub">Doanh thu <b>báo cáo (gồm Admob)</b> mỗi thị trường quy về chỉ số 100 tại T6/2025 để so hình dạng quỹ đạo; độ lớn tuyệt đối xem bảng trên. Đây là quỹ đạo tương đối, <b>KHÔNG loại mùa vụ</b> — endpoint dưới/trên 100 chưa loại được yếu tố mùa; so đã loại mùa dùng cột YoY ở bảng.</div>
+    <div class="chart-box"><svg viewBox="0 0 780 320" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<line x1="58" y1="278.0" x2="630" y2="278.0" class="cx-grid"/>
+<text x="50" y="282.0" class="cx-ytick" text-anchor="end">40</text>
+<line x1="58" y1="216.0" x2="630" y2="216.0" class="cx-grid"/>
+<text x="50" y="220.0" class="cx-ytick" text-anchor="end">70</text>
+<line x1="58" y1="154.0" x2="630" y2="154.0" class="cx-grid"/>
+<text x="50" y="158.0" class="cx-ytick" text-anchor="end">100</text>
+<line x1="58" y1="92.0" x2="630" y2="92.0" class="cx-grid"/>
+<text x="50" y="96.0" class="cx-ytick" text-anchor="end">130</text>
+<line x1="58" y1="30.0" x2="630" y2="30.0" class="cx-grid"/>
+<text x="50" y="34.0" class="cx-ytick" text-anchor="end">160</text>
+<text x="58.0" y="296.0" class="cx-xtick" text-anchor="middle">6/25</text>
+<text x="102.0" y="296.0" class="cx-xtick" text-anchor="middle">7/25</text>
+<text x="146.0" y="296.0" class="cx-xtick" text-anchor="middle">8/25</text>
+<text x="190.0" y="296.0" class="cx-xtick" text-anchor="middle">9/25</text>
+<text x="234.0" y="296.0" class="cx-xtick" text-anchor="middle">10</text>
+<text x="278.0" y="296.0" class="cx-xtick" text-anchor="middle">11</text>
+<text x="322.0" y="296.0" class="cx-xtick" text-anchor="middle">12</text>
+<text x="366.0" y="296.0" class="cx-xtick" text-anchor="middle">1/26</text>
+<text x="410.0" y="296.0" class="cx-xtick" text-anchor="middle">2</text>
+<text x="454.0" y="296.0" class="cx-xtick" text-anchor="middle">3</text>
+<text x="498.0" y="296.0" class="cx-xtick" text-anchor="middle">4</text>
+<text x="542.0" y="296.0" class="cx-xtick" text-anchor="middle">5</text>
+<text x="586.0" y="296.0" class="cx-xtick" text-anchor="middle">6</text>
+<text x="630.0" y="296.0" class="cx-xtick" text-anchor="middle">7/26</text>
+<line x1="58" y1="154.0" x2="630" y2="154.0" class="cx-ref"/>
+<text x="638" y="158.0" class="cx-reflab">Mốc T6/25 = 100</text>
+<polyline points="58.0,154.0 102.0,184.2 146.0,192.9 190.0,160.9 234.0,183.5 278.0,197.6 322.0,230.6 366.0,258.1 410.0,270.7 454.0,269.5 498.0,258.1 542.0,248.5 586.0,235.0 630.0,264.6" class="cx-mkjp"/>
+<polyline points="58.0,154.0 102.0,200.7 146.0,132.2 190.0,70.5 234.0,104.5 278.0,80.6 322.0,123.6 366.0,123.6 410.0,148.4 454.0,152.7 498.0,177.8 542.0,189.2 586.0,209.0 630.0,222.9" class="cx-mkvn"/>
+<polyline points="58.0,154.0 102.0,76.0 146.0,100.8 190.0,52.7 234.0,82.8 278.0,147.2 322.0,126.3 366.0,194.6 410.0,199.4 454.0,152.8 498.0,182.1 542.0,217.7 586.0,209.7 630.0,219.1" class="cx-mktw"/>
+<polyline points="58.0,154.0 102.0,208.7 146.0,187.0 190.0,175.1 234.0,182.8 278.0,192.0 322.0,232.0 366.0,219.5 410.0,255.9 454.0,195.8 498.0,220.1 542.0,250.4 586.0,234.8 630.0,243.6" class="cx-mkid"/>
+<circle cx="630.0" cy="219.1" r="3.4" class="cx-mktw-dot"/>
+<text x="639.0" y="223.1" class="cx-endlab cx-mktw-lab">TW</text>
+<circle cx="630.0" cy="222.9" r="3.4" class="cx-mkvn-dot"/>
+<text x="639.0" y="238.1" class="cx-endlab cx-mkvn-lab">VN</text>
+<circle cx="630.0" cy="243.6" r="3.4" class="cx-mkid-dot"/>
+<text x="639.0" y="253.1" class="cx-endlab cx-mkid-lab">ID</text>
+<circle cx="630.0" cy="264.6" r="3.4" class="cx-mkjp-dot"/>
+<text x="639.0" y="268.6" class="cx-endlab cx-mkjp-lab">JP</text>
+</svg></div><div class="legend"><span><i style="background:var(--accent)"></i>JP</span><span><i style="background:var(--pos)"></i>VN</span><span><i style="background:var(--neg)"></i>TW</span><span><i style="background:var(--text)"></i>ID</span><span style="color:var(--text-faint)">— màu chỉ để phân biệt thị trường, không mang nghĩa tốt/xấu</span></div><div class="source">Nguồn: Business Metrics · <a class="source-link" href="../../Raw%20Data/Business%20Metrics/">Raw Data/Business Metrics</a> · T6/2025–T7/2026</div></div>
+      <div class="figure reveal">
+    <div class="chart-title">Trên Android, cả organic lẫn paid đều co lại</div>
+    <div class="chart-sub">Lượt cài Android theo tháng, organic vs paid. Paid −7% YoY — không bù như iOS. n = lượt cài thực.</div>
+    <div class="chart-box"><svg viewBox="0 0 780 320" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<line x1="58" y1="278.0" x2="630" y2="278.0" class="cx-grid"/>
+<text x="50" y="282.0" class="cx-ytick" text-anchor="end">0K</text>
+<line x1="58" y1="216.0" x2="630" y2="216.0" class="cx-grid"/>
+<text x="50" y="220.0" class="cx-ytick" text-anchor="end">12K</text>
+<line x1="58" y1="154.0" x2="630" y2="154.0" class="cx-grid"/>
+<text x="50" y="158.0" class="cx-ytick" text-anchor="end">25K</text>
+<line x1="58" y1="92.0" x2="630" y2="92.0" class="cx-grid"/>
+<text x="50" y="96.0" class="cx-ytick" text-anchor="end">38K</text>
+<line x1="58" y1="30.0" x2="630" y2="30.0" class="cx-grid"/>
+<text x="50" y="34.0" class="cx-ytick" text-anchor="end">50K</text>
+<text x="58.0" y="296.0" class="cx-xtick" text-anchor="middle">6/25</text>
+<text x="102.0" y="296.0" class="cx-xtick" text-anchor="middle">7/25</text>
+<text x="146.0" y="296.0" class="cx-xtick" text-anchor="middle">8/25</text>
+<text x="190.0" y="296.0" class="cx-xtick" text-anchor="middle">9/25</text>
+<text x="234.0" y="296.0" class="cx-xtick" text-anchor="middle">10</text>
+<text x="278.0" y="296.0" class="cx-xtick" text-anchor="middle">11</text>
+<text x="322.0" y="296.0" class="cx-xtick" text-anchor="middle">12</text>
+<text x="366.0" y="296.0" class="cx-xtick" text-anchor="middle">1/26</text>
+<text x="410.0" y="296.0" class="cx-xtick" text-anchor="middle">2</text>
+<text x="454.0" y="296.0" class="cx-xtick" text-anchor="middle">3</text>
+<text x="498.0" y="296.0" class="cx-xtick" text-anchor="middle">4</text>
+<text x="542.0" y="296.0" class="cx-xtick" text-anchor="middle">5</text>
+<text x="586.0" y="296.0" class="cx-xtick" text-anchor="middle">6</text>
+<text x="630.0" y="296.0" class="cx-xtick" text-anchor="middle">7/26</text>
+<polyline points="58.0,51.7 102.0,74.5 146.0,76.2 190.0,64.4 234.0,87.9 278.0,132.9 322.0,139.7 366.0,106.4 410.0,154.3 454.0,159.9 498.0,137.2 542.0,124.7 586.0,112.2 630.0,124.9" class="cx-line-focus"/>
+<polyline points="58.0,47.1 102.0,61.2 146.0,97.7 190.0,91.7 234.0,93.7 278.0,106.6 322.0,142.8 366.0,111.7 410.0,100.4 454.0,98.6 498.0,118.9 542.0,128.1 586.0,99.5 630.0,76.4" class="cx-line-mute"/>
+<circle cx="630.0" cy="76.4" r="3.4" class="cx-line-mute-dot"/>
+<text x="639.0" y="80.4" class="cx-endlab cx-line-mute-lab">Paid</text>
+<circle cx="630.0" cy="124.9" r="3.4" class="cx-line-focus-dot"/>
+<text x="639.0" y="128.9" class="cx-endlab cx-line-focus-lab">Organic</text>
+</svg></div><div class="legend"><span><i style="background:var(--accent)"></i>Organic</span><span><i style="background:var(--text-soft)"></i>Paid</span></div><div class="source">Nguồn: Business Metrics · <a class="source-link" href="../../Raw%20Data/Business%20Metrics/">Raw Data/Business Metrics</a> · T6/2025–T7/2026</div></div>
+    </div>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em">—</span><h2 class="chapter-title">Vấn đề chính &amp; định hướng từng thị trường</h2></div>
+    <p class="chapter-lead">Định hướng dưới đây áp dụng chung cho cả iOS và Android — điểm khác nhau chỉ ở độ lớn chỉ số. Cả bốn thị trường đều nằm trong nhóm ưu tiên hành động của Dự án Retention.</p>
+  </div>
+  <div class="mcards reveal">
+    <div class="mcard">
+      <div class="top"><span class="n">JP</span><span class="pill mature">Mature · #2</span></div>
+      <div class="row"><div class="rl">Vấn đề chính</div><div class="rv">Doanh thu báo cáo giảm mạnh nhưng gần như <b>toàn bộ là Admob (Product cắt)</b> — ex-Admob gần đi ngang (≈0%). Vấn đề thật: <b>lượt cài organic bào mòn</b> — cầu tìm kiếm category co lại (thứ hạng store của Mazii vẫn giữ). CR &amp; ARPPU vẫn giữ.</div></div>
+      <div class="row"><div class="rl">Định hướng (chung 2 nền tảng)</div><div class="rv">Tối ưu hiệu suất; giành thêm nhóm từ khoá nhu cầu/ngách (cầu còn tăng, Mazii under-index). Nếu đổi đơn vị đo sang <b>tiền/người hoạt động</b> → kèm guardrail giữ mẫu số (số active không giảm) để tránh game bằng thu hẹp tệp.</div></div>
+      <div class="row"><div class="rl">Retention</div><div class="rv"><span class="tagrp">Ưu tiên hành động</span></div></div>
+    </div>
+    <div class="mcard">
+      <div class="top"><span class="n">VN</span><span class="pill mature">Dominant #1</span></div>
+      <div class="row"><div class="rl">Vấn đề chính</div><div class="rv">Dẫn đầu (~50% share); báo cáo đối thủ xác nhận <b>VN giữ tốt nhất</b> (Mazii #1 doanh thu nhóm cả 2 nền tảng, cả nhóm giảm nhưng Mazii đỡ hơn). Me/Re thấp. Điểm yếu: <b>tiền trên mỗi người dùng thấp</b> dù tệp lớn nhất.</div></div>
+      <div class="row"><div class="rl">Định hướng (chung 2 nền tảng)</div><div class="rv">Phòng thủ + <b>monetization</b> (đẩy ARPPU); amplify brand love + community.</div></div>
+      <div class="row"><div class="rl">Retention</div><div class="rv"><span class="tagrp">Ưu tiên hành động</span></div></div>
+    </div>
+    <div class="mcard">
+      <div class="top"><span class="n">TW</span><span class="pill growth">Growth</span></div>
+      <div class="row"><div class="rl">Vấn đề chính</div><div class="rv">Mất lượt tải mạnh nhất và <b>"mất một mình"</b> (Migii +60%, HeyJapan +13% cùng ô tăng) → vấn đề riêng Mazii. Chi tiết ở tab Thị trường.</div></div>
+      <div class="row"><div class="rl">Định hướng (chung 2 nền tảng)</div><div class="rv"><b>Tối ưu CPI + giữ lượng user.</b> Ưu tiên 2026 không đặt mở kênh thanh toán.</div></div>
+      <div class="row"><div class="rl">Retention</div><div class="rv"><span class="tagrp">Ưu tiên hành động</span></div></div>
+    </div>
+    <div class="mcard">
+      <div class="top"><span class="n">ID</span><span class="pill growth">Growth</span></div>
+      <div class="row"><div class="rl">Vấn đề chính</div><div class="rv">Volume cài lớn nhất nhưng <b>CR thấp nhất</b>, purchase CR <b>giảm thật YoY</b> (iOS −45%, Android −30%). Nguyên nhân chính: <b>2 đợt tăng giá năm nay</b> (~30% mọi gói — T10–11/2025 + T2/2026) làm hụt số đơn; ARPPU tăng theo giá nhưng người mua giảm. Đối thủ Bunpo tăng mạnh (+333% tải iOS, #1 doanh thu ID).</div></div>
+      <div class="row"><div class="rl">Định hướng (chung 2 nền tảng)</div><div class="rv"><b>Fix CR + tăng ARPPU.</b> Giá đã tăng ~30% năm nay → CR giảm; phục hồi bằng bậc giá / gói / win-back thay vì tăng tiếp (thị trường Growth nhạy giá, đối thủ feature-parity → rủi ro mất TAM).</div></div>
+      <div class="row"><div class="rl">Retention</div><div class="rv"><span class="tagrp">Ưu tiên hành động</span></div></div>
+    </div>
+  </div>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">04</span><span class="chapter-em">—</span><h2 class="chapter-title">Cần kiểm chứng trước khi kết luận nhân quả</h2></div>
+    <p class="chapter-lead">Chẩn đoán sơ bộ. Trước khi chốt nhân quả và dồn nguồn lực, phải loại các yếu tố gây nhiễu dưới đây.</p>
+  </div>
+  <div class="prose">
+    <ul>
+      <li><b>Định vị "siêu app" overclaim (T7/2025–T6/2026) — ứng viên hàng đầu:</b> team đổi định vị sang "siêu ứng dụng học tiếng Nhật" đúng đầu cửa sổ suy giảm; truyền thông hứa "toàn diện" nhưng Product chưa đáp ứng kịp → overclaim, nhiều khả năng kéo In-App/retention xuống (đã quay về trục từ điển từ T7/2026). Cần đối chiếu đà In-App trước/sau các mốc đổi định vị.</li>
+      <li><b>Organic bào mòn — đã kiểm keyword, chủ yếu do CẦU co lại:</b> lượng tìm (Google Keyword Planner) nhóm core giảm YoY (VN −36%, JP −6÷18%, TW −16÷18%, ID ~−20%; riêng "mazii" ở VN −15÷18%). <b>Thứ hạng store của Mazii KHÔNG xấu đi</b> — giữ hoặc tốt lên ở mọi tầng, số từ khoá lọt top-10 tăng → không bị đối thủ đẩy khỏi từ khoá. Chi tiết + white-space: tab Thị trường.</li>
+      <li><b>Đổi category store (18/03 Android · 27/03 iOS) — đã đo:</b> báo cáo đối thủ cho thấy đổi Education → Books&amp;Reference <b>giúp lượt tải ở JP (+86ppt vs nhóm) nhưng hại ở TW (−33ppt) và ID (−49ppt)</b> — factor cần tách khi đọc lượt tải TW/ID.</li>
+      <li><b>Retention gộp (Simpson):</b> nếu paid retain kém hơn organic, tỷ trọng paid tăng → retention <i>gộp</i> tụt dù retention <i>từng nguồn</i> ổn → retention là hệ quả downstream, không phải nguyên nhân độc lập. Cần tách retention theo nguồn cài (xem tab Sản phẩm).</li>
+    </ul>
+  </div>
+
+  <div class="callout reveal">
+    <div class="ic">CAVEAT</div>
+    <div class="tx"><b>Admob (~28% doanh thu)</b> do Product chủ động giảm hiển thị từ T8–9/2025 → ngoài tầm MKT, chỉ báo cáo + route Product. <b>Web</b> chưa đưa vào bảng nền tảng (là nguồn Re riêng — sẽ bổ sung). ME = chi phí ads, chưa gồm lương/booking/branding; số CAC ở tab Sản phẩm đo mobile gộp, khác scope ME/Re ở đây. VND quy đổi.</div>
+  </div>
+</section>
+
+<!-- ============ TAB Thị trường ============ -->
+<section class="panel" id="tc" role="tabpanel">
+  <div class="headword"><span class="kj">市場</span><span class="en">Tab · Thị trường &amp; cạnh tranh</span></div>
+  <h2 class="hero-h">Thị trường đi ngang, Mazii mất share.</h2>
+  <p class="hero-lead">Thị trường app tiếng Nhật 4 nước (Sensor Tower, đã bỏ Duolingo/LingoDeer) <b>gần đi ngang về lượt tải (-2.2% YoY)</b> và <b>nhỉnh lên về doanh thu (+5.1% YoY)</b> — trong khi Mazii giảm ở hầu hết ô. Nghĩa là <b>Mazii đang mất thị phần trong một thị trường không co lại</b>, không phải thị trường sập kéo theo.</p>
+
+  <div class="figure reveal">
+    <div class="chart-title">Thị trường app tiếng Nhật không co — Mazii giảm là mất share, không phải cầu sập</div>
+    <div class="chart-sub">Tổng lượt tải &amp; doanh thu thị trường app tiếng Nhật 4 nước (JP·VN·TW·ID), chỉ số hoá về T7/2024 = 100, 25 tháng. Nguồn Sensor Tower, đã bỏ Duolingo/LingoDeer (app ngôn ngữ tổng quát, chiếm ~88% lượt tải &amp; ~98% doanh thu nhóm → át tín hiệu). So loại mùa vụ (12 tháng vs 12 tháng trước): lượt tải <b>-2.2%</b>, doanh thu <b>+5.1%</b>.</div>
+    <div class="chart-box"><svg viewBox="0 0 820 300" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<line x1="52" y1="258.0" x2="670" y2="258.0" class="cx-grid"/>
+<text x="44" y="262.0" class="cx-ytick" text-anchor="end">60</text>
+<line x1="52" y1="200.5" x2="670" y2="200.5" class="cx-grid"/>
+<text x="44" y="204.5" class="cx-ytick" text-anchor="end">80</text>
+<line x1="52" y1="143.0" x2="670" y2="143.0" class="cx-grid"/>
+<text x="44" y="147.0" class="cx-ytick" text-anchor="end">100</text>
+<line x1="52" y1="85.5" x2="670" y2="85.5" class="cx-grid"/>
+<text x="44" y="89.5" class="cx-ytick" text-anchor="end">120</text>
+<line x1="52" y1="28.0" x2="670" y2="28.0" class="cx-grid"/>
+<text x="44" y="32.0" class="cx-ytick" text-anchor="end">140</text>
+<text x="52.0" y="276.0" class="cx-xtick" text-anchor="middle">T7/24</text>
+<text x="77.8" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="103.5" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="129.2" y="276.0" class="cx-xtick" text-anchor="middle">T10/24</text>
+<text x="155.0" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="180.8" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="206.5" y="276.0" class="cx-xtick" text-anchor="middle">T1/25</text>
+<text x="232.2" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="258.0" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="283.8" y="276.0" class="cx-xtick" text-anchor="middle">T4/25</text>
+<text x="309.5" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="335.2" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="361.0" y="276.0" class="cx-xtick" text-anchor="middle">T7/25</text>
+<text x="386.8" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="412.5" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="438.2" y="276.0" class="cx-xtick" text-anchor="middle">T10/25</text>
+<text x="464.0" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="489.8" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="515.5" y="276.0" class="cx-xtick" text-anchor="middle">T1/26</text>
+<text x="541.2" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="567.0" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="592.8" y="276.0" class="cx-xtick" text-anchor="middle">T4/26</text>
+<text x="618.5" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="644.2" y="276.0" class="cx-xtick" text-anchor="middle"></text>
+<text x="670.0" y="276.0" class="cx-xtick" text-anchor="middle">T7/26</text>
+<line x1="52" y1="143.0" x2="670" y2="143.0" class="cx-ref"/>
+<text x="678" y="147.0" class="cx-reflab">Mốc T7/24 = 100</text>
+<polyline points="52.0,143.0 77.8,165.7 103.5,177.1 129.2,178.3 155.0,203.0 180.8,226.8 206.5,200.9 232.2,195.8 258.0,148.5 283.8,158.8 309.5,127.9 335.2,146.7 361.0,186.9 386.8,230.0 412.5,181.9 438.2,194.2 464.0,200.8 489.8,220.6 515.5,137.5 541.2,160.7 567.0,199.2 592.8,185.0 618.5,191.3 644.2,138.3 670.0,144.6" class="cx-line-focus"/>
+<polyline points="52.0,143.0 77.8,108.4 103.5,42.1 129.2,33.7 155.0,130.5 180.8,196.7 206.5,137.5 232.2,91.8 258.0,68.1 283.8,93.7 309.5,83.2 335.2,65.0 361.0,94.0 386.8,105.2 412.5,69.7 438.2,62.6 464.0,73.3 489.8,83.6 515.5,65.1 541.2,85.3 567.0,94.8 592.8,81.0 618.5,118.3 644.2,36.8 670.0,65.4" class="cx-mkvn"/>
+<circle cx="670.0" cy="65.4" r="3.4" class="cx-mkvn-dot"/>
+<text x="679.0" y="69.4" class="cx-endlab cx-mkvn-lab">Doanh thu</text>
+<circle cx="670.0" cy="144.6" r="3.4" class="cx-line-focus-dot"/>
+<text x="679.0" y="148.6" class="cx-endlab cx-line-focus-lab">Lượt tải</text>
+</svg></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Lượt tải</span><span><i style="background:var(--pos)"></i>Doanh thu</span></div>
+    <div class="source">Nguồn: Sensor Tower · thị trường app tiếng Nhật 4 nước · T7/2024–T7/2026</div>
+  </div>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em">—</span><h2 class="chapter-title">Vị thế Mazii theo ô thị trường × nền tảng</h2></div>
+    <p class="chapter-lead">Hạng và % tính trong <b>nhóm 14 app đã lọc</b> (không phải thị phần toàn thị trường). YoY trên lượt tải trung bình mỗi ngày.</p>
+  </div>
+  <div class="tbl-wrap reveal">
+    <table class="data">
+      <thead><tr><th>Ô</th><th>YoY tải</th><th>% nhóm</th><th>Hạng tải</th><th>Hạng doanh thu</th><th>Đối thủ đi ngược / dẫn đầu</th></tr></thead>
+      <tbody>
+        <tr><td>JP · iOS</td><td class="pos">+15,1%</td><td>18,8%</td><td>2/14</td><td>3</td><td style="text-align:left;font-family:var(--font-sans)">Migii +46,9% · MOJi giữ #1 tiền</td></tr>
+        <tr><td>JP · Android</td><td class="neg">−37,4%</td><td>24,1%</td><td>1/15</td><td>2</td><td style="text-align:left;font-family:var(--font-sans)">Vỡ ở T12/2025 (463→187/ngày) · Todaii +20,5%</td></tr>
+        <tr><td>VN · iOS</td><td class="neg">−18,2%</td><td>40,6%</td><td>1/14</td><td>1</td><td style="text-align:left;font-family:var(--font-sans)">Cả nhóm giảm hơn: HeyJapan −39,9%</td></tr>
+        <tr><td>VN · Android</td><td class="neg">−26,5%</td><td>24,6%</td><td>2/15</td><td>1</td><td style="text-align:left;font-family:var(--font-sans)">HeyJapan −51,5% · Mazii +20,3% nửa cuối</td></tr>
+        <tr><td>TW · iOS</td><td class="neg">−59,7%</td><td>20,0%</td><td>1/14</td><td>4</td><td style="text-align:left;font-family:var(--font-sans)">Migii +60,2% · HeyJapan −4,2%</td></tr>
+        <tr><td>TW · Android</td><td class="neg">−51,8%</td><td>16,0%</td><td>2/15</td><td>3</td><td style="text-align:left;font-family:var(--font-sans)">HeyJapan +13,1% (giữ #1 tiền)</td></tr>
+        <tr><td>ID · iOS</td><td class="neg">−20,5%</td><td>19,8%</td><td>3/14</td><td>4</td><td style="text-align:left;font-family:var(--font-sans)">Bunpo +332,8% (giữ #1 tiền)</td></tr>
+        <tr><td>ID · Android</td><td class="neg">−33,3%</td><td>20,7%</td><td>3/15</td><td>2</td><td style="text-align:left;font-family:var(--font-sans)">Bunpo +141,1% (giữ #1 tiền)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">Nhóm đo phần lớn là <b>4 app cùng nhà eUp</b> (Mazii/Migii/Todaii/HeyJapan chiếm 49,6–83,9% lượt tải nhóm) → nhiều "cạnh tranh" là các app eUp giành nhau, quyết ở tầng công ty. VN là ô Mazii giữ tốt nhất: đứng #1 doanh thu nhóm cả 2 nền tảng, cả nhóm giảm nhưng Mazii đỡ hơn.</p>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em">—</span><h2 class="chapter-title">Đổi danh mục store — tác động đo được</h2></div>
+    <p class="chapter-lead">Mazii tự đổi danh mục giữa kỳ (Android 18/03, Education → Books &amp; Reference; iOS 27/03, 6017 → 6006). Lượt tải sau đổi, so nhóm đối chứng cùng ô (ppt):</p>
+  </div>
+  <div class="tbl-wrap reveal">
+    <table class="data compact">
+      <thead><tr><th>Ô</th><th>iOS (vs nhóm đối chứng)</th><th>Android (vs nhóm đối chứng)</th></tr></thead>
+      <tbody>
+        <tr><td>JP</td><td class="pos">+85,8 ppt</td><td class="neg">−36,4 ppt</td></tr>
+        <tr><td>VN</td><td class="pos">+22,2 ppt</td><td class="pos">+36,5 ppt</td></tr>
+        <tr><td>TW</td><td class="neg">−33,0 ppt</td><td class="neg">−13,5 ppt</td></tr>
+        <tr><td>ID</td><td class="neg">−48,6 ppt</td><td class="pos">+51,8 ppt</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="tnote">Tác động lệch theo ô: giúp VN (cả 2) và JP-iOS; hại TW (cả 2), JP-Android, ID-iOS. Đây là số đo, không phải kết luận nhân quả đơn lẻ — còn trộn các yếu tố khác trong cùng cửa sổ.</p>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em">—</span><h2 class="chapter-title">Keyword — organic hụt chủ yếu do cầu, không do mất hạng</h2></div>
+    <p class="chapter-lead">Kiểm chuỗi thứ hạng (AppTweak 2025 vs 2026) + lượng tìm (Google Keyword Planner) theo tầng brand / core / ngách.</p>
+  </div>
+  <div class="tbl-wrap reveal">
+    <table class="data">
+      <thead><tr><th>TT</th><th>Cầu tìm core YoY</th><th>Hạng Mazii (mọi tầng)</th><th>KW nhu cầu top-10 (2025→2026)</th><th>Cầu nhóm ngách</th></tr></thead>
+      <tbody>
+        <tr><td>VN</td><td class="neg">−36%</td><td>giữ / tốt lên</td><td>26 → 52</td><td class="pos">+8%</td></tr>
+        <tr><td>JP</td><td class="neg">−6÷18%</td><td>tốt lên</td><td>15 → 63</td><td>~phẳng</td></tr>
+        <tr><td>TW</td><td class="neg">−16÷18%</td><td>tốt lên</td><td>4 → 10</td><td>giữ</td></tr>
+        <tr><td>ID</td><td class="neg">~−20%</td><td>giữ / tốt lên</td><td>4 → 12</td><td class="neg">~−20%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <ul>
+      <li><b>Thứ hạng store của Mazii KHÔNG xấu đi ở bất kỳ thị trường/tầng nào</b> — hạng trung vị giữ hoặc tốt lên, số từ khoá lọt top-10 tăng ở mọi tầng. → Cơ chế "đối thủ đẩy Mazii khỏi từ khoá" không được data ủng hộ.</li>
+      <li><b>Organic hụt chủ yếu do cầu tìm kiếm co lại:</b> lượng tìm nhóm core giảm YoY ở cả 4 thị trường (VN −36%: <span class="mono">dịch tiếng nhật −45%, học tiếng nhật −33%</span>); ngay từ khoá thương hiệu <span class="mono">"mazii"</span> ở VN cũng −15÷18%. Ít người tìm hơn → ít install organic hơn dù hạng giữ.</li>
+      <li><b>Từ khoá ngách = cơ hội (white-space), không phải chỗ mất:</b> cầu nhóm ngách còn tăng/giữ (VN +8%, JP ~phẳng) nhưng Mazii under-index (hạng ngách ~4–17 vs brand/core ~1). Đây là cửa để giành thêm organic, khớp hướng định vị "từ điển + sang Nhật làm việc".</li>
+      <li><b>Rủi ro cấu trúc — phụ thuộc brand:</b> install organic của Mazii phần lớn từ người đã biết brand (48–83% tuỳ ô), mà chính cầu tìm brand cũng đang mềm đi. Giảm phụ thuộc brand = phải chiếm nhóm nhu cầu/ngách.</li>
+    </ul>
+  </div>
+  <p class="tnote">Caveat: cửa sổ 2025 (snapshot) ≠ 2026 (6 tháng) nên % lượt-tải-quy-cho-từ-khoá tuyệt đối không so xuyên năm được; kết luận dựa vào <b>thứ hạng</b> (độc lập cửa sổ) + <b>lượng tìm GKP</b> + <b>share nội kỳ</b>. Lượng tìm GKP đọc theo xu hướng (dải bucket), không đọc số lẻ. Nguồn: kw Ranking + kw Volume (AppTweak / GKP).</p>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">04</span><span class="chapter-em">—</span><h2 class="chapter-title">Mất share vào ai — ngách × đối thủ × từ khoá</h2></div>
+    <p class="chapter-lead">Mazii mạnh ở <b>brand</b> và từ khoá từ-điển dài/ghép, nhưng <b>ngoài top-10 ở các cửa nhu cầu một tầng</b> — nơi app chuyên một ngách giữ hạng 1–3 và đang tăng trưởng. Đây là các ngách đó (từ báo cáo đối thủ §4.5–4.6).</p>
+  </div>
+  <div class="tbl-wrap reveal">
+    <table class="data">
+      <thead><tr><th>Ngách</th><th>Đối thủ đang lên (đà YoY)</th><th>Từ khoá Mazii yếu / vắng top-10</th><th>eUp?</th></tr></thead>
+      <tbody>
+        <tr><td>Ngữ pháp</td><td><b>Bunpo</b> +333% iOS ID · #1 doanh thu ID</td><td style="text-align:left;font-family:var(--font-sans)">ngách 文法 — Mazii chưa có sản phẩm ngữ pháp riêng</td><td class="neg">Ngoài</td></tr>
+        <tr><td>Kana (hiragana/katakana)</td><td><b>Hirakana</b> +64% iOS ID</td><td style="text-align:left;font-family:var(--font-sans)"><span class="mono">hiragana · kana · hiragana katakana · bảng chữ cái</span> (VN·ID: Mazii vắng)</td><td class="neg">Ngoài</td></tr>
+        <tr><td>Hán tự (kanji)</td><td><b>Japanese Kanji Study</b> #1–3</td><td style="text-align:left;font-family:var(--font-sans)"><span class="mono">kanji · 漢字</span> (JP #1 · VN #2 · ID #3; Mazii xếp dưới)</td><td class="neg">Ngoài</td></tr>
+        <tr><td>Luyện thi JLPT</td><td><b>Migii JLPT</b> +60% iOS TW · +47% iOS JP</td><td style="text-align:left;font-family:var(--font-sans)"><span class="mono">jlpt · jlpt test · n5 n1</span> (Mazii vắng top-10)</td><td>eUp</td></tr>
+        <tr><td>Học nhập môn / bản ngữ</td><td><b>HeyJapan</b> +13% Adr TW</td><td style="text-align:left;font-family:var(--font-sans)"><span class="mono">日文學習 · 日文</span> (TW #1–2) · <span class="mono">belajar bahasa jepang</span> (ID #1) · <span class="mono">học tiếng nhật</span> (VN #1)</td><td>eUp</td></tr>
+        <tr><td>Đọc báo / tin</td><td><b>Todaii</b> +20% Adr JP</td><td style="text-align:left;font-family:var(--font-sans)"><span class="mono">日本語 · 學日文</span> (Todaii #2–3)</td><td>eUp</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout reveal">
+    <div class="ic">CHỐT LẠI</div>
+    <div class="tx"><b>Cơ chế mất share:</b> install Mazii 48–83% đến từ người gõ thẳng tên <b>"mazii"</b>; đối thủ ngách như HeyJapan hút <b>96–99%</b> từ từ khoá <b>nhu cầu</b>. Cửa nhu cầu (kana · kanji · ngữ pháp · JLPT · nhập môn) do đối thủ giữ hạng 1–3 → khi cầu tìm brand mềm đi, Mazii <b>không có cửa nhu cầu để bù</b>, mất phần vào các ngách này.<br><br><b>Đe doạ THẬT nằm ở đâu:</b> 3/6 ngách (Migii · HeyJapan · Todaii) là <b>app cùng nhà eUp</b> → phần lớn "mất share" đo được là <b>dịch chuyển nội bộ eUp</b> (quyết ở tầng công ty). Đe doạ NGOÀI eUp thực sự = <b>Bunpo (ngữ pháp) · Hirakana (kana) · Japanese Kanji Study (kanji)</b> — đúng 3 ngách Mazii chưa có sản phẩm chuyên.</div>
+  </div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="panel" id="t3" role="tabpanel">
+  <div class="headword"><span class="kj">ブランド</span><span class="en">Tab 03 · Định vị &amp; truyền thông</span></div>
+  <h2 class="hero-h">Định vị đã đổi vài lần — hiện quay về trục "từ điển" và target người sang Nhật làm việc.</h2>
+  <p class="hero-lead"><b>Hiện tại (từ T7/2026):</b> quay về trục <b>từ điển / core feature</b> sau giai đoạn thử "siêu app", và dịch target sang <b>người sang Nhật làm việc</b> — "Mazii giúp cuộc sống tại Nhật dễ dàng hơn". Định vị quốc tế: "Super Japanese Dictionary"; VN: "Bạn đồng hành tiếng Nhật".</p>
+
+  <div class="callout reveal">
+    <div class="ic">CHIẾN DỊCH ĐANG CHẠY</div>
+    <div class="tx"><b>"Sống tốt ở Nhật" (Hòa tan Nhật Bản)</b> · 21/07–21/08/2026 · VN / JP / EN. Big idea: Mazii không hứa giúp bạn thành công hay đổi đời ở Nhật, mà giúp <b>sống dễ dàng hơn</b> qua các tình huống thực tế trong đời sống &amp; công việc. Key message: <b>"Sống tốt ở Nhật từ những ngày đầu" / "Easy start in Japan with Mazii"</b>. Đây là hiện thân cụ thể của trục định vị mới — chuyển target từ "người học tiếng Nhật nói chung" sang <b>người lao động đang sống &amp; làm việc tại Nhật</b>.</div>
+  </div>
+  <div class="mcards reveal">
+    <div class="mcard">
+      <div class="top"><span class="n">Segment A</span><span class="pill">Người Việt tại Nhật</span></div>
+      <div class="row"><div class="rl">Chân dung</div><div class="rv">Lao động <b>SSW / TITP</b> (kỹ năng đặc định / thực tập sinh kỹ năng), 18–35, đang làm việc tại Nhật. Động lực: thu nhập &amp; gia đình; tiếng Nhật là công cụ thiết yếu trong công việc.</div></div>
+      <div class="row"><div class="rl">Pain point</div><div class="rv">Không đọc được biển báo / quy trình / tài liệu an toàn tại xưởng → rủi ro sai quy trình; khó giao tiếp với quản lý.</div></div>
+    </div>
+    <div class="mcard">
+      <div class="top"><span class="n">Segment B</span><span class="pill">LĐ nước ngoài tại Nhật</span></div>
+      <div class="row"><div class="rl">Chân dung</div><div class="rv">Lao động Philippines / Nepal / Indonesia / Myanmar, 18–35, diện SSW/TITP. Động lực: thu nhập cao hơn nhiều so với quê nhà.</div></div>
+      <div class="row"><div class="rl">Pain point</div><div class="rv">Rào cản ngôn ngữ với tài liệu an toàn / hợp đồng; hòa nhập môi trường làm việc Nhật.</div></div>
+    </div>
+  </div>
+  <p class="prose">Tính năng Mazii neo vào nhu cầu này: <b>OCR camera</b> (chụp biển hiệu / quy trình → dịch ngay), <b>từ vựng chuyên ngành thực tế</b> (nhà máy, an toàn lao động), <b>Luyện nói AI</b>, <b>tra offline</b> (dùng ở xưởng không mạng), <b>In-App Community</b> (kết nối cộng đồng đồng hương tại Nhật).</p>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em">—</span><h2 class="chapter-title">Lịch sử định vị — vì sao về lại từ điển</h2></div>
+    <p class="chapter-lead">Ba giai đoạn. Mốc đổi sang "siêu app" (T7/2025) trùng đầu cửa sổ suy giảm In-App — overclaim là bài học chính.</p>
+  </div>
+  <div class="tl reveal">
+    <div class="tlrow"><div><div class="ph">Trước T7/2025</div><div class="pd">Từ điển</div></div><div class="pt"><b>"Từ điển tiếng Nhật tốt nhất".</b> Mazii đã dominate mảng từ điển ở các thị trường chính.</div></div>
+    <div class="tlrow"><div><div class="ph">T7/2025 – T6/2026</div><div class="pd">Siêu app</div></div><div class="pt"><b>Đổi sang "Siêu ứng dụng học tiếng Nhật"</b> để scale (vì từ điển đã tới hạn). Nhưng In-App có dấu hiệu xấu: Marketing truyền thông "toàn diện" trong khi <b>Product chưa đáp ứng kịp</b> → thông điệp <b>overclaim</b>.</div></div>
+    <div class="tlrow milestone"><div><div class="ph">Từ T7/2026</div><div class="pd">Về lại từ điển</div></div><div class="pt"><b>Quay về trục từ điển (core feature)</b> + đổi target từ "người học tiếng Nhật nói chung" → <b>người sang Nhật làm việc</b> ("Mazii giúp cuộc sống tại Nhật dễ dàng hơn").</div></div>
+  </div>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em">—</span><h2 class="chapter-title">Thông điệp lõi theo thị trường</h2></div>
+    <p class="chapter-lead">Cùng một sản phẩm, thông điệp điều chỉnh theo audience và giai đoạn thị trường — nhưng luôn neo vào "từ điển / một app đủ dùng".</p>
+  </div>
+  <div class="mcards reveal">
+    <div class="mcard"><div class="top"><span class="n">VN</span><span class="pill mature">Dominant</span></div>
+      <div class="row"><div class="rl">Định vị</div><div class="rv"><b>"Bạn đồng hành tiếng Nhật"</b> — đã dominate chức năng + có định vị cảm xúc. Không cần reposition.</div></div>
+      <div class="row"><div class="rl">Hướng truyền thông</div><div class="rv">Amplify brand love; shift nội dung In-App Community bổ sung "Learn Japanese"; FB community dẫn traffic về In-App; partnership chỉ nhận inbound.</div></div>
+    </div>
+    <div class="mcard"><div class="top"><span class="n">JP</span><span class="pill mature">Contender</span></div>
+      <div class="row"><div class="rl">Thông điệp lõi</div><div class="rv">"Để cuộc sống tại Nhật không còn khó" · <span class="jp">辞書だけじゃない、日本語のすべてがここに</span></div></div>
+      <div class="row"><div class="rl">Hướng truyền thông</div><div class="rv">Dựng lại organic search + ASO; từ điển làm lõi, JLPT theo mùa ôn thi.</div></div>
+    </div>
+    <div class="mcard"><div class="top"><span class="n">TW</span><span class="pill growth">Growth</span></div>
+      <div class="row"><div class="rl">Thông điệp lõi</div><div class="rv"><span class="jp">查字典、背單字、練考試，學日文一個APP就夠</span> (tra từ · học từ · luyện thi — một app đủ dùng).</div></div>
+      <div class="row"><div class="rl">Hướng truyền thông</div><div class="rv">Nhấn "một app đủ dùng"; mở rộng nhận biết ở giai đoạn tăng trưởng.</div></div>
+    </div>
+    <div class="mcard"><div class="top"><span class="n">ID</span><span class="pill growth">Growth</span></div>
+      <div class="row"><div class="rl">Thông điệp lõi</div><div class="rv"><i>Serius mau ke Jepang? Latihan JLPT dan kamus lengkap, satu aplikasi</i> (nghiêm túc sang Nhật? luyện JLPT + từ điển đầy đủ, một app).</div></div>
+      <div class="row"><div class="rl">Hướng truyền thông</div><div class="rv">Neo vào ý định "sang Nhật" + JLPT; chờ fix CR/pricing trước khi đẩy mạnh.</div></div>
+    </div>
+  </div>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em">—</span><h2 class="chapter-title">Kênh &amp; mùa vụ</h2></div>
+  </div>
+  <div class="prose">
+    <ul>
+      <li><b>Social Page Mazii VN</b> — mục tiêu: 60% Brand Awareness / 25% Engagement / 10% Campaign / 5% Sale. Hiện trạng: Awareness làm tốt, <b>Engagement đang thiếu hụt</b> so với mục tiêu.</li>
+      <li><b>Mùa vụ</b> — cầu tải dồn vào <b>mùa ôn thi</b>, không phải tháng thi JLPT (T7, T12 thực tế là vùng đáy). Lịch đẩy nên bám mùa ôn theo từng thị trường.</li>
+      <li><b>Chiến dịch đang chạy</b> — campaign JLPT tháng 7/2026 (chủ đề "người trong cộng đồng"), cùng hoạt động booking KOL/KOC.</li>
+    </ul>
+  </div>
+
+  <div class="callout reveal">
+    <div class="ic">TỪ BÁO CÁO ĐỐI THỦ</div>
+    <div class="tx"><b>Khoảng trống từ khoá nhu cầu:</b> Mazii giữ chắc thương hiệu + từ dài/ghép và <b>không tụt hạng</b>, nhưng <b>under-index ở nhóm nhu cầu một tầng</b> (kanji · hiragana · jlpt · 日文 · bahasa jepang) — nơi cầu còn lớn và app chuyên một nhánh (Hirakana, Migii, Todaii) giữ hạng 1–3. Organic hụt chủ yếu do <b>cầu category co lại</b>, cộng phụ thuộc brand (48–83% install từ người đã biết brand) trong khi cầu tìm brand cũng mềm đi. → Định vị "từ điển + sang Nhật làm việc" cần đi kèm <b>chiếm nhóm nhu cầu/ngách</b> trên store (ASO/CPP), giảm phụ thuộc brand. Chi tiết: tab Thị trường &amp; <a class="source-link" href="../Competitors/global/2026/08/global_competitors_all_20260815_analysis-apptweak-14doithu_2025-08_2026-07.md">báo cáo đối thủ 15/08</a>.</div>
+  </div>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section class="panel" id="t4" role="tabpanel">
+  <div class="headword"><span class="kj">製品</span><span class="en">Tab 04 · Sản phẩm</span></div>
+  <h2 class="hero-h">Vấn đề sản phẩm lớn nhất hiện tại: giữ chân người dùng đang rơi.</h2>
+  <p class="hero-lead">Retention D7 (mobile) giảm từ <b>11,46% (TB 2025) xuống 8,05% (T7/2026)</b>. Một dự án liên phòng ban đang chạy để xử lý. <b>Lưu ý đọc số:</b> mức −29,8% so 1 tháng đáy mùa vụ (T7) với trung bình cả năm 2025 nên bị phóng đại; và <b>nguyên nhân retention rơi vẫn là giả thuyết</b> (Phase 1 mới chẩn đoán) — không nên đọc như đã chốt.</p>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">01</span><span class="chapter-em">—</span><h2 class="chapter-title">Chiến lược &amp; cập nhật gần đây</h2></div>
+  </div>
+  <div class="prose">
+    <p><b>Chiến lược sản phẩm:</b> xây hệ sinh thái tiếng Nhật, ưu tiên tăng doanh thu; giữ <b>từ điển</b> làm tính năng lõi, mở rộng học từ vựng/SRS và tầng AI.</p>
+    <ul>
+      <li><b>T4/2026 — Nâng cấp học từ vựng:</b> Personalized Notebook + SRS + Flashcard, một trong các bản ra tính năng lớn nhất năm.</li>
+      <li><b>26/03/2026 — Đổi category iOS:</b> từ Education + Productivity → <b>Reference + Education</b>.</li>
+      <li><b>T8–9/2025 — Giảm tần suất quảng cáo</b> (toàn cầu): <b>chiến lược ứng phó retention giảm</b> (ads hại trải nghiệm) — đánh đổi Admob ngắn hạn để giữ chân user. Dự án Retention sinh ra cùng logic này.</li>
+      <li><b>T7/2026 — Định vị quay về trục từ điển</b> (rời "siêu app" giai đoạn T7/2025–T6/2026 do overclaim) — xem tab Định vị &amp; truyền thông.</li>
+      <li><b>Tăng giá ID ~30% (đã triển khai)</b> — 2 đợt: T10–11/2025 + T2/2026, mọi gói. ARPPU tăng nhưng số đơn hụt → purchase CR giảm; ưu tiên hiện tại là phục hồi CR.</li>
+    </ul>
+    <p style="margin-top:22px"><b>Đang triển khai / mới nhất</b> <span style="color:var(--text-faint);font-size:13px">(tài liệu Product nội bộ, cập nhật 12–14/08/2026)</span>:</p>
+    <ul>
+      <li><b>Chuyển toàn bộ AI sang "ví token/ngày" (pure metering) — quyết định 17/07, đang rollout:</b> mở hết tính năng AI cho <b>mọi user kể cả Free</b>, chỉ giới hạn bằng <b>hạn mức token/ngày</b>; mua gói = tăng token/ngày (bỏ khóa AI theo gói). Giữ 2 ngoại lệ khóa gói: Giọng/TTS + nội dung hội thoại chủ đề. → <b>Thay đổi lớn về mô hình monetization AI + paywall</b>; chưa rollout 100% (chờ owner duyệt).</li>
+      <li><b>Đưa "kinh tế AI" vào KPI:</b> activation AI 7 ngày, <b>biên gộp AI</b> (ngưỡng mở rộng ≥90%), token exhaustion, chi phí/user/ngày. Chi phí cần khóa: NMT Max đơn giá cao, Vision chưa đủ hiệu quả.</li>
+      <li><b>Activation "first-session loop" — gắn trực tiếp dự án Retention:</b> chuẩn hóa funnel tra ≥1 từ → lưu Notebook → xem sổ tay trong 7 ngày (tách người mua/free).</li>
+      <li><b>Tra cứu nhanh (Quick lookup):</b> tra theo ngữ cảnh trên Chat AI / đọc / thi thử / dịch / web; đang A/B giới hạn Free + đo D30 + paywall conversion.</li>
+      <li><b>Khác:</b> Camera OCR dịch/tra, đặt mục tiêu học + tổng kết tuần, Home mới + linh vật + điểm danh (Camp 2026).</li>
+    </ul>
+    <p style="color:var(--text-faint);font-size:13px">Rủi ro Product tự nêu (đối soát kế hoạch SP 2026, 12/08): xung đột giữa paywall AI (DOC-0086) và ví token/ngày; chi phí NMT Max/Vision chưa chốt. Nguồn: tài liệu sản phẩm nội bộ (report-dailies).</p>
+  </div>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">02</span><span class="chapter-em">—</span><h2 class="chapter-title">Dự án Retention <span class="jp" style="font-size:.6em;color:var(--text-faint)">継続率</span></h2></div>
+    <p class="chapter-lead">04/08 – 19/12/2026 (~20 tuần) · PO Nguyễn Duy Đức chủ trì · họp hàng tuần · đo trên mobile gộp toàn app.</p>
+  </div>
+
+  <div class="retband reveal">
+    <div class="cell"><div class="cv neg mono">−29,8%</div><div class="cl">Retention D7 so cùng kỳ (11,46% → 8,05%)</div></div>
+    <div class="cell"><div class="cv neg mono">40,6%</div><div class="cl">Tỷ lệ sống sót D1→D7 (từ 51,1%) — chặng đang rò</div></div>
+    <div class="cell"><div class="cv neg mono">+78%</div><div class="cl">CAC — chi phí thu hút user tăng</div></div>
+    <div class="cell"><div class="cv neg mono">2,53</div><div class="cl">LTV/CAC (từ 5,13) — dưới ngưỡng an toàn 3</div></div>
+  </div>
+
+  <div class="figure reveal">
+    <div class="chart-title">Retention D7 trượt liên tục, thấp nhất 19 tháng</div>
+    <div class="chart-sub">Tỷ lệ giữ chân ngày thứ 7, mobile gộp toàn app, theo tháng 2026 so với trung bình 2025. Mục tiêu M2 (31/12) đưa về ≥10%. n = toàn bộ cohort user mới theo tháng. Lưu ý: baseline là TB cả năm; T7 là tháng đáy mùa vụ → so YoY (T7/25 vs T7/26) mới loại được mùa.</div>
+    <div class="chart-box"><svg viewBox="0 0 780 300" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<line x1="50" y1="258.0" x2="630" y2="258.0" class="cx-grid"/>
+<text x="42" y="262.0" class="cx-ytick" text-anchor="end">6</text>
+<line x1="50" y1="201.0" x2="630" y2="201.0" class="cx-grid"/>
+<text x="42" y="205.0" class="cx-ytick" text-anchor="end">8</text>
+<line x1="50" y1="144.0" x2="630" y2="144.0" class="cx-grid"/>
+<text x="42" y="148.0" class="cx-ytick" text-anchor="end">10</text>
+<line x1="50" y1="87.0" x2="630" y2="87.0" class="cx-grid"/>
+<text x="42" y="91.0" class="cx-ytick" text-anchor="end">12</text>
+<line x1="50" y1="30.0" x2="630" y2="30.0" class="cx-grid"/>
+<text x="42" y="34.0" class="cx-ytick" text-anchor="end">14</text>
+<text x="50.0" y="276.0" class="cx-xtick" text-anchor="middle">TB'25</text>
+<text x="132.9" y="276.0" class="cx-xtick" text-anchor="middle">T1</text>
+<text x="215.7" y="276.0" class="cx-xtick" text-anchor="middle">T2</text>
+<text x="298.6" y="276.0" class="cx-xtick" text-anchor="middle">T3</text>
+<text x="381.4" y="276.0" class="cx-xtick" text-anchor="middle">T4</text>
+<text x="464.3" y="276.0" class="cx-xtick" text-anchor="middle">T5</text>
+<text x="547.1" y="276.0" class="cx-xtick" text-anchor="middle">T6</text>
+<text x="630.0" y="276.0" class="cx-xtick" text-anchor="middle">T7</text>
+<line x1="50" y1="102.4" x2="630" y2="102.4" class="cx-ref"/>
+<text x="638" y="106.4" class="cx-reflab">TB 2025 · 11,46%</text>
+<polyline points="50.0,102.4 132.9,55.1 215.7,147.4 298.6,117.5 381.4,133.2 464.3,179.6 547.1,167.1 630.0,199.6" class="cx-line-focus"/>
+<circle cx="630.0" cy="199.6" r="3.4" class="cx-line-focus-dot"/>
+<text x="639.0" y="203.6" class="cx-endlab cx-line-focus-lab">D7</text>
+<circle cx="630.0" cy="144.0" r="4" class="cx-target"/>
+<text x="638.0" y="148.0" class="cx-targetlab">M2 31/12 ≥10,0%</text>
+</svg></div>
+    <div class="source">Nguồn: Dự án Retention (GA4/BI) · sheet "[Mazii] Dự án Retention_010826"</div>
+  </div>
+
+  <div class="figure reveal">
+    <div class="chart-title">Điểm rò nằm gọn ở chặng D1 → D7; sau D7 gần như không đổi</div>
+    <div class="chart-sub">Tỷ lệ user sống sót từ ngày 1 đến ngày 7 (D7/D1), theo tháng 2026 so với trung bình 2025. Đây là chỉ số điều hành hàng tuần của dự án.</div>
+    <div class="chart-box"><svg viewBox="0 0 780 300" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<line x1="50" y1="258.0" x2="630" y2="258.0" class="cx-grid"/>
+<text x="42" y="262.0" class="cx-ytick" text-anchor="end">38</text>
+<line x1="50" y1="201.0" x2="630" y2="201.0" class="cx-grid"/>
+<text x="42" y="205.0" class="cx-ytick" text-anchor="end">43</text>
+<line x1="50" y1="144.0" x2="630" y2="144.0" class="cx-grid"/>
+<text x="42" y="148.0" class="cx-ytick" text-anchor="end">48</text>
+<line x1="50" y1="87.0" x2="630" y2="87.0" class="cx-grid"/>
+<text x="42" y="91.0" class="cx-ytick" text-anchor="end">53</text>
+<line x1="50" y1="30.0" x2="630" y2="30.0" class="cx-grid"/>
+<text x="42" y="34.0" class="cx-ytick" text-anchor="end">58</text>
+<text x="50.0" y="276.0" class="cx-xtick" text-anchor="middle">TB'25</text>
+<text x="132.9" y="276.0" class="cx-xtick" text-anchor="middle">T1</text>
+<text x="215.7" y="276.0" class="cx-xtick" text-anchor="middle">T2</text>
+<text x="298.6" y="276.0" class="cx-xtick" text-anchor="middle">T3</text>
+<text x="381.4" y="276.0" class="cx-xtick" text-anchor="middle">T4</text>
+<text x="464.3" y="276.0" class="cx-xtick" text-anchor="middle">T5</text>
+<text x="547.1" y="276.0" class="cx-xtick" text-anchor="middle">T6</text>
+<text x="630.0" y="276.0" class="cx-xtick" text-anchor="middle">T7</text>
+<line x1="50" y1="108.7" x2="630" y2="108.7" class="cx-ref"/>
+<text x="638" y="112.7" class="cx-reflab">TB 2025 · 51,1%</text>
+<polyline points="50.0,108.7 132.9,51.7 215.7,162.2 298.6,89.3 381.4,124.6 464.3,174.8 547.1,188.5 630.0,228.4" class="cx-line-focus"/>
+<circle cx="630.0" cy="228.4" r="3.4" class="cx-line-focus-dot"/>
+<text x="639.0" y="232.4" class="cx-endlab cx-line-focus-lab">D1→D7</text>
+</svg></div>
+    <div class="source">Nguồn: Dự án Retention (GA4/BI) · số đến T7/2026</div>
+  </div>
+
+  <div class="figure reveal">
+    <div class="chart-title">Mazii giữ chân sau ngày đầu tốt hơn phần lớn đối thủ, nhưng đã tụt khỏi nhóm dẫn đầu</div>
+    <div class="chart-sub">Tỷ lệ sống sót D1→D7, thang Sensor Tower (định vị tương đối). ⚠️ Duolingo/Hanzii khác thể loại (app habit / học tiếng Trung) — so D7 của một app <b>từ điển</b> (dùng theo nhu cầu, D7 thấp là đặc tính) với app habit là so khác loại; dùng để tham chiếu, không làm chuẩn tuyệt đối.</div>
+    <div class="chart-box"><svg viewBox="0 0 780 268" role="img" class="cx" preserveAspectRatio="xMinYMin meet">
+<text x="0" y="28" class="cx-lab">Duolingo</text>
+<rect x="155" y="14" width="541.1" height="22" rx="3" class="cx-bench"/>
+<text x="704.1" y="30" class="cx-val">58.5%</text>
+<text x="0" y="70" class="cx-lab">Hanzii (cùng nhà)</text>
+<rect x="155" y="56" width="540.2" height="22" rx="3" class="cx-bench-neo"/>
+<text x="703.2" y="72" class="cx-val">58.4%</text>
+<text x="0" y="112" class="cx-lab">Mazii</text>
+<rect x="155" y="98" width="489.3" height="22" rx="3" class="cx-bench-hl"/>
+<text x="652.3" y="114" class="cx-val">52.9%</text>
+<text x="0" y="154" class="cx-lab">Todaii</text>
+<rect x="155" y="140" width="284.0" height="22" rx="3" class="cx-bench"/>
+<text x="447.0" y="156" class="cx-val">30.7%</text>
+<text x="0" y="196" class="cx-lab">Migii JLPT</text>
+<rect x="155" y="182" width="257.1" height="22" rx="3" class="cx-bench"/>
+<text x="420.1" y="198" class="cx-val">27.8%</text>
+<text x="0" y="238" class="cx-lab">HeyJapan</text>
+<rect x="155" y="224" width="198.9" height="22" rx="3" class="cx-bench"/>
+<text x="361.9" y="240" class="cx-val">21.5%</text>
+</svg></div>
+    <div class="legend"><span><i style="background:var(--accent);opacity:.9"></i>Mazii</span><span><i style="background:var(--pos);opacity:.55"></i>Hanzii — neo mục tiêu</span><span><i style="background:var(--accent);opacity:.3"></i>Đối thủ</span></div>
+    <div class="source">Nguồn: Benchmark Sensor Tower (dự án Retention). Theo GA4, Mazii đã tụt từ 51,1% → 40,6% — số GA4 và Sensor Tower là hai thang, không trộn.</div>
+  </div>
+
+  <div class="chapter reveal">
+    <div class="chapter-anchor"><span class="chapter-number">03</span><span class="chapter-em">—</span><h2 class="chapter-title">Bối cảnh &amp; lộ trình</h2></div>
+  </div>
+  <div class="prose">
+    <p><b>Luận điểm của dự án:</b> retention là mắt xích trung tâm — và bằng chứng chiến lược ủng hộ: Product <b>chủ động cắt Admob để bảo vệ retention</b>, đồng thời Admob giảm một phần <b>vì</b> retention giảm (ít hiển thị). Việc cắt Admob + lập dự án Retention là một ứng phó <b>nhất quán</b>. <b>Hai lưu ý đọc số:</b> (1) đừng đọc "doanh thu giảm vì retention" một chiều — ~81% mức giảm nằm ở Admob (vừa do cắt chủ động, vừa do retention) nên lợi ích trực tiếp của giữ retention là <b>giữ tệp user/MAU + LTV</b>; (2) "không do chuyển đổi" dựa trên <b>onboarding CR</b> (79→87%), KHÁC <b>purchase CR</b>: purchase CR tổng đi ngang nhưng <b>ID giảm thật</b>.</p>
+  </div>
+  <div class="tl reveal">
+    <div class="tlrow"><div><div class="ph">P0 · Nền đo</div><div class="pd">04–15/08</div></div><div class="pt">Chốt baseline mobile + bộ mục tiêu; dựng dashboard tuần.</div></div>
+    <div class="tlrow"><div><div class="ph">P1 · Chẩn đoán</div><div class="pd">18/08–05/09</div></div><div class="pt">Tìm vì sao D1→D7 rơi 11 điểm — <b>do sản phẩm hay do đổi cấu trúc nguồn user</b>; phỏng vấn user đã rời bỏ.</div></div>
+    <div class="tlrow milestone"><div><div class="ph">Mốc M1</div><div class="pd">31/10</div></div><div class="pt"><b>Chặn đà rơi</b> — trung bình 3 tháng của D7 hết trượt + ≥1 thử nghiệm thắng.</div></div>
+    <div class="tlrow"><div><div class="ph">P3–P5</div><div class="pd">09–12/2026</div></div><div class="pt">Tạo thói quen D1→D7, activation D0→D1, củng cố &amp; triển khai theo country.</div></div>
+    <div class="tlrow milestone"><div><div class="ph">Mốc M2</div><div class="pd">31/12</div></div><div class="pt"><b>Phục hồi</b> — Retention D7 ≥ 10,0% (dài hạn ≥ 11,8%, đòi D1 hồi về ~22%).</div></div>
+  </div>
+
+  <div class="callout warn reveal">
+    <div class="ic">VÌ SAO RƠI</div>
+    <div class="tx">Retention là vấn đề thật; câu hỏi Phase 1 là <b>vì sao rơi</b>. Ứng viên hàng đầu: <b>overclaim "siêu app" (T7/2025–T6/2026)</b> — truyền thông hứa "toàn diện" trong khi Product chưa theo kịp → user thất vọng/churn, trùng đúng cửa sổ suy giảm. Loại thêm: (1) <b>Mix-shift/Simpson</b> — paid retain kém + tỷ trọng paid tăng → retention <i>gộp</i> tụt dù <i>từng nguồn</i> ổn (tách theo nguồn cài); (2) <b>nâng cấp SRS T4/2026</b>; (3) <b>đổi category iOS 26/03</b>; (4) <b>app-health</b> (crash/ANR/TTFI — chưa có số, phải là ứng viên root-cause); (5) <b>cohort mùa vụ</b> (đáy JLPT).</div>
+  </div>
+  <div class="callout warn reveal">
+    <div class="ic">MÂU THUẪN MỤC TIÊU</div>
+    <div class="tx"><b>Đẩy paid (iOS +65%) và nâng D7 là hai đích đối kháng.</b> User paid thường retain kém hơn organic → bơm paid làm loãng đúng chỉ số D7 mà dự án đang cố nâng; cùng lúc LTV/CAC=2,53 (dưới ngưỡng 3) nghĩa là mỗi đồng paid thêm đang mua tăng trưởng dưới giá vốn. PM cần chọn 1 ưu tiên: đặt guardrail chỉ scale paid khi D7 cohort paid đạt ngưỡng VÀ LTV/CAC ≥ 3, thay vì đẩy paid song song với dự án Retention.</div>
+  </div>
+  <div class="callout reveal">
+    <div class="ic">HAI THANG ĐO</div>
+    <div class="tx"><b>Lưu ý cho PM:</b> số retention ở tab này đo trên <b>mobile gộp toàn app</b>, lệch 3,5–10,6 lần so với bảng doanh thu all-platform ở tab Kinh doanh. Đây là hai thang đo khác nhau — không so trực tiếp.</div>
+  </div>
+
+  <div class="prose">
+    <p><b>Việc cần PM nắm/quyết (từ kế hoạch dự án):</b></p>
+    <ul>
+      <li>Chọn thời lượng dự án: <b>20 tuần</b> (kết 19/12, đích D7 ≥10%) hay <b>26 tuần</b> (kết 30/01/2027, đích D7 ≥11%).</li>
+      <li>Chốt bộ mốc M1/M2 (số mobile); <b>chỉ định Data/Analyst</b> — vai trò quan trọng nhất của Phase 0.</li>
+      <li>Bổ sung đo lường <b>lag / ANR / TTFI</b> — nhóm pain point lớn từ phản hồi user, hiện chưa có số.</li>
+    </ul>
+    <p style="color:var(--text-faint);font-size:14px">Sức khoẻ kỹ thuật: crash-free ~99,9% (đạt), rating 4,8. Lưu ý: DAU/MAU &amp; rating cao đo trên <b>tệp đã ở lại</b> (lọc sống sót) nên không chứng minh sản phẩm khỏe; điểm yếu không chỉ D1/D7 mà còn <b>monetization</b> (ID purchase CR &amp; ARPPU thấp nhất) — cần đọc song song.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot"><div class="wrap"><dl>
+  <div><dt>Report Date</dt><dd>14/08/2026</dd></div>
+  <div><dt>Kỳ số liệu</dt><dd>Kinh doanh: chuỗi T6/2025–T7/2026 (14 tháng), tách iOS/Android · Retention: T1–T7/2026 so TB 2025, mobile gộp</dd></div>
+  <div><dt>Nguồn</dt><dd class="src">Business Metrics · Dự án Retention (sheet 010826) · KB positioning · báo cáo đối thủ AppTweak · tài liệu Product (report-dailies) · campaign "Sống tốt ở Nhật" · số đến 31/07/2026</dd></div>
+  <div><dt>Phân tích bởi</dt><dd>Marketing Intelligence Hub (Claude)</dd></div>
+  <div><dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd></div>
+  <div><dt>Ghi chú</dt><dd>Bản xem nội bộ. Đã ráp phần cạnh tranh (báo cáo đối thủ AppTweak 15/08). US đã đưa khỏi nhóm trọng tâm kỳ này.</dd></div>
+</dl></div></footer>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var panels=[].slice.call(document.querySelectorAll('.panel'));
+  var io=window.IntersectionObserver?new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});
+    },{threshold:0.06,rootMargin:'0px 0px -8% 0px'}):null;
+  function sel(id, immediate){
+    tabs.forEach(function(t){t.setAttribute('aria-selected', t.dataset.tab===id?'true':'false');});
+    panels.forEach(function(p){p.classList.toggle('active', p.id===id);});
+    var act=document.getElementById(id);
+    if(act){
+      var rev=[].slice.call(act.querySelectorAll('.reveal'));
+      if(immediate || !io){rev.forEach(function(el){el.classList.add('in');});}
+      else {rev.forEach(function(el){if(el.classList.contains('in'))return;io.observe(el);});}
+    }
+    if(history.replaceState) history.replaceState(null,'','#'+id);
+    window.scrollTo(0,0);
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){sel(t.dataset.tab, true);});
+    t.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'){e.preventDefault();tabs[(i+1)%tabs.length].focus();}
+      if(e.key==='ArrowLeft'){e.preventDefault();tabs[(i-1+tabs.length)%tabs.length].focus();}
+    });
+  });
+  var h=(location.hash||'').replace('#','');
+  if(h && document.getElementById(h)) sel(h, false); else sel(tabs[0].dataset.tab, false);
+
+  // theme toggle
+  var btn=document.getElementById('themeBtn');
+  function apply(t){
+    document.documentElement.setAttribute('data-theme',t);
+    btn.textContent = t==='dark' ? '☀ Sáng' : '☾ Tối';
+    try{localStorage.setItem('mazii-status-theme',t);}catch(e){}
+  }
+  var saved=null; try{saved=localStorage.getItem('mazii-status-theme');}catch(e){}
+  if(saved){apply(saved);} else {
+    var d=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches;
+    btn.textContent=d?'☀ Sáng':'☾ Tối';
+  }
+  btn.addEventListener('click',function(){
+    var cur=document.documentElement.getAttribute('data-theme');
+    if(!cur){cur=(window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';}
+    apply(cur==='dark'?'light':'dark');
+  });
+})();
+</script>

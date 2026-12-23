@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Người Đài Loan đã dạy chúng ta gì về Mazii — Interview Synthesis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fafaf7;
+    --ink: #1b1b1a;
+    --muted: #6b6b68;
+    --hairline: #e6e3dc;
+    --accent: #1371e2;
+    --accent-soft: #e7f1fc;
+    --deny: #d9362a;
+    --warn: #ffb700;
+    --ok: #31cc66;
+    --paper: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .mono { font-family: 'JetBrains Mono', 'SF Mono', monospace; font-feature-settings: "tnum"; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 32px; }
+  .wrap-narrow { max-width: 760px; margin: 0 auto; padding: 0 32px; }
+
+  /* ============ NAV ============ */
+  nav.topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(250,250,247,0.92);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  nav.topbar .inner {
+    max-width: 980px; margin: 0 auto; padding: 14px 32px;
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 12px; letter-spacing: 0.04em;
+  }
+  nav.topbar .brand { font-weight: 700; }
+  nav.topbar a { color: var(--muted); text-decoration: none; margin-left: 22px; transition: color .2s; }
+  nav.topbar a:hover { color: var(--ink); }
+
+  /* ============ HERO ============ */
+  .hero { padding: 120px 0 80px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 32px;
+  }
+  .hero h1 {
+    font-size: clamp(48px, 7.2vw, 96px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    margin-bottom: 40px;
+  }
+  .hero h1 .accent { color: var(--accent); }
+  .hero .lede {
+    font-size: 20px; line-height: 1.6; color: var(--muted);
+    max-width: 620px; font-weight: 400;
+  }
+  .hero .meta-grid {
+    margin-top: 64px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--hairline);
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .meta-grid > div {
+    background: var(--bg);
+    padding: 24px 20px;
+  }
+  .meta-grid .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+  }
+  .meta-grid .value { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+
+  /* ============ SECTION ============ */
+  section { padding: 100px 0; border-top: 1px solid var(--hairline); }
+  section.no-border { border: none; }
+  .section-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 24px;
+  }
+  h2 {
+    font-size: clamp(32px, 4.5vw, 56px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    margin-bottom: 24px;
+  }
+  h3 {
+    font-size: 24px; font-weight: 700; letter-spacing: -0.015em;
+    margin: 48px 0 16px;
+  }
+  h4 { font-size: 16px; font-weight: 700; margin: 24px 0 8px; }
+  p { font-size: 17px; line-height: 1.65; color: var(--ink); margin-bottom: 16px; }
+  p.muted { color: var(--muted); }
+  p.lede-2 { font-size: 22px; line-height: 1.5; color: var(--ink); font-weight: 500; max-width: 720px; }
+
+  /* ============ FREQUENCY DOTS ============ */
+  .dots {
+    display: inline-flex; gap: 4px; align-items: center;
+    margin-left: 12px; vertical-align: middle;
+  }
+  .dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--hairline); display: inline-block;
+  }
+  .dot.on { background: var(--accent); }
+  .dot.deny { background: var(--deny); }
+  .dot.warn { background: var(--warn); }
+
+  /* ============ THEME CARD ============ */
+  .theme-card {
+    padding: 40px 0;
+    border-bottom: 1px solid var(--hairline);
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 32px;
+  }
+  .theme-card:last-child { border-bottom: none; }
+  .theme-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--accent); letter-spacing: 0.1em;
+    padding-top: 10px;
+  }
+  .theme-body h3 { margin-top: 0; margin-bottom: 8px; }
+  .theme-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--muted); margin-bottom: 20px;
+    display: flex; gap: 18px; align-items: center;
+  }
+  .theme-meta .tier {
+    display: inline-block; padding: 3px 8px;
+    background: var(--ink); color: var(--bg);
+    border-radius: 2px; font-weight: 500; letter-spacing: 0.06em;
+  }
+  .so-what {
+    background: var(--paper);
+    border-left: 3px solid var(--accent);
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .so-what .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 6px;
+  }
+  .therefore {
+    background: var(--paper);
+    border-left: 3px solid var(--ink);
+    padding: 18px 22px;
+    margin: 18px 0;
+  }
+  .therefore .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--ink); margin-bottom: 6px;
+  }
+  ul.actions { list-style: none; padding-left: 0; margin-top: 8px; }
+  ul.actions li {
+    padding: 6px 0 6px 24px;
+    position: relative;
+    font-size: 16px; line-height: 1.55;
+  }
+  ul.actions li::before {
+    content: counter(item);
+    counter-increment: item;
+    position: absolute; left: 0; top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent); font-weight: 600;
+  }
+  ul.actions { counter-reset: item; }
+
+  ul.bullets { list-style: none; padding-left: 0; margin: 12px 0; }
+  ul.bullets li {
+    padding: 4px 0 4px 18px; position: relative;
+    font-size: 15px; line-height: 1.6; color: var(--ink);
+  }
+  ul.bullets li::before {
+    content: "—"; position: absolute; left: 0; color: var(--muted);
+  }
+
+  /* ============ HYPOTHESIS GRID ============ */
+  .hypo-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1px;
+    background: var(--hairline);
+    border: 1px solid var(--hairline);
+    margin: 32px 0;
+  }
+  .hypo-row {
+    background: var(--bg);
+    padding: 24px 28px;
+    display: grid;
+    grid-template-columns: 60px 1fr 140px 130px;
+    gap: 24px;
+    align-items: start;
+  }
+  .hypo-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px; font-weight: 700; color: var(--accent);
+  }
+  .hypo-statement { font-size: 16px; font-weight: 500; line-height: 1.5; }
+  .hypo-statement .small {
+    display: block; font-size: 13px; color: var(--muted);
+    font-weight: 400; margin-top: 6px;
+  }
+  .hypo-evidence {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--muted);
+  }
+  .verdict {
+    display: inline-block; padding: 4px 10px; border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.08em; font-weight: 600;
+  }
+  .verdict.confirmed { background: var(--ok); color: white; }
+  .verdict.denied    { background: var(--deny); color: white; }
+  .verdict.weak      { background: var(--warn); color: var(--ink); }
+  .verdict.discover  { background: var(--ink); color: var(--bg); }
+
+  /* ============ FRICTION CHIPS ============ */
+  .friction-cat {
+    margin: 32px 0;
+    padding: 28px;
+    background: var(--paper);
+    border: 1px solid var(--hairline);
+  }
+  .friction-cat .head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 16px; border-bottom: 1px solid var(--hairline); padding-bottom: 12px;
+  }
+  .friction-cat .head h4 {
+    margin: 0; font-size: 17px;
+  }
+  .friction-cat .freq {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--muted);
+  }
+
+  /* ============ JTBD TABLE ============ */
+  .jtbd-table {
+    width: 100%; border-collapse: collapse; margin: 24px 0;
+  }
+  .jtbd-table th, .jtbd-table td {
+    text-align: left; padding: 18px 16px;
+    border-bottom: 1px solid var(--hairline);
+    font-size: 15px; line-height: 1.5; vertical-align: top;
+  }
+  .jtbd-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 500;
+    border-bottom: 2px solid var(--ink);
+  }
+  .jtbd-table .user { font-weight: 700; color: var(--accent); }
+  .jtbd-table .competitor {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--deny); font-weight: 600;
+  }
+  .jtbd-table .gap {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted); font-style: italic;
+  }
+
+  /* ============ PERSONA BARS ============ */
+  .persona-bar {
+    margin: 12px 0; display: grid;
+    grid-template-columns: 200px 1fr 60px;
+    gap: 16px; align-items: center;
+  }
+  .persona-bar .label { font-size: 15px; font-weight: 500; }
+  .persona-bar .track {
+    height: 10px; background: var(--hairline); border-radius: 0; position: relative;
+  }
+  .persona-bar .fill {
+    height: 100%; background: var(--accent);
+  }
+  .persona-bar .count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--ink); font-weight: 600;
+    text-align: right;
+  }
+
+  /* ============ FINDING CARD ============ */
+  .finding {
+    padding: 36px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .finding:last-child { border-bottom: none; }
+  .finding-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 16px; flex-wrap: wrap; gap: 12px;
+  }
+  .finding-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--accent); letter-spacing: 0.1em;
+  }
+  .priority {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.08em; padding: 4px 10px;
+    border-radius: 2px; font-weight: 600;
+  }
+  .priority.p0 { background: var(--deny); color: white; }
+  .priority.p1 { background: var(--warn); color: var(--ink); }
+  .priority.p2 { background: var(--accent-soft); color: var(--accent); }
+  .priority.p3 { background: var(--hairline); color: var(--muted); }
+  .finding h3 { margin: 4px 0 8px; }
+
+  /* ============ PRIORITY MATRIX ============ */
+  .matrix {
+    margin: 32px 0;
+    border: 1px solid var(--hairline);
+  }
+  .matrix-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 180px;
+    border-bottom: 1px solid var(--hairline);
+  }
+  .matrix-row:last-child { border-bottom: none; }
+  .matrix-row > div { padding: 18px 20px; }
+  .matrix-row .priority-cell {
+    border-right: 1px solid var(--hairline);
+    display: flex; align-items: center;
+  }
+  .matrix-row .action-cell { font-size: 15px; line-height: 1.5; }
+  .matrix-row .owner-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--muted);
+    border-left: 1px solid var(--hairline);
+  }
+
+  /* ============ PULL QUOTE ============ */
+  .pullquote {
+    margin: 56px 0;
+    padding: 40px 0;
+    text-align: center;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .pullquote q {
+    font-size: clamp(24px, 3.6vw, 36px);
+    font-weight: 600; letter-spacing: -0.02em; line-height: 1.25;
+    color: var(--ink);
+    quotes: "「" "」";
+  }
+  .pullquote q::before, .pullquote q::after {
+    color: var(--accent); font-weight: 400;
+  }
+  .pullquote .attr {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--muted); margin-top: 16px;
+    letter-spacing: 0.08em;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    border-top: 1px solid var(--hairline);
+    padding: 60px 0 80px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--muted);
+    line-height: 1.8;
+  }
+  footer .row { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 720px) {
+    .wrap, .wrap-narrow { padding: 0 20px; }
+    .hero { padding: 80px 0 60px; }
+    .meta-grid { grid-template-columns: repeat(2, 1fr); }
+    .theme-card { grid-template-columns: 1fr; gap: 12px; }
+    .hypo-row { grid-template-columns: 1fr; gap: 8px; }
+    .matrix-row { grid-template-columns: 1fr; }
+    .matrix-row .priority-cell, .matrix-row .owner-cell { border: none; }
+    .persona-bar { grid-template-columns: 140px 1fr 50px; }
+    nav.topbar a { display: none; }
+    nav.topbar a:first-of-type { display: inline; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="inner">
+    <span class="brand">MAZII × TW Research</span>
+    <span>
+      <a href="#affinity">Themes</a>
+      <a href="#hypotheses">Hypotheses</a>
+      <a href="#jtbd">JTBD</a>
+      <a href="#personas">Personas</a>
+      <a href="#findings">Findings</a>
+      <a href="#actions">Actions</a>
+    </span>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="eyebrow">User Interview Synthesis · Taiwan · n = 5</div>
+  <h1>
+    5 người Đài Loan, <span class="accent">5 lần</span>
+    không thấy giá trị của Mazii<br>
+    trong lần đầu tiên mở app.
+  </h1>
+  <p class="lede">
+    Mọi user phỏng vấn đều có aha moment <em>yếu</em> hoặc <em>đến trễ</em>.
+    Họ tìm thấy hook thật sự sau vài lần dùng — nhưng đa số người dùng khác
+    đã rời đi trước thời điểm đó. Đây là root cause khiến D1 retention thấp,
+    không phải vì product kém.
+  </p>
+
+  <div class="meta-grid">
+    <div>
+      <div class="label">Sample</div>
+      <div class="value">5 Premium</div>
+    </div>
+    <div>
+      <div class="label">Age range</div>
+      <div class="value">27 – 52</div>
+    </div>
+    <div>
+      <div class="label">Gen Z</div>
+      <div class="value">0 / 5</div>
+    </div>
+    <div>
+      <div class="label">Free user</div>
+      <div class="value">0 / 5</div>
+    </div>
+  </div>
+</header>
+
+<!-- ================ THE BIG NUMBERS ================ -->
+<section class="no-border">
+  <div class="wrap-narrow">
+    <div class="section-eyebrow">Top-line findings</div>
+    <h2>Bốn con số quan trọng nhất.</h2>
+    <p class="lede-2 muted">
+      Phỏng vấn kết thúc với 6 themes, 6 hypotheses validated, và 6 findings ở
+      cấp quyết định. Bốn con số dưới đây là tóm tắt mọi điều đáng phải hành động.
+    </p>
+  </div>
+
+  <div class="wrap" style="margin-top: 56px;">
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--hairline); border: 1px solid var(--hairline);">
+      <div style="background: var(--bg); padding: 32px 24px;">
+        <div class="mono" style="font-size: 56px; font-weight: 700; color: var(--accent); letter-spacing: -0.03em;">5/5</div>
+        <div style="margin-top: 8px; font-weight: 600;">Aha moment muộn</div>
+        <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">Hook không xuất hiện trong first session</div>
+      </div>
+      <div style="background: var(--bg); padding: 32px 24px;">
+        <div class="mono" style="font-size: 56px; font-weight: 700; color: var(--accent); letter-spacing: -0.03em;">4/5</div>
+        <div style="margin-top: 8px; font-weight: 600;">JTBD bị app khác lấp</div>
+        <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">ChatGPT · Readle · Gemini · Sheets</div>
+      </div>
+      <div style="background: var(--bg); padding: 32px 24px;">
+        <div class="mono" style="font-size: 56px; font-weight: 700; color: var(--accent); letter-spacing: -0.03em;">3/5</div>
+        <div style="margin-top: 8px; font-weight: 600;">Audio friction</div>
+        <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">Voice recog · delay · giọng AI</div>
+      </div>
+      <div style="background: var(--bg); padding: 32px 24px;">
+        <div class="mono" style="font-size: 56px; font-weight: 700; color: var(--deny); letter-spacing: -0.03em;">0/5</div>
+        <div style="margin-top: 8px; font-weight: 600;">Học vì career anxiety</div>
+        <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">H1 DENIED — driver thực là anime + du lịch</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ AFFINITY MAP ================ -->
+<section id="affinity">
+  <div class="wrap-narrow">
+    <div class="section-eyebrow">Affinity Map · 6 themes</div>
+    <h2>Họ nói gì khi nhắc về Mazii.</h2>
+    <p class="lede-2 muted">
+      Sáu nhóm chủ đề lặp lại xuyên suốt năm cuộc phỏng vấn —
+      mỗi nhóm là một cánh cửa vào hành vi thật sự.
+    </p>
+  </div>
+
+  <div class="wrap" style="margin-top: 56px;">
+
+    <!-- T1 -->
+    <article class="theme-card">
+      <div class="theme-num">T 1</div>
+      <div class="theme-body">
+        <h3>Activation & aha moment</h3>
+        <div class="theme-meta">
+          <span class="tier">Tier A</span>
+          <span>5/5</span>
+          <span class="dots">
+            <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span>
+          </span>
+        </div>
+        <p>Lần đầu mở app, mỗi người chỉ thử 1 tính năng rồi đóng — Bảo xem News, Nicole làm Quiz, Liu dùng như dictionary. Hook thực sự được phát hiện sau vài lần dùng:</p>
+        <ul class="bullets">
+          <li><strong>Yến</strong> → Bình luận cộng đồng (mẹo ghi nhớ) & Flashcard lịch sử tra cứu</li>
+          <li><strong>Bảo</strong> → Sổ tay đồng bộ đa nền tảng</li>
+          <li><strong>Nicole</strong> → Test JLPT lưu tiến độ</li>
+          <li><strong>Weber</strong> → Tra từ, đọc báo</li>
+          <li><strong>Liu</strong> → Khám phá / thư viện sổ tay</li>
+        </ul>
+        <div class="so-what">
+          <div class="tag">So what</div>
+          <p>D1 retention thấp không vì product kém, mà vì user không đến được hook trong first session. App mất user trước khi họ thấy giá trị thực sự.</p>
+        </div>
+        <div class="therefore">
+          <div class="tag">Therefore</div>
+          <ul class="actions">
+            <li>Onboarding flow dẫn thẳng đến hook (bình luận cộng đồng / Notebook / Test) trong lần đầu mở app.</li>
+            <li>Tooltips hoặc "feature spotlight" cho hook feature trong 3 ngày đầu.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- T2 -->
+    <article class="theme-card">
+      <div class="theme-num">T 2</div>
+      <div class="theme-body">
+        <h3>Use case thực tế — 3 modes</h3>
+        <div class="theme-meta">
+          <span>5/5</span>
+          <span class="dots">
+            <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span>
+          </span>
+        </div>
+        <h4>1 · Tra cứu (dictionary)</h4>
+        <p class="muted">Mở khi xem anime/nội dung tiếng Nhật, copy-paste tra từ. Session ~3 phút, 2–3 ngày/lần. Không dùng viết tay.</p>
+        <h4>2 · Kho học tập (đồng bộ + tra nhanh, TOS dài)</h4>
+        <p class="muted">Học qua YouTube → ghi chú vào Mazii. Tổ chức sổ tay theo chủ đề. 30 phút – 1 tiếng/lần, chủ yếu desktop. Dùng song song GG Sheet.</p>
+        <h4>3 · Quiz nhanh (liên quan tiến độ)</h4>
+        <p class="muted">Flashcard lịch sử tra trên màn Home. Test JLPT trên bus/MRT 5–10 phút. App tự lưu tiến độ.</p>
+        <div class="therefore">
+          <div class="tag">Therefore</div>
+          <ul class="actions">
+            <li>Segment onboarding theo intent. Nhóm Anime → đề xuất từ đầu liên quan anime → tra xong đề xuất tạo sổ tay.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- T3 -->
+    <article class="theme-card">
+      <div class="theme-num">T 3</div>
+      <div class="theme-body">
+        <h3>Hook & friction</h3>
+        <p>Hook đã rõ. Friction được phân thành 5 nhóm — audio là phổ biến nhất, lỗi dịch TradChinese là blocker market-specific.</p>
+
+        <div class="friction-cat">
+          <div class="head"><h4>Audio</h4><span class="freq">3 / 5</span></div>
+          <ul class="bullets">
+            <li>Phát âm desktop không chuẩn; không đọc theo phiên âm tự nhập</li>
+            <li>Voice recognition (口說練習) sai — đặc biệt với chữ số và chữ Hán</li>
+            <li>Giọng AI: phải chờ 5 giây mới phát âm</li>
+            <li>Giọng Nghe (聽力) không tự nhiên; Luyện đọc đọc liên tục không ngắt nghỉ</li>
+          </ul>
+        </div>
+
+        <div class="friction-cat">
+          <div class="head"><h4>Discovery — không biết tính năng tồn tại</h4><span class="freq">3 / 5</span></div>
+          <ul class="bullets">
+            <li>Thiếu onboarding hướng dẫn từng tính năng (Weber)</li>
+            <li>Tính năng AI mờ nhạt, không biết dùng làm gì (Weber)</li>
+            <li>Flashcard lịch sử về sau mới biết — đã trả tiền cho Memorizer (Yến)</li>
+            <li>Không biết cách nhập ngữ pháp vào sổ tay (Bảo)</li>
+          </ul>
+        </div>
+
+        <div class="friction-cat">
+          <div class="head"><h4>Lỗi dịch TradChinese — TW-specific</h4><span class="freq">2 / 5</span></div>
+          <ul class="bullets">
+            <li>"blur" phiên âm → dịch thành "注音" (bopomofo) — sai hoàn toàn về chức năng</li>
+            <li>"升級" → "壽命" — Weber chuyển sang giao diện tiếng Anh để tránh lỗi dịch</li>
+          </ul>
+        </div>
+
+        <div class="friction-cat">
+          <div class="head"><h4>Tra cứu</h4><span class="freq">2 / 5</span></div>
+          <ul class="bullets">
+            <li>Không tra được katakana và biến đổi động từ (Liu)</li>
+            <li>Câu ví dụ ít, khó tra từ trong nội dung học (Weber)</li>
+          </ul>
+        </div>
+
+        <div class="friction-cat">
+          <div class="head"><h4>UI / UX</h4><span class="freq">≥3 / 5</span></div>
+          <ul class="bullets">
+            <li>Nút chuyển JA / ZHTW không có tác dụng rõ ràng</li>
+            <li>Nút Mazii AI trông "chướng mắt", làm gián đoạn trải nghiệm</li>
+            <li>Flashcard hiển thị thẳng phiên âm (furigana / katakana)</li>
+            <li>Layout sổ tay không thích hợp học ngữ pháp</li>
+            <li>Không biết Mazii có bản web (2/5)</li>
+          </ul>
+        </div>
+
+        <div class="therefore">
+          <div class="tag">Therefore — Priority</div>
+          <ul class="actions">
+            <li><strong>P1 Audio</strong> — fix voice recognition, tốc độ phát âm, consistency mobile/desktop.</li>
+            <li><strong>P2 Dịch UI</strong> — audit toàn bộ bản dịch TradChinese (Settings + core UI).</li>
+            <li><strong>P3 Discovery</strong> — onboarding hướng dẫn từng feature lần đầu / sau update, plus "help me" hub.</li>
+            <li>Banner bản web. AI cần demo + hướng dẫn. Sổ tay thêm view mode Excel.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- T4 -->
+    <article class="theme-card">
+      <div class="theme-num">T 4</div>
+      <div class="theme-body">
+        <h3>Premium value perception</h3>
+        <div class="theme-meta">
+          <span class="tier">Tier A</span>
+          <span>5/5</span>
+          <span class="dots">
+            <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span>
+          </span>
+        </div>
+        <p>Không ai có thể kể tên 1 tính năng Premium cụ thể khiến họ thấy "xứng đáng bỏ tiền". Giá thấp / free version tệ là trigger upgrade — không phải tính năng Premium hấp dẫn.</p>
+        <ul class="bullets">
+          <li>Giá hợp lý: 4/5</li>
+          <li>Xóa quảng cáo: 2/5</li>
+        </ul>
+        <div class="therefore">
+          <div class="tag">Therefore</div>
+          <ul class="actions">
+            <li>Làm rõ value Premium vs Free — màn VIP, paywall, điểm chạm khoá.</li>
+            <li>AI trial 3–7 ngày / bán tokens theo số lượng.</li>
+            <li>Lifetime option cho AI tier hoặc combo AI + Premium.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+
+    <!-- T5 -->
+    <article class="theme-card" id="jtbd">
+      <div class="theme-num">T 5</div>
+      <div class="theme-body">
+        <h3>Jobs-to-be-done đang bị app khác lấp đầy</h3>
+        <div class="theme-meta">
+          <span>5/5 — riêng JTBD chưa được Mazii lấp: 4/5</span>
+        </div>
+        <p>Mazii thực ra <em>có</em> các tính năng này — nhưng user không biết, hoặc chất lượng chưa bằng đối thủ chuyên biệt. Đây là khoảng trống giữa <strong>"có tính năng"</strong> và <strong>"được hiểu là solution"</strong>.</p>
+
+        <table class="jtbd-table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Job-to-be-done</th>
+              <th>Hiện đang dùng gì</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="user">Yến</td>
+              <td>Hiểu ngữ pháp phức tạp trong đoạn văn dài</td>
+              <td class="competitor">Chụp ảnh → ChatGPT</td>
+            </tr>
+            <tr>
+              <td class="user">Bảo</td>
+              <td>Tổ chức ngữ pháp theo nhóm quy tắc chung</td>
+              <td class="competitor">Google Sheets / Excel</td>
+            </tr>
+            <tr>
+              <td class="user">Nicole</td>
+              <td>Luyện nói tiếng Nhật khi không có partner</td>
+              <td class="gap">Chưa có giải pháp tốt</td>
+            </tr>
+            <tr>
+              <td class="user">Weber</td>
+              <td>Hiểu sâu từ vựng trong ngữ cảnh thực tế + hệ thống báo lỗi nhanh</td>
+              <td class="gap">Hoàn toàn chưa được đáp ứng</td>
+            </tr>
+            <tr>
+              <td class="user">Liu</td>
+              <td>Đọc hiểu có audio · hội thoại theo trình độ</td>
+              <td class="competitor">Readle · Gemini</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="so-what">
+          <div class="tag">So what</div>
+          <p>Hiểu nhu cầu của user để dẫn dắt họ tới đúng chỗ — "cầm tay chỉ việc". Mazii có hết, nhưng user không biết.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- T6 -->
+    <article class="theme-card" id="personas">
+      <div class="theme-num">T 6</div>
+      <div class="theme-body">
+        <h3>Persona validation — ICP rộng hơn dự tính</h3>
+        <div class="theme-meta">
+          <span>5/5</span>
+        </div>
+        <p>Sample không có Gen Z, tất cả Premium, độ tuổi 27–52. Không ai dùng Mazii như primary tool — tất cả dùng multiple apps song song.</p>
+
+        <div style="margin: 28px 0;">
+          <div class="persona-bar">
+            <div class="label">Anime / Culture</div>
+            <div class="track"><div class="fill" style="width: 60%;"></div></div>
+            <div class="count">3 / 5</div>
+          </div>
+          <div class="persona-bar">
+            <div class="label">JLPT (cá nhân)</div>
+            <div class="track"><div class="fill" style="width: 60%;"></div></div>
+            <div class="count">3 / 5</div>
+          </div>
+          <div class="persona-bar">
+            <div class="label">Du lịch / Leisure</div>
+            <div class="track"><div class="fill" style="width: 40%;"></div></div>
+            <div class="count">2 / 5</div>
+          </div>
+          <div class="persona-bar">
+            <div class="label">Pre-JP Journey</div>
+            <div class="track"><div class="fill" style="width: 40%;"></div></div>
+            <div class="count">2 / 5</div>
+          </div>
+          <div class="persona-bar">
+            <div class="label">Sự nghiệp</div>
+            <div class="track"><div class="fill" style="width: 20%; background: var(--muted);"></div></div>
+            <div class="count">1 / 5</div>
+          </div>
+        </div>
+
+        <div class="therefore">
+          <div class="tag">Therefore</div>
+          <ul class="actions">
+            <li>Mở rộng ICP — không giới hạn Gen Z hay JLPT career.</li>
+            <li>Messaging cover cả anime/culture learner và du lịch.</li>
+            <li>Segment feature roadmap theo persona.</li>
+          </ul>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================ HYPOTHESES ================ -->
+<section id="hypotheses">
+  <div class="wrap-narrow">
+    <div class="section-eyebrow">Hypotheses Validation</div>
+    <h2>Sáu giả thuyết, sáu kết quả.</h2>
+    <p class="lede-2 muted">
+      Vào phỏng vấn với giả thuyết. Ra phỏng vấn với evidence.
+      Một giả thuyết bị bác bỏ hoàn toàn, một bị làm yếu đi, ba được xác nhận,
+      và một cần phỏng vấn thêm.
+    </p>
+  </div>
+
+  <div class="wrap" style="margin-top: 48px;">
+    <div class="hypo-grid">
+      <div class="hypo-row">
+        <div class="hypo-id">H1</div>
+        <div class="hypo-statement">
+          Career anxiety là driver học tiếng Nhật cho TW Gen Z.
+          <span class="small">Driver thực: anime/văn hoá (3/5), du lịch (2/5). Career chỉ là secondary.</span>
+        </div>
+        <div class="hypo-evidence">0 / 5</div>
+        <div><span class="verdict denied">DENIED</span></div>
+      </div>
+      <div class="hypo-row">
+        <div class="hypo-id">H2</div>
+        <div class="hypo-statement">
+          FOMO ("bạn ở Tokyo") là emotional trigger.
+          <span class="small">Chỉ Nicole có FOMO rõ. Yến nhẹ. Liu, Bảo không FOMO.</span>
+        </div>
+        <div class="hypo-evidence">2 / 5</div>
+        <div><span class="verdict weak">WEAK</span></div>
+      </div>
+      <div class="hypo-row">
+        <div class="hypo-id">H3</div>
+        <div class="hypo-statement">
+          Mazii dùng chủ yếu như dictionary, không learning app.
+          <span class="small">Reframe: Mazii = "utility toolkit", không phải learning journey app.</span>
+        </div>
+        <div class="hypo-evidence">5 / 5</div>
+        <div><span class="verdict confirmed">CONFIRMED</span></div>
+      </div>
+      <div class="hypo-row">
+        <div class="hypo-id">H4</div>
+        <div class="hypo-statement">
+          D1 thấp vì không có aha moment trong first session.
+          <span class="small">5/5 đều có aha moment yếu hoặc trễ — root cause confirmed.</span>
+        </div>
+        <div class="hypo-evidence">5 / 5</div>
+        <div><span class="verdict confirmed">CONFIRMED</span></div>
+      </div>
+      <div class="hypo-row">
+        <div class="hypo-id">H5</div>
+        <div class="hypo-statement">
+          Giá TW$150 / tháng được coi là hợp lý.
+          <span class="small">4/5 nói giá hợp lý. Nhưng upgrade vì giá, không vì value (xem F5).</span>
+        </div>
+        <div class="hypo-evidence">4 / 5</div>
+        <div><span class="verdict confirmed">CONFIRMED</span></div>
+      </div>
+      <div class="hypo-row">
+        <div class="hypo-id">H6</div>
+        <div class="hypo-statement">
+          User TW dị ứng tone tô hồng.
+          <span class="small">Toàn bộ phỏng vấn >25 tuổi, không ngại chỉ ra lỗi. Cần Gen Z + Free để verify.</span>
+        </div>
+        <div class="hypo-evidence">5 / 5 obs</div>
+        <div><span class="verdict discover">DISCOVER MORE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ PULL QUOTE ================ -->
+<div class="wrap-narrow">
+  <div class="pullquote">
+    <q>Mazii có tất cả những gì tôi cần. Nhưng tôi chỉ phát hiện điều đó sau khi đã trả tiền cho một app khác.</q>
+    <div class="attr">— Yến, về Flashcard lịch sử tra cứu</div>
+  </div>
+</div>
+
+<!-- ================ FINDINGS ================ -->
+<section id="findings">
+  <div class="wrap-narrow">
+    <div class="section-eyebrow">Key Findings · Layer quyết định</div>
+    <h2>Sáu finding, ba mức ưu tiên.</h2>
+    <p class="lede-2 muted">
+      Một P0 critical: onboarding. Ba P1 high: dịch TradChinese, audio, và JTBD competitor.
+      Hai P2 medium: Premium value và AI discoverability.
+    </p>
+  </div>
+
+  <div class="wrap" style="margin-top: 48px;">
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-id">F 1 — Tier A</span>
+        <span class="priority p0">P0 · CRITICAL</span>
+      </div>
+      <h3>Aha moment đến muộn — hook feature không được present trong first session.</h3>
+      <p class="muted"><strong>Quan trọng vì:</strong> User bỏ app trước khi thấy giá trị. D1 retention thấp không phải vì product kém mà vì onboarding chưa dẫn đúng đường.</p>
+      <p><strong>Therefore:</strong> Redesign onboarding — dẫn user đến hook trong first 3 minutes (community comments / Notebook / Quiz lưu tiến độ). A/B test onboarding flow.</p>
+      <p class="muted mono" style="font-size: 12px; margin-top: 16px;">OWNER: Product / Design · KB UPDATE: onboarding flow, D1 retention</p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-id">F 2 — Tier A</span>
+        <span class="priority p1">P1 · HIGH</span>
+      </div>
+      <h3>4/5 JTBD đang bị app khác lấp đầy — Mazii không phải primary platform của bất kỳ ai.</h3>
+      <p class="muted"><strong>Quan trọng vì:</strong> Revenue risk — user không bị lock-in. Nếu một app tích hợp được nhiều JTBD hơn, Mazii dễ bị thay thế.</p>
+      <p><strong>Therefore:</strong> (1) AI giải thích ngữ pháp trong context tra từ — lấy job của ChatGPT. (2) Speaking practice cạnh tranh Gemini. (3) Nghiên cứu reading comprehension cạnh tranh Readle.</p>
+      <p class="muted mono" style="font-size: 12px; margin-top: 16px;">OWNER: Product / AI Team · KB UPDATE: competitive landscape, JTBD map</p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-id">F 3 — Tier A</span>
+        <span class="priority p1">P1 · HIGH</span>
+      </div>
+      <h3>Bản dịch TradChinese nhiều lỗi — Weber phải đổi sang EN interface để dùng tiếp.</h3>
+      <p class="muted"><strong>Quan trọng vì:</strong> User mất tin tưởng vào chất lượng. Weber — giáo viên ngôn ngữ — đặc biệt nhạy cảm. Lỗi dịch ảnh hưởng perceived quality của toàn bộ app.</p>
+      <p><strong>Therefore:</strong> (1) Audit toàn bộ bản dịch TradChinese. (2) Implement crowdsourced "Báo lỗi" inline button (đề xuất của Weber). (3) Ưu tiên fix Settings + core UI.</p>
+      <p class="muted mono" style="font-size: 12px; margin-top: 16px;">OWNER: Content / Engineering · KB UPDATE: localization quality, TW market</p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-id">F 4 — Tier A</span>
+        <span class="priority p1">P1 · HIGH</span>
+      </div>
+      <h3>Audio quality là friction phổ biến nhất — 3/5 user gặp vấn đề.</h3>
+      <p class="muted"><strong>Quan trọng vì:</strong> Core value của app học tiếng Nhật là phát âm chính xác. Audio issues phá vỡ tin tưởng vào tính năng cốt lõi, gây friction với use case học trên xe (Nicole) và luyện nói (Weber).</p>
+      <p><strong>Therefore:</strong> (1) Fix tốc độ phát âm — bỏ delay 5 giây. (2) Cải thiện voice recognition, đặc biệt chữ số + chữ Hán. (3) Đồng bộ chất lượng audio mobile / desktop.</p>
+      <p class="muted mono" style="font-size: 12px; margin-top: 16px;">OWNER: Engineering · KB UPDATE: audio/TTS quality, voice recognition</p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-id">F 5 — Tier B</span>
+        <span class="priority p2">P2 · MEDIUM</span>
+      </div>
+      <h3>Premium được mua vì giá, không phải vì giá trị.</h3>
+      <p class="muted"><strong>Quan trọng vì:</strong> Nếu user upgrade vì giá rẻ → churn cao khi có competitor rẻ hơn hoặc khi nhu cầu giảm. Subscription là barrier thêm cho nhóm như Weber.</p>
+      <p><strong>Therefore:</strong> (1) Feature comparison Premium vs Free rõ ràng trong app. (2) Test AI trial 3–7 ngày free. (3) Nghiên cứu Lifetime option cho AI tier.</p>
+      <p class="muted mono" style="font-size: 12px; margin-top: 16px;">OWNER: Growth / Product · KB UPDATE: Premium value prop, pricing model</p>
+    </div>
+
+    <div class="finding">
+      <div class="finding-head">
+        <span class="finding-id">F 6 — Tier B</span>
+        <span class="priority p2">P2 · MEDIUM</span>
+      </div>
+      <h3>AI là differentiator chính — nhưng 3/5 không hiểu để làm gì.</h3>
+      <p class="muted"><strong>Quan trọng vì:</strong> AI là tính năng được đầu tư lớn nhất nhưng bị bỏ qua nhiều nhất. Không có AI trial → không có động lực upgrade lên AI tier.</p>
+      <p><strong>Therefore:</strong> (1) Mô tả ngắn + demo GIF trong app. (2) Trigger AI tooltip sau 3+ ngày dùng (onboarding drip). (3) Free user thử AI 5 lần/ngày để tạo habit và trigger upgrade.</p>
+      <p class="muted mono" style="font-size: 12px; margin-top: 16px;">OWNER: Product / Growth · KB UPDATE: AI feature discoverability, AI-to-upgrade funnel</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================ ACTIONS ================ -->
+<section id="actions">
+  <div class="wrap-narrow">
+    <div class="section-eyebrow">Recommended Actions</div>
+    <h2>Đường đi tiếp theo.</h2>
+    <p class="lede-2 muted">
+      Mười hành động xếp theo priority. Một P0, ba P1, ba P2, ba P3. Mỗi action gắn với finding gốc.
+    </p>
+  </div>
+
+  <div class="wrap" style="margin-top: 48px;">
+    <div class="matrix">
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p0">P0 · CRITICAL</span></div>
+        <div class="action-cell">Redesign onboarding dẫn đến hook feature trong 3 phút đầu (segment theo persona).</div>
+        <div class="owner-cell">Product / Design<br><span style="color: var(--accent);">F1 · T1 · T2</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p1">P1 · HIGH</span></div>
+        <div class="action-cell">Audit + fix bản dịch TradChinese (Settings + core UI) + inline "Báo lỗi" button.</div>
+        <div class="owner-cell">Content / Eng<br><span style="color: var(--accent);">F3</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p1">P1 · HIGH</span></div>
+        <div class="action-cell">Fix audio: voice recognition (chữ số + Hán) · bỏ delay 5s · consistency mobile/desktop.</div>
+        <div class="owner-cell">Engineering<br><span style="color: var(--accent);">F4</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p1">P1 · HIGH</span></div>
+        <div class="action-cell">AI giải thích ngữ pháp trong context tra từ — lấy job của ChatGPT.</div>
+        <div class="owner-cell">AI Team<br><span style="color: var(--accent);">F2</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p2">P2 · MEDIUM</span></div>
+        <div class="action-cell">Làm rõ value prop Premium vs Free trên paywall + feature compare table.</div>
+        <div class="owner-cell">Growth / Product<br><span style="color: var(--accent);">F5 · T4</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p2">P2 · MEDIUM</span></div>
+        <div class="action-cell">AI discoverability — demo GIF + tooltip drip + 5 lần/ngày free trial.</div>
+        <div class="owner-cell">Product / Growth<br><span style="color: var(--accent);">F6 · T4</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p2">P2 · MEDIUM</span></div>
+        <div class="action-cell">Tooltip "tra đủ 3 từ → tạo sổ tay" + flow Đọc báo → Sổ tay theo chủ đề.</div>
+        <div class="owner-cell">Product<br><span style="color: var(--accent);">T3</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p3">P3 · NICE</span></div>
+        <div class="action-cell">Banner trong app mobile giới thiệu Mazii bản web.</div>
+        <div class="owner-cell">Growth<br><span style="color: var(--accent);">T3</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p3">P3 · NICE</span></div>
+        <div class="action-cell">Sổ tay thêm view mode Excel + chỉnh sửa trước khi up.</div>
+        <div class="owner-cell">Product<br><span style="color: var(--accent);">T3</span></div>
+      </div>
+      <div class="matrix-row">
+        <div class="priority-cell"><span class="priority p3">P3 · DISCOVERY</span></div>
+        <div class="action-cell">Phỏng vấn thêm Gen Z (&lt;25) và Free user để verify H6 + hoàn thiện ICP.</div>
+        <div class="owner-cell">Researcher<br><span style="color: var(--accent);">H6</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ OPEN QUESTIONS ================ -->
+<section>
+  <div class="wrap-narrow">
+    <div class="section-eyebrow">Open Questions</div>
+    <h2>Bốn câu hỏi cho phase tiếp theo.</h2>
+    <ol style="margin-top: 32px; padding-left: 0; list-style: none; counter-reset: oq;">
+      <li style="padding: 20px 0 20px 56px; border-bottom: 1px solid var(--hairline); position: relative; font-size: 17px; line-height: 1.55;">
+        <span class="mono" style="position: absolute; left: 0; top: 22px; font-size: 14px; color: var(--accent); font-weight: 700;">01</span>
+        <strong>Gen Z + Free user behavior.</strong> 5/5 hiện tại là Premium 27–52 tuổi. Cần phỏng vấn Gen Z (&lt;25) và Free user để hoàn thiện ICP và verify H6.
+      </li>
+      <li style="padding: 20px 0 20px 56px; border-bottom: 1px solid var(--hairline); position: relative; font-size: 17px; line-height: 1.55;">
+        <span class="mono" style="position: absolute; left: 0; top: 22px; font-size: 14px; color: var(--accent); font-weight: 700;">02</span>
+        <strong>Anime/Culture segment size thật.</strong> 3/5 trong sample này, nhưng cần survey n&gt;100 để xác định share thực sự ở thị trường TW.
+      </li>
+      <li style="padding: 20px 0 20px 56px; border-bottom: 1px solid var(--hairline); position: relative; font-size: 17px; line-height: 1.55;">
+        <span class="mono" style="position: absolute; left: 0; top: 22px; font-size: 14px; color: var(--accent); font-weight: 700;">03</span>
+        <strong>AI trial conversion rate.</strong> Hypothesis "AI trial 3–7 ngày → tăng conversion sang AI tier" cần A/B test thực tế trước khi rollout.
+      </li>
+      <li style="padding: 20px 0 20px 56px; position: relative; font-size: 17px; line-height: 1.55;">
+        <span class="mono" style="position: absolute; left: 0; top: 22px; font-size: 14px; color: var(--accent); font-weight: 700;">04</span>
+        <strong>Onboarding A/B baseline.</strong> Bao nhiêu % user hiện tại complete first hook trong 3 phút đầu? Cần measure baseline trước khi redesign.
+      </li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <div style="color: var(--ink); font-weight: 700; margin-bottom: 8px;">METADATA</div>
+        Report Date — 21/05/2026<br>
+        Market — Taiwan (TW)<br>
+        Sample — n = 5 Premium users (27–52)<br>
+        Người phỏng vấn — Yến · Bảo · Nicole · Weber · Liu<br>
+        Phân tích bởi — Researcher<br>
+        Yêu cầu bởi — Performance · DucND
+      </div>
+      <div>
+        <div style="color: var(--ink); font-weight: 700; margin-bottom: 8px;">SOURCES</div>
+        Reports/Research/tw_research_all_20260521_interview-synthesis_taiwan-user.md<br>
+        Reports/Research/tw_research_all_20260422_interview-guide_taiwan-user.md<br>
+        knowledge-base/insights/tw.md<br>
+        knowledge-base/strategy/positioning-tw.md<br>
+        Frameworks — Affinity Mapping · JTBD · BJ Fogg B=MAP
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

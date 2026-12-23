@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reach cao kỷ lục. Engagement thấp kỷ lục. — Facebook Mazii VN</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Dark Mode Editorial — Linear / Vercel / Cursor aesthetic
+   Near-black warm base, warm off-white text, blue accent pop
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Primary accent — Mazii Blue (brand) pops on dark */
+  --primary: #4D9BFF;
+  --primary-strong: #1371E2;
+  --primary-muted: rgba(77, 155, 255, 0.14);
+  --primary-faint: rgba(77, 155, 255, 0.06);
+
+  --pos: #4ADE80;
+  --neg: #F87171;
+
+  /* Neutral ramp — warm dark (slightly shifted toward brown-black, not cool gray) */
+  --bg:       #0C0C0D;           /* near-black, warm undertone */
+  --bg-raise: #121214;           /* raised surface (footer, sticky) */
+  --n-50:  #FAFAFA;
+  --n-100: #EDEDED;              /* primary text */
+  --n-200: #D4D4D4;
+  --n-300: #A0A0A0;              /* secondary text */
+  --n-400: #7A7A7A;
+  --n-500: #525252;              /* tertiary, captions */
+  --n-600: #3A3A3B;
+  --n-700: #27272A;              /* hairline divider */
+  --n-800: #1D1D1F;              /* card surface very subtle */
+  --n-900: #141416;
+
+  --f-display: clamp(60px, 8.2vw, 112px);
+  --f-h1:      clamp(40px, 4.8vw, 60px);
+  --f-h2:      clamp(26px, 2.8vw, 36px);
+  --f-h3:      clamp(18px, 1.6vw, 21px);
+  --f-body-lg: 18px;
+  --f-body:    15.5px;
+  --f-caption: 12.5px;
+
+  /* Tightened spacing scale */
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 24px;
+  --space-lg: 48px;
+  --space-xl: 72px;
+  --space-2xl: 96px;
+
+  --prose-width: 640px;
+  --break-width: 1120px;
+  --toc-width: 200px;
+
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', 'SF Mono', 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--f-body);
+  line-height: 1.55;
+  color: var(--n-100);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: 'kern', 'liga', 'ss01';
+  overflow-x: hidden;
+}
+
+.mono, .kpi-value, .stat-num, .hero-figure-num, time {
+  font-family: var(--font-mono);
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection { background: var(--primary); color: var(--bg); }
+
+/* ─────────────────────────────────────────────────────────────
+   Ambient gradient glow — subtle, behind hero
+   ───────────────────────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  top: -400px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1200px;
+  height: 1200px;
+  background: radial-gradient(circle at center, rgba(77, 155, 255, 0.08) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Progress bar
+   ───────────────────────────────────────────────────────────── */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--primary);
+  z-index: 100;
+  transition: width 0.12s linear;
+  box-shadow: 0 0 12px var(--primary);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Sticky compressed header
+   ───────────────────────────────────────────────────────────── */
+.sticky-header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 52px;
+  background: rgba(12, 12, 13, 0.72);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border-bottom: 1px solid var(--n-700);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  opacity: 0;
+  transform: translateY(-100%);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.sticky-header.visible { opacity: 1; transform: translateY(0); }
+.sticky-header .brand-mark-sh {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-size: 14px;
+  color: var(--n-100);
+}
+.sticky-header .sh-title {
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid var(--n-600);
+  font-size: 12.5px;
+  color: var(--n-300);
+  font-weight: 400;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Master grid layout — 3 columns when TOC visible
+   [TOC-200px] [content fluid max 1120px] [spacer]
+   Content never overlaps TOC
+   ───────────────────────────────────────────────────────────── */
+.page-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (min-width: 1200px) {
+  .page-grid {
+    grid-template-columns: var(--toc-width) 1fr;
+    gap: 48px;
+    padding: 0 40px;
+  }
+}
+
+.toc-col {
+  display: none;
+}
+@media (min-width: 1200px) {
+  .toc-col {
+    display: block;
+    position: relative;
+  }
+  .toc {
+    position: sticky;
+    top: 120px;
+    padding-top: 8px;
+  }
+}
+.toc ol {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--n-400);
+  text-decoration: none;
+  transition: color 0.25s ease;
+  letter-spacing: 0.02em;
+  padding: 2px 0;
+}
+.toc a::before {
+  content: '';
+  width: 14px;
+  height: 1px;
+  background: var(--n-600);
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.toc a:hover { color: var(--n-100); }
+.toc a.active { color: var(--n-100); }
+.toc a.active::before {
+  width: 28px;
+  background: var(--primary);
+}
+
+.content-col {
+  min-width: 0;
+  max-width: var(--break-width);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Prose container (inside content-col)
+   ───────────────────────────────────────────────────────────── */
+.prose, .chapter-body {
+  max-width: var(--prose-width);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Hero
+   ───────────────────────────────────────────────────────────── */
+.hero {
+  padding: var(--space-xl) 0 var(--space-2xl);
+  position: relative;
+}
+
+.brand-mark-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: var(--space-lg);
+}
+
+.brand-mark {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  color: var(--n-100);
+  display: inline-flex;
+  align-items: center;
+}
+.brand-mark::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--primary);
+  border-radius: 50%;
+  margin-right: 10px;
+  box-shadow: 0 0 12px var(--primary);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--f-caption);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--n-400);
+}
+
+.hero-statement {
+  font-size: var(--f-display);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--n-50);
+  max-width: 18ch;
+  margin-bottom: 28px;
+}
+.hero-statement .accent {
+  color: var(--primary);
+  background: linear-gradient(120deg, #4D9BFF 0%, #76ADEE 60%, #4D9BFF 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-lead {
+  font-size: var(--f-body-lg);
+  line-height: 1.55;
+  color: var(--n-300);
+  max-width: 54ch;
+  margin-bottom: var(--space-xl);
+  font-weight: 400;
+}
+.hero-lead em {
+  font-style: normal;
+  color: var(--n-100);
+  font-weight: 500;
+}
+
+.hero-figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--n-700);
+}
+.hero-figure-num {
+  font-size: clamp(48px, 6.2vw, 84px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: var(--n-50);
+}
+.hero-figure-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.delta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border: 1px solid var(--n-700);
+  background: var(--bg-raise);
+  border-radius: 100px;
+  color: var(--neg);
+  width: fit-content;
+}
+.delta-chip.pos { color: var(--pos); }
+.delta-chip svg { width: 11px; height: 11px; }
+.hero-figure-label {
+  font-size: var(--f-caption);
+  color: var(--n-400);
+  letter-spacing: 0.02em;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Chapter
+   ───────────────────────────────────────────────────────────── */
+.chapter {
+  padding: var(--space-2xl) 0 var(--space-xl);
+}
+.chapter + .chapter {
+  border-top: 1px solid var(--n-700);
+}
+
+.chapter-anchor {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+}
+.chapter-number {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+}
+.chapter-em-dash { color: var(--n-500); }
+.chapter-title {
+  font-family: var(--font-sans);
+  font-size: var(--f-h1);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  color: var(--n-50);
+  margin-top: 8px;
+  margin-bottom: var(--space-md);
+}
+
+.chapter-lead {
+  font-size: var(--f-body-lg);
+  line-height: 1.6;
+  color: var(--n-200);
+  max-width: 58ch;
+  margin-bottom: var(--space-lg);
+  font-weight: 400;
+}
+
+.chapter p {
+  font-size: var(--f-body);
+  line-height: 1.7;
+  color: var(--n-300);
+  margin-bottom: var(--space-md);
+}
+.chapter p strong {
+  color: var(--n-50);
+  font-weight: 600;
+}
+.chapter p em {
+  font-style: normal;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.inline-stat {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  color: var(--n-50);
+  padding: 1px 6px;
+  background: var(--primary-muted);
+  border-radius: 4px;
+  font-size: 0.94em;
+  white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Chart container
+   ───────────────────────────────────────────────────────────── */
+.chart-breakout {
+  margin: var(--space-lg) 0;
+  max-width: var(--break-width);
+}
+.chart-inline {
+  margin: var(--space-md) 0;
+  max-width: var(--prose-width);
+}
+
+.chart-title {
+  font-family: var(--font-sans);
+  font-size: var(--f-h3);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--n-50);
+  margin-bottom: 4px;
+}
+.chart-caption {
+  font-size: var(--f-caption);
+  color: var(--n-400);
+  margin-bottom: var(--space-md);
+  line-height: 1.5;
+  max-width: 72ch;
+}
+.chart-frame {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  padding: 16px 0;
+  border-top: 1px solid var(--n-700);
+  border-bottom: 1px solid var(--n-700);
+}
+.chart-frame.tall { height: 440px; }
+.chart-frame.compact { height: 300px; }
+
+.chart-footnote {
+  margin-top: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--n-500);
+  letter-spacing: 0.02em;
+}
+.chart-footnote a {
+  color: var(--n-400);
+  text-decoration: none;
+  border-bottom: 1px solid var(--n-600);
+  transition: color 0.2s, border-color 0.2s;
+}
+.chart-footnote a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+
+/* ─────────────────────────────────────────────────────────────
+   Pull quote
+   ───────────────────────────────────────────────────────────── */
+.pullquote {
+  max-width: 640px;
+  margin: var(--space-lg) 0;
+}
+.pullquote blockquote {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--n-50);
+}
+.pullquote blockquote::before {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 2px;
+  background: var(--primary);
+  margin-bottom: 20px;
+  box-shadow: 0 0 8px var(--primary-muted);
+}
+.pullquote cite {
+  display: block;
+  margin-top: 16px;
+  font-size: var(--f-caption);
+  color: var(--n-500);
+  font-style: normal;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Ranking list
+   ───────────────────────────────────────────────────────────── */
+.rank-list {
+  max-width: var(--prose-width);
+  margin: var(--space-md) 0 var(--space-lg);
+}
+.rank-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--n-700);
+  position: relative;
+}
+.rank-row:last-child { border-bottom: none; }
+.rank-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--n-500);
+  letter-spacing: 0.05em;
+}
+.rank-label {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--n-100);
+  position: relative;
+}
+.rank-bar {
+  position: absolute;
+  left: 0; right: 0; bottom: -6px;
+  height: 2px;
+  background: var(--n-700);
+  overflow: hidden;
+  border-radius: 1px;
+}
+.rank-bar::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: var(--fill, 0%);
+  background: linear-gradient(90deg, var(--primary) 0%, rgba(77, 155, 255, 0.5) 100%);
+  transform: translateX(-100%);
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rank-row.in-view .rank-bar::after { transform: translateX(0); }
+.rank-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--n-50);
+  letter-spacing: -0.01em;
+}
+.rank-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--n-500);
+  margin-left: 6px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Takeaways
+   ───────────────────────────────────────────────────────────── */
+.takeaways {
+  padding: var(--space-xl) 0;
+  max-width: var(--prose-width);
+}
+.takeaways h3 {
+  font-size: var(--f-h2);
+  font-weight: 700;
+  color: var(--n-50);
+  margin-bottom: var(--space-md);
+  letter-spacing: -0.025em;
+}
+.takeaway-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--n-700);
+}
+.takeaway-item:last-child { border-bottom: 1px solid var(--n-700); }
+.takeaway-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+  padding-top: 4px;
+  font-weight: 500;
+}
+.takeaway-body h4 {
+  font-size: var(--f-body-lg);
+  font-weight: 600;
+  color: var(--n-50);
+  margin-bottom: 6px;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+.takeaway-body p {
+  font-size: var(--f-body);
+  color: var(--n-300);
+  line-height: 1.6;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Footer
+   ───────────────────────────────────────────────────────────── */
+footer.report-footer {
+  margin-top: var(--space-xl);
+  padding: var(--space-lg) 0 var(--space-lg);
+  border-top: 1px solid var(--n-700);
+}
+.meta-dl {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px 32px;
+}
+@media (min-width: 768px) {
+  .meta-dl { grid-template-columns: repeat(3, 1fr); }
+}
+.meta-dl dt {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--n-500);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.meta-dl dd {
+  font-size: 13.5px;
+  color: var(--n-100);
+  font-weight: 500;
+}
+.meta-dl dd a {
+  color: var(--n-100);
+  text-decoration: none;
+  border-bottom: 1px solid var(--n-600);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.meta-dl dd a:hover { color: var(--primary); border-bottom-color: var(--primary); }
+
+.colophon {
+  margin-top: var(--space-lg);
+  padding-top: 16px;
+  border-top: 1px solid var(--n-700);
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--n-500);
+  letter-spacing: 0.04em;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Motion
+   ───────────────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+.stagger > * {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stagger.visible > * { opacity: 1; transform: translateY(0); }
+.stagger.visible > *:nth-child(1) { transition-delay: 0ms; }
+.stagger.visible > *:nth-child(2) { transition-delay: 80ms; }
+.stagger.visible > *:nth-child(3) { transition-delay: 160ms; }
+.stagger.visible > *:nth-child(4) { transition-delay: 240ms; }
+.stagger.visible > *:nth-child(5) { transition-delay: 320ms; }
+
+/* ─────────────────────────────────────────────────────────────
+   Responsive
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  :root { --space-xl: 56px; --space-2xl: 72px; }
+  .chart-frame { height: 300px; }
+  .chart-frame.tall { height: 340px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="sticky-header" id="stickyHeader">
+  <div class="brand-mark-sh">Mazii</div>
+  <div class="sh-title">Reach cao kỷ lục. Engagement thấp kỷ lục.</div>
+</div>
+
+<!-- Master page grid: [TOC | Content] on desktop, single column on mobile -->
+<div class="page-grid">
+
+  <!-- TOC column (becomes visible ≥1200px, inside grid = NO overlap with content) -->
+  <aside class="toc-col">
+    <nav class="toc" id="toc">
+      <ol>
+        <li><a href="#ch-01" data-target="ch-01">01 · Reach rỗng</a></li>
+        <li><a href="#ch-02" data-target="ch-02">02 · Engage bị bỏ phí</a></li>
+        <li><a href="#ch-03" data-target="ch-03">03 · Troll đang decay</a></li>
+        <li><a href="#ch-04" data-target="ch-04">04 · Inspire angle vàng</a></li>
+        <li><a href="#takeaways" data-target="takeaways">05 · Takeaways</a></li>
+      </ol>
+    </nav>
+  </aside>
+
+  <!-- Content column -->
+  <div class="content-col">
+
+    <!-- ═══ HERO ═══ -->
+    <section class="hero reveal" id="hero">
+      <div class="brand-mark-row">
+        <span class="brand-mark">Mazii</span>
+        <span class="eyebrow">REPORT · FACEBOOK VN · Q3 2025 — Q1 2026</span>
+      </div>
+
+      <h1 class="hero-statement">
+        Reach cao kỷ lục.<br>
+        Engagement <span class="accent">thấp kỷ lục</span>.
+      </h1>
+
+      <p class="hero-lead">
+        12.2 triệu reach qua 9 tháng, 505 bài viết, 100% organic — nhưng follower chỉ tăng dưới 10%, ER Q1 rơi xuống 1.93%, thấp nhất 12 tháng. Đây không phải success story của viral content, đây là một kênh đang <em>chạy mà không lớn</em>.
+      </p>
+
+      <div class="hero-figure stagger" id="heroFigure">
+        <div class="hero-figure-num" data-count-to="6.45" data-count-suffix="M">0M</div>
+        <div class="hero-figure-caption">
+          <span class="delta-chip">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            ER Q1 · 1.93% — thấp nhất 12 tháng
+          </span>
+          <span class="hero-figure-label">Total reach Q1/2026 · Facebook Mazii VN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ CHAPTER 01 ═══ -->
+    <section class="chapter" id="ch-01">
+      <div class="chapter-body">
+        <div class="chapter-anchor reveal">
+          <span class="chapter-number">01</span>
+          <span class="chapter-em-dash">—</span>
+        </div>
+        <h2 class="chapter-title reveal">Reach tăng gấp đôi. ER rơi 34%.</h2>
+        <p class="chapter-lead reveal">
+          Q1/2026 mang về <strong>6.45 triệu reach</strong> — cao nhất 9 tháng, gấp 2.5× Q3/2025. Nhưng ER trung bình rớt xuống <strong>1.93%</strong>, từ đỉnh <strong>2.93%</strong> của Q4. Reach đến nhưng không cam kết.
+        </p>
+        <p class="reveal">
+          Median reach/bài chỉ <span class="inline-stat">1,541</span>. Một số ít bài viral kéo số tổng lên; phần lớn bài đang ở mức <em>đủ sống</em>. Nếu bỏ top 10% viral ra, bức tranh còn kém hơn nữa.
+        </p>
+      </div>
+
+      <div class="chart-breakout reveal">
+        <div class="chart-title">Reach tháng vs ER tháng</div>
+        <div class="chart-caption">T11/2025 — ER đỉnh 4.23% nhờ 20% bài Engage. Q1/2026 — reach tăng nhưng ER trôi xuống.</div>
+        <div class="chart-frame tall">
+          <canvas id="chartMonthly"></canvas>
+        </div>
+        <div class="chart-footnote">
+          Source: <a href="Raw%20Data/Social%20Data/Audited/audit_facebook_mazii_vn.csv">audit_facebook_mazii_vn.csv</a> · 505 bài · T7/2025 – T3/2026
+        </div>
+      </div>
+
+      <div class="pullquote reveal">
+        <blockquote>
+          Reach không phải mục tiêu. 12.2M reach kéo &lt;10% follower là chi phí attention không sinh lời.
+          <cite>— Social Specialist · 03/04/2026</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- ═══ CHAPTER 02 ═══ -->
+    <section class="chapter" id="ch-02">
+      <div class="chapter-body">
+        <div class="chapter-anchor reveal">
+          <span class="chapter-number">02</span>
+          <span class="chapter-em-dash">—</span>
+        </div>
+        <h2 class="chapter-title reveal">Engage ER cao nhất. Volume thấp nhất.</h2>
+        <p class="chapter-lead reveal">
+          Engage có ER <strong>6.44%</strong> — gấp 3 lần Fun. Nhưng chỉ chiếm <strong>7.3%</strong> tổng bài. Tháng duy nhất Engage đạt 20% volume là T11/2025 — cũng là tháng ER trang cao nhất, <strong>4.23%</strong>.
+        </p>
+      </div>
+
+      <div class="chart-breakout reveal">
+        <div class="chart-title">% bài Engage trong tháng vs ER trang tháng đó</div>
+        <div class="chart-caption">Quan hệ không tuyến tính, nhưng rõ: tháng Engage ≥10% → ER trang ≥2.5%. T11/2025 là outlier tích cực.</div>
+        <div class="chart-frame">
+          <canvas id="chartEngageScatter"></canvas>
+        </div>
+        <div class="chart-footnote">
+          Source: <a href="Raw%20Data/Social%20Data/Audited/audit_facebook_mazii_vn.csv">audit_facebook_mazii_vn.csv</a> · n = 9 tháng
+        </div>
+      </div>
+
+      <div class="chapter-body">
+        <p class="reveal">
+          Câu hỏi cho team: nếu Engage tốt thế, sao không post nhiều hơn? Lý do có thể là chi phí sản xuất — minigame, poll, ask-me-anything cần nhân lực vận hành cao hơn Fun post. Nhưng với tỷ lệ ROI/post như trên, đây là <em>đầu tư underweighted</em>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══ CHAPTER 03 ═══ -->
+    <section class="chapter" id="ch-03">
+      <div class="chapter-body">
+        <div class="chapter-anchor reveal">
+          <span class="chapter-number">03</span>
+          <span class="chapter-em-dash">—</span>
+        </div>
+        <h2 class="chapter-title reveal">Troll đang decay. Đều, theo quý.</h2>
+        <p class="chapter-lead reveal">
+          4 angle subtype của Troll đều giảm ER qua 3 quý liên tục. Audience đã quen format, không còn cười.
+        </p>
+      </div>
+
+      <div class="chart-breakout reveal">
+        <div class="chart-title">ER theo quý · Top angles</div>
+        <div class="chart-caption">Troll bản thân mất 52% ER trong 9 tháng. Inspire đi ngược — ER tăng đều từ 3.04% → 3.33%.</div>
+        <div class="chart-frame tall">
+          <canvas id="chartSlope"></canvas>
+        </div>
+        <div class="chart-footnote">
+          Source: <a href="Raw%20Data/Social%20Data/Audited/audit_facebook_mazii_vn.csv">audit_facebook_mazii_vn.csv</a> · ER trung bình, n ≥ 10 bài/angle
+        </div>
+      </div>
+
+      <div class="chapter-body">
+        <p class="reveal">
+          Decay không bất ngờ — humor có chu kỳ sống. Khi audience đã "được huấn luyện" cười cùng một joke format, biên độ cảm xúc giảm. Đây là lúc <em>làm mới hoặc thoái trào có kiểm soát</em>, không phải post thêm bài cùng angle mong ER trở lại.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══ CHAPTER 04 ═══ -->
+    <section class="chapter" id="ch-04">
+      <div class="chapter-body">
+        <div class="chapter-anchor reveal">
+          <span class="chapter-number">04</span>
+          <span class="chapter-em-dash">—</span>
+        </div>
+        <h2 class="chapter-title reveal">Inspire — angle duy nhất đi ngược dòng decay.</h2>
+        <p class="chapter-lead reveal">
+          Trong khi mọi angle khác trôi xuống, Inspire tăng từ <strong>3.04%</strong> (Q3) lên <strong>3.33%</strong> (Q1) — 3 quý liên tục. Sample nhỏ (16 bài), nhưng hướng consistent.
+        </p>
+      </div>
+
+      <div class="rank-list reveal" id="rankList">
+        <div class="chart-title" style="margin-bottom: 4px;">Top Fun angles theo avg reach</div>
+        <p class="chart-caption">"Động vật" chiếm 52% reach Fun nhưng chỉ 17 bài — viral dependent, không scale được.</p>
+
+        <div class="rank-row" style="--fill: 100%;">
+          <span class="rank-num">01</span>
+          <span class="rank-label">động vật<span class="rank-bar"></span></span>
+          <span class="rank-value">317.5K<span class="rank-sub">n=17</span></span>
+        </div>
+        <div class="rank-row" style="--fill: 22.9%;">
+          <span class="rank-num">02</span>
+          <span class="rank-label">quirky people<span class="rank-bar"></span></span>
+          <span class="rank-value">72.8K<span class="rank-sub">n=14</span></span>
+        </div>
+        <div class="rank-row" style="--fill: 16.0%;">
+          <span class="rank-num">03</span>
+          <span class="rank-label">quirky things<span class="rank-bar"></span></span>
+          <span class="rank-value">50.9K<span class="rank-sub">n=34</span></span>
+        </div>
+        <div class="rank-row" style="--fill: 7.4%;">
+          <span class="rank-num">04</span>
+          <span class="rank-label">troll ngôn ngữ<span class="rank-bar"></span></span>
+          <span class="rank-value">23.6K<span class="rank-sub">n=40</span></span>
+        </div>
+        <div class="rank-row" style="--fill: 3.9%;">
+          <span class="rank-num">05</span>
+          <span class="rank-label">troll anime<span class="rank-bar"></span></span>
+          <span class="rank-value">12.5K<span class="rank-sub">n=28</span></span>
+        </div>
+        <div class="rank-row" style="--fill: 3.1%;">
+          <span class="rank-num">06</span>
+          <span class="rank-label">troll bản thân<span class="rank-bar"></span></span>
+          <span class="rank-value">9.8K<span class="rank-sub">n=40</span></span>
+        </div>
+      </div>
+
+      <div class="chapter-body">
+        <p class="reveal">
+          Inspire không viral. Nhưng Inspire <em>bền</em>. Nếu mục tiêu xây follower chất lượng (user quan tâm học tiếng Nhật thật), Inspire là lane đang đứng một mình. Scale lên <span class="inline-stat">15% volume</span> (hiện ~3%) có thể là move ít rủi ro nhất.
+        </p>
+      </div>
+    </section>
+
+    <!-- ═══ TAKEAWAYS ═══ -->
+    <section class="takeaways" id="takeaways">
+      <h3>5 takeaways cho Q2/2026</h3>
+
+      <div class="takeaway-item reveal">
+        <span class="takeaway-num">01</span>
+        <div class="takeaway-body">
+          <h4>Reach không còn là proxy cho sức khỏe kênh.</h4>
+          <p>Chuyển dashboard sang ER + Follower Growth. Target Q2: ER ≥ 2.3%, follower +5% QoQ.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-item reveal">
+        <span class="takeaway-num">02</span>
+        <div class="takeaway-body">
+          <h4>Tăng Engage 7.3% → 15-18% volume, ưu tiên minigame + poll.</h4>
+          <p>T11/2025 đã chứng minh cơ chế. Cần budget cho 1-2 engage post/tuần, không chờ chiến dịch.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-item reveal">
+        <span class="takeaway-num">03</span>
+        <div class="takeaway-body">
+          <h4>Dừng tăng volume Troll. Làm mới format hoặc drawdown.</h4>
+          <p>Post thêm troll cùng angle không kéo ER lại — decay là structural. Thử audio meme, POV clip trước khi kết luận angle chết.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-item reveal">
+        <span class="takeaway-num">04</span>
+        <div class="takeaway-body">
+          <h4>Bảo vệ Inspire. Scale cẩn trọng lên 15% volume.</h4>
+          <p>Angle đang hoạt động — không đụng format. Tăng 1 bài/tuần lên 2 bài/tuần, giữ ngôn ngữ hiện tại.</p>
+        </div>
+      </div>
+
+      <div class="takeaway-item reveal">
+        <span class="takeaway-num">05</span>
+        <div class="takeaway-body">
+          <h4>"Động vật" là đòn bẩy rủi ro cao.</h4>
+          <p>17 bài, 52% reach của Fun — phụ thuộc viral ngẫu nhiên, không scale. Dùng làm gia vị, không làm xương sống.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer class="report-footer">
+      <dl class="meta-dl">
+        <div>
+          <dt>Report date</dt>
+          <dd>15/04/2026</dd>
+        </div>
+        <div>
+          <dt>Period</dt>
+          <dd>T7/2025 – T3/2026 · 9 tháng · 505 bài</dd>
+        </div>
+        <div>
+          <dt>Source</dt>
+          <dd><a href="Raw%20Data/Social%20Data/Audited/audit_facebook_mazii_vn.csv">audit_facebook_mazii_vn.csv</a></dd>
+        </div>
+        <div>
+          <dt>Analysis by</dt>
+          <dd>Social Media Specialist · Visualizer v2</dd>
+        </div>
+        <div>
+          <dt>Requested by</dt>
+          <dd>Leader MKT — LuongTD</dd>
+        </div>
+        <div>
+          <dt>Brand</dt>
+          <dd>Mazii · mazii.net</dd>
+        </div>
+      </dl>
+      <div class="colophon">
+        <span>Set in Montserrat &amp; Geist Mono</span>
+        <span>Visualizer v2 · Editorial Dark</span>
+      </div>
+    </footer>
+
+  </div><!-- /content-col -->
+</div><!-- /page-grid -->
+
+<script>
+/* ───────────────────────────────────────────────────────────
+   Chart.js editorial DARK defaults
+   ─────────────────────────────────────────────────────────── */
+const C = {
+  primary:    '#4D9BFF',
+  primaryDim: 'rgba(77, 155, 255, 0.35)',
+  primaryFill:'rgba(77, 155, 255, 0.08)',
+  pos: '#4ADE80',
+  neg: '#F87171',
+  n50:  '#FAFAFA',
+  n100: '#EDEDED',
+  n300: '#A0A0A0',
+  n400: '#7A7A7A',
+  n500: '#525252',
+  n700: '#27272A',
+  n900: '#141416',
+};
+
+Chart.defaults.font.family = "'Geist Mono', 'SF Mono', monospace";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = C.n400;
+Chart.defaults.plugins.legend.display = false;
+Chart.defaults.plugins.tooltip.backgroundColor = '#1D1D1F';
+Chart.defaults.plugins.tooltip.borderColor = C.n700;
+Chart.defaults.plugins.tooltip.borderWidth = 1;
+Chart.defaults.plugins.tooltip.padding = 12;
+Chart.defaults.plugins.tooltip.cornerRadius = 6;
+Chart.defaults.plugins.tooltip.displayColors = false;
+Chart.defaults.plugins.tooltip.titleColor = C.n100;
+Chart.defaults.plugins.tooltip.bodyColor = C.n100;
+Chart.defaults.plugins.tooltip.titleFont = { family: "'Geist Mono', monospace", size: 11, weight: 500 };
+Chart.defaults.plugins.tooltip.bodyFont = { family: "'Geist Mono', monospace", size: 12, weight: 500 };
+
+const darkScales = {
+  x: {
+    grid: { display: false },
+    border: { color: C.n700, width: 1 },
+    ticks: { color: C.n400, font: { family: "'Geist Mono', monospace", size: 11, weight: 500 } }
+  },
+  y: {
+    grid: { display: false },
+    border: { display: false },
+    ticks: { color: C.n400, font: { family: "'Geist Mono', monospace", size: 11, weight: 500 }, padding: 8 }
+  }
+};
+
+/* Inline label plugin */
+const inlineLabelPlugin = {
+  id: 'inlineLabel',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart;
+    chart.data.datasets.forEach((dataset, i) => {
+      if (!dataset.inlineLabel) return;
+      const meta = chart.getDatasetMeta(i);
+      const lastPoint = meta.data[meta.data.length - 1];
+      if (!lastPoint) return;
+      ctx.save();
+      ctx.font = "500 12px 'Geist Mono', monospace";
+      ctx.fillStyle = dataset.borderColor;
+      ctx.textBaseline = 'middle';
+      ctx.fillText('  ' + dataset.inlineLabel, lastPoint.x + 4, lastPoint.y);
+      ctx.restore();
+    });
+  }
+};
+
+/* CHART 1 — Monthly reach + ER */
+const monthlyData = [
+  { m: 'T7/25', reach: 477420,  er: 2.77 },
+  { m: 'T8/25', reach: 1338537, er: 2.51 },
+  { m: 'T9/25', reach: 778486,  er: 2.60 },
+  { m: 'T10/25', reach: 1719494, er: 2.25 },
+  { m: 'T11/25', reach: 985007, er: 4.23 },
+  { m: 'T12/25', reach: 493249, er: 2.57 },
+  { m: 'T1/26', reach: 581785,  er: 1.93 },
+  { m: 'T2/26', reach: 5455274, er: 2.10 },
+  { m: 'T3/26', reach: 409679,  er: 1.78 },
+];
+
+new Chart(document.getElementById('chartMonthly'), {
+  type: 'line',
+  plugins: [inlineLabelPlugin],
+  data: {
+    labels: monthlyData.map(d => d.m),
+    datasets: [
+      {
+        data: monthlyData.map(d => d.reach / 1000),
+        borderColor: C.n300,
+        backgroundColor: C.primaryFill,
+        borderWidth: 2,
+        tension: 0.35,
+        fill: true,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: C.n50,
+        pointHoverBorderColor: C.n900,
+        pointHoverBorderWidth: 2,
+        yAxisID: 'yReach',
+        inlineLabel: 'Reach K'
+      },
+      {
+        data: monthlyData.map(d => d.er),
+        borderColor: C.primary,
+        backgroundColor: 'transparent',
+        borderWidth: 2.5,
+        tension: 0.3,
+        fill: false,
+        pointRadius: 0,
+        pointHoverRadius: 5,
+        pointHoverBackgroundColor: C.primary,
+        pointHoverBorderColor: C.n900,
+        pointHoverBorderWidth: 2,
+        yAxisID: 'yER',
+        inlineLabel: 'ER %'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    layout: { padding: { right: 70, top: 20, bottom: 4 } },
+    plugins: {
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.datasetIndex === 0
+            ? 'Reach: ' + ctx.raw.toLocaleString('en-US') + 'K'
+            : 'ER: ' + ctx.raw.toFixed(2) + '%'
+        }
+      }
+    },
+    scales: {
+      x: darkScales.x,
+      yReach: {
+        position: 'left',
+        grid: { display: false },
+        border: { display: false },
+        ticks: { color: C.n400, font: { family: "'Geist Mono', monospace", size: 11 }, padding: 8, callback: v => v + 'K' }
+      },
+      yER: {
+        position: 'right',
+        grid: { display: false },
+        border: { display: false },
+        ticks: { color: C.primary, font: { family: "'Geist Mono', monospace", size: 11 }, padding: 8, callback: v => v.toFixed(1) + '%' },
+        min: 0, max: 5
+      }
+    }
+  }
+});
+
+/* CHART 2 — Engage scatter */
+const engageScatter = [
+  { x: 2.8, y: 1.93, m: 'T1/26' }, { x: 2.3, y: 2.10, m: 'T2/26' },
+  { x: 4.3, y: 1.78, m: 'T3/26' }, { x: 1.6, y: 2.77, m: 'T7/25' },
+  { x: 16.4, y: 2.51, m: 'T8/25' },{ x: 4.3, y: 2.60, m: 'T9/25' },
+  { x: 9.1, y: 2.25, m: 'T10/25' },{ x: 20.0, y: 4.23, m: 'T11/25' },
+  { x: 5.2, y: 2.57, m: 'T12/25' }
+];
+
+new Chart(document.getElementById('chartEngageScatter'), {
+  type: 'scatter',
+  data: {
+    datasets: [{
+      data: engageScatter.map(d => ({ x: d.x, y: d.y, m: d.m })),
+      backgroundColor: engageScatter.map(d => d.m === 'T11/25' ? C.primary : C.n400),
+      borderColor: engageScatter.map(d => d.m === 'T11/25' ? C.primary : C.n400),
+      pointRadius: engageScatter.map(d => d.m === 'T11/25' ? 10 : 6),
+      pointHoverRadius: 12,
+      pointHoverBorderWidth: 2,
+      pointHoverBorderColor: C.n900
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { right: 24, top: 20, bottom: 4, left: 4 } },
+    plugins: { tooltip: { callbacks: { label: ctx => ctx.raw.m + ' · Engage ' + ctx.raw.x.toFixed(1) + '% · ER ' + ctx.raw.y.toFixed(2) + '%' } } },
+    scales: {
+      x: {
+        title: { display: true, text: '% bài Engage trong tháng', color: C.n400, font: { family: "'Geist Mono', monospace", size: 11, weight: 500 }, padding: 12 },
+        grid: { display: false }, border: { color: C.n700 },
+        ticks: { color: C.n400, font: { family: "'Geist Mono', monospace", size: 11 }, callback: v => v + '%' }
+      },
+      y: {
+        title: { display: true, text: 'ER trang tháng', color: C.n400, font: { family: "'Geist Mono', monospace", size: 11, weight: 500 }, padding: 12 },
+        grid: { display: false }, border: { display: false },
+        ticks: { color: C.n400, font: { family: "'Geist Mono', monospace", size: 11 }, padding: 8, callback: v => v.toFixed(1) + '%' },
+        min: 1.5, max: 5
+      }
+    }
+  }
+});
+
+/* CHART 3 — Slope chart */
+const slopeData = {
+  'troll ngôn ngữ': [2.26, 1.85, 1.42],
+  'troll bản thân': [2.19, 1.60, 1.05],
+  'quirky things':  [1.80, 0.94, 0.95],
+  'inspire':        [3.04, 3.13, 3.33]
+};
+const slopeColors = {
+  'troll ngôn ngữ': C.n400,
+  'troll bản thân': C.neg,
+  'quirky things':  C.n500,
+  'inspire':        C.primary
+};
+
+new Chart(document.getElementById('chartSlope'), {
+  type: 'line',
+  plugins: [inlineLabelPlugin],
+  data: {
+    labels: ['Q3/2025', 'Q4/2025', 'Q1/2026'],
+    datasets: Object.entries(slopeData).map(([name, vals]) => ({
+      label: name,
+      data: vals,
+      borderColor: slopeColors[name],
+      backgroundColor: 'transparent',
+      borderWidth: name === 'inspire' ? 2.5 : 2,
+      tension: 0,
+      pointRadius: 4,
+      pointBackgroundColor: slopeColors[name],
+      pointBorderColor: C.n900,
+      pointBorderWidth: 2,
+      pointHoverRadius: 6,
+      inlineLabel: name
+    }))
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { right: 130, top: 16, bottom: 4, left: 4 } },
+    plugins: { tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toFixed(2) + '%' } } },
+    scales: {
+      x: { grid: { display: false }, border: { color: C.n700 }, ticks: { color: C.n400, font: { family: "'Geist Mono', monospace", size: 12 } } },
+      y: {
+        grid: { display: false }, border: { display: false },
+        ticks: { color: C.n400, font: { family: "'Geist Mono', monospace", size: 11 }, callback: v => v.toFixed(1) + '%', padding: 8 },
+        min: 0, max: 4
+      }
+    }
+  }
+});
+
+/* MOTION */
+const reveals = document.querySelectorAll('.reveal, .stagger');
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObs.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+reveals.forEach(el => revealObs.observe(el));
+
+document.querySelectorAll('.rank-row').forEach(row => {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        obs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  obs.observe(row);
+});
+
+/* Hero count-up */
+function animateCount(el) {
+  const target = parseFloat(el.dataset.countTo);
+  const suffix = el.dataset.countSuffix || '';
+  const duration = 1400;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 4);
+    const current = (target * eased).toFixed(2);
+    el.textContent = current + suffix;
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = target.toFixed(2).replace(/\.?0+$/, '') + suffix;
+  }
+  requestAnimationFrame(tick);
+}
+
+const heroFigureNum = document.querySelector('.hero-figure-num');
+if (heroFigureNum) {
+  const heroObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCount(heroFigureNum);
+        heroObs.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  heroObs.observe(heroFigureNum);
+}
+
+/* Progress bar + sticky header + TOC active */
+const progressBar = document.getElementById('progressBar');
+const stickyHeader = document.getElementById('stickyHeader');
+const hero = document.getElementById('hero');
+
+function onScroll() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const pct = Math.min((scrollTop / docHeight) * 100, 100);
+  progressBar.style.width = pct + '%';
+
+  const heroBottom = hero.offsetTop + hero.offsetHeight;
+  stickyHeader.classList.toggle('visible', scrollTop > heroBottom - 80);
+
+  const chapters = document.querySelectorAll('section[id]');
+  let activeId = '';
+  chapters.forEach(ch => {
+    const rect = ch.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.4 && rect.bottom > 120) activeId = ch.id;
+  });
+  document.querySelectorAll('.toc a').forEach(a => {
+    a.classList.toggle('active', a.dataset.target === activeId);
+  });
+}
+
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+</script>
+
+</body>
+</html>

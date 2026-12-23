@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sống tốt ở Nhật — Tương quan kênh truyền thông × Active users</title>
+<style>
+:root{
+  --bg:#0e0f13; --surface:#171922; --surface2:#1e212c; --hair:#2b2f3c; --dim:#9aa3b2; --text:#eef1f6;
+  --owned:#3b82f6; --booking:#f59e0b; --seeding:#22c55e; --fbads:#a855f7; --active:#f43f5e;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{ --bg:#f7f8fa; --surface:#ffffff; --surface2:#f0f2f6; --hair:#e2e6ee; --dim:#5b6472; --text:#161a22; }
+}
+:root[data-theme="dark"]{ --bg:#0e0f13; --surface:#171922; --surface2:#1e212c; --hair:#2b2f3c; --dim:#9aa3b2; --text:#eef1f6; }
+:root[data-theme="light"]{ --bg:#f7f8fa; --surface:#ffffff; --surface2:#f0f2f6; --hair:#e2e6ee; --dim:#5b6472; --text:#161a22; }
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 80px}
+h1{font-size:clamp(19px,2.4vw,26px);letter-spacing:-.02em;margin:0}
+.sub{color:var(--dim);font-size:13px;margin-top:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
+  border-bottom:1px solid var(--hair);padding-bottom:16px}
+.tbtn{background:none;border:1px solid var(--hair);color:var(--dim);font-family:var(--mono);font-size:11px;
+  padding:7px 11px;border-radius:6px;cursor:pointer}
+.tbtn:hover{color:var(--text);border-color:var(--dim)}
+.section-t{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin:26px 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:13px 14px}
+.kpi .v{font-family:var(--mono);font-size:21px;font-weight:600;letter-spacing:-.02em}
+.kpi .l{color:var(--dim);font-size:12px;margin-top:3px}
+.kpi .bar{height:3px;border-radius:3px;margin-top:9px;opacity:.9}
+.corr{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.cc{background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:13px 14px;position:relative;overflow:hidden}
+.cc .r{font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:-.02em}
+.cc .n{font-size:12.5px;margin-top:2px}
+.cc .tag{font-size:11px;color:var(--dim);margin-top:6px}
+.cc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.card{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:16px 16px 6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.chip{background:var(--surface2);border:1px solid var(--hair);color:var(--text);font-size:12.5px;
+  padding:6px 11px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;user-select:none}
+.chip .dot{width:10px;height:10px;border-radius:3px}
+.chip[aria-pressed="false"]{opacity:.38;text-decoration:line-through}
+.seg{margin-left:auto;display:flex;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--dim);font-size:12.5px;padding:7px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface2);color:var(--text);font-weight:600}
+.chart-wrap{overflow-x:auto}
+svg{display:block;width:100%;height:auto;min-width:720px}
+.gl{stroke:var(--hair);stroke-width:1}
+.axl{font-family:var(--mono);font-size:10px;fill:var(--dim)}
+.tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--hair);border-radius:9px;
+  padding:9px 11px;font-size:12.5px;box-shadow:0 8px 26px rgba(0,0,0,.28);z-index:10;opacity:0;transition:opacity .1s;max-width:260px}
+.tip b{font-family:var(--mono)}
+.tip .row{display:flex;justify-content:space-between;gap:14px;margin-top:3px}
+.tip .row .k{display:flex;align-items:center;gap:6px;color:var(--dim)}
+.tip .row .k i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.imp{border-collapse:collapse;width:100%;min-width:860px;font-size:13px}
+.imp th,.imp td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--hair);vertical-align:top}
+.imp thead th{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.imp td.n{font-family:var(--mono);white-space:nowrap}
+.imp .ch{font-weight:600;white-space:nowrap}
+.imp .ch .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.imp .role{color:var(--dim);min-width:250px;max-width:340px;white-space:normal;line-height:1.45}
+.badge{display:inline-block;font-size:10.5px;font-family:var(--mono);padding:2px 8px;border-radius:20px;white-space:nowrap}
+.b-hi{background:rgba(34,197,94,.16);color:#22c55e} .b-md{background:rgba(245,158,11,.16);color:#f59e0b}
+.b-lo{background:rgba(148,163,184,.18);color:var(--dim)}
+.notes{margin-top:26px;font-size:13px;color:var(--dim);background:var(--surface);border:1px solid var(--hair);
+  border-radius:12px;padding:16px 18px}
+.notes h3{margin:0 0 8px;font-size:13px;color:var(--text)}
+.notes li{margin:5px 0}
+.notes b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Sống tốt ở Nhật — Tương quan kênh truyền thông × Active users</h1>
+      <div class="sub">Kỳ 21/07 – 21/08/2026 (32 ngày) · Đơn vị kênh = <b>Reach</b> (Booking dùng View làm proxy) · Đối chiếu: Active users JP hoặc Doanh thu RE (đổi ở nút dưới biểu đồ)<br>
+      Nguồn: Owned (FB/IG API + export Business Suite), Booking &amp; Seeding &amp; Active users &amp; RE (Sheet KPI Tracking), FB Ads (Meta Ads act_275799364)</div>
+    </div>
+    <button class="tbtn" id="theme">◐ Nền</button>
+  </div>
+
+  <div class="section-t">Tổng reach theo kênh &amp; Active users (toàn kỳ)</div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="section-t">Hệ số tương quan Pearson (reach ngày × Active users JP ngày)</div>
+  <div class="corr" id="corr"></div>
+
+  <div class="section-t">Hệ số tương quan Pearson (reach ngày × Doanh thu RE ngày)</div>
+  <div class="corr" id="corr_rev"></div>
+
+  <div class="section-t">Biểu đồ tương quan theo ngày</div>
+  <div class="card">
+    <div class="controls" id="legend"></div>
+    <div class="controls">
+      <span style="color:var(--dim);font-size:12.5px">Đối chiếu với:</span>
+      <div class="seg" id="target">
+        <button data-t="active" aria-pressed="true">Active users JP</button>
+        <button data-t="rev" aria-pressed="false">Doanh thu (RE)</button>
+      </div>
+      <span style="color:var(--dim);font-size:12.5px;margin-left:8px">Chế độ:</span>
+      <div class="seg" id="mode" style="margin-left:0">
+        <button data-m="stack" aria-pressed="true">Reach + đối chiếu (2 trục)</button>
+        <button data-m="norm" aria-pressed="false">Chuẩn hoá xu hướng (0–1)</button>
+      </div>
+    </div>
+    <div class="chart-wrap"><svg id="chart" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet"></svg></div>
+  </div>
+
+  <div class="notes">
+    <h3>Lưu ý đọc số (quan trọng)</h3>
+    <ul>
+      <li><b>Cùng tệ đối tượng JP:</b> 4 kênh chia VN / EN / ID chỉ theo <b>ngôn ngữ cộng đồng</b>, nhưng trong campaign này đều nhắm người học tiếng Nhật đang ở <b>thị trường JP</b>. Vì vậy so reach với Active users JP là hợp lệ — cùng một tệ đối tượng.</li>
+      <li><b>Vì sao tương quan ngày yếu/nghịch (không phải do lệch thị trường):</b> (1) Active users JP có <b>nhịp tuần rất mạnh</b> — ngày thường ~78k, cuối tuần ~62k — lấn át tín hiệu theo ngày; (2) reach campaign là phần <b>tăng thêm</b> trên nền active lớn sẵn có (~60–88k/ngày) nên khó dịch chuyển tổng active trong cùng ngày; (3) các đợt đẩy mạnh (Booking bùng 15/08, FB Ads ramp trong T8) rơi đúng lúc active đang ở đáy → hệ số âm; (4) thử <b>độ trễ 1–3 ngày</b> cũng không cải thiện. → Ở mức ngày, hiệu ứng campaign chưa hiện ra dạng tương quan tuyến tính thô; nên đánh giá qua cohort/attribution hoặc mốc sự kiện thay vì hệ số ngày.</li>
+      <li><b>Tương quan với Doanh thu (RE)</b> cũng yếu (FB Ads +0,12; Owned −0,06; Booking −0,17; Tổng media −0,17) vì cùng lý do trên + doanh thu phần lớn đến từ tệ đang trả tiền sẵn có. Đối chiếu: Active users × RE = +0,40 (<b>đồng biến</b>, mạnh nhất trong dữ liệu) — nhưng CHƯA tách được nhân quả: có thể do nhịp tuần là nguyên nhân chung (ngày thường vừa nhiều active vừa nhiều đơn) hoặc cùng phản ánh tệ đang trả tiền, không hẳn "active kéo đơn". Bấm nút <b>"Doanh thu (RE)"</b> dưới biểu đồ để xem đường doanh thu.</li>
+      <li><b>FB Ads chỉ chạy từ 07/08:</b> hệ số toàn kỳ (−0,46) bị kéo bởi giai đoạn trước chưa có ads; tính riêng từ 07/08 thì r ≈ −0,05.</li>
+      <li><b>Booking = View</b> (lượt xem video KOL) làm proxy cho reach vì sheet không tách reach; ngày 15/08 có 1 video bùng 1,65 triệu view làm lệch thang — bấm ẩn "Booking" trong chú giải để xem rõ các kênh còn lại.</li>
+      <li><b>Reach cộng dồn theo ngày</b> (FB/IG) đếm trùng người xem nhiều ngày → tổng kỳ cao hơn số người thật; hợp lý để so xu hướng ngày, không phải đếm người duy nhất.</li>
+      <li><b>Active users cả kỳ = 343.404 (unique, không trùng lặp)</b> — KHÔNG phải tổng cộng dồn 32 ngày (2.348.269), vì cộng dồn sẽ đếm trùng người active nhiều ngày. Chuỗi theo ngày trong biểu đồ là DAU từng ngày (đúng để so xu hướng &amp; tính tương quan); thẻ tổng dùng số unique cả kỳ.</li>
+      <li>Owned reach dùng ở đây = <b>2.198.808</b> (reach TẤT CẢ post owned trong 32 ngày, cho tương quan/impact). Con số 271.930 trong sheet là reach chỉ của post THUỘC campaign (dùng để chấm KPI kênh) — khác PHẠM VI đếm, không phải sheet thiếu/sai.</li>
+    </ul>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script id="data" type="application/json">{"dates": ["2026-07-21", "2026-07-22", "2026-07-23", "2026-07-24", "2026-07-25", "2026-07-26", "2026-07-27", "2026-07-28", "2026-07-29", "2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02", "2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06", "2026-08-07", "2026-08-08", "2026-08-09", "2026-08-10", "2026-08-11", "2026-08-12", "2026-08-13", "2026-08-14", "2026-08-15", "2026-08-16", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21"], "active": [87085, 88243, 84259, 82727, 66216, 62982, 84259, 83476, 82387, 84328, 78846, 66727, 64480, 79051, 77961, 76804, 76668, 73740, 61450, 60122, 69450, 62948, 65535, 62165, 61450, 56820, 61177, 75612, 78063, 78268, 79119, 75851], "owned": [17824, 50210, 45525, 14333, 5656, 3118, 65632, 56719, 56182, 43348, 96386, 171128, 36097, 53049, 164376, 237563, 24945, 124903, 11411, 25107, 393190, 12590, 9277, 32710, 9016, 66488, 3111, 83395, 73962, 33189, 96494, 81874], "owned_parts": {"FB Mazii": [13191, 39604, 17459, 11934, 0, 0, 54815, 45423, 27344, 30039, 14046, 24379, 15512, 47856, 147711, 225357, 3232, 109580, 0, 0, 15565, 3720, 0, 20250, 0, 10629, 0, 61411, 60615, 14618, 90054, 46273], "FB Mazii VN": [471, 892, 6900, 1145, 1617, 0, 702, 6327, 1292, 988, 1966, 138051, 19351, 804, 548, 548, 704, 0, 1028, 0, 363920, 904, 408, 5519, 791, 49027, 0, 13967, 7854, 5941, 3332, 0], "IG japanese": [4162, 5534, 13694, 1254, 4039, 977, 4980, 4969, 24410, 9983, 69979, 5062, 1234, 3956, 10159, 11658, 21009, 5802, 10383, 25107, 13705, 7966, 8869, 6941, 8225, 6832, 3111, 8017, 2912, 6950, 3108, 35601], "IG indonesia": [0, 4180, 7472, 0, 0, 2141, 5135, 0, 3136, 2338, 10395, 3636, 0, 433, 5958, 0, 0, 9521, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2581, 5680, 0, 0]}, "booking": [0, 0, 0, 0, 0, 46200, 73000, 0, 0, 0, 3254, 17731, 0, 0, 0, 0, 0, 0, 43573, 0, 35115, 0, 142372, 0, 0, 1662132, 0, 0, 0, 9636, 0, 20243], "seeding": [0, 354, 0, 51628, 0, 0, 791, 514, 144, 0, 1215, 392, 0, 336, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1586, 1600, 3500, 4369, 0, 0], "fbads": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5721, 7126, 10446, 9789, 19637, 39383, 33424, 30309, 26335, 35765, 39455, 35532, 22044, 10771, 23785], "total_media": [17824, 50564, 45525, 65961, 5656, 49318, 139423, 57233, 56326, 43348, 100855, 189251, 36097, 53385, 164376, 237563, 24945, 130624, 62110, 35553, 438094, 32227, 191032, 66134, 39325, 1754955, 40462, 124450, 112994, 69238, 107265, 125902], "corr": {"Owned": 0.107, "Booking (View)": -0.341, "Seeding": 0.201, "FB Ads": -0.456, "Tổng media": -0.315}, "corr_fb_active": -0.045, "rev": [14648251, 12137076, 15240520, 7095466, 8930297, 12098141, 8085928, 14779237, 13240315, 17192875, 9537666, 7764649, 11679856, 10229226, 17637713, 10378941, 14759248, 6111343, 5385815, 4551064, 10495500, 15292223, 12994998, 10511475, 4671289, 7743543, 13412201, 11837412, 22448803, 25082917, 11671780, 8790194], "corr_rev": {"Owned": -0.057, "Booking (View)": -0.166, "Seeding": -0.112, "FB Ads": 0.121, "Tổng media": -0.172}}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const CH=[
+  {k:'owned',   name:'Owned',   col:getVar('--owned')},
+  {k:'booking', name:'Booking (View)', col:getVar('--booking')},
+  {k:'seeding', name:'Seeding', col:getVar('--seeding')},
+  {k:'fbads',   name:'FB Ads',  col:getVar('--fbads')},
+];
+function getVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+const fmt=n=>n==null?'—':n.toLocaleString('vi-VN');
+const on={owned:true,booking:true,seeding:true,fbads:true};
+let mode='stack';
+let target='active';
+let refChip=null;
+const refInfo={active:{label:'Active users JP'},rev:{label:'Doanh thu RE (VND)'}};
+const refArr=()=>target==='rev'?D.rev:D.active;
+function setRefChip(){ if(refChip) refChip.innerHTML=`<span class="dot" style="background:var(--active);border-radius:50%"></span>${refInfo[target].label}`; }
+
+/* ---- KPI cards ---- */
+(function(){
+  const box=document.getElementById('kpis');
+  const tot={owned:sum(D.owned),booking:sum(D.booking),seeding:sum(D.seeding),fbads:sum(D.fbads)};
+  CH.forEach(c=>{
+    box.insertAdjacentHTML('beforeend',
+      `<div class="kpi"><div class="v">${fmt(tot[c.k])}</div><div class="l">${c.name} — reach</div><div class="bar" style="background:${c.col}"></div></div>`);
+  });
+  box.insertAdjacentHTML('beforeend',
+    `<div class="kpi"><div class="v">343.404</div><div class="l">Active users JP (cả kỳ, không trùng lặp)</div><div class="bar" style="background:var(--active)"></div></div>`);
+})();
+
+/* ---- correlation cards ---- */
+function renderCorr(boxId,corrObj){
+  const box=document.getElementById(boxId);
+  const items=[['Owned','owned'],['Booking (View)','booking'],['Seeding','seeding'],['FB Ads','fbads'],['Tổng media','total']];
+  const cmap={owned:getVar('--owned'),booking:getVar('--booking'),seeding:getVar('--seeding'),fbads:getVar('--fbads'),total:getVar('--dim')};
+  items.forEach(([key,ck])=>{
+    const r=corrObj[key]; const c=cmap[ck];
+    box.insertAdjacentHTML('beforeend',
+      `<div class="cc" style="border-left:4px solid ${c}"><div class="r" style="color:${c}">${r>0?'+':''}${r.toFixed(2)}</div><div class="n">${key}</div><div class="tag">${absLabel(r)}</div></div>`);
+  });
+}
+renderCorr('corr',D.corr);
+renderCorr('corr_rev',D.corr_rev);
+function absLabel(r){const a=Math.abs(r);
+  const d=r>=0?'thuận':'nghịch';
+  if(a<0.1)return 'gần như không tương quan';
+  if(a<0.3)return 'yếu ('+d+')';
+  if(a<0.5)return 'trung bình ('+d+')';
+  if(a<0.7)return 'khá ('+d+')';
+  return 'mạnh ('+d+')';}
+
+/* ---- legend ---- */
+(function(){
+  const lg=document.getElementById('legend');
+  CH.forEach(c=>{
+    const el=document.createElement('button');
+    el.className='chip'; el.setAttribute('aria-pressed','true');
+    el.innerHTML=`<span class="dot" style="background:${c.col}"></span>${c.name}`;
+    el.onclick=()=>{on[c.k]=!on[c.k];el.setAttribute('aria-pressed',on[c.k]);draw();};
+    lg.appendChild(el);
+  });
+  refChip=document.createElement('button');
+  refChip.className='chip'; refChip.setAttribute('aria-pressed','true'); refChip.style.borderStyle='dashed';
+  refChip.onclick=()=>{on.active=(refChip.getAttribute('aria-pressed')==='false');refChip.setAttribute('aria-pressed',on.active!==false);draw();};
+  on.active=true; setRefChip(); lg.appendChild(refChip);
+})();
+
+document.querySelectorAll('#mode button').forEach(b=>{
+  b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw();};
+});
+document.querySelectorAll('#target button').forEach(b=>{
+  b.onclick=()=>{target=b.dataset.t;document.querySelectorAll('#target button').forEach(x=>x.setAttribute('aria-pressed',x===b));setRefChip();draw();};
+});
+document.getElementById('theme').onclick=()=>{
+  const cur=document.documentElement.getAttribute('data-theme')
+    || (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  document.documentElement.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  CH.forEach(c=>c.col=getVar('--'+c.k)); draw();
+};
+
+function sum(a){return a.reduce((x,y)=>x+y,0);}
+const NS='http://www.w3.org/2000/svg';
+function E(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+
+function draw(){
+  const svg=document.getElementById('chart'); svg.innerHTML='';
+  const W=1000,H=420,ml=64,mr=64,mt=18,mb=54;
+  const n=D.dates.length, iw=W-ml-mr, ih=H-mt-mb;
+  const bw=iw/n;
+  const act=CH; // channels
+  const activeCh=CH.filter(c=>on[c.k]);
+
+  // grid baseline
+  svg.appendChild(E('line',{x1:ml,y1:mt+ih,x2:W-mr,y2:mt+ih,class:'gl'}));
+
+  if(mode==='stack'){
+    // left axis: reach LINES per channel; right axis: active users line
+    let maxL=1;
+    activeCh.forEach(c=>{for(let i=0;i<n;i++) if(D[c.k][i]>maxL)maxL=D[c.k][i];});
+    const R=refArr(); const maxR=Math.max.apply(null,R)*1.05;
+    const yL=v=>mt+ih-(v/maxL)*ih;
+    const yR=v=>mt+ih-(v/maxR)*ih;
+    for(let g=0;g<=4;g++){const v=maxL*g/4,y=yL(v);
+      svg.appendChild(E('line',{x1:ml,y1:y,x2:W-mr,y2:y,class:'gl',opacity:g?0.5:0}));
+      const t=E('text',{x:ml-8,y:y+4,'text-anchor':'end',class:'axl'});t.textContent=kf(v);svg.appendChild(t);
+      const t2=E('text',{x:W-mr+8,y:yR(maxR*g/4)+4,'text-anchor':'start',class:'axl'});t2.textContent=kf(maxR*g/4);svg.appendChild(t2);
+    }
+    const cx=i=>ml+i*bw+bw/2;
+    // channel reach lines (left axis)
+    activeCh.forEach(c=>{
+      let d='';
+      for(let i=0;i<n;i++) d+=(i?'L':'M')+cx(i).toFixed(1)+' '+yL(D[c.k][i]).toFixed(1)+' ';
+      svg.appendChild(E('path',{d,fill:'none',stroke:c.col,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
+      for(let i=0;i<n;i++) if(D[c.k][i]>0) svg.appendChild(E('circle',{cx:cx(i),cy:yL(D[c.k][i]),r:1.8,fill:c.col}));
+    });
+    // active users line (right axis, dashed to distinguish)
+    if(on.active!==false){
+      let dpath='';
+      for(let i=0;i<n;i++) dpath+=(i?'L':'M')+cx(i).toFixed(1)+' '+yR(R[i]).toFixed(1)+' ';
+      svg.appendChild(E('path',{d:dpath,fill:'none',stroke:getVar('--active'),'stroke-width':2.6,'stroke-dasharray':'5 3'}));
+      for(let i=0;i<n;i++) svg.appendChild(E('circle',{cx:cx(i),cy:yR(R[i]),r:2.2,fill:getVar('--active')}));
+    }
+    axisNote(svg,ml,mr,mt,'Reach (trục trái)',refInfo[target].label+' — nét đứt (trục phải)');
+  } else {
+    // normalized 0-1 lines per active channel + active users
+    const norm=arr=>{const mn=Math.min.apply(null,arr),mx=Math.max.apply(null,arr);const d=mx-mn||1;return arr.map(v=>(v-mn)/d);};
+    for(let g=0;g<=4;g++){const y=mt+ih-(g/4)*ih;
+      svg.appendChild(E('line',{x1:ml,y1:y,x2:W-mr,y2:y,class:'gl',opacity:g?0.5:0}));
+      const t=E('text',{x:ml-8,y:y+4,'text-anchor':'end',class:'axl'});t.textContent=(g/4).toFixed(2);svg.appendChild(t);
+    }
+    const line=(arr,col,wd,dash)=>{const nv=norm(arr);let d='';
+      for(let i=0;i<n;i++)d+=(i?'L':'M')+(ml+i*bw+bw/2).toFixed(1)+' '+(mt+ih-nv[i]*ih).toFixed(1)+' ';
+      const p=E('path',{d,fill:'none',stroke:col,'stroke-width':wd});if(dash)p.setAttribute('stroke-dasharray',dash);svg.appendChild(p);};
+    activeCh.forEach(c=>line(D[c.k],c.col,2));
+    if(on.active!==false)line(refArr(),getVar('--active'),3);
+    axisNote(svg,ml,mr,mt,'Giá trị chuẩn hoá 0–1 (so hình dạng xu hướng)','');
+  }
+
+  // x labels
+  for(let i=0;i<n;i++){if(i%3===0||i===n-1){
+    const t=E('text',{x:ml+i*bw+bw/2,y:H-mb+18,'text-anchor':'middle',class:'axl'});
+    t.textContent=D.dates[i].slice(8)+'/'+D.dates[i].slice(5,7);svg.appendChild(t);}}
+
+  // hover overlay
+  const tip=document.getElementById('tip');
+  for(let i=0;i<n;i++){
+    const hit=E('rect',{x:ml+i*bw,y:mt,width:bw,height:ih,fill:'transparent'});
+    hit.style.cursor='crosshair';
+    hit.addEventListener('mousemove',ev=>{
+      let rows=`<b>${D.dates[i]}</b>`;
+      rows+=`<div class="row"><span class="k"><i style="background:var(--active);border-radius:50%"></i>${refInfo[target].label}</span><b>${fmt(refArr()[i])}</b></div>`;
+      let tt=0;
+      CH.forEach(c=>{if(on[c.k]){tt+=D[c.k][i];rows+=`<div class="row"><span class="k"><i style="background:${c.col}"></i>${c.name}</span><b>${fmt(D[c.k][i])}</b></div>`;}});
+      rows+=`<div class="row" style="border-top:1px solid var(--hair);padding-top:4px;margin-top:5px"><span class="k">Σ media (đang bật)</span><b>${fmt(tt)}</b></div>`;
+      tip.innerHTML=rows;tip.style.opacity=1;
+      const x=Math.min(ev.clientX+14,innerWidth-250),y=Math.min(ev.clientY+14,innerHeight-160);
+      tip.style.left=x+'px';tip.style.top=y+'px';
+    });
+    hit.addEventListener('mouseleave',()=>tip.style.opacity=0);
+    svg.appendChild(hit);
+  }
+}
+function kf(v){if(v>=1e6)return (v/1e6).toFixed(1)+'M';if(v>=1e3)return Math.round(v/1e3)+'k';return Math.round(v);}
+function axisNote(svg,ml,mr,mt,left,right){
+  const a=E('text',{x:ml,y:mt-4,'text-anchor':'start',class:'axl'});a.textContent=left;svg.appendChild(a);
+  if(right){const b=E('text',{x:1000-mr,y:mt-4,'text-anchor':'end',class:'axl'});b.textContent=right;svg.appendChild(b);}
+}
+draw();
+</script>
+</body>
+</html>

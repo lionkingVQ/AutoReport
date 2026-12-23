@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paid Ads Dashboard — Mazii — W1+W2 Apr 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --mz-blue:#1371E2; --mz-blue-light:#3B89E7; --mz-blue-pale:#E7F1FC;
+    --mz-red:#D9362A; --mz-yellow:#FFB700; --mz-green:#31CC66;
+    --mz-pink:#FF9BCB; --mz-purple:#A252D5;
+    --mz-black:#1B1B1A; --mz-gray:#64748B; --mz-gray-light:#F1F5F9;
+    --mz-border:#E2E8F0; --mz-bg:#FAFBFC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Montserrat',sans-serif;background:var(--mz-bg);color:var(--mz-black);line-height:1.5;padding:24px;}
+  .container{max-width:1400px;margin:0 auto;}
+  .header{background:linear-gradient(135deg,var(--mz-blue) 0%,#0c458a 100%);color:#fff;padding:32px;border-radius:12px;margin-bottom:24px;box-shadow:0 4px 12px rgba(19,113,226,0.2);}
+  .header h1{font-size:28px;font-weight:800;margin-bottom:6px;}
+  .header .subtitle{font-size:14px;opacity:0.9;font-weight:500;}
+  .header .tag{display:inline-block;background:rgba(255,255,255,0.2);padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;margin-top:10px;}
+
+  .metadata{background:#fff;border-radius:12px;padding:20px;margin-bottom:24px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+  .metadata table{width:100%;border-collapse:collapse;font-size:13px;}
+  .metadata td{padding:8px 12px;border-bottom:1px solid var(--mz-border);}
+  .metadata td:first-child{font-weight:600;color:var(--mz-gray);width:170px;}
+  .metadata tr:last-child td{border-bottom:none;}
+  .metadata a{color:var(--mz-blue);text-decoration:none;}
+  .metadata a:hover{text-decoration:underline;}
+
+  /* KPI */
+  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+  .kpi{background:#fff;padding:22px;border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,0.05);border-left:4px solid var(--mz-blue);}
+  .kpi.warn{border-left-color:var(--mz-yellow);}
+  .kpi.alert{border-left-color:var(--mz-red);}
+  .kpi .label{font-size:12px;color:var(--mz-gray);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+  .kpi .value{font-size:30px;font-weight:800;color:var(--mz-black);margin-bottom:8px;}
+  .kpi .delta{display:flex;gap:12px;font-size:12px;font-weight:600;}
+  .delta .item{display:flex;align-items:center;gap:4px;}
+  .delta .pos{color:var(--mz-green);}
+  .delta .neg{color:var(--mz-red);}
+  .delta .neu{color:var(--mz-gray);}
+
+  /* Section */
+  .section{background:#fff;border-radius:12px;padding:24px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+  .section h2{font-size:18px;font-weight:700;margin-bottom:4px;color:var(--mz-black);}
+  .section .desc{font-size:13px;color:var(--mz-gray);margin-bottom:18px;}
+  .chart-wrap{position:relative;height:320px;margin-bottom:10px;}
+  .chart-wrap.tall{height:380px;}
+  .narrative{background:var(--mz-blue-pale);border-left:3px solid var(--mz-blue);padding:14px 16px;border-radius:6px;font-size:13px;color:#0c458a;margin-top:14px;line-height:1.6;}
+  .narrative b{color:var(--mz-blue);}
+  .source{font-size:11px;color:var(--mz-gray);margin-top:8px;text-align:right;}
+
+  /* Grid 2 col */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+
+  /* Key findings */
+  .findings{background:#fff;padding:24px;border-radius:12px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+  .findings h2{font-size:18px;margin-bottom:14px;font-weight:700;}
+  .finding{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--mz-border);}
+  .finding:last-child{border-bottom:none;}
+  .finding .num{flex-shrink:0;width:28px;height:28px;background:var(--mz-blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;}
+  .finding.warn .num{background:var(--mz-yellow);}
+  .finding.alert .num{background:var(--mz-red);}
+  .finding .text{font-size:14px;line-height:1.6;}
+  .finding .text b{color:var(--mz-blue);}
+
+  /* Table */
+  table.data{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;}
+  table.data th{background:var(--mz-gray-light);padding:10px 12px;text-align:left;font-weight:600;color:var(--mz-gray);font-size:11px;text-transform:uppercase;letter-spacing:0.5px;}
+  table.data td{padding:10px 12px;border-bottom:1px solid var(--mz-border);}
+  table.data tr:hover{background:var(--mz-gray-light);}
+  table.data .num{text-align:right;font-variant-numeric:tabular-nums;}
+  table.data .pos{color:var(--mz-green);font-weight:600;}
+  table.data .neg{color:var(--mz-red);font-weight:600;}
+  table.data .neu{color:var(--mz-gray);}
+
+  /* Action cards */
+  .action-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .action{background:#fff;border-left:4px solid var(--mz-red);padding:14px 16px;border-radius:6px;font-size:13px;box-shadow:0 1px 3px rgba(0,0,0,0.05);}
+  .action.p1{border-left-color:var(--mz-yellow);}
+  .action.p2{border-left-color:var(--mz-blue);}
+  .action .tag{display:inline-block;background:var(--mz-red);color:#fff;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;margin-bottom:6px;}
+  .action.p1 .tag{background:var(--mz-yellow);}
+  .action.p2 .tag{background:var(--mz-blue);}
+  .action .title{font-weight:700;margin-bottom:4px;}
+  .action .why{color:var(--mz-gray);font-size:12px;margin-top:4px;}
+
+  .footer{text-align:center;font-size:12px;color:var(--mz-gray);padding:20px;}
+  .footer a{color:var(--mz-blue);text-decoration:none;}
+
+  @media (max-width:900px){
+    .kpi-row,.grid-2,.action-list{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Paid Ads Performance — Mazii (tiếng Nhật)</h1>
+    <div class="subtitle">Báo cáo Tuần 1 + Tuần 2 tháng 4/2026 · 6 thị trường · 3 kênh</div>
+    <span class="tag">OVERVIEW DASHBOARD</span>
+  </div>
+
+  <!-- METADATA -->
+  <div class="metadata">
+    <table>
+      <tr><td>Report Date</td><td>13/04/2026</td></tr>
+      <tr><td>Period</td><td>Week 1 (01–07/04) + Week 2 (08–12/04) = <b>12 ngày</b></td></tr>
+      <tr><td>So sánh</td><td>Liền kỳ: Mar 20–31/2026 (12d) · YoY: Apr 1–12/2025 (12d)</td></tr>
+      <tr><td>Nguồn dữ liệu</td><td><a href="../../Raw%20Data/UA/Paid%20Ads/Cleaned/paid_ads_all_cleaned.csv">paid_ads_all_cleaned.csv</a> · <a href="../../Raw%20Data/_filtered/paid_ads_2026-04-01_to_2026-04-14.csv">paid_ads_2026-04-01_to_2026-04-14.csv</a></td></tr>
+      <tr><td>Báo cáo gốc</td><td><a href="../UA/paid-ads-report-all-markets-w1w2-apr-2026.md">paid-ads-report-all-markets-w1w2-apr-2026.md</a></td></tr>
+      <tr><td>Phân tích bởi</td><td>ua-paid-ads-specialist (Claude) · Dashboard: visualizer</td></tr>
+      <tr><td>Yêu cầu bởi</td><td><b>UA - TrungDT</b></td></tr>
+    </table>
+  </div>
+
+  <!-- KPI -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="label">Total Spend (12d)</div>
+      <div class="value">83.4M <span style="font-size:14px;color:var(--mz-gray);">VND</span></div>
+      <div class="delta">
+        <span class="item neg">▼ −4.7% PoP</span>
+        <span class="item neg">▼ −79.4% YoY</span>
+      </div>
+    </div>
+    <div class="kpi warn">
+      <div class="label">Total Installs (12d)</div>
+      <div class="value">17,160</div>
+      <div class="delta">
+        <span class="item neg">▼ −9.2% PoP</span>
+        <span class="item neg">▼ −89.3% YoY</span>
+      </div>
+    </div>
+    <div class="kpi alert">
+      <div class="label">Blended CPI</div>
+      <div class="value">4,861 <span style="font-size:14px;color:var(--mz-gray);">VND</span></div>
+      <div class="delta">
+        <span class="item neg">▲ +5.0% PoP</span>
+        <span class="item neg">▲ +93.3% YoY</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY FINDINGS -->
+  <div class="findings">
+    <h2>🎯 Key Findings</h2>
+    <div class="finding">
+      <div class="num">1</div>
+      <div class="text"><b>Đi ngang 2 tuần đầu T4 so với 2 tuần cuối T3</b> — Spend −4.7%, installs −9.2%, CPI +5%. W1 vs W2 daily run rate gần như giống nhau (spend +3.3%, installs −1.5%). Không có cú sốc cấp báo động.</div>
+    </div>
+    <div class="finding warn">
+      <div class="num">2</div>
+      <div class="text"><b>Dịch chuyển kênh rõ rệt:</b> ASA tăng share <b>39.5% → 55.4%</b> (+33% absolute), Google giảm 42.9% → 34.6% (−23%), Facebook giảm 17.6% → 10.1% (−45%), TikTok = 0. Ngân sách đang đổ vào ASA iOS.</div>
+    </div>
+    <div class="finding alert">
+      <div class="num">3</div>
+      <div class="text"><b>JP gánh 51.4% budget (42.9M) với CPI 9,976</b> — cao thứ 2 sau US. ASA JP scale +53% PoP nhưng CPI +16% → pattern "scale up ASA → CPI degrade" đang tái diễn giống 2025 (KB). Campaign Category JP mới launch chi 11.7M nhưng CPI <b>21,961</b> — gấp đôi trung bình.</div>
+    </div>
+  </div>
+
+  <!-- CHART 1: DAILY TREND -->
+  <div class="section">
+    <h2>📈 Daily Spend & Installs — 01–12/04/2026</h2>
+    <div class="desc">Spend dao động 6.29M–7.84M/day, installs 1,347–1,551/day. CPI trung bình 4,861.</div>
+    <div class="chart-wrap tall"><canvas id="chartDaily"></canvas></div>
+    <div class="narrative">
+      <b>Đọc:</b> Không có ngày outlier (spend ±10%, installs ±8%). Không thấy hiệu ứng cuối tuần rõ rệt — thứ 7 (04, 11/04) và CN (05, 12/04) đều bình thường. <b>Peak spend 07/04 (7.84M)</b>, đáy 03/04 (6.29M).
+    </div>
+  </div>
+
+  <!-- GRID: MARKET + CHANNEL -->
+  <div class="grid-2">
+    <div class="section">
+      <h2>🌏 Spend by Market</h2>
+      <div class="desc">JP + TW + US = 83.9% spend nhưng chỉ 38% installs.</div>
+      <div class="chart-wrap"><canvas id="chartMarket"></canvas></div>
+      <div class="narrative">
+        <b>JP</b> chiếm 51.4% budget, gần một nửa toàn bộ chi tiêu. Các market rẻ (ID, VN) chỉ 16% spend nhưng tạo <b>62% installs</b>.
+      </div>
+    </div>
+    <div class="section">
+      <h2>💰 CPI by Market (VND)</h2>
+      <div class="desc">Spread CPI 15x giữa market rẻ nhất (ID: 1,059) và đắt nhất (US: 15,526).</div>
+      <div class="chart-wrap"><canvas id="chartCPI"></canvas></div>
+      <div class="narrative">
+        <b>ID + VN</b> là 2 market ROI tốt nhất — giữ nguyên. <b>JP, TW, US</b> CPI cao và tăng PoP → cần intervention.
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART: CHANNEL MIX -->
+  <div class="section">
+    <h2>📊 Channel Mix — Current vs Liền kỳ vs YoY (% Spend)</h2>
+    <div class="desc">Dịch chuyển rõ rệt từ Google+FB sang ASA trong T4.</div>
+    <div class="chart-wrap tall"><canvas id="chartChannel"></canvas></div>
+    <div class="narrative">
+      <b>Apr 2026:</b> ASA 55.4% · Google 34.6% · FB 10.1% · TikTok 0%. <b>Mar 2026:</b> ASA 39.5% · Google 42.9% · FB 17.6%. <b>Apr 2025:</b> Google 85.2% · FB 6.8% · ASA 6.6% · TikTok 1.4%. YoY cấu trúc đã thay đổi hoàn toàn — cắt Google GLOBAL (48M/29K inst) + TikTok.
+    </div>
+  </div>
+
+  <!-- JP ASA BUCKET -->
+  <div class="section">
+    <h2>🇯🇵 JP ASA Breakdown by Keyword Bucket</h2>
+    <div class="desc">Brand cho CPI tốt nhất. Category mới launch 06/04 — CPI gấp đôi trung bình, cần threshold.</div>
+    <div class="chart-wrap tall"><canvas id="chartJPBucket"></canvas></div>
+    <div class="narrative">
+      <b>Brand</b> (11.32M, CPI 6,009, CTR 46.3%) — hiệu quả nhất, nhưng cannibalize organic. <br>
+      <b>Category</b> (11.71M, CPI 21,961, CTR 9.26%) — campaign `JP_MA_Trungdt_Category 6/4` mới launch, cần set threshold pause nếu không cải thiện trong 5 ngày tới.<br>
+      <b>JLPT</b> (7.48M, CPI 14,836) — đang bắt đầu mùa JLPT July prep (KB: peak T4–T6), search volume tăng → CPC bid tăng theo.
+    </div>
+  </div>
+
+  <!-- W1 vs W2 TABLE -->
+  <div class="section">
+    <h2>📅 W1 vs W2 — Daily Run Rate Comparison</h2>
+    <div class="desc">Chuẩn hóa theo ngày (W1 = 7d, W2 = 5d) để so sánh tương đương.</div>
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Market / Kênh</th>
+          <th class="num">W1 spend/day</th>
+          <th class="num">W2 spend/day</th>
+          <th class="num">Δ Spend</th>
+          <th class="num">W1 inst/day</th>
+          <th class="num">W2 inst/day</th>
+          <th class="num">Δ Installs</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><b>TOTAL</b></td>
+          <td class="num">6.86M</td><td class="num">7.08M</td><td class="num neg">+3.3%</td>
+          <td class="num">1,439</td><td class="num">1,417</td><td class="num neg">−1.5%</td></tr>
+        <tr><td>JP</td>
+          <td class="num">3.50M</td><td class="num">3.68M</td><td class="num neg">+5.1%</td>
+          <td class="num">360</td><td class="num">356</td><td class="num neu">−1.2%</td></tr>
+        <tr><td>TW</td>
+          <td class="num">1.67M</td><td class="num">1.76M</td><td class="num neg">+5.6%</td>
+          <td class="num">135</td><td class="num">146</td><td class="num pos">+8.2%</td></tr>
+        <tr><td>ID</td>
+          <td class="num">0.72M</td><td class="num">0.71M</td><td class="num pos">−1.0%</td>
+          <td class="num">675</td><td class="num">675</td><td class="num neu">±0%</td></tr>
+        <tr><td>US</td>
+          <td class="num">0.56M</td><td class="num">0.54M</td><td class="num pos">−3.8%</td>
+          <td class="num">37</td><td class="num">34</td><td class="num neg">−8.6%</td></tr>
+        <tr><td>VN ⚠️</td>
+          <td class="num">0.40M</td><td class="num">0.39M</td><td class="num pos">−4.6%</td>
+          <td class="num">229</td><td class="num">204</td><td class="num neg">−10.8%</td></tr>
+      </tbody>
+    </table>
+    <div class="narrative">
+      <b>⚠️ Flag VN:</b> installs/day giảm 10.8% W1→W2 dù spend chỉ giảm 4.6% → hiệu suất VN W2 xấu đi. 5 ngày data chưa đủ kết luận xu hướng, cần theo dõi 2 tuần tới.<br>
+      <b>TW:</b> spend +5.6% nhưng installs +8.2% → là market duy nhất có hiệu suất cải thiện W2.
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="section">
+    <h2>⚡ Action đề xuất</h2>
+    <div class="desc">4 action P0 (tuần này) + 4 action P1 (tuần sau) + 4 action P2 (theo dõi).</div>
+    <div class="action-list">
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">Verify YoY spend −79%</div>
+        <div>405M → 83M: chủ đích budget cut hay bất thường? Cần context trước khi đánh giá performance.</div>
+        <div class="why">Owner: UA Leader · Global</div>
+      </div>
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">Set threshold ASA Category JP</div>
+        <div>Nếu CPI không < 15,000 trong 5 ngày tới → pause hoặc giảm bid 30%.</div>
+        <div class="why">Owner: TrungDT · JP · CPI hiện 21,961 (gấp 2x trung bình)</div>
+      </div>
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">Review FB TW creative fatigue</div>
+        <div>Check creative age + CTR 14d. Nếu CTR &lt; 1.5% + fatigue signal → refresh creative.</div>
+        <div class="why">Owner: TrungDT · TW · CPI +79% PoP, CTR 1.48%</div>
+      </div>
+      <div class="action">
+        <span class="tag">P0</span>
+        <div class="title">Xác nhận Google Android JP −52% spend</div>
+        <div>Chủ đích hay campaign end/budget exhausted? Cần biết lý do.</div>
+        <div class="why">Owner: TrungDT · JP · Spend cắt 52% mà CPI không cải thiện</div>
+      </div>
+
+      <div class="action p1">
+        <span class="tag">P1</span>
+        <div class="title">Reallocate budget US → ID+VN</div>
+        <div>US 8% budget ở CPI 15,526, ID+VN CPI &lt; 2,000 — nếu không có strategic reason giữ US.</div>
+        <div class="why">Owner: UA Leader · Cross-market</div>
+      </div>
+      <div class="action p1">
+        <span class="tag">P1</span>
+        <div class="title">Test scale ID Google +20%</div>
+        <div>CPI 1,059 rất thấp, có headroom. Test 1 tuần.</div>
+        <div class="why">Owner: TrungDT · ID</div>
+      </div>
+      <div class="action p1">
+        <span class="tag">P1</span>
+        <div class="title">Standardize campaign_name tagging</div>
+        <div>TW ASA 90% "Other", US 100% "Other" — không thể phân tích Brand/Cat/Comp. Áp convention JP_MA_brand/_category_/_comp_.</div>
+        <div class="why">Owner: TrungDT · TW, US</div>
+      </div>
+      <div class="action p1">
+        <span class="tag">P1</span>
+        <div class="title">Preview Golden Week JP (29/04–05/05)</div>
+        <div>Edu app AU giảm trong kỳ nghỉ. Giảm bid aggressive hoặc chuyển brand awareness format.</div>
+        <div class="why">Owner: TrungDT · JP</div>
+      </div>
+
+      <div class="action p2">
+        <span class="tag">P2</span>
+        <div class="title">Theo dõi ASA JP 4 tuần</div>
+        <div>Verify hypothesis "scale up → CPI degrade" từ KB 2025. Nếu true → cap spend ASA JP.</div>
+        <div class="why">Owner: TrungDT · JP</div>
+      </div>
+      <div class="action p2">
+        <span class="tag">P2</span>
+        <div class="title">Theo dõi VN installs/day</div>
+        <div>W1→W2 −11%. Nếu trend giảm tiếp 2 tuần → investigate root cause.</div>
+        <div class="why">Owner: TrungDT · VN</div>
+      </div>
+      <div class="action p2">
+        <span class="tag">P2</span>
+        <div class="title">Monitor JLPT Test AI Sensei</div>
+        <div>KB flag entrant đang scale 60x/10 tháng. Check weekly rank JP JLPT keywords.</div>
+        <div class="why">Owner: ASO Specialist · JP</div>
+      </div>
+      <div class="action p2">
+        <span class="tag">P2</span>
+        <div class="title">Reconnect AppReferrer JP −63%</div>
+        <div>KB gợi ý cross-promotion Todaii/Migii đã dừng → paid phải gánh thêm → ảnh hưởng CPI trend.</div>
+        <div class="why">Owner: UA Leader · JP</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p>Report: <a href="../UA/paid-ads-report-all-markets-w1w2-apr-2026.md">paid-ads-report-all-markets-w1w2-apr-2026.md</a> · Generated 2026-04-13 · Next review 20/04/2026 sau W3 data</p>
+    <p>Mazii Marketing Intelligence Hub · ua-paid-ads-specialist + visualizer</p>
+  </div>
+
+</div>
+
+<script>
+Chart.defaults.font.family = "'Montserrat', sans-serif";
+Chart.defaults.font.size = 11;
+Chart.defaults.color = '#1B1B1A';
+
+const C = {
+  blue:'#1371E2', blueLight:'#3B89E7', bluePale:'#E7F1FC',
+  red:'#D9362A', yellow:'#FFB700', green:'#31CC66',
+  pink:'#FF9BCB', purple:'#A252D5', gray:'#64748B'
+};
+
+// 1. Daily trend
+new Chart(document.getElementById('chartDaily'), {
+  type:'bar',
+  data:{
+    labels:['01/04','02/04','03/04','04/04 T7','05/04 CN','06/04','07/04','08/04','09/04','10/04','11/04 T7','12/04 CN'],
+    datasets:[
+      {type:'bar', label:'Spend (M VND)', data:[6.94,6.89,6.29,6.44,6.59,7.01,7.84,7.46,7.37,7.08,6.48,7.03],
+       backgroundColor:C.bluePale, borderColor:C.blue, borderWidth:1.5, yAxisID:'y', order:2},
+      {type:'line', label:'Installs', data:[1551,1419,1347,1388,1409,1467,1492,1426,1449,1431,1364,1417],
+       borderColor:C.red, backgroundColor:C.red, tension:0.3, yAxisID:'y1', order:1, pointRadius:4, pointBackgroundColor:'#fff', pointBorderWidth:2},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top', align:'end'}, tooltip:{mode:'index', intersect:false}},
+    scales:{
+      y:{position:'left', title:{display:true, text:'Spend (M VND)'}, grid:{color:'#F1F5F9'}},
+      y1:{position:'right', title:{display:true, text:'Installs'}, grid:{display:false}},
+    }
+  }
+});
+
+// 2. Spend by market (doughnut)
+new Chart(document.getElementById('chartMarket'), {
+  type:'doughnut',
+  data:{
+    labels:['JP (51.4%)','TW (24.5%)','ID (10.3%)','US (8.0%)','VN (5.7%)','HK (0.1%)'],
+    datasets:[{
+      data:[42.9, 20.5, 8.6, 6.6, 4.8, 0.06],
+      backgroundColor:[C.blue, C.red, C.green, C.purple, C.yellow, C.pink],
+      borderWidth:2, borderColor:'#fff'
+    }]
+  },
+  options:{responsive:true, maintainAspectRatio:false, cutout:'55%',
+    plugins:{legend:{position:'right', labels:{padding:12, font:{size:12}}},
+      tooltip:{callbacks:{label:(ctx)=>` ${ctx.label}: ${ctx.parsed.toFixed(1)}M VND`}}
+    }
+  }
+});
+
+// 3. CPI by market
+new Chart(document.getElementById('chartCPI'), {
+  type:'bar',
+  data:{
+    labels:['ID','VN','HK','JP','TW','US'],
+    datasets:[{
+      label:'CPI (VND)',
+      data:[1059, 1813, 2342, 9976, 12194, 15526],
+      backgroundColor:[C.green, C.green, C.yellow, C.yellow, C.red, C.red],
+      borderRadius:4
+    }]
+  },
+  options:{responsive:true, maintainAspectRatio:false, indexAxis:'y',
+    plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:(ctx)=>` CPI: ${ctx.parsed.x.toLocaleString('vi')} VND`}}},
+    scales:{x:{title:{display:true, text:'CPI (VND)'}, grid:{color:'#F1F5F9'}}}
+  }
+});
+
+// 4. Channel mix 3 periods
+new Chart(document.getElementById('chartChannel'), {
+  type:'bar',
+  data:{
+    labels:['Apr 1-12/2026 (Current)','Mar 20-31/2026 (Liền kỳ)','Apr 1-12/2025 (YoY)'],
+    datasets:[
+      {label:'ASA', data:[55.4, 39.5, 6.6], backgroundColor:C.blue, borderRadius:2},
+      {label:'Google', data:[34.6, 42.9, 85.2], backgroundColor:C.green, borderRadius:2},
+      {label:'Facebook', data:[10.1, 17.6, 6.8], backgroundColor:C.red, borderRadius:2},
+      {label:'TikTok', data:[0, 0, 1.4], backgroundColor:C.purple, borderRadius:2},
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top'}, tooltip:{callbacks:{label:(ctx)=>` ${ctx.dataset.label}: ${ctx.parsed.x.toFixed(1)}%`}}},
+    indexAxis:'y',
+    scales:{
+      x:{stacked:true, max:100, ticks:{callback:v=>v+'%'}, grid:{color:'#F1F5F9'}},
+      y:{stacked:true}
+    }
+  }
+});
+
+// 5. JP ASA bucket
+new Chart(document.getElementById('chartJPBucket'), {
+  type:'bar',
+  data:{
+    labels:['Brand','Category','JLPT','Discovery MAX'],
+    datasets:[
+      {type:'bar', label:'Spend (M VND)', data:[11.32, 11.71, 7.48, 3.33],
+       backgroundColor:C.bluePale, borderColor:C.blue, borderWidth:1.5, yAxisID:'y', order:3},
+      {type:'bar', label:'Installs', data:[1883, 533, 504, 242],
+       backgroundColor:C.green, yAxisID:'y1', order:2},
+      {type:'line', label:'CPI (VND)', data:[6009, 21961, 14836, 13752],
+       borderColor:C.red, backgroundColor:C.red, tension:0, yAxisID:'y2', order:1, pointRadius:5, pointBackgroundColor:'#fff', pointBorderWidth:2}
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{position:'top'}, tooltip:{mode:'index', intersect:false}},
+    scales:{
+      y:{position:'left', title:{display:true, text:'Spend (M VND)'}, grid:{color:'#F1F5F9'}},
+      y1:{display:false, beginAtZero:true},
+      y2:{position:'right', title:{display:true, text:'CPI (VND)'}, grid:{display:false},
+          ticks:{callback:v=>v.toLocaleString('vi')}}
+    }
+  }
+});
+</script>
+</body>
+</html>
