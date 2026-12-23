@@ -1,0 +1,254 @@
+{
+ "channel": "play",
+ "verified_at_utc": "2026-11-03T09:21:13Z",
+ "summary": "Kiểm chứng độc lập kênh Google Play (xong khoảng 2026-11-03 09:21Z). 5/5 mục của collector đúng nguồn: play-01, play-03, play-04 xác nhận nguyên trạng; play-02 và play-05 chỉnh nhãn tầng (play-02: pháp nhân/địa chỉ AF10 SRL lúc thu thập chỉ T2 vì khối App support đang đóng, verifier mở ra nên nay T1, kèm cờ Optional của Data safety; play-05: nâng T2 lên T1 nhờ hộp thoại About this app ghi 'Released on Aug 25, 2026'). 9/9 khẳng định vắng mặt đứng vững; riêng câu 'quét 27 cặp đều ra đúng 1' ở headline dễ hiểu nhầm (10 cặp tiếng Anh trả 1 đánh giá, 17 cặp khác trả 0, tổng duy nhất = 1). Tự kiểm lại bằng đường khác: gọi thẳng RPC đánh giá (111 lệnh, 88 mã ngôn ngữ, lọc sao và thiết bị) vẫn đúng 1 đánh giá (2026-10-17T05:53:30Z, 4 sao, bản 1.0.2); tải lại 12 cặp hl/gl và 60 storefront: cùng 'Updated' 2026-09-02T15:52:16Z, phiên bản 1.0.2, không khối điểm/IAP/video; Chromium mở About this app, App support, Data safety (12 mục xổ xuống, mục đích khớp JSON); 10/10 ảnh trùng SHA-1. Không tìm thấy mục sót TRONG cửa sổ 13-31/10; ghi thêm 4 mục bổ trợ NGOÀI cửa sổ. Giới hạn còn lại: kết luận 'không có bản Android mới trong cửa sổ' vẫn chỉ dựa vào dữ liệu của chính Play (không lấy được nguồn thứ ba hay bản lưu nào); không so được mô tả/ảnh trước cửa sổ.",
+ "verdicts": [
+  {
+   "id": "play-01",
+   "verdict": "confirmed",
+   "evidence": "Gọi thẳng endpoint đánh giá công khai của Play (batchexecute, rpc oCPfdb) bằng requests tự viết, không dùng google-play-scraper: 111 lệnh (88 mã ngôn ngữ gồm biến thể vùng, 3 kiểu sắp xếp, lọc sao 1-5, lọc thiết bị 2-6, chéo hl/gl) cho đúng 1 đánh giá duy nhất. Ngày đổi từ epoch = 2026-10-17T05:53:30Z (trong cửa sổ, cách biên >= 4 ngày); 4 sao; bản 1.0.2; 0 thumbs-up; không có trả lời; văn bản trùng từng ký tự với CSV của collector (384 ký tự). Chỉ các mã en-* trả đánh giá này (hl=en với gl=DE/VN/JP vẫn trả: Play lọc đánh giá theo ngôn ngữ, không theo nước); lọc sao chỉ mức 4 trả; lọc thiết bị chỉ phone (2) trả; 79 mã ngôn ngữ khác trả 0. Trang Play dựng bằng Chromium (desktop + mobile) không có mục 'Ratings and reviews' nên nhãn T2 đúng, không bị thăng cấp. Tuổi 17 ngày tới 03/11 đúng.",
+   "correction": ""
+  },
+  {
+   "id": "play-02",
+   "verdict": "corrected",
+   "evidence": "Tự tải lại cả 12 cặp hl/gl (09:10:45Z) và so từng trường với CSV của collector: cùng Updated epoch 1788364336 (= 2026-09-02T15:52:16Z), phiên bản 1.0.2, '1,000+' (realInstalls 2601), không khối điểm [51] / IAP [19] / video [100], 8 ảnh, nhãn độ tuổi từng vùng khớp, đối chứng Colorfy và Recolor có đủ 3 khối nên vắng mặt ở Colora là thật. Mở Chromium desktop + mobile (T1): tiêu đề, Ume Labs, 'Contains ads', '1K+ Downloads', Teen / Users Interact, chip Social, 'Updated on Sep 2, 2026', What's new 'Bug fixes and improvements.', Data safety 'Location, App activity and 2 others' / 'Location, Personal info and 6 others'; không có điểm sao, không trailer (0 thẻ video). Hộp thoại About this app: Version 1.0.2, Requires Android 9 and up, Downloads 1,000+ downloads, Released on Aug 25, 2026, Offered by Ume Labs, không có dòng 'In-app purchases'. Trang Data safety: 4 nhóm chia sẻ + 8 nhóm thu thập; mở hết 12 mục xổ xuống, mục đích từng loại khớp JSON của collector.",
+   "correction": "Giá trị trong mục khớp nguồn; sửa nhãn tầng. Pháp nhân/địa chỉ 'AF10 SRL, VIALE ZARA 133, 20159 MILANO, Italy' không có trong ảnh chụp/chữ hiển thị của collector (khối 'App support' đang đóng: 0 lần 'Milano' trong pw_play_visible_en_us_desktop/mobile.page.txt), nên lúc thu thập chỉ đạt T2 (JSON nhúng) dù headline gắn (T1). Verifier mở khối App support trên bản mobile và đọc được 'About the developer: AF10 SRL / VIALE ZARA 133 / 20159 MILANO / Italy' (09:07:38Z) nên T1 được xác lập bởi verifier. Bổ sung: giao diện Data safety gắn '- Optional' cho 6 loại dữ liệu thu thập (Other in-app messages, Contacts, In-app search history, Other user-generated content, Other actions, Photos); JSON của collector không ghi cờ này."
+  },
+  {
+   "id": "play-03",
+   "verdict": "confirmed",
+   "evidence": "Tải lại icon, feature graphic, 8 ảnh chụp (đuôi =s0): 10/10 SHA-1 trùng manifest của collector, kích thước trùng (512x512; 1024x500; 1440x2560). Mở xem bảng 8 ảnh và cắt vùng đọc chữ cỡ gốc: tiêu đề/phụ đề khớp văn bản collector, kể cả '#3 COLOR TOGETHER / Have more fun with your buddies.' mà OCR bỏ sót. #2 và #8 là hồ sơ Didi Plums '786 FOLLOWERS / 27 FOLLOWING / 1.1k LIKES' với bio 'Fluffy Times Vol. 3 OUT NOW!'; #4 thử thách 'Rainbow' trạng thái CLOSED, '362 Entries', '0 Days Left'; #1 có một bài của người dùng thường. Thanh trạng thái/biểu tượng và font kiểu Android trong khung điện thoại; không có ảnh tô trực tiếp, không giá/ưu đãi, không mặt người; feature graphic chữ 'colora' kiểu màu nước. Cùng 1 bộ ID ảnh ở 12 trang quốc gia. Kết luận 'không biết ảnh đổi/không đổi' đúng: ảnh không có Last-Modified (ETag 'v1'), PNG không có siêu dữ liệu thời gian. Manh mối ngày gián tiếp (T3/T4): bio 'Fluffy Times Vol. 3 OUT NOW!' nên ảnh làm sau bản tin 'New Release: Fluffy Times Vol. 3' (đăng 2026-05-18T16:40:34Z), không có cận trên.",
+   "correction": ""
+  },
+  {
+   "id": "play-04",
+   "verdict": "confirmed",
+   "evidence": "Hộp thoại About this app (T1, 08:57Z và 09:06Z): 'Updated on Sep 2, 2026', Version 1.0.2, Requires Android 9 and up; What's new 'Bug fixes and improvements.'. JSON epoch 1788364336 = 2026-09-02T15:52:16Z (T2) lặp lại ở 12 cặp hl/gl, 60 storefront và lần đọc cuối 09:21:13Z. 41 ngày trước 13/10 đúng. Số phiên bản và Android 9+ nay có thể ghi T1 (collector ghi T2, thấp hơn thực tế). Đối chiếu ngoài Play: bản tin Didi 'Colora is now on Android!' đăng 2026-09-02T14:55:02Z, khoảng 57 phút trước mốc cập nhật của Play.",
+   "correction": ""
+  },
+  {
+   "id": "play-05",
+   "verdict": "corrected",
+   "evidence": "Hộp thoại About this app hiển thị 'Released on Aug 25, 2026' (desktop + mobile; ảnh v_about_dialog_bottom.png đã mở xem). Epoch 1787692227 = 2026-08-25T21:10:27Z (JSON, T2) khớp, giống ở 12 cặp hl/gl và 60 storefront. 49 ngày trước 13/10 đúng. Bản tin Didi 02/09 mà collector nhắc đã được verifier đọc: 'Colora is officially on Google Play!' (đăng 2026-09-02T14:55:02Z).",
+   "correction": "tier = T1 (không phải T2): trường 'Released on: Aug 25, 2026' đọc được trên giao diện (hộp thoại About this app). Giữ T2 cho giờ chính xác 21:10:27Z (epoch). Lưu ý diễn giải: 'lần đầu có mặt' là suy luận của collector (T4) về ý nghĩa trường; mốc Play 'Released on' sớm hơn 8 ngày so với thông báo công khai 02/09 và chưa giải thích được."
+  }
+ ],
+ "missed_items": [
+  {
+   "id": "play-v01",
+   "date_utc": "2026-11-03T09:03:01Z",
+   "in_window": false,
+   "kind": "profile_snapshot",
+   "url": "https://play.google.com/store/apps/details?id=app.getcolora.android&hl=en&gl=us",
+   "summary": "[Bổ trợ, ngoài cửa sổ] Quét trang chi tiết Play ở 60 storefront (gl): 60/60 trả HTTP 200, cùng tên 'Colora: Coloring Community', cùng 'Updated' 2026-09-02T15:52:16Z, cùng phiên bản 1.0.2, cùng nhóm '1,000+' (realInstalls 2601). Listing có mặt ở mọi nước đã quét và không có bản/ngày khác theo nước; củng cố (vẫn cùng một nguồn Play) khẳng định không có bản phát hành mới trong 13-31/10.",
+   "text_seen": "Colora: Coloring Community | 1,000+ | 1.0.2 | 2026-09-02T15:52:16Z",
+   "metrics": "60/60 HTTP 200; 1 giá trị Updated duy nhất; 1 phiên bản duy nhất (đọc 03/11/2026 09:03:01-09:04:31Z)",
+   "mentions_colora": "yes",
+   "cta_offer": "",
+   "tier": "T2",
+   "evidence_paths": [
+    "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v7_country_availability.csv",
+    "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v7_play_search_dev_countries.py"
+   ],
+   "date_basis": "ngày quan sát đầu tiên (sau cửa sổ)",
+   "boundary_flag": false,
+   "note": "Nước đã quét: us gb ca au nz ie in sg ph my id th vn jp kr tw hk cn de fr es it pt nl be ch at se no dk fi pl cz hu ro gr tr ru ua il sa ae eg za ng ke mx br ar cl co pe ec uy ve cr pa do pr bo. Trường lấy từ JSON nhúng + HTTP, chưa xem ảnh từng nước nên T2."
+  },
+  {
+   "id": "play-v02",
+   "date_utc": "2026-09-24",
+   "in_window": false,
+   "kind": "web_change",
+   "url": "https://getcolora.com/legal/privacy",
+   "summary": "[Bổ trợ, ngoài cửa sổ] Chính sách riêng tư và Điều khoản (hai liên kết gắn trên listing Play) cùng ghi 'Effective date: February 8, 2026' và 'Last updated: September 24, 2026' (đọc 03/11 09:17Z): theo ngày tự khai, không cập nhật trong 13-31/10. Điều khoản ghi bản Android không có mua trong app; Chính sách nêu quảng cáo qua Google AdMob, Google User Messaging Platform và Meta Audience Network, đo lường qua Firebase Analytics và AppsFlyer.",
+   "text_seen": "Effective date: February 8, 2026 | Last updated: September 24, 2026 | In-app purchases are currently available only in the iOS app, sold through the Apple App Store; the Android version of Colora does not offer in-app purchases at this time. | Google AdMob, Google User Messaging Platform, and Meta Audience Network",
+   "metrics": "ngày tự khai trên trang; không có header Last-Modified hay ETag (đọc 03/11/2026 09:17Z)",
+   "mentions_colora": "yes",
+   "cta_offer": "",
+   "tier": "T2",
+   "evidence_paths": [
+    "C:/QH/products/AA/scratchpad/colora-comms-20261103/media/play/verify/raw/legal_privacy.page.txt",
+    "C:/QH/products/AA/scratchpad/colora-comms-20261103/media/play/verify/raw/legal_terms.page.txt",
+    "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v9_play_linked_pages.json"
+   ],
+   "date_basis": "ngày cập nhật (trang tự khai 'Last updated')",
+   "boundary_flag": false,
+   "note": "Không có bản lưu để kiểm nội dung thay đổi ở 24/09 nên chỉ ghi ngày tự khai. Thuộc kênh web nhưng gắn trực tiếp với trường Privacy Policy/Terms của listing Play."
+  },
+  {
+   "id": "play-v03",
+   "date_utc": "2026-09-02T14:55:02Z",
+   "in_window": false,
+   "kind": "newsletter",
+   "url": "https://didiplums.beehiiv.com/p/colora-is-now-on-android",
+   "summary": "[Bổ trợ, ngoài cửa sổ] Bản tin Didi Plums 'Colora is now on Android!' (phụ đề 'PLUS: your coloring friends all in the same place') thông báo Colora chính thức lên Google Play: bản Android khởi đầu với feed, Buddy Coloring, thử thách tháng, Ohuhu Palette Generator; 'coloring studio' sẽ đến sau; nút dẫn tới listing Play kèm tham số theo dõi của beehiiv. Đăng khoảng 57 phút trước mốc 'Updated on' của Play (2026-09-02T15:52:16Z); từ đó đến 03/11 Play không hiện bản cập nhật nào.",
+   "text_seen": "Colora is officially on Google Play! | Your Android corner starts with all of this, and the coloring studio will follow as soon as it's ready. | Get Colora on Google Play | now you can finally invite all your coloring friends, no matter their phone.",
+   "metrics": "datePublished 2026-09-02T14:55:02.106Z; dateModified 2026-09-02T14:55:22Z (đọc 03/11/2026 09:17Z)",
+   "mentions_colora": "yes",
+   "cta_offer": "Get Colora on Google Play -> https://play.google.com/store/apps/details?id=app.getcolora.android&utm_source=didiplums.beehiiv.com&utm_medium=referral&utm_campaign=colora-is-now-on-android ; liên kết bản iPhone cùng bộ UTM",
+   "tier": "T2",
+   "evidence_paths": [
+    "C:/QH/products/AA/scratchpad/colora-comms-20261103/media/play/verify/raw/newsletter_colora_now_on_android.page.txt",
+    "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v9_play_linked_pages.json"
+   ],
+   "date_basis": "ngày đăng",
+   "boundary_flag": false,
+   "note": "Thuộc kênh bản tin; ghi ở đây chỉ để đối chiếu mốc Play 02/09 và câu 'coloring studio will follow'. Kiểm chéo: bài mới nhất ở trang chủ và sitemap beehiiv của Didi lúc 03/11 09:06-09:17Z là 'Your October's free page is finally here' đăng 2026-10-01T21:02:04Z, nên không thấy bài nào đăng 13-31/10 trên trang web này (chỉ liệt kê được qua trang chủ + sitemap; thư gửi riêng không đăng web thì không thấy)."
+  },
+  {
+   "id": "play-v04",
+   "date_utc": "2026-11-03T09:02:34Z",
+   "in_window": false,
+   "kind": "profile_snapshot",
+   "url": "https://play.google.com/store/search?q=colora&c=apps&hl=en&gl=us",
+   "summary": "[Bổ trợ, ngoài cửa sổ] Tìm kiếm Play (en-US) 8 truy vấn, bóc đúng appId theo thứ tự xuất hiện (file của collector để appId=null ở hạng 1): app.getcolora.android đứng hạng 1 cho 'colora', 'getcolora', 'colora coloring community', 'Colora: Coloring Community', 'colora social app for color lovers'; không nằm trong 29-30 appId đầu trang kết quả cho 'Ume Labs', 'didi plums', 'AF10'. Trang nhà phát triển 'Ume Labs' (storefront us/it/vn) liệt kê duy nhất app.getcolora.android; trang theo tên 'AF10', 'AF10 SRL', 'Didi Plums' trả 404.",
+   "text_seen": "",
+   "metrics": "8 truy vấn đọc 03/11/2026 09:02:34-09:02:48Z; 7 trang nhà phát triển đọc 09:02:49Z",
+   "mentions_colora": "yes",
+   "cta_offer": "",
+   "tier": "T2",
+   "evidence_paths": [
+    "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v7_play_search.json",
+    "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v7_developer_pages.json"
+   ],
+   "date_basis": "ngày quan sát đầu tiên (sau cửa sổ)",
+   "boundary_flag": false,
+   "note": "Thứ hạng tìm kiếm là ảnh chụp tại thời điểm đọc (03/11), không phải trong cửa sổ. Trang nhà phát triển theo mã số (/store/apps/dev?id=...) trả 404, có thể do sai dạng URL nên không dùng làm bằng chứng."
+  }
+ ],
+ "absences_checked": [
+  {
+   "claim": "Không thấy bản phát hành Android mới (production) nào trong 13-31/10/2026.",
+   "holds": true,
+   "evidence": "Tự đọc lại 12 cặp hl/gl (09:10Z), 60 storefront (09:03-09:04Z, 60/60 HTTP 200 cùng Updated 2026-09-02T15:52:16Z và 1.0.2), hộp thoại About this app qua Chromium (T1: 'Updated on Sep 2, 2026', Version 1.0.2) và lần đọc cuối 09:21:13Z: không đổi. Đánh giá ngày 17/10 ghi app_version 1.0.2 (cùng bản). Vẫn là kết luận MỘT nguồn (chính Play): không lấy được lịch sử phiên bản bên thứ ba hay bản lưu. Có thể bỏ sót: bản thử nghiệm kín/mở, thay đổi chỉ ở listing, cập nhật không đổi ngày hiển thị."
+  },
+  {
+   "claim": "Không trường nào của listing đổi so với 17/10 (tên, nhà phát hành, nhóm tải, điểm/số đánh giá, Updated on, nhãn quảng cáo, IAP, danh mục, độ tuổi).",
+   "holds": true,
+   "evidence": "Đọc lại dòng Colora của play_us_snapshot_20261017.csv (Colora: Coloring Community, Ume Labs, 1K+, điểm và số đánh giá trống, Sep 2, 2026, ads Y, IAP N, SOCIAL, Teen) và so với trang tự đọc 03/11: 10/10 trùng. Mô tả, ảnh, What's new không có dữ liệu mốc 17/10 nên không so được (đúng như collector ghi)."
+  },
+  {
+   "claim": "Không có bản lưu nào (Wayback, Common Crawl, archive.today) của trang Play Colora để so với trước cửa sổ.",
+   "holds": true,
+   "evidence": "Làm lại bằng đường khác: Wayback CDX tiền tố cho 12 biến thể URL (đảo thứ tự tham số hl/gl/id, datasafety, developer Ume+Labs và Ume%20Labs, market.android.com, slug /details/Colora_Coloring_Community?id=, /dev?id=<mã số>) đều trả '[]', 1 truy vấn bị 503; CDX cấp miền getcolora.com chỉ có 3 bản lưu (02/05 và 07/05/2026: 1 ảnh OG + 2 trang hồ sơ /u/ của người dùng thường), không có trang Play; Wayback availability 429 hai lần; Memento TimeTravel ConnectionError; Common Crawl 8 chỉ mục mới nhất: 7 chỉ mục 404 'No Captures found' (kể cả -39 và -30 mà collector gặp 504), CC-MAIN-2026-17 vẫn 504; archive.ph trả 'No results' cho URL Play và cho 'app.getcolora.android'. Có thể bỏ sót: bản lưu chưa lập chỉ mục, chỉ mục -17 lỗi."
+  },
+  {
+   "claim": "Không thấy đánh giá công khai nào khác ngoài 1 đánh giá ngày 2026-10-17T05:53:30Z; không thấy điểm trung bình hiển thị.",
+   "holds": true,
+   "evidence": "RPC trực tiếp 111 lệnh (88 mã ngôn ngữ, 3 sắp xếp, sao 1-5, thiết bị 2-6, chéo hl/gl): đúng 1 đánh giá duy nhất (4 sao, 1.0.2, 0 thumbs-up, không trả lời). Khối điểm [51] vắng ở 12/12 trang tự tải, ld+json không có aggregateRating, đối chứng Colorfy (3,76) và Recolor (3,54) có cả hai; google_play_scraper.app(): score/ratings/reviews None, histogram [0,0,0,0,0]. Lưu ý diễn đạt: headline 'quét 27 cặp ngôn ngữ/nước đều ra đúng 1' dễ hiểu nhầm; file coverage của collector cho thấy 10/27 cặp (toàn tiếng Anh) trả 1 đánh giá (cùng reviewId) và 17 cặp khác trả 0; số duy nhất = 1. Có thể bỏ sót: xếp hạng chỉ-sao không kèm chữ, đánh giá bị Google lọc/ẩn."
+  },
+  {
+   "claim": "Không thấy video quảng bá (promo video) trên listing Play.",
+   "holds": true,
+   "evidence": "Khối video [100] vắng ở 12/12 trang tự tải; Chromium desktop + mobile: 0 thẻ video, không có chữ trailer; đối chứng Colorfy và Recolor có khối [100], [51], [19] và aggregateRating trong ld+json (đọc cùng lúc 09:09Z). Có thể bỏ sót: video chỉ hiện ở thị trường ngoài 12 trang đã kiểm khối [100] (60 storefront chỉ được kiểm tên, ngày, phiên bản, nhóm tải, không kiểm khối video)."
+  },
+  {
+   "claim": "Không thấy phản hồi của nhà phát hành cho đánh giá nào.",
+   "holds": true,
+   "evidence": "RPC trực tiếp: đánh giá duy nhất có trường trả lời rỗng (reply = False). Mẫu n=1 nên không nói được thói quen trả lời."
+  },
+  {
+   "claim": "Không thấy app Android nào khác của Ume Labs; tìm 'colora' hoặc 'colora coloring community' chỉ ra một app Colora.",
+   "holds": true,
+   "evidence": "Bóc appId (mà file của collector để null ở hạng 1): app.getcolora.android hạng 1 ở 5/8 truy vấn ('colora', 'getcolora', 'colora coloring community', 'Colora: Coloring Community', 'colora social app for color lovers'); không có trong 29-30 appId đầu cho 'Ume Labs', 'didi plums', 'AF10'. Trang nhà phát triển Ume+Labs ở storefront us/it/vn liệt kê duy nhất app.getcolora.android; trang theo tên 'AF10', 'AF10 SRL', 'Didi Plums' trả 404. Có thể bỏ sót: app ẩn hoặc theo vùng; thứ hạng là ảnh chụp 03/11."
+  },
+  {
+   "claim": "Không thấy thông điệp 'real artists / never AI / new page every day / screen like markers' (đã dùng trong quảng cáo Meta) trên listing Play; mô tả không nhắc tô trực tiếp, Premium hay thuê bao ngoài câu loại trừ.",
+   "holds": true,
+   "evidence": "Quét từ khoá trên 9 bản (en-US, en-GB và 7 bản dịch de, fr, es-ES, es-MX, pt-BR, ja, vi; trước đây collector chỉ quét en-US): 0 lần cho AI/KI/IA, real/echte/vrai/reales, never/nie/jamais/nunca, daily/täglich/quotidien/diario, digital/brush/canvas/PDF/paper/print ở cả 9 bản. Chỉ còn 'subscri' + 'in-app' + 'purchase' trong câu 'does not offer subscriptions or in-app purchases' và các câu quảng cáo/Ohuhu. Tám tiêu đề ảnh đã xem bằng mắt: không có 'real artists' hay 'AI'."
+  },
+  {
+   "claim": "Không thấy IAP hoặc thuê bao trên bản Android.",
+   "holds": true,
+   "evidence": "Khối IAP [19] vắng ở 12/12 trang (đối chứng Colorfy và Recolor có); hộp thoại About this app (T1) không có dòng 'In-app purchases'; mô tả tự khai 'The Android version does not offer subscriptions or in-app purchases.'; Điều khoản (Last updated September 24, 2026) ghi 'the Android version of Colora does not offer in-app purchases at this time'. Giới hạn: đây là khai báo của nhà phát hành, chưa kiểm bằng cài app."
+  }
+ ],
+ "blocked_retried": [
+  {
+   "what": "Lịch sử phiên bản Android theo ngày từ bên thứ ba (độc lập với 'Updated on' của Play)",
+   "tried": "Các đường MỚI so với collector: AppGoblin (appgoblin.info/apps/app.getcolora.android), Chrome-Stats, MWM.ai (URL Android đoán + trang iOS), Exodus Privacy, Samsung Galaxy Store, Aptoide tìm theo tên 'colora' (apps/search và listSearchApps), APKMirror tìm 'colora', APKPure đường dẫn khác, Uptodown /versions, Softonic, SimilarWeb bằng Playwright, APKCombo .app/.net, DNS-over-HTTPS (Google + Cloudflare) cho 5 tên miền không phân giải, WebSearch 5 truy vấn.",
+   "result": "Vẫn blocked: không nguồn nào có lịch sử phiên bản Android của Colora; MWM.ai và AppGoblin chỉ có trang iOS. Thay thế một phần: 'Updated on' 2026-09-02T15:52:16Z / 1.0.2 nhất quán ở 12 cặp hl/gl + 60 storefront + hộp thoại About this app; đánh giá ngày 17/10 ghi app_version 1.0.2.",
+   "error_verbatim": "AppGoblin: HTTP 404 'The app (store id: 'app.getcolora.android') you're looking for could not be found.' | Chrome-Stats: HTTP 403 'Just a moment... Enable JavaScript and cookies to continue' | MWM.ai URL Android: HTTP 404 'Error 404 - Page Not Found' | Samsung Galaxy Store: HTTP 404 'Ứng dụng không được hỗ trợ' | SimilarWeb (Playwright): HTTP 403 'ERROR: The request could not be satisfied' | APKPure đường khác: 403 'Just a moment...' | Uptodown /versions: 404 'Oops! Page not found!' | Softonic: HTTP 412 | apkcombo.app: ConnectionError getaddrinfo failed; apkcombo.net: SSLError | DoH apkcombo.com và apkcombo.app: Status 3 (NXDOMAIN) ở cả dns.google và cloudflare-dns.com; apk.support, apkmonk.com: Status 0 nhưng Answer rỗng | Exodus Privacy: HTTP 200 nhưng không phải báo cáo ứng dụng | Aptoide, APKMirror: không có mục Colora/getcolora/Ume Labs | WebSearch: không có trang Play hay lịch sử phiên bản nào được lập chỉ mục"
+  },
+  {
+   "what": "Bản lưu trang Play Colora trước cửa sổ (để so mô tả, ảnh, What's new)",
+   "tried": "Wayback CDX 12 biến thể URL (đảo tham số, datasafety, developer, market.android.com, slug, mã số nhà phát triển) + CDX cấp miền getcolora.com; Wayback availability; Memento TimeTravel; Common Crawl 8 chỉ mục mới nhất; archive.ph tìm theo URL và theo tên gói.",
+   "result": "Vẫn blocked, không có bản lưu nào. Chỉnh số liệu của collector: Common Crawl -39 và -30 nay trả 404 'No Captures found' (collector ghi 504); chỉ CC-MAIN-2026-17 còn 504.",
+   "error_verbatim": "CDX: [] (12 lần), 1 lần HTTP 503 'Internet Archive: Temporarily Offline' | availability: '429 Too Many Requests' (2 lần) | Memento: ConnectionError(HTTPConnectionPool(host='timetravel.mementoweb.org', port=80): Max retries exceeded) | Common Crawl: {\"message\": \"No Captures found for: play.google.com/store/apps/details?id=app.getcolora.android\"} (7/8 chỉ mục), CC-MAIN-2026-17: 504 Gateway Time-out | archive.ph: 'No results'"
+  },
+  {
+   "what": "So từng điểm ảnh của icon, feature graphic, 8 ảnh chụp với bản trước cửa sổ",
+   "tried": "Tải lại 10 ảnh (=s0) và băm SHA-1; đọc header; đọc siêu dữ liệu PNG (tEXt/EXIF/dpi); suy ngày làm ảnh từ nội dung (bio 'Fluffy Times Vol. 3 OUT NOW!' đối chiếu bản tin Didi 'New Release: Fluffy Times Vol. 3').",
+   "result": "Vẫn blocked để so với trước cửa sổ. 10/10 SHA-1 trùng ảnh collector đã xem (07:30Z so với 09:xxZ) nên ảnh không đổi trong phiên đọc. Cận dưới ngày làm ảnh (T3/T4): sau 2026-05-18; không có cận trên.",
+   "error_verbatim": "Header ảnh: ETag 'v1', không có Last-Modified | PNG: info rỗng (icon: dpi 96.012; feature graphic: aspect (0, 1)), không có EXIF/tEXt"
+  },
+  {
+   "what": "Số lượt tải chính xác, phân bố sao và số đánh giá chỉ-sao",
+   "tried": "Giao diện Chromium + hộp thoại About (T1: '1,000+ downloads'); trường nhúng realInstalls đọc lại 3 lần (07:30Z, 09:10Z, 09:21Z); google_play_scraper.app(); RPC đánh giá lọc sao 1-5 và thiết bị 2-6; AppGoblin/MWM.ai/Chrome-Stats tìm ước lượng.",
+   "result": "partial: realInstalls = 2601 ổn định (T2); chỉ 1 đánh giá có chữ (4 sao, phone); không lấy được phân bố sao, số đánh giá chỉ-sao hay ước lượng bên thứ ba cho Android.",
+   "error_verbatim": "google_play_scraper.app(): score None, ratings None, reviews None, histogram [0, 0, 0, 0, 0]"
+  },
+  {
+   "what": "Trang thử nghiệm mở (open beta) https://play.google.com/apps/testing/app.getcolora.android",
+   "tried": "GET lại không đăng nhập (ghi chuỗi chuyển hướng) + quét chữ 'beta', 'early access', 'pre-regist', 'testing', 'join the' trong trang listing.",
+   "result": "not_tried (cần đăng nhập, luật đợt này cấm); trang listing có 0 dấu hiệu beta/early access.",
+   "error_verbatim": "HTTP 302 -> https://accounts.google.com/ServiceLogin?passive=1209600&continue=https://play.google.com/apps/testing/app.getcolora.android -> 302 -> https://accounts.google.com/v3/signin/identifier?continue=... ; title 'Sign in - Google Accounts'"
+  },
+  {
+   "what": "Dữ liệu Play Console của Colora, ước lượng tải/doanh thu và lịch sử hạng",
+   "tried": "Đọc .mcp.json (server play-console dùng GOOGLE_SERVICE_ACCOUNT_KEY và GCS_BUCKET_NAME của team) và tools/play-mcp/src/index.ts; Grep 'getcolora.android' trong Raw Data gốc repo và products/AA/Raw Data; các trang bên thứ ba ở mục lịch sử phiên bản.",
+   "result": "not_tried: gọi app của đối thủ bằng khoá service account của team là truy cập có xác thực, luật đợt này cấm; không có CSV Android nào của Colora trên đĩa; ước lượng/lịch sử hạng chỉ có ở AppTweak/Sensor Tower (cấm).",
+   "error_verbatim": "Grep 'getcolora.android' trong C:/QH/Raw Data: Found 0 total occurrences across 0 files (các tệp khớp 6755427681 / Ume Labs đều là dữ liệu iOS)"
+  },
+  {
+   "what": "Ngày thêm các bản địa hoá của listing (de/es/fr/ja/pt-BR, mô tả ngắn vi)",
+   "tried": "Wayback CDX (0 dòng); so mô tả các bản dịch với en-US; tự tải lại các bản dịch.",
+   "result": "blocked: chỉ có trạng thái hiện tại (en-GB/AU/CA/IN trùng en-US sha1 7cd00d11b6c8; 7 bản dịch xác nhận), không có lịch sử thay đổi công khai.",
+   "error_verbatim": "CDX: []"
+  }
+ ],
+ "independent_method": "Đường độc lập (khác collector): (1) gọi thẳng RPC đánh giá batchexecute/oCPfdb bằng mã tự viết thay vì google-play-scraper: 111 lệnh, 88 mã ngôn ngữ gồm biến thể vùng, 3 kiểu sắp xếp, lọc sao 1-5, lọc thiết bị 2-6, chéo hl/gl, cho 1 đánh giá duy nhất; (2) Chromium thật desktop + mobile: mở 'About this app', 'App support', trang Data safety (12 mục xổ xuống), kiểm DOM không có khối đánh giá/trailer; (3) tự tải lại 12 cặp hl/gl và 60 storefront, tìm kiếm Play 8 truy vấn, trang nhà phát triển 7 biến thể; (4) dò bản lưu bằng 12 biến thể Wayback CDX + CDX cấp miền getcolora.com + Memento + 8 chỉ mục Common Crawl + archive.ph; (5) 19 URL bên thứ ba/store mới (AppGoblin, Chrome-Stats, MWM.ai, Exodus, Samsung Galaxy Store, Aptoide, APKMirror, SimilarWeb...) cùng DNS-over-HTTPS và WebSearch 5 truy vấn; (6) đọc tài liệu gắn với listing: Privacy/Terms 'Last updated', app-ads.txt, assetlinks, bản tin Didi 02/09, trang chủ + sitemap beehiiv; (7) Grep Raw Data của repo: 0 tệp 'getcolora.android'. Kết quả: 0 mục sót TRONG cửa sổ 13-31/10; 4 mục bổ trợ NGOÀI cửa sổ (play-v01 đến play-v04, in_window=false).",
+ "files_written": [
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v1_fetch_parse.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v2_reviews_rpc.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v3_playwright_render.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v3b_playwright_more.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v3c_app_support.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v3d_datasafety_expand.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v4_images.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v5_archive_probe.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v6_third_party_new.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v7_play_search_dev_countries.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v8_controls_and_scans.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v9_play_linked_pages.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/_scripts/v10_redact_my_raw_pages.py",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v1_page_fields.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v2_reviews_rpc_sweep.csv",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v2_reviews_rpc_unique.csv",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v2_run_log.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3_about_dialog_desktop.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3_about_dialog_mobile.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3_playwright_summary.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3_visible_text_desktop.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3_visible_text_mobile.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3b_datasafety_visible_text.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3b_summary.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3c_app_support.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3d_datasafety_compare.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v3d_datasafety_expanded_text.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v4_images_compare.csv",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v5_archive_probe.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v5_run_log.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v6_third_party_new.csv",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v7_country_availability.csv",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v7_developer_pages.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v7_play_search.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v7_run_log.txt",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v8_controls_and_scans.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/v9_play_linked_pages.json",
+  "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/play/verify/verify_result.json",
+  "C:/QH/products/AA/scratchpad/colora-comms-20261103/media/play/verify/shots/ (ảnh chụp trang, hộp thoại, ảnh listing tải lại, bảng xem nhanh)",
+  "C:/QH/products/AA/scratchpad/colora-comms-20261103/media/play/verify/raw/ (trang thô đã che dữ liệu người viết đánh giá, trang bên thứ ba, tài liệu liên quan)"
+ ]
+}

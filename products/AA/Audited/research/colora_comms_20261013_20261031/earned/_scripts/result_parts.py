@@ -1,0 +1,217 @@
+"""Phan khong phai 'items' cua result.json (scopes, coverage, absences, blocked, headline, profile_deltas, files_written).
+Cac dau {{...}} duoc build_outputs.py thay bang so liet ke trang best-apps.
+"""
+
+E = "C:/QH/products/AA/Audited/research/colora_comms_20261013_20261031/earned"
+M = "C:/QH/products/AA/scratchpad/colora-comms-20261103/media/earned"
+
+PARTS = {
+    "channel": "earned",
+    "scopes_checked": [
+        "Google News RSS (11 truy vấn, có toán tử after:/before:) và Bing News RSS (4 truy vấn)",
+        "WebSearch của Claude (25 truy vấn, 5 ở chế độ extended; gồm truy vấn giới hạn miền producthunt.com, news.ycombinator.com + indiehackers.com, medium.com + substack.com + tumblr.com, ohuhu.com + thebrightagency.com, nhóm báo công nghệ)",
+        "Bing web RSS + DuckDuckGo HTML (15 truy vấn x 3 biến thể, có lọc ngày 13-31/10; 195 URL)",
+        "Danh sách best apps / alternatives: 36 truy vấn Bing + DuckDuckGo -> {{LIST_FETCHED}} trang tải về ({{LIST_OK}} HTTP 200; {{LIST_REL}} trang liên quan tô màu)",
+        "Hacker News (Algolia): 'colora', 'didi plums', 'ume labs', 'getcolora' x story/comment, cửa sổ 13-31/10 phân trang đủ (1.875 hit mờ)",
+        "Reddit: search RSS (34 truy vấn), tìm kiếm web qua Playwright không đăng nhập (14 truy vấn toàn Reddit + 42 truy vấn trong 21 subreddit), kho Arctic Shift (20 lệnh trên 10 subreddit), mở 9 trang thread",
+        "Reddit — nhắc người sáng lập: tìm kiếm web 'didi plums' / 'didiplums' (4 truy vấn toàn Reddit + 5 subreddit x bài/bình luận) → 89 mục có ngày (07/2024-10/2026), ngày lấy từ kho Arctic Shift theo id",
+        "Tài khoản Reddit u/didiplums (tên khớp thương hiệu; kho Arctic Shift: 9 bài, 18 bình luận) và 7 tên thử cho tài khoản chính thức của app (colora_app, ColoraApp, getcolora, Colora_App, coloraapp, DidiPlumsColoring, Didi_Plums: 0 mục)",
+        "Product Hunt (Atom feed + WebSearch miền), Indie Hackers, Medium (feed tag 'colora'), Substack (API tìm kiếm), Tumblr, Pinterest, X, Threads, Facebook (tìm kiếm)",
+        "Bản tin Didi Plums (didiplums.beehiiv.com: trang archive + sitemap.xml + 7 bài), didiplums.com (trang chủ, /ohuhu)",
+        "Ohuhu: blog ohuhu.com/blogs/news (trang 1-2, mở 3 bài), IG @ohuhuart (1 bài qua trang embed), Verge Magazine (1 bài PR)",
+        "The Bright Agency: hồ sơ Didi Plums",
+        "Apple: story 'The Best Coloring Apps' (US), JSON trang App Store US của Colora",
+        "Facebook Page 'Colora' (id 1292076903990306) và 'Didi Plums Coloring' (bài mới nhất hiển thị khi không đăng nhập)",
+        "Thư mục bên thứ ba: mwm.ai (mở được), apptopia.com (teaser), chrome-stats.com / appbrain.com / apppage.net / apkpure.com / alternativeto.net (HTTP 403)",
+    ],
+    "coverage": {
+        "method": "Nhiều đường độc lập, không đăng nhập: (1) công cụ tìm kiếm (WebSearch, Bing, DuckDuckGo, Google News RSS) theo tên app, nhà phát triển, người sáng lập, đối tác; (2) API/feed công khai của từng nền tảng (HN Algolia, Reddit search RSS, kho Arctic Shift, Medium RSS, Substack API, Product Hunt Atom); (3) mở trang thật bằng Playwright/requests để đọc chữ, chụp ảnh và lấy ngày từ thuộc tính trang; (4) lọc chữ 'Colora' đúng nghĩa (loại 'Colorado', 'colora' tiếng Ý/Rumani, 'ColorAndBlend', 'Colora le feste'). Mục nào chưa mở xem ảnh thì không được xếp T1.",
+        "listing_complete": False,
+        "latest_item_date_seen": "2026-10-31T18:42:00Z (bài Facebook Page Didi Plums, cách biên cuối cửa sổ ~5 giờ)",
+        "items_total_seen": 0,
+        "items_in_window": 0,
+        "limits": "Không liệt kê được toàn bộ bình luận Reddit (không có API công khai; 7/20 lệnh Arctic Shift timeout; tìm kiếm web Reddit chỉ trả ~40-70 kết quả mỗi lần cuộn và tự sửa 'colora' thành 'colors'); Google News chỉ chứa nguồn tin, không chứa blog nhỏ; WebSearch chỉ phủ Mỹ; DuckDuckGo bị giới hạn tốc độ (HTTP 202) nên phần lọc ngày thiếu; Bing RSS bỏ qua toán tử site:; 50 trang best-apps trả HTTP 403; Product Hunt chặn trình duyệt (Cloudflare); X/Threads/Facebook/Pinterest/Tumblr cần đăng nhập hoặc không có ngày; Apple Today/Apps We Love không có danh sách công khai. 'items' chỉ gồm mục có ngày xác định (còn 166 dòng tin Google/Bing, 195 URL tìm kiếm, 216 trang best-apps nằm trong CSV phụ). Số like/điểm/follower là số tại ngày đọc 03/11/2026 (điểm Reddit đọc từ trang thread), không phải số trong cửa sổ.",
+    },
+    "absences": [
+        {
+            "claim": "Không thấy bài báo / PR / thông cáo nào nhắc app Colora (hoặc Didi Plums, Ume Labs, getcolora.com) trong 13-31/10/2026.",
+            "proof": "Cách liệt kê: Google News RSS 11 truy vấn (truy vấn '\"Colora\" app coloring after:2026-10-12 before:2026-11-02' -> 0 mục; '\"Didi Plums\"' -> 0; 'getcolora.com' -> 0; '\"Ume Labs\" coloring' -> 0; 'Ohuhu \"Didi Plums\"' -> 0; 'colora coloring app' -> 79 mục toàn lạc đề: Colorado, màu tóc, màu sơn), Bing News RSS 4 truy vấn (1 mục, năm 2018, app khác 'Tap Color - Colora per Numero'), WebSearch 25 truy vấn, Bing web + DuckDuckGo 15 truy vấn (195 URL; các URL có chữ Colora đều là trang store/thư mục/Didi/trang trùng tên như paint Boss Paints, color picker Windows). Gộp 166 dòng tin, 17 dòng có ngày trong cửa sổ, 0 dòng về app. Mục mới nhất liên quan Ohuhu: Verge 2026-10-29 (không nhắc Colora). Có thể bỏ sót: báo sau tường phí, blog nhỏ chưa được lập chỉ mục, tin tiếng khác; 'không thấy' khác 'không có'.",
+        },
+        {
+            "claim": "Không thấy danh sách 'best apps / alternatives' có Colora xuất bản hoặc cập nhật trong cửa sổ.",
+            "proof": "36 truy vấn (Bing RSS + DuckDuckGo) -> {{LIST_FETCHED}} trang tải về ({{LIST_OK}} HTTP 200; 50 trang 403, 1 trang 404, 1 trang 412, 1 trang 429); {{LIST_REL}} trang liên quan tô màu; {{LIST_WINDOW}} trang có dấu ngày xuất bản/sửa trong 13-31/10, trong đó {{LIST_WINREL}} trang liên quan tô màu (vd appswerecommend.com 18/10, vivatok.com 18/10, huefetti.com 19-27/10, blog.lakecoloring.com 23/10, paintingstack.com 24/10, bestcoloringapps.com 28/10) -> 0 trang chứa chữ 'Colora' (1 trang playgama.com/game/cozy-coloring có 'Colora' là một game khác). 7 danh sách do WebSearch trả (iGeeksBlog 20/03, Lake blog 09/04, GeekChamp 12/03, Adobe Aqua sửa 27/04, Tenorshare sửa 19/10, Yulys 2025, WindowsReport 2024) cũng 0. Có thể bỏ sót: trang 403 (Cloudflare: appshunter.io, saashub.com, capterra.com, alternativeto.net, g2.com), trang không được máy tìm kiếm trả, nội dung nạp bằng JS; lần chạy thứ hai của DuckDuckGo bị giới hạn tốc độ nên danh sách URL ứng viên của lần đầu (197) chỉ tải được 120.",
+        },
+        {
+            "claim": "Không thấy bài ĐĂNG Reddit nào nêu tên app Colora trong cửa sổ (chỉ có 1 bình luận, 18/10).",
+            "proof": "Reddit search RSS 34 truy vấn (20 toàn Reddit x 'new/tháng' và 'relevance/năm', 14 subreddit): mục có chữ 'colora' đúng nghĩa đều là nghĩa khác (tiếng Ý/Rumani/Tây Ban Nha 'colora', 'Colora le feste' của Kraft, màu tóc) hoặc r/COLORA; web search Playwright 14 truy vấn (bài + bình luận) và 42 truy vấn theo 21 subreddit (Coloring, AdultColoring, ColoringCozy, ColoringBooks, AlcoholMarkers, Ohuhu, ColorByNumber, ipad, iPadPro, procreate, iosapps, apple, AppHookup, cozygames, ADHD, SideProject, iphone, drawing, art, CozyPlaces, selfcare); Arctic Shift 20 lệnh (13 lệnh trả kết quả: 0 bài, 1 bình luận ngày 2026-10-18; 7 lệnh timeout). Có thể bỏ sót: subreddit chưa quét, bình luận sâu trong thread dài, nội dung đã xoá, độ trễ chỉ mục, tìm kiếm Reddit tự sửa 'colora' thành 'colors'.",
+        },
+        {
+            "claim": "Không có subreddit riêng của app Colora hay của Didi Plums.",
+            "proof": "Arctic Shift subreddits/search: tiền tố 'colora' -> 100 kết quả đầu toàn Colorado*; tiền tố 'getcolora', 'didiplums', 'didi_plums', 'coloraapp', 'colora_app', 'colora_', 'coloraco', 'coloracomm', 'colorabook' -> 0 subreddit; 'coloraa' -> r/Coloraaa (1 thành viên, 1 bài chào mặc định ngày 21/02/2026, không liên quan). r/COLORA tồn tại nhưng là cộng đồng 2021 chỉ có 1 bài ('r/COLORA Lounge', 10/08/2021), không liên quan app. Có thể bỏ sót: subreddit đặt tên khác hẳn tên app.",
+        },
+        {
+            "claim": "Không thấy người sáng lập (tài khoản Reddit u/didiplums) hay tài khoản chính thức của app đăng/bình luận nhắc Colora trong cửa sổ.",
+            "proof": "Kho Arctic Shift theo tác giả: u/didiplums (tên khớp thương hiệu và từng đăng 'Ohuhu Palette Generator' ngày 2025-08-13 ở r/Ohuhu; danh tính là T4) có 9 bài + 18 bình luận, hoạt động mới nhất 2026-01-04T22:34:56Z, 0 mục chứa chữ 'Colora', 0 mục trong cửa sổ. Thử tên colora_app, ColoraApp, getcolora, Colora_App, coloraapp, DidiPlumsColoring, Didi_Plums -> 0 bài, 0 bình luận. Có thể bỏ sót: tài khoản đặt tên khác, kho chậm cập nhật, nội dung đã xoá.",
+        },
+        {
+            "claim": "Không thấy Hacker News nhắc Colora / Didi Plums / Ume Labs / getcolora trong cửa sổ.",
+            "proof": "Algolia search_by_date, phân trang đủ cho 13-31/10: 'colora' 52 story + 816 comment; 'ume labs' 63 + 839; 'didi plums' 5 + 100; 'getcolora' 0 + 0 (tổng 1.875 hit mờ) -> 0 hit chứa đúng chữ trong tiêu đề/nội dung/URL. Cùng truy vấn cho 200 ngày trước cửa sổ và 5 ngày sau cũng 0 hit đúng chữ ở lượt đầu (chỉ lấy 100 hit mới nhất). Có thể bỏ sót: bài nhắc app mà không dùng các từ khoá này, nội dung đã xoá.",
+        },
+        {
+            "claim": "Không thấy trang/bài về Colora trên Product Hunt, Indie Hackers, Medium, Substack.",
+            "proof": "Product Hunt: Playwright bị Cloudflare chặn (HTTP 403 'Just a moment...'); Atom feed https://www.producthunt.com/feed trả 50 mục (2025-12-12 -> 2026-11-02) không có Colora; WebSearch giới hạn miền producthunt.com -> 0 trang Colora. Indie Hackers: /search?q=colora -> HTTP 410; WebSearch giới hạn miền -> 0. Medium: feed tag https://medium.com/feed/tag/colora (lastBuildDate Tue, 03 Nov 2026 08:51:48 GMT) -> 0 mục; WebSearch giới hạn miền -> 0. Substack: API post/search?query=colora -> {\"results\":[]}; WebSearch -> 0. Có thể bỏ sót: sản phẩm chưa được lập chỉ mục, bài không gắn thẻ 'colora'.",
+        },
+        {
+            "claim": "Không thấy hồ sơ/bài của đối tác The Bright Agency hoặc Ohuhu nhắc Colora.",
+            "proof": "Hồ sơ Didi Plums trên thebrightagency.com (không có ngày) -> 0 chữ 'Colora'; didiplums.com (trang chủ, /ohuhu) -> 0; blog ohuhu.com/blogs/news trang 1-2 (24 bài, mới nhất 2026-10-12, 0 bài trong 13-31/10) -> 0 chữ 'Colora'/'Didi Plums' ở trang chỉ mục và 3 bài mở; WebSearch giới hạn miền ohuhu.com + thebrightagency.com -> 0 trang Colora (chỉ thấy Ohuhu dùng ảnh Didi Plums trên một trang sản phẩm Kaala). Có thể bỏ sót: IG/TikTok/Stories/email của Ohuhu; eu.ohuhu.com trả HTTP 429 chưa kiểm; Amazon listing.",
+        },
+        {
+            "claim": "Bài IG @ohuhuart ngày 29/10 và bài Verge Magazine ngày 29/10 về Advent Calendar 2026 không nhắc Didi Plums hay Colora.",
+            "proof": "Đã đọc toàn văn bài Verge (8,4K ký tự) và caption IG kèm ảnh bìa (đã xem): 0 chữ 'Didi', 0 chữ 'Colora'; hashtag IG chỉ #ohuhu #ohuhuartadventcalendar #adventcalendar2026. Có thể bỏ sót: 119 bình luận IG chưa đọc; Stories; mối liên hệ với reel 14/10 của Didi (số nền) không kiểm được từ hai bài này.",
+        },
+        {
+            "claim": "Bản tin Didi Plums không có bài nào trong 13-31/10.",
+            "proof": "Trang archive didiplums.beehiiv.com (12 bài hiển thị, mới nhất 2026-10-01T21:02:04Z) và sitemap.xml sinh lúc 2026-11-03T08:47:27Z (57 URL, bài mới nhất 2026-10-01) -> 0 bài từ 02/10 tới 03/11; tháng 09 có 6 bài (01/09, 02/09, 08/09, 10/09, 15/09, 26/09). Có thể bỏ sót: email chỉ gửi cho người đăng ký không đăng lên web, bài trả phí ẩn.",
+        },
+        {
+            "claim": "Không thấy dấu hiệu Apple biên tập nhắc hoặc giới thiệu Colora.",
+            "proof": "Story 'The Best Coloring Apps' (US, đăng và sửa 2026-09-07T13:49:24Z, không đổi tới 03/11) liệt kê 11 app, không có Colora; JSON trang App Store US của Colora (03/11) không có shelf editorial/Editors' Choice (các cờ isEditorsChoice trong JSON thuộc mục 'Similar items', đều false); WebSearch giới hạn miền apps.apple.com không trả story nào khác về Colora. Có thể bỏ sót: thẻ Today / Apps We Love không có danh sách công khai và chưa được lập chỉ mục; storefront ngoài US.",
+        },
+    ],
+    "blocked": [
+        {
+            "what": "Reddit: liệt kê toàn bộ bài + bình luận nhắc Colora",
+            "tried": "requests tới www.reddit.com/search.json, old.reddit.com/search.json, api.reddit.com/search, old.reddit.com/search/.rss; Redlib (redlib.catsarch.com, safereddit.com, redlib.perennialte.ch); PullPush; Playwright old.reddit.com. Chạy được: www.reddit.com/search.rss (nhỏ giọt, 429 khi gọi dồn), Playwright www.reddit.com/search và /r/<sub>/search, trang thread, kho Arctic Shift.",
+            "status": "partial",
+            "why": "JSON/old Reddit bị chặn từ mạng này, Redlib bị Anubis/Cloudflare/503, PullPush 522; các đường thay thế chạy được nhưng không bảo đảm đủ bình luận.",
+            "error_verbatim": "HTTP 403 (thân '<body class=theme-beta>...' 189.908 ký tự) cho search.json / old.reddit.com / api.reddit.com; redlib.catsarch.com HTTP 429 'Making sure you're not a bot!'; safereddit.com HTTP 503 (thân rỗng); redlib.perennialte.ch HTTP 403 'Just a moment...'; api.pullpush.io HTTP 522; Playwright old.reddit.com: 'To keep Reddit safe, accounts are required to access old Reddit.'",
+        },
+        {
+            "what": "Arctic Shift: tìm toàn văn bài/bình luận theo subreddit",
+            "tried": "posts/search + comments/search cho 10 subreddit (20 lệnh); ids API; subreddits/search",
+            "status": "partial",
+            "why": "7/20 lệnh timeout (posts: Ohuhu, ColoringCozy, procreate, iosapps; comments: ColoringCozy, iosapps, apple); truy vấn không kèm subreddit/author bị từ chối.",
+            "error_verbatim": "HTTP 422 {\"data\":null,\"error\":\"Timeout. Maybe slow down a bit\"}; HTTP 400 {\"data\":null,\"error\":\"'query' query parameter requires one of: author, subreddit\"}; HTTP 429 {\"data\":null,\"error\":\"Too many requests\"}",
+        },
+        {
+            "what": "Product Hunt: tìm trang sản phẩm Colora",
+            "tried": "Playwright Chromium tới /search?q=colora, /products/colora, /@didiplums; requests tới /feed (Atom); WebSearch giới hạn miền producthunt.com",
+            "status": "partial",
+            "why": "Cloudflare chặn trình duyệt; chỉ đọc được Atom feed 50 mục mới nhất (không có Colora) và kết quả WebSearch (không có Colora).",
+            "error_verbatim": "HTTP 403, title 'Just a moment...', thân 'Performing security verification' (Ray ID a54a226fed95cabc)",
+        },
+        {
+            "what": "Indie Hackers: tìm kiếm",
+            "tried": "requests tới https://www.indiehackers.com/search?q=colora; WebSearch giới hạn miền indiehackers.com",
+            "status": "blocked",
+            "why": "Trang tìm kiếm không còn (HTTP 410); WebSearch không trả trang Colora.",
+            "error_verbatim": "HTTP 410 (thân HTML 27.115 ký tự)",
+        },
+        {
+            "what": "Bài TikTok của creator nhỏ nhắc Colora: mở trang bài để xem ảnh và lấy ngày/metrics chính xác",
+            "tried": "scripts/social_extract.py (2 lần); Playwright Chromium",
+            "status": "blocked",
+            "why": "Embed trả 503 và trang bài hiện captcha; không vượt captcha (ngoài phạm vi cho phép).",
+            "error_verbatim": "TikTok embed không khả dụng: HTTPError: 503 Server Error: Service Unavailable for url: https://www.tiktok.com/embed/v2/7691545769190624542 | 'video currently unavailable' | trang: 'Drag the slider to fit the puzzle'",
+        },
+        {
+            "what": "X, Threads, Facebook (tìm kiếm + nhóm), Pinterest, Tumblr: bài của người dùng/creator nhắc Colora",
+            "tried": "Playwright không đăng nhập: x.com/search, threads.com/search, facebook.com/search/posts, pinterest.com/search/pins (2 truy vấn), tumblr.com/tagged/colora và /search; requests tới Pinterest resource API",
+            "status": "blocked",
+            "why": "Cần đăng nhập hoặc không có ngày: X 403 trang rỗng; Threads đòi đăng nhập; Facebook /search 404; Pinterest đòi đăng nhập và tự sửa truy vấn; Tumblr tag 'colora' chỉ ra nội dung khác nghĩa (tiếng Ý/Tây Ban Nha).",
+            "error_verbatim": "x.com/search?q=colora... -> HTTP 403 (thân rỗng); threads.com/search -> '\"colora coloring app\" | No results. | Log in or sign up for Threads'; facebook.com/search/posts -> HTTP 404 'Not Found'; pinterest.com/search/pins/?q=getcolora -> 'You are signed out | Sign in to get the best experience'; pinterest resource API -> HTTP 403 'Invalid Resource Request'",
+        },
+        {
+            "what": "Thư mục app bên thứ ba (ước lượng tải/doanh thu Colora)",
+            "tried": "requests: chrome-stats.com, appbrain.com, apppage.net, apkpure.com, alternativeto.net, g2.com, capterra.com, saashub.com; apptopia.com; mwm.ai/tags. AppTweak/Sensor Tower cấm theo luật dự án (không thử).",
+            "status": "partial",
+            "why": "mwm.ai đọc được (số ước lượng, T3); Apptopia chỉ teaser; phần còn lại bị Cloudflare chặn.",
+            "error_verbatim": "HTTP 403 'Just a moment...' (chrome-stats.com, appbrain.com, apppage.net, apkpure.com, alternativeto.net); mwm.ai/tags/coloring-inspiration-sub -> HTTP 410 'Error 410 - Page Not Found'; apptopia.com/ios/app/6755427681/about chỉ hiện tên app + 'Access download, revenue, engagement and user...'",
+        },
+        {
+            "what": "Công cụ tìm kiếm: DuckDuckGo lọc ngày và toán tử site: của Bing",
+            "tried": "DuckDuckGo HTML (POST, có df=2026-10-13..2026-10-31) và Bing RSS (toán tử site:) cho Product Hunt/HN/IH/Medium/Substack/Tumblr/Pinterest/X/Threads/Ohuhu/Bright Agency/báo công nghệ",
+            "status": "partial",
+            "why": "DuckDuckGo bị giới hạn tốc độ khi gọi dồn và nhiều truy vấn lọc ngày không phân tích được; Bing RSS bỏ qua toán tử site: nên kết quả không dùng làm bằng chứng theo nền tảng (đã thay bằng WebSearch giới hạn miền và feed/API trực tiếp).",
+            "error_verbatim": "DuckDuckGo: HTTP 202 '<!-- <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" ...'; '0 parsed (len=9342 ...)'. Bing: truy vấn 'site:thebrightagency.com \"Didi Plums\"' trả toàn trang DiDi Global",
+        },
+        {
+            "what": "WebSearch giới hạn miền reddit.com và theverge.com",
+            "tried": "2 lần (allowed_domains), sau đó thay bằng đường Reddit trực tiếp ở trên",
+            "status": "blocked",
+            "why": "Hai miền không cho công cụ truy cập.",
+            "error_verbatim": "API Error: 400 The following domains are not accessible to our user agent: ['reddit.com']",
+        },
+        {
+            "what": "Apple Today / Apps We Love / Great Apps to Color: lịch sử thẻ biên tập",
+            "tried": "mở story 'The Best Coloring Apps'; JSON trang App Store US của Colora; WebSearch giới hạn miền apps.apple.com; Bing site:apps.apple.com/us/story (6 truy vấn)",
+            "status": "partial",
+            "why": "Apple không công bố danh sách công khai các thẻ Today; chỉ tìm được 1 story về app tô màu (07/09); Bing không trả story nào.",
+            "error_verbatim": "(không có lỗi; Bing site:apps.apple.com/us/story -> 0 URL story)",
+        },
+        {
+            "what": "Instagram / TikTok / YouTube: bài của đối tác và creator bên thứ ba (hashtag, tài khoản Ohuhu ngoài 1 bài)",
+            "tried": "chỉ trang embed công khai của 1 bài IG; yt-dlp tìm YouTube (ytsearchdate25: và results?search_query=); DuckDuckGo cho TikTok/YouTube. Không dùng Graph API (hạn mức dành cho agent ig/ads_meta) và không dùng IG hashtag search (luật dự án).",
+            "status": "not_tried",
+            "why": "Luật dự án: Graph chỉ agent ig/ads_meta, cấm IG hashtag search; video TikTok/YouTube thuộc agent tt_yt. yt-dlp tìm theo ngày không chạy được, tìm theo trang kết quả trả nhiễu (Colora bị tách thành 'color').",
+            "error_verbatim": "yt-dlp: ERROR: Unable to handle request: Unsupported url scheme: \"ytsearchdate25\" (requests, urllib, websockets, curl_cffi)",
+        },
+        {
+            "what": "Blog Ohuhu bản EU",
+            "tried": "requests tới https://eu.ohuhu.com/blogs/news (đã đọc bản ohuhu.com thay thế)",
+            "status": "partial",
+            "why": "Bản EU trả giới hạn tốc độ; bản US đã đọc 2 trang chỉ mục.",
+            "error_verbatim": "HTTP 429",
+        },
+    ],
+    "headline": [
+        "13-31/10/2026: không tìm thấy bài báo, PR, danh sách 'best apps/alternatives' hay bài trên Hacker News, Product Hunt, Indie Hackers, Medium, Substack nhắc Colora: Google News RSS 11 truy vấn (0 mục đúng), WebSearch 25 truy vấn, {{LIST_FETCHED}} trang best-apps tải về ({{LIST_WINREL}} trang tô màu có dấu ngày trong cửa sổ) đều 0 trang nhắc Colora, HN Algolia 0/1.875 hit chứa đúng chữ (T1/T3; 'không thấy' khác 'không có').",
+        "Reddit trong cửa sổ: duy nhất 1 bình luận nêu tên app — 2026-10-18T18:11:18Z, r/Coloring, thread 'Choosing markers for palettes': 'I enjoy Colora and Marker Muse...' (T1); 0 bài đăng nêu Colora; 5 mục nhắc người sáng lập Didi Plums (bài 15/10, 19/10, 21/10, 31/10 về sách giấy và bình luận 17/10 gợi ý 'didiplums has a palette generator for Ohuhu markers') đều không nhắc Colora; tài khoản u/didiplums không hoạt động từ 2026-01-04 (T3).",
+        "Nhịp trên Reddit: 5 bình luận nêu tên Colora từ 22/04 đến 05/10 (22/04, 02/06, 22/08, 07/09, 05/10) so với 1 trong cửa sổ; trong mẫu 89 mục nhắc Didi Plums (07/2024-10/2026) có 26 bình luận nhắc Didi Plums kèm chữ 'palette' (đa số gợi ý công cụ palette generator của Didi; 13 mục dẫn link colors.didiplums.com) và 0 mục nêu tên Colora (T1/T3, mẫu từ tìm kiếm Reddit, không phải tổng thể); ngày 05/10 một người dùng viết 'I just pay the 2.99 weekly' (T3), lệch với IAP Weekly $4.99 ghi nhận 17/10, chưa giải thích được.",
+        "Đối tác Ohuhu: nội dung của Ohuhu trong cửa sổ chỉ là Advent Calendar 2026, gồm bài IG @ohuhuart 2026-10-29T08:48Z (852 thích, 119 bình luận lúc đọc) và PR trên Verge Magazine 2026-10-29T15:03Z, cả hai không nhắc Didi Plums hay Colora (T1); blog Ohuhu 0 bài trong cửa sổ (mới nhất 12/10); mô tả App Store US ghi 'Colora is not affiliated with, endorsed, or sponsored by Ohuhu' (T1).",
+        "Bản tin Didi Plums không có bài nào trong 13-31/10 (archive 12 bài và sitemap 57 URL, mới nhất 2026-10-01T21:02Z có khối 'Meet Colora, my digital coloring app'), sau 6 bài trong tháng 09 (T1).",
+        "Apple không có dấu hiệu biên tập: story 'The Best Coloring Apps' (07/09, 11 app) không có Colora và không sửa tới 03/11, trang App Store US (03/11) không có Editors' Choice; Facebook Page 'Colora' chỉ 9 follower, bài 21/10 do AF10 S.R.L. quản lý (T1/T2).",
+    ],
+    "profile_deltas": [
+        {
+            "what": "Reddit: số bình luận nêu tên Colora tìm thấy theo thời kỳ",
+            "baseline": "22/04-12/10/2026: 5 bình luận (22/04, 02/06, 22/08, 07/09, 05/10), khoảng 1 bình luận/tháng",
+            "now": "13-31/10/2026: 1 bình luận (18/10)",
+            "source": "earned/reddit_colora_app_mentions.csv (trang thread Reddit + kho Arctic Shift)",
+            "tier": "T1/T3 (đếm mục tìm thấy, không phải tổng thể)",
+        },
+        {
+            "what": "Bản tin Didi Plums: nhịp đăng",
+            "baseline": "09/2026: 6 bài (01/09, 02/09, 08/09, 10/09, 15/09, 26/09)",
+            "now": "10/2026: 1 bài (01/10); 13-31/10: 0 bài",
+            "source": "didiplums.beehiiv.com archive + sitemap.xml (đọc 03/11/2026)",
+            "tier": "T1",
+        },
+        {
+            "what": "Đối chiếu chéo số ratings App Store US của Colora",
+            "baseline": "158 (17/10) và 255 (03/11, số nền do agent khác ghi)",
+            "now": "259 ratings, 4,8/5 trên trang App Store US lúc đọc 03/11 (trang hiển thị 8 đánh giá có chữ, ngày 13/04-01/11)",
+            "source": "apps.apple.com/us/app/colora-adult-coloring-book/id6755427681 (JSON trang)",
+            "tier": "T1",
+        },
+    ],
+    "files_written": [
+        E + "/items.csv",
+        E + "/result.json",
+        E + "/notes.md",
+        E + "/reddit_colora_app_mentions.csv",
+        E + "/reddit_didi_posts.csv",
+        E + "/hn_window_full.json",
+        E + "/news_rss_hits.csv",
+        E + "/web_search_hits.csv",
+        E + "/listicle_probe.csv",
+        E + "/reddit_rss_hits.csv",
+        E + "/reddit_arctic_hits.csv",
+        E + "/reddit_pw_hits.csv",
+        E + "/reddit_pw_subs_hits.csv",
+        E + "/reddit_didi_mentions.csv",
+        E + "/reddit_probe_log.txt",
+        E + "/_scripts/",
+        M + "/",
+    ],
+}

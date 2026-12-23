@@ -1,0 +1,397 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colora</title>
+  <meta name="description" content="Colora is a coloring app and community: color cozy pages, share your art and discover other color lovers. Download Colora on the App Store or Google Play.">
+  <meta property="og:title" content="Colora">
+  <meta property="og:description" content="Download Colora on the App Store or Google Play.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://getcolora.com/">
+  <meta property="og:site_name" content="Colora">
+  <meta property="og:image" content="https://getcolora.com/assets/colora-splash.png">
+  <meta name="google-adsense-account" content="ca-pub-9680925885058728">
+  <meta name="apple-itunes-app" content="app-id=6755427681">
+  <script src="https://cdn.usefathom.com/script.js" data-site="XSZUONRK" defer=""></script>
+  <style>
+    * { box-sizing: border-box; }
+    html { background: #ffffff; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #111111;
+      background: #ffffff;
+    }
+    .page {
+      min-height: 100vh;
+      position: relative;
+      padding: 24px;
+    }
+    .hero-stack {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(66vw, 420px);
+      display: grid;
+      place-items: center;
+      gap: 18px;
+      transform: translate(-50%, -54%);
+    }
+    .mark-frame {
+      aspect-ratio: 1200 / 450;
+      width: 100%;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: transparent;
+    }
+    .mark-frame video,
+    .mark-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      /* Il video ha il canale alfa (HEVC alpha per Safari, VP9 per gli altri):
+         niente sfondo bianco ne' filtri, il bianco della pagina resta quello
+         della pagina anche quando il video finisce sul piano hardware. */
+      background: transparent;
+    }
+    .store-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      line-height: 0;
+      transition: transform 180ms ease;
+    }
+    .store-link:hover,
+    .store-link:focus-visible {
+      transform: translateY(-1px);
+      outline: none;
+    }
+    .store-link img {
+      display: block;
+      height: 40px;
+      width: auto;
+    }
+    .store-links {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    /* Il PNG del badge Play ha un margine trasparente incorporato (~17% per lato):
+       58px con margine negativo rende il badge visibile alto ~40px come quello Apple. */
+    .store-link.play img {
+      height: 58px;
+      margin: -9px -12px;
+    }
+    .newsletter-block {
+      position: absolute;
+      left: 50%;
+      top: calc(50% + 168px);
+      width: min(92vw, 430px);
+      display: grid;
+      gap: 10px;
+      transform: translateX(-50%);
+    }
+    .newsletter-copy {
+      margin: 0;
+      color: #6b7280;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .newsletter-form {
+      width: 100%;
+    }
+    .newsletter-combo {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0;
+      border: 1px solid #e5e7eb;
+      border-radius: 999px;
+      background: #ffffff;
+      overflow: hidden;
+    }
+    .newsletter-combo:focus-within {
+      border-color: #d1d5db;
+      box-shadow: 0 0 0 2px #f3f4f6;
+    }
+    .newsletter-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 48px;
+      font: inherit;
+      border: none;
+      padding: 0 16px;
+      background: transparent;
+      color: #111111;
+      appearance: none;
+    }
+    .newsletter-input::placeholder {
+      color: #9ca3af;
+    }
+    .newsletter-input:focus-visible {
+      outline: none;
+    }
+    .newsletter-button {
+      flex: 0 0 auto;
+      align-self: stretch;
+      min-height: 48px;
+      padding: 0 18px;
+      border: none;
+      border-left: 1px solid #e5e7eb;
+      border-radius: 0;
+      background: #f3f4f6;
+      color: #111111;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease;
+      white-space: nowrap;
+    }
+    .newsletter-button:hover,
+    .newsletter-button:focus-visible {
+      background: #e5e7eb;
+      outline: none;
+    }
+    .newsletter-button:disabled,
+    .newsletter-input:disabled {
+      cursor: default;
+      opacity: 0.72;
+    }
+    .newsletter-status {
+      min-height: 16px;
+      margin: 0;
+      color: #6b7280;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .newsletter-status.is-error {
+      color: #4b5563;
+    }
+    .newsletter-status[hidden] {
+      display: none;
+    }
+    .site-footer {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      width: min(92vw, 520px);
+      transform: translateX(-50%);
+      display: grid;
+      gap: 6px;
+      text-align: center;
+      font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #6b7280;
+    }
+    .site-footer p {
+      margin: 0;
+    }
+    .site-footer nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+    }
+    .site-footer a {
+      color: #4b5563;
+      text-decoration: none;
+    }
+    .site-footer a:hover,
+    .site-footer a:focus-visible {
+      color: #111111;
+      text-decoration: underline;
+      outline: none;
+    }
+    /* Su finestre basse il footer non deve finire sopra badge e newsletter. */
+    @media (max-height: 680px) {
+      .page {
+        min-height: 680px;
+      }
+    }
+    @media (max-width: 700px) {
+      .hero-stack {
+        width: min(66vw, 360px);
+        transform: translate(-50%, -66%);
+      }
+      .newsletter-block {
+        top: calc(50% + 118px);
+        width: min(88vw, 360px);
+      }
+    }
+    @media (min-width: 701px) {
+      .hero-stack {
+        width: min(28vw, 360px);
+      }
+      .newsletter-block {
+        width: 300px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .store-link {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="hero-stack">
+      <div class="hero-mark" id="hero-mark">
+        <div class="mark-frame">
+          <video id="hero-video" muted="" playsinline="" preload="auto" aria-label="Colora intro mark">
+            <source src="https://cdn.getcolora.com/site/intro/colora-intro-alpha-v1.mov" type="video/quicktime; codecs=&quot;hvc1&quot;">
+            <source src="https://cdn.getcolora.com/site/intro/colora-intro-alpha-v1.webm" type="video/webm">
+            <source src="/assets/colora-intro.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+      <div class="store-links">
+      <a class="store-link" href="https://apps.apple.com/app/colora-coloring-community/id6755427681" target="_blank" rel="noopener" aria-label="Download on the App Store">
+        <img src="https://toolbox.marketingtools.apple.com/api/assets/featured-content/apps/badges/badge-1/en-us.svg" alt="Download on the App Store">
+      </a>
+      <a class="store-link play" href="https://play.google.com/store/apps/details?id=app.getcolora.android" target="_blank" rel="noopener" aria-label="Get it on Google Play">
+        <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play">
+      </a>
+      </div>
+    </div>
+    
+      <div class="newsletter-block">
+        <p class="newsletter-copy">Get Colora updates by email</p>
+        <form class="newsletter-form" id="newsletter-form" novalidate="">
+          <div class="newsletter-combo">
+            <input class="newsletter-input" id="newsletter-email" type="email" name="email" placeholder="Your email" inputmode="email" autocomplete="email" aria-label="Your email" maxlength="254" required="">
+            <button class="newsletter-button" id="newsletter-submit" type="submit">Notify Me</button>
+          </div>
+        </form>
+        <p class="newsletter-status" id="newsletter-status" aria-live="polite" hidden=""></p>
+      </div>
+    <footer class="site-footer">
+      <p>Colora is a coloring app and community: color cozy pages, share your art and discover other color lovers.</p>
+      <nav aria-label="Legal">
+        <a href="/legal/privacy">Privacy Policy</a>
+        <a href="/legal/terms">Terms of Service</a>
+        <a href="/support">Support</a>
+      </nav>
+    </footer>
+  </main>
+  <script>
+    (() => {
+      const heroMark = document.getElementById('hero-mark');
+      const video = document.getElementById('hero-video');
+      if (!(heroMark instanceof HTMLElement) || !(video instanceof HTMLVideoElement)) {
+        return;
+      }
+
+      const freezeFinalFrame = () => {
+        heroMark.classList.add('settled');
+        if (!Number.isFinite(video.duration) || video.duration <= 0) {
+          return;
+        }
+        const epsilon = Math.min(0.04, video.duration / 8);
+        try {
+          video.pause();
+          video.currentTime = Math.max(0, video.duration - epsilon);
+        } catch {}
+      };
+
+      video.addEventListener('ended', freezeFinalFrame, { once: true });
+      video.addEventListener('error', () => {
+        heroMark.classList.add('settled');
+      }, { once: true });
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        heroMark.classList.add('settled');
+        return;
+      }
+
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          heroMark.classList.add('settled');
+        });
+      }
+    })();
+    (() => {
+      const form = document.getElementById('newsletter-form');
+      const emailInput = document.getElementById('newsletter-email');
+      const submitButton = document.getElementById('newsletter-submit');
+      const status = document.getElementById('newsletter-status');
+      if (!(form instanceof HTMLFormElement) ||
+          !(emailInput instanceof HTMLInputElement) ||
+          !(submitButton instanceof HTMLButtonElement) ||
+          !(status instanceof HTMLElement)) {
+        return;
+      }
+
+      const successMessage = 'You\'re on the list.';
+      const errorMessage = 'Something went wrong. Please try again.';
+      const invalidEmailMessage = 'Please enter a valid email address.';
+      const defaultButtonLabel = submitButton.textContent || 'Notify Me';
+      const loadingButtonLabel = 'Please Wait';
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      const setStatus = (message, isError) => {
+        status.textContent = message;
+        status.hidden = message.length === 0;
+        status.classList.toggle('is-error', isError);
+      };
+
+      emailInput.addEventListener('input', () => {
+        if (status.classList.contains('is-error')) {
+          setStatus('', false);
+        }
+      });
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        const email = emailInput.value.trim().toLowerCase();
+        if (!emailRegex.test(email)) {
+          setStatus(invalidEmailMessage, true);
+          emailInput.focus();
+          return;
+        }
+
+        setStatus('', false);
+        emailInput.value = email;
+        submitButton.disabled = true;
+        emailInput.disabled = true;
+        submitButton.textContent = loadingButtonLabel;
+
+        try {
+          const response = await fetch('/api/newsletter/subscribe', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ email }),
+          });
+
+          const result = await response.json().catch(() => null);
+          if (!response.ok || !result || result.success !== true) {
+            throw new Error(errorMessage);
+          }
+
+          form.hidden = true;
+          setStatus(successMessage, false);
+        } catch {
+          submitButton.disabled = false;
+          emailInput.disabled = false;
+          submitButton.textContent = defaultButtonLabel;
+          setStatus(errorMessage, true);
+        }
+      });
+    })();
+  </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;3183dc27f16845f5870e2a41eefe2e63&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+
+</body></html>

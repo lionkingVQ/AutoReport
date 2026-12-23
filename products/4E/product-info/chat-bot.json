@@ -1,0 +1,33 @@
+{
+  "_doc": "Bot chat nội bộ của 4English: lệnh /weekly + báo cáo tuần tự động. Code: scripts/chat_bot/. Người đặt: AnhDH (Leader MKT), 13/11/2026.",
+  "command": "weekly",
+  "week_start": "sunday",
+  "_note_week": "Tuần báo cáo = Chủ Nhật → Thứ Bảy, đúng khung tuần của file 'Kế hoạch Marketing' (Tuần 1 = 1–7/11/2026). Gửi Thứ Ba nên tuần vừa kết thúc luôn đã đủ ngày.",
+  "market": "VN",
+  "_note_market": "Thị trường cho khối ASO (App Store Connect + Google Play chia theo nước). Kinh doanh và Ads lấy toàn sản phẩm.",
+  "channels": ["email"],
+  "_note_channels": "Kênh gửi báo cáo tuần (Leader MKT chốt 13/11/2026: chỉ gửi qua email). [\"email\"] = thư HTML tới danh sách weekly_report trong config/report_recipients.json (file cục bộ, địa chỉ KHÔNG ghi trong repo). Thêm \"chat\" để bật lại tin chat + lệnh /weekly (khi đó `run.py install` cài lại dịch vụ nhận lệnh).",
+  "schedule": {"weekday": "tuesday", "hour": 9, "minute": 0, "refresh_lead_minutes": 30},
+  "_note_schedule": "Thứ Ba 09:00 giờ máy. 30 phút trước đó (08:30) máy kéo số mới của các nguồn rồi chờ tới 09:00 mới gửi. Máy ngủ lúc 08:30 thì launchd chạy bù khi máy thức: thư tới trễ chứ không mất.",
+  "post_chats": "groups",
+  "_note_post_chats": "'groups' = mọi nhóm mà bot đang là thành viên; hoặc danh sách chat_id cụ thể. Chat 1-1 với bot không nhận thư tự động, chỉ trả lời khi người đó gõ /weekly.",
+  "kpi_file_id": "1hD1SPiTzbgvEvrB-TuqZjqTyHVfzI5fH",
+  "kpi_tab": "Kế hoạch T{MM}.{YYYY}",
+  "_note_kpi": "File Drive 'Kế hoạch Marketing 2026' (xlsx Office): nguồn Mục tiêu tuần của Bảng 1, Bảng 2.2 (Ads theo kênh), Bảng 2.3 (ASO). Tab theo tháng của tuần báo cáo; thiếu tab thì báo cáo vẫn gửi nhưng không có cột mục tiêu.",
+  "social_sheet_id": "17FQk2di-g0fxBjjDisoCgCCQ5X5GaDLV7r3eyAA7h2Q",
+  "social_tab": "BC_Tổng_T{MM}.{YYYY}",
+  "_note_social": "Sheet 'Social Marketing - All in one', tab báo cáo tháng. Cột 'Thực đạt' của từng tuần do team Social nhập tay; chưa nhập thì báo cáo ghi 'chưa nhập', không điền 0.",
+  "daily": {
+    "command": "daily",
+    "status": "DRAFT — AnhDH dựng thử 15/11/2026, chờ duyệt rồi mới đặt lịch gửi hằng ngày",
+    "recipients_kind": "daily_report",
+    "refresh_window_days": 3,
+    "_note_refresh": "Báo cáo ngày kéo số mới rồi kéo LẠI Meta + TikTok `refresh_window_days` ngày cuối kèm --refresh-existing (mặc định hai bộ kéo chỉ nối ngày mới nên ngày cuối kéo giữa ngày kẹt số một phần).",
+    "_note_schedule": "Chưa khai `schedule` (giờ gửi) — khai {hour, minute} khi duyệt; thiếu thì daily-scheduled mặc định 09:00."
+  },
+  "table_style": "code",
+  "_note_table": "Kiểu bảng trong tin: \"code\" = khối ``` canh cột (hiện đúng ở mọi nơi có Markdown), \"markdown\" = bảng Markdown | … | (đẹp hơn nếu eUp Chat vẽ được bảng). Đổi một dòng này rồi khởi động lại bot: launchctl kickstart -k gui/$(id -u)/chat-bot.serve.4e",
+  "refresh_include": "fx,paid_ads,aso_ios,aso_android,powerbi",
+  "refresh_skip": "Meta — placement,TikTok — placement",
+  "_note_refresh": "Bước kéo = cổng chuẩn scripts/refresh_data.py. Bỏ bước placement/engagement của Meta và TikTok: báo cáo này không đọc tới mà riêng Meta mất ~24 phút/sản phẩm (đo 28/09/2026)."
+}

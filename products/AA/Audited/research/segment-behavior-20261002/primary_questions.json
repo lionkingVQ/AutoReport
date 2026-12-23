@@ -1,0 +1,96 @@
+{
+ "note": "Tiêu chí khai trước của Q1–Q8, chép nguyên văn từ tham số primary_questions của workflow 7 mảng. Lần đầu được ghi vào tools/workflow_A.mjs lúc 2026-10-02 16:11 (giờ Việt Nam) theo bản ghi phiên; kết quả mảng đầu tiên (modules/M1/result.json) ghi lúc 17:08 cùng ngày. Mọi lượt chạy sau (wf_5f521ffb-749, wf_ffbc2031-dca, wf_c3d189d5-b49, wf_cc6a39e8-351) truyền cùng nội dung, không đổi chữ nào. File này lưu 2026-10-03 để người kiểm độc lập truy được.",
+ "first_written_local": "2026-10-02T16:11:25+07:00",
+ "first_module_result_local": "2026-10-02T17:08:13+07:00",
+ "sha256_questions_sorted": "889ee5679046bc511dec288f5a218e26f77f662fa9509911ed78546609076caa",
+ "questions": [
+  {
+   "id": "Q1",
+   "module": "M1",
+   "question": "Tỉ số CR 7 ngày của segment A so với D (O/E theo stratum và OR logit điều chỉnh), và thứ tự A > D có lặp lại ở P1r không",
+   "population": "P1 (chính), P1r (lặp lại)",
+   "denominator": "user cài của từng segment",
+   "adjust": "stratum (mkt3|pd); logit thêm period + traffic_medium gom",
+   "ci": "Byar cho O/E; Wald cho OR logit",
+   "supported_if": "OR A/D > 1 với KTC 95% không chứa 1 ở P1 VÀ cùng chiều ở P1r",
+   "refuted_if": "KTC 95% của OR A/D chứa 1 ở P1 (ghi 'chưa thấy khác biệt'), hoặc P1r ngược chiều"
+  },
+  {
+   "id": "Q2",
+   "module": "M4",
+   "question": "Cho phép thông báo có gắn với CR 7 ngày cao hơn trong TỪNG nền tảng sau khi điều chỉnh segment + stratum + period",
+   "population": "P1, tách iOS / Android",
+   "denominator": "user cài đã trả lời quyền thông báo (allow / not allow); nhóm none báo riêng",
+   "adjust": "segment, stratum, period",
+   "ci": "Wald cho OR logit",
+   "supported_if": "OR allow so với not allow > 1, KTC 95% không chứa 1 ở nền tảng đó",
+   "refuted_if": "KTC 95% chứa 1 ở nền tảng nào thì ghi 'chưa thấy' cho nền tảng đó"
+  },
+  {
+   "id": "Q3",
+   "module": "M6",
+   "question": "Tỉ trọng đơn đầu theo nhóm khoảnh khắc (G1/G2/O1/U1/U2/U3/X), từ 11/08, tách period B/C và loại máy",
+   "population": "P2_anchored có first_ts ≥ 11/08",
+   "denominator": "đơn đầu đã neo được trong cửa sổ",
+   "adjust": "không (mô tả); tách period, device_class, nền tảng",
+   "ci": "Wilson",
+   "supported_if": "mô tả: báo tỉ trọng + KTC; chỉ gọi 'nhóm lớn nhất' khi KTC không chồng với nhóm thứ hai",
+   "refuted_if": "KTC chồng nhau thì không xếp hạng, ghi 'ngang nhau trong sai số'"
+  },
+  {
+   "id": "Q4",
+   "module": "M5",
+   "question": "CR mỗi lượt của paywall do user tự mở (U1/U2/U3) so với paywall hệ thống bật (G1/G2/O1), cùng lần gặp, cùng thời gian từ khi cài",
+   "population": "E (at_risk, moment_window ≥ 11/08, bỏ day_before_gap)",
+   "denominator": "lượt xem paywall có rủi ro",
+   "adjust": "visit_no gom, giờ từ khi cài gom, first_session, pd, mkt3, period; SE gom theo uid_hash",
+   "ci": "Wald cluster-robust",
+   "supported_if": "OR opened > 1, KTC 95% không chứa 1 (nhãn 'tự chọn mở' — không diễn giải là hiệu ứng của nút)",
+   "refuted_if": "KTC 95% chứa 1"
+  },
+  {
+   "id": "Q5",
+   "module": "M6",
+   "question": "OR có điều kiện của 'đã tô xong ≥ 1 tranh trước lượt' với chuyển đổi trong 10 phút, so với đối chứng cùng khoảnh khắc (tập rủi ro)",
+   "population": "E — lượt chuyển đổi + đối chứng cùng ô khớp (mclass, visit_no gom, giờ từ khi cài gom, pd, mkt3, period)",
+   "denominator": "các ô khớp có ≥ 1 lượt chuyển đổi và ≥ 1 đối chứng",
+   "adjust": "khớp theo thiết kế (ConditionalLogit)",
+   "ci": "Wald từ ConditionalLogit",
+   "supported_if": "OR > 1, KTC 95% không chứa 1 ở nửa tìm VÀ cùng chiều, KTC không chứa 1 ở nửa giữ lại",
+   "refuted_if": "KTC chứa 1 ở nửa tìm, hoặc nửa giữ lại ngược chiều / chứa 1 → 'chưa lặp lại được'"
+  },
+  {
+   "id": "Q6",
+   "module": "M7",
+   "question": "Bậc B1 ở nhóm U1: người mua tại premium_pic có dùng thật tranh đã đòi mở nhiều hơn mức nền trong-cùng-người (tranh premium khác họ đã chạm rồi bỏ qua), cùng cửa sổ sau mua",
+   "population": "P2_anchored lớp U1 có cài trong cohort (nối được visits_atrisk + image_sessions)",
+   "denominator": "người mua U1 có cv_image và ≥ 1 tranh nền",
+   "adjust": "so cặp trong cùng người, cùng cửa sổ image_sessions *_post",
+   "ci": "Wilson cho tỉ lệ; KTC cho chênh lệch cặp (McNemar)",
+   "supported_if": "P(dùng tranh đòi mở) > P(dùng tranh nền), KTC 95% của chênh lệch không chứa 0",
+   "refuted_if": "KTC 95% chứa 0 → 'chưa thấy hơn mức nền'"
+  },
+  {
+   "id": "Q7",
+   "module": "M3",
+   "question": "Tô đúng chủ đề đã chọn trong 24 giờ đầu có gắn với mua trong (24 giờ, 7 ngày] không — chỉ dùng hành vi trước mua",
+   "population": "P1 cài ≥ 03/08 đã chọn ≥ 1 chủ đề, chưa mua ở mốc 24 giờ, nối được actions_db",
+   "denominator": "user như trên",
+   "adjust": "stratum, số tranh đã started trong 24 giờ (gom), themes_n",
+   "ci": "Wald cho OR logit",
+   "supported_if": "OR > 1, KTC 95% không chứa 1",
+   "refuted_if": "KTC 95% chứa 1 → ghi 'chưa thấy', KHÔNG ghi 'không gắn với'"
+  },
+  {
+   "id": "Q8",
+   "module": "M7",
+   "question": "Tỉ lệ tắt tự gia hạn ≤ 24 giờ sau đơn đầu theo nhóm khoảnh khắc (đơn có webhook từ 25/08)",
+   "population": "P2_anchored với webhook_covered = 1",
+   "denominator": "đơn đầu có webhook",
+   "adjust": "tách plan + device_class",
+   "ci": "Wilson",
+   "supported_if": "mô tả: chênh giữa nhóm chỉ ghi khi KTC không chồng",
+   "refuted_if": "KTC chồng → 'chưa thấy khác biệt giữa các nhóm'"
+  }
+ ]
+}

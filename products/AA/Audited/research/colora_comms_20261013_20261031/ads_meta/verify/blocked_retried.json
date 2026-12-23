@@ -1,0 +1,50 @@
+[
+ {
+  "what": "Meta Ad Library API ads_archive (collector bị chặn)",
+  "tried": "Quét lại scripts/ (competitor_ads_library_pull.py chỉ là Playwright; meta_mcp_call.py nhắc 'tra Ad Library' của Meta MCP chính thức nhưng cần token đăng nhập riêng config/meta-mcp-oauth.json), tools/meta-ads-mcp và .mcp.json (không có công cụ Ad Library). Đường mới đã chạy: (1) tab About của Page trên Ad Library; (2) 'See ad details' bằng giao diện + gọi lại truy vấn chi tiết cho 55 ID; (3) tab Branded content; (4) typeahead sau khi chọn 'All ads'. Không gọi thêm Graph (hạn mức giữ 11/60).",
+  "error_verbatim": "{\"error\":{\"message\":\"Application does not have permission for this action\",\"type\":\"OAuthException\",\"code\":10,\"error_subcode\":2332002,\"is_transient\":false,\"error_user_title\":\"Cần ủy quyền và đăng nhập\"}} (trích _raw/api_01_gb_page.json của collector)",
+  "result": "Vẫn chặn: không có đường API hợp lệ khi luật là 'không đăng nhập'. Tác động thấp: các trường mà API trả (ngày bắt đầu/dừng, chữ, nền tảng, reach EU/UK, payer/beneficiary) đã lấy lại được từ giao diện. Chưa thử vì: Meta MCP chính thức (cần đăng nhập), khoá ứng dụng cũ (ngoài khoá nhiệm vụ cho phép)."
+ },
+ {
+  "what": "Ngày dừng của ID US/CA/AU đã rời Library (1077907595137622, 2853345585065605, 970171499463005, 2179927342568126) và các ID mới tìm thấy (2225263995074519, hook D/E)",
+  "tried": "Trang ?id= với country=US, ALL, CA (3 ID × 3 biến thể, 03/11 10:38–10:45Z); truy vấn AdLibraryV3AdDetailsQuery cho 4 ID (200 OK nhưng aaa_info=null, transparency=null, chỉ thông tin cấp Page); Wayback availability API cho 4 ID; snapshot 07/10, 17/10 và báo cáo 17/10 trong repo.",
+  "error_verbatim": "Ad isn't in the Ad Library | The most common reason is that the ad hasn't received any impressions yet. | Wayback: {\"archived_snapshots\": {}}",
+  "result": "Vẫn chặn: không nguồn công khai nào giữ ngày dừng. Tìm thêm được ID 2225263995074519 và hook D/E nhờ báo cáo 17/10; thư viện đã xoá quảng cáo ngoài EU/UK sau khi dừng (trang Ad Library nêu rõ phạm vi lưu)."
+ },
+ {
+  "what": "Chi tiêu và hiển thị tuyệt đối",
+  "tried": "page_info.page_spend (current_week=null, lifetime_by_disclaimer=[]), spend/reach_estimate/currency (51/51 null), impressions_with_index ('<100' ở 5 ID), total_active_time (có cho ID chạy <1 giờ và ID mới 02/11), reach EU/UK làm số thay thế (đọc 3 lần cách nhau vài giờ).",
+  "error_verbatim": "",
+  "result": "Chặn (không công khai cho quảng cáo thương mại). Dùng reach EU/UK tích luỹ làm chặn dưới của độ phủ, không phải chi tiêu."
+ },
+ {
+  "what": "Gợi ý nhà quảng cáo (typeahead) để dò Page khác tên Colora/Ume Labs/AF10",
+  "tried": "Chọn danh mục 'All ads' trước (bước collector chưa làm nên ô nhập bị vô hiệu), rồi gõ 'colora', 'colora app', 'getcolora', 'ume labs', 'af10', 'didi plums' và 9 biến thể khác.",
+  "error_verbatim": "Locator.click: Timeout 8000ms exceeded ... element is not enabled (lỗi của collector); lần thăm dò đầu của tôi cũng timeout 6000 ms khi chưa chọn danh mục",
+  "result": "Chạy được một phần: chỉ trả 10 gợi ý đầu theo độ phổ biến; Page 'Colora' (9 người theo dõi) không hiện; không có Page tên Ume Labs/AF10/getcolora; 'didi plums' → 'Didi Plums Coloring @didiplums 69,1K'."
+ },
+ {
+  "what": "Lời thoại/OCR chính xác cho bản địa hoá và chữ giao diện app",
+  "tried": "Tự trích khung 2 fps từ 26 mp4, xem 25 bảng khung hình + crop phóng to, so phụ đề trên màn hình với whisper; Tesseract eng 2x trên khung toàn màn hình (~6 s/khung, dừng ở 400/2.210 khung) rồi chuyển sang so khớp mẫu OpenCV để tìm khung màn hình chủ.",
+  "error_verbatim": "",
+  "result": "Chạy được: whisper sai 'Rädda' (phụ đề 'RÄDD'), 'Pelkätkö' (phụ đề 'PELKÄÄTKÖ'), 'Nunca una ella' (phụ đề 'NUNCA UNA IA'); OCR của collector không đọc được chữ nhỏ trên giao diện app => bỏ sót 'Didi Plums', 'SPOOKY DAY!'."
+ },
+ {
+  "what": "Danh sách ID đầy đủ của báo cáo 15/10 ('≥19 library_id, 16 Active')",
+  "tried": "Quét toàn bộ file AA có ID Colora (regex), đọc báo cáo 17/10 và 15/10 trong Reports/Competitors, so với 51 ID Library 03/11.",
+  "error_verbatim": "",
+  "result": "Một phần: báo cáo 17/10 cho số lượng theo hook (A 6, B/D/E 5, C 5, ASMR tháng 9 3), văn bản hook D/E và ID 2225263995074519; dựng lại 16 Active = 8 ID còn + 2 ID US 17/10 + 6 ID vắng (T4). Không dựng lại được từng ID vì digest gốc 15/10 không còn trên đĩa."
+ },
+ {
+  "what": "Liệt kê đủ kết quả từ khoá GB / Ume Labs / AF10",
+  "tried": "Dùng cụm chính xác thay từ khoá rộng: 'Ume Labs' (1 kết quả: Perfume Labs), 'getcolora' (0), 'Didi Plums' (~24, nạp 20), 'colora' Active CA/AU (đủ ~82–94%), DE/FR/IE (nhiễu vì 'Colora' là tên chuỗi sơn ở Bỉ/Hà Lan; nạp 120/139/130), 8 cụm hook EN + 6 cụm bản địa hoá.",
+  "error_verbatim": "",
+  "result": "Một phần: trong phần nạp được, 0 quảng cáo của Page khác dẫn tới Colora; DE/FR/IE không kết luận cho phần chưa nạp."
+ },
+ {
+  "what": "Đường Branded content của Ad Library (chưa thử bởi collector)",
+  "tried": "Chọn nền tảng + khoảng ngày tuỳ chọn 13–31/10 và cả quý, gõ handle: IG @colora_app, @didiplums, @ohuhuart; FB 'Didi Plums Coloring'; đối chứng @nike, @didierdrogba, @kimkardashian, @cristiano.",
+  "error_verbatim": "",
+  "result": "Chạy được: 0 kết quả cho Colora/Didi; đối chứng @nike 47 kết quả (nên 0 là có ý nghĩa); @ohuhuart 1 kết quả không liên quan. Page Facebook 'Colora' không tìm được qua gợi ý."
+ }
+]

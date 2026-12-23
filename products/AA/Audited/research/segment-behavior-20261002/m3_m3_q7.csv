@@ -1,0 +1,41 @@
+section,label,n,events,value,ci_lo,ci_hi,p,note
+flow,n_p1,27267,,,,,,
+flow,n_themes_ge1,17536,,,,,,
+flow,n_not_bought_24h,17231,,,,,,
+flow,n_joined_dbid,17227,,,,,,
+flow,n_with_any_actions_db_row,14612,,,,,,
+flow,n_started_any_24h,14178,,,,,,
+flow,n_matched_24h,11231,,,,,,
+flow,n_later_buyers,54,,,,,,
+flow,join_rate_dbid_pct,17231,,99.98,,,,user chưa mua ở mốc 24h có dbid_hash / tổng
+flow,pct_in_actions_db_pct,17227,,84.82,,,,có ≥1 dòng actions_db bất kỳ thời điểm
+crosstab,matched,11231,41,0.365,,,,"value = CR (24h,7 ngày] % chỉ khi ≥ 30 người mua"
+crosstab_nb,matched|nst=1,6264,9,,,,,
+crosstab_nb,matched|nst=2,2569,8,,,,,
+crosstab_nb,matched|nst=3-4,1677,15,,,,,
+crosstab_nb,matched|nst=5+,721,9,,,,,
+crosstab,unmatched,5996,13,,,,,"value = CR (24h,7 ngày] % chỉ khi ≥ 30 người mua"
+crosstab_nb,unmatched|nst=0,3049,9,,,,,
+crosstab_nb,unmatched|nst=1,2370,<5,,,,,
+crosstab_nb,unmatched|nst=2,380,<5,,,,,
+crosstab_nb,unmatched|nst=3-4,165,<5,,,,,
+crosstab_nb,unmatched|nst=5+,32,<5,,,,,
+crosstab_cute,chon_cute|matched,10203,41,,,,,
+crosstab_cute,chon_cute|unmatched,3556,7,,,,,
+crosstab_cute,khong_chon_cute|matched,1028,<5,,,,,
+crosstab_cute,khong_chon_cute|unmatched,2440,6,,,,,
+model,main,15232,54,1.4378,0.4958,4.1696,0.5039,chính: y ~ matched + C(stratum) + C(nb) + themes_n (bỏ stratum không có người mua); bỏ 1995 user ở stratum không có người mua
+model,crude,17227,54,1.6863,0.9029,3.1493,0.1011,thô: y ~ matched
+model,mh,13695,35,2.0041,0.5726,7.0142,0.3219,"Mantel–Haenszel OR phân tầng stratum × nb × themes_n gom {1, 2-3, 4-8}; KTC Robins–Breslow–Greenland; bỏ 3532 user ở tầng chỉ có một mức phơi nhiễm"
+model,nst_ge1,10881,45,1.4382,0.4953,4.1758,0.504,chỉ user nst>=1; bỏ 3297 user ở stratum không có người mua
+model,plus_period_tm,15232,54,1.3778,0.4743,4.0025,0.5559,"chính + C(period) + C(tm2: traffic_medium '(none)' vs có nguồn organic/cpc/khác; gom 2 mức vì trong stratum iOS gần như toàn '(none)', 4 mức không hội tụ); bỏ 1995 user ở stratum không có người mua"
+model,excl_dup_returning,14622,50,1.2883,0.4409,3.7642,0.6433,bỏ dbid_hash lặp trong users_p1 và người mua cũ cài lại; bỏ 1924 user ở stratum không có người mua
+model,plus_theme_dummies,15232,54,1.208,0.3922,3.721,0.742,chính + 8 biến chọn từng chủ đề; bỏ 1995 user ở stratum không có người mua
+model,outcome_db,15221,60,1.6046,0.5584,4.6111,0.38,"kết cục theo DB: buyers_p2.first_ts ∈ (fo+24h, fo+168h]; bỏ user có đơn DB ≤ 24h; bỏ 1994 user ở stratum không có người mua"
+model,ipad_only,10944,47,1.8031,0.5384,6.0386,0.3391,chỉ pd ios-tablet
+model,exposure_nogift,15232,54,1.7884,0.6789,4.7117,0.2395,phơi nhiễm không tính tranh quà (gift_kind rỗng); bỏ 1995 user ở stratum không có người mua
+kham_pha_qua_onboarding_24h,gift_started,4634,24,,,,,kỷ nguyên quà; gift_started
+kham_pha_qua_onboarding_24h,no_gift_started,19704,39,,,,,kỷ nguyên quà; no_gift_started
+kham_pha_qua_onboarding_24h,gift_crude,24338,63,2.6251,1.5771,4.3693,0.0002,thô: y ~ gift
+kham_pha_qua_onboarding_24h,gift_adj,22433,63,1.2404,0.6738,2.2836,0.489,y ~ gift + C(stratum) + C(nb); bỏ stratum không có người mua
+power,or_detectable_main,15232,54,2.9,,,,"OR nhỏ nhất có KTC 95% không chứa 1 với SE(log OR) của mô hình chính = exp(1,96·SE)"

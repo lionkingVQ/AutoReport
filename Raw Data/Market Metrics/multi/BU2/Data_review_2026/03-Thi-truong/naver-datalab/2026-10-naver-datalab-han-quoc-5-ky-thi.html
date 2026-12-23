@@ -1,0 +1,408 @@
+<title>Naver: kỳ thi ngoại ngữ tại Hàn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Cùng hệ với báo cáo Google Trends 9 nước: cột đọc 760px, biểu đồ 1080px. Tóm tắt → rút ra → 5 kỳ thi → mùa vụ → ai tìm → trình độ → ý định → kỳ thi thay thế → học vs thi → so với Google → gợi ý → giới hạn */
+:root{
+  --bg:#f6f7f4; --surface:#ffffff; --ink:#18201b; --muted:#5a655d; --line:#dfe3dc; --soft:#e9ece6; --warn:#fdf3dc; --warn-line:#e3c378;
+  --jlpt:#2a78d6; --topik:#eb6834; --hsk:#1baf7a; --toeic:#c2417a; --ielts:#4a3aa7;
+  --c1:#2f6f73; --c2:#8a9a3b; --c3:#d39b2a; --c4:#9a4f8f; --c5:#7d8a86; --c6:#b5bfb8;
+  --heat:24,32,27;
+  --display:"Lexend","Be Vietnam Pro",system-ui,sans-serif;
+  --body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111613; --surface:#19201c; --ink:#e7ece8; --muted:#9aa69e; --line:#2b352f; --soft:#243029; --warn:#2c2616; --warn-line:#6e5a24;
+  --jlpt:#3987e5; --topik:#d95926; --hsk:#199e70; --toeic:#e0659a; --ielts:#9085e9;
+  --c1:#4f9ea3; --c2:#a7b85a; --c3:#e0ae45; --c4:#c07ab5; --c5:#8f9c97; --c6:#56625b;
+  --heat:231,236,232; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#19201c; --ink:#e7ece8; --muted:#9aa69e; --line:#2b352f; --soft:#243029; --warn:#2c2616; --warn-line:#6e5a24;
+  --jlpt:#3987e5; --topik:#d95926; --hsk:#199e70; --toeic:#e0659a; --ielts:#9085e9;
+  --c1:#4f9ea3; --c2:#a7b85a; --c3:#e0ae45; --c4:#c07ab5; --c5:#8f9c97; --c6:#56625b;
+  --heat:231,236,232; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.62 var(--body);margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px;padding-block:40px 80px;display:grid;gap:60px}
+.read{max-width:760px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.5rem;font-weight:700;letter-spacing:-.01em}
+h3{font-size:1rem;font-weight:700}
+p{margin:0}
+section{display:grid;gap:18px;min-width:0}
+.eyebrow{font:600 .72rem/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lede{font-size:1.08rem;color:var(--muted);max-width:64ch}
+.note{font-size:.86rem;color:var(--muted)}
+.ko{font-family:var(--mono);font-size:.84em}
+.banner{border:1px solid var(--warn-line);background:var(--warn);border-radius:10px;padding:12px 16px;font-size:.9rem;display:grid;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:6px;align-content:start}
+.stat .v{font:800 1.9rem/1.05 var(--display);letter-spacing:-.02em}
+.stat .l{font-size:.85rem;color:var(--muted)}
+.findings{display:grid;border-top:1px solid var(--line)}
+.finding{display:grid;grid-template-columns:8rem 1fr;gap:18px;padding-block:16px;border-bottom:1px solid var(--line)}
+.finding .tag{font:600 .72rem/1.4 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding-top:3px;display:flex;gap:7px;align-items:baseline}
+.finding .tag i{width:9px;height:9px;border-radius:2px;display:inline-block;flex:none}
+.chart{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px;min-width:0}
+.chart svg{width:100%;height:auto;display:block}
+.plot{position:relative;min-width:0}
+.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.78rem;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.14);z-index:2;white-space:nowrap}
+.tip b{font:600 .72rem/1.4 var(--mono);display:block;color:var(--muted)}
+.tip i,.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font:600 .8rem/1 var(--body);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pill:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:600 .68rem/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+th.r{text-align:right}
+tr:last-child td{border-bottom:0}
+.heat td{padding:0;text-align:center}
+.heat td.c{font:500 .74rem/1 var(--mono);height:32px;min-width:52px;font-variant-numeric:tabular-nums}
+.heat td.gname{padding:6px 10px;text-align:left;font-size:.84rem;white-space:nowrap}
+.heat th{text-align:center}
+.stack{display:flex;height:22px;border-radius:5px;overflow:hidden;gap:2px;background:var(--surface)}
+.stack span{display:flex;align-items:center;justify-content:center;font:600 .66rem/1 var(--mono);min-width:0;overflow:hidden;white-space:nowrap}
+.srows{display:grid;gap:7px}
+.srow{display:grid;grid-template-columns:8.5rem 1fr;gap:10px;align-items:center;font-size:.8rem}
+.srow .lbl{color:var(--muted);font-family:var(--mono);font-size:.72rem}
+.srow.gap{margin-top:8px}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:7.5rem 1fr;gap:10px;align-items:center}
+.brow .lbl{font-size:.84rem}
+.btrio{display:grid;gap:3px}
+.bline{display:grid;grid-template-columns:1fr 3.4rem;gap:8px;align-items:center}
+.bline i{display:block;height:9px;border-radius:3px}
+.bline .n{font:500 .72rem/1 var(--mono);text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.recs{display:grid;border-top:1px solid var(--line)}
+.rec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;padding-block:16px;border-bottom:1px solid var(--line)}
+.rec h3{margin-bottom:4px}
+.kw{display:flex;flex-wrap:wrap;align-content:start}
+.chip{display:inline-block;font:500 .74rem/1 var(--mono);padding:5px 8px;border-radius:999px;background:var(--soft);color:var(--ink);margin:2px 4px 2px 0;white-space:nowrap}
+.chip.alert{background:var(--warn);border:1px solid var(--warn-line)}
+.caveats{font-size:.88rem;color:var(--muted);display:grid;gap:6px;padding-left:18px;margin:0}
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.kwlist{display:grid;gap:10px;margin-top:10px;font-size:.82rem}
+.kwlist b{font-family:var(--display)}
+.kwlist div{line-height:1.7}
+@media (max-width:720px){.finding,.rec{grid-template-columns:1fr;gap:6px}.srow,.brow{grid-template-columns:1fr;gap:4px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="read" style="display:grid;gap:14px">
+  <div class="eyebrow">Hàn Quốc · Naver DataLab · 01/2016–09/2026 · lấy ngày 07/10/2026</div>
+  <h1>Người Hàn tìm JLPT, TOPIK, HSK, TOEIC và IELTS</h1>
+  <p class="lede">Hành vi tìm kiếm kỳ thi ngoại ngữ trên Naver, công cụ tìm kiếm chính của người Hàn. Báo cáo trả lời bốn câu hỏi: kỳ thi nào đang lên hay xuống, ai đang tìm (tuổi, giới tính, thiết bị), họ tìm vào tháng nào, và họ tìm gì về kỳ thi đó (lịch thi, điểm, tài liệu, trung tâm). Kèm theo là các kỳ thi thay thế mà người Hàn đang chuyển sang, và điều đó nói gì về Migii tại Hàn Quốc.</p>
+  <p class="note">Nguồn: Naver DataLab 검색어트렌드 (datalab.naver.com), số liệu tháng, mọi thiết bị. Mỗi kỳ thi là một nhóm tối đa 20 truy vấn: tên kỳ thi bằng tiếng Hàn và Latin (ví dụ <span class="ko">토익</span>, <span class="ko">TOEIC</span>) cộng 18 đuôi tìm kiếm chung như <span class="ko">시험일정</span> (lịch thi), <span class="ko">접수</span> (đăng ký), <span class="ko">결과</span> (kết quả), <span class="ko">학원</span> (trung tâm). Danh sách đầy đủ ở cuối trang.</p>
+  <div class="banner">
+    <b>Cách đọc số.</b>
+    <span>Naver chỉ cho chỉ số tương đối: trong mỗi lần so sánh, 100 là tháng có lượt tìm cao nhất của nhóm cao nhất. Báo cáo dùng chủ yếu <b>tỷ trọng</b> (phần trăm của từng kỳ thi trong tổng các nhóm cùng lần so sánh) và <b>tỷ lệ tăng giảm</b> của cùng một nhóm theo thời gian.</span>
+    <span>Khác Google Trends, Naver đo lượt tìm (đã chuẩn hoá), không chia cho tổng lượt tìm của cả nền tảng. Báo cáo đã kiểm tra bằng từ khoá đối chứng ở phần cuối. “12 tháng gần nhất” là 10/2025–9/2026.</span>
+  </div>
+</header>
+
+<section aria-label="Số chính">
+  <div class="stats" id="stats"></div>
+</section>
+
+<section class="read">
+  <div class="eyebrow">Tóm tắt</div>
+  <h2>Tám điều rút ra</h2>
+  <div class="findings" id="findings"></div>
+</section>
+
+<section id="s-trend">
+  <div class="read" style="display:grid;gap:10px">
+    <div class="eyebrow">Tầng 1 · Loại chứng chỉ</div>
+    <h2>Năm kỳ thi trong gần 11 năm</h2>
+    <p class="note">TOEIC lớn tới mức bốn kỳ thi còn lại nằm sát đáy. Chọn “Bỏ TOEIC” để xem JLPT, TOPIK, HSK, IELTS trên thang riêng của chúng. Rê chuột hoặc chạm vào biểu đồ để xem số từng tháng.</p>
+  </div>
+  <div class="chart">
+    <div class="controls" id="trendPills"></div>
+    <div class="legend" id="trendLegend"></div>
+    <div class="plot" id="trendPlot"></div>
+    <p class="note" id="trendNote"></p>
+  </div>
+  <div class="chart">
+    <h3>Tỷ trọng theo năm</h3>
+    <div class="controls" id="yshPills"></div>
+    <div class="srows" id="yshare"></div>
+    <p class="note">Năm 2026 tính từ tháng 1 đến tháng 9.</p>
+  </div>
+</section>
+
+<section id="s-season">
+  <div class="read" style="display:grid;gap:10px">
+    <div class="eyebrow">Tầng 1 · Loại chứng chỉ</div>
+    <h2>Tìm vào tháng nào</h2>
+    <p class="note">Chỉ số mùa vụ: mức tìm từng tháng so với trung bình năm (100 = bằng trung bình), trung bình 2022–2025. Ô đậm là tháng cao điểm.</p>
+  </div>
+  <div class="scroll"><table class="heat" id="seasonTbl"></table></div>
+  <p class="note read">JLPT tại Hàn thi tháng 7 và tháng 12, nhưng lượt tìm không đạt đỉnh vào tháng thi. Đỉnh rơi vào tháng 4 và tháng 9 (mở đăng ký), tháng 8 và tháng 1 (có kết quả). Người Hàn tìm JLPT để làm thủ tục, nên mốc chạy chiến dịch là lúc đăng ký và lúc xem điểm.</p>
+</section>
+
+<section id="s-who">
+  <div class="read" style="display:grid;gap:10px">
+    <div class="eyebrow">Ai đang tìm</div>
+    <h2>Tuổi, giới tính, thiết bị</h2>
+    <p class="note">Mỗi hàng là cơ cấu năm kỳ thi trong một nhóm người dùng (12 tháng gần nhất). Màu ô cho biết nhóm đó tìm kỳ thi này nhiều hơn (đậm) hay ít hơn (nhạt) mức trung bình toàn quốc. Số liệu tuổi và giới tính của Naver chỉ gồm người dùng đã đăng nhập.</p>
+  </div>
+  <div class="chart">
+    <div class="controls" id="agePills"></div>
+    <div class="scroll" style="border:0"><table class="heat" id="ageTbl"></table></div>
+    <p class="note">Nhóm ≤12 tuổi có rất ít lượt tìm, chỉ để tham khảo. Hệ số = tỷ trọng trong nhóm tuổi chia tỷ trọng toàn quốc; ×2,0 nghĩa là nhóm này tìm kỳ thi đó gấp đôi mức chung.</p>
+  </div>
+  <div class="grid2">
+    <div class="chart"><h3>Giới tính</h3><div class="srows" id="genderRows"></div><p class="note">Hàng trên: cả 5 kỳ thi. Hàng dưới: bỏ TOEIC.</p></div>
+    <div class="chart"><h3>Thiết bị</h3><div class="srows" id="deviceRows"></div><p class="note">TOPIK được tìm trên máy tính nhiều gấp đôi điện thoại, khác hẳn các kỳ thi còn lại.</p></div>
+  </div>
+</section>
+
+<section id="s-level">
+  <div class="read" style="display:grid;gap:10px">
+    <div class="eyebrow">Tầng 2 · Trình độ</div>
+    <h2>Người Hàn tìm cấp độ nào</h2>
+    <p class="note">Tỷ trọng các cấp độ trong tổng lượt tìm theo cấp của từng kỳ thi. Ba thanh lần lượt là năm 2016, năm 2019 và 12 tháng gần nhất.</p>
+  </div>
+  <div class="chart">
+    <div class="controls" id="lvPills"></div>
+    <div class="legend"><span><i style="background:var(--muted);opacity:.3"></i>2016</span><span><i style="background:var(--muted);opacity:.6"></i>2019</span><span><i id="lvKey" style="background:var(--jlpt)"></i>12 tháng gần nhất</span></div>
+    <div class="bars" id="lvBars"></div>
+    <p class="note" id="lvNote"></p>
+  </div>
+</section>
+
+<section id="s-intent">
+  <div class="read" style="display:grid;gap:10px">
+    <div class="eyebrow">Tầng 3 · Ý định tìm kiếm</div>
+    <h2>Họ tìm gì về kỳ thi</h2>
+    <p class="note">Gộp các truy vấn “tên kỳ thi + đuôi” thành năm nhóm ý định. Không tính truy vấn chỉ có tên kỳ thi. Hàng trên mỗi kỳ thi là 2019, hàng dưới là 12 tháng gần nhất.</p>
+  </div>
+  <div class="chart">
+    <div class="legend" id="intentLegend"></div>
+    <div class="srows" id="intentRows"></div>
+    <p class="note">Truy vấn “tên kỳ thi + 앱/어플” (app) gần như bằng 0 với cả năm kỳ thi. Truy vấn kỹ năng (청해, 독해, 듣기, 쓰기, 말하기) cũng gần 0, nên không tách được tầng kỹ năng như báo cáo Google Trends.</p>
+  </div>
+</section>
+
+<section id="s-alt">
+  <div class="read" style="display:grid;gap:10px">
+    <div class="eyebrow">Bối cảnh · Kỳ thi thay thế</div>
+    <h2>Người Hàn đang chuyển sang kỳ thi nào</h2>
+    <p class="note">Mỗi ngôn ngữ có kỳ thi cạnh tranh riêng ở Hàn. Thanh cho biết tỷ trọng từng kỳ thi theo năm, trong nhóm so sánh đã chọn.</p>
+  </div>
+  <div class="chart">
+    <div class="controls" id="altPills"></div>
+    <div class="legend" id="altLegend"></div>
+    <div class="srows" id="altRows"></div>
+    <p class="note" id="altNote"></p>
+  </div>
+</section>
+
+<section id="s-lang">
+  <div class="read" style="display:grid;gap:10px">
+    <div class="eyebrow">Bối cảnh · Học tiếng hay thi</div>
+    <h2>Thi chứng chỉ chiếm bao nhiêu trong quan tâm tới một ngoại ngữ</h2>
+    <p class="note">So sánh nhóm “học tiếng” (14 truy vấn như <span class="ko">일본어 공부</span>, <span class="ko">일본어 학원</span>, <span class="ko">일본어 회화</span>, <span class="ko">일본어 앱</span>) với các nhóm kỳ thi của cùng ngôn ngữ. Không tính tra từ, dịch hay bảng chữ cái.</p>
+  </div>
+  <div class="chart"><div class="legend" id="langLegend"></div><div class="srows" id="langRows"></div></div>
+</section>
+
+<section id="s-gt" class="read">
+  <div class="eyebrow">Đối chiếu</div>
+  <h2>Naver và Google kể hai câu chuyện khác nhau về Hàn Quốc</h2>
+  <p class="note">Tỷ trọng bốn kỳ thi (bỏ TOEIC vì báo cáo Google Trends không có TOEIC), 12 tháng gần nhất. Google Trends đo bằng topic; Naver đo bằng nhóm truy vấn tiếng Hàn.</p>
+  <div class="scroll"><table id="gtTbl"></table></div>
+  <p class="note">Trên Google, TOPIK là kỳ thi lớn nhất tại Hàn Quốc (39%). Trên Naver, TOPIK chỉ 12% và JLPT chiếm hơn một nửa. Cách giải thích hợp lý nhất: người nước ngoài sống tại Hàn (đối tượng chính của TOPIK) dùng Google và tìm bằng tiếng mẹ đẻ hoặc tiếng Anh, còn người Hàn dùng Naver. Muốn đọc nhu cầu của người Hàn bản địa thì dùng Naver; muốn đọc nhu cầu của người nước ngoài tại Hàn thì dùng Google.</p>
+</section>
+
+<section>
+  <div class="read" style="display:grid;gap:10px">
+    <div class="eyebrow">Áp dụng</div>
+    <h2>Gợi ý cho các app Migii tại Hàn Quốc</h2>
+    <p class="note">Đối chiếu với chiến lược 4M 2026–2028: Hàn Quốc giữ 22% ngân sách marketing, GTM bắt đầu từ tháng 4/2026 qua Affiliate/Partner, mục tiêu share of voice 2,4% lên 8% trong Q4/2026. Đây là suy luận từ xu hướng tìm kiếm, cần đối chiếu với lượt tải và doanh thu Hàn Quốc trên store.</p>
+  </div>
+  <div class="recs" id="recs"></div>
+</section>
+
+<section class="read">
+  <div class="eyebrow">Phương pháp</div>
+  <h2>Cách làm và giới hạn</h2>
+  <ul class="caveats">
+    <li><b>Khớp chính xác truy vấn.</b> Naver đếm đúng cụm người dùng gõ, không gộp cụm dài hơn. <span class="ko">JLPT 접수</span> là truy vấn khác <span class="ko">JLPT</span>. Naver tự gộp chữ hoa/thường và dấu cách. Vì vậy mỗi kỳ thi dùng cùng một khuôn: 2 tên gọi + 18 đuôi. Đuôi được chọn từ thử nghiệm 38 đuôi trên cả năm kỳ thi.</li>
+    <li><b>Từ khoá đã loại vì mơ hồ.</b> <span class="ko">한국어능력시험</span> (trùng tên kỳ thi KBS dành cho người Hàn, tương quan với TOPIK chỉ 0,38), <span class="ko">토스</span> (trùng tên app tài chính Toss), <span class="ko">FLEX</span>, và mã cấp trơn như <span class="ko">N2</span>. <span class="ko">토픽</span> có tương quan 0,68 với <span class="ko">TOPIK</span> nên được giữ.</li>
+    <li><b>Từ khoá đối chứng.</b> Trung bình năm của <span class="ko">날씨</span> (thời tiết) tăng từ <span id="ctlW"></span>, <span class="ko">맞춤법 검사기</span> tăng từ <span id="ctlS"></span>. Lượng tìm chung trên Naver không giảm, nên đà giảm của TOEIC, HSK, IELTS là giảm thật so với hoạt động chung của Naver. Năm 2026 các từ đối chứng cũng thấp hơn 2025 khoảng 13–28%, nên phần giảm 2025–2026 có thể một phần do Naver.</li>
+    <li><b>Ai được đo.</b> Naver chủ yếu phản ánh người Hàn. Người nước ngoài sống tại Hàn ít dùng Naver, nên TOPIK và EPS-TOPIK bị đo thiếu. Tuổi và giới tính chỉ có với người dùng đăng nhập có hồ sơ.</li>
+    <li><b>Tỷ trọng không phải thị phần thí sinh.</b> Một thí sinh TOEIC thi nhiều lần và tìm lịch thi nhiều lần. Ví dụ JLPT: lượt tìm 12 tháng gần nhất thấp hơn 2019 khoảng 21%, trong khi số lượt thi JLPT tại Hàn năm 2025 cao hơn 2019 tới 47,8% (theo dữ liệu thí sinh JLPT đã tổng hợp). Người học có thể đã chuyển sang tìm trên YouTube, app hoặc Google.</li>
+    <li><b>Trình độ và ý định là lượng nhỏ.</b> Truy vấn theo cấp và theo đuôi chỉ bằng vài phần trăm đến vài chục phần trăm truy vấn tên kỳ thi. Nhóm TOEIC “900+” phần lớn đến từ <span class="ko">토익 만점</span> (điểm tuyệt đối), là truy vấn tò mò nhiều hơn mục tiêu ôn thi.</li>
+    <li><b>Chuẩn hoá theo từng lần so sánh.</b> Không cộng hay so số giữa hai lần so sánh khác nhau (ví dụ nhóm nữ với nhóm nam). Bảng HSK cấp 1–6 ghép từ hai lần so sánh, nối qua HSK 5.</li>
+  </ul>
+  <details>
+    <summary>Danh sách truy vấn của năm nhóm kỳ thi</summary>
+    <div class="kwlist" id="kwlist"></div>
+  </details>
+</section>
+</div>
+
+<script>
+const D={"months":["2016-01","2016-02","2016-03","2016-04","2016-05","2016-06","2016-07","2016-08","2016-09","2016-10","2016-11","2016-12","2017-01","2017-02","2017-03","2017-04","2017-05","2017-06","2017-07","2017-08","2017-09","2017-10","2017-11","2017-12","2018-01","2018-02","2018-03","2018-04","2018-05","2018-06","2018-07","2018-08","2018-09","2018-10","2018-11","2018-12","2019-01","2019-02","2019-03","2019-04","2019-05","2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09"],"exams":["JLPT","TOPIK","HSK","TOEIC","IELTS"],"s5":{"JLPT":[10.986,2.99,3.817,6.325,3.266,3.59,7.054,11.259,6.561,3.883,3.815,13.526,10.537,3.299,3.912,6.722,3.878,4.53,14.617,21.602,8.434,3.813,4.613,16.75,24.284,3.119,3.99,7.394,3.557,7.731,6.596,22.336,7.745,3.828,4.646,6.786,31.04,2.326,2.765,6.123,2.871,2.962,6.568,13.903,6.035,2.701,3.936,3.92,6.791,2.466,2.598,5.615,11.168,1.926,2.236,2.397,6.609,2.556,4.396,14.857,5.002,2.078,2.952,5.771,2.471,3.548,5.161,7.718,5.851,2.294,2.857,4.397,5.611,2.251,2.866,5.251,2.4,3.012,4.223,5.131,5.281,2.51,3.009,4.309,5.567,2.79,3.623,6.387,2.874,3.968,4.852,5.975,7.047,2.995,4.033,5.263,6.649,3.286,4.435,8.752,3.74,3.972,6.985,8.941,9.152,3.895,4.885,4.763,8.025,4.33,5.159,9.505,3.657,4.178,6.954,9.515,9.219,3.671,3.495,5.65,10.135,3.286,4.49,8.569,2.979,3.53,5.81,7.098,8.604],"TOPIK":[1.237,1.095,1.285,1.436,1.75,1.309,1.008,1.681,1.536,0.994,1.32,1.195,0.922,1.006,1.049,1.019,1.505,0.815,0.89,1.294,1.173,0.97,1.114,1.473,0.993,0.683,1.764,0.938,1.298,0.844,0.873,1.011,1.136,1.01,1.045,1.059,1.152,0.655,1.047,0.891,1.529,0.896,0.836,1.037,0.999,1.011,0.983,1.06,0.866,0.825,0.83,0.675,1.046,0.833,0.986,1.141,0.843,0.79,0.887,1.039,0.825,0.667,0.945,0.77,1.309,0.728,1.043,2.488,1.472,1.189,1.483,1.491,1.09,1.4,1.285,1.028,3.028,0.964,1.119,1.935,1.51,1.112,1.321,1.677,1.148,1.738,1.758,1.295,2.475,1.452,1.296,1.644,1.449,1.212,1.65,1.899,1.343,1.305,1.547,1.313,2.174,1.076,1.29,1.454,1.393,1.219,1.631,1.503,1.083,1.337,1.419,1.2,1.691,1.075,1.2,1.347,1.361,1.532,1.035,1.595,1.203,0.721,1.223,1.08,1.813,0.968,0.934,1.116,0.897],"HSK":[7.356,6.557,10.939,5.272,5.401,6.492,6.417,5.371,5.243,5.127,4.816,5.343,6.151,4.868,4.852,3.553,3.609,4.252,4.349,4.111,3.932,3.653,3.658,3.844,4.818,4.409,4.514,3.726,4.039,4.075,4.609,4.254,3.947,4.029,3.777,3.907,4.975,4.034,4.453,3.432,3.348,3.412,4.311,4.008,3.942,3.632,3.292,3.586,4.313,4.646,3.737,3.584,4.02,4.135,4.657,4.394,3.662,3.747,3.731,3.888,4.436,3.317,3.791,3.187,2.885,2.998,3.449,3.347,2.879,2.566,2.852,2.764,3.161,2.452,2.84,2.164,2.224,2.243,2.481,2.547,2.015,2.262,2.141,2.233,2.522,2.3,2.318,2.127,2.006,1.983,2.132,2.062,1.958,2.019,1.926,2.177,2.615,2.152,2.32,1.982,1.959,1.928,2.351,2.171,2.036,1.801,1.945,2.057,2.27,2.128,2.467,1.834,1.605,1.871,2.133,2.038,1.937,1.523,1.712,2.006,2.12,1.75,2.369,2.154,1.89,1.938,1.967,1.766,2.116],"TOEIC":[82.128,89.825,100.0,93.176,57.86,47.807,51.683,59.708,52.502,43.926,56.705,49.623,61.431,65.343,62.122,44.264,50.761,55.027,62.773,72.034,70.088,49.048,55.364,52.745,69.974,49.896,56.931,40.837,52.563,47.606,52.4,59.434,75.073,39.329,40.392,44.499,51.121,47.506,47.99,30.901,30.301,34.762,45.183,45.382,42.12,35.403,37.293,37.531,43.437,52.078,49.316,40.567,44.141,39.748,46.772,53.994,47.924,38.337,38.672,44.538,53.065,42.584,36.984,26.929,27.959,32.77,36.267,42.768,30.138,26.354,31.742,34.234,36.137,32.246,30.221,23.435,25.98,28.013,32.199,36.31,26.804,27.5,30.471,32.018,36.546,33.494,31.813,25.354,26.104,28.724,33.331,34.342,27.177,25.578,30.203,29.674,34.96,30.786,30.426,24.178,24.92,27.14,31.964,30.864,28.168,25.507,28.277,28.87,30.16,30.542,28.052,21.764,21.387,25.206,28.102,27.724,26.758,20.652,24.302,25.054,27.079,23.134,23.52,16.752,16.128,19.527,21.099,20.647,19.935],"IELTS":[3.796,2.908,3.15,3.481,2.894,2.676,2.761,2.645,2.716,2.558,2.578,2.706,3.153,2.973,3.099,2.596,2.583,2.625,2.739,2.736,2.606,2.384,2.55,2.812,3.232,2.795,3.065,2.703,2.577,2.485,2.756,2.872,2.618,2.688,2.826,3.04,3.52,2.937,3.184,2.566,2.61,2.43,2.704,2.621,2.501,2.333,2.412,2.71,2.883,2.697,2.595,1.884,1.886,2.026,1.981,1.912,1.7,1.595,1.532,1.897,2.243,1.727,1.719,1.466,1.396,1.599,1.662,1.753,1.586,1.612,1.693,1.798,2.073,1.773,2.037,1.629,1.622,1.844,1.909,1.984,1.709,1.689,1.84,1.973,2.384,2.079,2.231,1.805,1.884,1.998,2.124,2.215,1.897,1.888,1.928,2.243,2.538,2.266,2.829,1.942,1.962,1.976,2.193,2.065,1.893,1.804,1.842,2.144,2.165,1.931,1.914,1.536,1.487,1.709,1.81,1.667,1.49,1.246,1.34,1.519,1.657,1.296,1.37,1.032,0.952,1.559,1.238,1.084,0.925]},"s4":{"JLPT":[35.393,9.632,12.298,20.378,10.523,11.567,22.725,36.271,21.138,12.51,12.291,43.575,33.946,10.629,12.602,21.655,12.494,14.592,47.091,69.593,27.172,12.283,14.86,53.962,78.235,10.047,12.855,23.821,11.46,24.906,21.25,71.958,24.951,12.332,14.969,21.863,100.0,7.494,8.909,19.726,9.25,9.542,21.159,44.791,19.443,8.702,12.679,12.63,21.878,7.945,8.369,18.091,35.981,6.206,7.202,7.723,21.292,8.233,14.163,47.864,16.116,6.694,9.512,18.591,7.96,11.43,16.628,24.863,18.85,7.39,9.205,14.164,18.077,7.251,9.232,16.918,7.734,9.704,13.604,16.53,17.012,8.086,9.693,13.881,17.936,8.987,11.671,20.576,9.259,12.784,15.631,19.251,22.704,9.647,12.993,16.955,21.422,10.588,14.288,28.196,12.05,12.797,22.504,28.804,29.485,12.548,15.738,15.345,25.853,13.951,16.62,30.621,11.783,13.459,22.402,30.655,29.7,11.828,11.26,18.202,32.65,10.586,14.466,27.606,9.599,11.373,18.719,22.866,27.718],"TOPIK":[3.984,3.528,4.139,4.625,5.637,4.218,3.246,5.416,4.948,3.204,4.251,3.851,2.969,3.241,3.379,3.281,4.849,2.624,2.868,4.169,3.78,3.125,3.588,4.745,3.198,2.199,5.684,3.022,4.182,2.718,2.812,3.257,3.661,3.254,3.368,3.411,3.712,2.111,3.374,2.869,4.927,2.886,2.693,3.34,3.218,3.258,3.167,3.415,2.789,2.657,2.675,2.175,3.37,2.684,3.176,3.674,2.716,2.546,2.857,3.348,2.657,2.148,3.043,2.48,4.216,2.345,3.359,8.016,4.744,3.83,4.777,4.803,3.513,4.51,4.139,3.312,9.757,3.105,3.605,6.233,4.863,3.582,4.254,5.404,3.7,5.598,5.663,4.171,7.974,4.678,4.176,5.297,4.669,3.903,5.315,6.119,4.325,4.203,4.984,4.231,7.005,3.466,4.155,4.683,4.488,3.927,5.256,4.843,3.488,4.307,4.572,3.864,5.449,3.464,3.867,4.34,4.386,4.936,3.333,5.139,3.877,2.321,3.941,3.479,5.842,3.119,3.009,3.597,2.89],"HSK":[23.697,21.126,35.243,16.986,17.402,20.915,20.672,17.303,16.892,16.516,15.514,17.213,19.817,15.684,15.631,11.446,11.626,13.698,14.011,13.245,12.668,11.77,11.783,12.383,15.521,14.204,14.542,12.004,13.013,13.129,14.85,13.705,12.715,12.98,12.168,12.587,16.027,12.997,14.347,11.056,10.786,10.993,13.888,12.913,12.699,11.701,10.606,11.552,13.896,14.967,12.039,11.547,12.95,13.323,15.003,14.156,11.799,12.073,12.021,12.527,14.292,10.685,12.212,10.268,9.294,9.658,11.11,10.782,9.276,8.266,9.187,8.905,10.185,7.901,9.15,6.972,7.166,7.225,7.993,8.207,6.493,7.288,6.897,7.195,8.124,7.41,7.469,6.851,6.462,6.388,6.867,6.645,6.308,6.506,6.204,7.014,8.425,6.932,7.475,6.385,6.312,6.212,7.575,6.993,6.558,5.803,6.268,6.627,7.312,6.856,7.948,5.907,5.17,6.027,6.871,6.564,6.241,4.905,5.515,6.463,6.828,5.636,7.632,6.939,6.088,6.245,6.337,5.689,6.818],"IELTS":[12.229,9.368,10.15,11.214,9.325,8.62,8.896,8.52,8.748,8.242,8.306,8.717,10.159,9.577,9.985,8.362,8.322,8.458,8.825,8.814,8.394,7.68,8.216,9.059,10.413,9.006,9.873,8.707,8.301,8.007,8.88,9.253,8.434,8.661,9.106,9.793,11.339,9.462,10.256,8.265,8.408,7.83,8.711,8.443,8.058,7.515,7.772,8.732,9.29,8.688,8.361,6.068,6.077,6.527,6.382,6.16,5.476,5.139,4.936,6.111,7.228,5.562,5.536,4.724,4.497,5.152,5.353,5.646,5.111,5.193,5.454,5.791,6.678,5.711,6.562,5.249,5.226,5.939,6.152,6.391,5.505,5.443,5.929,6.357,7.681,6.699,7.187,5.814,6.069,6.437,6.841,7.136,6.112,6.081,6.21,7.227,8.176,7.3,9.115,6.256,6.319,6.365,7.065,6.652,6.098,5.813,5.933,6.908,6.974,6.22,6.165,4.949,4.789,5.506,5.831,5.371,4.799,4.016,4.316,4.895,5.339,4.176,4.413,3.326,3.066,5.021,3.99,3.493,2.979]},"yshare5":{"2016":{"JLPT":7.81,"TOPIK":1.61,"HSK":7.53,"TOEIC":79.52,"IELTS":3.53},"2017":{"JLPT":11.4,"TOPIK":1.47,"HSK":5.64,"TOEIC":77.84,"IELTS":3.65},"2018":{"JLPT":12.33,"TOPIK":1.53,"HSK":6.06,"TOEIC":76.02,"IELTS":4.07},"2019":{"JLPT":12.87,"TOPIK":1.83,"HSK":7.02,"TOEIC":73.37,"IELTS":4.92},"2020":{"JLPT":9.26,"TOPIK":1.57,"HSK":7.06,"TOEIC":78.53,"IELTS":3.58},"2021":{"JLPT":9.19,"TOPIK":2.64,"HSK":7.06,"TOEIC":77.39,"IELTS":3.72},"2022":{"JLPT":9.64,"TOPIK":3.67,"HSK":6.05,"TOEIC":75.99,"IELTS":4.64},"2023":{"JLPT":11.37,"TOPIK":3.91,"HSK":5.24,"TOEIC":74.41,"IELTS":5.07},"2024":{"JLPT":14.36,"TOPIK":3.57,"HSK":5.24,"TOEIC":71.57,"IELTS":5.26},"2025":{"JLPT":16.59,"TOPIK":3.59,"HSK":5.32,"TOEIC":70.03,"IELTS":4.48},"2026":{"JLPT":19.36,"TOPIK":3.54,"HSK":6.42,"TOEIC":66.73,"IELTS":3.95}},"yshare4":{"2016":{"JLPT":38.13,"TOPIK":7.84,"HSK":36.78,"IELTS":17.25},"2017":{"JLPT":51.45,"TOPIK":6.63,"HSK":25.46,"IELTS":16.46},"2018":{"JLPT":51.41,"TOPIK":6.38,"HSK":25.25,"IELTS":16.96},"2019":{"JLPT":48.33,"TOPIK":6.87,"HSK":26.35,"IELTS":18.46},"2020":{"JLPT":43.14,"TOPIK":7.3,"HSK":32.9,"IELTS":16.67},"2021":{"JLPT":40.66,"TOPIK":11.69,"HSK":31.22,"IELTS":16.44},"2022":{"JLPT":40.16,"TOPIK":15.3,"HSK":25.2,"IELTS":19.34},"2023":{"JLPT":44.44,"TOPIK":15.26,"HSK":20.49,"IELTS":19.8},"2024":{"JLPT":50.52,"TOPIK":12.55,"HSK":18.42,"IELTS":18.51},"2025":{"JLPT":55.34,"TOPIK":11.97,"HSK":17.74,"IELTS":14.95},"2026":{"JLPT":58.2,"TOPIK":10.63,"HSK":19.3,"IELTS":11.87}},"yavg5":{"JLPT":{"2016":6.423,"2017":8.559,"2018":8.501,"2019":7.096,"2020":5.301,"2021":4.175,"2022":3.821,"2023":4.614,"2024":5.788,"2025":6.113,"2026":6.056},"TOPIK":{"2016":1.32,"2017":1.102,"2018":1.054,"2019":1.008,"2020":0.897,"2021":1.201,"2022":1.456,"2023":1.585,"2024":1.437,"2025":1.323,"2026":1.106},"HSK":{"2016":6.195,"2017":4.236,"2018":4.175,"2019":3.869,"2020":4.043,"2021":3.206,"2022":2.397,"2023":2.127,"2024":2.11,"2025":1.96,"2026":2.008},"TOEIC":{"2016":65.412,"2017":58.417,"2018":52.411,"2019":40.458,"2020":44.96,"2021":35.149,"2022":30.111,"2023":30.195,"2024":28.838,"2025":25.809,"2026":20.869},"IELTS":{"2016":2.906,"2017":2.738,"2018":2.805,"2019":2.711,"2020":2.049,"2021":1.688,"2022":1.84,"2023":2.056,"2024":2.121,"2025":1.651,"2026":1.235}},"season":{"JLPT":{"1":128,"2":62,"3":79,"4":146,"5":62,"6":75,"7":113,"8":143,"9":150,"10":64,"11":77,"12":100},"TOPIK":{"1":81,"2":99,"3":104,"4":84,"5":161,"6":78,"7":85,"8":110,"9":99,"10":88,"11":97,"12":115},"HSK":{"1":123,"2":105,"3":116,"4":94,"5":90,"6":93,"7":106,"8":103,"9":93,"10":88,"11":90,"12":99},"TOEIC":{"1":120,"2":111,"3":105,"4":82,"5":86,"6":95,"7":109,"8":112,"9":95,"10":86,"11":98,"12":100},"IELTS":{"1":120,"2":105,"3":117,"4":90,"5":91,"6":99,"7":105,"8":103,"9":91,"10":86,"11":90,"12":102}},"growth":{"JLPT":{"l12_p12":0.909,"l12_2019":0.791,"l12_2016":0.873},"TOPIK":{"l12_p12":0.879,"l12_2019":1.167,"l12_2016":0.891},"HSK":{"l12_p12":0.968,"l12_2019":0.502,"l12_2016":0.314},"TOEIC":{"l12_p12":0.8,"l12_2019":0.531,"l12_2016":0.328},"IELTS":{"l12_p12":0.708,"l12_2019":0.468,"l12_2016":0.436}},"share":{"L12":{"JLPT":17.82,"TOPIK":3.74,"HSK":6.17,"TOEIC":68.25,"IELTS":4.03},"P12":{"JLPT":16.17,"TOPIK":3.51,"HSK":5.26,"TOEIC":70.37,"IELTS":4.69},"2019":{"JLPT":12.87,"TOPIK":1.83,"HSK":7.02,"TOEIC":73.37,"IELTS":4.92},"2016":{"JLPT":7.81,"TOPIK":1.61,"HSK":7.53,"TOEIC":79.52,"IELTS":3.53}},"share4":{"L12":{"JLPT":56.11,"TOPIK":11.77,"HSK":19.43,"IELTS":12.69},"2019":{"JLPT":48.33,"TOPIK":6.87,"HSK":26.35,"IELTS":18.46},"2016":{"JLPT":38.13,"TOPIK":7.84,"HSK":36.78,"IELTS":17.25}},"ages":["≤12","13–18","19–24","25–29","30–34","35–39","40–44","45–49","50–54","55–59","60+"],"age5":{"≤12":{"L12":{"JLPT":49.2,"TOPIK":3.7,"HSK":11.99,"TOEIC":31.87,"IELTS":3.24},"2019":{"JLPT":14.04,"TOPIK":13.76,"HSK":10.07,"TOEIC":54.93,"IELTS":7.21}},"13–18":{"L12":{"JLPT":34.56,"TOPIK":2.46,"HSK":8.08,"TOEIC":49.65,"IELTS":5.24},"2019":{"JLPT":23.16,"TOPIK":1.23,"HSK":11.07,"TOEIC":57.27,"IELTS":7.26}},"19–24":{"L12":{"JLPT":13.82,"TOPIK":1.25,"HSK":5.3,"TOEIC":76.61,"IELTS":3.02},"2019":{"JLPT":9.5,"TOPIK":0.92,"HSK":6.7,"TOEIC":79.44,"IELTS":3.45}},"25–29":{"L12":{"JLPT":15.96,"TOPIK":2.47,"HSK":5.79,"TOEIC":72.79,"IELTS":2.99},"2019":{"JLPT":10.39,"TOPIK":1.24,"HSK":6.14,"TOEIC":78.15,"IELTS":4.08}},"30–34":{"L12":{"JLPT":18.96,"TOPIK":4.19,"HSK":6.25,"TOEIC":66.17,"IELTS":4.44},"2019":{"JLPT":16.91,"TOPIK":2.01,"HSK":6.51,"TOEIC":67.53,"IELTS":7.03}},"35–39":{"L12":{"JLPT":22.16,"TOPIK":6.21,"HSK":7.58,"TOEIC":58.09,"IELTS":5.97},"2019":{"JLPT":21.29,"TOPIK":2.61,"HSK":7.75,"TOEIC":59.29,"IELTS":9.06}},"40–44":{"L12":{"JLPT":24.15,"TOPIK":7.47,"HSK":9.04,"TOEIC":52.45,"IELTS":6.9},"2019":{"JLPT":20.56,"TOPIK":2.99,"HSK":9.97,"TOEIC":56.12,"IELTS":10.36}},"45–49":{"L12":{"JLPT":23.97,"TOPIK":6.29,"HSK":8.01,"TOEIC":54.4,"IELTS":7.32},"2019":{"JLPT":16.96,"TOPIK":2.53,"HSK":8.6,"TOEIC":62.0,"IELTS":9.91}},"50–54":{"L12":{"JLPT":20.8,"TOPIK":5.78,"HSK":5.59,"TOEIC":61.15,"IELTS":6.68},"2019":{"JLPT":15.52,"TOPIK":2.21,"HSK":7.23,"TOEIC":69.22,"IELTS":5.81}},"55–59":{"L12":{"JLPT":22.98,"TOPIK":6.77,"HSK":5.38,"TOEIC":59.89,"IELTS":4.97},"2019":{"JLPT":16.42,"TOPIK":2.7,"HSK":6.79,"TOEIC":69.34,"IELTS":4.75}},"60+":{"L12":{"JLPT":27.36,"TOPIK":9.68,"HSK":6.14,"TOEIC":51.4,"IELTS":5.43},"2019":{"JLPT":19.6,"TOPIK":3.26,"HSK":6.6,"TOEIC":65.01,"IELTS":5.52}}},"age4":{"≤12":{"L12":{"JLPT":72.21,"TOPIK":5.42,"HSK":17.6,"IELTS":4.76},"2019":{"JLPT":31.14,"TOPIK":30.53,"HSK":22.34,"IELTS":15.99}},"13–18":{"L12":{"JLPT":68.64,"TOPIK":4.89,"HSK":16.06,"IELTS":10.41},"2019":{"JLPT":54.21,"TOPIK":2.89,"HSK":25.9,"IELTS":17.0}},"19–24":{"L12":{"JLPT":59.08,"TOPIK":5.33,"HSK":22.67,"IELTS":12.92},"2019":{"JLPT":46.18,"TOPIK":4.46,"HSK":32.59,"IELTS":16.76}},"25–29":{"L12":{"JLPT":58.64,"TOPIK":9.09,"HSK":21.29,"IELTS":10.98},"2019":{"JLPT":47.54,"TOPIK":5.68,"HSK":28.11,"IELTS":18.67}},"30–34":{"L12":{"JLPT":56.04,"TOPIK":12.37,"HSK":18.48,"IELTS":13.11},"2019":{"JLPT":52.09,"TOPIK":6.2,"HSK":20.06,"IELTS":21.66}},"35–39":{"L12":{"JLPT":52.86,"TOPIK":14.81,"HSK":18.09,"IELTS":14.24},"2019":{"JLPT":52.3,"TOPIK":6.42,"HSK":19.03,"IELTS":22.25}},"40–44":{"L12":{"JLPT":50.78,"TOPIK":15.7,"HSK":19.02,"IELTS":14.5},"2019":{"JLPT":46.86,"TOPIK":6.81,"HSK":22.72,"IELTS":23.6}},"45–49":{"L12":{"JLPT":52.57,"TOPIK":13.8,"HSK":17.57,"IELTS":16.06},"2019":{"JLPT":44.62,"TOPIK":6.67,"HSK":22.64,"IELTS":26.07}},"50–54":{"L12":{"JLPT":53.54,"TOPIK":14.87,"HSK":14.39,"IELTS":17.2},"2019":{"JLPT":50.43,"TOPIK":7.18,"HSK":23.51,"IELTS":18.89}},"55–59":{"L12":{"JLPT":57.3,"TOPIK":16.89,"HSK":13.43,"IELTS":12.38},"2019":{"JLPT":53.55,"TOPIK":8.81,"HSK":22.14,"IELTS":15.51}},"60+":{"L12":{"JLPT":56.29,"TOPIK":19.91,"HSK":12.63,"IELTS":11.16},"2019":{"JLPT":56.03,"TOPIK":9.32,"HSK":18.87,"IELTS":15.78}}},"gender5":{"f":{"L12":{"JLPT":17.43,"TOPIK":2.63,"HSK":7.1,"TOEIC":68.56,"IELTS":4.28},"2019":{"JLPT":11.47,"TOPIK":1.33,"HSK":8.59,"TOEIC":73.05,"IELTS":5.56}},"m":{"L12":{"JLPT":19.06,"TOPIK":3.87,"HSK":3.93,"TOEIC":69.71,"IELTS":3.44},"2019":{"JLPT":14.32,"TOPIK":1.6,"HSK":4.83,"TOEIC":74.98,"IELTS":4.28}}},"gender4":{"f":{"L12":{"JLPT":55.44,"TOPIK":8.37,"HSK":22.59,"IELTS":13.6},"2019":{"JLPT":42.55,"TOPIK":4.95,"HSK":31.85,"IELTS":20.64}},"m":{"L12":{"JLPT":62.9,"TOPIK":12.77,"HSK":12.97,"IELTS":11.35},"2019":{"JLPT":57.23,"TOPIK":6.39,"HSK":19.29,"IELTS":17.09}}},"device5":{"mo":{"L12":{"JLPT":18.39,"TOPIK":2.85,"HSK":6.16,"TOEIC":68.52,"IELTS":4.08},"2019":{"JLPT":12.02,"TOPIK":1.41,"HSK":6.97,"TOEIC":74.23,"IELTS":5.38}},"pc":{"L12":{"JLPT":16.32,"TOPIK":6.04,"HSK":6.2,"TOEIC":67.54,"IELTS":3.91},"2019":{"JLPT":14.27,"TOPIK":2.52,"HSK":7.1,"TOEIC":71.95,"IELTS":4.16}}},"lv":{"JLPT":{"2016":{"N1":23.49,"N2":23.45,"N3":32.63,"N4":11.04,"N5":9.39},"2019":{"N1":20.38,"N2":25.28,"N3":34.41,"N4":10.34,"N5":9.59},"L12":{"N1":14.29,"N2":18.07,"N3":32.81,"N4":13.41,"N5":21.41}},"TOPIK":{"2016":{"TOPIK I (1–2급)":12.59,"TOPIK II chung":19.61,"3–4급":14.46,"5–6급":34.32,"EPS-TOPIK":19.01},"2019":{"TOPIK I (1–2급)":10.06,"TOPIK II chung":34.71,"3–4급":13.65,"5–6급":33.79,"EPS-TOPIK":7.8},"L12":{"TOPIK I (1–2급)":13.02,"TOPIK II chung":11.77,"3–4급":14.48,"5–6급":51.02,"EPS-TOPIK":9.71}},"TOEIC":{"2016":{"≤600":16.06,"650–750":23.76,"800–850":13.59,"900+":46.6},"2019":{"≤600":19.84,"650–750":22.52,"800–850":12.62,"900+":45.02},"L12":{"≤600":8.72,"650–750":14.99,"800–850":11.26,"900+":65.03}},"IELTS":{"2016":{"≤5.5":22.94,"6.0":27.41,"6.5":19.93,"7.0":25.38,"7.5+":4.34},"2019":{"≤5.5":25.5,"6.0":29.62,"6.5":22.59,"7.0":18.31,"7.5+":3.98},"L12":{"≤5.5":14.34,"6.0":25.96,"6.5":27.23,"7.0":23.09,"7.5+":9.38}},"HSK":{"2016":{"HSK 1":3.85,"HSK 2":2.38,"HSK 3":17.08,"HSK 4":32.56,"HSK 5":26.49,"HSK 6":17.64},"2019":{"HSK 1":9.51,"HSK 2":3.3,"HSK 3":16.71,"HSK 4":27.28,"HSK 5":24.08,"HSK 6":19.12},"L12":{"HSK 1":16.0,"HSK 2":4.4,"HSK 3":17.4,"HSK 4":24.15,"HSK 5":23.63,"HSK 6":14.42}}},"hsk_extra":{"2016":{"HSK 7–9":0.48,"HSK 3.0 / cải cách":0.0,"HSKK (nói)":4.24},"2019":{"HSK 7–9":0.49,"HSK 3.0 / cải cách":0.0,"HSKK (nói)":7.42},"L12":{"HSK 7–9":3.05,"HSK 3.0 / cải cách":15.57,"HSKK (nói)":11.71}},"intent":{"JLPT":{"2019":{"Lịch thi & đăng ký":44.78,"Kết quả & điểm":38.23,"Tài liệu & tự học":9.79,"Học có phí (학원, 인강)":5.62,"Độ khó & review":1.59},"L12":{"Lịch thi & đăng ký":74.08,"Kết quả & điểm":18.1,"Tài liệu & tự học":3.71,"Học có phí (학원, 인강)":2.19,"Độ khó & review":1.91}},"TOPIK":{"2019":{"Lịch thi & đăng ký":75.53,"Kết quả & điểm":6.53,"Tài liệu & tự học":17.05,"Học có phí (학원, 인강)":0.86,"Độ khó & review":0.03},"L12":{"Lịch thi & đăng ký":94.34,"Kết quả & điểm":2.25,"Tài liệu & tự học":3.2,"Học có phí (학원, 인강)":0.19,"Độ khó & review":0.02}},"HSK":{"2019":{"Lịch thi & đăng ký":69.0,"Kết quả & điểm":15.98,"Tài liệu & tự học":7.13,"Học có phí (학원, 인강)":7.5,"Độ khó & review":0.39},"L12":{"Lịch thi & đăng ký":85.79,"Kết quả & điểm":9.21,"Tài liệu & tự học":1.73,"Học có phí (학원, 인강)":2.97,"Độ khó & review":0.3}},"TOEIC":{"2019":{"Lịch thi & đăng ký":42.61,"Kết quả & điểm":26.62,"Tài liệu & tự học":19.36,"Học có phí (학원, 인강)":9.93,"Độ khó & review":1.47},"L12":{"Lịch thi & đăng ký":60.55,"Kết quả & điểm":19.96,"Tài liệu & tự học":10.63,"Học có phí (학원, 인강)":7.83,"Độ khó & review":1.03}},"IELTS":{"2019":{"Lịch thi & đăng ký":37.0,"Kết quả & điểm":11.1,"Tài liệu & tự học":21.59,"Học có phí (학원, 인강)":20.65,"Độ khó & review":9.66},"L12":{"Lịch thi & đăng ký":42.22,"Kết quả & điểm":8.66,"Tài liệu & tự học":13.58,"Học có phí (학원, 인강)":29.45,"Độ khó & review":6.09}}},"alt":{"JP":{"2016":{"JLPT":67.66,"JPT":23.61,"SJPT (nói)":2.62,"EJU (du học)":5.11,"BJT (thương mại)":1.0},"2019":{"JLPT":73.39,"JPT":16.86,"SJPT (nói)":2.4,"EJU (du học)":6.48,"BJT (thương mại)":0.88},"L12":{"JLPT":79.48,"JPT":12.0,"SJPT (nói)":2.83,"EJU (du học)":4.95,"BJT (thương mại)":0.75},"y":{"2016":{"JLPT":67.66,"JPT":23.61,"SJPT (nói)":2.62,"EJU (du học)":5.11,"BJT (thương mại)":1.0},"2017":{"JLPT":72.4,"JPT":19.33,"SJPT (nói)":2.04,"EJU (du học)":5.4,"BJT (thương mại)":0.83},"2018":{"JLPT":73.81,"JPT":17.27,"SJPT (nói)":2.2,"EJU (du học)":5.91,"BJT (thương mại)":0.8},"2019":{"JLPT":73.39,"JPT":16.86,"SJPT (nói)":2.4,"EJU (du học)":6.48,"BJT (thương mại)":0.88},"2020":{"JLPT":69.1,"JPT":20.83,"SJPT (nói)":2.42,"EJU (du học)":6.51,"BJT (thương mại)":1.14},"2021":{"JLPT":67.35,"JPT":22.22,"SJPT (nói)":2.53,"EJU (du học)":6.52,"BJT (thương mại)":1.37},"2022":{"JLPT":68.98,"JPT":20.41,"SJPT (nói)":2.96,"EJU (du học)":6.47,"BJT (thương mại)":1.19},"2023":{"JLPT":70.76,"JPT":19.28,"SJPT (nói)":3.02,"EJU (du học)":5.98,"BJT (thương mại)":0.95},"2024":{"JLPT":74.77,"JPT":15.6,"SJPT (nói)":2.92,"EJU (du học)":5.87,"BJT (thương mại)":0.85},"2025":{"JLPT":77.75,"JPT":13.36,"SJPT (nói)":2.86,"EJU (du học)":5.36,"BJT (thương mại)":0.67},"2026":{"JLPT":81.34,"JPT":10.87,"SJPT (nói)":2.5,"EJU (du học)":4.58,"BJT (thương mại)":0.7}}},"CN":{"2016":{"HSK":83.4,"TSC (nói)":10.92,"HSKK (nói)":1.99,"BCT (thương mại)":3.55,"TOCFL (Đài Loan)":0.14},"2019":{"HSK":79.59,"TSC (nói)":12.88,"HSKK (nói)":3.15,"BCT (thương mại)":4.17,"TOCFL (Đài Loan)":0.21},"L12":{"HSK":81.75,"TSC (nói)":9.34,"HSKK (nói)":3.48,"BCT (thương mại)":5.06,"TOCFL (Đài Loan)":0.37},"y":{"2016":{"HSK":83.4,"TSC (nói)":10.92,"HSKK (nói)":1.99,"BCT (thương mại)":3.55,"TOCFL (Đài Loan)":0.14},"2017":{"HSK":81.38,"TSC (nói)":11.25,"HSKK (nói)":2.48,"BCT (thương mại)":4.7,"TOCFL (Đài Loan)":0.19},"2018":{"HSK":82.57,"TSC (nói)":10.52,"HSKK (nói)":2.37,"BCT (thương mại)":4.34,"TOCFL (Đài Loan)":0.19},"2019":{"HSK":79.59,"TSC (nói)":12.88,"HSKK (nói)":3.15,"BCT (thương mại)":4.17,"TOCFL (Đài Loan)":0.21},"2020":{"HSK":78.65,"TSC (nói)":11.74,"HSKK (nói)":5.84,"BCT (thương mại)":3.5,"TOCFL (Đài Loan)":0.27},"2021":{"HSK":80.08,"TSC (nói)":11.56,"HSKK (nói)":3.82,"BCT (thương mại)":4.19,"TOCFL (Đài Loan)":0.35},"2022":{"HSK":76.3,"TSC (nói)":12.66,"HSKK (nói)":3.86,"BCT (thương mại)":6.83,"TOCFL (Đài Loan)":0.34},"2023":{"HSK":76.25,"TSC (nói)":12.09,"HSKK (nói)":4.26,"BCT (thương mại)":6.92,"TOCFL (Đài Loan)":0.48},"2024":{"HSK":78.19,"TSC (nói)":10.88,"HSKK (nói)":4.16,"BCT (thương mại)":6.17,"TOCFL (Đài Loan)":0.61},"2025":{"HSK":78.91,"TSC (nói)":11.0,"HSKK (nói)":3.8,"BCT (thương mại)":5.8,"TOCFL (Đài Loan)":0.49},"2026":{"HSK":83.01,"TSC (nói)":8.33,"HSKK (nói)":3.42,"BCT (thương mại)":4.88,"TOCFL (Đài Loan)":0.37}}},"EN1":{"2016":{"TOEIC":71.12,"TOEIC Speaking":8.52,"OPIc":10.2,"TOEFL":7.0,"IELTS":3.16},"2019":{"TOEIC":65.93,"TOEIC Speaking":10.14,"OPIc":13.16,"TOEFL":6.36,"IELTS":4.42},"L12":{"TOEIC":56.94,"TOEIC Speaking":16.63,"OPIc":18.19,"TOEFL":4.87,"IELTS":3.36},"y":{"2016":{"TOEIC":71.12,"TOEIC Speaking":8.52,"OPIc":10.2,"TOEFL":7.0,"IELTS":3.16},"2017":{"TOEIC":72.84,"TOEIC Speaking":8.74,"OPIc":9.45,"TOEFL":5.56,"IELTS":3.41},"2018":{"TOEIC":70.8,"TOEIC Speaking":8.7,"OPIc":10.89,"TOEFL":5.82,"IELTS":3.79},"2019":{"TOEIC":65.93,"TOEIC Speaking":10.14,"OPIc":13.16,"TOEFL":6.36,"IELTS":4.42},"2020":{"TOEIC":69.96,"TOEIC Speaking":8.86,"OPIc":12.86,"TOEFL":5.14,"IELTS":3.19},"2021":{"TOEIC":66.54,"TOEIC Speaking":9.59,"OPIc":15.2,"TOEFL":5.48,"IELTS":3.2},"2022":{"TOEIC":62.51,"TOEIC Speaking":11.53,"OPIc":15.94,"TOEFL":6.19,"IELTS":3.82},"2023":{"TOEIC":61.25,"TOEIC Speaking":12.07,"OPIc":16.16,"TOEFL":6.34,"IELTS":4.17},"2024":{"TOEIC":59.66,"TOEIC Speaking":13.17,"OPIc":16.37,"TOEFL":6.41,"IELTS":4.39},"2025":{"TOEIC":59.78,"TOEIC Speaking":14.33,"OPIc":16.63,"TOEFL":5.43,"IELTS":3.82},"2026":{"TOEIC":55.82,"TOEIC Speaking":17.33,"OPIc":18.8,"TOEFL":4.75,"IELTS":3.3}}},"EN2":{"2016":{"IELTS":17.06,"TEPS":37.2,"G-TELP":7.94,"TOEFL":37.79},"2019":{"IELTS":21.56,"TEPS":23.41,"G-TELP":24.01,"TOEFL":31.02},"L12":{"IELTS":15.72,"TEPS":12.71,"G-TELP":48.76,"TOEFL":22.8},"y":{"2016":{"IELTS":17.06,"TEPS":37.2,"G-TELP":7.94,"TOEFL":37.79},"2017":{"IELTS":19.63,"TEPS":36.09,"G-TELP":12.33,"TOEFL":31.95},"2018":{"IELTS":20.58,"TEPS":30.66,"G-TELP":17.15,"TOEFL":31.6},"2019":{"IELTS":21.56,"TEPS":23.41,"G-TELP":24.01,"TOEFL":31.02},"2020":{"IELTS":15.68,"TEPS":21.42,"G-TELP":37.63,"TOEFL":25.27},"2021":{"IELTS":12.7,"TEPS":16.15,"G-TELP":49.37,"TOEFL":21.78},"2022":{"IELTS":13.48,"TEPS":14.3,"G-TELP":50.35,"TOEFL":21.86},"2023":{"IELTS":16.94,"TEPS":14.98,"G-TELP":42.32,"TOEFL":25.76},"2024":{"IELTS":18.6,"TEPS":14.11,"G-TELP":40.11,"TOEFL":27.18},"2025":{"IELTS":17.83,"TEPS":13.89,"G-TELP":42.95,"TOEFL":25.33},"2026":{"IELTS":15.22,"TEPS":13.34,"G-TELP":49.58,"TOEFL":21.86}}},"KR":{"2016":{"TOPIK":44.65,"KIIP (사회통합프로그램)":7.97,"Chứng chỉ GV tiếng Hàn":44.72,"EPS-TOPIK":0.1,"Thi nhập quốc tịch":2.56},"2019":{"TOPIK":32.38,"KIIP (사회통합프로그램)":34.1,"Chứng chỉ GV tiếng Hàn":32.15,"EPS-TOPIK":0.07,"Thi nhập quốc tịch":1.3},"L12":{"TOPIK":40.73,"KIIP (사회통합프로그램)":28.43,"Chứng chỉ GV tiếng Hàn":29.67,"EPS-TOPIK":0.15,"Thi nhập quốc tịch":1.03},"y":{"2016":{"TOPIK":44.65,"KIIP (사회통합프로그램)":7.97,"Chứng chỉ GV tiếng Hàn":44.72,"EPS-TOPIK":0.1,"Thi nhập quốc tịch":2.56},"2017":{"TOPIK":41.23,"KIIP (사회통합프로그램)":12.5,"Chứng chỉ GV tiếng Hàn":44.6,"EPS-TOPIK":0.09,"Thi nhập quốc tịch":1.58},"2018":{"TOPIK":37.63,"KIIP (사회통합프로그램)":18.21,"Chứng chỉ GV tiếng Hàn":42.74,"EPS-TOPIK":0.1,"Thi nhập quốc tịch":1.33},"2019":{"TOPIK":32.38,"KIIP (사회통합프로그램)":34.1,"Chứng chỉ GV tiếng Hàn":32.15,"EPS-TOPIK":0.07,"Thi nhập quốc tịch":1.3},"2020":{"TOPIK":34.67,"KIIP (사회통합프로그램)":32.36,"Chứng chỉ GV tiếng Hàn":31.3,"EPS-TOPIK":0.06,"Thi nhập quốc tịch":1.61},"2021":{"TOPIK":43.73,"KIIP (사회통합프로그램)":27.96,"Chứng chỉ GV tiếng Hàn":25.66,"EPS-TOPIK":0.06,"Thi nhập quốc tịch":2.59},"2022":{"TOPIK":47.99,"KIIP (사회통합프로그램)":23.55,"Chứng chỉ GV tiếng Hàn":24.39,"EPS-TOPIK":0.08,"Thi nhập quốc tịch":3.99},"2023":{"TOPIK":46.02,"KIIP (사회통합프로그램)":27.54,"Chứng chỉ GV tiếng Hàn":23.92,"EPS-TOPIK":0.13,"Thi nhập quốc tịch":2.39},"2024":{"TOPIK":41.82,"KIIP (사회통합프로그램)":28.1,"Chứng chỉ GV tiếng Hàn":27.34,"EPS-TOPIK":0.29,"Thi nhập quốc tịch":2.45},"2025":{"TOPIK":41.51,"KIIP (사회통합프로그램)":27.81,"Chứng chỉ GV tiếng Hàn":28.42,"EPS-TOPIK":0.31,"Thi nhập quốc tịch":1.96},"2026":{"TOPIK":39.3,"KIIP (사회통합프로그램)":30.04,"Chứng chỉ GV tiếng Hàn":29.74,"EPS-TOPIK":0.13,"Thi nhập quốc tịch":0.79}}}},"lang":{"JP":{"2016":{"Học tiếng (공부, 학원, 회화…)":33.46,"Thi JLPT":49.33,"Thi JPT":17.21},"2019":{"Học tiếng (공부, 학원, 회화…)":20.37,"Thi JLPT":64.75,"Thi JPT":14.88},"L12":{"Học tiếng (공부, 학원, 회화…)":20.86,"Thi JLPT":68.76,"Thi JPT":10.38}},"CN":{"2016":{"Học tiếng (공부, 학원, 회화…)":43.81,"Thi HSK":49.68,"Thi TSC":6.51},"2019":{"Học tiếng (공부, 학원, 회화…)":34.63,"Thi HSK":56.26,"Thi TSC":9.11},"L12":{"Học tiếng (공부, 학원, 회화…)":28.16,"Thi HSK":64.48,"Thi TSC":7.36}},"EN":{"2016":{"Học tiếng (공부, 학원, 회화…)":11.46,"Thi TOEIC":69.66,"Thi nói (토익스피킹 + 오픽)":15.79,"Thi IELTS":3.09},"2019":{"Học tiếng (공부, 학원, 회화…)":12.05,"Thi TOEIC":64.29,"Thi nói (토익스피킹 + 오픽)":19.36,"Thi IELTS":4.31},"L12":{"Học tiếng (공부, 학원, 회화…)":10.27,"Thi TOEIC":56.51,"Thi nói (토익스피킹 + 오픽)":29.88,"Thi IELTS":3.34}}},"control":{"TOEIC":{"2016":2.295,"2017":2.049,"2018":1.839,"2019":1.419,"2020":1.577,"2021":1.233,"2022":1.056,"2023":1.059,"2024":1.012,"2025":0.905,"2026":0.732},"날씨":{"2016":21.543,"2017":22.263,"2018":27.519,"2019":33.993,"2020":36.219,"2021":43.174,"2022":44.286,"2023":52.858,"2024":54.542,"2025":55.591,"2026":48.502},"맞춤법 검사기":{"2016":2.513,"2017":3.412,"2018":4.727,"2019":6.369,"2020":9.507,"2021":12.027,"2022":14.05,"2023":15.951,"2024":16.093,"2025":13.251,"2026":10.968},"번역기":{"2016":3.764,"2017":5.943,"2018":8.839,"2019":9.876,"2020":11.574,"2021":11.87,"2022":11.871,"2023":13.957,"2024":11.865,"2025":9.417,"2026":6.768},"JLPT":{"2016":0.225,"2017":0.3,"2018":0.298,"2019":0.249,"2020":0.186,"2021":0.146,"2022":0.134,"2023":0.162,"2024":0.203,"2025":0.214,"2026":0.212}},"kw":{"EX":{"JLPT":["JLPT","일본어능력시험","JLPT 시험일정","JLPT 접수","JLPT 시험","JLPT 일정","JLPT 결과","JLPT 성적","JLPT 성적 확인","JLPT 점수","JLPT 난이도","JLPT 유효기간","JLPT 응시료","JLPT 시험장","JLPT 학원","JLPT 인강","JLPT 모의고사","JLPT 기출문제","JLPT 독학","JLPT 교재"],"TOPIK":["토픽","TOPIK","토픽 시험일정","토픽 접수","토픽 시험","토픽 일정","토픽 결과","토픽 성적","토픽 성적 확인","토픽 점수","토픽 난이도","토픽 유효기간","토픽 응시료","토픽 시험장","토픽 학원","토픽 인강","토픽 모의고사","토픽 기출문제","토픽 독학","토픽 교재"],"HSK":["HSK","신HSK","HSK 시험일정","HSK 접수","HSK 시험","HSK 일정","HSK 결과","HSK 성적","HSK 성적 확인","HSK 점수","HSK 난이도","HSK 유효기간","HSK 응시료","HSK 시험장","HSK 학원","HSK 인강","HSK 모의고사","HSK 기출문제","HSK 독학","HSK 교재"],"TOEIC":["토익","TOEIC","토익 시험일정","토익 접수","토익 시험","토익 일정","토익 결과","토익 성적","토익 성적 확인","토익 점수","토익 난이도","토익 유효기간","토익 응시료","토익 시험장","토익 학원","토익 인강","토익 모의고사","토익 기출문제","토익 독학","토익 교재"],"IELTS":["아이엘츠","IELTS","아이엘츠 시험일정","아이엘츠 접수","아이엘츠 시험","아이엘츠 일정","아이엘츠 결과","아이엘츠 성적","아이엘츠 성적 확인","아이엘츠 점수","아이엘츠 난이도","아이엘츠 유효기간","아이엘츠 응시료","아이엘츠 시험장","아이엘츠 학원","아이엘츠 인강","아이엘츠 모의고사","아이엘츠 기출문제","아이엘츠 독학","아이엘츠 교재"]}}};
+const EX=D.exams, COL={JLPT:"var(--jlpt)",TOPIK:"var(--topik)",HSK:"var(--hsk)",TOEIC:"var(--toeic)",IELTS:"var(--ielts)"};
+const CAT=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)"];
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>Number(x).toLocaleString("vi-VN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=x=>fmt(x,x>=10?0:1)+"%";
+const el=(t,a={},h="")=>{const e=document.createElement(t);for(const k in a)e.setAttribute(k,a[k]);e.innerHTML=h;return e};
+function pills(box,opts,cur,on){box.innerHTML="";opts.forEach(([v,l])=>{const b=el("button",{class:"pill",type:"button","aria-pressed":v===cur},l);b.onclick=()=>{[...box.children].forEach(c=>c.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");on(v)};box.appendChild(b)})}
+function stack(parts){/* parts: [{v,c,l}] */const tot=parts.reduce((s,p)=>s+p.v,0)||1;const s=el("div",{class:"stack"});parts.forEach(p=>{const w=100*p.v/tot;const sp=el("span",{title:(p.l||"")+": "+pct(w)},w>=7?pct(w):"");sp.style.width=w+"%";sp.style.background=p.c;sp.style.color="#fff";if(p.dark)sp.style.color="#111";s.appendChild(sp)});return s}
+function srow(lbl,parts,cls=""){const r=el("div",{class:"srow "+cls});r.appendChild(el("div",{class:"lbl"},lbl));r.appendChild(stack(parts));return r}
+
+/* ---------- stats & findings ---------- */
+const sh=D.share, g=D.growth;
+const st=[
+ [pct(sh.L12.TOEIC),"tỷ trọng TOEIC trong năm kỳ thi (12 tháng gần nhất). Lượt tìm TOEIC chỉ còn "+Math.round(g.TOEIC.l12_2019*100)+"% mức năm 2019"],
+ [pct(sh["2016"].JLPT)+" → "+pct(sh.L12.JLPT),"tỷ trọng JLPT, 2016 so với 12 tháng gần nhất. Kỳ thi duy nhất tăng tỷ trọng đều qua các năm"],
+ [pct(D.age5["13–18"].L12.JLPT),"lượt tìm kỳ thi của nhóm 13–18 tuổi dành cho JLPT, gần gấp đôi mức chung"],
+ ["−"+Math.round((1-g.HSK.l12_2019)*100)+"%","lượt tìm HSK 12 tháng gần nhất so với năm 2019. IELTS −"+Math.round((1-g.IELTS.l12_2019)*100)+"%"]];
+st.forEach(([v,l])=>{const d=el("div",{class:"stat"});d.append(el("div",{class:"v"},v),el("div",{class:"l"},l));$("stats").appendChild(d)});
+
+const a=D.age5, i=D.intent, alt=D.alt;
+const F=[
+ ["TOEIC","TOEIC",`<b>TOEIC vẫn áp đảo nhưng đang co lại nhanh.</b> TOEIC chiếm ${pct(sh.L12.TOEIC)} lượt tìm năm kỳ thi, giảm từ ${pct(sh["2016"].TOEIC)} năm 2016. Lượt tìm 12 tháng gần nhất chỉ bằng ${Math.round(g.TOEIC.l12_2019*100)}% năm 2019 và ${Math.round(g.TOEIC.l12_2016*100)}% năm 2016, trong khi lượng tìm chung trên Naver tăng. Người Hàn đang chuyển sang thi nói: TOEIC Speaking và OPIc từ ${pct(alt.EN1["2016"]["TOEIC Speaking"]+alt.EN1["2016"]["OPIc"])} lên ${pct(alt.EN1.L12["TOEIC Speaking"]+alt.EN1.L12["OPIc"])} trong nhóm kỳ thi tiếng Anh.`],
+ ["JLPT","JLPT",`<b>JLPT là kỳ thi lớn thứ hai và là kỳ thi duy nhất tăng tỷ trọng.</b> Từ ${pct(sh["2016"].JLPT)} (2016) lên ${pct(sh["2019"].JLPT)} (2019) và ${pct(sh.L12.JLPT)} hiện nay. Nếu bỏ TOEIC, JLPT chiếm ${pct(D.share4.L12.JLPT)}. Lượt tìm chạm đáy năm 2022 rồi tăng ${Math.round((D.yavg5.JLPT[2025]/D.yavg5.JLPT[2022]-1)*100)}% tới năm 2025, nhưng vẫn thấp hơn đỉnh 2017–2018. JPT, kỳ thi tiếng Nhật nội địa của Hàn, giảm từ ${pct(alt.JP["2016"].JPT)} xuống ${pct(alt.JP.L12.JPT)} trong nhóm kỳ thi tiếng Nhật.`],
+ ["Tuổi","JLPT",`<b>Tuổi teen là tệp JLPT, tuổi 19–29 là tệp TOEIC.</b> Nhóm 13–18 tuổi dành ${pct(a["13–18"].L12.JLPT)} lượt tìm kỳ thi cho JLPT (năm 2019 là ${pct(a["13–18"]["2019"].JLPT)}). Nhóm 19–24 và 25–29 dành ${pct(a["19–24"].L12.TOEIC)} và ${pct(a["25–29"].L12.TOEIC)} cho TOEIC, mùa xin việc. Từ 35 tuổi trở lên, TOEIC giảm còn khoảng 51–61%, nhường chỗ cho JLPT, IELTS và TOPIK.`],
+ ["Trình độ","JLPT",`<b>Người tìm JLPT đang dịch về cấp nhập môn.</b> N5 tăng từ ${pct(D.lv.JLPT["2019"].N5)} (2019) lên ${pct(D.lv.JLPT.L12.N5)} lượt tìm theo cấp; N1 cộng N2 giảm từ ${pct(D.lv.JLPT["2019"].N1+D.lv.JLPT["2019"].N2)} xuống ${pct(D.lv.JLPT.L12.N1+D.lv.JLPT.L12.N2)}. N3 vẫn lớn nhất (${pct(D.lv.JLPT.L12.N3)}). HSK cũng vậy: HSK 1 từ ${pct(D.lv.HSK["2016"]["HSK 1"])} lên ${pct(D.lv.HSK.L12["HSK 1"])}.`],
+ ["HSK","HSK",`<b>HSK giảm một nửa so với 2019 và nghiêng về nữ.</b> Lượt tìm 12 tháng gần nhất bằng ${Math.round(g.HSK.l12_2019*100)}% năm 2019. HSK chiếm ${pct(D.gender5.f.L12.HSK)} lượt tìm kỳ thi của nữ, so với ${pct(D.gender5.m.L12.HSK)} của nam. Truy vấn về HSK 3.0 và cải cách HSK đã bằng ${pct(D.hsk_extra.L12["HSK 3.0 / cải cách"])} tổng truy vấn HSK 1–6; HSKK (thi nói) bằng ${pct(D.hsk_extra.L12["HSKK (nói)"])}, gần gấp ba năm 2016.`],
+ ["IELTS","IELTS",`<b>IELTS nhỏ, đang giảm, nhưng người tìm sẵn sàng trả tiền học nhất.</b> IELTS chỉ ${pct(sh.L12.IELTS)} và giảm ${Math.round((1-g.IELTS.l12_2019)*100)}% so với 2019. Nhóm 35–54 tuổi tìm IELTS nhiều gấp 1,5–1,8 lần mức chung. Truy vấn về trung tâm và khoá học online (<span class="ko">학원</span>, <span class="ko">인강</span>) chiếm ${pct(i.IELTS.L12["Học có phí (학원, 인강)"])} ý định tìm IELTS, so với ${pct(i.TOEIC.L12["Học có phí (학원, 인강)"])} của TOEIC và ${pct(i.JLPT.L12["Học có phí (학원, 인강)"])} của JLPT.`],
+ ["TOPIK","TOPIK",`<b>Trên Naver, TOPIK là chuyện của người làm nghề và người nhập cư.</b> TOPIK chỉ ${pct(sh.L12.TOPIK)}, nhưng là kỳ thi duy nhất cao hơn năm 2019 (+${Math.round((g.TOPIK.l12_2019-1)*100)}%). Người tìm nghiêng về 35 tuổi trở lên và máy tính (${pct(D.device5.pc.L12.TOPIK)} trên PC so với ${pct(D.device5.mo.L12.TOPIK)} trên điện thoại). TOPIK được tìm ngang với chương trình hội nhập KIIP (<span class="ko">사회통합프로그램</span>) và chứng chỉ giáo viên tiếng Hàn. EPS-TOPIK gần như không xuất hiện.`],
+ ["Ý định","TOEIC",`<b>Người Hàn tìm kỳ thi để làm thủ tục, không để học.</b> Lịch thi và đăng ký chiếm ${pct(i.JLPT.L12["Lịch thi & đăng ký"])} truy vấn đuôi của JLPT, ${pct(i.TOEIC.L12["Lịch thi & đăng ký"])} của TOEIC. Nhóm tài liệu và tự học giảm 37–81% so với 2019 ở cả năm kỳ thi (TOEIC từ ${pct(i.TOEIC["2019"]["Tài liệu & tự học"])} xuống ${pct(i.TOEIC.L12["Tài liệu & tự học"])}). Truy vấn “kỳ thi + app” gần bằng 0. Nhu cầu ôn luyện đã rời khỏi ô tìm kiếm Naver.`]];
+F.forEach(([t,ex,txt])=>{const d=el("div",{class:"finding"});d.append(el("div",{class:"tag"},`<i style="background:${COL[ex]}"></i>${t}`),el("p",{},txt));$("findings").appendChild(d)});
+
+/* ---------- line chart ---------- */
+function lineChart(box,months,series,colors,opts={}){
+  box.innerHTML="";const W=1000,H=opts.h||320,P={l:44,r:14,t:12,b:28};
+  const keys=Object.keys(series);const max=Math.max(...keys.flatMap(k=>series[k]));
+  const nice=[1,2,2.5,5,10];let step=1;{const raw=max/5,p=Math.pow(10,Math.floor(Math.log10(raw)));step=nice.map(n=>n*p).find(s=>s>=raw)}
+  const ymax=Math.ceil(max/step)*step;const x=i=>P.l+(W-P.l-P.r)*i/(months.length-1),y=v=>H-P.b-(H-P.t-P.b)*v/ymax;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label||""}">`;
+  for(let v=0;v<=ymax+1e-9;v+=step){s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">${fmt(v,step<1?1:0)}</text>`}
+  months.forEach((m,i)=>{if(m.endsWith("-01")){s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--line)" stroke-dasharray="2 3"/><text x="${x(i)+3}" y="${H-P.b+16}" font-size="11" fill="var(--muted)" font-family="var(--mono)">${m.slice(0,4)}</text>`}});
+  keys.forEach(k=>{s+=`<path d="${series[k].map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)).join("")}" fill="none" stroke="${colors[k]}" stroke-width="1.8" stroke-linejoin="round"/>`});
+  s+=`<line id="${box.id}-hl" x1="0" x2="0" y1="${P.t}" y2="${H-P.b}" stroke="var(--muted)" visibility="hidden"/><rect x="${P.l}" y="${P.t}" width="${W-P.l-P.r}" height="${H-P.t-P.b}" fill="transparent" style="cursor:crosshair"/></svg>`;
+  box.innerHTML=s;const tip=el("div",{class:"tip",hidden:""});box.appendChild(tip);
+  const svg=box.querySelector("svg"),hl=svg.querySelector("line[id]");
+  function mv(ev){const r=svg.getBoundingClientRect();const cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*W/r.width;let i=Math.round((cx-P.l)/(W-P.l-P.r)*(months.length-1));i=Math.max(0,Math.min(months.length-1,i));
+    hl.setAttribute("x1",x(i));hl.setAttribute("x2",x(i));hl.setAttribute("visibility","visible");
+    tip.innerHTML=`<b>${months[i]}</b>`+keys.slice().sort((p,q)=>series[q][i]-series[p][i]).map(k=>`<i style="background:${colors[k]}"></i>${k} ${fmt(series[k][i],2)}`).join("<br>");
+    tip.hidden=false;const px=x(i)*r.width/W;tip.style.top="8px";tip.style.left=(px>r.width/2?px-tip.offsetWidth-12:px+12)+"px"}
+  svg.addEventListener("mousemove",mv);svg.addEventListener("touchstart",mv,{passive:true});svg.addEventListener("touchmove",mv,{passive:true});
+  svg.addEventListener("mouseleave",()=>{tip.hidden=true;hl.setAttribute("visibility","hidden")});
+}
+function legend(box,items){box.innerHTML=items.map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}
+function renderTrend(mode){
+  const ser=mode==="5"?D.s5:D.s4;const ks=Object.keys(ser);
+  legend($("trendLegend"),ks.map(k=>[k,COL[k]]));
+  lineChart($("trendPlot"),D.months,ser,COL,{label:"Lượt tìm tương đối theo tháng"});
+  $("trendNote").textContent=mode==="5"?"Thang chung của năm kỳ thi: 100 là tháng TOEIC cao nhất (3/2016).":"Thang chung của bốn kỳ thi khi bỏ TOEIC: 100 là tháng JLPT cao nhất (1/2019). Đỉnh của JLPT rơi vào tháng 1, tháng 4, tháng 8–9.";
+}
+pills($("trendPills"),[["5","Cả 5 kỳ thi"],["4","Bỏ TOEIC"]],"5",renderTrend);renderTrend("5");
+
+function renderYsh(mode){const box=$("yshare");box.innerHTML="";const src=mode==="5"?D.yshare5:D.yshare4;
+  Object.keys(src).forEach(y=>box.appendChild(srow(y==="2026"?"2026 (T1–9)":y,Object.keys(src[y]).map(k=>({v:src[y][k],c:COL[k],l:k})))));}
+pills($("yshPills"),[["5","Cả 5 kỳ thi"],["4","Bỏ TOEIC"]],"5",renderYsh);renderYsh("5");
+
+/* ---------- season ---------- */
+(function(){const t=$("seasonTbl");let h="<thead><tr><th style='text-align:left'>Kỳ thi</th>"+[...Array(12)].map((_,i)=>`<th>T${i+1}</th>`).join("")+"</tr></thead><tbody>";
+ EX.forEach(k=>{const s=D.season[k];h+=`<tr><td class="gname"><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${COL[k]}"></i>${k}</td>`;
+  for(let m=1;m<=12;m++){const v=s[m];const a=Math.max(0,Math.min(1,(v-60)/110));const strong=v>=125;h+=`<td class="c" style="background:rgba(var(--heat),${(a*.55).toFixed(2)});${a>.6?"color:var(--bg);":""}${strong?"font-weight:700":""}">${v}</td>`}
+  h+="</tr>"});t.innerHTML=h+"</tbody>"})();
+
+/* ---------- age ---------- */
+let ageMode="5",agePer="L12";
+function renderAge(){const src=ageMode==="5"?D.age5:D.age4;const ks=ageMode==="5"?EX:EX.filter(k=>k!=="TOEIC");
+  const base=ageMode==="5"?D.share.L12:D.share4.L12;const t=$("ageTbl");
+  let h="<thead><tr><th style='text-align:left'>Nhóm tuổi</th>"+ks.map(k=>`<th>${k}</th>`).join("")+"</tr></thead><tbody>";
+  D.ages.forEach(ag=>{const s=src[ag][agePer];h+=`<tr><td class="gname">${ag}</td>`;ks.forEach(k=>{const r=s[k]/(agePer==="L12"?base[k]:(ageMode==="5"?D.share["2019"][k]:D.share4["2019"][k]));const a=Math.max(0,Math.min(1,(r-.4)/2.0));
+   h+=`<td class="c" title="${ag} · ${k}: ${pct(s[k])}, hệ số ×${fmt(r,2)}" style="background:color-mix(in srgb, ${COL[k]} ${Math.round(a*85)}%, transparent);${a>.55?"color:#fff;":""}">${pct(s[k])}<br><span style="font-size:.62rem;opacity:.85">×${fmt(r,1)}</span></td>`});h+="</tr>"});
+  t.innerHTML=h+"</tbody>"}
+const ap=el("div",{class:"controls"}),bp=el("div",{class:"controls"});$("agePills").append(ap,bp);
+pills(ap,[["5","Cả 5 kỳ thi"],["4","Bỏ TOEIC"]],"5",v=>{ageMode=v;renderAge()});
+pills(bp,[["L12","12 tháng gần nhất"],["2019","Năm 2019"]],"L12",v=>{agePer=v;renderAge()});renderAge();
+
+(function(){const G=$("genderRows"),Dv=$("deviceRows");
+ const mk=(o,ks)=>ks.map(k=>({v:o[k],c:COL[k],l:k}));
+ G.append(srow("Nữ · 5 kỳ",mk(D.gender5.f.L12,EX)),srow("Nam · 5 kỳ",mk(D.gender5.m.L12,EX)));
+ const k4=EX.filter(k=>k!=="TOEIC");G.append(srow("Nữ · bỏ TOEIC",mk(D.gender4.f.L12,k4),"gap"),srow("Nam · bỏ TOEIC",mk(D.gender4.m.L12,k4)));
+ Dv.append(srow("Điện thoại",mk(D.device5.mo.L12,EX)),srow("Máy tính",mk(D.device5.pc.L12,EX)));
+ const lg=el("div",{class:"legend"});legend(lg,EX.map(k=>[k,COL[k]]));Dv.parentNode.insertBefore(lg,Dv);
+})();
+
+/* ---------- levels ---------- */
+const LVN={JLPT:"N3 vẫn là cấp được tìm nhiều nhất. N5 tăng mạnh nhất từ 2019. Thực tế thí sinh JLPT tại Hàn năm 2025 tập trung ở N3 (30,0%), N2 (26,8%) và N1 (23,6%), nên lượt tìm đang nghiêng về người mới nhiều hơn tệp thí sinh hiện tại.",
+ TOPIK:"Lượt tìm theo cấp TOPIK trên Naver rất nhỏ. 5–6급 lớn nhất, phù hợp với người tìm là giáo viên và người cần TOPIK cao cho hồ sơ học tập, việc làm. EPS-TOPIK (lao động) gần như không có trên Naver.",
+ HSK:"HSK 1–6, ghép hai lần so sánh qua HSK 5. HSK 4 và HSK 5 vẫn lớn nhất. HSK 1 tăng gấp bốn từ 2016. Ngoài sáu cấp, truy vấn HSK 3.0 và cải cách HSK bằng "+pct(D.hsk_extra.L12["HSK 3.0 / cải cách"])+" tổng HSK 1–6, HSK 7–9 bằng "+pct(D.hsk_extra.L12["HSK 7–9"])+".",
+ TOEIC:"Mốc điểm TOEIC (ví dụ 토익 700, 토익 800점). Nhóm 900+ phần lớn là truy vấn 토익 만점 (990 điểm). Bỏ nhóm này, 650–750 là mốc được tìm nhiều nhất.",
+ IELTS:"Band 6,5 và 7,0 tăng; 7,5 trở lên tăng từ 4% lên 9%. Nhóm dưới 6,0 giảm. Người tìm IELTS ở Hàn nhắm band cao, đúng với hồ sơ du học sau đại học và định cư."};
+function renderLv(k){const o=D.lv[k];const box=$("lvBars");box.innerHTML="";$("lvKey").style.background=COL[k];
+ const lvls=Object.keys(o.L12);const mx=Math.max(...lvls.flatMap(l=>["2016","2019","L12"].map(p=>o[p][l]||0)));
+ lvls.forEach(l=>{const r=el("div",{class:"brow"});r.appendChild(el("div",{class:"lbl"},l));const t=el("div",{class:"btrio"});
+  [["2016",.3],["2019",.6],["L12",1]].forEach(([p,op])=>{const v=o[p][l]||0;const b=el("div",{class:"bline"},`<i style="width:${(100*v/mx).toFixed(1)}%;background:${p==="L12"?COL[k]:"var(--muted)"};opacity:${p==="L12"?1:op}"></i><span class="n">${pct(v)}</span>`);t.appendChild(b)});
+  r.appendChild(t);box.appendChild(r)});
+ $("lvNote").textContent=LVN[k]}
+pills($("lvPills"),EX.map(k=>[k,k]),"JLPT",renderLv);renderLv("JLPT");
+
+/* ---------- intent ---------- */
+(function(){const cats=Object.keys(D.intent.JLPT.L12);legend($("intentLegend"),cats.map((c,i)=>[c,CAT[i]]));
+ EX.forEach(k=>{["2019","L12"].forEach((p,j)=>{$("intentRows").appendChild(srow((j?"":k+" · ")+(p==="L12"?"12 tháng":"2019"),cats.map((c,i)=>({v:D.intent[k][p][c],c:CAT[i],l:c,dark:i===2})),j?"":"gap"))})})})();
+
+/* ---------- alt ---------- */
+const ALTN={JP:"JPT là kỳ thi tiếng Nhật do Hàn Quốc tổ chức, phổ biến trong tuyển dụng. Tỷ trọng JPT giảm đều, JLPT tăng. EJU là kỳ thi du học Nhật.",
+ CN:"TSC là kỳ thi nói tiếng Trung phổ biến trong doanh nghiệp Hàn. HSK giữ khoảng 80% nhóm này suốt 11 năm; thi nói (TSC + HSKK) khoảng 13%.",
+ EN1:"TOEIC Speaking và OPIc là hai kỳ thi nói doanh nghiệp Hàn dùng khi tuyển dụng và xét thăng tiến. Tỷ trọng của hai kỳ thi này gần gấp đôi từ 2016, TOEIC giảm tương ứng.",
+ EN2:"Các kỳ thi tiếng Anh nhỏ hơn. G-TELP tăng mạnh, nhiều khả năng vì được chấp nhận trong thi công chức và một số ngạch tuyển dụng; TEPS giảm mạnh.",
+ KR:"Ở Hàn, TOPIK nằm cạnh chương trình hội nhập KIIP (사회통합프로그램, cần cho visa định cư và nhập quốc tịch) và chứng chỉ giáo viên tiếng Hàn. KIIP tăng từ 8% (2016) lên khoảng 28–34%."};
+const ALTL={JP:"Tiếng Nhật",CN:"Tiếng Trung",EN1:"Tiếng Anh (lớn)",EN2:"Tiếng Anh (nhỏ)",KR:"Tiếng Hàn"};
+const MAINC={JP:"JLPT",CN:"HSK",EN1:"TOEIC",EN2:"IELTS",KR:"TOPIK"};
+function renderAlt(f){const o=D.alt[f];const ks=Object.keys(o.L12);const cmap={};let ci=0;
+ ks.forEach(k=>{cmap[k]=COL[k]||(k==="TOEFL"?"var(--c1)":CAT[[2,3,1,4,5][ci++%5]])});
+ legend($("altLegend"),ks.map(k=>[k,cmap[k]]));const box=$("altRows");box.innerHTML="";
+ Object.keys(o.y).forEach(y=>box.appendChild(srow(y==="2026"?"2026 (T1–9)":y,ks.map(k=>({v:o.y[y][k],c:cmap[k],l:k,dark:cmap[k]==="var(--c3)"||cmap[k]==="var(--c2)"})))));
+ $("altNote").textContent=ALTN[f]}
+pills($("altPills"),Object.keys(ALTL).map(k=>[k,ALTL[k]]),"JP",renderAlt);renderAlt("JP");
+
+/* ---------- lang ---------- */
+(function(){const L={JP:["Tiếng Nhật",["var(--c5)","var(--jlpt)","var(--c1)"]],CN:["Tiếng Trung",["var(--c5)","var(--hsk)","var(--c3)"]],EN:["Tiếng Anh",["var(--c5)","var(--toeic)","var(--c4)","var(--ielts)"]]};
+ const items=[["Học tiếng","var(--c5)"],["JLPT","var(--jlpt)"],["JPT","var(--c1)"],["HSK","var(--hsk)"],["TSC","var(--c3)"],["TOEIC","var(--toeic)"],["Thi nói (TOEIC Speaking + OPIc)","var(--c4)"],["IELTS","var(--ielts)"]];legend($("langLegend"),items);
+ Object.keys(L).forEach((k,j)=>{const ks=Object.keys(D.lang[k].L12);["2016","2019","L12"].forEach((p,q)=>$("langRows").appendChild(srow((q?"":L[k][0]+" · ")+(p==="L12"?"12 tháng":p),ks.map((c,i)=>({v:D.lang[k][p][c],c:L[k][1][i],l:c,dark:L[k][1][i]==="var(--c3)"})),q||!j?"":"gap")))})})();
+
+/* ---------- GT table ---------- */
+(function(){const gt={JLPT:26,TOPIK:39,HSK:8,IELTS:27};const nv=D.share4.L12;
+ let h="<thead><tr><th>Kỳ thi</th><th class='r'>Google Trends (KR)</th><th class='r'>Naver</th><th class='r'>Chênh</th></tr></thead><tbody>";
+ ["JLPT","TOPIK","HSK","IELTS"].forEach(k=>{h+=`<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${COL[k]}"></i>${k}</td><td class="n">${gt[k]}%</td><td class="n">${pct(nv[k])}</td><td class="n">${nv[k]-gt[k]>0?"+":"−"}${fmt(Math.abs(nv[k]-gt[k]),0)} điểm</td></tr>`});
+ $("gtTbl").innerHTML=h+"</tbody>"})();
+
+/* ---------- recs ---------- */
+const R=[
+ ["JLPT nên dẫn GTM Hàn Quốc","Trong bốn kỳ thi Migii đang làm hoặc sắp làm (bỏ TOEIC), JLPT chiếm hơn một nửa quan tâm của người Hàn và là kỳ thi duy nhất tăng tỷ trọng. Bảng chân dung người dùng trong chiến lược ghi người Hàn tại Hàn cần TOEIC, IELTS, TOEFL; JLPT chỉ xuất hiện ở cột “cư trú tại Nhật”. Dữ liệu Naver cho thấy nên bổ sung JLPT cho người Hàn tại Hàn và xếp JLPT là sản phẩm mở đầu cho kênh Affiliate/Partner.",[["JLPT "+pct(D.share4.L12.JLPT)+" (bỏ TOEIC)"],["tỷ trọng ×"+fmt(sh.L12.JLPT/sh["2016"].JLPT,1)+" từ 2016"],["Lệch bảng chân dung chiến lược",1]]],
+ ["Lịch chiến dịch theo nhịp thủ tục","JLPT cao điểm tháng 4 và tháng 9 (đăng ký), tháng 8 và tháng 1 (kết quả). Đợt đăng ký là lúc thu hút người mới; đợt kết quả là lúc bán gói cho cấp tiếp theo. TOEIC, IELTS, HSK cùng cao điểm tháng 1 (kỳ nghỉ đông, mùa tuyển dụng).",[["JLPT T4 "+D.season.JLPT[4]],["T9 "+D.season.JLPT[9]],["T8 "+D.season.JLPT[8]],["T1 "+D.season.JLPT[1]]]],
+ ["Tệp teen và người mới N5–N4","Nhóm 13–18 tuổi dành "+pct(D.age5["13–18"].L12.JLPT)+" lượt tìm kỳ thi cho JLPT, và N5 đã chiếm "+pct(D.lv.JLPT.L12.N5)+" lượt tìm theo cấp. Đối tác nên gồm kênh học tiếng Nhật cho học sinh, sinh viên. Kế hoạch Học+Luyện JLPT 2027 đi theo hướng N3 sang N2, khớp với tệp thí sinh Hàn hiện tại (N3–N1). Phần N5–N4 là phễu đầu vào cần nội dung riêng.",[["13–18: JLPT "+pct(D.age5["13–18"].L12.JLPT)],["N5 "+pct(D.lv.JLPT["2019"].N5)+" → "+pct(D.lv.JLPT.L12.N5)]]],
+ ["TOEIC tại Hàn: thị trường co lại, nhu cầu chuyển sang thi nói","Chiến lược đưa TOEIC từ duy trì lên sản phẩm tăng trưởng (Trục 2). Ở Hàn, lượt tìm TOEIC chỉ còn "+Math.round(g.TOEIC.l12_2019*100)+"% năm 2019, trong khi TOEIC Speaking và OPIc tăng tỷ trọng. Nếu đưa Migii TOEIC vào Hàn, điểm vào hợp lý hơn là luyện nói, và đây là thị trường đã có nhiều đơn vị lớn bản địa. Không nên coi Hàn Quốc là thị trường tăng trưởng cho TOEIC đọc-nghe.",[["TOEIC −"+Math.round((1-g.TOEIC.l12_2019)*100)+"% vs 2019",1],["Thi nói "+pct(alt.EN1.L12["TOEIC Speaking"]+alt.EN1.L12["OPIc"])]]],
+ ["IELTS: không ưu tiên cho GTM Hàn","IELTS chiếm "+pct(sh.L12.IELTS)+" và giảm "+Math.round((1-g.IELTS.l12_2019)*100)+"% so với 2019. Người tìm 35–54 tuổi và có ý định học có phí cao nhất ("+pct(i.IELTS.L12["Học có phí (학원, 인강)"])+"). Phù hợp hơn với hợp tác trung tâm (B2B) hơn là quảng cáo app. Kế hoạch IELTS MVP Q4/2026 nhắm Việt Nam và Indonesia không bị ảnh hưởng.",[["IELTS "+pct(sh.L12.IELTS)],["학원/인강 "+pct(i.IELTS.L12["Học có phí (학원, 인강)"])]]],
+ ["TOPIK tại Hàn: tìm người dùng trên Google, không trên Naver","Người dùng Migii TOPIK tại Hàn chủ yếu là người nước ngoài, nhóm Naver đo không tới. Google Trends cho thấy TOPIK chiếm 39% tại Hàn, Naver chỉ 12%. Ngân sách TOPIK cho thị trường Hàn nên đi qua Google, Meta và cộng đồng theo ngôn ngữ mẹ đẻ. KIIP (hội nhập, định cư) được tìm gần ngang TOPIK, có thể làm nội dung kèm cho người muốn ở lại Hàn lâu dài.",[["Google 39% · Naver "+pct(D.share4.L12.TOPIK)],["KIIP "+pct(alt.KR.L12["KIIP (사회통합프로그램)"])+" nhóm tiếng Hàn"]]],
+ ["Tìm kiếm Naver là kênh thủ tục, không phải kênh tìm app","Truy vấn “kỳ thi + app” gần bằng 0, và truy vấn tài liệu, tự học giảm mạnh từ 2019. Từ khoá có lượng tìm trên Naver là lịch thi, đăng ký, kết quả. Hướng hợp lý: đặt nội dung đối tác (blog, cafe) quanh các từ khoá này, còn lượt cài app đến từ store (Apple Search Ads, Google Play) và kênh video.",[["Lịch & đăng ký "+pct(i.JLPT.L12["Lịch thi & đăng ký"])+" (JLPT)"],["“+ app” ≈ 0",1]]],
+ ["HSK tại Hàn: ưu tiên thấp, trừ HSK 3.0","HSK giảm một nửa so với 2019 và nghiêng về nữ. Điểm sáng duy nhất là truy vấn về HSK 3.0 và cải cách. Khi HSK 3.0 Prep Hub có bản tiếng Hàn, có thể thử nghiệm nhỏ với nhóm này; không cần đưa HSK vào GTM Hàn 2026.",[["HSK −"+Math.round((1-g.HSK.l12_2019)*100)+"% vs 2019",1],["HSK 3.0 "+pct(D.hsk_extra.L12["HSK 3.0 / cải cách"])]]]];
+R.forEach(([h,p,c])=>{const d=el("div",{class:"rec"});const l=el("div");l.append(el("h3",{},h),el("p",{class:"note"},p));const k=el("div",{class:"kw"});c.forEach(([t,al])=>k.appendChild(el("span",{class:"chip"+(al?" alert":"")},t)));d.append(l,k);$("recs").appendChild(d)});
+
+/* ---------- caveat numbers & keyword list ---------- */
+const C=D.control;$("ctlW").textContent=fmt(C["날씨"][2016],1)+" (2016) lên "+fmt(C["날씨"][2025],1)+" (2025)";$("ctlS").textContent=fmt(C["맞춤법 검사기"][2016],1)+" lên "+fmt(C["맞춤법 검사기"][2025],1);
+Object.entries(D.kw.EX).forEach(([k,v])=>$("kwlist").appendChild(el("div",{},`<b style="color:${COL[k]}">${k}</b> · <span class="ko">${v.join(", ")}</span>`)));
+</script>

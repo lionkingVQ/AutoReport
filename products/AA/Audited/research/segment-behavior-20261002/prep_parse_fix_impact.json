@@ -1,0 +1,49 @@
+{
+ "bug": "pd.to_datetime(errors='coerce') trên pandas 3.0.2 suy một định dạng; mốc không có phần lẻ giây thành NaT",
+ "measured_2026-10-02": {
+  "km_accounts": {
+   "rows_in_prep": 67284,
+   "rows_true": 67329,
+   "missing": 45,
+   "first_purchase_at_parsed": "120/1074 (iOS gần như mất hết)",
+   "used_by_M6": "không — M6 dựng lại sự kiện từ buyers_p2.first_ts (đã kiểm)"
+  },
+  "buyers_p2": {
+   "account_created_at_nat": 1,
+   "gem_before_change": 0,
+   "p2_membership_change": 0
+  },
+  "webhook": {
+   "events_lost": 2,
+   "types": [
+    "DID_RENEW weekly 16/09",
+    "REFUND monthly 20/09"
+   ],
+   "belongs_to_P2": false
+  },
+  "actions_db": {
+   "rows_lost": 169,
+   "of": 210716,
+   "started": 137,
+   "completed": 32
+  },
+  "gifts": {
+   "rows_lost": 44,
+   "of": 50663
+  },
+  "voice": {
+   "feedback_lost": 1,
+   "survey_lost": 1
+  }
+ },
+ "also_found": [
+  "purchase.purchase_date có 3 dòng iOS = 1970-01-01 (3 user); thứ tự 'đơn đầu' theo purchase_date lệch thứ tự theo created_at ở 3 user, 2 trong cửa sổ P2",
+  "aa_purchase_moment_paths.sql đếm video_events = paywall_video_playtime trong [lượt chốt, mua] → 0 ở 814 đơn; sự kiện có thật trước lúc mua là paywall_video_continue_click"
+ ],
+ "patched": [
+  "tools/prep.py (format='mixed', chưa chạy lại)",
+  "scripts/sql/aa_admindb_accounts_userlevel.sql",
+  "scripts/sql/aa_admindb_buyers_userlevel.sql",
+  "scripts/sql/aa_purchase_moment_paths.sql"
+ ]
+}
