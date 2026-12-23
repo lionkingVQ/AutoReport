@@ -1,0 +1,78 @@
+/* Artasy · hệ thiết kế chung cho ảnh header + search result (iOS 27).
+   Màu/phông lấy từ product-info/brand-tokens.json + brand-guideline.md; phong cách bám bộ screenshot 2.2.0
+   (nền tím đậm có vệt cọ, tiêu đề Petrona + từ nhấn nghiêng pastel gạch chân tay, thẻ tranh dán băng keo). */
+
+@font-face { font-family: "Petrona"; src: url("../../../../product-info/brand-assets/fonts/petrona/Petrona%5Bwght%5D.ttf") format("truetype"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Manrope"; src: url("../../../../product-info/brand-assets/fonts/manrope/Manrope%5Bwght%5D.ttf") format("truetype"); font-weight: 200 800; font-style: normal; }
+
+:root {
+  /* nền tím — lấy mẫu từ screenshot 2.2.0 (#4E2F91 · #56339C · #351D7B) */
+  --v900: #2B1668;
+  --v800: #351D7B;
+  --v700: #4E2F91;
+  --v600: #5B359F;
+  --v500: #7141C4;
+  --primary: #AE61E5;        /* Color/Primary */
+  --lav: #C0B2E3;            /* mảnh lavender của bánh xe màu */
+  --paper: #F2EFF3;          /* Background/Coloring Free Mode */
+  --ink: #3E3B47;            /* Content/primary */
+  --peach: #F6B49A;
+  --pink: #F084A4;           /* mảnh hồng mặc định của bánh xe */
+  --coral: #F59F84;
+  --yellow: #FFD98A;
+  --teal: #62D6C4;
+  --wheel-1: #B88D6D; --wheel-2: #9EC582; --wheel-3: #F3A8AD; --wheel-4: #FFE5E4; --wheel-5: #F084A4;
+  --wheel-6: #667057; --wheel-7: #F59F84; --wheel-8: #914D4E; --wheel-9: #C0B2E3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--v700); }
+body { position: relative; overflow: hidden; font-family: "Manrope", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+
+.canvas { position: absolute; inset: 0; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(120% 90% at 78% 8%, #6A3FB8 0%, rgba(106,63,184,0) 55%),
+    radial-gradient(90% 80% at 6% 96%, #3B2088 0%, rgba(59,32,136,0) 60%),
+    linear-gradient(128deg, #3A2089 0%, #5731A0 46%, #4B2A93 100%); }
+
+/* hạt giấy + vân loang */
+.grain { position: absolute; inset: 0; z-index: 1; mix-blend-mode: soft-light; opacity: .55; pointer-events: none; }
+.vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: radial-gradient(130% 120% at 50% 45%, rgba(0,0,0,0) 55%, rgba(24,10,64,.38) 100%); }
+
+/* vệt cọ nền */
+.strokes { position: absolute; inset: 0; z-index: 0; }
+
+/* chữ */
+.headline { font-family: "Petrona", Georgia, serif; font-weight: 700; letter-spacing: -.012em; line-height: 1.0;
+  color: #fff; text-shadow: 0 6px 0 rgba(36,14,92,.22), 0 22px 60px rgba(30,10,80,.35); }
+.headline em { font-style: italic; font-weight: 700; padding: 0 .04em; position: relative; display: inline-block;
+  background: linear-gradient(95deg, #FFC9A8 0%, #F7B4D6 50%, #E3D2F7 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: none; filter: drop-shadow(0 6px 0 rgba(36,14,92,.22)) drop-shadow(0 22px 40px rgba(30,10,80,.3)); }
+.headline em::after { content: ""; position: absolute; left: .02em; right: .02em; bottom: -.07em; height: .11em; border-radius: 99px;
+  background: linear-gradient(95deg, #FFC9A8, #F7B4D6 55%, #E3D2F7);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'><path d='M4 12 C60 2 120 18 180 8 S270 6 296 11' fill='none' stroke='black' stroke-width='8' stroke-linecap='round'/></svg>") center/100% 100% no-repeat;
+          mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 20' preserveAspectRatio='none'><path d='M4 12 C60 2 120 18 180 8 S270 6 296 11' fill='none' stroke='black' stroke-width='8' stroke-linecap='round'/></svg>") center/100% 100% no-repeat; }
+.sub { font-family: "Manrope", sans-serif; font-weight: 600; color: rgba(255,255,255,.94); letter-spacing: .002em;
+  text-shadow: 0 3px 24px rgba(30,10,80,.45); }
+
+/* thẻ tranh dán băng keo */
+.card { position: absolute; background: #fff; border-radius: var(--r, 44px); padding: var(--pad, 22px);
+  box-shadow: 0 2px 0 rgba(255,255,255,.9) inset, 0 30px 70px rgba(26,8,74,.42), 0 8px 18px rgba(26,8,74,.25); }
+.card > .art { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: calc(var(--r, 44px) - var(--pad, 22px) + 4px); background: #fff; }
+.card .tape { position: absolute; width: 36%; height: 11%; top: -5.2%; left: 32%; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(255,255,255,.94), rgba(244,240,252,.9));
+  box-shadow: 0 6px 14px rgba(26,8,74,.18); transform: rotate(var(--tape-rot, -3deg)); }
+.card .tape.t-green { background: linear-gradient(180deg, #C4DDA8, #A8CC8A); }
+.card .tape.t-peach { background: linear-gradient(180deg, #F9C9AE, #F2AC8C); }
+.card .tape.t-blue  { background: linear-gradient(180deg, #D2C6EE, #B8A8E0); }
+.card .tape.t-pink  { background: linear-gradient(180deg, #F8BCD3, #F09AB8); }
+.card .tape.t-yellow{ background: linear-gradient(180deg, #FFE8A6, #F9D272); }
+
+.sparkle { position: absolute; z-index: 6; filter: drop-shadow(0 0 18px rgba(255,255,255,.55)); }
+.dot { position: absolute; border-radius: 50%; z-index: 3; }
+
+/* khung hướng dẫn vùng an toàn (chỉ khi thêm ?guides=1) */
+.guides { position: absolute; inset: 0; z-index: 99; pointer-events: none; display: none; }
+body.show-guides .guides { display: block; }
