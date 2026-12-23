@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề xuất Kiến trúc Folder — Mazii Strategy Hub</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232733;
+    --border: #2d3141;
+    --text: #e4e6ed;
+    --text2: #9ca0ad;
+    --accent: #6c8cff;
+    --accent2: #4ecdc4;
+    --red: #ff6b6b;
+    --orange: #ffa94d;
+    --green: #51cf66;
+    --yellow: #ffd43b;
+    --purple: #b197fc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: #fff;
+  }
+
+  .subtitle {
+    color: var(--text2);
+    font-size: 0.95rem;
+    margin-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+  }
+
+  h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin: 2rem 0 1rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  h2 .num {
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.75rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--text);
+  }
+
+  p, li { color: var(--text2); font-size: 0.9rem; }
+  p { margin-bottom: 0.8rem; }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Issues cards */
+  .issues-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .issue {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    border-left: 3px solid var(--red);
+    font-size: 0.85rem;
+  }
+
+  .issue .label {
+    color: var(--red);
+    font-weight: 600;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.2rem;
+  }
+
+  .issue .desc { color: var(--text2); }
+  .issue code { color: var(--orange); font-size: 0.8rem; }
+
+  /* Tree view */
+  .tree {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.82rem;
+    line-height: 1.8;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 1.5rem;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .tree .folder { color: var(--accent); font-weight: 600; }
+  .tree .folder-new { color: var(--green); font-weight: 600; }
+  .tree .folder-keep { color: var(--accent2); font-weight: 600; }
+  .tree .file { color: var(--text2); }
+  .tree .comment { color: #555d73; font-style: italic; }
+  .tree .moved { color: var(--orange); }
+  .tree .removed { color: var(--red); text-decoration: line-through; opacity: 0.6; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+  }
+
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .legend .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Mapping table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-top: 1rem;
+  }
+
+  thead th {
+    background: var(--surface2);
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text);
+    border-bottom: 2px solid var(--border);
+  }
+
+  tbody td {
+    padding: 0.5rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: top;
+  }
+
+  tbody tr:hover { background: var(--surface2); }
+
+  td code {
+    font-size: 0.78rem;
+    color: var(--orange);
+    background: rgba(255, 169, 77, 0.1);
+    padding: 0.1rem 0.3rem;
+    border-radius: 3px;
+  }
+
+  td .new-path {
+    color: var(--green);
+    font-weight: 500;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .badge-move { background: rgba(255, 169, 77, 0.15); color: var(--orange); }
+  .badge-merge { background: rgba(177, 151, 252, 0.15); color: var(--purple); }
+  .badge-rename { background: rgba(78, 205, 196, 0.15); color: var(--accent2); }
+  .badge-keep { background: rgba(108, 140, 255, 0.15); color: var(--accent); }
+  .badge-delete { background: rgba(255, 107, 107, 0.15); color: var(--red); }
+  .badge-new { background: rgba(81, 207, 102, 0.15); color: var(--green); }
+
+  /* Principles */
+  .principles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .principle {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .principle .title {
+    color: var(--accent2);
+    font-weight: 600;
+    font-size: 0.85rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .principle .body {
+    color: var(--text2);
+    font-size: 0.82rem;
+  }
+
+  .note {
+    background: rgba(108, 140, 255, 0.08);
+    border: 1px solid rgba(108, 140, 255, 0.2);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--text2);
+  }
+
+  .note strong { color: var(--accent); }
+
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    margin-top: 1rem;
+  }
+
+  .steps li {
+    counter-increment: step;
+    padding: 0.6rem 0 0.6rem 2.5rem;
+    position: relative;
+    border-left: 2px solid var(--border);
+    margin-left: 0.8rem;
+  }
+
+  .steps li:last-child { border-left-color: transparent; }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: -0.65rem;
+    top: 0.5rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    background: var(--accent);
+    color: var(--bg);
+    font-size: 0.7rem;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+    .issues-grid, .principles { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Đề xuất Kiến trúc Folder</h1>
+<p class="subtitle">Mazii Marketing Intelligence Hub &mdash; Ngày tạo: 10/04/2026 &mdash; Dựa trên phân tích 358 files, 50+ folders, lịch sử git 210+ commits</p>
+
+<!-- SECTION 1: VẤN ĐỀ HIỆN TẠI -->
+<h2><span class="num">1</span> Vấn đề với cấu trúc hiện tại</h2>
+<div class="section">
+  <p>Sau khi phân tích toàn bộ workspace, tôi xác định được <strong>8 vấn đề chính</strong>:</p>
+  <div class="issues-grid">
+    <div class="issue">
+      <div class="label">File lạc chỗ</div>
+      <div class="desc">11 file report nằm ở gốc <code>Reports/</code> thay vì trong subfolder tương ứng. VD: <code>behavioral-analysis-*.md</code>, <code>brand-positioning-*.md</code>, <code>researcher-*.md</code></div>
+    </div>
+    <div class="issue">
+      <div class="label">Trùng lặp nội dung</div>
+      <div class="desc"><code>brand-positioning</code> tồn tại cả ở <code>Reports/</code> root lẫn <code>Reports/Brand/</code>. <code>Project Information/</code> trùng với <code>knowledge-base/</code></div>
+    </div>
+    <div class="issue">
+      <div class="label">Folder rỗng / vô nghĩa</div>
+      <div class="desc"><code>Mazii_MKT/</code> rỗng. <code>Finalized/Marketing/</code> và <code>Finalized/Product/</code> rỗng. <code>Non-Human Resource/</code> tên mơ hồ</div>
+    </div>
+    <div class="issue">
+      <div class="label">Naming không nhất quán</div>
+      <div class="desc"><code>Social Report</code> có dấu cách, các folder khác thì không. <code>kw Ranking</code>, <code>kw Volume</code> cũng vậy</div>
+    </div>
+    <div class="issue">
+      <div class="label">Proposals hierarchy lộn xộn</div>
+      <div class="desc">Vừa có <code>proposals/aso/Pending/</code> vừa có <code>proposals/jp/aso/Approved/</code> &mdash; 2 cấu trúc khác nhau cho cùng dept</div>
+    </div>
+    <div class="issue">
+      <div class="label">Script lạc</div>
+      <div class="desc"><code>Reports/fix_html.py</code> nên ở <code>scripts/</code>. Không có script nào nằm ngoài <code>scripts/</code> cả</div>
+    </div>
+    <div class="issue">
+      <div class="label">Thiếu folder cho Research reports</div>
+      <div class="desc">Researcher reports (<code>researcher-user-insight-*.md</code>, <code>campaign-holder-competency-*.md</code>) không có subfolder riêng</div>
+    </div>
+    <div class="issue">
+      <div class="label">Root level quá nhiều thứ</div>
+      <div class="desc"><code>Performance-Proposal.md</code> nằm ở root. <code>Discovery/</code> (one-time) chiếm 1 slot root. Tổng 10+ folders ở root level</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: NGUYÊN TẮC THIẾT KẾ -->
+<h2><span class="num">2</span> Nguyên tắc thiết kế</h2>
+<div class="section">
+  <div class="principles">
+    <div class="principle">
+      <div class="title">Pipeline-aligned</div>
+      <div class="body">Folder phản ánh đúng data pipeline: Raw Data &rarr; Scripts &rarr; Reports &rarr; Proposals &rarr; KB. Ai nhìn cũng hiểu flow.</div>
+    </div>
+    <div class="principle">
+      <div class="title">Dept-first cho outputs</div>
+      <div class="body">Reports và Proposals nhóm theo department (UA, Social, Brand, Business, Research) &mdash; khớp với team structure.</div>
+    </div>
+    <div class="principle">
+      <div class="title">Không folder rỗng</div>
+      <div class="body">Chỉ tạo folder khi có file. Folder rỗng gây nhầm lẫn "đây là đang build hay bỏ quên?"</div>
+    </div>
+    <div class="principle">
+      <div class="title">Tương thích ngược</div>
+      <div class="body">Raw Data, knowledge-base, scripts, .claude/skills giữ nguyên cấu trúc &mdash; không phá pipeline đang chạy.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: CẤU TRÚC MỚI -->
+<h2><span class="num">3</span> Cấu trúc đề xuất</h2>
+<div class="section">
+  <div class="legend">
+    <span><span class="dot" style="background:var(--accent2)"></span> Giữ nguyên</span>
+    <span><span class="dot" style="background:var(--green)"></span> Folder mới</span>
+    <span><span class="dot" style="background:var(--orange)"></span> Di chuyển / Đổi tên</span>
+    <span><span class="dot" style="background:var(--red)"></span> Xóa (folder rỗng/trùng)</span>
+  </div>
+  <div class="tree"><span class="folder-keep">mazii-strategy/</span>
+├── <span class="file">README.md</span>
+├── <span class="file">CLAUDE.md</span>
+│
+│<span class="comment">   ══════════ DATA LAYER (input, immutable) ══════════</span>
+├── <span class="folder-keep">Raw Data/</span>                          <span class="comment"># Giữ nguyên 100% — không đổi gì</span>
+│   ├── <span class="folder-keep">Business Metrics/</span>
+│   ├── <span class="folder-keep">Market Metrics/</span>
+│   ├── <span class="folder-keep">Product Performance Metrics/</span>
+│   ├── <span class="folder-keep">Social Data/</span>
+│   ├── <span class="folder-keep">UA/</span>
+│   ├── <span class="folder-keep">Brand Guideline/</span>
+│   └── <span class="folder-keep">_filtered/</span>                     <span class="comment"># gitignored, temp</span>
+│
+│<span class="comment">   ══════════ PROCESSING LAYER (transform) ══════════</span>
+├── <span class="folder-keep">scripts/</span>                            <span class="comment"># Giữ nguyên + nhận thêm fix_html.py</span>
+│
+│<span class="comment">   ══════════ ANALYSIS LAYER (output) ══════════</span>
+├── <span class="folder-keep">Reports/</span>                            <span class="comment"># Giữ tên, sắp xếp lại bên trong</span>
+│   ├── <span class="folder-keep">UA/</span>                             <span class="comment"># ua-health-review, paid-ads, asa-report</span>
+│   ├── <span class="folder-keep">ASO/</span>                            <span class="comment"># aso-audit, aso-diagnostic</span>
+│   ├── <span class="moved">Social/</span>                          <span class="comment"># &larr; đổi tên từ "Social Report" (bỏ space)</span>
+│   │   ├── VN/
+│   │   ├── EN/
+│   │   ├── TW/
+│   │   └── ID/
+│   ├── <span class="folder-keep">Brand/</span>                          <span class="comment"># brand-positioning (dọn trùng lặp)</span>
+│   ├── <span class="folder-keep">Business/</span>                       <span class="comment"># business-report + behavioral-analysis</span>
+│   ├── <span class="folder-keep">Competitors/</span>                    <span class="comment"># competitor-research, aso-audit-migii</span>
+│   ├── <span class="folder-new">Research/</span>                       <span class="comment"># MỚI: researcher-*, campaign-holder-*</span>
+│   └── <span class="folder-keep">Visual/</span>                         <span class="comment"># HTML dashboards, chart data</span>
+│
+│<span class="comment">   ══════════ DECISION LAYER ══════════</span>
+├── <span class="folder-keep">proposals/</span>                          <span class="comment"># Chuẩn hóa: country/dept/status</span>
+│   ├── <span class="folder-keep">jp/aso/</span>Approved|Pending/
+│   ├── <span class="folder-keep">vn/social/</span>Pending/
+│   └── <span class="removed">aso/Pending/</span>                    <span class="comment"># &rarr; move vào đúng country (jp/aso/Pending)</span>
+│
+│<span class="comment">   ══════════ KNOWLEDGE LAYER ══════════</span>
+├── <span class="folder-keep">knowledge-base/</span>                     <span class="comment"># Giữ nguyên 100%</span>
+│   ├── <span class="folder-keep">actions/</span>
+│   ├── <span class="folder-keep">insights/</span>
+│   ├── <span class="folder-keep">strategy/</span>
+│   ├── <span class="folder-keep">product/</span>
+│   ├── <span class="folder-keep">brand/</span>
+│   ├── <span class="folder-keep">frameworks/</span>
+│   ├── <span class="folder-keep">data-notes/</span>
+│   └── <span class="folder-keep">resources/</span>
+│
+│<span class="comment">   ══════════ REFERENCE & TRAINING ══════════</span>
+├── <span class="folder-new">references/</span>                         <span class="comment"># MỚI: gộp các tài liệu tham khảo</span>
+│   ├── <span class="moved">discovery/</span>                       <span class="comment"># &larr; từ Discovery/ (one-time, giờ là reference)</span>
+│   ├── <span class="moved">training/</span>                        <span class="comment"># &larr; từ training/</span>
+│   ├── <span class="moved">product-info/</span>                    <span class="comment"># &larr; từ Project Information/</span>
+│   └── <span class="moved">metrics-guide/</span>                   <span class="comment"># &larr; từ Non-Human Resource/</span>
+│
+│<span class="comment">   ══════════ FINALIZED (approved outputs) ══════════</span>
+├── <span class="folder-keep">Finalized/</span>                          <span class="comment"># Chỉ chứa file đã chốt, flat structure</span>
+│   └── <span class="file">brand-positioning-evaluation-2025.*</span>
+│
+│<span class="comment">   ══════════ SYSTEM ══════════</span>
+├── <span class="folder-keep">.claude/skills/</span>                     <span class="comment"># Giữ nguyên 100%</span>
+└── <span class="folder-keep">.git/</span></div>
+</div>
+
+<!-- SECTION 4: BẢNG MAPPING CHI TIẾT -->
+<h2><span class="num">4</span> Mapping chi tiết: Cũ → Mới</h2>
+<div class="section">
+  <table>
+    <thead>
+      <tr>
+        <th>Vị trí hiện tại</th>
+        <th>Hành động</th>
+        <th>Vị trí mới</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>Raw Data/</code></td>
+        <td><span class="badge badge-keep">Giữ nguyên</span></td>
+        <td><span class="new-path">Raw Data/</span> — không đổi gì</td>
+      </tr>
+      <tr>
+        <td><code>scripts/</code></td>
+        <td><span class="badge badge-keep">Giữ nguyên</span></td>
+        <td><span class="new-path">scripts/</span> + nhận thêm <code>fix_html.py</code></td>
+      </tr>
+      <tr>
+        <td><code>knowledge-base/</code></td>
+        <td><span class="badge badge-keep">Giữ nguyên</span></td>
+        <td><span class="new-path">knowledge-base/</span> — không đổi gì</td>
+      </tr>
+      <tr>
+        <td><code>.claude/skills/</code></td>
+        <td><span class="badge badge-keep">Giữ nguyên</span></td>
+        <td><span class="new-path">.claude/skills/</span> — không đổi gì</td>
+      </tr>
+
+      <tr><td colspan="3" style="background:var(--surface2);color:var(--accent);font-weight:600;padding-top:0.8rem;">Reports — Sắp xếp lại</td></tr>
+      <tr>
+        <td><code>Reports/Social Report/</code></td>
+        <td><span class="badge badge-rename">Đổi tên</span></td>
+        <td><span class="new-path">Reports/Social/</span> — bỏ space, giữ subfolder VN/EN/TW/ID</td>
+      </tr>
+      <tr>
+        <td><code>Reports/brand-positioning-*.md|html</code> (root)</td>
+        <td><span class="badge badge-move">Di chuyển</span></td>
+        <td><span class="new-path">Reports/Brand/</span> — gộp với bản đã có, xóa bản trùng</td>
+      </tr>
+      <tr>
+        <td><code>Reports/behavioral-analysis-*.md</code> (4 file)</td>
+        <td><span class="badge badge-move">Di chuyển</span></td>
+        <td><span class="new-path">Reports/Business/</span> — phân tích hành vi thuộc business intelligence</td>
+      </tr>
+      <tr>
+        <td><code>Reports/researcher-*.md</code> (2 file)</td>
+        <td><span class="badge badge-move">Di chuyển</span></td>
+        <td><span class="new-path">Reports/Research/</span> — folder mới cho research output</td>
+      </tr>
+      <tr>
+        <td><code>Reports/campaign-holder-competency-*.md</code></td>
+        <td><span class="badge badge-move">Di chuyển</span></td>
+        <td><span class="new-path">Reports/Research/</span></td>
+      </tr>
+      <tr>
+        <td><code>Reports/top_posts_analysis.txt</code></td>
+        <td><span class="badge badge-move">Di chuyển</span></td>
+        <td><span class="new-path">Reports/Social/VN/</span></td>
+      </tr>
+      <tr>
+        <td><code>Reports/fix_html.py</code></td>
+        <td><span class="badge badge-move">Di chuyển</span></td>
+        <td><span class="new-path">scripts/fix_html.py</span></td>
+      </tr>
+
+      <tr><td colspan="3" style="background:var(--surface2);color:var(--accent);font-weight:600;padding-top:0.8rem;">Proposals — Chuẩn hóa hierarchy</td></tr>
+      <tr>
+        <td><code>proposals/aso/Pending/</code></td>
+        <td><span class="badge badge-move">Di chuyển</span></td>
+        <td><span class="new-path">proposals/jp/aso/Pending/</span> — chuẩn hóa country/dept/status</td>
+      </tr>
+
+      <tr><td colspan="3" style="background:var(--surface2);color:var(--accent);font-weight:600;padding-top:0.8rem;">Gộp tài liệu tham khảo → references/</td></tr>
+      <tr>
+        <td><code>Discovery/</code> (8 file)</td>
+        <td><span class="badge badge-merge">Gộp</span></td>
+        <td><span class="new-path">references/discovery/</span> — research ban đầu, giờ là tài liệu tham khảo</td>
+      </tr>
+      <tr>
+        <td><code>training/</code> (3 file .md)</td>
+        <td><span class="badge badge-merge">Gộp</span></td>
+        <td><span class="new-path">references/training/</span></td>
+      </tr>
+      <tr>
+        <td><code>Project Information/</code> (4 file)</td>
+        <td><span class="badge badge-merge">Gộp</span></td>
+        <td><span class="new-path">references/product-info/</span></td>
+      </tr>
+      <tr>
+        <td><code>Non-Human Resource/</code> (1 file)</td>
+        <td><span class="badge badge-merge">Gộp</span></td>
+        <td><span class="new-path">references/metrics-guide/</span></td>
+      </tr>
+      <tr>
+        <td><code>Performance-Proposal.md</code> (root)</td>
+        <td><span class="badge badge-move">Di chuyển</span></td>
+        <td><span class="new-path">references/</span> hoặc <span class="new-path">proposals/</span> tùy trạng thái</td>
+      </tr>
+
+      <tr><td colspan="3" style="background:var(--surface2);color:var(--red);font-weight:600;padding-top:0.8rem;">Xóa folder rỗng / trùng</td></tr>
+      <tr>
+        <td><code>Mazii_MKT/</code></td>
+        <td><span class="badge badge-delete">Xóa</span></td>
+        <td>Folder rỗng, không dùng</td>
+      </tr>
+      <tr>
+        <td><code>Finalized/Marketing/</code></td>
+        <td><span class="badge badge-delete">Xóa</span></td>
+        <td>Subfolder rỗng — Finalized giữ flat structure</td>
+      </tr>
+      <tr>
+        <td><code>Finalized/Product/</code></td>
+        <td><span class="badge badge-delete">Xóa</span></td>
+        <td>Subfolder rỗng</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- SECTION 5: SO SÁNH TRƯỚC/SAU -->
+<h2><span class="num">5</span> Trước vs. Sau</h2>
+<div class="section">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+    <div>
+      <h3 style="color:var(--red);">Hiện tại (root level: 10 folders)</h3>
+      <div class="tree" style="font-size:0.78rem;line-height:1.6;">
+<span class="removed">Discovery/</span>              <span class="comment"># one-time, chiếm root</span>
+<span class="removed">Finalized/Marketing/</span>    <span class="comment"># rỗng</span>
+<span class="removed">Finalized/Product/</span>      <span class="comment"># rỗng</span>
+<span class="removed">Mazii_MKT/</span>             <span class="comment"># rỗng</span>
+<span class="removed">Non-Human Resource/</span>    <span class="comment"># tên mơ hồ, 1 file</span>
+<span class="removed">Project Information/</span>   <span class="comment"># trùng KB</span>
+Raw Data/
+Reports/                <span class="comment"># 11 file lạc ở root</span>
+knowledge-base/
+<span class="removed">training/</span>              <span class="comment"># 3 file, chiếm root</span>
+proposals/              <span class="comment"># hierarchy lộn</span>
+scripts/</div>
+    </div>
+    <div>
+      <h3 style="color:var(--green);">Đề xuất (root level: 7 folders)</h3>
+      <div class="tree" style="font-size:0.78rem;line-height:1.6;">
+Raw Data/               <span class="comment"># DATA</span>
+scripts/                <span class="comment"># PROCESSING</span>
+Reports/                <span class="comment"># ANALYSIS (sạch, có subfolder)</span>
+proposals/              <span class="comment"># DECISIONS (chuẩn hierarchy)</span>
+knowledge-base/         <span class="comment"># KNOWLEDGE</span>
+<span class="folder-new">references/</span>             <span class="comment"># REFERENCE (gộp 4 folders)</span>
+Finalized/              <span class="comment"># APPROVED OUTPUT (flat)</span></div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:1.5rem;">
+    <strong>Kết quả:</strong> Root level giảm từ 10 → 7 folders. Mỗi folder đại diện cho đúng 1 giai đoạn trong pipeline. Không còn folder rỗng, không còn file lạc chỗ, không còn trùng lặp.
+  </div>
+</div>
+
+<!-- SECTION 6: THỰC THI -->
+<h2><span class="num">6</span> Kế hoạch thực thi</h2>
+<div class="section">
+  <p>Nếu bạn đồng ý, tôi sẽ thực hiện theo thứ tự an toàn sau (có thể rollback bằng git):</p>
+  <ol class="steps">
+    <li><strong>Tạo folder mới:</strong> <code>references/</code>, <code>Reports/Research/</code>, <code>Reports/Social/</code></li>
+    <li><strong>Di chuyển file trong Reports:</strong> behavioral → Business, researcher → Research, brand trùng → xóa bản ở root</li>
+    <li><strong>Rename:</strong> <code>Social Report</code> → <code>Social</code></li>
+    <li><strong>Gộp references:</strong> Discovery, training, Project Information, Non-Human Resource → <code>references/</code></li>
+    <li><strong>Chuẩn hóa proposals:</strong> <code>proposals/aso/</code> → <code>proposals/jp/aso/</code></li>
+    <li><strong>Dọn dẹp:</strong> Xóa folder rỗng (Mazii_MKT, Finalized/Marketing, Finalized/Product)</li>
+    <li><strong>Di chuyển script:</strong> <code>Reports/fix_html.py</code> → <code>scripts/</code></li>
+    <li><strong>Update CLAUDE.md:</strong> Cập nhật architecture section cho khớp cấu trúc mới</li>
+    <li><strong>Verify:</strong> Chạy git status, kiểm tra không có file mất</li>
+  </ol>
+
+  <div class="note">
+    <strong>An toàn:</strong> Toàn bộ thao tác là move/rename. Không xóa file nào có nội dung. Raw Data, knowledge-base, scripts, .claude/skills hoàn toàn không bị động. Có thể rollback bằng <code>git checkout</code> nếu cần.
+  </div>
+</div>
+
+</body>
+</html>

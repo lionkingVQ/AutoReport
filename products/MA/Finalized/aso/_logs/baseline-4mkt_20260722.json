@@ -1,0 +1,53 @@
+{
+  "job": "aso-entry-4mkt baseline (pre-change snapshot)",
+  "date": "2026-07-22",
+  "requested_by": "Leader MKT - LuongTD",
+  "purpose": "Mốc TRƯỚC khi push ASO (screenshot + metadata) cho 4 thị trường entry TH/KR/MM/NP — để đo before/after theo .claude/rules/aso-store-push.md §3.",
+  "markets_scope": ["TH", "KR", "MM", "NP"],
+  "change_boundary": {
+    "android_play": "LIVE 2026-07-22: 8 screenshot/nước ghi đè listing chính (th/ko-KR/my-MM/ne-NP) + metadata th sửa Hindi→Thai. ko/my/ne metadata giữ nguyên.",
+    "ios_appstore": "Version 6.8.42 = DRAFT, CHƯA submit. th/ko: screenshot main-listing + Name+Subtitle đã set (draft). MM/NP: Apple KHÔNG hỗ trợ ngôn ngữ Miến/Nepali → storefront = English/default, không đổi được. → mốc iOS = pre-submit, boundary iOS chưa vượt qua."
+  },
+  "baseline_window": {
+    "ios": "2026-07-01..2026-07-20 (ASC ongoing; downloads = First-time, discovery = impressions)",
+    "android": "2026-07-12..2026-07-15 (listing Play live 12/07; Play GCS bucket freshest = 15/07 tại thời điểm pull 22/07)"
+  },
+  "metrics": {
+    "ios": {
+      "source": "asc_get_analytics (report=downloads First-time + report=discovery_engagement), groupBy=territory",
+      "TH": { "impressions": 11594, "first_time_downloads": 14, "cr_pct": 0.12 },
+      "KR": { "impressions": 5289, "first_time_downloads": 20, "cr_pct": 0.38 },
+      "MM": { "impressions": 1374, "first_time_downloads": 22, "cr_pct": 1.60 },
+      "NP": { "impressions": 1154, "first_time_downloads": 20, "cr_pct": 1.73 },
+      "note": "iOS 4 nước đều near-zero downloads. iOS chưa đổi (draft) → đây là mốc pre-submit; chỉ TH/KR sẽ có after khi submit 6.8.42, MM/NP iOS không localize được."
+    },
+    "android": {
+      "source": "play_get_store_performance dimension=country (Total store acquisitions/day)",
+      "MM": {
+        "store_acquisitions_per_day": [
+          { "date": "2026-07-12", "value": 53 },
+          { "date": "2026-07-13", "value": null, "note": "dưới ngưỡng hiển thị per-country → gộp vào Other" },
+          { "date": "2026-07-14", "value": 52 },
+          { "date": "2026-07-15", "value": 58 }
+        ],
+        "avg_per_day_shown": 54,
+        "monthly_proxy": 1620,
+        "note": "MM = thị trường DUY NHẤT trong 4 có volume Android sẵn có đáng kể (~54/ngày, mọi nguồn — acquisitions gộp organic+paid+referral). Nhiều khả năng organic vì đây là entry chưa chạy paid ở MM, NHƯNG chưa verify cứng trong phiên này. Migii hiện diện (research)."
+      },
+      "TH": { "store_acquisitions_per_day": "near-zero", "note": "không xuất hiện riêng — dưới ngưỡng hiển thị per-country của Play, gộp trong 'Other' (143-221/ngày cho TẤT CẢ nước nhỏ). Cold-start." },
+      "KR": { "store_acquisitions_per_day": "near-zero", "note": "gộp trong 'Other'. Cold-start (Naver/thị trường Hàn khó)." },
+      "NP": { "store_acquisitions_per_day": "near-zero", "note": "gộp trong 'Other'. Cold-start." }
+    }
+  },
+  "data_freshness_caveats": [
+    "Play GCS store-performance bucket chỉ có tới 15/07 lúc pull 22/07 → cửa sổ Android baseline = 12-15/07 (4 ngày, có 1 ngày MM bị gộp Other).",
+    "TH/KR/NP Android không tách được per-country (Play gộp nước nhỏ vào 'Other') → baseline = 'near-zero', không có con số tuyệt đối. Đây LÀ một baseline fact (true cold-start), không phải thiếu data.",
+    "iOS 4 nước volume rất nhỏ → CR/install biến động lớn theo %; đọc directional, không suy diễn nhân quả 1 chiều."
+  ],
+  "measure_plan": {
+    "primary_metric": "Store acquisitions/installs per market (outcome). Secondary: CR (visitor/impression→install), impressions.",
+    "method": "before/after directional (traffic nhỏ/GTM → chưa đủ cho A/B có ý nghĩa thống kê).",
+    "next_pull": "Sau ~2-4 tuần (khoảng 2026-08-05 tới 2026-08-19): pull lại cùng metric → so vs mốc này. Android đo được ngay từ 22/07 (push LIVE); iOS chỉ đo sau khi submit + Apple duyệt 6.8.42 lên live.",
+    "confounders_ghi_ro": ["bản app mới", "mùa vụ / JLPT cycle", "thay đổi paid/UA song song", "volume nhỏ → noise cao"]
+  }
+}

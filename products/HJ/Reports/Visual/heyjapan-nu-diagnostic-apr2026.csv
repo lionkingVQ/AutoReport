@@ -1,0 +1,82 @@
+HEYJAPAN — PHÂN TÍCH ROOT CAUSE NU DROP TỪ 12/04/2026,,,,,,,
+Report Date: 17/04/2026 | App: com.eup.heyjapan | Phân tích bởi: ASO Specialist | Yêu cầu bởi: UA - TrungDT,,,,,,,
+,,,,,,,
+▌ TAB 1 — PHÂN TÍCH GIẢ THUYẾT,,,,,,,
+,,,,,,,
+ID,Giả thuyết,Cơ chế,Evidence ủng hộ,Evidence phản bác,Confidence,Kết luận,Action
+H1,App Update Review Process,"Khi submit update lên Google Play, app đi qua review pipeline 1–2 ngày. Play Store giảm phân phối tạm thời trong thời gian review.","(1) lastUpdatedOn = Apr 13 → published 1 ngày AFTER NU drop; (2) Reviews 13–15/04 tích cực, không có crash; (3) Pattern phổ biến với mọi app update","Không có data trực tiếp xác nhận review process bắt đầu 12/04",🟡 Likely — Bằng chứng gián tiếp mạnh,"Nguyên nhân khả năng cao nhất. NU sẽ phục hồi 18–20/04 sau khi Play Store index lại app mới.","Verify ngày 20/04: nếu NU fill back = xác nhận H1"
+H2,Data Lag của Play Console,"Play Console xử lý dữ liệu có độ trễ 1–3 ngày. Data 14–17/04 chưa đầy đủ khi xem ngày 17/04 → drop ở cuối chart là artifact.","(1) Behavior đã biết của Play Console; (2) Drop xuất hiện đột ngột ở cực phải chart — dấu hiệu điển hình của incomplete data; (3) Keyword rankings 17/04 vẫn mạnh","Không thể phân biệt được data lag vs drop thực chỉ từ chart",🟡 Likely — Behavior đã biết,"Yếu tố khuếch đại H1. Drop nhìn 'sâu hơn' thực tế vì data chưa đủ.","Xem lại chart ngày 20/04 — data sẽ fill back nếu đây là lag"
+H3,Bug Impact on Install Quality Signals,"Bug 05/04 (katakana hiển thị trong hiragana lessons) tăng early uninstall rate → Play Store algorithm nhận signal chất lượng kém → giảm visibility nhẹ.","(1) Review 1★ ngày 05/04 báo bug rõ ràng; (2) Developer xác nhận và hứa fix","(1) Rating tổng thể 4.60★ ổn định; (2) 77% reviews 5★; (3) Các review khác trong tháng 4 đều 4–5★ → bug không lan rộng; (4) Không có data uninstall rate",⚠️ Assumption — Confidence thấp,"Yếu tố nền có thể đóng góp nhỏ. Cần internal uninstall data để xác nhận hay bác bỏ.","Kiểm tra uninstall rate internal (Adjust SDK) tháng 4/2026"
+H4,Keyword Ranking Drop,"Keyword ranking giảm → ít hiện trong search results → ít Visitors → ít installs.","Không có bằng chứng ủng hộ","(1) learn japanese US: #3; (2) japanese learning US: #2; (3) 日本語学習 JP: #3; (4) học tiếng nhật VN: #1 — tất cả vẫn mạnh; (5) Keyword ranking drop thường gây giảm trend dài, không đột ngột 1 ngày",❌ Bác bỏ — Rankings hiện tại vẫn mạnh,"Không phải nguyên nhân của NU drop ngắn hạn 12/04. Điểm yếu keyword (ひらがな/カタカナ >30) là vấn đề trung hạn riêng.","Không cần action liên quan đến drop này. Action riêng cho keyword gap (A3)"
+H5,Seasonal / External Factor,"Sự kiện bên ngoài (lễ tết, competitor action, algorithm update) gây giảm demand.","Không tìm thấy bằng chứng","(1) Không có lễ tết lớn 12/04 ở US/JP/VN/ID/TW; (2) Không tìm thấy Play Store algorithm update ngày 12/04/2026; (3) Không có competitor action lớn được ghi nhận",❌ Không có bằng chứng,"Loại trừ.","Không cần action"
+,,,,,,,
+KẾT LUẬN TỔNG HỢP,,,,,,,
+Nguyên nhân khả năng cao nhất,H1 + H2: Update review process + data lag (tác động kết hợp),,,,,,
+Có đáng lo không?,Chưa — pattern bình thường với app update,,,,,,
+Deadline verify,20/04/2026 — xem lại Play Console chart,,,,,,
+Nếu 21/04 vẫn giảm,Escalate: cần traffic source breakdown + keyword history + uninstall rate,,,,,,
+,,,,,,,
+▌ TAB 2 — TIMELINE SỰ KIỆN,,,,,,,
+,,,,,,,
+Ngày,Sự kiện,Loại,Nguồn,Ghi chú,,
+05/04/2026,"Review 1★: ""App is broken — katakana showing in hiragana lessons""",BUG,Play Store reviews — EN,,
+05/04/2026,"Developer reply: ""We are fixing the bug and will update our app""",RESPONSE,Play Store reviews,,
+11–12/04/2026 [Hypothesis],"Update v3.5.0 submitted cho Google Play review",UPDATE SUBMIT,"Suy luận từ lastUpdatedOn = Apr 13","1–2 ngày Google review",,
+12/04/2026,NU bắt đầu giảm (theo Play Console),DROP OBSERVED,Play Console screenshot — user cung cấp,Điểm khởi đầu điều tra,,
+13/04/2026,App v3.5.0 published,UPDATE PUBLISH,"Play Store API: lastUpdatedOn = Apr 13, 2026",1 ngày sau NU drop → correlation chính,,
+13/04/2026,"Reviews tiếp tục tích cực: ""love this app"", ""pretty good""",REVIEW OK,Play Store reviews (4–5★),Không có crash/bug sau update,,
+14/04/2026,"Reviews: ""better than duolingo"", ""cutest way for learning japanese""",REVIEW OK,Play Store reviews (4–5★),Tốt,,
+15/04/2026,"Reviews: ""very useful app"", ""it is tricky, overall I like it""",REVIEW OK,Play Store reviews (4★),Tốt,,
+17/04/2026,Keyword rankings verified — vẫn mạnh (xem Tab 3),ANALYSIS,Play Store API — ASO Specialist,Loại trừ H4,,
+20/04/2026 [PLANNED],Verify Play Console chart — NU đã fill back chưa?,CHECKPOINT,–,"Nếu fill back → H1+H2 xác nhận. Nếu vẫn thấp → escalate",,
+,,,,,,,
+▌ TAB 3 — KEYWORD RANKINGS (snapshot 17/04/2026),,,,,,,
+,,,,,,,
+Từ khoá,Market,Language,Rank hiện tại,Đánh giá,Có thể là nguyên nhân drop?,Ghi chú
+học tiếng nhật,VN,vi,#1,Dominant ✓,Không,"#1 — rất mạnh"
+tiếng nhật,VN,vi,#1,Dominant ✓,Không,#1
+japanese,VN,vi,#1,Dominant ✓,Không,#1
+japanese learning,US,en,#2,Strong ✓,Không,#2
+japanese app,US,en,#2,Strong ✓,Không,#2
+learn japanese,US,en,#3,Strong ✓,Không,#3
+nihongo,US,en,#4,Good,Không,#4
+日本語学習,JP,ja,#3,Strong ✓,Không,#3
+日本語勉強,JP,ja,#3,Strong ✓,Không,#3
+日本語アプリ,JP,ja,#4,Good,Không,#4
+japanese,JP,en,#4,Good,Không,#4
+learn japanese,JP,en,#3,Strong ✓,Không,#3
+japanese vocabulary,US,en,#20,Moderate,Không,#20
+hiragana,US,en,#30,Yếu — borderline,Không — vấn đề trung hạn,Barely top 30
+katakana,US,en,>30,Thiếu ⚠,Không — vấn đề trung hạn,Core feature không rank
+ひらがな,JP,ja,>30,Thiếu ⚠,Không — vấn đề trung hạn,"Core feature, JP Title chưa localize"
+カタカナ,JP,ja,>30,Thiếu ⚠,Không — vấn đề trung hạn,"Core feature, JP Title chưa localize"
+JLPT,US,en,>30,Thiếu,Không — vấn đề trung hạn,Understandable (không phải JLPT app)
+,,,,,,,
+▌ TAB 4 — ASO QUICK-SCAN (phát hiện trong điều tra),,,,,,,
+,,,,,,,
+Field,US / EN,JP,VN,ID,TW,Vấn đề nghiêm trọng?
+Title,"Learn Japanese: HeyJapan (24/50)","Learn Japanese: HeyJapan (24/50) — KHÔNG localize","Học tiếng Nhật cơ bản HeyJapan (30/50) ✓","Belajar Bahasa Jepang HeyJapan (30/50) ✓","學習 日語: HeyJapan (15/50) — rất ngắn","JP chưa localize → có thể là lý do không rank ひらがな/カタカナ"
+Short Description,"Hiragana - Katakana & ... (67/80)","ひらがな・カタカナ... (31/80) — 39% quota","... (78/80) ✓","... (48/80) — 60%","... (32/80) — 40%","JP và TW đang bỏ phí quota"
+Description,1.761/4.000 (44%),865/4.000 (22%) ⚠,2.828/4.000 (71%) ✓,3.116/4.000 (78%) ✓,749/4.000 (19%) ⚠⚠,"JP và TW cực thấp — cần expand"
+What's New,TRỐNG ❌,TRỐNG ❌,TRỐNG ❌,TRỐNG ❌,TRỐNG ❌,Tất cả 5 markets đều trống — lãng phí update 13/04
+Video,Không có ❌,Không có ❌,Không có ❌,Không có ❌,Không có ❌,Chưa có video trên bất kỳ market nào
+Screenshots,24 screenshots,24 screenshots,16 screenshots,16 screenshots,8 screenshots — ít ⚠,"TW chỉ 8 screenshots"
+Similar Apps,EMPTY ⚠,EMPTY ⚠,EMPTY ⚠,EMPTY ⚠,EMPTY ⚠,"Thuật toán Play Store không nhận diện được semantic cluster → ảnh hưởng browse/explore traffic"
+Rating,4.60★ (245.965 lượt),4.60★,4.76★,4.83★,4.80★,"Rating health tốt — không phải vấn đề"
+,,,,,,,
+▌ TAB 5 — ACTION PLAN,,,,,,,
+,,,,,,,
+#,Priority,Action,Chi tiết,Deadline,Phụ thuộc,Kỳ vọng,Status
+A1,P0 — Khẩn,Verify Play Console chart ngày 20/04,"Xem lại chart NU. Nếu fill back → H1+H2 xác nhận. Nếu vẫn thấp → escalate (cần traffic source breakdown + keyword history + uninstall rate).",20/04/2026,Không có,Xác nhận hoặc loại trừ H1+H2,Chưa làm
+A2,P0 — Ngay hôm nay,"Thêm What's New cho update 13/04 — TẤT CẢ markets","Không cần submit lại app: Play Console → App releases → Edit release notes. JP: 「ひらがなレッスンの表示バグを修正。」 EN: ""Fixed hiragana/katakana display bug."" VN: ""Sửa lỗi hiển thị ひらがな/カタカナ."" ID: ""Memperbaiki bug tampilan hiragana/katakana."" TW: 「修正平假名/片假名顯示錯誤。」",17/04/2026 — hôm nay,Không có,Keyword indexing + maintenance signal cho thuật toán,Chưa làm
+A3,P1 — Sprint này,Localize JP Title,"Hiện tại: ""Learn Japanese: HeyJapan"" (English, 24/50). Đề xuất: 「HeyJapan（ヘイジャパン）日本語学習・ひらがなカタカナ」. Lý do: VN và ID đã localize — JP chưa. Đây có thể là lý do không rank ひらがな/カタカナ.",Tuần này,JP native reviewer,Rank ひらがな/カタカナ trong JP,Chưa làm
+A4,P1 — Sprint này,Expand JP Description (22% → 65%+),"865/4.000 chars là cực thấp. Thêm features JP-specific, keywords tự nhiên, social proof. Tham khảo: pattern Mazii JP Play Store (knowledge-base/actions/jp/aso.md).",Tuần này,JP native reviewer,Cải thiện keyword coverage JP,Chưa làm
+A5,P1 — Sprint này,Expand TW Description (19% → 60%+),"749/4.000 chars — thấp nhất. TW có 8 screenshots (ít) + description ngắn = double weakness.",Tuần này,TW native reviewer,Cải thiện coverage TW,Chưa làm
+,,,,,,,
+▌ DATA GAPS — cần để kết luận chính xác hơn,,,,,,,
+,,,,,,,
+Data cần,Lấy ở đâu,Lý do cần,Priority
+"Traffic source breakdown (Search / Explore / Referral / Paid) ngày 10–17/04",Play Console → Acquire users → Store performance,"Xác định chính xác traffic source nào drop → phân biệt organic ranking issue vs paid issue vs browse issue",High
+Keyword ranking history ngày 10–17/04,Play Console → Grow → Store performance → Organic keywords,"Xác nhận 100% không có keyword loss → loại trừ hoàn toàn H4",High
+Internal uninstall rate tháng 4/2026,"Adjust SDK / Firebase (internal data)","Verify H3 — bug 05/04 có ảnh hưởng đáng kể đến chất lượng install signal không",Medium
+"Store Listing Visitors vs Installs ngày 12–17/04",Play Console → Acquire users → Store performance,"Phân biệt: drop từ Visitors (organic reach giảm) hay CR (conversion rate giảm) — 2 vấn đề khác nhau hoàn toàn",High

@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HeyJapan NU Diagnostic — Root Cause Analysis | 17/04/2026</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --blue:      #1371E2;
+      --blue-dk:   #0c458a;
+      --blue-lt:   #e7f1fc;
+      --red:       #D9362A;
+      --red-lt:    #fbebea;
+      --yellow:    #FFB700;
+      --yellow-lt: #fff8e6;
+      --green:     #31CC66;
+      --green-lt:  #eafaf0;
+      --purple:    #A252D5;
+      --purple-lt: #f4eafa;
+      --black:     #1B1B1A;
+      --gray:      #64748b;
+      --gray-lt:   #f8fafc;
+      --border:    #e2e8f0;
+      --white:     #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #f1f5f9;
+      color: var(--black);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(135deg, var(--blue-dk) 0%, var(--blue) 60%, #3b89e7 100%);
+      color: #fff;
+      padding: 28px 40px 24px;
+    }
+    .header-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .app-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,.15); border-radius: 6px;
+      padding: 3px 10px; font-size: 11px; font-weight: 600; margin-bottom: 8px;
+    }
+    .header h1 { font-size: 24px; font-weight: 800; line-height: 1.2; }
+    .header h1 em { font-style: normal; color: #FFD770; }
+    .header-sub { margin-top: 5px; opacity: .8; font-size: 12px; }
+    .header-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .hpill { background: rgba(255,255,255,.15); border-radius: 20px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
+    .verdict {
+      background: #FFD770; color: #7c5200; border-radius: 10px;
+      padding: 10px 18px; font-weight: 700; font-size: 13px; text-align: center; min-width: 200px;
+    }
+    .verdict .v-label { font-size: 10px; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .5px; }
+    .verdict .v-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+    .verdict .v-sub { font-size: 11px; margin-top: 3px; font-weight: 500; }
+
+    /* ── KPI STRIP ── */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--border); border-bottom: 1px solid var(--border);
+    }
+    .kpi-cell {
+      background: var(--white); padding: 14px 20px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .kpi-icon { font-size: 22px; }
+    .kpi-label { font-size: 10px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: .4px; }
+    .kpi-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .kpi-note { font-size: 10px; color: var(--gray); margin-top: 2px; }
+    .kpi-flag { font-size: 10px; font-weight: 700; margin-top: 3px; }
+    .fg { color: var(--green); } .fy { color: #b38000; } .fr { color: var(--red); }
+
+    /* ── TABS ── */
+    .tab-bar {
+      display: flex; gap: 0; background: var(--white);
+      border-bottom: 2px solid var(--border); overflow-x: auto;
+      padding: 0 24px; position: sticky; top: 0; z-index: 10;
+      box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    }
+    .tab-btn {
+      padding: 13px 18px; font-size: 12px; font-weight: 700;
+      color: var(--gray); background: none; border: none; cursor: pointer;
+      border-bottom: 3px solid transparent; margin-bottom: -2px;
+      white-space: nowrap; transition: all .15s; letter-spacing: .2px;
+    }
+    .tab-btn:hover { color: var(--blue); }
+    .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ── LAYOUT ── */
+    .main { max-width: 1200px; margin: 0 auto; padding: 24px 20px 60px; }
+    .sec { margin-bottom: 28px; }
+    .sec-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px;
+      color: var(--blue); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .sec-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white); border-radius: 12px; padding: 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.07);
+    }
+    .card h3 { font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+    .chart-note { font-size: 10px; color: var(--gray); margin-top: 8px; font-style: italic; }
+
+    /* ── ALERT ── */
+    .alert {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 18px;
+    }
+    .alert.warn  { background: var(--yellow-lt); border-left: 4px solid var(--yellow); }
+    .alert.ok    { background: var(--green-lt);  border-left: 4px solid var(--green); }
+    .alert.info  { background: var(--blue-lt);   border-left: 4px solid var(--blue); }
+    .alert.err   { background: var(--red-lt);    border-left: 4px solid var(--red); }
+    .alert-ico { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+    .alert-body { font-size: 12px; }
+    .alert-body strong { font-weight: 700; display: block; margin-bottom: 2px; }
+
+    /* ── HYPOTHESIS ── */
+    .hypo-grid { display: flex; flex-direction: column; gap: 10px; }
+    .hypo {
+      border-radius: 10px; padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: start;
+    }
+    .hypo.likely    { border-color: var(--yellow); background: var(--yellow-lt); }
+    .hypo.assumption{ border-color: #d1d5db; background: #fafafa; }
+    .hypo.rejected  { border-color: #d1fae5; background: var(--green-lt); opacity: .85; }
+    .hypo-id {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 800; flex-shrink: 0;
+    }
+    .hypo.likely    .hypo-id { background: var(--yellow); color: #7c5200; }
+    .hypo.assumption .hypo-id { background: #e2e8f0; color: var(--gray); }
+    .hypo.rejected  .hypo-id { background: var(--green); color: #fff; }
+    .hypo-content h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .hypo-content p  { font-size: 12px; color: #374151; line-height: 1.5; }
+    .hypo-content .ev { margin-top: 6px; }
+    .ev-row { font-size: 11px; margin-top: 3px; display: flex; gap: 6px; }
+    .ev-for  { color: var(--green); font-weight: 600; }
+    .ev-ag   { color: var(--red);   font-weight: 600; }
+    .conf-badge {
+      padding: 4px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+      align-self: flex-start;
+    }
+    .cb-likely     { background: var(--yellow); color: #7c5200; }
+    .cb-assumption { background: #e2e8f0; color: var(--gray); }
+    .cb-rejected   { background: var(--green); color: #fff; }
+
+    /* ── CONCLUSION BOX ── */
+    .conc-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 12px; }
+    .conc-cell {
+      border-radius: 10px; padding: 14px 16px;
+      background: var(--white); border: 1.5px solid var(--border);
+    }
+    .conc-cell.highlight { border-color: var(--yellow); background: var(--yellow-lt); }
+    .conc-cell.warn      { border-color: var(--blue);   background: var(--blue-lt); }
+    .conc-label { font-size: 10px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
+    .conc-val { font-size: 13px; font-weight: 700; line-height: 1.4; }
+
+    /* ── TIMELINE ── */
+    .tl { position: relative; padding-left: 26px; }
+    .tl::before { content: ''; position: absolute; left: 7px; top: 4px; bottom: 4px; width: 2px; background: var(--border); }
+    .tl-item { position: relative; margin-bottom: 18px; }
+    .tl-dot {
+      position: absolute; left: -22px; top: 3px;
+      width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff;
+    }
+    .tl-dot.b { background: var(--blue);   box-shadow: 0 0 0 2px var(--blue); }
+    .tl-dot.r { background: var(--red);    box-shadow: 0 0 0 2px var(--red); }
+    .tl-dot.y { background: var(--yellow); box-shadow: 0 0 0 2px var(--yellow); }
+    .tl-dot.g { background: var(--green);  box-shadow: 0 0 0 2px var(--green); }
+    .tl-dot.p { background: var(--purple); box-shadow: 0 0 0 2px var(--purple); }
+    .tl-dot.gr{ background: #94a3b8;       box-shadow: 0 0 0 2px #94a3b8; }
+    .tl-date { font-size: 10px; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: .4px; }
+    .tl-text { font-size: 13px; margin-top: 2px; }
+    .tl-sub  { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .tag {
+      display: inline-block; padding: 1px 7px; border-radius: 4px;
+      font-size: 10px; font-weight: 700; margin-left: 5px; vertical-align: middle;
+    }
+    .tag.bug    { background: var(--red-lt);    color: var(--red); }
+    .tag.upd    { background: var(--blue-lt);   color: var(--blue); }
+    .tag.drop   { background: var(--yellow-lt); color: #8a5c00; }
+    .tag.ok     { background: var(--green-lt);  color: #1a7a3c; }
+    .tag.future { background: #e2e8f0;          color: var(--gray); }
+    .tag.today  { background: var(--purple-lt); color: var(--purple); }
+
+    /* ── KEYWORD TABLE ── */
+    .kw-wrap { overflow-x: auto; }
+    .kw-table { width: 100%; border-collapse: collapse; }
+    .kw-table th {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+      color: var(--gray); padding: 8px 10px; background: var(--gray-lt);
+      border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap;
+    }
+    .kw-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); font-size: 12px; }
+    .kw-table tr:last-child td { border-bottom: none; }
+    .kw-table tbody tr:hover { background: var(--gray-lt); }
+    .rbadge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 32px; height: 22px; border-radius: 5px;
+      font-size: 11px; font-weight: 800; padding: 0 6px;
+    }
+    .r1  { background: #FFD770; color: #6b4900; }
+    .r2  { background: var(--blue-lt); color: var(--blue); }
+    .r3  { background: var(--blue-lt); color: var(--blue); }
+    .r4  { background: #f1f5f9; color: var(--gray); }
+    .r20 { background: #f1f5f9; color: var(--gray); }
+    .r30 { background: var(--yellow-lt); color: #8a5c00; }
+    .rX  { background: var(--red-lt);   color: var(--red); }
+    .mtag {
+      display: inline-block; padding: 1px 7px; border-radius: 4px;
+      font-size: 10px; font-weight: 700;
+    }
+    .mt-us { background: var(--blue-lt);   color: var(--blue); }
+    .mt-jp { background: var(--red-lt);    color: var(--red); }
+    .mt-vn { background: var(--green-lt);  color: #1a7a3c; }
+    .mt-id { background: var(--yellow-lt); color: #6b4900; }
+    .mt-tw { background: var(--purple-lt); color: var(--purple); }
+
+    /* ── ASO SCAN ── */
+    .aso-table { width: 100%; border-collapse: collapse; }
+    .aso-table th {
+      font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+      color: var(--gray); padding: 8px 10px; background: var(--gray-lt);
+      border-bottom: 1px solid var(--border); text-align: left;
+    }
+    .aso-table td { padding: 9px 10px; border-bottom: 1px solid var(--border); font-size: 12px; vertical-align: top; }
+    .aso-table tr:last-child td { border-bottom: none; }
+    .aso-table .field-col { font-weight: 700; white-space: nowrap; color: var(--black); }
+    .cell-ok  { color: var(--green);  font-weight: 600; }
+    .cell-mid { color: #b38000;       font-weight: 600; }
+    .cell-bad { color: var(--red);    font-weight: 700; }
+    .issue-col { font-size: 11px; color: #374151; font-style: italic; }
+    .bar-mini { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 4px; min-width: 60px; }
+    .bar-mini-fill { height: 100%; border-radius: 3px; }
+
+    /* ── ACTIONS ── */
+    .action-list { display: flex; flex-direction: column; gap: 10px; }
+    .action {
+      display: flex; gap: 12px; align-items: flex-start;
+      border-radius: 10px; padding: 14px 16px; border: 1.5px solid var(--border);
+    }
+    .action.p0 { border-color: var(--red);    background: var(--red-lt); }
+    .action.p1 { border-color: var(--yellow); background: var(--yellow-lt); }
+    .abadge {
+      flex-shrink: 0; padding: 4px 10px; border-radius: 6px;
+      font-size: 11px; font-weight: 800; margin-top: 1px;
+    }
+    .ab0 { background: var(--red);    color: #fff; }
+    .ab1 { background: var(--yellow); color: #7c5200; }
+    .action-body h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .action-body p  { font-size: 12px; color: #374151; line-height: 1.5; }
+    .action-meta { display: flex; gap: 12px; margin-top: 6px; flex-wrap: wrap; }
+    .action-meta span { font-size: 11px; color: var(--gray); font-weight: 600; }
+
+    /* ── DATA GAPS ── */
+    .gap-list { display: flex; flex-direction: column; gap: 8px; }
+    .gap {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 14px; border-radius: 8px;
+      background: var(--gray-lt); border: 1px solid var(--border);
+    }
+    .gap-ico { font-size: 16px; flex-shrink: 0; }
+    .gap-main { font-size: 12px; font-weight: 600; }
+    .gap-why  { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .pri-hi  { display: inline-block; background: var(--red-lt); color: var(--red); padding: 1px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-left: 6px; }
+    .pri-med { display: inline-block; background: var(--yellow-lt); color: #8a5c00; padding: 1px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; margin-left: 6px; }
+
+    /* ── DESCRIPTION BARS ── */
+    .desc-bars { display: flex; flex-direction: column; gap: 12px; }
+    .desc-row {}
+    .desc-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+    .desc-name { font-weight: 700; }
+    .desc-pct  { font-weight: 800; }
+    .bar-track { height: 10px; background: var(--gray-lt); border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
+    .bf-g { background: var(--green); }
+    .bf-y { background: var(--yellow); }
+    .bf-r { background: var(--red); }
+    .desc-note { font-size: 10px; color: var(--gray); margin-top: 3px; }
+
+    /* ── FOOTER ── */
+    .footer {
+      text-align: center; padding: 18px; font-size: 11px;
+      color: var(--gray); border-top: 1px solid var(--border);
+    }
+    .footer a { color: var(--blue); text-decoration: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .kpi-strip     { grid-template-columns: repeat(2, 1fr); }
+      .two-col       { grid-template-columns: 1fr; }
+      .three-col     { grid-template-columns: 1fr; }
+      .conc-grid     { grid-template-columns: 1fr 1fr; }
+      .hypo { grid-template-columns: 40px 1fr; }
+      .hypo .conf-badge { display: none; }
+    }
+    @media (max-width: 600px) {
+      .header { padding: 16px; }
+      .main   { padding: 14px 12px; }
+      .conc-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div class="header-inner">
+    <div>
+      <div class="app-chip">eUp Group &nbsp;·&nbsp; com.eup.heyjapan &nbsp;·&nbsp; Google Play</div>
+      <h1>Learn Japanese: <em>HeyJapan</em></h1>
+      <div class="header-sub">ASO Diagnostic — Phân tích root cause NU Drop từ 12/04/2026</div>
+      <div class="header-pills">
+        <span class="hpill">📅 17/04/2026</span>
+        <span class="hpill">📱 Android</span>
+        <span class="hpill">v3.5.0</span>
+        <span class="hpill">10M+ Installs</span>
+        <span class="hpill">Mode A — Diagnostic</span>
+      </div>
+    </div>
+    <div class="verdict">
+      <div class="v-label">Kết luận</div>
+      <div class="v-val">Tạm thời · Không đáng lo</div>
+      <div class="v-sub">Verify lại ngày 20/04/2026</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KPI STRIP ═══ -->
+<div class="kpi-strip">
+  <div class="kpi-cell">
+    <div class="kpi-icon">⭐</div>
+    <div>
+      <div class="kpi-label">Rating toàn cầu</div>
+      <div class="kpi-val" style="color:var(--yellow)">4.60★</div>
+      <div class="kpi-note">245.965 lượt đánh giá</div>
+      <div class="kpi-flag fg">✓ 77% reviews 5★</div>
+    </div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-icon">📦</div>
+    <div>
+      <div class="kpi-label">Tổng cài đặt</div>
+      <div class="kpi-val">10M+</div>
+      <div class="kpi-note">Play Store listing</div>
+      <div class="kpi-flag fg">✓ Ngưỡng 10M đạt</div>
+    </div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-icon">🔄</div>
+    <div>
+      <div class="kpi-label">Update published</div>
+      <div class="kpi-val" style="color:var(--red)">13/04</div>
+      <div class="kpi-note">v3.5.0 — 1 ngày sau drop</div>
+      <div class="kpi-flag fy">⚠ Correlation chính</div>
+    </div>
+  </div>
+  <div class="kpi-cell">
+    <div class="kpi-icon">📋</div>
+    <div>
+      <div class="kpi-label">What's New</div>
+      <div class="kpi-val" style="color:var(--red);font-size:18px">TRỐNG</div>
+      <div class="kpi-note">Tất cả 5 markets</div>
+      <div class="kpi-flag fr">✗ Lãng phí keyword slot</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TABS ═══ -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('t1',this)">1 · Phân tích giả thuyết</button>
+  <button class="tab-btn"        onclick="switchTab('t2',this)">2 · Timeline sự kiện</button>
+  <button class="tab-btn"        onclick="switchTab('t3',this)">3 · Keyword Rankings</button>
+  <button class="tab-btn"        onclick="switchTab('t4',this)">4 · ASO Quick-Scan</button>
+  <button class="tab-btn"        onclick="switchTab('t5',this)">5 · Action Plan</button>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════════════════════
+     TAB 1 — PHÂN TÍCH GIẢ THUYẾT
+══════════════════════════════════════ -->
+<div id="t1" class="tab-pane active">
+
+  <div class="alert warn">
+    <div class="alert-ico">⚠️</div>
+    <div class="alert-body">
+      <strong>NU giảm từ 12/04 — khả năng cao là tạm thời (H1 + H2)</strong>
+      App v3.5.0 published ngày 13/04 (1 ngày sau NU drop) — trùng khớp với window Google Play review process.
+      Keyword rankings chính vẫn mạnh. Không có bằng chứng về ranking drop hay external event. Xác nhận lại ngày 20/04.
+    </div>
+  </div>
+
+  <!-- HYPOTHESIS CARDS -->
+  <div class="sec">
+    <div class="sec-title">5 giả thuyết đã điều tra</div>
+    <div class="hypo-grid">
+
+      <div class="hypo likely">
+        <div class="hypo-id">H1</div>
+        <div class="hypo-content">
+          <h4>App Update Review Process</h4>
+          <p>Khi submit update lên Google Play, app đi qua review pipeline 1–2 ngày. Play Store giảm phân phối tạm thời trong thời gian review.</p>
+          <div class="ev">
+            <div class="ev-row"><span class="ev-for">▲ Ủng hộ:</span> lastUpdatedOn = Apr 13 → published 1 ngày AFTER NU drop; reviews 13–15/04 tích cực, không có crash; pattern phổ biến với mọi app update</div>
+            <div class="ev-row"><span class="ev-ag">▼ Phản bác:</span> Không có data trực tiếp xác nhận review process bắt đầu 12/04</div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;font-weight:600;color:#7c5200">→ NU sẽ phục hồi 18–20/04. Verify ngày 20/04.</div>
+        </div>
+        <span class="conf-badge cb-likely">🟡 Likely</span>
+      </div>
+
+      <div class="hypo likely">
+        <div class="hypo-id">H2</div>
+        <div class="hypo-content">
+          <h4>Data Lag của Play Console</h4>
+          <p>Play Console xử lý dữ liệu có độ trễ 1–3 ngày. Data 14–17/04 chưa đầy đủ khi xem ngày 17/04 → drop ở cuối chart là visual artifact.</p>
+          <div class="ev">
+            <div class="ev-row"><span class="ev-for">▲ Ủng hộ:</span> Behavior đã biết của Play Console; drop đột ngột ở cực phải chart = pattern điển hình của incomplete data; keyword rankings vẫn mạnh</div>
+            <div class="ev-row"><span class="ev-ag">▼ Phản bác:</span> Không thể phân biệt data lag vs drop thực chỉ từ chart</div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;font-weight:600;color:#7c5200">→ Verify: xem lại chart ngày 20/04. Nếu fill back = xác nhận.</div>
+        </div>
+        <span class="conf-badge cb-likely">🟡 Likely</span>
+      </div>
+
+      <div class="hypo assumption">
+        <div class="hypo-id">H3</div>
+        <div class="hypo-content">
+          <h4>Bug Impact on Install Quality Signals</h4>
+          <p>Bug 05/04 (katakana hiển thị trong hiragana lessons) có thể tăng early uninstall rate → algorithm giảm visibility nhẹ.</p>
+          <div class="ev">
+            <div class="ev-row"><span class="ev-for">▲ Ủng hộ:</span> Review 1★ ngày 05/04 báo bug; developer xác nhận và hứa fix</div>
+            <div class="ev-row"><span class="ev-ag">▼ Phản bác:</span> Rating 4.60★ ổn định; 77% reviews 5★; các review tháng 4 đều tích cực → bug không lan rộng; không có data uninstall rate</div>
+          </div>
+          <div style="margin-top:8px;font-size:11px;font-weight:600;color:var(--gray)">→ Cần internal uninstall data (Adjust SDK) tháng 4 để verify.</div>
+        </div>
+        <span class="conf-badge cb-assumption">⚠️ Assumption</span>
+      </div>
+
+      <div class="hypo rejected">
+        <div class="hypo-id">H4</div>
+        <div class="hypo-content">
+          <h4>Keyword Ranking Drop ❌</h4>
+          <p>Keyword ranking giảm → ít hiện trong search results → ít Visitors → ít installs.</p>
+          <div class="ev">
+            <div class="ev-row"><span class="ev-for">▲ Ủng hộ:</span> Không có bằng chứng</div>
+            <div class="ev-row"><span class="ev-ag">▼ Phản bác:</span> learn japanese US: #3; japanese learning US: #2; 日本語学習 JP: #3; học tiếng nhật VN: #1 — tất cả vẫn mạnh; ranking drop thường là trend dài, không đột ngột 1 ngày</div>
+          </div>
+        </div>
+        <span class="conf-badge cb-rejected">❌ Bác bỏ</span>
+      </div>
+
+      <div class="hypo rejected">
+        <div class="hypo-id">H5</div>
+        <div class="hypo-content">
+          <h4>Seasonal / External Factor ❌</h4>
+          <p>Sự kiện bên ngoài (lễ tết, competitor action, algorithm update) gây giảm demand.</p>
+          <div class="ev">
+            <div class="ev-row"><span class="ev-ag">▼ Phản bác:</span> Không có lễ tết lớn 12/04 ở US/JP/VN/ID/TW; không tìm thấy Play Store algorithm update; không có competitor action lớn được ghi nhận</div>
+          </div>
+        </div>
+        <span class="conf-badge cb-rejected">❌ Loại trừ</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONCLUSION -->
+  <div class="sec">
+    <div class="sec-title">Kết luận tổng hợp</div>
+    <div class="conc-grid">
+      <div class="conc-cell highlight">
+        <div class="conc-label">Nguyên nhân khả năng cao nhất</div>
+        <div class="conc-val">H1 + H2: Update review process + Data lag</div>
+      </div>
+      <div class="conc-cell">
+        <div class="conc-label">Có đáng lo không?</div>
+        <div class="conc-val" style="color:var(--green)">Chưa — pattern bình thường với app update</div>
+      </div>
+      <div class="conc-cell warn">
+        <div class="conc-label">Deadline verify</div>
+        <div class="conc-val">20/04/2026 — xem lại Play Console</div>
+      </div>
+      <div class="conc-cell">
+        <div class="conc-label">Nếu 21/04 vẫn giảm</div>
+        <div class="conc-val" style="color:var(--red)">Escalate: traffic source + keyword history + uninstall rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIDENCE CHART -->
+  <div class="sec">
+    <div class="sec-title">Mức độ confidence từng giả thuyết</div>
+    <div class="card">
+      <canvas id="confChart" height="120"></canvas>
+      <div class="chart-note">Thang điểm: Likely = 70%, Assumption = 30%, Bác bỏ = 0% — dùng để so sánh tương đối, không phải xác suất tuyệt đối</div>
+    </div>
+  </div>
+
+</div><!-- /t1 -->
+
+
+<!-- ══════════════════════════════════════
+     TAB 2 — TIMELINE
+══════════════════════════════════════ -->
+<div id="t2" class="tab-pane">
+
+  <div class="alert info">
+    <div class="alert-ico">📌</div>
+    <div class="alert-body">
+      <strong>Correlation chính: NU drop 12/04 → App published 13/04 (chênh đúng 1 ngày = thời gian Google review)</strong>
+      Không có crash/bug report nào sau ngày 13/04 → update stable. Điểm cần theo dõi: 20/04.
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>📅 Dòng thời gian sự kiện</h3>
+      <div class="tl">
+
+        <div class="tl-item">
+          <div class="tl-dot r"></div>
+          <div class="tl-date">05/04/2026</div>
+          <div class="tl-text">
+            Review 1★: <em>"App is broken — katakana showing in hiragana lessons"</em>
+            <span class="tag bug">BUG</span>
+          </div>
+          <div class="tl-sub">Developer reply ngay: "We are fixing the bug and will update our app"</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot y"></div>
+          <div class="tl-date">11–12/04/2026 <span class="tag future">[Hypothesis]</span></div>
+          <div class="tl-text">Update v3.5.0 submitted cho Google Play review</div>
+          <div class="tl-sub">Suy luận từ lastUpdatedOn = Apr 13. Google review thường mất 1–2 ngày.</div>
+        </div>
+
+        <div class="tl-item" style="background:var(--yellow-lt);border-radius:8px;padding:8px 10px;margin-left:-10px">
+          <div class="tl-dot r" style="left:-32px"></div>
+          <div class="tl-date" style="color:var(--red)">12/04/2026</div>
+          <div class="tl-text" style="font-weight:700;color:var(--red)">
+            NU bắt đầu giảm <span class="tag drop">DROP</span>
+          </div>
+          <div class="tl-sub">Theo Play Console screenshot. Điểm khởi đầu điều tra.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot b"></div>
+          <div class="tl-date">13/04/2026</div>
+          <div class="tl-text">
+            <strong>App v3.5.0 published</strong>
+            <span class="tag upd">UPDATE</span>
+          </div>
+          <div class="tl-sub">lastUpdatedOn = Apr 13, 2026 (Play Store API). What's New = trống.</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot g"></div>
+          <div class="tl-date">13–15/04/2026</div>
+          <div class="tl-text">
+            Reviews tích cực: "better than duolingo", "love this app", "very useful"
+            <span class="tag ok">STABLE</span>
+          </div>
+          <div class="tl-sub">Không có crash / bug report sau update → update stable</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot p"></div>
+          <div class="tl-date">17/04/2026</div>
+          <div class="tl-text">
+            Keyword rankings verified — vẫn mạnh
+            <span class="tag today">TODAY</span>
+          </div>
+          <div class="tl-sub">learn japanese #3, japanese learning #2, học tiếng nhật #1 → loại trừ H4</div>
+        </div>
+
+        <div class="tl-item">
+          <div class="tl-dot gr"></div>
+          <div class="tl-date">20/04/2026</div>
+          <div class="tl-text" style="color:var(--gray)">
+            <em>→ CHECKPOINT: Verify Play Console chart</em>
+            <span class="tag future">PLANNED</span>
+          </div>
+          <div class="tl-sub" style="color:var(--gray)">Nếu NU fill back → H1+H2 xác nhận. Nếu vẫn thấp → escalate điều tra.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🔗 Phân tích correlation</h3>
+
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--gray)">WINDOW CHÍNH: 12–13/04</div>
+        <div style="display:flex;align-items:center;gap:0;font-size:13px">
+          <div style="flex:1;background:var(--red-lt);border:1.5px solid var(--red);border-radius:8px 0 0 8px;padding:12px;text-align:center">
+            <div style="font-weight:700;color:var(--red)">12/04</div>
+            <div style="font-size:11px;margin-top:3px">NU drop<br>bắt đầu</div>
+          </div>
+          <div style="padding:0 8px;font-weight:800;color:var(--gray)">←1 ngày→</div>
+          <div style="flex:1;background:var(--blue-lt);border:1.5px solid var(--blue);border-radius:0 8px 8px 0;padding:12px;text-align:center">
+            <div style="font-weight:700;color:var(--blue)">13/04</div>
+            <div style="font-size:11px;margin-top:3px">v3.5.0<br>published</div>
+          </div>
+        </div>
+        <div style="font-size:11px;color:var(--gray);margin-top:8px;text-align:center">
+          1 ngày chênh = thời gian Google Play review (submit → publish)
+        </div>
+      </div>
+
+      <div style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--gray)">SIGNAL HEALTH SAU UPDATE</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--green-lt);border-radius:6px;font-size:12px">
+          <span>Reviews 13–15/04</span>
+          <span style="font-weight:700;color:var(--green)">✓ Tất cả 4–5★</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--green-lt);border-radius:6px;font-size:12px">
+          <span>Crash reports sau update</span>
+          <span style="font-weight:700;color:var(--green)">✓ Không có</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--green-lt);border-radius:6px;font-size:12px">
+          <span>Keyword rankings 17/04</span>
+          <span style="font-weight:700;color:var(--green)">✓ Vẫn mạnh</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--yellow-lt);border-radius:6px;font-size:12px">
+          <span>What's New sau update</span>
+          <span style="font-weight:700;color:#b38000">⚠ TRỐNG</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--gray-lt);border-radius:6px;font-size:12px">
+          <span>Uninstall rate tháng 4</span>
+          <span style="font-weight:700;color:var(--gray)">? Không có data</span>
+        </div>
+      </div>
+
+      <div style="margin-top:20px">
+        <div style="font-size:12px;font-weight:700;margin-bottom:10px;color:var(--gray)">DECISION TREE 20/04</div>
+        <div style="font-size:12px;line-height:1.7;background:var(--gray-lt);border-radius:8px;padding:12px">
+          <strong>Xem Play Console chart ngày 20/04:</strong><br>
+          &nbsp;&nbsp;IF NU fill back → <span style="color:var(--green);font-weight:700">H1+H2 xác nhận ✓</span><br>
+          &nbsp;&nbsp;IF vẫn thấp → <span style="color:var(--red);font-weight:700">Escalate điều tra ↓</span><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ Check traffic source breakdown<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ Check keyword history 10–17/04<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ Check uninstall rate (Adjust SDK)
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /t2 -->
+
+
+<!-- ══════════════════════════════════════
+     TAB 3 — KEYWORD RANKINGS
+══════════════════════════════════════ -->
+<div id="t3" class="tab-pane">
+
+  <div class="alert ok">
+    <div class="alert-ico">✅</div>
+    <div class="alert-body">
+      <strong>Không có keyword ranking drop — H4 bác bỏ</strong>
+      Các từ khoá chủ lực vẫn giữ rank #1–4. Nếu keyword là nguyên nhân, rankings phải rớt trước và theo trend dài hơn.
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>📊 Chart — Ranking theo market (17/04)</h3>
+      <canvas id="kwChart" height="280"></canvas>
+      <div class="chart-note">
+        Thanh ngắn = rank tốt (rank 1 = ngắn nhất). >30 = không vào top 30.<br>
+        Màu xanh = trong top 5 (mạnh). Màu vàng = rank 6–20. Màu đỏ = rank >20 / không có.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📋 Bảng chi tiết keywords</h3>
+      <div class="kw-wrap">
+        <table class="kw-table">
+          <thead>
+            <tr><th>Từ khoá</th><th>Market</th><th>Rank</th><th>Ghi chú</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>học tiếng nhật</td><td><span class="mtag mt-vn">VN</span></td><td><span class="rbadge r1">#1</span></td><td style="color:var(--green);font-size:11px;font-weight:600">Dominant ✓</td></tr>
+            <tr><td>tiếng nhật</td><td><span class="mtag mt-vn">VN</span></td><td><span class="rbadge r1">#1</span></td><td style="color:var(--green);font-size:11px;font-weight:600">Dominant ✓</td></tr>
+            <tr><td>japanese (VN)</td><td><span class="mtag mt-vn">VN</span></td><td><span class="rbadge r1">#1</span></td><td style="color:var(--green);font-size:11px;font-weight:600">Dominant ✓</td></tr>
+            <tr><td>japanese learning</td><td><span class="mtag mt-us">US</span></td><td><span class="rbadge r2">#2</span></td><td style="color:var(--blue);font-size:11px;font-weight:600">Strong ✓</td></tr>
+            <tr><td>japanese app</td><td><span class="mtag mt-us">US</span></td><td><span class="rbadge r2">#2</span></td><td style="color:var(--blue);font-size:11px;font-weight:600">Strong ✓</td></tr>
+            <tr><td>learn japanese</td><td><span class="mtag mt-us">US</span></td><td><span class="rbadge r3">#3</span></td><td style="color:var(--blue);font-size:11px;font-weight:600">Strong ✓</td></tr>
+            <tr><td>nihongo</td><td><span class="mtag mt-us">US</span></td><td><span class="rbadge r4">#4</span></td><td style="font-size:11px">Good</td></tr>
+            <tr><td>日本語学習</td><td><span class="mtag mt-jp">JP</span></td><td><span class="rbadge r3">#3</span></td><td style="color:var(--blue);font-size:11px;font-weight:600">Strong ✓</td></tr>
+            <tr><td>日本語勉強</td><td><span class="mtag mt-jp">JP</span></td><td><span class="rbadge r3">#3</span></td><td style="color:var(--blue);font-size:11px;font-weight:600">Strong ✓</td></tr>
+            <tr><td>learn japanese (JP)</td><td><span class="mtag mt-jp">JP</span></td><td><span class="rbadge r3">#3</span></td><td style="color:var(--blue);font-size:11px;font-weight:600">Strong ✓</td></tr>
+            <tr><td>japanese vocabulary</td><td><span class="mtag mt-us">US</span></td><td><span class="rbadge r20">#20</span></td><td style="font-size:11px">Moderate</td></tr>
+            <tr><td style="color:#b38000">hiragana</td><td><span class="mtag mt-us">US</span></td><td><span class="rbadge r30">#30</span></td><td style="color:#b38000;font-size:11px;font-weight:600">Yếu — borderline</td></tr>
+            <tr><td style="color:var(--red)">katakana</td><td><span class="mtag mt-us">US</span></td><td><span class="rbadge rX">>30</span></td><td style="color:var(--red);font-size:11px;font-weight:600">⚠ Core feature không rank</td></tr>
+            <tr><td style="color:var(--red)">ひらがな</td><td><span class="mtag mt-jp">JP</span></td><td><span class="rbadge rX">>30</span></td><td style="color:var(--red);font-size:11px;font-weight:600">⚠ Core feature, JP Title chưa localize</td></tr>
+            <tr><td style="color:var(--red)">カタカナ</td><td><span class="mtag mt-jp">JP</span></td><td><span class="rbadge rX">>30</span></td><td style="color:var(--red);font-size:11px;font-weight:600">⚠ Core feature, JP Title chưa localize</td></tr>
+            <tr><td style="color:var(--gray)">JLPT</td><td><span class="mtag mt-us">US</span></td><td><span class="rbadge rX">>30</span></td><td style="color:var(--gray);font-size:11px">Understandable — không phải JLPT app</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="chart-note">* Rankings hiện tại ngày 17/04 — snapshot. ひらがな/カタカナ không rank là vấn đề ASO trung hạn, KHÔNG phải nguyên nhân drop ngắn hạn 12/04</div>
+    </div>
+  </div>
+
+</div><!-- /t3 -->
+
+
+<!-- ══════════════════════════════════════
+     TAB 4 — ASO QUICK-SCAN
+══════════════════════════════════════ -->
+<div id="t4" class="tab-pane">
+
+  <div class="alert warn">
+    <div class="alert-ico">📋</div>
+    <div class="alert-body">
+      <strong>ASO Quick-Scan — phát hiện trong điều tra (không phải full audit)</strong>
+      Ghi nhận các vấn đề ASO quan sát được. What's New trống trên toàn bộ markets và description JP/TW cực thấp là 2 điểm yếu rõ nhất.
+    </div>
+  </div>
+
+  <!-- DESCRIPTION BARS + RATING -->
+  <div class="two-col" style="margin-bottom:18px">
+    <div class="card">
+      <h3>📝 Description — % quota đã dùng (tối đa 4.000 ký tự)</h3>
+      <div class="desc-bars">
+        <div class="desc-row">
+          <div class="desc-head"><span class="desc-name">🇮🇩 Indonesia</span><span class="desc-pct" style="color:var(--green)">78% — 3.116 / 4.000</span></div>
+          <div class="bar-track"><div class="bar-mini-fill bf-g" style="width:78%;height:10px;border-radius:5px"></div></div>
+          <div class="desc-note">Tốt nhất</div>
+        </div>
+        <div class="desc-row">
+          <div class="desc-head"><span class="desc-name">🇻🇳 Việt Nam</span><span class="desc-pct" style="color:var(--green)">71% — 2.828 / 4.000</span></div>
+          <div class="bar-track"><div class="bar-mini-fill bf-g" style="width:71%;height:10px;border-radius:5px"></div></div>
+          <div class="desc-note">Tốt</div>
+        </div>
+        <div class="desc-row">
+          <div class="desc-head"><span class="desc-name">🇺🇸 US / EN</span><span class="desc-pct" style="color:#b38000">44% — 1.761 / 4.000</span></div>
+          <div class="bar-track"><div class="bar-mini-fill bf-y" style="width:44%;height:10px;border-radius:5px"></div></div>
+          <div class="desc-note">Dưới mức tối ưu — cần expand</div>
+        </div>
+        <div class="desc-row">
+          <div class="desc-head"><span class="desc-name">🇯🇵 Nhật Bản</span><span class="desc-pct" style="color:var(--red)">22% — 865 / 4.000</span></div>
+          <div class="bar-track"><div class="bar-mini-fill bf-r" style="width:22%;height:10px;border-radius:5px"></div></div>
+          <div class="desc-note" style="color:var(--red)">⚠ Cực thấp — JP là market quan trọng</div>
+        </div>
+        <div class="desc-row">
+          <div class="desc-head"><span class="desc-name">🇹🇼 Đài Loan</span><span class="desc-pct" style="color:var(--red)">19% — 749 / 4.000</span></div>
+          <div class="bar-track"><div class="bar-mini-fill bf-r" style="width:19%;height:10px;border-radius:5px"></div></div>
+          <div class="desc-note" style="color:var(--red)">⚠ Thấp nhất — cần expand khẩn</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>⭐ Rating distribution — toàn cầu (245.965 lượt)</h3>
+      <canvas id="ratingChart" height="200"></canvas>
+      <div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="padding:10px;background:var(--green-lt);border-radius:8px;text-align:center">
+          <div style="font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase">5★ share</div>
+          <div style="font-size:20px;font-weight:800;color:var(--green)">77%</div>
+        </div>
+        <div style="padding:10px;background:var(--red-lt);border-radius:8px;text-align:center">
+          <div style="font-size:10px;font-weight:700;color:var(--gray);text-transform:uppercase">1★ share</div>
+          <div style="font-size:20px;font-weight:800;color:var(--red)">3.3%</div>
+        </div>
+      </div>
+      <div class="chart-note">Rating health tốt — bình thường cho app 10M+</div>
+    </div>
+  </div>
+
+  <!-- ASO TABLE -->
+  <div class="card">
+    <h3>🔍 ASO Quick-Scan — So sánh 5 markets</h3>
+    <div style="overflow-x:auto">
+      <table class="aso-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>🇺🇸 US / EN</th>
+            <th>🇯🇵 JP</th>
+            <th>🇻🇳 VN</th>
+            <th>🇮🇩 ID</th>
+            <th>🇹🇼 TW</th>
+            <th>Vấn đề</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="field-col">Title</td>
+            <td><span class="cell-mid">24/50</span></td>
+            <td><span class="cell-bad">24/50 ❌ EN</span></td>
+            <td><span class="cell-ok">30/50 ✓</span></td>
+            <td><span class="cell-ok">30/50 ✓</span></td>
+            <td><span class="cell-bad">15/50 ⚠</span></td>
+            <td class="issue-col">JP chưa localize → có thể là lý do không rank ひらがな/カタカナ</td>
+          </tr>
+          <tr>
+            <td class="field-col">Short Desc</td>
+            <td><span class="cell-ok">67/80</span></td>
+            <td><span class="cell-bad">31/80</span></td>
+            <td><span class="cell-ok">78/80 ✓</span></td>
+            <td><span class="cell-mid">48/80</span></td>
+            <td><span class="cell-bad">32/80</span></td>
+            <td class="issue-col">JP và TW đang bỏ phí quota</td>
+          </tr>
+          <tr>
+            <td class="field-col">Description</td>
+            <td>
+              <div><span class="cell-mid">44%</span></div>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width:44%;background:var(--yellow)"></div></div>
+            </td>
+            <td>
+              <div><span class="cell-bad">22% ⚠</span></div>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width:22%;background:var(--red)"></div></div>
+            </td>
+            <td>
+              <div><span class="cell-ok">71% ✓</span></div>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width:71%;background:var(--green)"></div></div>
+            </td>
+            <td>
+              <div><span class="cell-ok">78% ✓</span></div>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width:78%;background:var(--green)"></div></div>
+            </td>
+            <td>
+              <div><span class="cell-bad">19% ⚠⚠</span></div>
+              <div class="bar-mini"><div class="bar-mini-fill" style="width:19%;background:var(--red)"></div></div>
+            </td>
+            <td class="issue-col">JP và TW cực thấp — cần expand để tăng keyword indexing</td>
+          </tr>
+          <tr>
+            <td class="field-col">What's New</td>
+            <td><span class="cell-bad">TRỐNG ❌</span></td>
+            <td><span class="cell-bad">TRỐNG ❌</span></td>
+            <td><span class="cell-bad">TRỐNG ❌</span></td>
+            <td><span class="cell-bad">TRỐNG ❌</span></td>
+            <td><span class="cell-bad">TRỐNG ❌</span></td>
+            <td class="issue-col">Tất cả 5 markets trống — lãng phí update 13/04 (Action A2 ngay hôm nay)</td>
+          </tr>
+          <tr>
+            <td class="field-col">Video</td>
+            <td><span class="cell-bad">Không ❌</span></td>
+            <td><span class="cell-bad">Không ❌</span></td>
+            <td><span class="cell-bad">Không ❌</span></td>
+            <td><span class="cell-bad">Không ❌</span></td>
+            <td><span class="cell-bad">Không ❌</span></td>
+            <td class="issue-col">Chưa có video trên bất kỳ market nào</td>
+          </tr>
+          <tr>
+            <td class="field-col">Screenshots</td>
+            <td>24</td>
+            <td>24</td>
+            <td>16</td>
+            <td>16</td>
+            <td><span class="cell-bad">8 ⚠</span></td>
+            <td class="issue-col">TW chỉ 8 screenshots — ít nhất trong tất cả markets</td>
+          </tr>
+          <tr>
+            <td class="field-col">Similar Apps</td>
+            <td><span class="cell-bad">EMPTY ⚠</span></td>
+            <td><span class="cell-bad">EMPTY ⚠</span></td>
+            <td><span class="cell-bad">EMPTY ⚠</span></td>
+            <td><span class="cell-bad">EMPTY ⚠</span></td>
+            <td><span class="cell-bad">EMPTY ⚠</span></td>
+            <td class="issue-col">Thuật toán không nhận diện được semantic cluster → ảnh hưởng browse traffic</td>
+          </tr>
+          <tr>
+            <td class="field-col">Rating</td>
+            <td><span class="cell-ok">4.60★</span></td>
+            <td><span class="cell-ok">4.60★</span></td>
+            <td><span class="cell-ok">4.76★</span></td>
+            <td><span class="cell-ok">4.83★</span></td>
+            <td><span class="cell-ok">4.80★</span></td>
+            <td class="issue-col" style="color:var(--green);font-style:normal">Rating health tốt — không phải vấn đề</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /t4 -->
+
+
+<!-- ══════════════════════════════════════
+     TAB 5 — ACTION PLAN
+══════════════════════════════════════ -->
+<div id="t5" class="tab-pane">
+
+  <div class="two-col">
+    <div>
+      <div class="sec">
+        <div class="sec-title">Actions</div>
+        <div class="action-list">
+
+          <div class="action p0">
+            <div><span class="abadge ab0">P0</span></div>
+            <div class="action-body">
+              <h4>A1 — Verify Play Console chart ngày 20/04</h4>
+              <p>Xem lại chart NU. Nếu fill back về mức bình thường → H1+H2 xác nhận. Nếu vẫn thấp → escalate: cần traffic source breakdown, keyword history 10–17/04, internal uninstall rate.</p>
+              <div class="action-meta">
+                <span>⏰ 20/04/2026</span>
+                <span>🔗 Không cần phụ thuộc</span>
+                <span>📊 Xác nhận / loại trừ H1+H2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="action p0">
+            <div><span class="abadge ab0">P0</span></div>
+            <div class="action-body">
+              <h4>A2 — Thêm What's New cho update 13/04 (làm ngay hôm nay)</h4>
+              <p>Update v3.5.0 để trống What's New trên tất cả markets. <strong>Không cần submit lại app:</strong> Play Console → App releases → Edit release notes.</p>
+              <div style="margin-top:8px;background:var(--white);border-radius:6px;padding:10px;font-size:11px;line-height:1.7;border:1px solid var(--border)">
+                <strong>JP:</strong> 「ひらがなレッスンの表示バグを修正しました。」<br>
+                <strong>EN:</strong> "Fixed hiragana/katakana display bug."<br>
+                <strong>VN:</strong> "Sửa lỗi hiển thị ひらがな/カタカナ trong bài học."<br>
+                <strong>ID:</strong> "Memperbaiki bug tampilan hiragana/katakana."<br>
+                <strong>TW:</strong> 「修正平假名/片假名顯示錯誤。」
+              </div>
+              <div class="action-meta">
+                <span>⏰ 17/04 — hôm nay</span>
+                <span>🔗 Không cần phụ thuộc</span>
+                <span>📈 Keyword indexing + maintenance signal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="action p1">
+            <div><span class="abadge ab1">P1</span></div>
+            <div class="action-body">
+              <h4>A3 — Localize JP Title</h4>
+              <p>Hiện tại: "Learn Japanese: HeyJapan" (English, 24/50). VN và ID đã localize — JP chưa. Đây có thể là lý do JP không rank ひらがな/カタカナ.</p>
+              <div style="margin-top:6px;background:var(--white);border-radius:6px;padding:8px;font-size:11px;border:1px solid var(--border)">
+                <strong>Đề xuất:</strong> 「HeyJapan（ヘイジャパン）日本語学習・ひらがなカタカナ」
+              </div>
+              <div class="action-meta">
+                <span>⏰ Tuần này</span>
+                <span>🔗 JP native reviewer</span>
+                <span>📈 Rank ひらがな/カタカナ trong JP</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="action p1">
+            <div><span class="abadge ab1">P1</span></div>
+            <div class="action-body">
+              <h4>A4 — Expand JP Description (22% → 65%+)</h4>
+              <p>865/4.000 chars là cực thấp. Thêm features JP-specific, keywords tự nhiên, social proof. Tham khảo: pattern Mazii JP Play Store (knowledge-base/actions/jp/aso.md).</p>
+              <div class="action-meta">
+                <span>⏰ Tuần này</span>
+                <span>🔗 JP native reviewer</span>
+                <span>📈 Keyword coverage JP</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="action p1">
+            <div><span class="abadge ab1">P1</span></div>
+            <div class="action-body">
+              <h4>A5 — Expand TW Description (19% → 60%+)</h4>
+              <p>749/4.000 chars — thấp nhất. TW vừa có description ngắn vừa chỉ 8 screenshots = double weakness.</p>
+              <div class="action-meta">
+                <span>⏰ Tuần này</span>
+                <span>🔗 TW native reviewer</span>
+                <span>📈 Coverage TW + screenshots</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec">
+        <div class="sec-title">Data cần thêm để kết luận chính xác hơn</div>
+        <div class="gap-list">
+
+          <div class="gap">
+            <div class="gap-ico">📊</div>
+            <div>
+              <div class="gap-main">Traffic source breakdown ngày 10–17/04 <span class="pri-hi">HIGH</span></div>
+              <div class="gap-why">Search / Explore / Referral / Paid — Play Console → Acquire users → Store performance</div>
+              <div class="gap-why">→ Xác định chính xác traffic source nào drop. Phân biệt organic ranking issue vs paid vs browse.</div>
+            </div>
+          </div>
+
+          <div class="gap">
+            <div class="gap-ico">📈</div>
+            <div>
+              <div class="gap-main">Keyword ranking history ngày 10–17/04 <span class="pri-hi">HIGH</span></div>
+              <div class="gap-why">Play Console → Grow → Store performance → Organic search keywords</div>
+              <div class="gap-why">→ Xác nhận 100% không có keyword loss → loại trừ hoàn toàn H4</div>
+            </div>
+          </div>
+
+          <div class="gap">
+            <div class="gap-ico">📋</div>
+            <div>
+              <div class="gap-main">Store Listing Visitors vs Installs ngày 12–17/04 <span class="pri-hi">HIGH</span></div>
+              <div class="gap-why">Play Console → Acquire users → Store performance</div>
+              <div class="gap-why">→ Phân biệt drop từ Visitors (organic reach giảm) hay CR (conversion rate giảm)</div>
+            </div>
+          </div>
+
+          <div class="gap">
+            <div class="gap-ico">🔄</div>
+            <div>
+              <div class="gap-main">Internal uninstall rate tháng 4/2026 <span class="pri-med">MEDIUM</span></div>
+              <div class="gap-why">Adjust SDK / Firebase (internal data)</div>
+              <div class="gap-why">→ Verify H3 — bug 05/04 có ảnh hưởng đáng kể đến chất lượng install signal không</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- QUICK STATUS BOARD -->
+      <div class="sec">
+        <div class="sec-title">Action status board</div>
+        <div class="card">
+          <canvas id="actionChart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /t5 -->
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<div class="footer">
+  HeyJapan NU Diagnostic · 17/04/2026 · UA - TrungDT ·
+  <a href="../ASO/global_aso_playstore_20260417_heyjapan-nu-diagnostic_2026-04.md">📄 Report .md</a> ·
+  <a href="heyjapan-nu-diagnostic-apr2026.csv">📊 Data .csv</a>
+</div>
+
+<!-- ═══ CHARTS ═══ -->
+<script>
+  // Tab switching
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  const C = {
+    blue: '#1371E2', blueLt: '#e7f1fc',
+    red: '#D9362A',  redLt: '#fbebea',
+    yellow: '#FFB700', yellowLt: '#fff8e6',
+    green: '#31CC66', greenLt: '#eafaf0',
+    purple: '#A252D5', gray: '#94a3b8',
+    border: '#e2e8f0', black: '#1B1B1A'
+  };
+
+  // ── T1: Confidence chart
+  new Chart(document.getElementById('confChart'), {
+    type: 'bar',
+    data: {
+      labels: ['H1: Update Review Process', 'H2: Data Lag', 'H3: Bug Impact', 'H4: Keyword Drop', 'H5: Seasonal'],
+      datasets: [{
+        data: [70, 70, 30, 0, 0],
+        backgroundColor: [C.yellow, C.yellow, C.gray, C.green, C.green],
+        borderRadius: 6, borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const labels = ['🟡 Likely','🟡 Likely','⚠️ Assumption','❌ Bác bỏ','❌ Loại trừ'];
+              return ` ${labels[ctx.dataIndex]} (${ctx.raw}%)`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          min: 0, max: 100,
+          ticks: { font: { family: 'Montserrat', size: 10 }, callback: v => v + '%' },
+          grid: { color: C.border }
+        },
+        y: { ticks: { font: { family: 'Montserrat', size: 11, weight: '600' } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // ── T3: Keyword chart
+  const kwData = [
+    { kw: 'học tiếng nhật (VN)', rank: 1, market: 'VN' },
+    { kw: 'tiếng nhật (VN)', rank: 1, market: 'VN' },
+    { kw: 'japanese learning (US)', rank: 2, market: 'US' },
+    { kw: 'japanese app (US)', rank: 2, market: 'US' },
+    { kw: 'learn japanese (US)', rank: 3, market: 'US' },
+    { kw: '日本語学習 (JP)', rank: 3, market: 'JP' },
+    { kw: 'nihongo (US)', rank: 4, market: 'US' },
+    { kw: 'japanese vocabulary (US)', rank: 20, market: 'US' },
+    { kw: 'hiragana (US)', rank: 30, market: 'US' },
+    { kw: 'katakana (US)', rank: 35, market: 'US' },
+    { kw: 'ひらがな (JP)', rank: 35, market: 'JP' },
+    { kw: 'カタカナ (JP)', rank: 35, market: 'JP' },
+  ];
+  const kwColors = kwData.map(d => d.rank <= 5 ? C.blue : d.rank <= 20 ? C.yellow : C.red);
+  new Chart(document.getElementById('kwChart'), {
+    type: 'bar',
+    data: {
+      labels: kwData.map(d => d.kw),
+      datasets: [{
+        label: 'Rank',
+        data: kwData.map(d => d.rank),
+        backgroundColor: kwColors,
+        borderRadius: 4, borderSkipped: false,
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const v = ctx.raw;
+              if (v >= 35) return ' >30 — Không trong top 30';
+              return ` Rank #${v}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          reverse: true, min: 0, max: 40,
+          ticks: {
+            font: { family: 'Montserrat', size: 10 },
+            callback: v => v === 0 ? '' : v >= 35 ? '>30' : '#' + v
+          },
+          grid: { color: C.border }
+        },
+        y: { ticks: { font: { family: 'Montserrat', size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // ── T4: Rating chart
+  new Chart(document.getElementById('ratingChart'), {
+    type: 'bar',
+    data: {
+      labels: ['1★', '2★', '3★', '4★', '5★'],
+      datasets: [{
+        data: [8061, 2381, 11339, 34934, 189160],
+        backgroundColor: [C.red, '#ff7043', C.yellow, C.blueLt, C.green],
+        borderRadius: 5, borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => {
+              const pct = (ctx.raw / 245965 * 100).toFixed(1);
+              return ` ${ctx.raw.toLocaleString()} lượt (${pct}%)`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { font: { family: 'Montserrat', size: 10 }, callback: v => v >= 1000 ? (v/1000).toFixed(0) + 'K' : v },
+          grid: { color: C.border }
+        },
+        x: { ticks: { font: { family: 'Montserrat', size: 12, weight: '700' } }, grid: { display: false } }
+      }
+    }
+  });
+
+  // ── T5: Action donut
+  new Chart(document.getElementById('actionChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['P0 — Khẩn (2)', 'P1 — Sprint này (3)'],
+      datasets: [{
+        data: [2, 3],
+        backgroundColor: [C.red, C.yellow],
+        borderWidth: 3, borderColor: '#fff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, cutout: '65%',
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { font: { family: 'Montserrat', size: 11, weight: '600' }, padding: 16 }
+        },
+        tooltip: {
+          callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} actions` }
+        }
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
