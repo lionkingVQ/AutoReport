@@ -1,0 +1,370 @@
+{
+  "_doc": "Config PRODUCT-AGNOSTIC cho User Quality Scorecard (UQS). METHOD (cách chấm) sống ở knowledge-base/frameworks/uac-user-quality-scorecard.md — KHÔNG hardcode trong engine/skill. ENGINE: scripts/user_quality_extract.py + scripts/user_quality_score.py. Dự án KHÁC chỉ cần thay file config này (đổi event, kênh, milestone, trọng số) — method + engine giữ nguyên. Mọi giá trị dưới đây là cấu hình DỰ ÁN MAZII (chốt 28/06/2026), KHÔNG phải hằng số của framework.",
+  "_owner": "Leader MKT - LuongTD",
+  "_doc_product_scoped": "Hình thái theo-sản-phẩm: `_default` (dùng chung) + một khối cho từng MÃ DỰ ÁN. Đọc qua scripts/product.py::product_config('user_quality_scorecard.json', code). Thiếu khối của sản phẩm đang xét → BÁO LỖI RÕ, không mượn khối của sản phẩm khác (mượn thì phân tích tra event không tồn tại và trả 0 chứ không báo lỗi).",
+  "_doc_pham_vi": "Nguồn GA4 + thang chấm chất lượng user — RIÊNG của từng app.",
+  "_default": {},
+  "AA": {
+    "ga4": {
+      "project": "artasy-68fd4",
+      "dataset": "artasy-68fd4.analytics_479360879",
+      "service_account": "config/sa-bigquery-AA.json",
+      "_note": "Dự án GCP RIÊNG của Artasy, chìa riêng — KHÔNG dùng chung với MA. Engine PHẢI mượn cơ chế cost-guard + SELECT-only + dry-run của scripts/ga4_bq_query.py, không tự dựng client mới."
+    },
+    "platforms": {
+      "android": {
+        "ga4_platform": "ANDROID",
+        "full_scoring": true
+      },
+      "ios": {
+        "ga4_platform": "IOS",
+        "full_scoring": false,
+        "_note": "ATT/SKAdNetwork làm phần lớn lượt chuyển đổi rơi vào (direct)/(none) → KHÔNG tách kênh qua GA4 cho iOS. Chỉ chấm mức độ tương tác gộp."
+      }
+    },
+    "channels": [
+      {
+        "key": "uac",
+        "label": "Google UAC",
+        "match": {
+          "source": "google",
+          "medium": "cpc"
+        },
+        "campaign_split": true,
+        "_note": "Tên campaign của Artasy theo khuôn `<thị trường>_AA_<nền tảng>_<người chạy>_<ngày>` (đo trên dữ liệu đã kéo) → tách được thị trường và nền tảng."
+      },
+      {
+        "key": "tiktok",
+        "label": "TikTok Ads",
+        "match": {
+          "source": "tiktok",
+          "medium": "cpc"
+        },
+        "campaign_split": false,
+        "_note": "18 campaign mang mã AA trong advertiser eUp_Art001, hiện đều tắt."
+      }
+    ],
+    "scoring_target": "uac",
+    "baseline": {
+      "mode": "self_trailing",
+      "trailing_periods": 3,
+      "min_trailing_periods": 2,
+      "_note": "Cùng luật với các sản phẩm khác: baseline là trung vị các KỲ TRƯỚC của CHÍNH segment đó, KHÔNG so chéo kênh, KHÔNG so chéo thị trường. Bộ dữ liệu GA4 mới có từ 14/05/2026 nên chưa đủ kỳ lịch sử — giai đoạn đầu chỉ xuất số thô, CHƯA xếp bậc."
+    },
+    "_note": "Khai 10/09/2026 cùng lượt nối GA4. Sửa 25/09/2026: hai lý do cũ không còn đúng — (1) Apple Search Ads CÓ chi: 358.455.700 VND từ 07/05/2025 tới 25/09/2026 (paid_ads_AA_all_cleaned.csv, kênh lớn nhất của AA), account riêng org 8832460; (2) Meta đã cấp quyền đọc từ 11/09/2026. Hai kênh vẫn CHƯA có trong bảng `channels` ở trên — thêm vào là việc riêng: iOS không tách kênh qua GA4 (ATT), nên ASA chỉ chấm được khi có khoá nối khác GA4."
+  },
+  "MA": {
+    "ga4": {
+      "project": "mazii-mkt",
+      "dataset": "handy-platform-656.analytics_151427231",
+      "service_account": "config/sa-bigquery.json",
+      "_note": "Engine PHẢI mượn cơ chế cost-guard + SELECT-only + dry-run của scripts/ga4_bq_query.py, không tự dựng client mới."
+    },
+    "platforms": {
+      "android": {
+        "ga4_platform": "ANDROID",
+        "full_scoring": true
+      },
+      "ios": {
+        "ga4_platform": "IOS",
+        "full_scoring": false,
+        "_note": "~95% conversion rơi vào (direct)/(none) do ATT/SKAdNetwork → KHÔNG tách kênh qua GA4. Chỉ chấm engagement gộp; UAC iOS lấy từ Google Ads/ASA console, KHÔNG gộp điểm với Android."
+      }
+    },
+    "channels": [
+      {
+        "key": "uac",
+        "label": "Google UAC",
+        "match": {
+          "source": "google",
+          "medium": "cpc"
+        },
+        "campaign_split": true,
+        "_note": "campaign_name nhúng market + mục tiêu (install/tRoas/FO/jlpt) → tách sâu được. Có google_ads_campaign.campaign_id để join spend."
+      },
+      {
+        "key": "asa",
+        "label": "Apple Search Ads",
+        "match": {
+          "source": "Apple",
+          "medium": "search"
+        },
+        "campaign_split": false
+      },
+      {
+        "key": "meta",
+        "label": "Meta Ads",
+        "match": {
+          "source": "fb",
+          "medium": "paid"
+        },
+        "campaign_split": false
+      },
+      {
+        "key": "instagram",
+        "label": "Instagram Ads",
+        "match": {
+          "source": "ig",
+          "medium": "paid"
+        },
+        "campaign_split": false
+      }
+    ],
+    "scoring_target": "uac",
+    "baseline": {
+      "mode": "self_trailing",
+      "trailing_periods": 3,
+      "min_trailing_periods": 2,
+      "optional_objective_split": true,
+      "_note": "Quyết định Leader MKT 28/06: KHÔNG so cross-channel, KHÔNG so cross-market. Baseline = trung vị các KỲ TRƯỚC của CHÍNH segment (cùng kênh × market × platform). Index = kỳ này / trailing-median. Đo 'UAC tốt lên / xấu đi vs chính mình'. Chưa đủ min_trailing_periods kỳ lịch sử → chỉ xuất raw metric, CHƯA xếp tier (bootstrapping).",
+      "_objective_note": "Nếu optional_objective_split=true: tách UAC theo mục tiêu campaign (install/tRoas/FO/JLPT từ campaign_name) — MỖI mục tiêu tự so với lịch sử CHÍNH NÓ, KHÔNG so các mục tiêu với nhau (tránh cross).",
+      "_deprecated": "peer_set (so kênh-với-kênh) bị bỏ — data thật cho thấy UAC chiếm gần hết paid Android, không đủ rổ peer."
+    },
+    "channels_note": "channels giữ lại CHỈ để nhận diện source/medium của scoring_target (và tách context nếu cần). KHÔNG dùng để so peer.",
+    "organic_reference_only": {
+      "match": {
+        "source": "google-play",
+        "medium": "organic"
+      },
+      "_note": "Chỉ để hiển thị tham chiếu nếu muốn — KHÔNG đưa vào điểm UQS."
+    },
+    "validity_funnel": {
+      "steps": [
+        "first_open",
+        "SplashScr_Show",
+        "LanguageScr_Show",
+        "LevelScr_Show",
+        "HomeScr_Show"
+      ],
+      "completion_event": "HomeScr_Show",
+      "junk_flag_ratio": 0.5,
+      "junk_flag_abs_floor": 0.3,
+      "_note": "Onboarding completion = % install đi từ first_open tới completion_event. KHÔNG exclude install nào. Cờ 'rác': completion < 0.5 × trailing-self-median HOẶC < junk_flag_abs_floor tuyệt đối (30%). NẾU product thêm bước onboarding mới → thêm event vào steps, engine tự cập nhật."
+    },
+    "activation_milestone": {
+      "event": "DictScr_Query_Submit",
+      "count": 3,
+      "window_days": 3,
+      "_note": "Aha = tra >=3 từ trong 3 ngày kể từ install (D0-D2). Tên event thật verify từ GA4 (28/06): 'DictScr_Query_Submit' (8.9M events/371K users trong cửa sổ kiểm). 'Submit' không tồn tại."
+    },
+    "retention": {
+      "points_days": [
+        1,
+        3
+      ],
+      "flatness_pair": null,
+      "report_only_points_days": [
+        7,
+        30
+      ],
+      "_note": "CHỈ D1 + D3 vào ĐIỂM (intent-thật, UA kiểm soát horizon ngắn). D7 + D30 = tính để BÁO CÁO + route Product, KHÔNG chấm UA (retention dài phụ thuộc chất lượng app/onboarding/paywall/push = Product). Bỏ flatness (cần D7/D30). Quyết định Leader MKT 28/06: 'để user ở lại sau 30 ngày phụ thuộc chất lượng app rất nhiều'."
+    },
+    "monetization": {
+      "purchase_event": "purchased",
+      "paywall_event": "PaywallScr_Show",
+      "trial_event": null,
+      "refund_source": "play_voided",
+      "_note": "Tầng này Product-driven → trọng số thấp (xem weights). purchased đã verify mang traffic_source."
+    },
+    "weights": {
+      "engagement": 25,
+      "activation": 45,
+      "retention": 20,
+      "monetization": 10,
+      "_note": "Span-of-control: điểm dồn vào cái UA KIỂM SOÁT = đúng tệp + đúng mục đích, quan sát SỚM. Activation (đã tra từ = đúng intent) nặng nhất = bullseye. Retention CHỈ D1/D3 (intent thật) — D7/D30 phụ thuộc chất lượng app = Product → report-only. Doanh thu 10% = Product confirmation. Quyết định Leader MKT 28/06."
+    },
+    "submetric_weights": {
+      "_note": "Trọng số TRONG mỗi dimension (relative). Honor framework: D1 + first_open + median_duration = THẤP (dễ bị novelty bơm). Engine PHẢI đọc, KHÔNG cào bằng. Key = tên cột trong CSV extract.",
+      "engagement": {
+        "onboarding_completion_rate": 3,
+        "engaged_session_rate": 3,
+        "sessions_per_user_7d": 2,
+        "depth_core_action_distinct_median_7d": 2,
+        "median_session_duration_sec_7d": 1,
+        "first_open_rate": 1
+      },
+      "activation": {
+        "activation_rate": 3,
+        "time_to_activation_median_hours": 2,
+        "activation_touch_rate": 2
+      },
+      "retention": {
+        "retention_d3_rate": 3,
+        "retention_d1_rate": 2
+      },
+      "monetization": {
+        "paid_cr": 3,
+        "trial_start_rate": 2,
+        "arppu": 2,
+        "refund_rate": 1
+      }
+    },
+    "engagement": {
+      "core_action_events": null,
+      "_note": "Chưa liệt kê event taxonomy chức năng → engine dùng fallback 'distinct non-auto event names' cho depth. Bổ sung danh sách event lõi khi có."
+    },
+    "min_cohort_n": 500,
+    "maturity_days": {
+      "engagement": 0,
+      "activation": 3,
+      "retention_d1": 2,
+      "retention_d3": 4,
+      "monetization": 31,
+      "_note": "Cohort CHẤM ĐƯỢC sau ~D3-D4 (không cần đợi D30 → nhanh + rẻ hơn). Monetization (10%) chín muộn → [tạm tính] sớm, KHÔNG chặn chấm 90% còn lại. D7/D30 report-only chín sau, không gate xếp tier."
+    },
+    "index_bands": [
+      {
+        "min": 1.1,
+        "score": 100
+      },
+      {
+        "min": 1.0,
+        "score": 90
+      },
+      {
+        "min": 0.9,
+        "score": 78
+      },
+      {
+        "min": 0.8,
+        "score": 62
+      },
+      {
+        "min": 0.7,
+        "score": 45
+      },
+      {
+        "min": 0.6,
+        "score": 28
+      },
+      {
+        "min": 0.4,
+        "score": 12
+      },
+      {
+        "min": 0.0,
+        "score": 0
+      }
+    ],
+    "tiers": [
+      {
+        "min": 85,
+        "tier": "S"
+      },
+      {
+        "min": 70,
+        "tier": "A"
+      },
+      {
+        "min": 55,
+        "tier": "B"
+      },
+      {
+        "min": 40,
+        "tier": "C"
+      },
+      {
+        "min": 0,
+        "tier": "D"
+      }
+    ],
+    "divergence_alarm": {
+      "enabled": true,
+      "early_signal_events": [
+        "PaywallScr_Show"
+      ],
+      "fire_if_monetization_intent_below_self_trailing_ratio": 0.5,
+      "escalate_consecutive_periods": 2,
+      "hard_cap": false,
+      "_note": "Quyết định Leader MKT 28/06: alarm MỀM, KHÔNG cap điểm. Fire khi điểm tổng cao nhưng tín hiệu ý-định-trả-tiền (paywall reach) tụt < 0.5 × trailing-self-median. Fire >=2 kỳ → review UA×Product. Rủi ro engaged-non-paying lên Tier S được chấp nhận có ghi nhận."
+    }
+  },
+  "ART": {
+    "ga4": {
+      "project": "artasy-68fd4",
+      "dataset": "artasy-68fd4.analytics_479360879",
+      "service_account": "config/sa-artasy-bigquery.json",
+      "_note": "Khoá RIÊNG của Artasy (claude-play-bot@artasy-68fd4). KHÔNG dùng config/sa-bigquery.json — SA mazii-claude-playstore@mazii-mkt không có quyền trên project artasy-68fd4 (đã thử 11/09/2026, trả 403). Hoá đơn truy vấn ghi vào artasy-68fd4, tách khỏi mazii-mkt."
+    },
+    "platforms": {
+      "android": {
+        "ga4_platform": "ANDROID",
+        "full_scoring": true
+      },
+      "ios": {
+        "ga4_platform": "IOS",
+        "full_scoring": false,
+        "_note": "ATT/SKAdNetwork làm phần lớn lượt cài iOS rơi vào (direct)/(none) → không tách kênh qua GA4; chỉ chấm engagement gộp."
+      }
+    },
+    "channels": [
+      {
+        "key": "uac",
+        "label": "Google UAC",
+        "match": {
+          "source": "google",
+          "medium": "cpc"
+        },
+        "campaign_split": true,
+        "_note": "Artasy đang chạy Google Ads app campaign (thấy trong Portfolio/Raw Data/UA/Paid Ads/Google Ads nhóm other-apps, từ 06/2025)."
+      }
+    ],
+    "scoring_target": "uac",
+    "baseline": {
+      "mode": "self_trailing",
+      "trailing_periods": 3,
+      "min_trailing_periods": 2,
+      "_note": "Theo cùng quy ước danh mục: KHÔNG so cross-channel, KHÔNG so cross-market; baseline = trung vị các kỳ trước của chính sản phẩm."
+    },
+    "_note": "Khai 11/09/2026. Chỉ khai kênh UAC vì đó là kênh trả phí duy nhất xác nhận được cho Artasy; thêm kênh khác khi có bằng chứng chi tiêu."
+  },
+  "ME": {
+    "ga4": {
+      "project": "meup-bf64f",
+      "dataset": "meup-bf64f.analytics_506099324",
+      "service_account": "config/sa-bigquery.json",
+      "_note": "Project Firebase RIÊNG của MeUp, nhưng dùng chìa chung `mazii-claude-playstore@mazii-mkt` (đã được cấp quyền, đo 29/10/2026). Engine PHẢI mượn cơ chế cost-guard + SELECT-only + dry-run của scripts/ga4_bq_query.py, không tự dựng client mới."
+    },
+    "platforms": {
+      "android": {
+        "ga4_platform": "ANDROID",
+        "full_scoring": true
+      },
+      "ios": {
+        "ga4_platform": "IOS",
+        "full_scoring": false,
+        "_note": "ATT/SKAdNetwork làm phần lớn lượt chuyển đổi rơi vào (direct)/(none) → KHÔNG tách kênh qua GA4 cho iOS. Đo 60 ngày: 7.032 / 8.246 user là (direct)/(none). Chỉ chấm mức độ tương tác gộp."
+      }
+    },
+    "channels": [
+      {
+        "key": "meta",
+        "label": "Meta Ads",
+        "match": {
+          "source": "fb",
+          "medium": "paid"
+        },
+        "campaign_split": true,
+        "_note": "Đo 60 ngày: fb/paid 56 user (+ ig/paid 2). Tên campaign theo khuôn `<thị trường>_ME_<nền tảng>_<người chạy>_<ngày>` (vd VN_ME_tiennt_iOS_install) → tách được thị trường."
+      },
+      {
+        "key": "uac",
+        "label": "Google UAC",
+        "match": {
+          "source": "google",
+          "medium": "cpc"
+        },
+        "campaign_split": true,
+        "_note": "Đo 60 ngày: google/cpc 14 user — mẫu rất nhỏ, các campaign Google Ads của ME đều đang tạm dừng."
+      }
+    ],
+    "scoring_target": "meta",
+    "baseline": {
+      "mode": "self_trailing",
+      "trailing_periods": 3,
+      "min_trailing_periods": 2,
+      "_note": "Cùng luật với các sản phẩm khác: baseline là trung vị các KỲ TRƯỚC của CHÍNH segment đó, KHÔNG so chéo kênh/thị trường. Dữ liệu GA4 chỉ 60 ngày và mẫu kênh trả phí rất nhỏ (56 user Meta) nên giai đoạn đầu chỉ xuất số thô, CHƯA chấm điểm."
+    },
+    "_note": "Khai 29/10/2026 cùng lượt nối GA4. Mẫu kênh trả phí qua GA4 quá nhỏ (tổng ~72 user trên 8.246) — phần lớn user MeUp đến từ (direct)/(none) và google-play organic."
+  }
+}

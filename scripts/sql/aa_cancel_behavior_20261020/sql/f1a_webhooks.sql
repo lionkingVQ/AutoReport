@@ -1,0 +1,36 @@
+-- Artasy (AA) admin DB: thông báo máy chủ của App Store (purchase_webhook_messages, có từ 25/08/2026) cho các giao dịch iOS.
+-- Bóc các trường đã giải mã của payload (loại thông báo, thời điểm mua/hết hạn, giá, trạng thái tự gia hạn...); KHÔNG lấy biên nhận thô.
+-- Đầu ra có ID giao dịch và ID người dùng: chỉ lưu ở thư mục làm việc không theo git. Một câu lệnh, chỉ đọc.
+-- Chạy: python -X utf8 scripts/admin_db_query.py --product AA --db artasy --sql-file <file này> --format csv --out <thư mục làm việc>/data/f1a_webhooks.csv
+SELECT w.id, w.platforms, w.raw_type, w.message_code, w.event_id, w.transaction_id, w.original_transaction_id, w.product_id, w.user_id, w.event_time, w.created_at,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.notificationType')) ntype,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.subtype')) nsub,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.signedDate')) signed_ms,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.environment')) env,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.status')) status,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.purchaseDate')) sti_purchase_ms,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.expiresDate')) sti_expires_ms,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.originalPurchaseDate')) sti_orig_purchase_ms,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.price')) sti_price,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.currency')) sti_currency,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.storefront')) sti_storefront,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.transactionReason')) sti_reason,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.type')) sti_type,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.offerType')) sti_offer_type,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.offerDiscountType')) sti_offer_discount,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.offerPeriod')) sti_offer_period,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.offerIdentifier')) sti_offer_id,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.revocationDate')) sti_revocation_ms,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.revocationReason')) sti_revocation_reason,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.isUpgraded')) sti_upgraded,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedTransactionInfo.billingPlanType')) sti_billing_plan,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.autoRenewStatus')) sri_auto_renew,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.autoRenewProductId')) sri_next_product,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.expirationIntent')) sri_exp_intent,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.isInBillingRetryPeriod')) sri_in_retry,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.gracePeriodExpiresDate')) sri_grace_ms,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.renewalDate')) sri_renewal_ms,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.recentSubscriptionStartDate')) sri_recent_start_ms,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.priceIncreaseStatus')) sri_price_increase,
+ JSON_UNQUOTE(JSON_EXTRACT(w.payload,'$.decoded.data.signedRenewalInfo.offerType')) sri_offer_type
+FROM purchase_webhook_messages w WHERE w.platforms LIKE 'ios%' ORDER BY w.event_time, w.id

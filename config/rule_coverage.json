@@ -1,0 +1,319 @@
+{
+  "_doc": "SỔ ĐĂNG KÝ LUẬT ĐÃ RỜI KHỎI CLAUDE.md — mỗi dòng là một luật, kèm địa chỉ nhà mới và một chuỗi neo chứng minh nó còn ở đó. scripts/rule_coverage_lint.py đọc file này và báo đỏ nếu một luật mất nhà.",
+  "_vi_sao": "23/08/2026 CLAUDE.md rút từ ~16.100 xuống ~5.500 token. Rủi ro duy nhất của việc rút gọn là LUẬT BIẾN MẤT MÀ KHÔNG AI BIẾT — không crash, không cảnh báo, chỉ là một ngày nào đó không ai còn làm theo nữa. Sổ này biến rủi ro đó thành một phép kiểm chạy được.",
+  "_cach_them": "Rút thêm luật khỏi CLAUDE.md = thêm một mục vào `rules`, với `anchor` là chuỗi ĐẶC TRƯNG (không phải từ chung) có thật trong file đích. Chạy `python scripts/rule_coverage_lint.py` để xác nhận.",
+  "_muc_enforcement": "gate = cổng máy chặn (mạnh nhất) · skill = nạp khi skill chạy · rule = tự nạp theo đường dẫn · doc = tài liệu tra cứu, phải chủ động mở",
+  "budget": {
+    "_doc": "TRẦN KÍCH THƯỚC cho file luôn-nạp. Vượt trần = cổng đỏ. Đây là thứ giữ cho CLAUDE.md không phình lại: mỗi lần muốn thêm luật vào đó, phải bỏ một luật khác ra hoặc chứng minh nó không thể sống ở cổng/skill/rule.",
+    "_do_bang": "ký tự (xấp xỉ 4 ký tự = 1 token)",
+    "_lich_su": "CLAUDE.md 64.328 ký tự trước khi rút (23/08/2026) → 22.092 sau khi rút; trần 26.000 = còn ~18% chỗ thở. AGENTS.md 25.433 → 20.018 cùng ngày, sau khi chuyển ba nhóm việc chuyên biệt sang docs/codex-handbook.md; trần 22.000 = còn ~9% chỗ thở. 25/08/2026: AGENTS.md nén câu chữ (bỏ đoạn mở đầu tự giải thích + mọi đoạn kể sự cố dài, giữ nguyên 13 mục và toàn bộ mệnh lệnh) 20.119 → 17.180 ký tự; hạ trần 22.000 → 18.000 để khoá thành quả, còn ~4,6% chỗ thở. 25/08/2026: CLAUDE.md cũng được nén trong cùng commit 18078878 — 23.418 → 18.627 ký tự (giữ nguyên 14 mục và toàn bộ mệnh lệnh, hạ 12 heading cấp ba xuống chữ đậm) nhưng trần thì quên hạ theo. 26/08/2026 vá lại: sau đợt sửa lệch sổ (nối con trỏ platform-data-apis, sửa lời khai cổng lúc commit) file ở 19.146 ký tự → hạ trần 26.000 → 20.000, còn ~4,3% chỗ thở, cùng biên với AGENTS.md (95,4%). LƯU Ý mốc 22.092 ghi ở đầu dòng này là số của ngày 23/08; tới 0370a1f1 CLAUDE.md đã tự phình lên 23.418 — đừng lấy 22.092 làm trạng thái trước lượt nén.",
+    "files": [
+      {
+        "path": "CLAUDE.md",
+        "max_chars": 20000
+      },
+      {
+        "path": "AGENTS.md",
+        "max_chars": 18000
+      }
+    ],
+    "rules": {
+      "_doc": "TRẦN cho tầng rule tự-nạp (.claude/rules/*.md). Rule nạp theo ngữ cảnh nhưng chi phí context thì y hệt file luôn-nạp — đọc một file trong scripts/ua_portfolio/ là kéo theo trọn rule của nó. Rule vượt trần phải nằm trong `ratchet` và CHỈ ĐƯỢC CO LẠI: thêm chữ vào là cổng đỏ.",
+      "_cach_go": "Muốn bỏ khỏi ratchet: tách rule thành lõi mỏng (thứ BẮT BUỘC biết khi đụng vùng đó) + references/ mở theo nhu cầu, cho tới khi xuống dưới trần rồi xoá dòng tương ứng ở đây.",
+      "max_chars": 45000,
+      "ratchet": {
+        ".claude/rules/ua-portfolio-report.md": 159425
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "R-header-report",
+      "name": "Header báo cáo đủ trường + Yêu cầu bởi đúng format",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "\"F1\"",
+      "also": ".claude/skills/_shared/report-structure-v2.md"
+    },
+    {
+      "id": "R-tu-cam",
+      "name": "Từ cấm trong phần số liệu",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "forbidden_words"
+    },
+    {
+      "id": "R-tieng-viet-co-dau",
+      "name": "Report viết tiếng Việt có dấu",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "vietnamese_ascii_threshold"
+    },
+    {
+      "id": "R-pop-yoy",
+      "name": "Mọi bảng chỉ số phải có cả liền kỳ và cùng kỳ năm trước",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "comparison_depts",
+      "also": ".claude/skills/_shared/report-structure-v2.md"
+    },
+    {
+      "id": "R-mere-3-chieu",
+      "name": "Tỉ lệ chi phí/doanh thu phải kèm khung 3 chiều, không đánh giá một chiều",
+      "enforcement": "gate",
+      "home": "scripts/report_lint.py",
+      "anchor": "check_mere_framework",
+      "also": ".claude/skills/_shared/report-structure-v2.md"
+    },
+    {
+      "id": "R-kb-format",
+      "name": "Khuôn file KB: H1 → blockquote → ---, kèm Loại và Độ tin",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "kb_entry_schema",
+      "also": "knowledge-base/README.md"
+    },
+    {
+      "id": "R-flag-marker",
+      "name": "Không ghi PENDING / Data Gap cho thứ đã có",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "flag_markers"
+    },
+    {
+      "id": "R-khong-day-viec-kiem",
+      "name": "Không đẩy việc kiểm chứng cho người đọc",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "verification_outsourcing_phrases"
+    },
+    {
+      "id": "R-nhan-hanh-dong",
+      "name": "Không gán nhãn hành động suy từ chỉ số",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "action_claim_phrases"
+    },
+    {
+      "id": "R-ten-file",
+      "name": "Quy ước đặt tên report/audit",
+      "enforcement": "rule",
+      "home": ".claude/rules/file-naming.md",
+      "anchor": "#"
+    },
+    {
+      "id": "R-banh-coc-report",
+      "name": "Cổng report chỉ chặn vi phạm MỚI, nợ cũ cho qua",
+      "enforcement": "gate",
+      "home": "scripts/report_lint.py",
+      "anchor": "_only_new_violations",
+      "also": "scripts/test_report_lint_gate.py"
+    },
+    {
+      "id": "R-pre-analysis-ua",
+      "name": "Kỷ luật trước khi đụng dữ liệu UA/User/install (định nghĩa cột, quét dị thường, chuẩn hoá kỳ, không xử lý lại dữ liệu đã sạch)",
+      "enforcement": "skill",
+      "home": ".claude/skills/_shared/analysis-integrity.md",
+      "anchor": "Cổng 8 — Kỷ luật trước khi đụng dữ liệu"
+    },
+    {
+      "id": "R-mua-vu-nguon-co-ngay",
+      "name": "Mốc mùa vụ phải lấy từ nguồn có ngày, kiểm thứ trong tuần",
+      "enforcement": "skill",
+      "home": ".claude/skills/_shared/analysis-integrity.md",
+      "anchor": "Cổng 6 — Dữ kiện lịch"
+    },
+    {
+      "id": "R-tu-kiem-truoc-khi-hoi",
+      "name": "Liền kỳ bất thường: tự kiểm trên đĩa trước, chỉ hỏi phần dư",
+      "enforcement": "skill",
+      "home": ".claude/skills/_shared/analysis-integrity.md",
+      "anchor": "Cổng 3 — Tự kiểm trước khi hỏi"
+    },
+    {
+      "id": "R-csv-first",
+      "name": "CSV-first + Extractor là puller duy nhất",
+      "enforcement": "skill",
+      "home": ".claude/skills/_shared/data-sourcing-contract.md",
+      "anchor": "Nguyên tắc gốc"
+    },
+    {
+      "id": "R-doc-kb-truoc",
+      "name": "Đọc KB trước khi phân tích, buffer thời gian",
+      "enforcement": "skill",
+      "home": ".claude/skills/_shared/kb-reading-protocol.md",
+      "anchor": "Buffer OVERRIDABLE"
+    },
+    {
+      "id": "R-hypothesis-confidence",
+      "name": "Ba cổng trước khi ghi độ tin ≥ Likely, ngưỡng hit-rate",
+      "enforcement": "doc",
+      "home": "knowledge-base/frameworks/hypothesis-building.md",
+      "anchor": "#"
+    },
+    {
+      "id": "R-pham-vi-doanh-thu",
+      "name": "Chốt phạm vi doanh thu bằng AskUserQuestion, đọc revenue-scope trước khi hỏi, 4 mệnh lệnh",
+      "enforcement": "skill",
+      "home": ".claude/skills/leader-mkt/SKILL.md",
+      "anchor": "ĐỌC TRƯỚC KHI HỎI"
+    },
+    {
+      "id": "R-anh-xa-hanh-dong-chi-so",
+      "name": "Verify hành động thật sự tác động lên chỉ số trước khi nối nhân quả",
+      "enforcement": "skill",
+      "home": ".claude/skills/leader-mkt/SKILL.md",
+      "anchor": "Ánh xạ hành động ↔ chỉ số"
+    },
+    {
+      "id": "R-dinh-tuyen-bo-phan",
+      "name": "Dept Leader báo lên Leader MKT, không tự phối hợp chéo; route song song",
+      "enforcement": "skill",
+      "home": ".claude/skills/leader-mkt/SKILL.md",
+      "anchor": "KHÔNG để các bộ phận tự phối hợp"
+    },
+    {
+      "id": "R-lam-ro-pham-vi",
+      "name": "Làm rõ phạm vi + hiện trạng trước khi bác bỏ hoặc dựng kế hoạch",
+      "enforcement": "skill",
+      "home": ".claude/skills/researcher/SKILL.md",
+      "anchor": "Làm rõ phạm vi trước khi bác bỏ",
+      "also": ".claude/skills/strategic-consultant/SKILL.md"
+    },
+    {
+      "id": "R-doi-thu-feature-parity",
+      "name": "Mặc định đối thủ mạnh CÓ đủ tính năng; không bịa khoảng trống tính năng",
+      "enforcement": "skill",
+      "home": ".claude/skills/strategic-consultant/SKILL.md",
+      "anchor": "Không bịa khoảng trống tính năng",
+      "also": ".claude/skills/brand-strategist/SKILL.md"
+    },
+    {
+      "id": "R-skill-tu-sinh-y",
+      "name": "Skill chiến lược phải tự sinh option non-obvious, không chỉ đánh giá ý user",
+      "enforcement": "skill",
+      "home": ".claude/skills/strategic-consultant/SKILL.md",
+      "anchor": "Non-Obvious"
+    },
+    {
+      "id": "R-cau-truc-thu-muc",
+      "name": "Cấu trúc thư mục repo + ba tầng dữ liệu + tầng danh mục",
+      "enforcement": "doc",
+      "home": ".claude/skills/_shared/product-scope-protocol.md",
+      "anchor": "Ba tầng, không phải hai"
+    },
+    {
+      "id": "R-bo-cuc-repo",
+      "name": "File đặt đúng chỗ theo kiến trúc — gốc repo, cấp đầu sản phẩm, gộp nhánh không mang bố cục cũ ra gốc (tự dời phần chắc chắn, chặn phần còn lại)",
+      "enforcement": "gate",
+      "home": "config/repo_layout.json",
+      "anchor": "\"product_top_allowed\"",
+      "also": "scripts/repo_layout_guard.py"
+    },
+    {
+      "id": "R-pipeline-du-lieu",
+      "name": "Đường đi dữ liệu từ thô đến báo cáo đến hành động",
+      "enforcement": "doc",
+      "home": ".claude/skills/_shared/data-sourcing-contract.md",
+      "anchor": "Đường đi dữ liệu (một chiều, không nhánh tắt)"
+    },
+    {
+      "id": "R-data-registry",
+      "name": "Tra bảng dữ liệu thô trước khi kết luận thiếu dữ liệu",
+      "enforcement": "doc",
+      "home": ".claude/skills/_shared/data-sourcing-contract.md",
+      "anchor": "Trước khi kết luận \"không có dữ liệu\" — tra ĐỦ BA chỗ"
+    },
+    {
+      "id": "R-cu-phap-lenh",
+      "name": "Cú pháp từng công cụ dòng lệnh + 6 bước khi nhận dữ liệu mới",
+      "enforcement": "rule",
+      "home": ".claude/rules/commands-cookbook.md",
+      "anchor": "#"
+    },
+    {
+      "id": "R-credentials",
+      "name": "Chìa/ID theo SẢN PHẨM: tra thẻ truy cập trước khi pull/gọi nền tảng, không dò chìa, không hỏi user; biết thêm chìa/ID thì khai vào thẻ",
+      "enforcement": "gate",
+      "home": "config/data_access.json",
+      "anchor": "_cach_dung",
+      "also": "config/credentials-registry.md"
+    },
+    {
+      "id": "R-mcp-servers",
+      "name": "Kết nối nền tảng có gì, bật lại thế nào",
+      "enforcement": "doc",
+      "home": "tools/README.md",
+      "anchor": "kết nối"
+    },
+    {
+      "id": "R-them-san-pham",
+      "name": "Quy trình thêm sản phẩm vào danh mục",
+      "enforcement": "doc",
+      "home": "docs/add-new-product.md",
+      "anchor": "Sửa dữ liệu khai báo, đừng sửa engine"
+    },
+    {
+      "id": "R-thuat-ngu",
+      "name": "Từ điển thuật ngữ nội bộ",
+      "enforcement": "doc",
+      "home": "knowledge-base/methodology/glossary.md",
+      "anchor": "Thuật ngữ dùng chung"
+    },
+    {
+      "id": "R-de-xuat-trong-report",
+      "name": "Đề xuất nằm trong report, không có file proposal riêng",
+      "enforcement": "doc",
+      "home": ".claude/skills/_shared/report-structure-v2.md",
+      "anchor": "Đề xuất nằm trong báo cáo — KHÔNG có file proposal riêng"
+    },
+    {
+      "id": "R-codex-data-engineering",
+      "name": "Kỹ thuật dữ liệu Codex-side: quirk từng nền tảng, lệnh, 6 bước khi nhận dữ liệu mới",
+      "enforcement": "doc",
+      "home": "docs/codex-handbook.md",
+      "anchor": "1. Kỹ thuật dữ liệu",
+      "also": "AGENTS.md"
+    },
+    {
+      "id": "R-codex-media-extraction",
+      "name": "Trích xuất media công khai: chỉ nguồn có quyền, không bypass bảo vệ, không suy đoán media hỏng",
+      "enforcement": "doc",
+      "home": "docs/codex-handbook.md",
+      "anchor": "2. Trích xuất media công khai",
+      "also": "AGENTS.md"
+    },
+    {
+      "id": "R-codex-mcp-dev",
+      "name": "Phát triển kết nối nền tảng: bundle lại sau khi sửa source, tool đọc nhận mã sản phẩm theo lệnh, lỗi quyền phải nổi lên",
+      "enforcement": "doc",
+      "home": "docs/codex-handbook.md",
+      "anchor": "3. Phát triển kết nối nền tảng",
+      "also": "AGENTS.md"
+    },
+    {
+      "id": "R-codex-quality-gates",
+      "name": "Danh sách đầy đủ cổng chất lượng Codex phải chạy trước khi bàn giao",
+      "enforcement": "doc",
+      "home": "docs/codex-handbook.md",
+      "anchor": "4. Cổng chất lượng, danh sách đầy đủ",
+      "also": "AGENTS.md"
+    },
+    {
+      "id": "R-workflow-node-check",
+      "name": "Workflow .claude/workflows/*.js không kiểm được bằng `node --check` trần",
+      "enforcement": "doc",
+      "home": "AGENTS.md",
+      "anchor": "node --input-type=module --check",
+      "also": "docs/codex-handbook.md"
+    },
+    {
+      "id": "R-chot-tldr",
+      "name": "Báo cáo phân tích MỚI phải mở bằng khối Chốt (TL;DR — đọc 30 giây)",
+      "enforcement": "gate",
+      "home": "config/report_lint.json",
+      "anchor": "tldr_gate",
+      "also": ".claude/skills/_shared/report-structure-v2.md"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "_readme": "Luật của cổng NHẮC / CHẶN-MỘT-LẦN 'data đã có sẵn' (scripts/pull_redundancy_guard.py). Cổng soi sổ độ phủ do CHÍNH bộ kéo ghi (_pull_coverage.json) trước khi một lệnh pull chạy: kỳ đã phủ trọn thì dừng lệnh MỘT lần kèm lời giải thích, chạy lại đúng lệnh đó là qua. Thêm nguồn = thêm một khối ở đây, KHÔNG sửa code. KHÔNG được đưa mã sản phẩm / mã thị trường vào file này.",
+  "_note_khong_chep": "Danh sách puller, cờ chỉ-soi (readonly_flags), lệnh đọc thuần (reader_commands) và cổng chuẩn (sanctioned_gates) đọc THẲNG từ config/pull_tools.json — một nguồn duy nhất, không chép sang đây.",
+  "_note_quan_he_cong_khac": "KHÁC policy_guard R4/R6 (hỏi 'phiên này đã qua Extractor chưa' — không soi đĩa) và KHÁC refresh_data.py --check (soi độ phủ thật nhưng là lệnh phải tự gõ, và nó mở thân hàng trăm CSV nên không nhét vào hook được).",
+  "min_overlap_pct": 0.9,
+  "_note_min_overlap": "Dưới tỉ lệ trùng này thì im hẳn: kéo delta (--start đầu năm --end hôm nay) là ca THƯỜNG, nhắc mọi lượt thì lời nhắc mất giá.",
+  "deadline_ms": 1500,
+  "_note_deadline": "Ngân sách tự áp. Hook timeout 15 giây và đây là cổng thứ mười trong chuỗi Bash — vượt hạn thì im, không cố đo cho xong.",
+  "subagent_silent_first_prompt_regex": "source-extractor",
+  "_note_subagent": "Trong agent fan-out thì IM HẲN. Agent bị cấm AskUserQuestion và cấm đổi scope; ném 'cái này có sẵn rồi' vào đó là mời nó trả files_written rỗng, vòng điều phối đọc thành 'xong' — kéo hụt im lặng, lớp lỗi đắt nhất của repo. Im ở đó tệ nhất là kéo thừa, đảo ngược được. Thiếu transcript_path cũng coi như subagent.",
+  "arg_aliases": {
+    "product": [
+      "--product",
+      "-P",
+      "--project"
+    ],
+    "period_start": [
+      "--start",
+      "--from"
+    ],
+    "period_end": [
+      "--end",
+      "--to"
+    ],
+    "period_span": [
+      "--period",
+      "--month",
+      "--months"
+    ]
+  },
+  "_note_arg_aliases": "Biến thể tên cờ là của TỪNG SCRIPT chứ không của nguồn (google_ads_pull.py và asa_pull.py dùng --project, các bộ Power BI dùng --product), nên khai MỘT bảng chung. Cờ nào không nằm trong bảng này thì cổng coi như không đọc được cửa sổ và IM. Cố tình KHÔNG nhận --date-range, --window, --days, --timespan, --apps, --markets: mỗi cái là một cách đoán thêm, mà đoán sai ở đây là khẳng định sai.",
+  "intent_flags": [
+    "--force",
+    "--refresh-existing",
+    "--drop-orphans",
+    "--overwrite",
+    "--no-coverage-check",
+    "--verify",
+    "--parse",
+    "--monthly",
+    "--label",
+    "--stages",
+    "--resume"
+  ],
+  "_note_intent_flags": "KHÁC readonly_flags. readonly = lệnh không ghi gì. Đây là 'tôi BIẾT nó chồng và vẫn muốn kéo lại' — người gõ đã trả lời sẵn câu hỏi của cổng, nên cổng im.",
+  "exempt": {
+    "_why": "Nói ở đây GÂY HẠI, không chỉ vô ích. Thoát TRƯỚC khi chạm đĩa.",
+    "sources": {
+      "market_trends": "Bảng xu hướng Google/YouTube/TikTok/X/Reddit/tin báo KHÔNG có kho lưu trữ — ngày nào không kéo là mất vĩnh viễn. Cản một lượt là mất dữ liệu không lấy lại được.",
+      "meta_organic": "recent_media chỉ giữ 24h; tra hashtag giới hạn 30 thẻ / 7 ngày / tài khoản, mà hạn mức đó không đếm được bằng đĩa.",
+      "research_voice": "PullPush đứng từ 19/05/2025, lịch sử lấy qua Arctic Shift theo lô không đều — độ phủ trên đĩa không phản ánh được cái lấy được."
+    },
+    "scripts": {
+      "refresh_data.py": "Cổng chuẩn — nó TỰ in bảng độ phủ. Nhắc thêm là nói hai lần.",
+      "bq_extract.py": "scripts/bq_query_guard.py đã sở hữu làn này (cổng tiêu tiền). Double-gate là hai tiếng nói cho một lệnh.",
+      "for_each_product.py": "Giấu tên puller sau dấu `--` và bơm mã sản phẩm qua biến môi trường của tiến trình con, nên không biết soi đĩa sản phẩm nào.",
+      "asc_report_request_ensure.py": "Báo cáo Apple tự xoá sau 35 ngày và yêu cầu ONGOING tự tắt khi lâu không kéo — trì hoãn là mất.",
+      "play_console_login.py": "Chỉ đăng nhập, không kéo byte nào.",
+      "apptweak_login.py": "Chỉ đăng nhập.",
+      "sensortower_login.py": "Chỉ đăng nhập.",
+      "appstore_version_history.py": "Kéo LỊCH SỬ PHIÊN BẢN của app trên store — bảng bất biến, kéo lại kỳ cũ không tốn gì và không có sổ độ phủ nào để đối chiếu. Vẫn nằm trong pull_tools.json để luật 'chỉ Extractor được pull' nhìn thấy.",
+      "asc_reviews_export.py": "Đánh giá App Store theo cửa sổ ngày do người gọi chọn; Apple chỉ giữ ~12 tháng nên kéo lại một kỳ cũ là cách DUY NHẤT lấp chỗ trống, không phải dư thừa.",
+      "aso_rank_probe.py": "Đo thứ hạng tại THỜI ĐIỂM chạy — không có kỳ để trùng, mỗi lượt là một ảnh chụp mới.",
+      "meta_ad_videos_pull.py": "Tải file video của creative theo id được chỉ định, không theo kỳ.",
+      "meta_ad_existing_post_videos_pull.py": "Như trên, nhánh bài đã đăng.",
+      "store_reviews_rss_pull.py": "RSS công khai của Apple chỉ phát đánh giá của các bản gần đây (trần 10 trang × 50) — không có kỳ, mỗi lượt là ảnh chụp cửa sổ trượt.",
+      "asa_settings_snapshot.py": "Ảnh chụp cài đặt Apple Ads (bid, ngân sách, trạng thái, CPP, audience) TẠI THỜI ĐIỂM chạy — không có kỳ để trùng; ASA Autopilot đòi ảnh chụp mỗi ngày.",
+      "asa_change_history_pull.py": "Nhật ký thay đổi Apple Ads chỉ cho lùi 183 ngày — kéo định kỳ (lượt MAIN của ASA Autopilot) là cách DUY NHẤT giữ lịch sử, không phải dư thừa."
+    },
+    "mcp_tools": {}
+  },
+  "_note_mcp": "exempt.mcp_tools CỐ TÌNH RỖNG ở v1, và cổng cũng chưa khai matcher MCP nào — mỗi tool MCP có tên tham số cửa sổ/sản phẩm riêng, đoán sai sinh ra một khẳng định SAI nghe rất chắc. Thêm tool là thêm một khối KÈM một dòng trong scripts/test_pull_redundancy_gate.py.",
+  "sources": {
+    "busmetrics": {
+      "label": "Business Metrics (doanh thu, chi phí)",
+      "scripts": [
+        "powerbi_api_pull.py",
+        "powerbi_me_totals.py",
+        "powerbi_pull.py"
+      ],
+      "evidence": "month_ledger",
+      "ledger_dir": [
+        "Business Metrics"
+      ],
+      "lag_days": 40,
+      "read_hint": "python scripts/extract_bm_period.py --product {code} --all-platforms --period {period}"
+    },
+    "pkg_mix": {
+      "label": "Cơ cấu gói bán",
+      "scripts": [
+        "powerbi_api_pkgmix.py",
+        "powerbi_sales_pkg_mix.py"
+      ],
+      "evidence": "month_ledger",
+      "ledger_dir": [
+        "Business Metrics",
+        "Sales Package Structure"
+      ],
+      "lag_days": 40
+    },
+    "product_perf": {
+      "label": "Retention / engagement (Product Performance)",
+      "scripts": [
+        "powerbi_api_productperf.py"
+      ],
+      "evidence": "month_ledger",
+      "ledger_dir": [
+        "Product Performance Metrics"
+      ],
+      "lag_days": 40
+    },
+    "asa": {
+      "label": "Apple Search Ads",
+      "scripts": [
+        "asa_pull.py"
+      ],
+      "evidence": "day_ledger",
+      "ledger_dir": [
+        "UA",
+        "Paid Ads"
+      ],
+      "ledger_channel_prefix": "asa",
+      "probe_dir": [
+        "UA",
+        "Paid Ads",
+        "Cleaned"
+      ],
+      "probe_glob": "asa_campaign_daily_usd_*.csv",
+      "range_regex": "_(?P<start>\\d{4}-\\d{2}-\\d{2})_(?P<end>\\d{4}-\\d{2}-\\d{2})$",
+      "require_code_prefix": true,
+      "lag_days": 2,
+      "read_hint": "python scripts/filter_data.py paid_ads {period}"
+    },
+    "google_ads": {
+      "label": "Google Ads (UAC)",
+      "scripts": [
+        "google_ads_pull.py"
+      ],
+      "evidence": "day_ledger",
+      "ledger_dir": [
+        "UA",
+        "Paid Ads"
+      ],
+      "ledger_channel_prefix": "google_ads",
+      "probe_dir": [
+        "UA",
+        "Paid Ads",
+        "Google Ads"
+      ],
+      "probe_glob": "google_ads_campaign_daily_*.csv",
+      "range_regex": "_(?P<start>\\d{4}-\\d{2}-\\d{2})_(?P<end>\\d{4}-\\d{2}-\\d{2})$",
+      "require_code_prefix": true,
+      "lag_days": 2,
+      "read_hint": "python scripts/filter_data.py paid_ads {period}",
+      "_why_require_code_prefix": "Trên đĩa có lát theo thị trường kết thúc MUỘN HƠN bản toàn dự án (google_ads_ad_performance_..._<MÃ>_JP_2026-07-23_2026-08-11.csv) và cả file KHÔNG mang mã nào (..._JP_2026-06-14_...). Không neo _<MÃ>_ liền trước cặp ngày là khai khống độ phủ — đúng lớp lỗi 17/08/2026 làm chi tiêu tụt 1,9 tỷ xuống 31,7 triệu."
+    },
+    "tiktok_ads": {
+      "label": "TikTok Ads",
+      "scripts": [
+        "tiktok_ads_pull.py"
+      ],
+      "evidence": "day_ledger",
+      "ledger_dir": [
+        "UA",
+        "Paid Ads"
+      ],
+      "ledger_channel_prefix": "tiktok",
+      "lag_days": 2,
+      "read_hint": "python scripts/filter_data.py paid_ads {period}"
+    },
+    "meta_ads": {
+      "label": "Meta Ads",
+      "scripts": [
+        "meta_ads_pull.py",
+        "meta_creative_diagnose.py"
+      ],
+      "evidence": "none",
+      "_why": "Sổ Meta dùng lược đồ KHÁC (gốc là báo cáo của chính sản phẩm, KHÔNG có khoá `status`) và bản đo gần nhất đang ghi days_missing 126/158, gap_pct 83,54. Không có bằng chứng dùng được nên im. Khi meta_ads_pull.py chuyển sang paid_coverage.check_day_coverage thì đổi khối này sang day_ledger."
+    },
+    "aso_ios": {
+      "label": "ASO iOS (App Store Connect)",
+      "scripts": [
+        "asc_pull.py",
+        "asc_cpp_pull.py",
+        "asc_price_history.py"
+      ],
+      "evidence": "none",
+      "_why": "Cây App Store Connect có nhiều khuôn tên file khác nhau, trong đó có ảnh chụp GIÁ (<MÃ>_iosPriceHistory_..._YYYYMMDD.csv) đã từng làm hỏng phép đo kỳ. v1 không đoán."
+    },
+    "aso_android": {
+      "label": "ASO Android (Play Console)",
+      "scripts": [
+        "play_console_export.py",
+        "play_console_export_extra.py",
+        "play_gcs_pull.py",
+        "play_console_collector.py"
+      ],
+      "evidence": "none",
+      "_why": "Nhiều file Play không mang mã sản phẩm (PlayGCS_*, PPV+Install_*) — danh tính đến từ thư mục chứ không từ tên. Suy cửa sổ từ tên là đoán."
+    },
+    "sensortower": {
+      "label": "SensorTower (đối thủ)",
+      "scripts": [
+        "sensortower_pull.py"
+      ],
+      "evidence": "none",
+      "_why": "Dữ liệu DỌC NGÀNH ở gốc repo (Market Metrics/<ngành>/), giải đúng nhánh ngành là thêm một mặt lỗi. Ghi chú riêng: kéo lại nguồn này ĐÃ TỪNG ghi đè 117.459 xuống 4.722 dòng (process-incidents #10) — thứ bắt được ca đó là một cổng SO SỐ DÒNG SAU khi kéo, không phải cổng này."
+    },
+    "apptweak": {
+      "label": "AppTweak (keyword ngành)",
+      "scripts": [
+        "apptweak_pull.py"
+      ],
+      "evidence": "none",
+      "_why": "Như sensortower — dữ liệu dọc ngành ở gốc repo."
+    },
+    "asa_portfolio": {
+      "label": "ASA cấp danh mục",
+      "scripts": [
+        "asa_portfolio_pull.py"
+      ],
+      "evidence": "none",
+      "_why": "Một lệnh trải nhiều app (--apps) trong khi sổ độ phủ đo theo MỘT sản phẩm — không khớp."
+    },
+    "reviews": {
+      "label": "Đánh giá Google Play",
+      "scripts": [
+        "play_reviews_export.py"
+      ],
+      "evidence": "none",
+      "_why": "Tên file không mang mã sản phẩm (play_reviews_<từ>_<đến>.csv) và nguồn chưa có sổ độ phủ."
+    },
+    "fx": {
+      "label": "Tỷ giá",
+      "scripts": [
+        "fx_rate.py"
+      ],
+      "evidence": "none",
+      "_why": "Một file cộng dồn cả lịch sử, upsert theo ngày — kéo lại gần như miễn phí, nhắc là ma sát thuần."
+    },
+    "drive": {
+      "label": "Google Drive",
+      "scripts": [
+        "drive_pull.py",
+        "fetch_drive_comments.py"
+      ],
+      "evidence": "none",
+      "_why": "Không có ngữ nghĩa kỳ; bản thân drive_pull.py đã bỏ qua file trùng kích thước."
+    },
+    "canva": {
+      "label": "Canva",
+      "scripts": [
+        "canva_export.py"
+      ],
+      "evidence": "none",
+      "_why": "Không có ngữ nghĩa kỳ."
+    },
+    "ga4_bigquery": {
+      "label": "GA4 / BigQuery",
+      "scripts": [
+        "uqs_adgroup_extract.py",
+        "campaign_holder_feature_baseline.py",
+        "uac_quality_extract.py"
+      ],
+      "evidence": "none",
+      "_why": "bq_query_guard.py sở hữu mặt chi phí của làn này; nhắc thêm ở đây là hai tiếng nói cho một lệnh."
+    },
+    "market_trends": {
+      "label": "Xu hướng thị trường",
+      "scripts": [
+        "google_trends_pull.py",
+        "x_trends_pull.py",
+        "news_pull.py",
+        "wikipedia_trends_pull.py",
+        "youtube_trends_pull.py",
+        "reddit_trends_pull.py",
+        "gdelt_pull.py",
+        "tiktok_trends_pull.py"
+      ],
+      "evidence": "none",
+      "_why": "Đã nằm trong exempt.sources — khai lại ở đây để bảng nguồn phủ đủ mặt của config/pull_tools.json."
+    },
+    "meta_organic": {
+      "label": "Tiếng nói cộng đồng Meta",
+      "scripts": [
+        "meta_organic_voice.py",
+        "meta_organic_pull.py",
+        "meta_organic_harvest.py"
+      ],
+      "evidence": "none",
+      "_why": "Đã nằm trong exempt.sources."
+    },
+    "research_voice": {
+      "label": "Tiếng nói cộng đồng cho research",
+      "scripts": [
+        "pull_reddit_posts.py",
+        "research_voice_extract.py",
+        "fetch_reddit_comments.py"
+      ],
+      "evidence": "none",
+      "_why": "Đã nằm trong exempt.sources."
+    }
+  }
+}

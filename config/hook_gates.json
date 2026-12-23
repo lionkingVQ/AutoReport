@@ -1,0 +1,17 @@
+{
+  "_readme": "Công tắc cho các cổng hook loại NHẮC (ask). Bypass permissions của Claude Code KHÔNG dập được permissionDecision:\"ask\" của hook — nên mỗi lời nhắc lại biến thành một hộp thoại chặn tay người dùng (phiên 22/08/2026: 25 lượt hỏi, chủ repo lần nào cũng bấm Yes). Đổi ask_mode ở đây là đổi hành vi của TẤT CẢ cổng nhắc, không phải sửa từng script.",
+  "ask_mode": "auto_allow",
+  "_note_modes": "auto_allow = KHÔNG hiện hộp thoại; cổng vẫn phát hiện y như cũ nhưng lời nhắc đi vào context của Claude (additionalContext) để Claude tự sửa hướng làm. ask = hiện hộp thoại như trước.",
+  "shared_index_warn_threshold": 10,
+  "_note_shared_index": "Cổng shared_index_guard nhắc khi `git commit` không chỉ đích danh đường dẫn mà hàng đợi commit đang có từ bấy nhiêu file trở lên. Nhiều session Claude dùng chung một thư mục làm việc thì dùng chung luôn hàng đợi — session này dễ commit hộ việc nửa vời của session kia. Đặt 0 hoặc xoá dòng này thì về mặc định 10.",
+  "keep_asking": ["bq_query_guard"],
+  "_note_keep_asking": "Cổng vẫn hỏi kể cả khi ask_mode=auto_allow, vì hậu quả KHÔNG đảo ngược được. bq_query_guard: BigQuery tính tiền theo byte quét — cho qua tự động là tiêu tiền không ai xác nhận. Muốn nó cũng im thì xoá tên khỏi danh sách này. LƯU Ý (10/09/2026): bq_query_guard nay chỉ hỏi khi chi phí CHẶN TRÊN vượt ngưỡng ở `bq_cost_gate`, hoặc khi không đo được chặn trên — dưới ngưỡng thì chỉ nhắc vào context, không hiện hộp thoại.",
+  "bq_cost_gate": {
+    "threshold_usd": 10,
+    "price_usd_per_tib": 6.25,
+    "_note": "Ngưỡng CHẶN của scripts/bq_query_guard.py. Cổng KHÔNG đọc câu SQL để đoán chi phí — nó đọc mức TRẦN BYTE mà lệnh tự áp (`--max-gb`, `--maximum_bytes_billed`, hoặc trần mặc định của chính script) rồi quy ra tiền. Trần là chặn trên thật: BigQuery huỷ truy vấn khi vượt `maximum_bytes_billed`, nên tiêu quá trần là không xảy ra được. Chốt 10/09/2026 theo Leader MKT: dưới ngưỡng thì đừng hỏi nữa, mọi lượt kéo thường ngày của repo đều nằm dưới xa (trần lớn nhất đang khai là 120 GiB ≈ 0,73 USD).",
+    "_note_khong_do_duoc": "Lệnh KHÔNG có trần nào đọc được (vd `bq query` trần, hoặc script tự dựng bigquery.Client) thì vẫn HỎI — không đo được chặn trên nghĩa là không có gì bảo đảm nó không quét cả bộ dữ liệu.",
+    "_note_gia": "price_usd_per_tib = giá on-demand BigQuery theo byte quét. Đổi giá thì sửa ở đây, đừng sửa trong script."
+  },
+  "_note_scope": "Chỉ áp cho cổng NHẮC. Cổng CHẶN (deny) không đọc file này và không bị ảnh hưởng: report_lint, commit_message_guard, git_pull_before_push_guard, google_ads_write_guard — sai thì vẫn phải sửa, không có đường bấm Yes cho qua."
+}

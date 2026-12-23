@@ -1,0 +1,84 @@
+#!/bin/sh
+# Git hook — chặn push sai đích (main / nhánh người khác) và push còn commit message không đạt chuẩn.
+#
+# Hai cổng, cùng đọc stdin của git (mỗi dòng: <local_ref> <local_sha> <remote_ref> <remote_sha>):
+#   1. scripts/personal_branch_guard.py --git-pre-push — đích push phải là nhánh cá nhân; `main` và
+#      nhánh cá nhân của người khác bị từ chối (người duy trì khai ở config/branch_policy.json; không có biến môi trường hay cờ lách)
+#   2. scripts/commit_message_lint.py --range          — message của các commit sắp đẩy
+# KHÔNG có trần kích cỡ push, cũng không có cổng nhắc/ép commit + push: đó là bước người dùng tự làm.
+#
+# Vì sao cần: commit-msg chỉ chặn commit MỚI. Nhánh có thể đã mang commit cũ message rác
+# (tạo trước khi có cổng, hoặc từ máy chưa trỏ core.hooksPath) — push là ranh giới cuối
+# trước khi lịch sử đó thành của chung.
+#
+# Luật + ngưỡng: config/branch_policy.json · config/commit_message_policy.json
+# Fail-open: thiếu Python → cho push đi qua.
+REMOTE_NAME="$1"
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
+# Chọn Python CHẠY ĐƯỢC: trên Windows, `command -v python3` hay trúng shortcut
+# Microsoft Store (chỉ in lời nhắc rồi thoát lỗi) → hook tưởng có Python và chặn oan.
+pick_py() {
+  for cand in python3 python py; do
+    found=$(command -v "$cand" 2>/dev/null) || continue
+    "$found" -c "" >/dev/null 2>&1 && { printf '%s' "$found"; return 0; }
+  done
+  return 1
+}
+PY=$(pick_py || true)
+if [ -z "$PY" ]; then
+  exit 0
+fi
+
+# stdin chỉ đọc được MỘT lần mà có hai cổng cần nó → giữ lại rồi cấp lại cho từng cổng.
+INPUT=$(cat)
+STATUS=0
+
+# Mã thoát của cổng: 0 = qua · 3 = CHẶN · mã khác = cổng hỏng → BỎ QUA cổng đó (không khoá push của cả repo).
+run_gate() {
+  script="$REPO_ROOT/scripts/$1.py"
+  [ -f "$script" ] || return 0
+  PYTHONIOENCODING=utf-8 "$PY" "$script" "$2" "$3"
+  rc=$?
+  case $rc in
+    0) return 0 ;;
+    3) return 3 ;;
+    *) echo "[pre-push] cổng $1 lỗi hạ tầng (mã $rc) — bỏ qua cổng này, push vẫn đi tiếp." >&2; return 0 ;;
+  esac
+}
+
+for gate in personal_branch_guard; do
+  if ! printf '%s\n' "$INPUT" | run_gate "$gate" --git-pre-push "$REMOTE_NAME"; then
+    STATUS=1
+  fi
+done
+
+LINT="$REPO_ROOT/scripts/commit_message_lint.py"
+if [ ! -f "$LINT" ]; then
+  exit $STATUS
+fi
+
+ZERO="0000000000000000000000000000000000000000"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -z "$local_sha" ] && continue
+  [ "$local_sha" = "$ZERO" ] && continue   # đang xoá nhánh trên remote
+  # Chỉ soi commit CHƯA nằm trên bất kỳ nhánh remote nào — đó mới là phần
+  # push này biến thành của chung. Commit đã publish sẵn ở nhánh khác thì ranh
+  # giới ấy đã đi qua rồi; soi lại chỉ chặn được việc promote nhánh này sang
+  # nhánh kia (vd luongtd -> main mang theo 119 commit làm từ trước khi có cổng)
+  # mà không sửa được gì, vì cách sửa duy nhất là rewrite lịch sử đang dùng
+  # chung với nhánh của người khác.
+  if [ "$remote_sha" = "$ZERO" ] || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    # nhánh mới trên remote, hoặc remote_sha là lịch sử lạ chưa có ở máy (force-push đè)
+    RANGE="$local_sha --not --remotes"
+  else
+    RANGE="$remote_sha..$local_sha --not --remotes"
+  fi
+  # shellcheck disable=SC2086
+  if ! PYTHONIOENCODING=utf-8 "$PY" "$LINT" --range "$RANGE"; then
+    STATUS=1
+  fi
+done <<EOF
+$INPUT
+EOF
+
+exit $STATUS

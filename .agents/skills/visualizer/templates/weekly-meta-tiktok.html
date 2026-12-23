@@ -1,0 +1,605 @@
+<title>Báo cáo tuần Meta TikTok</title>
+<!--
+  KHUÔN BÁO CÁO TUẦN UA — Meta · TikTok (HuongLNQ yêu cầu 06/11/2026).
+  Flow:  1 · Tổng quan  — Tổng user · User Ads · User Organic · CPI tổng · CPI ads → tóm tắt vấn đề và giải pháp
+         2 · User Ads   — tăng/giảm do quốc gia nào → trong quốc gia: nền tảng (iOS | Android) → trong nền tảng: kênh quảng cáo (Meta | TikTok):
+                          User tăng/giảm do chỉ số nào · CPI do chỉ số nào · CTR do camp nào · cr do camp nào
+  Luật hiển thị: CHỈ in số tuần này + thay đổi (% tương đối, cấm "điểm"); không in số tuần trước.
+  Install = số tổng của network (TikTok = cột conversion, đã gồm SKAN); Meta bỏ dòng trùng trước khi cộng.
+  Cách dùng mỗi tuần: chỉ thay khối DATA (đặt sample:false). Install, CPI, CTR, cr, mọi phân rã TỰ TÍNH.
+-->
+<style>
+:root{
+  --bg:#f5f4f0;--panel:#fff;--panel2:#faf9f6;--fg:#1d1c1a;--muted:#6d6a63;--line:#e6e3dc;
+  --ok:#1a8a4a;--ok-bg:#e3f4ea;--bad:#c63a30;--bad-bg:#fbe6e3;--flat-bg:#efede8;
+  --ios:#4a4843;--meta:#2f6fd6;--tiktok:#111111;--tiktok-acc:#e6315b;--organic:#8a6fd1;--android:#2e9e5b;--other:#b8b3a8;--accent:#d9822b;
+  --warn-bg:#fff4d6;--warn-fg:#7a5600;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#171715;--panel:#21201e;--panel2:#1c1b19;--fg:#ecebe6;--muted:#a3a098;--line:#36342f;
+    --ok:#4cc27e;--ok-bg:#16301f;--bad:#f06a5f;--bad-bg:#3a1c19;--flat-bg:#2b2a27;
+    --ios:#cfcdc6;--meta:#5b93ec;--tiktok:#e8e8e8;--tiktok-acc:#ff5c83;--organic:#a98ff0;--android:#5ccf8a;--other:#5f5b54;--accent:#e9a15a;
+    --warn-bg:#3a3017;--warn-fg:#f1d58c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#171715;--panel:#21201e;--panel2:#1c1b19;--fg:#ecebe6;--muted:#a3a098;--line:#36342f;
+  --ok:#4cc27e;--ok-bg:#16301f;--bad:#f06a5f;--bad-bg:#3a1c19;--flat-bg:#2b2a27;
+  --ios:#cfcdc6;--meta:#5b93ec;--tiktok:#e8e8e8;--tiktok-acc:#ff5c83;--organic:#a98ff0;--android:#5ccf8a;--other:#5f5b54;--accent:#e9a15a;
+  --warn-bg:#3a3017;--warn-fg:#f1d58c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+.lay{max-width:1420px;margin:0 auto;padding-block:32px 72px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:28px;align-items:flex-start}
+.pr{flex:1;min-width:0;max-width:1160px;display:flex;flex-direction:column;gap:40px}
+.side{position:sticky;top:16px;flex:none;width:208px;max-height:calc(100vh - 32px);overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.side h5{margin:2px 6px 6px;font-size:.72rem;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.side button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:9px;font-size:.88rem;color:var(--fg);border:1px solid transparent}
+.side button:hover{background:var(--panel2);border-color:var(--line)}
+.side button:focus-visible{outline:2px solid var(--meta);outline-offset:1px}
+.side button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.side button .flag{flex:none}
+.side button[aria-pressed="true"] .flag{background:var(--bg);color:var(--fg)}
+.side button .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side button .n{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.side button[aria-pressed="true"] .n{color:var(--bg);opacity:.75}
+.cnote{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.88rem}
+.cnote button{all:unset;cursor:pointer;margin-left:auto;font-size:.82rem;color:var(--meta);text-decoration:underline}
+@media (max-width:900px){
+  .lay{flex-direction:column;gap:14px}
+  .side{position:sticky;top:0;z-index:5;width:auto;max-width:100%;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:8px;align-self:stretch}
+  .side h5{display:none}
+  .side button{flex:none;white-space:nowrap}
+  .side button .n{display:none}
+}
+.serif{font-family:"Noto Serif","Times New Roman",serif}
+h1{font-family:"Noto Serif","Times New Roman",serif;font-weight:400;font-size:2rem;margin:0;letter-spacing:-.01em}
+h2{font-family:"Noto Serif","Times New Roman",serif;font-weight:400;font-size:1.6rem;margin:0}
+h3{font-size:1rem;font-weight:650;margin:0}
+h4{font-size:.86rem;font-weight:650;margin:0 0 10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--muted);font-size:.84rem;margin:4px 0 0}
+section{display:flex;flex-direction:column;gap:16px;scroll-margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.banner{background:var(--warn-bg);color:var(--warn-fg);border-radius:10px;padding:8px 12px;font-size:.85rem;margin:12px 0 0}
+nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+nav.jump a{padding:6px 12px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none;font-size:.82rem;background:var(--panel)}
+.step{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--fg);color:var(--bg);font-size:.85rem;font-weight:700;margin-right:10px;vertical-align:4px}
+.lead{font-size:1.02rem;margin:0;max-width:72ch}
+
+/* KPI */
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:980px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--line))}
+.kpi .lbl{font-size:.8rem;color:var(--muted)}
+.kpi .val{font-family:"Noto Serif","Times New Roman",serif;font-size:1.75rem;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kpi .hint{font-size:.74rem;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:.78rem;font-weight:650;padding:2px 8px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap;width:max-content}
+.chip.up{background:var(--ok-bg);color:var(--ok)}.chip.dn{background:var(--bad-bg);color:var(--bad)}.chip.flat{background:var(--flat-bg);color:var(--muted)}
+
+/* bridge + diverging bars */
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+.dv{display:flex;flex-direction:column}
+.dv-row{display:grid;grid-template-columns:minmax(96px,1fr) 2fr minmax(118px,auto);gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.dv-row:first-child{border-top:none}
+.dv-name{font-size:.9rem;font-weight:600;line-height:1.25}
+.dv-name small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}
+.dv-bar{position:relative;height:20px;border-radius:4px;background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
+.dv-bar .z{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--muted);opacity:.5}
+.dv-bar .f{position:absolute;top:3px;bottom:3px;border-radius:3px}
+.dv-val{text-align:right;font-variant-numeric:tabular-nums;font-size:.9rem;font-weight:650;line-height:1.25}
+.dv-val small{display:block;font-weight:500;font-size:.74rem;color:var(--muted)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.mut{color:var(--muted)}
+@media (max-width:560px){.dv-row{grid-template-columns:1fr auto}.dv-bar{grid-column:1/-1;grid-row:2}}
+
+.stack{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:6px 0 10px}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.78rem;font-weight:650;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* issues */
+.issues{display:flex;flex-direction:column;gap:10px}
+.issue{display:grid;grid-template-columns:44px 1fr 1fr;gap:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+@media (max-width:700px){.issue{grid-template-columns:44px 1fr}.issue .fix{grid-column:2}}
+.pri{font-weight:700;font-size:.8rem;border-radius:8px;height:28px;display:flex;align-items:center;justify-content:center;color:#fff}
+.pri.P1{background:var(--bad)}.pri.P2{background:var(--accent)}.pri.P3{background:var(--other)}
+.issue .t{font-weight:650;margin-bottom:3px}.issue .e{font-size:.84rem;color:var(--muted)}
+.issue .fix{font-size:.88rem;border-left:3px solid var(--ok);padding-left:12px}
+.issue .fix b{display:block;font-size:.74rem;color:var(--ok);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.issue .fix .k{display:block;font-size:.78rem;color:var(--muted);margin-top:4px}
+
+/* platform cards */
+.pf{display:flex;flex-direction:column;gap:12px;border-top:4px solid var(--c)}
+.pf-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pf-big{font-family:"Noto Serif","Times New Roman",serif;font-size:2rem;line-height:1}
+.mrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.m{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.m .l{font-size:.72rem;color:var(--muted)}.m .v{font-size:.98rem;font-weight:650;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media (max-width:520px){.mrow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* tabs */
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%}
+.tabs button{font:inherit;font-weight:650;padding:7px 20px;border:none;border-radius:999px;background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:8px}
+.tabs button i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
+.country{display:flex;flex-direction:column;gap:14px}
+.ms{display:grid;gap:10px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.ms.lg .mt .v{font-size:1.7rem}
+.mt{display:flex;flex-direction:column;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.mt .l{font-size:.74rem;color:var(--muted)}
+.mt .v{font-family:"Noto Serif","Times New Roman",serif;font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}
+.mt .v .u{font-size:.62em;color:var(--muted);margin-left:2px}
+.mt.hero{border-color:var(--fg)}
+@media (max-width:1180px){.ms.lg .mt .v{font-size:1.45rem}}
+@media (max-width:980px){.ms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.ms{grid-template-columns:repeat(2,minmax(0,1fr))}.ms.lg .mt .v{font-size:1.45rem}}
+.c-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.flag{font-size:.8rem;font-weight:700;background:var(--fg);color:var(--bg);border-radius:6px;padding:3px 7px;letter-spacing:.04em}
+.c-head .chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.c-head .chips span.lab{font-size:.74rem;color:var(--muted);margin-right:2px}
+.quad{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))}
+.panel{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.panel .q{font-size:.92rem;font-weight:650;margin:0 0 2px}
+.panel .ans{font-size:.82rem;color:var(--muted);margin:0 0 8px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--muted);font-size:.76rem}
+td .chip{margin-left:6px;font-size:.72rem;padding:1px 6px}
+.st{font-size:.68rem;padding:1px 6px;border-radius:6px;background:var(--flat-bg);color:var(--muted);margin-left:6px}
+.osb{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel2);min-width:0}
+#s2b{--sec:var(--meta)}
+#s3a,#s3b{--sec:var(--organic)}
+#s2b,#s3a{border-top:3px solid var(--sec);padding-top:22px}
+#s2b .country,#s3b .country{border-top:3px solid var(--sec)}
+.tag{display:inline-block;font:700 .68rem/1 system-ui,sans-serif;letter-spacing:.07em;padding:5px 9px;border-radius:6px;color:var(--bg);background:var(--sec);margin-right:10px;vertical-align:5px}
+.ospill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:.82rem;background:var(--c);color:var(--bg)}
+.strip{display:grid;gap:10px 18px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}
+.si{display:flex;flex-direction:column;gap:3px;min-width:0}
+.si .l{font-size:.72rem;color:var(--muted)}
+.si .v{font-size:1.15rem;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}
+.si .v .u{font-size:.65em;color:var(--muted);margin-left:2px}
+.si .chip{font-size:.7rem;padding:1px 6px}
+.sum{margin-left:auto;font-weight:400;display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+.sum b{font-size:1.15rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.orgnum{margin-left:auto;display:inline-flex;align-items:center;gap:8px;color:var(--muted);flex-wrap:wrap}
+.orgnum b{font-family:"Noto Serif","Times New Roman",serif;font-size:1.6rem;font-weight:400;color:var(--fg);font-variant-numeric:tabular-nums;line-height:1}
+.fn{display:flex;align-items:stretch;gap:0}
+.stp{flex:1 1 0;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.stp .l,.arr .l{font-size:.72rem;color:var(--muted)}
+.stp .v{font-family:"Noto Serif","Times New Roman",serif;font-size:1.5rem;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--fg)}
+.stp:last-child{border-color:var(--fg)}
+.arr{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 12px;text-align:center}
+.arr b{font-size:1.05rem;font-variant-numeric:tabular-nums;color:var(--fg)}
+.arr .ar{color:var(--muted);line-height:1;font-size:1.2rem}
+@media (max-width:760px){.fn{flex-direction:column}.arr{padding:8px 0}.arr .ar{transform:rotate(90deg)}}
+.chb{border:1px solid var(--line);border-radius:10px;background:var(--panel);min-width:0}
+.chb-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;font-weight:650;cursor:pointer;color:var(--fg);list-style:none}
+.chb-h .d{width:9px;height:9px;border-radius:50%}
+.chb-h .chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;font-weight:400}
+.chb-h .chips .lab{font-size:.74rem;color:var(--muted);margin-right:2px}
+.chb-in{padding:0 12px 12px;display:flex;flex-direction:column;gap:12px}
+.chb .panel{background:var(--panel2)}
+details{font-size:.82rem;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+<div class="lay"><aside class="side" id="side" aria-label="Chọn quốc gia"></aside><div class="pr" id="app"></div></div>
+
+<script>
+/* ================== DATA — chỉ thay khối này mỗi tuần ==================
+   [tuần trước, tuần này] — số tuần trước chỉ dùng để TÍNH thay đổi, trang không in ra.
+   camps: mỗi dòng = 1 camp ở 1 quốc gia, 1 nền tảng (os: ios | android), 1 kênh (pf: meta | tiktok); nhập spend (VND), cpm (VND), ctr (%), cr (% = Install ÷ Click).
+          Camp mới chạy tuần này: kỳ trước = null. Camp đã dừng: kỳ này = null.
+   otherPaid: install + spend của kênh trả phí KHÁC Meta/TikTok (UAC, ASA, AppLovin…).
+   organicByCc: User Organic theo store × quốc gia = first_open GA4 − User Ads (mọi kênh trả phí) của store × quốc gia đó (phần dư).
+   Tổng user = User Ads (Meta + TikTok) + otherPaid.install + Σ organicByCc — tự cộng, không nhập.
+   storeSrc: số cửa hàng theo nguồn (App Store Connect / Google Play Console) để giải thích Organic:
+          imp = Impression (Google Play không có → bỏ trống), view = Product Page View / Store listing visitors, ins = Install. */
+const DATA = {
+  sample: true,
+  product: "[Tên sản phẩm]",
+  week: "T2 dd/mm – CN dd/mm",
+  prevWeek: "tuần liền trước",
+  requestedBy: "[Vị trí - Tên]",
+  otherPaid: { label: "Kênh trả phí khác (UAC · ASA · AppLovin)", install: [180, 170], spend: [9500000, 9200000] },
+  headline: "User Ads tăng nhờ Meta Mỹ (CTR và cr camp _claude_ cùng tăng), trong khi TikTok Mỹ đắt lên do CPM; User Organic giảm nhẹ ở tìm kiếm iOS.",
+  issues: [
+    { p: "P1", issue: "CPI TikTok Mỹ tăng", evidence: "CPI +x,x% do CPM +x,x%; camp VBO_test kéo CTR toàn quốc gia −x,x%", fix: "Tắt US_iOS_VBO_test, dồn ngân sách sang SmartPlus_02", kpi: "CPI TikTok Mỹ về ≤ x ₫ trong 3 ngày" },
+    { p: "P1", issue: "Meta Mỹ còn dư địa", evidence: "Camp _claude_01 CPI −x,x%, cr +x,x%", fix: "Tăng ngân sách _claude_01 20%", kpi: "Giữ CPI ≤ x ₫ khi chi tăng" },
+    { p: "P2", issue: "Meta Anh đắt lên", evidence: "CPI +x,x% do cr −x,x%", fix: "Thay 2 creative có cr thấp nhất", kpi: "cr về ≥ mức tuần trước" },
+    { p: "P3", issue: "User Organic giảm", evidence: "Organic −x (−x,x%)", fix: "[hành động ASO / store]", kpi: "[metric]" }
+  ],
+  countries: { US: "Mỹ", GB: "Anh", AU: "Úc", CA: "Canada" },
+  camps: [
+    // ---- Meta ----
+    { os: "ios", pf: "meta", cc: "US", name: "US_iOS_AEO_claude_01", status: "ACTIVE", spend: [9800000, 11200000], cpm: [182000, 176000], ctr: [1.62, 1.74], cr: [21.0, 22.5] },
+    { os: "ios", pf: "meta", cc: "US", name: "US_iOS_Broad_anhdm",   status: "ACTIVE", spend: [7400000, 6900000],  cpm: [165000, 171000], ctr: [1.48, 1.41], cr: [19.5, 18.9] },
+    { os: "ios", pf: "meta", cc: "US", name: "US_iOS_Creative_test", status: "ACTIVE", spend: [null, 2100000],     cpm: [null, 149000],   ctr: [null, 1.83], cr: [null, 17.6] },
+    { os: "ios", pf: "meta", cc: "GB", name: "GB_iOS_AEO_01",        status: "ACTIVE", spend: [3200000, 3300000],  cpm: [121000, 124000], ctr: [1.35, 1.38], cr: [18.2, 15.9] },
+    { os: "ios", pf: "meta", cc: "AU", name: "AU_iOS_AEO_01",        status: "PAUSED", spend: [1500000, null],     cpm: [134000, null],   ctr: [1.29, null], cr: [16.4, null] },
+    // ---- TikTok ----
+    { os: "ios", pf: "tiktok", cc: "US", name: "US_iOS_SmartPlus_01", status: "ENABLE", spend: [8600000, 9400000], cpm: [92000, 98000],   ctr: [0.92, 0.88], cr: [14.8, 15.6] },
+    { os: "ios", pf: "tiktok", cc: "US", name: "US_iOS_SmartPlus_02", status: "ENABLE", spend: [5100000, 5600000], cpm: [88000, 86000],   ctr: [0.97, 1.04], cr: [13.9, 14.4] },
+    { os: "ios", pf: "tiktok", cc: "US", name: "US_iOS_VBO_test",     status: "ENABLE", spend: [3000000, 3900000], cpm: [101000, 112000], ctr: [0.81, 0.69], cr: [12.1, 11.4] },
+    { pf: "meta", cc: "US", os: "android", name: "US_And_AEO_01", status: "ACTIVE", spend: [4200000, 4600000], cpm: [88000, 91000], ctr: [1.21, 1.26], cr: [24.0, 23.1] },
+    { pf: "meta", cc: "GB", os: "android", name: "GB_And_AEO_01", status: "ACTIVE", spend: [1400000, 1500000], cpm: [70000, 72000], ctr: [1.30, 1.28], cr: [20.0, 19.2] },
+    { pf: "tiktok", cc: "US", os: "android", name: "US_And_SmartPlus_01", status: "ENABLE", spend: [3100000, 3000000], cpm: [64000, 66000], ctr: [1.05, 1.01], cr: [16.2, 16.8] },
+    { os: "ios", pf: "tiktok", cc: "CA", name: "CA_iOS_SmartPlus_01", status: "ENABLE", spend: [1800000, 1700000], cpm: [76000, 74000],   ctr: [0.88, 0.95], cr: [13.0, 13.8] }
+  ],
+  organicByCc: [
+    { store: "ios", cc: "US", users: [3200, 3050] }, { store: "ios", cc: "GB", users: [620, 640] }, { store: "ios", cc: "AU", users: [300, 312] },
+    { store: "android", cc: "US", users: [1100, 1180] }, { store: "android", cc: "GB", users: [420, 405] }, { store: "android", cc: "CA", users: [493, 520] }
+  ],
+  storeSrc: [
+    // ---- iOS (App Store Connect) ----
+    { store: "ios", cc: "US", src: "Tìm kiếm",    imp: [30000, 28500], view: [4000, 3850], ins: [1500, 1420] },
+    { store: "ios", cc: "US", src: "Duyệt",       imp: [14000, 15200], view: [1500, 1640], ins: [420, 465] },
+    { store: "ios", cc: "US", src: "AppReferrer", imp: [2200, 2000],   view: [600, 540],   ins: [230, 205] },
+    { store: "ios", cc: "US", src: "WebReferrer", imp: [800, 900],     view: [300, 340],   ins: [120, 140] },
+    { store: "ios", cc: "GB", src: "Tìm kiếm",    imp: [6000, 6200],   view: [800, 830],   ins: [300, 315] },
+    { store: "ios", cc: "GB", src: "Duyệt",       imp: [2500, 2400],   view: [260, 250],   ins: [80, 76] },
+    { store: "ios", cc: "AU", src: "Tìm kiếm",    imp: [3000, 3100],   view: [400, 410],   ins: [150, 158] },
+    // ---- Android (Google Play Console — không có Impression) ----
+    { store: "android", cc: "US", src: "Tìm kiếm Google Play",  view: [1500, 1620], ins: [700, 760] },
+    { store: "android", cc: "US", src: "Khám phá (Explore)",    view: [900, 950],   ins: [300, 330] },
+    { store: "android", cc: "US", src: "Giới thiệu bên thứ ba", view: [200, 190],   ins: [80, 74] },
+    { store: "android", cc: "GB", src: "Tìm kiếm Google Play",  view: [500, 480],   ins: [230, 222] },
+    { store: "android", cc: "GB", src: "Khám phá (Explore)",    view: [300, 295],   ins: [100, 98] },
+    { store: "android", cc: "CA", src: "Tìm kiếm Google Play",  view: [520, 560],   ins: [240, 262] },
+    { store: "android", cc: "CA", src: "Khám phá (Explore)",    view: [200, 215],   ins: [70, 76] }
+  ],
+  limits: [
+    "Install = số tổng của network; TikTok lấy cột conversion (đã gồm SKAdNetwork), không cộng thêm SKAN; Meta đã bỏ dòng trùng.",
+    "User Organic là phần dư (User tổng − User Ads − kênh trả phí khác); iOS Organic gồm cả user quảng cáo không gắn nguồn.",
+    "[Nguồn thiếu / lệch đối chiếu ME Ads Install Power BI nếu có]."
+  ]
+};
+/* ================== HẾT DATA ================== */
+
+(function () {
+  const PF = { meta: { label: "Meta", c: "var(--meta)" }, tiktok: { label: "TikTok", c: "var(--tiktok-acc)" } };
+  const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const nf = (v, d = 0) => (v == null || !isFinite(v)) ? "—" : v.toLocaleString("vi-VN", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const money = (v) => (v == null || !isFinite(v)) ? "—" : nf(Math.round(v)) + " ₫";
+  const pct = (v) => (v == null || !isFinite(v)) ? "—" : nf(v, 2) + "%";
+  const int = (v) => (v == null || !isFinite(v)) ? "—" : nf(Math.round(v));
+  const rel = (p, c) => (p == null || c == null || !isFinite(p) || !p) ? null : (c - p) / p * 100;
+  const sgn = (x) => x > 0 ? "+" : x < 0 ? "−" : "±";
+  const dTxt = (x) => x == null ? "mới" : sgn(x) + nf(Math.abs(x), 1) + "%";
+  const nTxt = (x) => sgn(Math.round(x)) + nf(Math.abs(Math.round(x)));
+  const chip = (x, good = "up") => {
+    const k = x == null ? "flat" : Math.abs(x) < 0.05 || good === "none" ? "flat" : (good === "up") === (x > 0) ? "up" : "dn";
+    const arrow = x == null ? "" : x > 0 ? "▲" : x < 0 ? "▼" : "";
+    return `<span class="chip ${k}">${arrow} ${dTxt(x)}</span>`;
+  };
+
+  // ---------- tính số ----------
+  const per = (c, i) => {
+    const s = c.spend[i]; if (s == null) return null;
+    const imp = s / c.cpm[i] * 1000, clk = imp * c.ctr[i] / 100, ins = clk * c.cr[i] / 100;
+    return { spend: s, imp, clk, ins, cpm: c.cpm[i], ctr: c.ctr[i], cr: c.cr[i] };
+  };
+  const camps = DATA.camps.map((c) => ({ ...c, P: per(c, 0), C: per(c, 1) }));
+  const agg = (rows) => {
+    const r = rows.filter(Boolean); if (!r.length) return null;
+    const s = (k) => r.reduce((a, x) => a + x[k], 0);
+    const spend = s("spend"), imp = s("imp"), clk = s("clk"), ins = s("ins");
+    return { spend, imp, clk, ins, cpm: spend / imp * 1000, ctr: clk / imp * 100, cr: ins / clk * 100, cpi: spend / ins };
+  };
+  const pair = (f) => { const set = camps.filter(f); return { set, P: agg(set.map((c) => c.P)), C: agg(set.map((c) => c.C)) }; };
+  const insOf = (x) => x ? x.ins : 0;
+
+  const ads = pair(() => true);
+  const op = DATA.otherPaid;
+  const organic = [0, 1].map((i) => DATA.organicByCc.reduce((a, r) => a + r.users[i], 0));
+  const tu = [0, 1].map((i) => insOf(i ? ads.C : ads.P) + op.install[i] + organic[i]);
+  const cpiTot = [(insOf(ads.P) && (ads.P.spend + op.spend[0]) / tu[0]), (ads.C.spend + op.spend[1]) / tu[1]];
+  const cpiAds = [ads.P.cpi, ads.C.cpi];
+
+  // ---------- thành phần hình ----------
+  // thanh phân kỳ: items [{name, sub, v (giá trị vẽ), main (chữ to), small, good:"up"|"down"}]
+  function dv(items) {
+    const mx = Math.max(...items.map((i) => Math.abs(i.v)), 1e-9);
+    return `<div class="dv">` + items.map((i) => {
+      const w = Math.abs(i.v) / mx * 48, left = i.v >= 0 ? 50 : 50 - w;
+      const good = (i.good === "down") ? i.v <= 0 : i.v >= 0;
+      return `<div class="dv-row"><div class="dv-name">${i.name}${i.sub ? `<small>${i.sub}</small>` : ""}</div>
+        <div class="dv-bar"><div class="z"></div><div class="f" style="left:${left}%;width:${w}%;background:${i.color || `var(--${good ? "ok" : "bad"})`}"></div></div>
+        <div class="dv-val ${good ? "pos" : "neg"}">${i.main}${i.small ? `<small>${i.small}</small>` : ""}</div></div>`;
+    }).join("") + `</div>`;
+  }
+  // Install: Chi → CPM → CTR → cr (giữ lần lượt)
+  function insDrivers(P, C) {
+    if (!P || !C) return null;
+    let cur = P.ins; const out = [];
+    const step = (name, a, b, mult) => { const nx = cur * mult; out.push({ name, sub: `${name === "Chi" ? "Spend" : name} ${dTxt(rel(a, b))}`, v: nx - cur, main: nTxt(nx - cur) + " Install", small: dTxt((nx - cur) / P.ins * 100), good: "up" }); cur = nx; };
+    step("Chi", P.spend, C.spend, C.spend / P.spend);
+    step("CPM", P.cpm, C.cpm, P.cpm / C.cpm);
+    step("CTR", P.ctr, C.ctr, C.ctr / P.ctr);
+    step("cr", P.cr, C.cr, C.cr / P.cr);
+    return out;
+  }
+  // CPI = CPM ÷ (1.000 × CTR × cr): CPM → CTR → cr
+  function cpiDrivers(P, C) {
+    if (!P || !C) return null;
+    let cur = P.cpi; const out = [];
+    const step = (name, a, b, mult) => { const nx = cur * mult; out.push({ name, sub: `${name} ${dTxt(rel(a, b))}`, v: nx - cur, main: (nx - cur >= 0 ? "+" : "−") + money(Math.abs(nx - cur)), small: dTxt((nx - cur) / P.cpi * 100), good: "down" }); cur = nx; };
+    step("CPM", P.cpm, C.cpm, C.cpm / P.cpm);
+    step("CTR", P.ctr, C.ctr, P.ctr / C.ctr);
+    step("cr", P.cr, C.cr, P.cr / C.cr);
+    return out;
+  }
+  // CTR (trọng số = hiển thị) hoặc cr (trọng số = click) thay đổi do camp nào
+  function mixDrivers(set, P, C, rate, base) {
+    if (!P || !C) return null;
+    const tot0 = P[base], tot1 = C[base], r0 = P[rate];
+    return set.map((c) => {
+      const w0 = c.P ? c.P[base] / tot0 : 0, w1 = c.C ? c.C[base] / tot1 : 0;
+      const v0 = c.P ? c.P[rate] : 0, v1 = c.C ? c.C[rate] : 0;
+      const contrib = (w1 * v1 - w0 * v0) / r0 * 100;
+      const own = c.P && c.C ? `${rate === "ctr" ? "CTR" : "cr"} camp ${dTxt(rel(v0, v1))}` : c.C ? "camp mới" : "camp đã dừng";
+      const share = c.P && c.C ? ` · tỷ trọng ${dTxt(rel(w0, w1))}` : "";
+      return { name: esc(c.name), sub: own + share, v: contrib, main: dTxt(contrib), small: "góp vào thay đổi", good: "up" };
+    }).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  }
+  const biggest = (arr) => arr && arr.length ? [...arr].sort((a, b) => Math.abs(b.v) - Math.abs(a.v))[0] : null;
+
+  const app = document.getElementById("app");
+  const add = (h) => app.appendChild(el(h));
+
+  // ---------- header ----------
+  add(`<header>
+    <h1>Báo cáo tuần UA · Meta & TikTok · ${esc(DATA.product)}</h1>
+    <p class="sub">${esc(DATA.week)} · thay đổi so với ${esc(DATA.prevWeek)} · VND · Yêu cầu bởi ${esc(DATA.requestedBy)}</p>
+    ${DATA.sample ? `<p class="banner">Khuôn mẫu — mọi con số trên trang là số minh hoạ để xem bố cục, không phải số thật.</p>` : ""}
+    <nav class="jump"><a href="#s1">1 · Tổng quan</a><a href="#s2b">2 · User Ads: quốc gia → nền tảng → kênh</a><a href="#s3a">3 · User Organic theo store</a><a href="#s3b">Theo quốc gia (gồm chi tiết)</a></nav>
+  </header>`);
+
+  // ---------- 1 · Tổng quan ----------
+  const dTu = tu[1] - tu[0], dAds = insOf(ads.C) - insOf(ads.P), dOrg = organic[1] - organic[0], dOther = op.install[1] - op.install[0];
+  const shareAds = insOf(ads.C) / tu[1] * 100, shareOrg = organic[1] / tu[1] * 100, shareOther = op.install[1] / tu[1] * 100;
+  add(`<section id="s1">
+    <h2><span class="step">1</span>Tổng quan</h2>
+    <p class="lead">${esc(DATA.headline)}</p>
+    <div class="kpis">
+      <div class="card kpi" style="--c:var(--fg)"><span class="lbl">Tổng user</span><span class="val">${int(tu[1])}</span>${chip(rel(tu[0], tu[1]))}<span class="hint">${nTxt(dTu)} user</span></div>
+      <div class="card kpi" style="--c:var(--meta)"><span class="lbl">User Ads (Meta + TikTok)</span><span class="val">${int(ads.C.ins)}</span>${chip(rel(ads.P.ins, ads.C.ins))}<span class="hint">${nf(shareAds, 1)}% tổng user</span></div>
+      <div class="card kpi" style="--c:var(--organic)"><span class="lbl">User Organic</span><span class="val">${int(organic[1])}</span>${chip(rel(organic[0], organic[1]))}<span class="hint">${nf(shareOrg, 1)}% tổng user</span></div>
+      <div class="card kpi" style="--c:var(--accent)"><span class="lbl">CPI tổng</span><span class="val">${money(cpiTot[1])}</span>${chip(rel(cpiTot[0], cpiTot[1]), "down")}<span class="hint">Tổng spend ÷ Tổng user</span></div>
+      <div class="card kpi" style="--c:var(--tiktok-acc)"><span class="lbl">CPI ads</span><span class="val">${money(cpiAds[1])}</span>${chip(rel(cpiAds[0], cpiAds[1]), "down")}<span class="hint">Spend ÷ Install (Meta + TikTok)</span></div>
+    </div>
+    <div class="two">
+      <div class="card"><h4>Cơ cấu tổng user tuần này</h4>
+        <div class="stack"><div style="flex:${shareAds};background:var(--meta)">${nf(shareAds, 0)}%</div><div style="flex:${shareOther};background:var(--other)">${nf(shareOther, 0)}%</div><div style="flex:${shareOrg};background:var(--organic)">${nf(shareOrg, 0)}%</div></div>
+        <div class="legend"><span><i style="background:var(--meta)"></i>User Ads Meta + TikTok · ${int(ads.C.ins)}</span><span><i style="background:var(--other)"></i>${esc(op.label)} · ${int(op.install[1])}</span><span><i style="background:var(--organic)"></i>User Organic · ${int(organic[1])}</span></div></div>
+      <div class="card"><h4>Tổng user ${dTu >= 0 ? "tăng" : "giảm"} ${int(Math.abs(dTu))} — đến từ đâu</h4>
+        ${dv([
+          { name: "User Ads", sub: "Meta + TikTok", v: dAds, main: nTxt(dAds), small: dTxt(rel(ads.P.ins, ads.C.ins)) },
+          { name: "User Organic", sub: "phần dư", v: dOrg, main: nTxt(dOrg), small: dTxt(rel(organic[0], organic[1])) },
+          { name: "Kênh trả phí khác", sub: "UAC · ASA · AppLovin", v: dOther, main: nTxt(dOther), small: dTxt(rel(op.install[0], op.install[1])) }
+        ])}</div>
+    </div>
+    <div class="card"><h4>Vấn đề và giải pháp (chờ duyệt — chưa thực thi)</h4>
+      <div class="issues">${DATA.issues.map((i) => `<div class="issue"><div class="pri ${esc(i.p)}">${esc(i.p)}</div>
+        <div><div class="t">${esc(i.issue)}</div><div class="e">${esc(i.evidence)}</div></div>
+        <div class="fix"><b>Giải pháp</b>${esc(i.fix)}<span class="k">Kỳ vọng: ${esc(i.kpi)}</span></div></div>`).join("")}</div></div>
+  </section>`);
+
+  // ---------- 2 · User Ads: quốc gia → nền tảng (iOS / Android) → kênh quảng cáo (Meta / TikTok) ----------
+  const OS = { ios: { label: "iOS", c: "var(--ios)" }, android: { label: "Android", c: "var(--android)" } };
+  const ccs = [...new Set(camps.map((c) => c.cc))];
+  const dIns = (x) => insOf(x.C) - insOf(x.P);
+  const cntry = ccs.map((cc) => ({ cc, ...pair((c) => c.cc === cc) })).sort((a, b) => Math.abs(dIns(b)) - Math.abs(dIns(a)));
+  const _unused_chips4 = (x) => `<div class="chips"><span class="lab">User</span>${chip(rel(insOf(x.P), insOf(x.C)))}<span class="lab">CPI</span>${chip(rel(x.P && x.P.cpi, x.C && x.C.cpi), "down")}<span class="lab">CTR</span>${chip(rel(x.P && x.P.ctr, x.C && x.C.ctr))}<span class="lab">cr</span>${chip(rel(x.P && x.P.cr, x.C && x.C.cr))}</div>`;
+  const mU = (v) => (v == null || !isFinite(v)) ? "—" : nf(Math.round(v)) + `<span class="u">₫</span>`;
+  const tile = (l, v, d, good, hero) => `<div class="mt${hero ? " hero" : ""}"><span class="l">${l}</span><span class="v">${v}</span>${d === undefined ? "" : chip(d, good)}</div>`;
+  const tiles = (x, lg) => { const P = x.P || {}, C = x.C;
+    return `<div class="ms${lg ? " lg" : ""}">${tile("Install", int(C.ins), rel(P.ins, C.ins), "up", true)}${tile("Spend", mU(C.spend), rel(P.spend, C.spend), "none")}${tile("CPI", mU(C.cpi), rel(P.cpi, C.cpi), "down", true)}${tile("CPM", mU(C.cpm), rel(P.cpm, C.cpm), "down")}${tile("CTR", pct(C.ctr), rel(P.ctr, C.ctr), "up")}${tile("cr", pct(C.cr), rel(P.cr, C.cr), "up")}</div>`; };
+  const strip = (x) => { const P = x.P || {}, C = x.C;
+    const it = (l, v, d, gd) => `<div class="si"><span class="l">${l}</span><span class="v">${v}</span>${chip(d, gd)}</div>`;
+    return `<div class="strip">${it("Install", int(C.ins), rel(P.ins, C.ins), "up")}${it("Spend", mU(C.spend), rel(P.spend, C.spend), "none")}${it("CPI", mU(C.cpi), rel(P.cpi, C.cpi), "down")}${it("CPM", mU(C.cpm), rel(P.cpm, C.cpm), "down")}${it("CTR", pct(C.ctr), rel(P.ctr, C.ctr), "up")}${it("cr", pct(C.cr), rel(P.cr, C.cr), "up")}</div>`; };
+  const line = (x) => `${int(x.C.ins)} Install · Spend ${money(x.C.spend)} · CPI ${money(x.C.cpi)} · CPM ${money(x.C.cpm)} · CTR ${pct(x.C.ctr)} · cr ${pct(x.C.cr)}`;
+
+  // khối kênh: User / CPI / CTR / cr thay đổi do đâu
+  function chBlock(y, open) {
+    const label = PF[y.k].label;
+    if (!y.C) return `<div class="chb"><div class="chb-h"><i class="d" style="background:${PF[y.k].c}"></i>${label}<span class="st">đã dừng tuần này</span></div><p class="sub" style="margin:0;padding:0 12px 12px">Mọi camp đã dừng; mất ${int(y.P.ins)} Install so với tuần trước. Bật lại khi: [điều kiện].</p></div>`;
+    const iD = insDrivers(y.P, y.C), cD = cpiDrivers(y.P, y.C);
+    const tD = mixDrivers(y.set, y.P, y.C, "ctr", "imp"), rD = mixDrivers(y.set, y.P, y.C, "cr", "clk");
+    const top = (arr) => { const b = biggest(arr); return b ? `Chủ yếu do <b>${b.name}</b> (${b.sub}) → ${b.main}` : "chưa có tuần trước để so — camp mới chạy"; };
+    const ans = (arr) => { const b = biggest(arr); return b ? `Yếu tố lớn nhất: <b>${b.name}</b> (${b.sub}) → ${b.main}.` : "Chưa có tuần trước để so."; };
+    const camTbl = `<div class="wrap"><table><thead><tr><th>Camp</th><th>Spend</th><th>Install</th><th>CPI</th><th>CTR</th><th>cr</th></tr></thead><tbody>${
+      y.set.filter((c) => c.C).map((c) => { const cpi = c.C.spend / c.C.ins, cpiP = c.P ? c.P.spend / c.P.ins : null;
+        return `<tr><td>${esc(c.name)}<span class="st">${esc(c.status)}</span></td><td>${money(c.C.spend)}${chip(rel(c.P && c.P.spend, c.C.spend), "none")}</td><td>${int(c.C.ins)}${chip(rel(c.P && c.P.ins, c.C.ins))}</td><td>${money(cpi)}${chip(rel(cpiP, cpi), "down")}</td><td>${pct(c.C.ctr)}${chip(rel(c.P && c.P.ctr, c.C.ctr))}</td><td>${pct(c.C.cr)}${chip(rel(c.P && c.P.cr, c.C.cr))}</td></tr>`; }).join("")
+    }</tbody></table></div>`;
+    return `<details class="chb"${open ? " open" : ""}><summary class="chb-h"><i class="d" style="background:${PF[y.k].c}"></i>${label}<span class="sum"><b>${int(y.C.ins)}</b> Install ${chip(rel(y.P && y.P.ins, y.C.ins))}</span></summary>
+      <div class="chb-in">${strip(y)}
+        <div class="quad">
+          <div class="panel"><p class="q">User ${y.P && y.C.ins < y.P.ins ? "giảm" : "tăng"} do chỉ số nào?</p><p class="ans">${ans(iD)} Giữ lần lượt Chi → CPM → CTR → cr.</p>${iD ? dv(iD) : ""}</div>
+          <div class="panel"><p class="q">CPI ${y.P && y.C.cpi > y.P.cpi ? "tăng" : "giảm"} do chỉ số nào?</p><p class="ans">${ans(cD)} CPI = CPM ÷ (1.000 × CTR × cr).</p>${cD ? dv(cD) : ""}</div>
+          <div class="panel"><p class="q">CTR ${dTxt(rel(y.P && y.P.ctr, y.C.ctr))} do camp nào?</p><p class="ans">${tD ? "Góp của từng camp = CTR camp × tỷ trọng hiển thị. " + top(tD) : top(null)}</p>${tD ? dv(tD) : ""}</div>
+          <div class="panel"><p class="q">cr ${dTxt(rel(y.P && y.P.cr, y.C.cr))} do camp nào?</p><p class="ans">${rD ? "Góp của từng camp = cr camp × tỷ trọng click. " + top(rD) : top(null)}</p>${rD ? dv(rD) : ""}</div>
+        </div>
+        <details><summary>Bảng camp (tuần này + thay đổi)</summary>${camTbl}</details></div></details>`;
+  }
+
+  // khối nền tảng: kênh nào kéo, rồi từng kênh
+  function osBlock(x, o, open) {
+    const y = pair((c) => c.cc === x.cc && c.os === o);
+    if (!y.set.length) return "";
+    if (!y.C) return `<div class="osb"><div class="c-head"><span class="ospill" style="--c:${OS[o].c}">${OS[o].label}</span><span class="st">đã dừng tuần này</span></div><p class="sub" style="margin:0">Mọi camp ${OS[o].label} đã dừng; mất ${int(y.P.ins)} Install so với tuần trước.</p></div>`;
+    const chs = Object.keys(PF).map((k) => ({ k, ...pair((c) => c.cc === x.cc && c.os === o && c.pf === k) })).filter((z) => z.set.length)
+      .sort((a, b) => Math.abs(dIns(b)) - Math.abs(dIns(a)));
+    return `<div class="osb">
+      <div class="c-head"><span class="ospill" style="--c:${OS[o].c}">${OS[o].label}</span></div>
+      ${strip(y)}
+      <div><h4>${OS[o].label} ${dIns(y) >= 0 ? "tăng" : "giảm"} ${int(Math.abs(dIns(y)))} Install — do kênh nào</h4>
+        ${dv(chs.map((z) => ({ name: PF[z.k].label, sub: `${int(insOf(z.C))} Install tuần này`, v: dIns(z), main: nTxt(dIns(z)) + " Install", small: dTxt(rel(insOf(z.P), insOf(z.C))), color: PF[z.k].c })))}</div>
+      ${chs.map((z, i) => chBlock(z, open && i === 0)).join("")}
+    </div>`;
+  }
+
+  add(`<section id="s2b"><h2><span class="step">2</span><span class="tag">TRẢ PHÍ</span>User Ads — quốc gia → nền tảng → kênh</h2><p class="sub" style="margin:0">Đọc từ trên xuống: số cả quốc gia, rồi từng nền tảng, rồi từng kênh quảng cáo (Meta / TikTok) và camp.</p><div id="ccList" style="display:flex;flex-direction:column;gap:16px"></div></section>`);
+  const ccList = document.getElementById("ccList");
+  cntry.forEach((x, i) => {
+    const name = esc(DATA.countries[x.cc] || x.cc);
+    if (!x.C) { ccList.appendChild(el(`<div class="card country"><div class="c-head"><span class="flag">${x.cc}</span><h3>${name}</h3><span class="st">đã dừng tuần này</span><div class="chips"><span class="lab">User</span>${chip(-100)}</div></div>
+      <p class="sub" style="margin:0">Mọi camp đã dừng; mất ${int(x.P.ins)} Install so với tuần trước. Bật lại khi: [điều kiện].</p></div>`)); return; }
+    const oss = Object.keys(OS).map((o) => ({ o, ...pair((c) => c.cc === x.cc && c.os === o) })).filter((z) => z.set.length).sort((a, b) => Math.abs(dIns(b)) - Math.abs(dIns(a)));
+    ccList.appendChild(el(`<div class="card country" id="cc-${x.cc}">
+      <div class="c-head"><span class="flag">${x.cc}</span><h3>${name}</h3></div>
+      ${tiles(x, true)}
+      ${oss.map((z, j) => osBlock(x, z.o, i === 0 && j === 0)).join("")}
+    </div>`));
+  });
+
+  // ---------- 3 · User Organic ----------
+  const ST = { ios: { label: "iOS", c: "var(--ios)", src: "App Store Connect" }, android: { label: "Android", c: "var(--android)", src: "Google Play Console" } };
+  const oSum = (f, i) => DATA.organicByCc.filter(f).reduce((a, r) => a + r.users[i], 0);
+  const fAgg = (rows, i) => {
+    const r = rows.filter((x) => x.ins[i] != null); if (!r.length) return null;
+    const s = (k) => r.some((x) => !x[k] || x[k][i] == null) ? null : r.reduce((a, x) => a + x[k][i], 0);
+    const imp = s("imp"), view = s("view"), ins = s("ins");
+    return { imp, view, ins, vr: imp ? view / imp * 100 : null, cr: view ? ins / view * 100 : null };
+  };
+  const srcOf = (f) => { const rows = DATA.storeSrc.filter(f); return { rows, P: fAgg(rows, 0), C: fAgg(rows, 1) }; };
+  // Install store: Impression → Tỷ lệ xem trang → CR cài (Android: Lượt xem trang → CR cài)
+  function orgDrivers(P, C) {
+    if (!P || !C) return null;
+    let cur = P.ins; const out = [];
+    const step = (name, a, b) => { const nx = cur * b / a; out.push({ name, sub: `${name} ${dTxt(rel(a, b))}`, v: nx - cur, main: nTxt(nx - cur) + " Install", small: dTxt((nx - cur) / P.ins * 100) }); cur = nx; };
+    if (P.imp && C.imp) { step("Impression", P.imp, C.imp); step("Tỷ lệ xem trang", P.vr, C.vr); } else step("Lượt xem trang", P.view, C.view);
+    step("CR cài", P.cr, C.cr);
+    return out;
+  }
+  // tỷ lệ thay đổi do nguồn nào: góp = tỷ lệ nguồn × tỷ trọng
+  function mixGen(items, R0, rl, wl) {
+    return items.map((it) => {
+      const v = (it.w1 * it.r1 - it.w0 * it.r0) / R0 * 100;
+      const sub = it.r0 && it.r1 ? `${rl} nguồn ${dTxt(rel(it.r0, it.r1))} · tỷ trọng ${wl} ${dTxt(rel(it.w0, it.w1))}` : it.r1 ? "nguồn mới" : "nguồn mất";
+      return { name: esc(it.name), sub, v, main: dTxt(v), small: "góp vào thay đổi" };
+    }).sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  }
+  const g = (x, k, i) => (x[k] && x[k][i]) || 0;
+
+  const stores = Object.keys(ST).map((k) => ({ k, p: oSum((r) => r.store === k, 0), c: oSum((r) => r.store === k, 1), f: srcOf((r) => r.store === k) }));
+  const m = (l, v, d, good = "up") => `<div class="m"><span class="l">${l}</span><span class="v">${v}</span>${v === "—" ? "" : chip(d, good)}</div>`;
+  add(`<section id="s3a">
+    <h2><span class="step">3</span><span class="tag">TỰ NHIÊN</span>User Organic ${dOrg >= 0 ? "tăng" : "giảm"} ${int(Math.abs(dOrg))} — do store nào</h2>
+    <div class="card">${dv(stores.map((s) => ({ name: ST[s.k].label, sub: `${int(s.c)} User Organic tuần này`, v: s.c - s.p, main: nTxt(s.c - s.p) + " user", small: dTxt(rel(s.p, s.c)) })))}</div>
+    <div class="two">${stores.map((s) => { const P = s.f.P, C = s.f.C || {}; return `<div class="card pf" style="--c:${ST[s.k].c}">
+      <div class="pf-top"><h3>${ST[s.k].label}</h3>${chip(rel(s.p, s.c))}</div>
+      <div><span class="pf-big">${int(s.c)}</span> <span class="mut">User Organic</span></div>
+      <div class="mrow">
+        ${C.imp ? m("Impression", int(C.imp), rel(P && P.imp, C.imp)) : m("Impression", "—", null)}
+        ${m(s.k === "ios" ? "Product Page View" : "Lượt xem trang", int(C.view), rel(P && P.view, C.view))}
+        ${C.vr ? m("Tỷ lệ xem trang", pct(C.vr), rel(P && P.vr, C.vr)) : m("Tỷ lệ xem trang", "—", null)}
+        ${m("CR cài", pct(C.cr), rel(P && P.cr, C.cr))}
+      </div><p class="sub" style="margin:0">Số store theo nguồn: ${ST[s.k].src}${s.k === "android" ? " (không trả Impression)" : ""}.</p></div>`; }).join("")}</div>
+  </section>`);
+
+  // 3b · theo quốc gia
+  const occ = [...new Set(DATA.organicByCc.map((r) => r.cc))];
+  const oRows = occ.map((cc) => {
+    const parts = Object.keys(ST).map((k) => { const p = oSum((r) => r.cc === cc && r.store === k, 0), c = oSum((r) => r.cc === cc && r.store === k, 1); return { k, d: c - p, cur: c }; });
+    const p = oSum((r) => r.cc === cc, 0), c = oSum((r) => r.cc === cc, 1);
+    return { cc, parts, d: c - p, p, c };
+  }).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  const mxO = Math.max(...oRows.flatMap((r) => [r.parts.filter((x) => x.d > 0).reduce((a, x) => a + x.d, 0), -r.parts.filter((x) => x.d < 0).reduce((a, x) => a + x.d, 0)]), 1);
+  const oRow = (r) => {
+    let po = 50, ne = 50, segs = "";
+    r.parts.forEach((x) => {
+      const w = Math.abs(x.d) / mxO * 48; if (!w) return;
+      if (x.d > 0) { segs += `<div class="f" style="left:${po}%;width:${w}%;background:${ST[x.k].c}"></div>`; po += w; }
+      else { ne -= w; segs += `<div class="f" style="left:${ne}%;width:${w}%;background:${ST[x.k].c};opacity:.55"></div>`; }
+    });
+    const detail = r.parts.filter((x) => x.d || x.cur).map((x) => `${ST[x.k].label} ${nTxt(x.d)}`).join(" · ");
+    return `<div class="dv-row"><div class="dv-name"><span class="flag">${r.cc}</span> ${esc(DATA.countries[r.cc] || r.cc)}<small>${int(r.c)} User Organic</small></div>
+      <div class="dv-bar"><div class="z"></div>${segs}</div>
+      <div class="dv-val ${r.d >= 0 ? "pos" : "neg"}">${nTxt(r.d)} user<small>${dTxt(rel(r.p, r.c))} · ${detail}</small></div></div>`;
+  };
+  add(`<section id="s3b">
+    <h3 style="font-size:1.15rem">User Organic tăng/giảm do quốc gia nào — rồi từng store và nguồn truy cập</h3>
+    <div class="card" id="orgDv"><div class="legend" style="margin-bottom:6px"><span><i style="background:var(--ios)"></i>iOS</span><span><i style="background:var(--android)"></i>Android</span><span>Đậm = tăng · nhạt = giảm · đường giữa = không đổi</span></div>
+      <div class="dv">${oRows.map(oRow).join("")}</div></div>
+    <div id="orgList" style="display:flex;flex-direction:column;gap:16px"></div>
+  </section>`);
+
+  // chi tiết User Organic của 1 quốc gia × 1 store (iOS | Android)
+  function orgBlock(cc, k, showNum) {
+    const p = oSum((r) => r.cc === cc && r.store === k, 0), c = oSum((r) => r.cc === cc && r.store === k, 1);
+    if (!p && !c) return "";
+    const f = srcOf((r) => r.cc === cc && r.store === k), P = f.P, C = f.C;
+    const head = `<div class="c-head"><span class="ospill" style="--c:${ST[k].c}">${ST[k].label}</span>${showNum ? `<span class="orgnum"><b>${int(c)}</b> User Organic ${chip(rel(p, c))}</span>` : ""}</div>`;
+    if (!C) return `<div class="osb">${head}<p class="sub" style="margin:0">Chưa có số store theo nguồn cho quốc gia này.</p></div>`;
+    const iD = orgDrivers(P, C);
+    const sD = f.rows.map((r) => ({ name: esc(r.src), sub: `${int(g(r, "ins", 1))} Install`, v: g(r, "ins", 1) - g(r, "ins", 0), main: nTxt(g(r, "ins", 1) - g(r, "ins", 0)) + " Install", small: dTxt(rel(g(r, "ins", 0), g(r, "ins", 1))) }))
+      .sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+    const vD = P && C.imp && P.imp ? mixGen(f.rows.map((r) => ({ name: r.src, w0: g(r, "imp", 0) / P.imp, w1: g(r, "imp", 1) / C.imp, r0: g(r, "imp", 0) ? g(r, "view", 0) / g(r, "imp", 0) * 100 : 0, r1: g(r, "imp", 1) ? g(r, "view", 1) / g(r, "imp", 1) * 100 : 0 })), P.vr, "tỷ lệ xem trang", "hiển thị") : null;
+    const cD = P ? mixGen(f.rows.map((r) => ({ name: r.src, w0: g(r, "view", 0) / P.view, w1: g(r, "view", 1) / C.view, r0: g(r, "view", 0) ? g(r, "ins", 0) / g(r, "view", 0) * 100 : 0, r1: g(r, "view", 1) ? g(r, "ins", 1) / g(r, "view", 1) * 100 : 0 })), P.cr, "CR", "lượt xem") : null;
+    const ans = (arr) => { const b = biggest(arr); return b ? `Yếu tố lớn nhất: <b>${b.name}</b> (${b.sub}) → ${b.main}.` : "Chưa có tuần trước để so."; };
+    const tbl = `<div class="wrap"><table><thead><tr><th>Nguồn</th>${k === "ios" ? "<th>Impression</th>" : ""}<th>Lượt xem trang</th>${k === "ios" ? "<th>Tỷ lệ xem trang</th>" : ""}<th>Install</th><th>CR cài</th></tr></thead><tbody>${
+      f.rows.map((r) => { const vr0 = g(r, "imp", 0) ? g(r, "view", 0) / g(r, "imp", 0) * 100 : null, vr1 = g(r, "imp", 1) ? g(r, "view", 1) / g(r, "imp", 1) * 100 : null;
+        const cr0 = g(r, "view", 0) ? g(r, "ins", 0) / g(r, "view", 0) * 100 : null, cr1 = g(r, "view", 1) ? g(r, "ins", 1) / g(r, "view", 1) * 100 : null;
+        return `<tr><td>${esc(r.src)}</td>${k === "ios" ? `<td>${int(g(r, "imp", 1))}${chip(rel(g(r, "imp", 0), g(r, "imp", 1)))}</td>` : ""}<td>${int(g(r, "view", 1))}${chip(rel(g(r, "view", 0), g(r, "view", 1)))}</td>${k === "ios" ? `<td>${pct(vr1)}${chip(rel(vr0, vr1))}</td>` : ""}<td>${int(g(r, "ins", 1))}${chip(rel(g(r, "ins", 0), g(r, "ins", 1)))}</td><td>${pct(cr1)}${chip(rel(cr0, cr1))}</td></tr>`; }).join("")
+    }</tbody></table></div>`;
+    const stp = (l, v, d) => `<div class="stp"><span class="l">${l}</span><span class="v">${int(v)}</span>${chip(d)}</div>`;
+    const arr = (l, v, d) => `<div class="arr"><span class="ar">→</span><span class="l">${l}</span><b>${pct(v)}</b>${chip(d)}</div>`;
+    const funnel = `<div class="fn">${C.imp ? stp("Impression", C.imp, rel(P && P.imp, C.imp)) + arr("Tỷ lệ xem trang", C.vr, rel(P && P.vr, C.vr)) : ""}${stp(k === "ios" ? "Product Page View" : "Lượt xem trang", C.view, rel(P && P.view, C.view))}${arr("CR cài", C.cr, rel(P && P.cr, C.cr))}${stp("Install store", C.ins, rel(P && P.ins, C.ins))}</div>`;
+    return `<div class="osb">${head}
+      ${funnel}
+      <div class="quad">
+        <div class="panel"><p class="q">Install store ${P && C.ins < P.ins ? "giảm" : "tăng"} do chỉ số nào?</p><p class="ans">${ans(iD)}</p>${iD ? dv(iD) : ""}</div>
+        <div class="panel"><p class="q">Install store ${P && C.ins < P.ins ? "giảm" : "tăng"} do nguồn nào?</p><p class="ans">${ans(sD)}</p>${dv(sD)}</div>
+      </div>
+      <details><summary>Chi tiết theo nguồn: vì sao tỷ lệ xem trang và CR cài đổi</summary>
+        <div class="quad" style="margin-top:10px">
+          <div class="panel"><p class="q">Tỷ lệ xem trang ${vD ? dTxt(rel(P.vr, C.vr)) : ""} do nguồn nào?</p><p class="ans">${vD ? ans(vD) : "Google Play không trả Impression theo nguồn nên không tính được tỷ lệ xem trang."}</p>${vD ? dv(vD) : ""}</div>
+          <div class="panel"><p class="q">CR cài ${P ? dTxt(rel(P.cr, C.cr)) : ""} do nguồn nào?</p><p class="ans">${cD ? ans(cD) : "Chưa có tuần trước để so."}</p>${cD ? dv(cD) : ""}</div>
+        </div>${tbl}</details></div>`;
+  }
+  // mỗi quốc gia: tổng + từng store, ngay dưới biểu đồ quốc gia
+  const orgList = document.getElementById("orgList");
+  oRows.forEach((r) => {
+    const stores = Object.keys(ST).map((k) => ({ k, d: Math.abs(oSum((x) => x.cc === r.cc && x.store === k, 1) - oSum((x) => x.cc === r.cc && x.store === k, 0)) })).sort((a, b) => b.d - a.d);
+    orgList.appendChild(el(`<div class="card country" id="org-${r.cc}">
+      <div class="c-head"><span class="flag">${r.cc}</span><h3>${esc(DATA.countries[r.cc] || r.cc)}</h3><span class="orgnum"><b>${int(r.c)}</b> User Organic ${chip(rel(r.p, r.c))} <span>${nTxt(r.d)} user</span></span></div>
+      ${stores.map((s) => orgBlock(r.cc, s.k, stores.filter((z) => oSum((x) => x.cc === r.cc && x.store === z.k, 0) || oSum((x) => x.cc === r.cc && x.store === z.k, 1)).length > 1)).join("")}
+    </div>`));
+  });
+
+  // ---------- sidebar chọn quốc gia ----------
+  const side = document.getElementById("side");
+  const allCc = [...new Set([...cntry.map((x) => x.cc), ...oRows.map((r) => r.cc)])];
+  const cName = (cc) => DATA.countries[cc] || cc;
+  const cNote = el(`<div class="cnote" hidden></div>`);
+  app.insertBefore(cNote, document.getElementById("s1"));
+  const secs = { s1: document.getElementById("s1"), s3a: document.getElementById("s3a"), s2b: document.getElementById("s2b"), s3b: document.getElementById("s3b") };
+  const jumps = [...document.querySelectorAll("nav.jump a")];
+  function pick(cc) {
+    const one = cc !== "ALL";
+    secs.s1.hidden = one; secs.s3a.hidden = one;
+    document.getElementById("orgDv").hidden = one;
+    let nAds = 0, nOrg = 0;
+    document.querySelectorAll("#ccList > .card").forEach((c) => { const on = !one || c.id === "cc-" + cc; c.hidden = !on; if (on) nAds++; });
+    document.querySelectorAll("#orgList > .card").forEach((c) => { const on = !one || c.id === "org-" + cc; c.hidden = !on; if (on) nOrg++; });
+    secs.s2b.hidden = one && !document.getElementById("cc-" + cc);
+    secs.s3b.hidden = one && !nOrg;
+    jumps.forEach((a) => { const h = a.getAttribute("href"); a.hidden = one && (h === "#s1" || h === "#s3a"); });
+    cNote.hidden = !one;
+    if (one) { cNote.innerHTML = `<span class="flag">${cc}</span><b>${esc(cName(cc))}</b><span class="sub" style="margin:0">Chỉ hiện số của quốc gia này; Tổng quan và User Organic theo store (số cả danh mục) được ẩn.</span><button type="button">Xem tất cả quốc gia</button>`; cNote.querySelector("button").onclick = () => pick("ALL"); }
+    side.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cc === cc)));
+    window.scrollTo({ top: 0 });
+  }
+  side.innerHTML = `<h5>Quốc gia</h5>` + [`<button type="button" data-cc="ALL" aria-pressed="true"><span class="nm">Tất cả quốc gia</span><span class="n">${allCc.length}</span></button>`]
+    .concat(allCc.map((cc) => { const x = cntry.find((z) => z.cc === cc); return `<button type="button" data-cc="${cc}" aria-pressed="false"><span class="flag">${cc}</span><span class="nm">${esc(cName(cc))}</span>${x && x.C ? `<span class="n">${int(x.C.ins)}</span>` : ""}</button>`; })).join("");
+  side.querySelectorAll("button").forEach((b) => { b.onclick = () => pick(b.dataset.cc); });
+
+  add(`<details class="card"><summary>Note — giới hạn dữ liệu</summary><ul>${DATA.limits.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details>`);
+})();
+</script>

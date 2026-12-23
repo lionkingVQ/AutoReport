@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Migii GA4 Analytics Portal — Tổng quan Phân tích</title>
+<style>
+:root {
+  --bg: #0f1117; --surface: #1a1d27; --surface2: #242836; --border: #2e3345;
+  --text: #e4e6f0; --text-secondary: #8b90a5;
+  --accent: #6366f1; --accent-light: #818cf8;
+  --green: #22c55e; --green-bg: rgba(34,197,94,0.12);
+  --red: #ef4444; --red-bg: rgba(239,68,68,0.12);
+  --yellow: #f59e0b; --yellow-bg: rgba(245,158,11,0.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+
+.header{background:linear-gradient(135deg,#1e1b4b,#312e81,#4338ca);padding:40px;text-align:center;border-bottom:1px solid var(--border)}
+.header h1{font-size:32px;font-weight:700;margin-bottom:4px}
+.header .subtitle{color:rgba(255,255,255,0.65);font-size:14px}
+.header .meta{margin-top:10px;font-size:12px;color:rgba(255,255,255,0.4)}
+
+.period-bar{display:flex;justify-content:center;gap:8px;padding:16px 40px;background:var(--surface2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.period-btn{padding:8px 20px;background:none;border:1px solid var(--border);border-radius:8px;color:var(--text-secondary);font-size:13px;cursor:pointer;transition:all 0.2s;font-family:inherit}
+.period-btn:hover{border-color:var(--accent);color:var(--text)}
+.period-btn.active{border-color:var(--accent);background:rgba(99,102,241,0.15);color:var(--accent-light);font-weight:600}
+.period-btn .partial-badge{font-size:9px;background:var(--yellow);color:#000;padding:1px 5px;border-radius:3px;margin-left:6px;font-weight:700;vertical-align:middle}
+
+.container{max-width:1200px;margin:0 auto;padding:40px}
+
+.portfolio-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:40px}
+.summary-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;text-align:center}
+.summary-card .label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--text-secondary);margin-bottom:4px}
+.summary-card .value{font-size:32px;font-weight:700}
+.summary-card .sub{font-size:12px;color:var(--text-secondary);margin-top:2px}
+
+.section-title{font-size:18px;font-weight:600;color:var(--accent-light);margin-bottom:20px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+.product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px}
+
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:transform 0.2s,border-color 0.3s;cursor:pointer;text-decoration:none;color:inherit;display:block}
+.product-card:hover{transform:translateY(-4px);border-color:var(--accent)}
+
+.card-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.card-header h2{font-size:20px;font-weight:700;margin-bottom:2px}
+.card-header .markets{font-size:12px;color:var(--text-secondary)}
+.card-header .flags{font-size:16px;letter-spacing:2px;margin-top:4px}
+
+.card-body{padding:20px 24px}
+.card-kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.card-kpi .label{font-size:10px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-secondary)}
+.card-kpi .value{font-size:22px;font-weight:700;margin:2px 0}
+.card-kpi .delta{font-size:11px;padding:2px 8px;border-radius:4px;font-weight:600;display:inline-block}
+.card-kpi .delta.up{color:var(--green);background:var(--green-bg)}
+.card-kpi .delta.down{color:var(--red);background:var(--red-bg)}
+.card-kpi .delta.flat{color:var(--yellow);background:var(--yellow-bg)}
+
+.card-footer{padding:12px 24px;border-top:1px solid var(--border);text-align:center;font-size:13px;color:var(--accent-light);font-weight:600}
+.card-footer span{transition:transform 0.2s;display:inline-block}
+.product-card:hover .card-footer span{transform:translateX(4px)}
+
+.card-bar{height:4px;display:flex;border-radius:2px;overflow:hidden;margin-top:12px}
+.card-bar div{height:100%}
+
+.insight-box{background:rgba(99,102,241,0.08);border-left:3px solid var(--accent);padding:16px 20px;border-radius:0 8px 8px 0;font-size:13px;line-height:1.7;margin-bottom:32px}
+.insight-box strong{color:var(--accent-light)}
+.insight-box.warning{border-left-color:var(--yellow);background:rgba(245,158,11,0.08)}
+
+.quick-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:32px}
+.stat-row{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px}
+.stat-row h3{font-size:14px;font-weight:600;margin-bottom:8px;color:var(--accent-light)}
+.stat-row table{width:100%;font-size:12px;border-collapse:collapse}
+.stat-row th{text-align:left;color:var(--text-secondary);font-weight:500;padding:4px 0;font-size:11px;text-transform:uppercase;letter-spacing:0.5px}
+.stat-row td{padding:4px 0}
+.stat-row .num{text-align:right;font-variant-numeric:tabular-nums}
+
+@media(max-width:1000px){
+  .product-grid{grid-template-columns:1fr}
+  .portfolio-summary{grid-template-columns:repeat(2,1fr)}
+  .quick-stats{grid-template-columns:1fr}
+  .container{padding:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Migii GA4 Analytics Portal</h1>
+  <div class="subtitle">Dashboard Hiệu suất Tổng hợp — Tất cả Sản phẩm</div>
+  <div class="meta" id="headerMeta">Tạo ngày: 03 Th09 2026 | Nguồn: Google Analytics 4</div>
+</div>
+
+<div class="period-bar" id="periodBar"></div>
+
+<div class="container">
+  <div class="portfolio-summary" id="portfolioSummary"></div>
+  <div id="partialWarning"></div>
+  <div id="insightBox1"></div>
+  <div id="sectionTitle" class="section-title"></div>
+  <div class="product-grid" id="productGrid"></div>
+  <div id="crossTitle" class="section-title"></div>
+  <div class="quick-stats" id="crossProductStats"></div>
+  <div id="insightBox2"></div>
+</div>
+
+<div style="text-align:center;padding:20px;color:var(--text-secondary);font-size:11px;border-top:1px solid var(--border)">
+  Tạo bởi Claude Code | Migii GA4 Analytics Portal<br>
+  Nguồn: Google Analytics 4<br>
+  <a href="ga4-glossary.html" style="color:var(--accent-light);text-decoration:none;font-size:12px">📖 Glossary — Định nghĩa các chỉ số</a>
+</div>
+
+<script>
+// ============ MONTHS DATA — Add new months here ============
+const MONTHS_DATA = {
+  "2026-09": {
+    label: "September 2026",
+    generated: "06 Oct 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "457.9K", activeUsersSub: "Trên 3 sản phẩm (⚠ gồm ~48.9K bot JLPT web)",
+      sessions: "1.17M", sessionsSub: "828.1K + 161.9K + 181.4K",
+      newUsers: "259.2K", newUsersSub: "193.9K + 24.4K + 40.9K",
+      avgER: "68%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 9/2026:</strong> Cả 3 sản phẩm giảm MOM sau đỉnh T8 (JLPT -2.6%, TOPIK -12.0%, HSK -4.9%). <strong>Bot JLPT không giảm mà dịch chuyển từ China sang Hong Kong</strong> (~48.9K AU, T8 ~51K) — AU sạch ~272.9K, YOY sạch -3.4% (AU thô +13.4% là do bot). <strong>Android là điểm yếu chung:</strong> AU Android giảm ở cả JLPT (-13.0% YOY), TOPIK (-23.2% YOY) và HSK (-12.8% MOM), kèm ER Android thấp hơn iOS rõ rệt. HSK vẫn là tháng cao thứ 2 trong 21 tháng (79.5K, +6.6% YOY). TOPIK không giữ được đỉnh T8 và không thấy lift ở cấp app từ sự kiện Thỏ Ngọc. <strong>Lưu ý:</strong> số stickiness (DAU/MAU) của T9 đã chuẩn hóa lại thang đo, không so trực tiếp với T8.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-09-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 70.3,
+        kpis: [
+          {label:"Active Users", value:"321.8K", delta:"+13.4%", yoy:"YOY ⚠bot", trend:"up"},
+          {label:"Sessions", value:"828.1K", delta:"+4.6%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"193.9K", delta:"+17.4%", yoy:"YOY ⚠bot", trend:"up"},
+          {label:"Engagement Rate", value:"65%", delta:"-3pp", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-09-ga4-dashboard-topik.html",
+        markets: "2 Markets", flags: "🇻🇳 🇰🇷", color: "rgba(249,115,22,0.7)", share: 12.4,
+        kpis: [
+          {label:"Active Users", value:"56.6K", delta:"-8.0%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"161.9K", delta:"-1.6%", yoy:"YOY ⚠baseline", trend:"down"},
+          {label:"New Users", value:"24.4K", delta:"-17.4%", yoy:"YOY ⚠baseline", trend:"down"},
+          {label:"Engagement Rate", value:"70.7%", delta:"-4.2pp", yoy:"YOY", trend:"down"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-09-ga4-dashboard-hsk.html",
+        markets: "5 Markets", flags: "🇻🇳 🇮🇩 🇹🇭 🇨🇳 🇯🇵", color: "rgba(34,197,94,0.7)", share: 17.3,
+        kpis: [
+          {label:"Active Users", value:"79.5K", delta:"+6.6%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"181.4K", delta:"-1.4%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"40.9K", delta:"+14.5%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"76.5%", delta:"+0.2%", yoy:"YOY", trend:"flat"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"321,806 (⚠~48.9K bot)", yoy:"+13.4% (sạch -3.4%)", yoyColor:"var(--yellow)"},
+        {product:"TOPIK", active:"56,624", yoy:"-8.0%", yoyColor:"var(--red)"},
+        {product:"HSK", active:"79,513", yoy:"+6.6%", yoyColor:"var(--green)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"65%", yoy:"-3pp", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"70.7%", yoy:"-4.2pp", yoyColor:"var(--red)"},
+        {product:"HSK", er:"76.5%", yoy:"+0.2%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"27,992", pct:"8.7%"},
+        {product:"TOPIK", vnUsers:"28,178", pct:"49.8%"},
+        {product:"HSK", vnUsers:"67,264", pct:"84.6%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 9/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT — bot dịch chuyển, người dùng thật suy yếu nhẹ</strong> — HK Windows web 34.1K AU (ER 21%) thay cho China (T8 52K, T9 16K). AU sạch 272.9K, YOY sạch -3.4%, New sạch -9.8% YOY. Android -13.0% YOY, ER 62.5% (-7.3pp). VN 27,992 AU (-10.0% YOY).</li><li><strong>TOPIK — không giữ được đỉnh T8</strong> — AU -12.0% MOM. VN -23.9% YOY (49.8% AU), KR -0.7% YOY (+3.6% MOM). Google CPC -39.8% MOM. YOY Sessions/New bị thổi phồng do baseline 23–25/9/2025 gần như mất dữ liệu GA4 (ước tính sau điều chỉnh khoảng -10% Sessions, -25% New).</li><li><strong>HSK — vẫn ở vùng cao</strong> — 79.5K AU (-4.9% MOM) sau đỉnh T8. Android app -12.8% MOM, ER Android 81% → 70%. ID và TH hạ nhiệt -24% MOM nhưng vẫn gấp 4.3x và 2.0x năm trước. Nguyên nhân chưa xác minh, cần đối chiếu campaign/release.</li><li><strong>Giới hạn dữ liệu:</strong> tất cả R² của trend slope đều < 0.5 (weak) nên kết luận dựa trên YOY/MOM. Query theo country chỉ lấy top market.</li></ul>'
+  },
+  "2026-08": {
+    label: "August 2026",
+    generated: "03 Sep 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "478.3K", activeUsersSub: "Trên 3 sản phẩm (⚠ gồm ~52K bot JLPT web)",
+      sessions: "1.13M", sessionsSub: "769.7K + 177.1K + 187.6K",
+      newUsers: "277.2K", newUsersSub: "199.5K + 30.7K + 47.0K",
+      avgER: "70%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 8/2026 (giữa 2 kỳ thi):</strong> Tháng bình thường giữa 2 mùa thi — JLPT và TOPIK giảm MOM như expected, nhưng <strong>HSK phá kỷ lục 83.6K AU</strong> (+9.5% MOM) nhờ Indonesia bùng +776% và Thailand +218%. JLPT bot CN tăng gấp đôi (~52K vs ~25K T7) — AU sạch ~279K, YOY sạch +4.5%. VN JLPT quay lại giảm -12.1% YOY (T7 chỉ -5.5% — turnaround T7 chưa bền). HSK VN dương YoY tháng thứ 3 liên tiếp (+5.0%). ER cải thiện ở TOPIK (+0.5%) và HSK (+7.0%) nhưng JLPT giảm 3pp. <strong>Stickiness (đã chuẩn hóa, trung bình theo ngày):</strong> DAU/MAU tăng MOM ở JLPT (5/5 market, JP 5.2% → 6.8%) và TOPIK (VN +2.5%, KR +10.1%), nhưng HSK chỉ tăng ở số Total (+2.8%) còn VN (85% AU) giảm -1.1% MOM. So cùng kỳ năm, stickiness vẫn thấp hơn ở JLPT (4/5 market), HSK (Total -4.2%) và chỉ nhích nhẹ ở TOPIK — mức tăng MOM chủ yếu là hồi phục sau đáy hậu kỳ thi, chưa đủ để kết luận cải thiện cấu trúc.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-08-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 69.1,
+        kpis: [
+          {label:"Active Users", value:"330.3K", delta:"+23.5%", yoy:"YOY ⚠bot", trend:"up"},
+          {label:"Sessions", value:"769.7K", delta:"+7.5%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"199.5K", delta:"+32.0%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"66%", delta:"-3pp", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-08-ga4-dashboard-topik.html",
+        markets: "2+3 Markets", flags: "🇻🇳 🇰🇷 🇹🇼 🇹🇭 🇯🇵", color: "rgba(249,115,22,0.7)", share: 13.5,
+        kpis: [
+          {label:"Active Users", value:"64.4K", delta:"-5.1%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"177.1K", delta:"-5.6%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"30.7K", delta:"-19.2%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"74%", delta:"+0.5%", yoy:"YOY", trend:"up"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-08-ga4-dashboard-hsk.html",
+        markets: "1+ Market", flags: "🇻🇳 🇮🇩 🇹🇭", color: "rgba(34,197,94,0.7)", share: 17.5,
+        kpis: [
+          {label:"Active Users", value:"83.6K", delta:"+9.0%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"187.6K", delta:"-5.4%", yoy:"YOY ⚠SDK", trend:"down"},
+          {label:"New Users", value:"47.0K", delta:"+31.2%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"79%", delta:"+7.0%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"330,300 (⚠~52K bot)", yoy:"+23.5% (sạch +4.5%)", yoyColor:"var(--yellow)"},
+        {product:"TOPIK", active:"64,400", yoy:"-5.1%", yoyColor:"var(--red)"},
+        {product:"HSK", active:"83,600", yoy:"+9.0%", yoyColor:"var(--green)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"66%", yoy:"-3pp", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"74%", yoy:"+0.5%", yoyColor:"var(--green)"},
+        {product:"HSK", er:"79%", yoy:"+7.0%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"~28K", pct:"~8.5%"},
+        {product:"TOPIK", vnUsers:"~33K", pct:"~51%"},
+        {product:"HSK", vnUsers:"~71K", pct:"~85%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 8/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>HSK = ngôi sao tháng 8</strong> — phá kỷ lục 83.6K AU (+9.5% MOM), Indonesia bùng +776% và Thailand +218%. VN dương YoY tháng 3 (+5.0%). ER 79% vẫn cao nhất portfolio.</li><li><strong>JLPT bot tăng gấp đôi</strong> — CN web 50.3K (ER 10%, session 5s) + SG web 2.1K (ER 44%). AU sạch ~279K, YOY sạch +4.5%. Taiwan vẫn mạnh +42.8% YOY. VN turnaround T7 chưa bền (-12.1% YOY).</li><li><strong>TOPIK post-exam trough</strong> — AU -7.9% MOM expected. KR vẫn tăng +5.1% YOY (returning% 73.4%). Japan TOPIK bùng +84.2% MOM (organic). Chuẩn bị cho pre-TOPIK T10.</li><li><strong>Stickiness hồi phục MOM nhưng chưa vượt cùng kỳ năm</strong> — sau chuẩn hóa: JLPT DAU/MAU tăng MOM ở cả 5 market nhưng giảm YOY ở 4/5 (chỉ Taiwan +0.26pp); TOPIK tăng nhẹ cả MOM và YOY; HSK Total +2.8% MOM nhưng VN -1.1% MOM và -7.8% YOY. Đây là hồi phục hậu mùa thi, không phải tín hiệu structural.</li></ul>'
+  },
+  "2026-07": {
+    label: "July 2026",
+    generated: "03 Aug 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "491.7K", activeUsersSub: "Trên 3 sản phẩm (⚠ gồm ~24K bot JLPT)",
+      sessions: "1.39M", sessionsSub: "932.5K + 186.7K + 182.5K (ước tính)",
+      newUsers: "302.4K", newUsersSub: "212.6K + 49.1K + 40.7K",
+      avgER: "74%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 7/2026 (post-exam JLPT 05/07 + TOPIK 91):</strong> JLPT giảm MOM -15.6% sau peak thi nhưng vẫn +15.5% YOY (clean ~+8.4% sau trừ bot). Bot traffic giảm một nửa so với T6 (~24K vs ~59K). VN JLPT deceleration mạnh: chỉ -5.5% YOY (từ -29.9% T6) — dấu hiệu đáy đã qua. TOPIK -9.3% YOY, TW/TH campaign normalizing nhưng retention đạt đỉnh 55.8%. HSK ổn định gần peak: AU -0.8% MOM, VN dương YoY tháng thứ 2 (+1.0%). <strong>Tín hiệu tích cực:</strong> Returning% cải thiện YOY ở cả 3 sản phẩm — retention base đang mạnh lên.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-07-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 70.3,
+        kpis: [
+          {label:"Active Users", value:"345.5K", delta:"+15.5%", yoy:"YOY ⚠bot", trend:"up"},
+          {label:"Sessions", value:"932.5K", delta:"+1.8%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"212.6K", delta:"+19.2%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"72%", delta:"+1pp", yoy:"YOY", trend:"up"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-07-ga4-dashboard-topik.html",
+        markets: "2+3 Markets", flags: "🇻🇳 🇰🇷 🇹🇼 🇹🇭 🇭🇰", color: "rgba(249,115,22,0.7)", share: 14.2,
+        kpis: [
+          {label:"Active Users", value:"69.9K", delta:"-9.3%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"186.7K", delta:"-7.5%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"49.1K", delta:"-15.8%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"75%", delta:"+0.5%", yoy:"YOY", trend:"up"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-07-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 15.5,
+        kpis: [
+          {label:"Active Users", value:"76.3K", delta:"-1.6%", yoy:"YOY", trend:"flat"},
+          {label:"Sessions", value:"182.5K", delta:"-13.7%", yoy:"YOY ⚠SDK", trend:"down"},
+          {label:"New Users", value:"40.7K", delta:"+19.2%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"80%", delta:"+9.6%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"345,500 (⚠~24K bot)", yoy:"+15.5% (sạch ~+8.4%)", yoyColor:"var(--green)"},
+        {product:"TOPIK", active:"69,851", yoy:"-9.3%", yoyColor:"var(--red)"},
+        {product:"HSK", active:"76,300", yoy:"-1.6%", yoyColor:"var(--yellow)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"72%", yoy:"+1pp", yoyColor:"var(--green)"},
+        {product:"TOPIK", er:"75%", yoy:"+0.5%", yoyColor:"var(--green)"},
+        {product:"HSK", er:"80%", yoy:"+9.6%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"~33K", pct:"~9.6%"},
+        {product:"TOPIK", vnUsers:"~36K", pct:"~51%"},
+        {product:"HSK", vnUsers:"68,700", pct:"90.0%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 7/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT post-exam healthy:</strong> -15.6% MOM nhưng +15.5% YOY. Bot giảm nửa (~24K). VN decline deceleration mạnh (-5.5% vs -29.9% T6). ID tăng trưởng MOM duy nhất (+6.9%). Returning% tăng YOY ở cả 5 markets — retention cải thiện structural.</li><li><strong>TOPIK exam month:</strong> TOPIK 91 trong T7 nhưng AU vẫn -9.3% YOY. TW/TH campaign normalizing (-14.7%/-6.4% MOM) — D30 retention data nên có đủ để đánh giá. KR stable, paid CPC quality excellent (82% ER).</li><li><strong>HSK near-peak:</strong> Chỉ -0.8% MOM từ kỷ lục T6. VN dương YoY tháng 2 (+1.0%). JP +40.2% YoY strongest market. ER 80% vẫn portfolio-best.</li><li><strong>Portfolio trend:</strong> ER cải thiện YOY ở cả 3 sản phẩm lần đầu trong 2026 — chất lượng engagement đang tốt lên đồng bộ.</li></ul>'
+  },
+  "2026-06": {
+    label: "June 2026",
+    generated: "02 Jul 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "558.7K", activeUsersSub: "Trên 3 sản phẩm (⚠ gồm ~59K bot JLPT)",
+      sessions: "1.48M", sessionsSub: "1.11M + 186.7K + 180.5K",
+      newUsers: "348.3K", newUsersSub: "266.6K + 41.0K + 40.7K",
+      avgER: "73%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 6/2026 (mùa thi JLPT 05/07 + HSK + pre-TOPIK 91):</strong> Cả 3 sản phẩm đều tăng mạnh MOM — JLPT +55.7%, TOPIK +29.2%, HSK +16.3%. <strong>⚠ Data quality:</strong> JLPT headline 409.4K chứa ~59K bot traffic (China + Singapore Windows, ER 6-7%, session 9.8 giây) — auto-research xác nhận YOY "sạch" chỉ +2.8%, và app users (iOS+Android) thực chất GIẢM -4.3% YOY, tăng trưởng dương hoàn toàn nhờ web. TOPIK phục hồi về gần đỉnh 2025 (72.3K) với campaign mở thị trường mới TW/TH/HK hiệu quả (ER 75-93%). HSK có tháng tốt nhất 2026 — VN chuyển dương YoY lần đầu (+1.3%), NU kỷ lục 40.7K hoàn toàn organic. <strong>Điểm nóng:</strong> Vietnam JLPT -29.9% YOY ngay trong mùa thi (Android collapse -58.9%, acquisition-driven) — cần audit khẩn cấp.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-06-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 73.3,
+        kpis: [
+          {label:"Active Users", value:"409.4K", delta:"+19.1%", yoy:"YOY ⚠bot", trend:"up"},
+          {label:"Sessions", value:"1.11M", delta:"+7.3%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"266.6K", delta:"+21.6%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"71%", delta:"-3pp", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-06-ga4-dashboard-topik.html",
+        markets: "2+3 Markets", flags: "🇻🇳 🇰🇷 🇹🇼 🇹🇭 🇭🇰", color: "rgba(249,115,22,0.7)", share: 12.9,
+        kpis: [
+          {label:"Active Users", value:"72.3K", delta:"-1.6%", yoy:"YOY", trend:"flat"},
+          {label:"Sessions", value:"186.7K", delta:"-9.6%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"41.0K", delta:"-6.8%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"76%", delta:"+0.8%", yoy:"YOY", trend:"up"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-06-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 13.8,
+        kpis: [
+          {label:"Active Users", value:"77.0K", delta:"-2.5%", yoy:"YOY", trend:"flat"},
+          {label:"Sessions", value:"180.5K", delta:"-16.7%", yoy:"YOY ⚠SDK", trend:"down"},
+          {label:"New Users", value:"40.7K", delta:"+22.6%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"81%", delta:"+11.0%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"409,400 (⚠~59K bot)", yoy:"+19.1% (sạch +2.8%)", yoyColor:"var(--yellow)"},
+        {product:"TOPIK", active:"72,312", yoy:"-1.6%", yoyColor:"var(--yellow)"},
+        {product:"HSK", active:"76,965", yoy:"-2.5%", yoyColor:"var(--yellow)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"71%", yoy:"-3pp", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"76%", yoy:"+0.8%", yoyColor:"var(--green)"},
+        {product:"HSK", er:"81%", yoy:"+11.0%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"35,628", pct:"8.7%"},
+        {product:"TOPIK", vnUsers:"37,135", pct:"51.4%"},
+        {product:"HSK", vnUsers:"68,113", pct:"88.5%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 6/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT — headline che khuất vấn đề thật:</strong> All-time high 409K nhưng bot ~59K (CN/SG) và app users giảm -4.3% YOY. Android crisis toàn cầu -15.6% trong khi iOS +21.2%. Taiwan là điểm sáng organic thật (Google organic NU x12.5, paid share giảm). Japan vượt 100K AU lần đầu.</li><li><strong>TOPIK — campaign mở thị trường hiệu quả:</strong> Campaign TW_MTK_AND launch 08/06 đưa Taiwan lên 5,822 AU (~20x), Thailand 2,739, HK +388% — quality sạch (ER 75-93% ổn định 3 tuần). Decision point: track D30 cohort 10/07-10/08 trước khi scale.</li><li><strong>HSK — tháng tốt nhất 2026:</strong> VN chuyển dương YoY lần đầu (+1.3%, real recovery không phải base effect), NU kỷ lục hoàn toàn organic nhờ mùa thi + acquisition engine cải thiện (Organic Search +49.5%).</li><li><strong>Vietnam hai mặt:</strong> HSK VN phục hồi (+1.3%) và TOPIK VN hồi MOM (+22.1%) nhưng JLPT VN khủng hoảng (-29.9% YOY, Android -58.9%) — vấn đề là JLPT Android VN cụ thể, không phải thị trường VN nói chung.</li><li><strong>Xu hướng chung:</strong> Cả 3 sản phẩm iOS khỏe hơn Android rõ rệt — JLPT iOS +21.2% vs Android -15.6%; TOPIK iOS đỉnh 15 tháng vs Android -23.4%; HSK Android VN +10.8% là ngoại lệ duy nhất. Platform strategy cần review.</li></ul>'
+  },
+  "2026-05": {
+    label: "May 2026",
+    generated: "02 Jun 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "385.0K", activeUsersSub: "Trên 3 sản phẩm",
+      sessions: "1.04M", sessionsSub: "716.2K + 164.6K + 160.5K",
+      newUsers: "201.3K", newUsersSub: "146.6K + 24.0K + 30.7K",
+      avgER: "73%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 5/2026:</strong> Portfolio giảm nhẹ -3.1% MOM (385K vs 397.5K AU tháng 4). JLPT vẫn tăng trưởng YOY (+5.9%) nhưng đà chậm lại đáng kể so với +35% tháng 4 — đang đối mặt với base cao May 2025. TOPIK giảm mạnh -12.1% YOY, new users sụp -42.9% — hậu mùa thi TOPIK tháng 4. HSK ổn định MOM (-0.2%) nhưng tiếp tục giảm YOY (-15.6%), ER vẫn cao nhất danh mục 80%. <strong>Điểm mấu chốt:</strong> Sessions portfolio lần đầu giảm YOY (-3.0% JLPT, -4.8% TOPIK, -29.4% HSK) — tín hiệu cần hành động trên retention và re-engagement.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-05-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 68.3,
+        kpis: [
+          {label:"Active Users", value:"262.8K", delta:"+5.9%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"716.2K", delta:"-3.0%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"146.6K", delta:"+11.0%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"71%", delta:"+2.2%", yoy:"YOY", trend:"up"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-05-ga4-dashboard-topik.html",
+        markets: "2 Markets", flags: "🇻🇳 🇰🇷", color: "rgba(249,115,22,0.7)", share: 14.5,
+        kpis: [
+          {label:"Active Users", value:"56.0K", delta:"-12.1%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"164.6K", delta:"-4.8%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"24.0K", delta:"-42.9%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"73%", delta:"-0.5%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-05-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 17.2,
+        kpis: [
+          {label:"Active Users", value:"66.2K", delta:"-15.6%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"160.5K", delta:"-29.4%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"30.7K", delta:"-8.2%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"80%", delta:"+10.4%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"262,833", yoy:"+5.9%", yoyColor:"var(--green)"},
+        {product:"TOPIK", active:"55,967", yoy:"-12.1%", yoyColor:"var(--red)"},
+        {product:"HSK", active:"66,193", yoy:"-15.6%", yoyColor:"var(--red)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"71%", yoy:"+2.2%", yoyColor:"var(--green)"},
+        {product:"TOPIK", er:"73%", yoy:"-0.5%", yoyColor:"var(--red)"},
+        {product:"HSK", er:"80%", yoy:"+10.4%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"28,535", pct:"10.9%"},
+        {product:"TOPIK", vnUsers:"30,405", pct:"54.3%"},
+        {product:"HSK", vnUsers:"58,171", pct:"87.9%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 5/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT đà tăng trưởng chậm lại</strong> — +5.9% YOY (từ +35% tháng 4). Taiwan dẫn đầu (+27.9%), nhưng Indonesia sụp -19.7% và Vietnam -14.6%. Sessions lần đầu giảm YOY (-3.0%). Google CPC xuất hiện top-5 traffic sources (65K sessions, ER 79%) — tín hiệu đầu tư UA mới.</li><li><strong>TOPIK hậu mùa thi</strong> — New users -42.9% YOY, AU -12.1%. South Korea là điểm sáng duy nhất (+24.3% YOY). Vietnam tiếp tục giảm nhanh (-21.6% YOY). Returning users mạnh (63.2%, +12.7pp YOY).</li><li><strong>HSK ổn định MOM</strong> — AU chỉ giảm -0.2% so với tháng 4, ER 80% cao nhất danh mục. Android tăng trưởng nhẹ (+2.6% YOY) trong khi iOS giảm -23.6%.</li><li><strong>Phụ thuộc Vietnam:</strong> Tổng exposure VN ~117.1K người dùng (30.4% danh mục). HSK 87.9%, TOPIK 54.3%, JLPT chỉ 10.9%.</li><li><strong>Tín hiệu quan trọng:</strong> ER cải thiện trên JLPT (+2.2%) và HSK (+10.4%) — chất lượng engagement đang tốt lên dù volume giảm. Portfolio đang chuyển từ "growth" sang "quality" phase.</li></ul>'
+  },
+  "2026-04": {
+    label: "April 2026",
+    generated: "04 May 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "397.5K", activeUsersSub: "Trên 3 sản phẩm",
+      sessions: "1.08M", sessionsSub: "728.4K + 193.1K + 159.5K",
+      newUsers: "221.0K", newUsersSub: "155.9K + 32.1K + 33.0K",
+      avgER: "72%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 4/2026:</strong> JLPT tiếp tục dẫn đầu tăng trưởng (+35.0% YOY Active Users), chiếm 66.8% danh mục. TOPIK ổn định (+3.5% YOY) trong khi HSK tiếp tục giảm (-11.0% YOY). Chất lượng tương tác: HSK dẫn đầu với 80% ER (+10.8% YOY), TOPIK 77%, JLPT thấp nhất 69% (-8.3% YOY — một phần do 162K sessions "(not set)" kéo ER blended xuống, real user ER ~76%). <strong>Điểm mấu chốt:</strong> Portfolio đang mất đà tăng trưởng — MOM giảm trên cả 3 sản phẩm. JLPT cần giải quyết bài toán retention (ID Android onboarding crisis) và acquisition stalling (new users -4.6% MOM).',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-04-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 66.8,
+        kpis: [
+          {label:"Active Users", value:"265.7K", delta:"+35.0%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"728.4K", delta:"+27.0%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"155.9K", delta:"+48.3%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"69%", delta:"-8.3%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-04-ga4-dashboard-topik.html",
+        markets: "2 Markets", flags: "🇻🇳 🇰🇷", color: "rgba(249,115,22,0.7)", share: 16.5,
+        kpis: [
+          {label:"Active Users", value:"65.5K", delta:"+3.5%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"193.1K", delta:"-3.7%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"32.1K", delta:"+10.6%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"77%", delta:"+0.1%", yoy:"YOY", trend:"up"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-04-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 16.7,
+        kpis: [
+          {label:"Active Users", value:"66.3K", delta:"-11.0%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"159.5K", delta:"-25.7%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"33.0K", delta:"+0.1%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"80%", delta:"+10.8%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"265,682", yoy:"+35.0%", yoyColor:"var(--green)"},
+        {product:"TOPIK", active:"65,500", yoy:"+3.5%", yoyColor:"var(--green)"},
+        {product:"HSK", active:"66,300", yoy:"-11.0%", yoyColor:"var(--red)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"69%", yoy:"-8.3%", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"77%", yoy:"+0.1%", yoyColor:"var(--yellow)"},
+        {product:"HSK", er:"80%", yoy:"+10.8%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"31,097", pct:"11.7%"},
+        {product:"TOPIK", vnUsers:"36,700", pct:"56.0%"},
+        {product:"HSK", vnUsers:"66,300", pct:"100.0%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 4/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT = động cơ tăng trưởng</strong> — +35.0% YOY AU, dẫn dắt bởi Japan (+39.2%) và Taiwan (+51.7%). Tuy nhiên, đà tăng trưởng chậm lại: MOM -2.0% (so với 2025 cùng kỳ MOM +8.5%). Auto-research xác nhận đây là structural, không phải seasonal.</li><li><strong>HSK = quán quân chất lượng</strong> — 80% ER (+10.8% YOY), cao nhất danh mục. Nhưng AU tiếp tục giảm (-11.0% YOY). Rủi ro thị trường đơn lẻ: Vietnam = 100% người dùng.</li><li><strong>TOPIK = ổn định</strong> — AU +3.5% YOY, ER ổn định 77%. Sessions giảm nhẹ -3.7% — user visit ít hơn nhưng chất lượng giữ vững.</li><li><strong>Phụ thuộc Vietnam:</strong> Tổng exposure VN ~134.1K người dùng (33.7% danh mục). HSK phụ thuộc 100%, TOPIK 56%, JLPT chỉ 11.7%.</li><li><strong>JLPT insights từ auto-research:</strong> ID Android onboarding crisis (new user ER -14.9% YOY), KR growth 100% iOS-driven (+221.5%), DAU/MAU giảm toàn portfolio — confirms Trục 0 (Retention) priority.</li></ul>'
+  },
+  "2026-Q2": {
+    label: "Q2 2026 (Apr–Jun)",
+    generated: "03 Jul 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "1.17M", activeUsersSub: "Trên 3 sản phẩm (theo quý, ⚠ gồm ~59K bot JLPT T6)",
+      sessions: "3.57M", sessionsSub: "2.56M + 544.4K + 501.5K",
+      newUsers: "817.9K", newUsersSub: "569.1K + 97.1K + 111.7K (ước tính tổng 3 tháng)",
+      avgER: "73%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Q2 2026 (Th04–Th06):</strong> Q2 phục hồi mạnh so với Q1 (+14.7% QOQ) nhờ mùa thi JLPT/HSK/TOPIK. JLPT dẫn đầu tăng trưởng YOY nhưng cần trừ ~59K bot T6 (CN/SG Windows). HSK có quý tốt nhất — VN chuyển dương YoY lần đầu trong T6, ER 81% cao nhất portfolio. TOPIK mở rộng thị trường mới (TW +762%, TH +354%) qua campaign `TW_MTK_AND_Chintq_080626`. <strong>Rủi ro:</strong> VN Android crisis ở JLPT tăng tốc xuyên quý (-48% T5 → -59% T6), platform divergence iOS↑ Android↓ là pattern chung cả 3 sản phẩm.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-q2-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 73.0,
+        kpis: [
+          {label:"Active Users", value:"~853K", delta:"+8.5%", yoy:"YOY ⚠bot", trend:"up"},
+          {label:"Sessions", value:"2.56M", delta:"+3.7%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"569.1K", delta:"+25.3%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"70%", delta:"-7.5%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-q2-ga4-dashboard-topik.html",
+        markets: "2+3 Markets", flags: "🇻🇳 🇰🇷 🇹🇼 🇹🇭 🇭🇰", color: "rgba(249,115,22,0.7)", share: 13.1,
+        kpis: [
+          {label:"Active Users", value:"153.7K", delta:"-8.2%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"544.4K", delta:"-9.7%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"97.1K", delta:"-18.4%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"76%", delta:"+0.1%", yoy:"YOY", trend:"flat"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-q2-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 13.9,
+        kpis: [
+          {label:"Active Users", value:"165.0K", delta:"-5.1%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"501.5K", delta:"-22.5%", yoy:"YOY ⚠SDK", trend:"down"},
+          {label:"New Users", value:"111.7K", delta:"+3.5%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"81%", delta:"+10.8%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"~853K (⚠bot T6)", yoy:"+8.5% (sạch ~+3%)", yoyColor:"var(--yellow)"},
+        {product:"TOPIK", active:"153,700", yoy:"-8.2%", yoyColor:"var(--red)"},
+        {product:"HSK", active:"165,000", yoy:"-5.1%", yoyColor:"var(--red)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"70%", yoy:"-7.5%", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"76%", yoy:"+0.1%", yoyColor:"var(--yellow)"},
+        {product:"HSK", er:"81%", yoy:"+10.8%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"~95K", pct:"~11%"},
+        {product:"TOPIK", vnUsers:"~104K", pct:"~68%"},
+        {product:"HSK", vnUsers:"~147K", pct:"~89%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Q2 2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT = volume lớn nhưng quality giảm</strong> — ER 70% (-7.5% YOY), Android crisis toàn cầu (-15.6% T6), VN Android collapse -59%. Japan vượt 100K AU, Taiwan organic surge trước kỳ thi. Bot ~59K T6 cần loại khỏi phân tích.</li><li><strong>TOPIK = mở rộng thị trường thành công</strong> — TW/TH/HK campaign quality sạch (ER 75-93%). VN paid cuts giải thích NU -18.4%. KR retention mạnh (70.2% returning).</li><li><strong>HSK = turnaround story</strong> — VN chuyển dương T6, NU kỷ lục organic, ER 81% xuyên quý. Android VN +12.8% duy nhất tăng trưởng. Web platform mới 7-9% AU.</li><li><strong>Platform trend chung:</strong> iOS khỏe hơn Android ở cả 3 sản phẩm — cần platform strategy review.</li></ul>'
+  },
+  "2026-Q1": {
+    label: "Q1 2026 (Jan–Mar)",
+    generated: "06 Apr 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "891.3K", activeUsersSub: "Trên 3 sản phẩm (theo quý)",
+      sessions: "2.83M", sessionsSub: "1.93M + 484.1K + 419.7K",
+      newUsers: "596.5K", newUsersSub: "435.3K + 80.8K + 80.4K",
+      avgER: "70%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Q1 2026 (Th01–Th03):</strong> JLPT dẫn đầu tăng trưởng bùng nổ (+61.9% YOY Active Users, +92.0% New Users), hiện chiếm 68.7% danh mục. Tuy nhiên, Engagement Rate giảm trên tất cả sản phẩm — JLPT giảm -19.6% YOY xuống 67%. TOPIK (-6.8% AU YOY) và HSK (-14.1% AU YOY) đều thu hẹp, nhưng HSK dẫn đầu chất lượng tương tác với 79% ER (+11.6% YOY). QoQ tất cả sản phẩm giảm so với Q4 2025 — sụt giảm theo mùa tháng 1–2, phục hồi vào tháng 3. <strong>Điểm mấu chốt:</strong> Bài toán đánh đổi Tăng trưởng vs Chất lượng chưa được giải quyết — JLPT tăng nhanh nhất nhưng ER thấp nhất, HSK thu hẹp nhưng ER cao nhất.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-q1-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 68.7,
+        kpis: [
+          {label:"Active Users", value:"612.6K", delta:"+61.9%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"1.93M", delta:"+40.8%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"435.3K", delta:"+92.0%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"67%", delta:"-19.6%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-q1-ga4-dashboard-topik.html",
+        markets: "2 Markets", flags: "🇻🇳 🇰🇷", color: "rgba(249,115,22,0.7)", share: 15.1,
+        kpis: [
+          {label:"Active Users", value:"135.0K", delta:"-6.8%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"484.1K", delta:"-16.2%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"80.8K", delta:"-10.4%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"76%", delta:"-1.7%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-q1-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 16.1,
+        kpis: [
+          {label:"Active Users", value:"143.8K", delta:"-14.1%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"419.7K", delta:"-27.2%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"80.4K", delta:"-13.8%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"79%", delta:"+11.6%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"612,578", yoy:"+61.9%", yoyColor:"var(--green)"},
+        {product:"TOPIK", active:"134,977", yoy:"-6.8%", yoyColor:"var(--red)"},
+        {product:"HSK", active:"143,785", yoy:"-14.1%", yoyColor:"var(--red)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"67%", yoy:"-19.6%", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"76%", yoy:"-1.7%", yoyColor:"var(--red)"},
+        {product:"HSK", er:"79%", yoy:"+11.6%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"68,771", pct:"11.2%"},
+        {product:"TOPIK", vnUsers:"75,634", pct:"56.0%"},
+        {product:"HSK", vnUsers:"124,491", pct:"86.6%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Q1 2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT = động cơ tăng trưởng</strong> — +61.9% YOY người dùng, dẫn dắt bởi Indonesia (+65.6%) và Vietnam (+63.6%). Nhưng ER sụt giảm -19.6% do lượng lớn người dùng mới pha loãng chất lượng tương tác. QoQ -9.9% so với Q4 2025 (theo mùa).</li><li><strong>HSK = quán quân chất lượng</strong> — 79% ER (+11.6% YOY, cao nhất danh mục). Ít người dùng hơn nhưng tương tác sâu hơn. Rủi ro thị trường đơn lẻ: Vietnam = 86.6% người dùng.</li><li><strong>TOPIK = ổn định nhưng đang giảm</strong> — mức giảm YOY nhỏ nhất (-6.8% AU), gần như đi ngang QoQ (-0.1%). South Korea tăng +12.5% YOY bù đắp mức giảm tại Vietnam (-10.1%).</li><li><strong>Phụ thuộc Vietnam:</strong> Tổng exposure VN 268.9K người dùng (30.2% danh mục). HSK phụ thuộc 86.6%, TOPIK 56.0%, JLPT chỉ 11.2%.</li><li><strong>Xu hướng theo mùa:</strong> Cả 3 sản phẩm cho thấy sụt giảm Th01-Th02 → phục hồi Th03, phản ánh chu kỳ thi (JLPT ôn thi Th07/Th12, TOPIK ôn thi Th04/Th10).</li><li><strong>QoQ giảm toàn diện:</strong> Q1 kém hơn Q4 ở tất cả sản phẩm (-9.9% đến -5.1% AU). Reset đầu năm mới + nghỉ Tết nhiều khả năng là nguyên nhân.</li></ul>'
+  },
+  "2026-03": {
+    label: "March 2026",
+    generated: "02 Apr 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "405.2K", activeUsersSub: "Trên 3 sản phẩm",
+      sessions: "1.07M", sessionsSub: "707.9K + 204.0K + 157.4K",
+      newUsers: "231.8K", newUsersSub: "163.3K + 34.4K + 34.1K",
+      avgER: "71%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 3/2026:</strong> JLPT là động cơ tăng trưởng (+49.5% YOY người dùng), hiện chiếm 66.9% danh mục. TOPIK và HSK đều giảm YOY (-8.6% và -14.3%) nhưng phục hồi mạnh MOM (+38.7% và +37.8%). Chất lượng tương tác đang cải thiện trên tất cả sản phẩm — HSK dẫn đầu với 81% ER. Cả ba sản phẩm cho thấy đà tăng mạnh trong tháng 3 nhờ chu kỳ thi mùa xuân.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-03-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 66.9,
+        kpis: [
+          {label:"Active Users", value:"271.1K", delta:"+49.5%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"707.9K", delta:"+32.5%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"163.3K", delta:"+93.9%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"66%", delta:"-15.4%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-03-ga4-dashboard-topik.html",
+        markets: "2 Markets", flags: "🇻🇳 🇰🇷", color: "rgba(249,115,22,0.7)", share: 16.6,
+        kpis: [
+          {label:"Active Users", value:"67.1K", delta:"-8.6%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"204.0K", delta:"-14.6%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"34.4K", delta:"-4.3%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"77%", delta:"-1.3%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-03-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 16.5,
+        kpis: [
+          {label:"Active Users", value:"67.0K", delta:"-14.3%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"157.4K", delta:"-30.5%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"34.1K", delta:"-0.7%", yoy:"YOY", trend:"flat"},
+          {label:"Engagement Rate", value:"81%", delta:"+14.1%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"271,132", yoy:"+49.5%", yoyColor:"var(--green)"},
+        {product:"TOPIK", active:"67,100", yoy:"-8.6%", yoyColor:"var(--red)"},
+        {product:"HSK", active:"67,010", yoy:"-14.3%", yoyColor:"var(--red)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"66%", yoy:"-15.4%", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"77%", yoy:"-1.3%", yoyColor:"var(--red)"},
+        {product:"HSK", er:"81%", yoy:"+14.1%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"~78K", pct:"28.8%"},
+        {product:"TOPIK", vnUsers:"36,589", pct:"54.5%"},
+        {product:"HSK", vnUsers:"57,916", pct:"86.4%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT = dẫn đầu tăng trưởng</strong> — +49.5% YOY tăng trưởng người dùng, nhưng Engagement Rate đang giảm (66%). Lượng người dùng mới cao pha loãng chất lượng tương tác.</li><li><strong>HSK = dẫn đầu chất lượng</strong> — 81% Engagement Rate (cao nhất), nhưng lượng người dùng đang giảm. Câu chuyện chất lượng hơn số lượng.</li><li><strong>TOPIK = cân bằng</strong> — giảm vừa phải nhưng thời gian tương tác trên mỗi người dùng cao nhất. Thị trường South Korea tăng +10.1%.</li><li><strong>Phụ thuộc Vietnam:</strong> VN đóng vai trò then chốt ở tất cả sản phẩm — 86.4% của HSK, 54.5% của TOPIK, 28.8% của JLPT.</li><li><strong>Tương quan nghịch:</strong> Sản phẩm tăng trưởng nhanh nhất (JLPT) có ER thấp nhất; sản phẩm có ER cao nhất (HSK) đang thu hẹp. Câu hỏi trọng tâm: JLPT có thể cải thiện ER trong khi vẫn tăng trưởng? HSK có thể mở rộng mà vẫn giữ chất lượng?</li></ul>'
+  },
+  "2026-01": {
+    label: "January 2026",
+    generated: "07 Apr 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "363K", activeUsersSub: "Trên 3 sản phẩm",
+      sessions: "966K", sessionsSub: "640K + 164K + 162K",
+      newUsers: "184K", newUsersSub: "106K + 37.2K + 41K",
+      avgER: "72%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 1/2026:</strong> JLPT dẫn đầu với 237K AU (+40.2% YOY), chiếm 65.3% danh mục. HSK ổn định ở 67K AU (+7.6% YOY VN) với ER cao nhất 79%. TOPIK tăng trưởng khả quan ở cả VN (+20.8% YOY) và KR (+16.6% YOY). MOM giảm so với tháng 12 — sụt giảm mùa vụ sau kỳ thi JLPT tháng 12 và nghỉ Tết. Chất lượng tương tác giữ ổn định, đặc biệt HSK với 79% ER.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-01-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 65.3,
+        kpis: [
+          {label:"Active Users", value:"237K", delta:"+40.2%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"640K", delta:"+35.4%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"106K", delta:"+58.6%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"68%", delta:"-3.2%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-01-ga4-dashboard-topik.html",
+        markets: "2 Markets", flags: "🇻🇳 🇰🇷", color: "rgba(249,115,22,0.7)", share: 16.3,
+        kpis: [
+          {label:"Active Users", value:"59K", delta:"+18%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"164K", delta:"+11%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"37.2K", delta:"+19%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"76%", delta:"+1pp", yoy:"YOY", trend:"up"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-01-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 18.5,
+        kpis: [
+          {label:"Active Users", value:"67K", delta:"+7.6%", yoy:"YOY VN", trend:"up"},
+          {label:"Sessions", value:"162K", delta:"+6%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"41K", delta:"+8%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"79%", delta:"+18pp", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"237,000", yoy:"+40.2%", yoyColor:"var(--green)"},
+        {product:"TOPIK", active:"59,000", yoy:"+18%", yoyColor:"var(--green)"},
+        {product:"HSK", active:"67,000", yoy:"+7.6%", yoyColor:"var(--green)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"68%", yoy:"-3.2%", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"76%", yoy:"+1pp", yoyColor:"var(--green)"},
+        {product:"HSK", er:"79%", yoy:"+18pp", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"25,025", pct:"10.6%"},
+        {product:"TOPIK", vnUsers:"31,505", pct:"53.4%"},
+        {product:"HSK", vnUsers:"58,020", pct:"86.6%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 1/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>Tăng trưởng toàn diện YOY:</strong> Cả 3 sản phẩm đều tăng trưởng YOY — JLPT dẫn đầu +40.2%, TOPIK +18%, HSK +7.6%.</li><li><strong>HSK = quán quân chất lượng:</strong> ER 79% (+18pp YOY), cao nhất danh mục. Sự cải thiện ER đáng kể cho thấy chất lượng nội dung và trải nghiệm người dùng tốt lên.</li><li><strong>Sụt giảm mùa vụ MOM:</strong> Tất cả giảm so với tháng 12/2025 — chu kỳ bình thường sau kỳ thi JLPT T12 và nghỉ Tết.</li><li><strong>Phụ thuộc Vietnam:</strong> HSK 86.6%, TOPIK 53.4%, JLPT chỉ 10.6%.</li></ul>'
+  },
+  "2026-02": {
+    label: "February 2026",
+    generated: "07 Apr 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "333K", activeUsersSub: "Trên 3 sản phẩm",
+      sessions: "835K", sessionsSub: "601K + 123K + 111K",
+      newUsers: "176K", newUsersSub: "137K + 19K + 20K",
+      avgER: "70%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 2/2026:</strong> JLPT tiếp tục tăng trưởng mạnh YOY (+39% AU) nhưng giảm nhẹ MOM (-0.8%) so với tháng 1. TOPIK giảm đáng kể YOY (-29% AU) — Vietnam giảm -35.4% là mối lo chính. HSK giảm -30% YOY, tuy nhiên ER cải thiện lên 76%. Tháng 2 ngắn hơn (28 ngày) và chịu ảnh hưởng Tết Nguyên đán tại các thị trường châu Á. Japan vượt Indonesia về sessions ở JLPT nhờ iOS engagement mạnh.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-02-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 70.6,
+        kpis: [
+          {label:"Active Users", value:"235K", delta:"+39%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"601K", delta:"+27%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"137K", delta:"+65%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"68%", delta:"-12%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-02-ga4-dashboard-topik.html",
+        markets: "2 Markets", flags: "🇻🇳 🇰🇷", color: "rgba(249,115,22,0.7)", share: 14.6,
+        kpis: [
+          {label:"Active Users", value:"48.6K", delta:"-29%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"123K", delta:"-27%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"19K", delta:"-25%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"73%", delta:"-3%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-02-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 14.7,
+        kpis: [
+          {label:"Active Users", value:"49.1K", delta:"-30%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"111K", delta:"-39%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"20K", delta:"-19%", yoy:"YOY", trend:"down"},
+          {label:"Engagement Rate", value:"76%", delta:"+12%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"235,000", yoy:"+39%", yoyColor:"var(--green)"},
+        {product:"TOPIK", active:"48,600", yoy:"-29%", yoyColor:"var(--red)"},
+        {product:"HSK", active:"49,100", yoy:"-30%", yoyColor:"var(--red)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"68%", yoy:"-12%", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"73%", yoy:"-3%", yoyColor:"var(--red)"},
+        {product:"HSK", er:"76%", yoy:"+12%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"19,847", pct:"8.4%"},
+        {product:"TOPIK", vnUsers:"26,531", pct:"54.6%"},
+        {product:"HSK", vnUsers:"41,500", pct:"84.5%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 2/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT tiếp tục là động cơ tăng trưởng:</strong> +39% YOY AU, chiếm 70.6% danh mục. Indonesia và Japan cạnh tranh top — Japan dẫn sessions nhờ iOS engagement vượt trội.</li><li><strong>TOPIK & HSK giảm mạnh YOY:</strong> Cả hai giảm ~30% AU. TOPIK Vietnam giảm -35.4% — cần điều tra nguyên nhân (budget CPC? cạnh tranh?). HSK bù đắp bằng ER tăng +12% YOY.</li><li><strong>Tết Nguyên đán ảnh hưởng:</strong> Tháng 2 ngắn (28 ngày) + nghỉ Tết giải thích phần lớn MOM decline ở thị trường VN-heavy (TOPIK -15.8%, HSK -28.5%).</li><li><strong>Returning users mạnh:</strong> JLPT 61%, TOPIK 74.3%, HSK 73.8% — nền tảng retention vững chắc.</li><li><strong>Phụ thuộc Vietnam tiếp tục:</strong> HSK 84.5%, TOPIK 54.6%, JLPT chỉ 8.4%.</li></ul>'
+  },
+  "2026-04": {
+    label: "April 2026",
+    generated: "03 May 2026",
+    partial: false,
+    portfolio: {
+      activeUsers: "397.5K", activeUsersSub: "Trên 3 sản phẩm",
+      sessions: "1.08M", sessionsSub: "728.2K + 193.1K + 159.5K",
+      newUsers: "221.0K", newUsersSub: "155.9K + 32.1K + 33.0K",
+      avgER: "72%", avgERSub: "Trung bình có trọng số theo sessions"
+    },
+    insight1: '<strong>Tổng quan Danh mục — Tháng 4/2026:</strong> JLPT tiếp tục dẫn đầu tăng trưởng mạnh (+35.0% YOY Active Users), chiếm 66.8% danh mục. TOPIK ổn định (+3.5% YOY) nhờ South Korea tăng +26.5%. HSK giảm -11.0% YOY nhưng dẫn đầu chất lượng tương tác với 80% ER (+10.8% YOY). MOM cả 3 sản phẩm giảm nhẹ (-1% đến -2.4%) — xu hướng bình thường sau đỉnh tháng 3 (mùa ôn thi). <strong>Điểm mấu chốt:</strong> Tăng trưởng JLPT bền vững, TOPIK đang phục hồi nhờ KR, HSK cần giải bài toán tăng trưởng người dùng mới.',
+    products: {
+      jlpt: {
+        name: "Migii JLPT", file: "jlpt/2026-04-ga4-dashboard-jlpt.html",
+        markets: "5 Markets", flags: "🇯🇵 🇹🇼 🇻🇳 🇮🇩 🇰🇷", color: "rgba(99,102,241,0.7)", share: 66.8,
+        kpis: [
+          {label:"Active Users", value:"265.7K", delta:"+35.0%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"728.2K", delta:"+27.0%", yoy:"YOY", trend:"up"},
+          {label:"New Users", value:"155.9K", delta:"+48.3%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"69%", delta:"-8.2%", yoy:"YOY", trend:"down"}
+        ]
+      },
+      topik: {
+        name: "Migii TOPIK", file: "topik/2026-04-ga4-dashboard-topik.html",
+        markets: "2 Markets", flags: "🇻🇳 🇰🇷", color: "rgba(249,115,22,0.7)", share: 16.5,
+        kpis: [
+          {label:"Active Users", value:"65.5K", delta:"+3.5%", yoy:"YOY", trend:"up"},
+          {label:"Sessions", value:"193.1K", delta:"-3.2%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"32.1K", delta:"+1.8%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"77%", delta:"+0.1%", yoy:"YOY", trend:"flat"}
+        ]
+      },
+      hsk: {
+        name: "Migii HSK", file: "hsk/2026-04-ga4-dashboard-hsk.html",
+        markets: "1 Market", flags: "🇻🇳", color: "rgba(34,197,94,0.7)", share: 16.7,
+        kpis: [
+          {label:"Active Users", value:"66.3K", delta:"-11.0%", yoy:"YOY", trend:"down"},
+          {label:"Sessions", value:"159.5K", delta:"-22.4%", yoy:"YOY", trend:"down"},
+          {label:"New Users", value:"33.0K", delta:"+3.5%", yoy:"YOY", trend:"up"},
+          {label:"Engagement Rate", value:"80%", delta:"+10.8%", yoy:"YOY", trend:"up"}
+        ]
+      }
+    },
+    crossProduct: {
+      growth: [
+        {product:"JLPT", active:"265,682", yoy:"+35.0%", yoyColor:"var(--green)"},
+        {product:"TOPIK", active:"65,518", yoy:"+3.5%", yoyColor:"var(--green)"},
+        {product:"HSK", active:"66,304", yoy:"-11.0%", yoyColor:"var(--red)"}
+      ],
+      engagement: [
+        {product:"JLPT", er:"69%", yoy:"-8.2%", yoyColor:"var(--red)"},
+        {product:"TOPIK", er:"77%", yoy:"+0.1%", yoyColor:"var(--green)"},
+        {product:"HSK", er:"80%", yoy:"+10.8%", yoyColor:"var(--green)"}
+      ],
+      vnMarket: [
+        {product:"JLPT", vnUsers:"31,000", pct:"11.7%"},
+        {product:"TOPIK", vnUsers:"32,769", pct:"50.0%"},
+        {product:"HSK", vnUsers:"58,327", pct:"87.9%"}
+      ]
+    },
+    insight2: '<strong>Phân tích Liên sản phẩm — Tháng 4/2026:</strong><ul style="margin-top:6px;padding-left:18px;list-style:disc"><li><strong>JLPT = động cơ tăng trưởng</strong> — +35.0% YOY Active Users, +48.3% New Users. Japan (+39.2%), Taiwan (+51.7%), Korea (+36.8%) đều tăng mạnh. ER giảm -8.2% YOY nhưng cải thiện +4.2% MOM — xu hướng phục hồi.</li><li><strong>HSK = quán quân chất lượng</strong> — 80% ER (+10.8% YOY), cao nhất danh mục. New Users tăng +3.5% YOY dù AU giảm -11.0% — tín hiệu bắt đầu thu hút mới. Vietnam vẫn chiếm 87.9%.</li><li><strong>TOPIK = ổn định nhờ KR</strong> — +3.5% YOY AU, South Korea tăng +26.5% bù đắp Vietnam giảm -11.0%. ER 77% ổn định, chất lượng tương tác tốt nhất trong 3 sản phẩm tính theo thời gian sử dụng.</li><li><strong>Phụ thuộc Vietnam:</strong> HSK 87.9%, TOPIK 50.0%, JLPT 11.7%. HSK cần đa dạng hóa thị trường.</li><li><strong>MOM giảm nhẹ toàn diện:</strong> Cả 3 giảm -1% đến -2.4% so với tháng 3 — bình thường sau đỉnh mùa ôn thi tháng 3. Sessions tăng nhẹ ở JLPT (+2.8%) cho thấy tần suất sử dụng cải thiện.</li></ul>'
+  }
+};
+
+// ============ RENDERING ENGINE ============
+let currentMonth = null;
+
+function getMonthKeys() {
+  return Object.keys(MONTHS_DATA).sort().reverse();
+}
+
+function renderPeriodBar() {
+  const keys = getMonthKeys();
+  const bar = document.getElementById('periodBar');
+  bar.innerHTML = keys.map(k => {
+    const m = MONTHS_DATA[k];
+    const isActive = k === currentMonth;
+    const badge = m.partial ? '<span class="partial-badge">PARTIAL</span>' : '';
+    return `<button class="period-btn${isActive?' active':''}" onclick="switchMonth('${k}')">${m.label}${badge}</button>`;
+  }).join('');
+}
+
+function renderPortfolio(d) {
+  const p = d.portfolio;
+  document.getElementById('portfolioSummary').innerHTML = `
+    <div class="summary-card"><div class="label">Tổng Active Users</div><div class="value">${p.activeUsers}</div><div class="sub">${p.activeUsersSub}</div></div>
+    <div class="summary-card"><div class="label">Tổng Sessions</div><div class="value">${p.sessions}</div><div class="sub">${p.sessionsSub}</div></div>
+    <div class="summary-card"><div class="label">Tổng New Users</div><div class="value">${p.newUsers}</div><div class="sub">${p.newUsersSub}</div></div>
+    <div class="summary-card"><div class="label">ER Trung bình Danh mục</div><div class="value">${p.avgER}</div><div class="sub">${p.avgERSub}</div></div>`;
+}
+
+function renderProductCards(d) {
+  const prods = d.products;
+  document.getElementById('productGrid').innerHTML = Object.entries(prods).map(([key, p]) => {
+    const kpisHtml = p.kpis.map(k => `
+      <div class="card-kpi">
+        <div class="label">${k.label}</div>
+        <div class="value">${k.value}</div>
+        <span class="delta ${k.trend}">${k.yoy} ${k.delta}</span>
+      </div>`).join('');
+    const restWidth = (100 - p.share).toFixed(1);
+    return `<a class="product-card" href="${p.file}">
+      <div class="card-header"><h2>${p.name}</h2><div class="markets">${p.markets}</div><div class="flags">${p.flags}</div></div>
+      <div class="card-body"><div class="card-kpis">${kpisHtml}</div>
+        <div class="card-bar"><div style="width:${p.share}%;background:${p.color}" title="${key.toUpperCase()}: ${p.share}% of portfolio"></div><div style="width:${restWidth}%;background:rgba(46,51,69,0.5)"></div></div>
+      </div>
+      <div class="card-footer"><span>Mở Dashboard ${key.toUpperCase()} →</span></div></a>`;
+  }).join('');
+}
+
+function renderCrossProduct(d) {
+  const cp = d.crossProduct;
+  const growthRows = cp.growth.map(r => `<tr><td>${r.product}</td><td class="num">${r.active}</td><td class="num" style="color:${r.yoyColor}">${r.yoy}</td></tr>`).join('');
+  const engRows = cp.engagement.map(r => `<tr><td>${r.product}</td><td class="num">${r.er}</td><td class="num" style="color:${r.yoyColor}">${r.yoy}</td></tr>`).join('');
+  const vnRows = cp.vnMarket.map(r => `<tr><td>${r.product}</td><td class="num">${r.vnUsers}</td><td class="num">${r.pct}</td></tr>`).join('');
+  document.getElementById('crossProductStats').innerHTML = `
+    <div class="stat-row"><h3>Tăng trưởng Người dùng</h3><table><tr><th>Sản phẩm</th><th class="num">Active</th><th class="num">YOY</th></tr>${growthRows}</table></div>
+    <div class="stat-row"><h3>Chất lượng Tương tác</h3><table><tr><th>Sản phẩm</th><th class="num">Eng. Rate</th><th class="num">YOY</th></tr>${engRows}</table></div>
+    <div class="stat-row"><h3>Thị trường Vietnam (Cả 3 Sản phẩm)</h3><table><tr><th>Sản phẩm</th><th class="num">VN Users</th><th class="num">% Tổng</th></tr>${vnRows}</table></div>`;
+}
+
+function switchMonth(key) {
+  currentMonth = key;
+  const d = MONTHS_DATA[key];
+  document.getElementById('headerMeta').textContent = `Tạo ngày: ${d.generated} | Nguồn: Google Analytics 4`;
+  renderPeriodBar();
+  renderPortfolio(d);
+  // Partial warning
+  if (d.partial) {
+    document.getElementById('partialWarning').innerHTML = `<div class="insight-box warning"><strong>⚠ Dữ liệu chưa đầy đủ:</strong> Kỳ này chỉ bao gồm dữ liệu partial (${d.partialRange || d.label}). Số liệu sẽ thấp hơn đáng kể so với tháng đầy đủ. Sẽ được cập nhật khi có đầy đủ dữ liệu.</div>`;
+  } else {
+    document.getElementById('partialWarning').innerHTML = '';
+  }
+  document.getElementById('insightBox1').innerHTML = `<div class="insight-box">${d.insight1}</div>`;
+  document.getElementById('sectionTitle').textContent = `Dashboard Sản phẩm — ${d.label}`;
+  renderProductCards(d);
+  document.getElementById('crossTitle').textContent = `So sánh Liên sản phẩm — ${d.label}`;
+  renderCrossProduct(d);
+  document.getElementById('insightBox2').innerHTML = `<div class="insight-box">${d.insight2}</div>`;
+}
+
+// ============ INIT — select most recent month ============
+currentMonth = getMonthKeys()[0];
+switchMonth(currentMonth);
+</script>
+</body>
+</html>

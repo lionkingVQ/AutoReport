@@ -1,0 +1,31 @@
+{
+  "_note": "Verified on 2026-07-02 with scripts/ga4_retention_probe.py for cohort 2026-06-10 UAC Android n=1116: any-event D1=96.5% while active-return D1 was about 18.8%. Inflation was driven mainly by passive/system events, especially aud_enter_at_risk_wau.",
+  "_doc_product_scoped": "Hình thái theo-sản-phẩm: `_default` (dùng chung) + một khối cho từng MÃ DỰ ÁN. Đọc qua scripts/product.py::product_config('ga4_event_classes.json', code). Thiếu khối của sản phẩm đang xét → BÁO LỖI RÕ, không mượn khối của sản phẩm khác (mượn thì phân tích tra event không tồn tại và trả 0 chứ không báo lỗi).",
+  "_doc_pham_vi": "Luật phân loại event chủ động/thụ động + cách tính ngày hoạt động — dùng chung mọi sản phẩm.",
+  "_default": {
+    "active_day_rule": "For retention, an active day means the cohort user has at least one GA4 event on the exact calendar date install_day+N whose event_name is not in passive_events_exact and does not start with any passive_events_prefix. This is a blocklist rule: future UI, screen, feature, paywall, purchase, session_start, user_engagement, screen_view, notification_open, and clicked/opened notification events count as active by default.",
+    "passive_events_prefix": [
+      "aud_"
+    ],
+    "passive_events_exact": [
+      "Notification_Dismissed",
+      "Notification_Local_Shown",
+      "Notification_Remote_Received",
+      "Notification_Suppressed",
+      "app_clear_data",
+      "app_exception",
+      "app_remove",
+      "app_update",
+      "daily_active",
+      "firebase_campaign",
+      "first_visit",
+      "notification_dismiss",
+      "notification_dismissed",
+      "notification_foreground",
+      "notification_receive",
+      "notification_received",
+      "notification_shown",
+      "os_update"
+    ]
+  }
+}

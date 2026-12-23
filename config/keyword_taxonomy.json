@@ -1,0 +1,279 @@
+{
+  "_doc": "Bộ luật phân loại keyword demand cho từng dự án. Trước đây nằm cứng trong scripts/keyword_demand_classify.py: Brand = /mazii/, noise loại tên đối thủ và ngôn ngữ khác, các nhóm chủ đề neo vào lĩnh vực học tiếng Nhật. Dự án khác chạy script đó sẽ phân loại SAI 100% mà không báo lỗi nào — vì mọi keyword đều rơi vào 'Other'.",
+  "_contract": "Engine đọc file này lúc chạy. Mỗi mục trong `themes` là một cặp [tên nhóm, biểu thức]; thứ tự có ý nghĩa (khớp trước thắng). `noise` = keyword loại bỏ hoàn toàn khỏi thống kê. Mọi biểu thức viết theo cú pháp regex Python, cờ IGNORECASE tự bật. Khoá `paid_ad_groups` (thêm 22/08/2026) là bộ luật RIÊNG cho báo cáo tuần UA: gom từ khoá của quảng cáo tìm kiếm thành nhóm đọc được trong bảng \"hụt/được ở đâu\" (scripts/ua_weekly/short_paid.py). Cùng dạng [tên nhóm, biểu thức], thứ tự có ý nghĩa, kèm `fallback` cho từ khoá không khớp nhóm nào. Engine phân loại cầu (keyword_demand_classify.py) KHÔNG đọc khoá này.",
+  "_related": [
+    "config/projects.json",
+    "docs/plan-product-agnostic-migration.md §P6-4"
+  ],
+  "AA": {
+    "paid_ad_groups": {
+      "fallback": "Khác",
+      "groups": [
+        [
+          "Competitor",
+          "bloom|coco\\s*wyo|\\blake\\b|iartbook|infini"
+        ],
+        [
+          "Generic",
+          "colou?r"
+        ]
+      ]
+    }
+  },
+  "MA": {
+    "noise": "bokep|b\\s*\\*\\s*\\*|\\bb jepang\\b|translate b jepang|\\bporn|\\bsex\\b|xxx|hentai|\\bjav\\b|migii|topik|tiếng hàn|tieng han|hàn quốc|han quoc|한|韓|korea|korean|toeic",
+    "generic_tool": "google\\s*translate|gg\\s*dịch|gg\\s*dich|google\\s*dịch|google\\s*dich|google\\s*翻[訳譯]",
+    "phrase": "\\bin japanese\\b|dalam bahasa jepang|tiếng nhật là gì|trong tiếng nhật",
+    "themes": [
+      [
+        "Brand",
+        "mazii"
+      ],
+      [
+        "AI",
+        "chatgpt|chat\\s*gpt|\\bgpt\\b|gemini|copilot|\\bclaude\\b|人工知能|trí tuệ nhân tạo|speakbuddy|deepl|\\bai\\s*(dịch|luyện|học|nói|giao tiếp|chat|tutor|hội thoại|conversation|speaking|translat|teacher|翻[訳譯]|会話|発音|練習|口說|口语|belajar|percakapan|terjemah|bicara|画像|生成|語学)|(dịch|luyện|conversation|speaking|tutor|translat|translation|pronunciation) ai\\b|aplikasi ai|app ai|ai\\s*japanese|japanese ai"
+      ],
+      [
+        "JLPT",
+        "jlpt|日檢|日語檢定|能力試|検定|漢検|proficiency|kentei|ujian bahasa jepang|考古題|報名|日本語検定|\\bn[1-5]\\b"
+      ],
+      [
+        "TuDien",
+        "辞書|辞典|字典|辭典|từ điển|tu dien|\\bkamus\\b|dictionary|jisho|\\bnghĩa\\b|\\barti\\b"
+      ],
+      [
+        "Dich",
+        "dịch|dich|translat|翻[訳譯]|terjemah|deepl"
+      ],
+      [
+        "Kanji",
+        "kanji|漢字|汉字|hán tự|han tu|chữ hán"
+      ],
+      [
+        "Kana",
+        "hiragana|katakana|ひらがな|カタカナ|五十音|50音|\\bkana\\b|bảng chữ|chữ nhật|chu nhat|huruf|tulisan|alphabet|characters|\\bchart\\b|片假名|平假名"
+      ],
+      [
+        "NguPhap_Hoc",
+        "học|hoc|belajar|\\blearn|study|勉強|学習|學習|文法|grammar|語彙|單字|单词|từ vựng|tu vung|kosakata|vocab|ngữ pháp|ngu phap|kursus|\\bles\\b|lớp|trung tâm|補習|教科書|學費|giáo trình|giao trinh|minna|genki|phrase|percakapan|kaiwa|hội thoại|luyện|bài tập|đọc hiểu|会話|単語"
+      ]
+    ],
+    "theme_labels": {
+      "Dich": "Dịch",
+      "TuDien": "Từ điển",
+      "JLPT": "JLPT/Luyện thi",
+      "Kanji": "Kanji",
+      "Kana": "Kana/Bảng chữ",
+      "NguPhap_Hoc": "Ngữ pháp/Học",
+      "AI": "AI",
+      "Brand": "Brand",
+      "Other": "Khác"
+    },
+    "paid_ad_groups": {
+      "fallback": "Khác",
+      "groups": [
+        [
+          "JLPT",
+          "jlpt|n[1-5]\b|日本語能力|検定"
+        ],
+        [
+          "Kanji",
+          "kanji|漢字|hán tự|han tu"
+        ],
+        [
+          "Brand",
+          "mazii|mazi"
+        ],
+        [
+          "Từ điển",
+          "dict|từ điển|tu dien|辞書|jisho|字典|辭典"
+        ],
+        [
+          "Dịch",
+          "transl|dịch|dich|翻訳|翻譯"
+        ]
+      ]
+    }
+  },
+  "portfolio_categories": {
+    "_doc": "Phân loại truy vấn ASA ở CẤP DANH MỤC cho báo cáo SOV theo nhóm từ khoá (scripts/asa_category_sov.py). Hai trục độc lập: ngôn ngữ mà truy vấn gọi tên (language_markers) và ý định tìm kiếm (intents). Nhãn brand KHÔNG khai ở đây — engine đọc owner_brand_aliases / sibling_brand_aliases / rival_brand_terms trong config/asa_portfolio.json để khỏi có hai nguồn sự thật.",
+    "_contract": "Mọi biểu thức là regex Python, cờ IGNORECASE tự bật. `intents.order` quyết định thứ tự khớp — khớp trước thắng, nên luật hẹp phải đứng trước luật rộng. Truy vấn không khớp language_markers nào = 'NONE' (không nêu ngôn ngữ) — đây chính là tập từ khoá mà app khác ngôn ngữ có thể tranh nhau.",
+    "_related": [
+      "config/asa_portfolio.json",
+      "config/projects.json",
+      "scripts/asa_category_sov.py"
+    ],
+    "language_groups": {
+      "JA": {
+        "label": "Tiếng Nhật",
+        "apps": [
+          "MA",
+          "MJ",
+          "TJ",
+          "HJ",
+          "MK"
+        ]
+      },
+      "ZH": {
+        "label": "Tiếng Trung",
+        "apps": [
+          "HA",
+          "MH",
+          "HC"
+        ]
+      },
+      "KO": {
+        "label": "Tiếng Hàn",
+        "apps": [
+          "MTK",
+          "HKR"
+        ]
+      },
+      "DE": {
+        "label": "Tiếng Đức",
+        "apps": [
+          "TG"
+        ]
+      },
+      "MULTI": {
+        "label": "Đa ngữ",
+        "apps": [
+          "TS",
+          "PA",
+          "4U"
+        ]
+      },
+      "ART": {
+        "label": "Tô màu / sáng tạo",
+        "apps": [
+          "AA"
+        ]
+      },
+      "EN": {
+        "label": "Tiếng Anh",
+        "apps": [
+          "4E"
+        ]
+      },
+      "SELFGROWTH": {
+        "label": "Phát triển bản thân",
+        "apps": [
+          "ME"
+        ]
+      }
+    },
+    "_doc_language_groups": "Bảng này phải KHỚP `taxonomy.language` trong config/projects.json (ja→JA, zh→ZH, ko→KO, de→DE, en→EN, multi→MULTI, art→ART, selfgrowth→SELFGROWTH) — hai sổ nói khác nhau thì báo cáo danh mục cộng thiếu mà không cổng nào kêu. Đã vá 26/08/2026: thêm PA (projects.json khai `multi`, và team_groups vốn đã có PA); BỎ EZ khỏi MULTI vì projects.json khai `itcert` (chứng chỉ CNTT) chứ không phải đa ngữ — giữ EZ ở MULTI là đúng thứ mà `EZ._note` cấm ('đừng gán tạm một ngôn ngữ không đúng'). CỐ Ý KHÔNG mở nhóm mới cho `itcert`: nhóm mới đẻ thêm một ngăn category trong báo cáo (scripts/ua_portfolio/blocks.py in 'n/N category', gate.py đếm số option dropdown) trong khi EZ đang `active: false` nên ngăn đó luôn rỗng. Mở nhóm khi nào EZ bật hoạt động. Sản phẩm không có nhóm thì `lang_of_app` trả '?' và bị lọc ở scripts/asa_category_sov.py dòng 152 + 220 — không sinh nhóm rác, không crash. Thêm 11/09/2026: mở nhóm EN cho 4English — khác trường hợp `itcert` ở trên vì 4E ĐANG hoạt động và đã nối Business Metrics, nên ngăn EN có số thật chứ không rỗng. Leader MKT chốt ngày 11/09/2026: 4E đứng nhóm ngôn ngữ EN (tiếng Anh) và có team riêng `4E` trong team_groups — KHÔNG nằm ở 'Team khác'. Thêm 29/10/2026: mở nhóm SELFGROWTH cho MeUp (ME, `taxonomy.language: selfgrowth`) — ME đang hoạt động và có chi quảng cáo Meta US thật, nên ngăn này có số chứ không rỗng. Chưa khai team_groups cho ME: chưa biết đội nào phụ trách, theo luật của team_groups thì để trống chứ không gán mặc định.",
+    "language_markers": {
+      "JA": "日本語|日语|日語|日文|にほんご|ニホンゴ|japanese|japones|japonais|japanisch|nihongo|tiếng nhật|tieng nhat|\\bnhật\\b|\\bnhat ban\\b|nhật bản|bahasa jepang|\\bjepang\\b|\\bjepun\\b|ภาษาญี่ปุ่น|ญี่ปุ่น|일본어|일본|\\bjp\\b|\\bjpn\\b",
+      "ZH": "中文|汉语|漢語|华语|華語|普通话|國語|国语|chinese|mandarin|zhongwen|hanyu|tiếng trung|tieng trung|tiếng hoa|tieng hoa|tiếng tàu|bahasa mandarin|bahasa cina|ภาษาจีน|จีน|중국어|중국|중문",
+      "KO": "한국어|한국|한글|韓国語|韓語|韩语|韩国|korean|hangul|hangeul|tiếng hàn|tieng han|hàn quốc|han quoc|bahasa korea|ภาษาเกาหลี|เกาหลี|\\bkorea\\b",
+      "DE": "deutsch|german|germany|allemand|tiếng đức|tieng duc|\\bđức\\b|ドイツ語|德语|德文|독일어|bahasa jerman|\\bjerman\\b|ภาษาเยอรมัน|เยอรมัน"
+    },
+    "intents": {
+      "order": [
+        "BrandOwn",
+        "BrandSibling",
+        "BrandRival",
+        "ToolAI",
+        "Exam",
+        "Dictionary",
+        "Translate",
+        "Script",
+        "GrammarLearn",
+        "GenericLang",
+        "Other"
+      ],
+      "labels": {
+        "BrandOwn": "Brand app trong nhóm",
+        "BrandSibling": "Brand app cùng nhà, ngoài nhóm",
+        "BrandRival": "Brand đối thủ",
+        "ToolAI": "Công cụ / AI",
+        "Exam": "Luyện thi",
+        "Dictionary": "Từ điển",
+        "Translate": "Dịch",
+        "Script": "Hệ chữ",
+        "GrammarLearn": "Học / Ngữ pháp / Từ vựng",
+        "GenericLang": "Tên ngôn ngữ chung chung",
+        "Other": "Khác"
+      },
+      "rules": {
+        "ToolAI": "chatgpt|chat\\s*gpt|\\bgpt\\b|gemini|copilot|\\bclaude\\b|deepl|人工知能|trí tuệ nhân tạo|google\\s*(dịch|dich|translate|翻訳|翻譯)|gg\\s*(dịch|dich)|\\bai\\s*(dịch|dich|luyện|luyen|học|hoc|nói|noi|chat|tutor|hội thoại|conversation|speaking|translat|teacher|翻訳|会話|発音|練習|口說|口语|belajar|percakapan|terjemah)|(dịch|luyện|conversation|speaking|tutor|translat|translation|pronunciation)\\s*ai\\b|aplikasi ai|app ai|ai\\s*(japanese|chinese|korean|german)",
+        "Exam": "jlpt|\\bn[1-5]\\b|日本語能力|日檢|日语能力|能力試|noken|\\bhsk\\b|\\byct\\b|汉语水平|漢語水平|中文考試|\\bhsk[1-6]\\b|topik|토픽|한국어능력|\\btopik\\s*[12]\\b|goethe|testdaf|test\\s*daf|\\bdsh\\b|\\btelc\\b|\\bdaf\\b|zertifikat|検定|検定試験|漢検|proficiency|kentei|考古題|報名|ujian|luyện thi|luyen thi|thi thử|thi thu|đề thi|de thi|mock\\s*test|練習問題|模擬",
+        "Dictionary": "辞書|辞典|字典|辭典|词典|詞典|từ điển|tu dien|\\bkamus\\b|dictionary|dict\\b|jisho|사전|พจนานุกรม|\\bnghĩa của\\b|\\bnghia cua\\b|\\barti\\b|lookup|tra từ|tra tu",
+        "Translate": "dịch|dich|translat|翻訳|翻譯|翻译|terjemah|번역|แปล|übersetz|traduc",
+        "Script": "kanji|漢字|hán tự|han tu|chữ hán|chu han|hanzi|hiragana|katakana|ひらがな|カタカナ|五十音|50音|\\bkana\\b|pinyin|拼音|bộ thủ|bo thu|简体|繁體|简繁|筆順|bút thuận|hangul|hangeul|한글|바탕|bảng chữ|bang chu|chữ cái|chu cai|\\bhuruf\\b|tulisan|alphabet|characters|\\bchart\\b|片假名|平假名|stroke|nét chữ|net chu",
+        "GrammarLearn": "học|hoc\\b|belajar|\\blearn|study|勉強|学習|學習|文法|grammar|語彙|単語|單字|单词|từ vựng|tu vung|kosakata|vocab|ngữ pháp|ngu phap|kursus|\\bles\\b|lớp|trung tâm|補習|教科書|學費|giáo trình|giao trinh|minna|genki|phrase|percakapan|kaiwa|hội thoại|hoi thoai|会話|luyện|luyen|bài tập|bai tap|đọc hiểu|doc hieu|발음|공부|เรียน|lernen|üben|speaking|listening|giao tiếp|giao tiep|conversation|pronunciation|phát âm|phat am"
+      }
+    },
+    "noise": "bokep|b\\s*\\*\\s*\\*|\\bporn|\\bsex\\b|xxx|hentai|\\bjav\\b|\\bcasino\\b|\\bbet\\b|\\bhack\\b|\\bcrack\\b|\\bapk\\s*mod\\b",
+    "domain_markers": {
+      "_doc": "Thuật ngữ chỉ tồn tại trong MỘT ngôn ngữ (kỳ thi, hệ chữ, giáo trình). Engine xét SAU language_markers: truy vấn không gọi tên ngôn ngữ nhưng chứa thuật ngữ ở đây thì vẫn thuộc nhóm ngôn ngữ đó. 漢字 (phồn thể) xếp về JA vì truy vấn học tiếng Trung thường dùng 中文/國字/汉字 — và language_markers ZH đã được xét trước nên truy vấn có nêu 'tiếng Trung' không bị gán sai.",
+      "JA": "jlpt|日本語能力|日檢|日语能力|\\bnoken\\b|\\bn[1-5]\\b|kanji|漢字|hán tự|han tu|hiragana|katakana|ひらがな|カタカナ|五十音|50音|\\bkana\\b|nihongo|にほんご|minna\\s*no|\\bgenki\\b|mimikara|\\bjisho\\b|辞書|\\bwanikani\\b|\\bbunpro\\b|\\bmazii\\b|\\bmigii\\b|\\btodaii\\b|hey\\s*japan|\\bmoji\\s*(辞書|辭書|test)|\\bjdict\\b|dũng mori|dung mori|dungmori|\\briki\\b|japster|\\bkaiwa\\b|\\bkeigo\\b|\\bteform\\b|\\bて形\\b|\\bぶんぽう\\b|文法\\s*n[1-5]|\\bjpd\\b|\\bmarugoto\\b|\\bshinkanzen\\b|\\btry\\s*n[1-5]\\b",
+      "ZH": "\\bhsk\\b|hsk\\s*[1-9]|汉语水平|漢語水平|\\byct\\b|pinyin|拼音|汉字|简体|繁體|注音|bopomofo|\\bhanzii\\b|migii\\s*hsk|hey\\s*china|\\bchineseskill\\b|\\bhellochinese\\b|\\bpleco\\b|\\bputonghua\\b|\\bzhuyin\\b|\\bbo\\s*po\\s*mo\\b",
+      "KO": "\\btopik\\b|토픽|한국어능력|hangul|hangeul|한글|migii\\s*topik|hey\\s*korea|\\beps\\s*topik\\b|\\bkiip\\b|\\bsejong\\b",
+      "DE": "\\bgoethe\\b|\\btestdaf\\b|test\\s*daf|\\bdsh\\b|\\btelc\\b|\\bosd\\b|todaii\\s*german|\\bder\\s*die\\s*das\\b|\\bakkusativ\\b|\\bdativ\\b|\\bumlaut\\b"
+    },
+    "_doc_domain": "Thứ tự gán nhóm ngôn ngữ cho một truy vấn: (1) language_markers — truy vấn gọi thẳng tên ngôn ngữ; (2) domain_markers — thuật ngữ riêng của một ngôn ngữ; (3) brand app nhà mình → ngôn ngữ của app đó; (4) còn lại = CHUNG (không xác định ngôn ngữ) — đây là tập app khác ngôn ngữ có thể tranh nhau.",
+    "team_groups": {
+      "_doc": "Nhóm ĐỘI NGŨ phụ trách sản phẩm — dùng cho phép bổ 'hiệu suất theo team' của báo cáo danh mục UA. KHÁC `language_groups`: nhóm ngôn ngữ trả lời 'thị trường tiếng nào', nhóm team trả lời 'ai chịu trách nhiệm'. Một sản phẩm thuộc ĐÚNG MỘT team; sản phẩm chưa khai team thì bị BỎ khỏi phép gộp theo team chứ không rơi vào 'khác' — gán mặc định là gán số của người này cho người kia. Thêm nhóm `4E` ngày 11/09/2026 theo Leader MKT chốt: sản phẩm này thuộc pháp nhân riêng và có đội ngũ riêng, không gộp vào 'Team khác'. Nhóm đặt ở CUỐI bảng để không xê dịch thứ tự các nhóm cũ — thứ tự khoá quyết định thứ tự ngăn trong báo cáo danh mục. Thêm 4U vào nhóm này ngày 14/09/2026: 4You cùng nhà phát hành (4ENGLISH TECHNOLOGY CO.,LTD), cùng tài khoản Apple Ads org 19340890 và cùng report Power BI với 4E — SUY RA từ ba dấu hiệu đó, chưa phải Leader MKT chốt riêng. Nếu hai sản phẩm do hai đội khác nhau phụ trách thì tách nhóm, đừng để suy luận này trôi thành sự thật. Thêm 29/10/2026: nhóm `ME` (Team MeUp) cho MeUp — lint V11 bắt buộc mỗi sản phẩm đang hoạt động thuộc đúng một team. Roster (config/team-roster.md) ghi AnhDH (Leader MKT) phụ trách ME; CHƯA có xác nhận riêng về việc MeUp là team riêng hay gộp vào nhóm sẵn có — tách riêng theo tiền lệ 4E/AA để khỏi gán số của MeUp cho đội khác. Đổi nhóm khi Leader MKT chốt.",
+      "MAZII": {
+        "label": "Team Mazii",
+        "apps": [
+          "MA",
+          "MK",
+          "PA"
+        ]
+      },
+      "HANZII": {
+        "label": "Team Hanzii",
+        "apps": [
+          "HA"
+        ]
+      },
+      "HEY": {
+        "label": "Team Hey",
+        "apps": [
+          "HJ",
+          "HKR",
+          "HC"
+        ]
+      },
+      "TODAII": {
+        "label": "Team Todaii",
+        "apps": [
+          "TJ",
+          "TG",
+          "TS"
+        ]
+      },
+      "OTHER": {
+        "label": "Team khác",
+        "apps": [
+          "MJ",
+          "MH",
+          "MTK",
+          "EZ"
+        ]
+      },
+      "ART": {
+        "label": "Team Art",
+        "apps": [
+          "AA"
+        ]
+      },
+      "4E": {
+        "label": "Team 4E",
+        "apps": [
+          "4E",
+          "4U"
+        ]
+      },
+      "ME": {
+        "label": "Team MeUp",
+        "apps": [
+          "ME"
+        ]
+      }
+    }
+  }
+}

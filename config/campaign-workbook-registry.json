@@ -1,0 +1,93 @@
+{
+  "_doc": "Sổ đăng ký WORKBOOK Google Sheet dùng để vận hành campaign đa kênh. Mỗi workbook = 1 campaign, bên trong có nhiều tab cho từng việc (Master Plan, KPI Tracking, UGC, Booking, Seeding, báo cáo vận hành). Skill/script cần một tab nào thì đọc spreadsheet_id + gid từ đây, KHÔNG nhúng cứng id vào SKILL.md hay script.",
+  "_related": [
+    ".claude/skills/campaign-holder/SKILL.md",
+    ".claude/skills/campaign-holder/references/master-plan-template.md",
+    "config/credentials-registry.md"
+  ],
+  "_note_quyen": "Quyền đọc đi qua service account Workspace khai trong config/credentials-registry.md (file khoá: config/sa-workspace.json). Chủ workbook phải chia sẻ cho đúng email service account đó: theo ghi chú ở config/credentials-registry.md thì SA cần quyền Người chỉnh sửa để dùng được ổn định; nếu chỉ đọc khung mà quyền Người xem đã chạy thì giữ Người xem. Chưa được chia sẻ thì công cụ báo lỗi quyền — KHÔNG tự suy ra khung rồi chạy tiếp.",
+  "_note_pham_vi": "Chỉ khai những tab có công cụ đọc/ghi tự động. Workbook thật thường có vài chục tab vận hành khác; không liệt kê hết ở đây để khỏi lệch khi team thêm tab.",
+  "_doc_product_scoped": "Hình thái theo-sản-phẩm: `_default` (dùng chung) + một khối cho từng MÃ DỰ ÁN. Đọc qua scripts/product.py::product_config('campaign-workbook-registry.json', code). Thiếu khối của sản phẩm đang xét → BÁO LỖI RÕ, không mượn khối của sản phẩm khác (mượn thì phân tích tra event không tồn tại và trả 0 chứ không báo lỗi).",
+  "_doc_pham_vi": "Workbook campaign — RIÊNG của từng app.",
+  "_default": {},
+  "MA": {
+    "master_plan_schema_source": "campaign_cong_dong_0526",
+    "workbooks": {
+      "campaign_cong_dong_0526": {
+        "label": "Campaign \"Người trong cộng đồng\" 05/2026 — workbook vận hành",
+        "spreadsheet_id": "1XNYb2dDpMYmJeBTbsiDwrk1vDQSJNHyatvdwcgjyNCY",
+        "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1XNYb2dDpMYmJeBTbsiDwrk1vDQSJNHyatvdwcgjyNCY/edit",
+        "tabs": {
+          "master_plan": {
+            "name": "Master Plan (T6)",
+            "gid": 1785199690,
+            "role": "Khung Master Plan theo phase — nguồn schema (tên cột, cấu trúc) cho skill campaign-holder"
+          },
+          "master_plan_ky_truoc": {
+            "name": "Master Plan (T5)",
+            "gid": 238573082,
+            "role": "Master Plan kỳ trước, giữ để đối chiếu cách điền"
+          },
+          "ugc_review": {
+            "name": "VN_UGC",
+            "gid": 1117712205,
+            "role": "Danh sách bài UGC cần chấm view/trạng thái/thanh toán — tab mà scripts/review_tiktok_sheet.py đọc và ghi"
+          }
+        }
+      }
+    }
+  },
+  "AA": {
+    "workbooks": {
+      "plan_q4_2026": {
+        "label": "Artasy - Plan Q4/2026 — số kế hoạch, Action Plan và IMC Plan (lớp ý tưởng)",
+        "spreadsheet_id": "10O_b3GFU3CrbavyQqKfM05CmYGmGQoC-zTJbw7Z0xIk",
+        "spreadsheet_url": "https://docs.google.com/spreadsheets/d/10O_b3GFU3CrbavyQqKfM05CmYGmGQoC-zTJbw7Z0xIk/edit",
+        "tabs": {
+          "plan_so": {
+            "name": "Plan số",
+            "gid": 0,
+            "role": "Bảng số kế hoạch Q4 (Re, user, CR, ARPPU, Me/Re, booking/branding) — nguồn duy nhất của mọi con số trong IMC; IMC lấy bằng công thức liên kết"
+          },
+          "action_plan": {
+            "name": "Action Plan",
+            "gid": 2128359619,
+            "role": "Ý tưởng gốc của Leader (Event Calendar, các ô C5/C6/D6/E6) — chỉ định dạng, không sửa nội dung"
+          },
+          "imc_plan": {
+            "name": "IMC Plan",
+            "gid": 1312980452,
+            "role": "IMC lớp ý tưởng theo references/imc-plan-structure.md: Bối cảnh · Câu chuyện · Đối thủ cùng mùa · In-app · Nguồn. Leader chủ động cắt bớt mục — đọc bản live, không dựng lại"
+          }
+        }
+      },
+      "plan_h1_2027": {
+        "label": "AA 2027 — Plan số, định hướng truyền thông và Action Plan 6 tháng đầu 2027",
+        "spreadsheet_id": "1Kgjn9X4o0eMh9jytdrPOZXBcWmCEoxTSvNK43B9Iv_w",
+        "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1Kgjn9X4o0eMh9jytdrPOZXBcWmCEoxTSvNK43B9Iv_w/edit",
+        "tabs": {
+          "de_bai": {
+            "name": "Trang tính1",
+            "gid": 0,
+            "role": "Đề bài của Leader (ô C12) — chỉ đọc, không ghi"
+          },
+          "plan_so": {
+            "name": "Plan số H1/2027",
+            "gid": 20271,
+            "role": "Mốc T4–T10/2026, KPI T1–T6/2027 phân rã User 70 / CR 30, kiểm khả thi, bằng chứng trọng số — ô vàng là giả định sửa được; dựng lại bằng products/AA/Audited/plan_h1_2027/_build/make_spec.py rồi build_sheet.py"
+          },
+          "dinh_huong": {
+            "name": "Định hướng truyền thông H1",
+            "gid": 20272,
+            "role": "Đối tượng, insight, cạnh tranh, thông điệp, vì sao thắng, đòn bẩy User/CR, cổng kiểm 31/01/2027, nguồn — số nối công thức sang tab Plan số"
+          },
+          "action_plan": {
+            "name": "Action Plan H1",
+            "gid": 20273,
+            "role": "Lịch việc T1–T6/2027 theo kênh và đòn bẩy, mỗi KPI một owner"
+          }
+        }
+      }
+    }
+  }
+}

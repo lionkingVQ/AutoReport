@@ -1,0 +1,1148 @@
+<title>Chồng lấn lane UAC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#F4F6F9; --surface:#FFFFFF; --surface-2:#EDF0F5; --sunk:#E7EBF1;
+  --ink:#101823; --ink-2:#3C4757; --muted:#6B7789; --faint:#98A3B3;
+  --rule:#DDE3EB; --rule-2:#C9D2DE;
+  --indigo:#1B3A6B; --indigo-2:#2E5FA3; --indigo-wash:#E8EEF7;
+  --shu:#C33A20; --shu-2:#D8442A; --shu-wash:#FBEAE6;
+  --slate:#6B7789; --slate-wash:#E9ECF1;
+  --amber:#8A6212; --amber-wash:#F7EFDC;
+  --ma:#3C74C0; --tj:#A6C4E2; --hj:#C33A20; --mj:#14284A;
+  --on-accent:#FFFFFF;
+  --shadow:0 1px 2px rgba(16,24,35,.05), 0 8px 24px -16px rgba(16,24,35,.22);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0D1219; --surface:#151C26; --surface-2:#1C2531; --sunk:#111823;
+    --ink:#E7EBF1; --ink-2:#C2CAD6; --muted:#93A0B0; --faint:#6D7A8B;
+    --rule:#28323F; --rule-2:#384555;
+    --indigo:#8FB2E0; --indigo-2:#6D97CC; --indigo-wash:#182534;
+    --shu:#F0785F; --shu-2:#E8664B; --shu-wash:#2E1A16;
+    --slate:#93A0B0; --slate-wash:#1E2733;
+    --amber:#D6A84A; --amber-wash:#2A2213;
+    --ma:#5D8BC4; --tj:#2C4869; --hj:#E8664B; --mj:#CBDDF5;
+    --on-accent:#0D1219;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -16px rgba(0,0,0,.6);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0D1219; --surface:#151C26; --surface-2:#1C2531; --sunk:#111823;
+  --ink:#E7EBF1; --ink-2:#C2CAD6; --muted:#93A0B0; --faint:#6D7A8B;
+  --rule:#28323F; --rule-2:#384555;
+  --indigo:#8FB2E0; --indigo-2:#6D97CC; --indigo-wash:#182534;
+  --shu:#F0785F; --shu-2:#E8664B; --shu-wash:#2E1A16;
+  --slate:#93A0B0; --slate-wash:#1E2733;
+  --amber:#D6A84A; --amber-wash:#2A2213;
+  --ma:#5D8BC4; --tj:#2C4869; --hj:#E8664B; --mj:#CBDDF5;
+  --on-accent:#0D1219;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -16px rgba(0,0,0,.6);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"Be Vietnam Pro",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px; line-height:1.62; font-weight:400;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:Newsreader,ui-serif,Georgia,serif; font-weight:500; text-wrap:balance; margin:0; line-height:1.18}
+.mono,td.n,th.n,.fig{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace; font-variant-numeric:tabular-nums}
+
+/* ---------- shell ---------- */
+.wrap{max-width:1240px; margin:0 auto; padding:0 24px 96px; display:grid; grid-template-columns:minmax(0,1fr); gap:0}
+.rail{display:none; position:sticky; top:0; align-self:start; padding:40px 0; max-height:100vh; overflow-y:auto}
+.rail ol{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px}
+.rail a{display:flex; gap:10px; padding:6px 10px; border-radius:5px; color:var(--muted); text-decoration:none; font-size:13.5px; line-height:1.35}
+.rail a:hover{background:var(--surface-2); color:var(--ink)}
+.rail a:focus-visible{outline:2px solid var(--indigo-2); outline-offset:1px}
+.rail .rn{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--faint); padding-top:2px}
+.rail .rt{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--faint); padding:0 10px; margin:18px 0 7px}
+main{min-width:0; padding-top:40px}
+
+/* ---------- masthead ---------- */
+.mast{border-bottom:2px solid var(--ink); padding-bottom:22px; margin-bottom:34px}
+.kicker{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--shu); font-weight:500}
+.mast h1{font-size:clamp(34px,5.2vw,52px); letter-spacing:-.017em; margin:14px 0 0; max-width:19ch}
+.mast .sub{margin:16px 0 0; font-size:17px; color:var(--ink-2); max-width:60ch; line-height:1.55}
+.meta{display:flex; flex-wrap:wrap; gap:0; margin-top:26px; border-top:1px solid var(--rule); padding-top:16px}
+.meta div{padding-right:30px; margin-right:30px; border-right:1px solid var(--rule); margin-bottom:10px}
+.meta div:last-child{border-right:0; margin-right:0; padding-right:0}
+.meta dt{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin:0}
+.meta dd{margin:4px 0 0; font-size:14.5px; font-weight:500; font-variant-numeric:tabular-nums}
+
+/* ---------- sections ---------- */
+section{margin-top:60px; scroll-margin-top:20px}
+.sh{display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--rule-2); padding-bottom:11px; margin-bottom:26px}
+.sh .num{font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--shu); font-weight:600; letter-spacing:.06em}
+.sh h2{font-size:clamp(23px,2.9vw,30px); letter-spacing:-.012em}
+h3{font-size:19.5px; margin:34px 0 12px; letter-spacing:-.008em}
+h4{font-size:15px; font-family:"Be Vietnam Pro",sans-serif; font-weight:600; margin:22px 0 8px}
+p{margin:0 0 14px; max-width:68ch}
+p,li,td,th,caption,dd,.ac-body,.act-b,.mkt-body{overflow-wrap:break-word}
+p.lead{font-size:18px; color:var(--ink-2); max-width:62ch}
+ul,ol{max-width:68ch; margin:0 0 14px; padding-left:20px}
+li{margin-bottom:7px}
+strong{font-weight:600}
+em{font-style:italic}
+code{font-family:"IBM Plex Mono",monospace; font-size:.87em; background:var(--surface-2); padding:1.5px 5px; border-radius:3px; color:var(--ink-2); overflow-wrap:anywhere}
+a{color:var(--indigo-2)}
+
+/* ---------- callout ---------- */
+.call{border-left:3px solid var(--indigo); background:var(--indigo-wash); padding:16px 20px; margin:22px 0; border-radius:0 5px 5px 0}
+.call.warn{border-left-color:var(--shu); background:var(--shu-wash)}
+.call p{margin:0; max-width:64ch}
+.call p+p{margin-top:9px}
+.call .ct{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--indigo); font-weight:600; display:block; margin-bottom:7px}
+.call.warn .ct{color:var(--shu)}
+
+/* ---------- tables ---------- */
+.scroll{overflow-x:auto; margin:20px 0; border:1px solid var(--rule); border-radius:7px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:14px}
+caption{caption-side:top; text-align:left; padding:13px 16px 0; font-size:13px; color:var(--muted); font-style:italic}
+th,td{padding:9px 14px; text-align:left; border-bottom:1px solid var(--rule); vertical-align:top}
+thead th{font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:600; background:var(--surface-2); white-space:nowrap; border-bottom:1px solid var(--rule-2)}
+td.n,th.n{text-align:right; white-space:nowrap; font-size:13.5px}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.tot td{background:var(--surface-2); font-weight:600; border-top:1px solid var(--rule-2)}
+tbody tr.hi td{background:var(--shu-wash)}
+.app-cell{font-weight:500; white-space:nowrap}
+
+/* ---------- chips ---------- */
+.chip{display:inline-flex; align-items:center; gap:5px; font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600; letter-spacing:.05em; padding:2px 7px; border-radius:3px; white-space:nowrap}
+.p0{background:var(--indigo-wash); color:var(--indigo)}
+.p1{background:var(--slate-wash); color:var(--slate)}
+.p2{background:var(--shu-wash); color:var(--shu)}
+.chip.up{background:var(--indigo-wash); color:var(--indigo)}
+.chip.dn{background:var(--amber-wash); color:var(--amber)}
+
+/* ---------- stats ---------- */
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(168px,1fr)); gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:7px; overflow:hidden; margin:24px 0}
+.stat{background:var(--surface); padding:15px 17px}
+.stat .lb{font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); display:block}
+.stat .vl{font-family:"IBM Plex Mono",monospace; font-size:25px; font-weight:600; letter-spacing:-.02em; display:block; margin-top:6px; line-height:1.05}
+.stat .nt{font-size:12.5px; color:var(--muted); display:block; margin-top:5px; line-height:1.4}
+.stat.acc .vl{color:var(--shu)}
+.stat.pos .vl{color:var(--indigo)}
+
+/* ---------- chart ---------- */
+.chart-box{background:var(--surface); border:1px solid var(--rule); border-radius:7px; padding:18px 16px 12px; margin:24px 0}
+.chart{width:100%; height:auto; display:block}
+.chart .grid{stroke:var(--rule); stroke-width:1}
+.chart .axis{stroke:var(--rule-2); stroke-width:1}
+.chart .ax{font-family:"IBM Plex Mono",monospace; font-size:10px; fill:var(--faint)}
+.chart .note{fill:var(--shu); font-size:9px}
+.chart .hatch{fill:var(--shu); opacity:.07}
+.chart .s-ma{fill:var(--ma)} .chart .s-tj{fill:var(--tj)}
+.chart .s-hj{fill:var(--hj)} .chart .s-mj{fill:var(--mj)}
+.legend{display:flex; flex-wrap:wrap; gap:16px; padding:12px 4px 2px; border-top:1px solid var(--rule); margin-top:8px}
+.legend span{display:flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ink-2)}
+.legend i{width:11px; height:11px; border-radius:2px; display:block}
+
+/* ---------- lane rail ---------- */
+.rails{display:flex; flex-direction:column; gap:0; border:1px solid var(--rule); border-radius:7px; overflow:hidden; margin:22px 0; background:var(--surface)}
+.lane{display:grid; grid-template-columns:1fr; gap:7px; padding:11px 14px; border-bottom:1px solid var(--rule)}
+@media(min-width:600px){.lane{grid-template-columns:132px 1fr; gap:14px; align-items:center; padding:11px 16px}}
+.lane:last-child{border-bottom:0}
+.lane.clash{background:var(--shu-wash)}
+.lane .ln{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.05em; color:var(--ink-2); font-weight:500}
+.lane .seg{display:flex; flex-wrap:wrap; gap:3px; align-items:stretch; min-height:28px}
+.seg .sg{display:flex; flex-direction:column; justify-content:center; padding:3px 8px; border-radius:3px; font-size:11.5px; line-height:1.25; min-width:78px; overflow:hidden}
+.sg .sn{font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.sg .sv{font-family:"IBM Plex Mono",monospace; font-size:10.5px; opacity:.78}
+.sg.t0{background:var(--indigo); color:var(--on-accent)}
+.sg.t1{background:var(--slate-wash); color:var(--ink-2); border:1px solid var(--rule-2)}
+.sg.t2{background:var(--shu); color:var(--on-accent)}
+
+/* ---------- app cards ---------- */
+.app-card{background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:0; margin:24px 0; overflow:hidden; box-shadow:var(--shadow)}
+.ac-head{display:flex; flex-wrap:wrap; align-items:baseline; gap:12px; padding:16px 20px; border-bottom:1px solid var(--rule); background:var(--surface-2)}
+.ac-head h3{margin:0; font-size:21px}
+.ac-head .role{font-size:13.5px; color:var(--muted); font-style:italic}
+.ac-head .verdict{margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600; letter-spacing:.05em; padding:3px 9px; border-radius:3px}
+.v-ok{background:var(--indigo-wash); color:var(--indigo)}
+.v-bad{background:var(--shu-wash); color:var(--shu)}
+.v-mid{background:var(--amber-wash); color:var(--amber)}
+.ac-body{padding:18px 20px}
+.ac-body p:last-child{margin-bottom:0}
+.ac-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:1px; background:var(--rule); border-top:1px solid var(--rule); border-bottom:1px solid var(--rule)}
+.ac-grid div{background:var(--surface); padding:12px 16px}
+.ac-grid .k{font-family:"IBM Plex Mono",monospace; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); display:block}
+.ac-grid .v{font-family:"IBM Plex Mono",monospace; font-size:17px; font-weight:600; display:block; margin-top:4px}
+
+/* ---------- market blocks ---------- */
+.mkt{background:var(--surface); border:1px solid var(--rule); border-radius:8px; margin:22px 0; overflow:hidden}
+.mkt-head{display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(--rule)}
+.mkt-head .code{font-family:"IBM Plex Mono",monospace; font-size:19px; font-weight:600; letter-spacing:.02em}
+.mkt-head .nm{font-size:15px; color:var(--muted)}
+.mkt-head .sp{margin-left:auto; font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--ink-2)}
+.mkt-body{padding:16px 20px}
+.mkt-body p{margin:0 0 10px; font-size:14.5px}
+.mkt-body p:last-child{margin-bottom:0}
+.rank{display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px}
+.rank span{font-family:"IBM Plex Mono",monospace; font-size:11.5px; padding:3px 9px; border-radius:3px; background:var(--surface-2); border:1px solid var(--rule)}
+.rank span b{font-weight:600}
+
+/* ---------- action ---------- */
+.act{border:1px solid var(--rule); border-radius:8px; overflow:hidden; margin:22px 0; background:var(--surface)}
+.act-h{display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding:14px 20px; background:var(--surface-2); border-bottom:1px solid var(--rule)}
+.act-h .rk{font-family:"IBM Plex Mono",monospace; font-size:22px; font-weight:600; color:var(--shu); line-height:1; min-width:26px}
+.act-h h3{margin:0; font-size:18px; flex:1; min-width:220px}
+.act-h .amt{font-family:"IBM Plex Mono",monospace; font-size:13px; color:var(--ink-2); text-align:right}
+.act-h .amt b{display:block; font-size:17px; font-weight:600; color:var(--ink)}
+.act-b{padding:16px 20px}
+.act-b p{font-size:14.5px; margin:0 0 11px}
+.act-b p:last-child{margin-bottom:0}
+.act-b .who{font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); display:block; margin-bottom:5px}
+.strings{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 12px}
+.strings code{background:var(--shu-wash); color:var(--shu); border:1px solid transparent; font-size:12px; padding:2.5px 8px; border-radius:3px}
+.strings.keep code{background:var(--indigo-wash); color:var(--indigo)}
+
+/* ---------- misc ---------- */
+.dupwrap{overflow-x:auto; margin:18px 0}
+.dup{display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--rule); border:1px solid var(--rule); border-radius:7px; overflow:hidden; min-width:520px}
+.dup div{background:var(--surface); padding:10px 14px; font-family:"IBM Plex Mono",monospace; font-size:12.5px; line-height:1.5}
+.dup .hd{background:var(--surface-2); font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600}
+.dup b{color:var(--shu); font-weight:600}
+footer{margin-top:70px; padding-top:22px; border-top:1px solid var(--rule); font-size:13px; color:var(--muted)}
+footer p{max-width:none; margin:0 0 7px}
+hr{border:0; border-top:1px solid var(--rule); margin:34px 0}
+@media (min-width:1100px){
+  .wrap{grid-template-columns:216px minmax(0,1fr); gap:56px; padding-right:32px}
+  .rail{display:block}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important; transition:none!important}}
+</style><div class="wrap">
+<nav class="rail" aria-label="Mục lục">
+  <div class="rt">Báo cáo</div>
+  <ol>
+    <li><a href="#s1"><span class="rn">01</span><span>Tóm tắt điều hành</span></a></li>
+    <li><a href="#s2"><span class="rn">02</span><span>Phương pháp &amp; giới hạn</span></a></li>
+    <li><a href="#s3"><span class="rn">03</span><span>Hiện trạng danh mục</span></a></li>
+    <li><a href="#s4"><span class="rn">04</span><span>Chẩn đoán va chạm</span></a></li>
+    <li><a href="#s5"><span class="rn">05</span><span>Chi tiết theo dự án</span></a></li>
+    <li><a href="#s6"><span class="rn">06</span><span>Chi tiết theo thị trường</span></a></li>
+    <li><a href="#s7"><span class="rn">07</span><span>Danh mục rò rỉ asset</span></a></li>
+    <li><a href="#s8"><span class="rn">08</span><span>Kế hoạch hành động</span></a></li>
+    <li><a href="#s9"><span class="rn">09</span><span>Dữ liệu cần bổ sung</span></a></li>
+  </ol>
+  <div class="rt">Ký hiệu</div>
+  <ol>
+    <li><a href="#s4"><span class="chip p0">P0</span><span>Sở hữu lane</span></a></li>
+    <li><a href="#s4"><span class="chip p1">P1</span><span>Bổ trợ</span></a></li>
+    <li><a href="#s4"><span class="chip p2">P2</span><span>Ngoài bản sắc</span></a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="mast">
+  <div class="kicker">Rà soát User Acquisition · Google Ads UAC</div>
+  <h1>Chồng lấn định hướng giữa 4 app tiếng Nhật</h1>
+  <p class="sub">Bốn app của eUp cùng đấu trên một kênh cho một tệp nhu cầu. Báo cáo xác định chỗ va chạm, quy mô, và cách gỡ mà không nhường hiển thị cho đối thủ ngoài.</p>
+  <dl class="meta">
+    <div><dt>Kỳ dữ liệu</dt><dd>01/07/2025 – 21/08/2026</dd></div>
+    <div><dt>Chi UAC</dt><dd>$87.730</dd></div>
+    <div><dt>Phạm vi</dt><dd>4 app · 8 thị trường · 24 campaign</dd></div>
+    <div><dt>Cơ sở đề xuất</dt><dd>Cửa sổ 30 ngày</dd></div>
+  </dl>
+</header>
+
+<section id="s1">
+  <div class="sh"><span class="num">01</span><h2>Tóm tắt điều hành</h2></div>
+
+  <p class="lead">Bốn app không đẩy giá đấu lẫn nhau, nên không có lý do gì để giảm bid. Vấn đề là chồng lấn định hướng: 12% ngân sách mua nhu cầu lệch hẳn lane, cộng 6% nữa rò rỉ ở từng chuỗi text lẻ. Cách gỡ là dọn copy và phân lane, giữ nguyên tổng chi từng thị trường.</p>
+
+  <div class="stats">
+    <div class="stat acc"><span class="lb">Lệch lane</span><span class="vl">12,0%</span><span class="nt">$1.491 trong 30 ngày · gần như toàn bộ là lane luyện thi</span></div>
+    <div class="stat acc"><span class="lb">Rò rỉ asset</span><span class="vl">6,0%</span><span class="nt">$747 trong 30 ngày · 67 chuỗi text</span></div>
+    <div class="stat"><span class="lb">Đẩy giá đấu nội bộ</span><span class="vl">Không</span><span class="nt">417 ngày · không cặp app nào có hệ số dương</span></div>
+    <div class="stat"><span class="lb">Dịch chuyển 3 tháng</span><span class="vl">+20,1đ</span><span class="nt">HeyJapan từ 19,2% lên 39,3% ngân sách</span></div>
+  </div>
+
+  <h3>Năm kết luận</h3>
+
+  <p><strong>1 · Giảm bid không giải quyết gì và sẽ làm mất SOV.</strong> Kiểm định trên 417 ngày cho thấy không cặp app nào đẩy CPM của nhau lên. UAC đấu trên tồn kho AdMob/Play/YouTube/Discover — quá lớn và phân mảnh để bốn app gặp nhau đủ thường xuyên trong cùng một lượt đấu. Cắt bid chỉ nhường hiển thị cho đối thủ ngoài.</p>
+
+  <p><strong>2 · Va chạm tập trung vào lane luyện thi JLPT.</strong> Todaii Japanese, HeyJapan và Mazii đều đang mua nhu cầu luyện thi — nhu cầu lõi của Migii JLPT. Trong $1.491 chi lệch lane 30 ngày, $1.481 là lane này, trải trên 8/8 thị trường.</p>
+
+  <p><strong>3 · Ngoài lệch lane còn rò rỉ ở cấp chuỗi text.</strong> Một quảng cáo UAC gộp tới 22 trường text; chỉ cần một chuỗi lệch là cả quảng cáo bị kéo sai tệp. Có 67 chuỗi đang mang tín hiệu ngoài bản sắc — $5.368 cả kỳ, $747 trong 30 ngày. Riêng Migii JLPT, vốn sạch hoàn toàn ở cấp lane, vẫn rò rỉ $749 qua cụm Hán tự chung.</p>
+
+  <p><strong>4 · Ưu tiên nằm ở HeyJapan, không phải Todaii.</strong> Xét tổng 14 tháng thì Todaii lệch nhiều nhất. Nhưng Todaii đã thu hẹp một nửa, còn HeyJapan vừa mở loạt campaign mới ở Hàn Quốc và Đài Loan và đang scale. Hai khoản HeyJapan chiếm 58% chi lệch lane đang sống.</p>
+
+  <p><strong>5 · Chuyển ngân sách sang Migii JLPT chỉ có lợi ở hai thị trường.</strong> So CPC trong từng thị trường trên cụm luyện thi: Migii JLPT rẻ hơn rõ ở Hàn Quốc (4,6×, mẫu rất nhỏ) và Indonesia (1,4×), nhưng <em>đắt hơn</em> ở Nhật (1,4×) và Mỹ (1,3×), và ngang nhau ở Đài Loan. Ở ba thị trường sau, việc dọn lane là để đúng định vị chứ không tiết kiệm được tiền — ngân sách thu về nên đưa về lane sở hữu của chính app đang chi.</p>
+
+  <div class="call warn">
+    <span class="ct">Phải chốt trước khi chuyển ngân sách</span>
+    <p>Migii JLPT đang thu hẹp — từ 16,5% xuống 12,0% ngân sách, và ở Hàn Quốc gần như đã rút hẳn ($12 trong 30 ngày). Dữ liệu quảng cáo không cho biết đây là quyết định có chủ đích hay trôi dạt vận hành.</p>
+    <p>Việc dọn copy ở cụm A và C thì làm ngay — đúng trong mọi kịch bản. Nhưng <strong>ngân sách thu về đi đâu</strong> thì cần câu trả lời này trước.</p>
+  </div>
+</section>
+<section id="s2">
+  <div class="sh"><span class="num">02</span><h2>Phương pháp &amp; giới hạn</h2></div>
+
+  <h3>Vì sao không có bảng từ khoá</h3>
+  <p>UAC không cho đấu từ khoá thủ công, và export không có cột từ khoá. Thứ quyết định Google đem app đi khớp với nhu cầu nào là <strong>bộ text asset</strong> — 16 trường tiêu đề/mô tả và 6 trường CTA. Toàn bộ 947 asset text riêng biệt được phân vào 15 lane nhu cầu, đa ngôn ngữ Anh/Nhật/Hàn/Trung/Việt/Thái/Indonesia.</p>
+
+  <h3>Đo ở hai tầng, vì một tầng là không đủ</h3>
+  <p>Một quảng cáo UAC gộp tới 22 trường text. Nếu chỉ xét lane trội nhất của cả quảng cáo sẽ bỏ sót các chuỗi lệch nằm lẫn bên trong; nếu chỉ đếm tín hiệu rời sẽ thổi phồng vì một quảng cáo mang nhiều tín hiệu cùng lúc. Báo cáo đo cả hai và không cộng gộp chúng.</p>
+
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Tầng đo</th><th>Định nghĩa</th><th>Trả lời câu hỏi</th><th class="n">Quy mô 30 ngày</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lane chính</strong></td><td>Gán mỗi quảng cáo đúng một lane theo tín hiệu trội nhất; mỗi đồng chi đếm một lần</td><td>Ngân sách nào đang đổ hẳn vào nhu cầu sai?</td><td class="n">$1.491 · 12,0%</td></tr>
+      <tr><td><strong>Asset</strong></td><td>Xét từng chuỗi text; chi quảng cáo chia đều theo số asset</td><td>Chuỗi nào cần sửa hoặc bỏ?</td><td class="n">$747 · 6,0%</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Phép thử khung</h3>
+  <p>Ở tầng asset, một chuỗi mang tín hiệu lệch lane <strong>chỉ là vi phạm khi chính chuỗi đó không kèm khung bản sắc của app</strong>. Cùng là chữ kanji của Migii JLPT:</p>
+  <div class="dupwrap"><div class="dup">
+    <div class="hd">Có khung — giữ nguyên</div><div class="hd">Không khung — vi phạm</div>
+    <div>Your kanji coach for <b>JLPT</b>. N5 to N1</div><div>Master Kanji Now!</div>
+    <div><b>JLPT</b> Kanji Made Easy</div><div>Learn Kanji Faster Now</div>
+    <div><b>JLPT</b> 讀解練習</div><div>Build Plan to Conquer Kanji</div>
+  </div></div>
+  <p>Riêng lane luyện thi có thêm một lớp lọc: chỉ <strong>ngôn ngữ luyện thi thật</strong> mới tính là vi phạm — <code>模擬</code>, <code>題庫</code>, <code>合格</code>, <code>đề thi</code>, <code>시험 준비</code>, <code>Lulus JLPT</code>. Việc dùng N5–N1 làm <em>nhãn cấp độ</em> gắn vào thế mạnh riêng (<code>Practice reading from N1-N5</code>) là hợp lệ và không bị tính. Kỳ thi SSW/特定技能 cũng được loại vì đó là kỳ thi khác, thuộc lane việc làm.</p>
+
+  <h3>Giới hạn dữ liệu</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Giới hạn</th><th>Ảnh hưởng</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Export chỉ chứa quảng cáo đang bật.</strong> Cột trạng thái chỉ có một giá trị <code>Đã bật</code> trên toàn bộ 22.121 dòng.</td>
+        <td>Mọi quảng cáo đã tắt hoặc xoá trong 14 tháng đều vắng mặt, nên số lịch sử lệch về phía quảng cáo còn sống — chi thật trong quá khứ cao hơn $87.730. Đây là lý do mọi đề xuất dựa trên cửa sổ 30 và 90 ngày.</td>
+      </tr>
+      <tr>
+        <td><strong>Lượt chuyển đổi không so được giữa các app</strong> — suy ngược số click theo hai đường độc lập lệch nhau từ 1,05× đến 12,92×.</td>
+        <td>Bốn app đếm tập conversion action khác nhau. Mọi so sánh chéo app dùng CPM, CTR, CPC; CPI chỉ dùng trong nội bộ một app. Chi tiết ở cụm hành động F.</td>
+      </tr>
+      <tr>
+        <td><strong>CPC chênh tới 12 lần giữa các thị trường</strong> (Indonesia $227 so với Mỹ $4.110 trên cùng cụm luyện thi).</td>
+        <td>Mọi so sánh hiệu quả phải làm <em>trong từng thị trường</em>. Con số gộp toàn danh mục sẽ bị các thị trường rẻ kéo lệch và không dùng được để ra quyết định.</td>
+      </tr>
+      <tr>
+        <td><strong>Không đo được SOV bên ngoài.</strong> UAC không cấp impression share cho App campaigns.</td>
+        <td>Kết luận về SOV suy từ chi tuyệt đối. Nguyên tắc giữ nguyên tổng chi mỗi thị trường là cách bảo toàn SOV mà không cần đo.</td>
+      </tr>
+      <tr>
+        <td><strong>Chỉ một kênh.</strong> Báo cáo chỉ phân tích Google Ads UAC.</td>
+        <td>Kết luận "không có đẩy giá đấu" chỉ đúng cho UAC. Trên ASA — kênh có đấu từ khoá thật — cannibalization đã được xác nhận với cơ chế khác hẳn.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Quy ước:</strong> $1 = 26.000 VND. Cửa sổ 30 ngày là 23/07–21/08/2026; cửa sổ 90 ngày là 24/05–21/08/2026. CPC và CPM tính bằng VND.</p>
+</section>
+<section id="s3">
+  <div class="sh"><span class="num">03</span><h2>Hiện trạng danh mục</h2></div>
+  <p>Nhịp chi đã tăng gấp đôi trong nửa cuối kỳ, và cơ cấu giữa bốn app đảo chiều mạnh trong ba tháng gần nhất.</p>
+  <div class="chart-box">
+<svg viewBox="0 0 920 300" role="img" aria-label="Chi tiêu UAC hằng tháng của bốn app, tháng 7/2025 đến tháng 8/2026" class="chart">
+<line class="grid" x1="54" y1="254.0" x2="906" y2="254.0"/>
+<text class="ax" x="46" y="257.5" text-anchor="end">0k</text>
+<line class="grid" x1="54" y1="194.5" x2="906" y2="194.5"/>
+<text class="ax" x="46" y="198.0" text-anchor="end">3,5k</text>
+<line class="grid" x1="54" y1="135.0" x2="906" y2="135.0"/>
+<text class="ax" x="46" y="138.5" text-anchor="end">7k</text>
+<line class="grid" x1="54" y1="75.5" x2="906" y2="75.5"/>
+<text class="ax" x="46" y="79.0" text-anchor="end">10,5k</text>
+<line class="grid" x1="54" y1="16.0" x2="906" y2="16.0"/>
+<text class="ax" x="46" y="19.5" text-anchor="end">14k</text>
+<rect class="s-ma" x="65.6" y="234.4" width="37.7" height="19.6"><title>2025-07 · Mazii · $1,150</title></rect>
+<rect class="s-tj" x="65.6" y="207.6" width="37.7" height="26.8"><title>2025-07 · Todaii Japanese · $1,578</title></rect>
+<text class="ax" x="84.4" y="270" text-anchor="middle">07/25</text>
+<rect class="s-ma" x="126.4" y="230.1" width="37.7" height="23.9"><title>2025-08 · Mazii · $1,406</title></rect>
+<rect class="s-tj" x="126.4" y="204.7" width="37.7" height="25.4"><title>2025-08 · Todaii Japanese · $1,493</title></rect>
+<rect class="s-mj" x="126.4" y="200.3" width="37.7" height="4.4"><title>2025-08 · Migii JLPT · $257</title></rect>
+<text class="ax" x="145.3" y="270" text-anchor="middle">08</text>
+<rect class="s-ma" x="187.3" y="227.3" width="37.7" height="26.7"><title>2025-09 · Mazii · $1,571</title></rect>
+<rect class="s-tj" x="187.3" y="198.0" width="37.7" height="29.3"><title>2025-09 · Todaii Japanese · $1,723</title></rect>
+<rect class="s-mj" x="187.3" y="189.0" width="37.7" height="9.0"><title>2025-09 · Migii JLPT · $529</title></rect>
+<text class="ax" x="206.1" y="270" text-anchor="middle">09</text>
+<rect class="s-ma" x="248.1" y="227.7" width="37.7" height="26.3"><title>2025-10 · Mazii · $1,547</title></rect>
+<rect class="s-tj" x="248.1" y="193.7" width="37.7" height="34.0"><title>2025-10 · Todaii Japanese · $1,998</title></rect>
+<rect class="s-mj" x="248.1" y="180.6" width="37.7" height="13.2"><title>2025-10 · Migii JLPT · $774</title></rect>
+<text class="ax" x="267.0" y="270" text-anchor="middle">10</text>
+<rect class="s-ma" x="309.0" y="230.3" width="37.7" height="23.7"><title>2025-11 · Mazii · $1,394</title></rect>
+<rect class="s-tj" x="309.0" y="195.2" width="37.7" height="35.1"><title>2025-11 · Todaii Japanese · $2,063</title></rect>
+<rect class="s-mj" x="309.0" y="176.7" width="37.7" height="18.5"><title>2025-11 · Migii JLPT · $1,090</title></rect>
+<text class="ax" x="327.9" y="270" text-anchor="middle">11</text>
+<rect class="s-ma" x="369.8" y="232.3" width="37.7" height="21.7"><title>2025-12 · Mazii · $1,275</title></rect>
+<rect class="s-tj" x="369.8" y="194.8" width="37.7" height="37.5"><title>2025-12 · Todaii Japanese · $2,207</title></rect>
+<rect class="s-hj" x="369.8" y="190.7" width="37.7" height="4.1"><title>2025-12 · HeyJapan · $242</title></rect>
+<rect class="s-mj" x="369.8" y="174.2" width="37.7" height="16.5"><title>2025-12 · Migii JLPT · $970</title></rect>
+<text class="ax" x="388.7" y="270" text-anchor="middle">12</text>
+<rect class="s-ma" x="430.7" y="234.9" width="37.7" height="19.1"><title>2026-01 · Mazii · $1,123</title></rect>
+<rect class="s-tj" x="430.7" y="196.5" width="37.7" height="38.4"><title>2026-01 · Todaii Japanese · $2,261</title></rect>
+<rect class="s-hj" x="430.7" y="176.3" width="37.7" height="20.2"><title>2026-01 · HeyJapan · $1,188</title></rect>
+<rect class="s-mj" x="430.7" y="162.5" width="37.7" height="13.7"><title>2026-01 · Migii JLPT · $808</title></rect>
+<text class="ax" x="449.6" y="270" text-anchor="middle">01/26</text>
+<rect class="s-ma" x="491.6" y="241.6" width="37.7" height="12.4"><title>2026-02 · Mazii · $731</title></rect>
+<rect class="s-tj" x="491.6" y="205.8" width="37.7" height="35.8"><title>2026-02 · Todaii Japanese · $2,107</title></rect>
+<rect class="s-hj" x="491.6" y="193.1" width="37.7" height="12.6"><title>2026-02 · HeyJapan · $742</title></rect>
+<rect class="s-mj" x="491.6" y="177.9" width="37.7" height="15.2"><title>2026-02 · Migii JLPT · $896</title></rect>
+<text class="ax" x="510.4" y="270" text-anchor="middle">02</text>
+<rect class="s-ma" x="552.4" y="232.4" width="37.7" height="21.6"><title>2026-03 · Mazii · $1,270</title></rect>
+<rect class="s-tj" x="552.4" y="188.8" width="37.7" height="43.6"><title>2026-03 · Todaii Japanese · $2,563</title></rect>
+<rect class="s-hj" x="552.4" y="175.1" width="37.7" height="13.8"><title>2026-03 · HeyJapan · $810</title></rect>
+<rect class="s-mj" x="552.4" y="153.1" width="37.7" height="22.0"><title>2026-03 · Migii JLPT · $1,293</title></rect>
+<text class="ax" x="571.3" y="270" text-anchor="middle">03</text>
+<rect class="s-ma" x="613.3" y="212.4" width="37.7" height="41.6"><title>2026-04 · Mazii · $2,447</title></rect>
+<rect class="s-tj" x="613.3" y="171.9" width="37.7" height="40.5"><title>2026-04 · Todaii Japanese · $2,383</title></rect>
+<rect class="s-hj" x="613.3" y="160.3" width="37.7" height="11.6"><title>2026-04 · HeyJapan · $682</title></rect>
+<rect class="s-mj" x="613.3" y="135.3" width="37.7" height="25.0"><title>2026-04 · Migii JLPT · $1,473</title></rect>
+<text class="ax" x="632.1" y="270" text-anchor="middle">04</text>
+<rect class="s-ma" x="674.1" y="214.2" width="37.7" height="39.8"><title>2026-05 · Mazii · $2,344</title></rect>
+<rect class="s-tj" x="674.1" y="170.4" width="37.7" height="43.8"><title>2026-05 · Todaii Japanese · $2,575</title></rect>
+<rect class="s-hj" x="674.1" y="148.4" width="37.7" height="21.9"><title>2026-05 · HeyJapan · $1,291</title></rect>
+<rect class="s-mj" x="674.1" y="122.9" width="37.7" height="25.5"><title>2026-05 · Migii JLPT · $1,501</title></rect>
+<text class="ax" x="693.0" y="270" text-anchor="middle">05</text>
+<rect class="s-ma" x="735.0" y="197.9" width="37.7" height="56.1"><title>2026-06 · Mazii · $3,297</title></rect>
+<rect class="s-tj" x="735.0" y="147.8" width="37.7" height="50.1"><title>2026-06 · Todaii Japanese · $2,948</title></rect>
+<rect class="s-hj" x="735.0" y="88.3" width="37.7" height="59.5"><title>2026-06 · HeyJapan · $3,502</title></rect>
+<rect class="s-mj" x="735.0" y="52.6" width="37.7" height="35.7"><title>2026-06 · Migii JLPT · $2,098</title></rect>
+<text class="ax" x="753.9" y="270" text-anchor="middle">06</text>
+<rect class="s-ma" x="795.8" y="181.2" width="37.7" height="72.8"><title>2026-07 · Mazii · $4,283</title></rect>
+<rect class="s-tj" x="795.8" y="141.0" width="37.7" height="40.2"><title>2026-07 · Todaii Japanese · $2,366</title></rect>
+<rect class="s-hj" x="795.8" y="53.3" width="37.7" height="87.6"><title>2026-07 · HeyJapan · $5,154</title></rect>
+<rect class="s-mj" x="795.8" y="24.6" width="37.7" height="28.7"><title>2026-07 · Migii JLPT · $1,689</title></rect>
+<text class="ax" x="814.7" y="270" text-anchor="middle">07/26</text>
+<rect class="s-ma" x="856.7" y="206.8" width="37.7" height="47.2"><title>2026-08 · Mazii · $2,774</title></rect>
+<rect class="s-tj" x="856.7" y="180.5" width="37.7" height="26.3"><title>2026-08 · Todaii Japanese · $1,548</title></rect>
+<rect class="s-hj" x="856.7" y="125.5" width="37.7" height="55.0"><title>2026-08 · HeyJapan · $3,238</title></rect>
+<rect class="s-mj" x="856.7" y="107.1" width="37.7" height="18.3"><title>2026-08 · Migii JLPT · $1,078</title></rect>
+<text class="ax" x="875.6" y="270" text-anchor="middle">08</text>
+<line class="axis" x1="54" y1="254" x2="906" y2="254"/>
+<rect class="hatch" x="853.7" y="16" width="43.7" height="238"/>
+<text class="ax note" x="875.6" y="286" text-anchor="middle">21 ngày</text>
+</svg>    <div class="legend">
+      <span><i style="background:var(--ma)"></i>Mazii</span>
+      <span><i style="background:var(--tj)"></i>Todaii Japanese</span>
+      <span><i style="background:var(--hj)"></i>HeyJapan</span>
+      <span><i style="background:var(--mj)"></i>Migii JLPT</span>
+      <span style="color:var(--shu)">Tháng 8/2026 chỉ có 21 ngày</span>
+    </div>
+  </div>
+
+  <div class="scroll">
+  <table>
+    <caption>Tỷ trọng ngân sách UAC — cả kỳ so với 30 ngày gần nhất</caption>
+    <thead><tr><th>App</th><th class="n">Chi 14 tháng</th><th class="n">Chi 90 ngày</th><th class="n">Chi 30 ngày</th><th class="n">% cả kỳ</th><th class="n">% 30 ngày</th><th class="n">Dịch chuyển</th></tr></thead>
+    <tbody>
+      <tr><td class="app-cell">HeyJapan</td><td class="n">$16.849</td><td class="n">$12.369</td><td class="n">$4.899</td><td class="n">19,2%</td><td class="n">39,3%</td><td class="n"><span class="chip up">+20,1 đ</span></td></tr>
+      <tr><td class="app-cell">Mazii</td><td class="n">$26.612</td><td class="n">$11.048</td><td class="n">$3.901</td><td class="n">30,3%</td><td class="n">31,3%</td><td class="n">+1,0 đ</td></tr>
+      <tr><td class="app-cell">Todaii Japanese</td><td class="n">$29.813</td><td class="n">$7.571</td><td class="n">$2.175</td><td class="n">34,0%</td><td class="n">17,4%</td><td class="n"><span class="chip dn">−16,5 đ</span></td></tr>
+      <tr><td class="app-cell">Migii JLPT</td><td class="n">$14.457</td><td class="n">$5.270</td><td class="n">$1.493</td><td class="n">16,5%</td><td class="n">12,0%</td><td class="n"><span class="chip dn">−4,5 đ</span></td></tr>
+      <tr class="tot"><td>Tổng</td><td class="n">$87.730</td><td class="n">$36.258</td><td class="n">$12.468</td><td class="n">100%</td><td class="n">100%</td><td class="n">—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Nhịp chi trung bình cả kỳ là $6.266/tháng; 30 ngày gần nhất là $12.468 — tương đương <strong>$152.000/năm</strong> nếu giữ nhịp hiện tại. HeyJapan đã vượt Mazii để thành app chi nhiều nhất, với toàn bộ campaign hiện tại mở trong khoảng 20/05 – 11/08/2026.</p>
+  <p><strong>Hệ quả: xếp ưu tiên theo tổng 14 tháng sẽ chỉ sai chỗ.</strong> Khoản lệch lớn nhất theo lịch sử — Todaii tại Đài Loan, $2.520 — nay chỉ còn $161 trong 30 ngày. Khoản của HeyJapan tại Hàn Quốc chỉ $1.168 cả kỳ nhưng toàn bộ rơi vào 90 ngày gần đây và đang tăng.</p>
+
+  <div class="scroll">
+  <table>
+    <caption>Chi theo thị trường × app — 30 ngày gần nhất</caption>
+    <thead><tr><th>Thị trường</th><th class="n">Migii JLPT</th><th class="n">Mazii</th><th class="n">Todaii JP</th><th class="n">HeyJapan</th><th class="n">Tổng</th><th class="n">% danh mục</th></tr></thead>
+    <tbody>
+      <tr><td class="app-cell">KR · Hàn Quốc</td><td class="n">$12</td><td class="n">—</td><td class="n">$508</td><td class="n">$3.165</td><td class="n">$3.684</td><td class="n">29,5%</td></tr>
+      <tr><td class="app-cell">JP · Nhật Bản</td><td class="n">$459</td><td class="n">$1.917</td><td class="n">$624</td><td class="n">—</td><td class="n">$3.001</td><td class="n">24,1%</td></tr>
+      <tr><td class="app-cell">TW · Đài Loan</td><td class="n">$232</td><td class="n">$510</td><td class="n">$461</td><td class="n">$859</td><td class="n">$2.062</td><td class="n">16,5%</td></tr>
+      <tr><td class="app-cell">US · Mỹ</td><td class="n">$339</td><td class="n">$325</td><td class="n">$329</td><td class="n">$875</td><td class="n">$1.869</td><td class="n">15,0%</td></tr>
+      <tr><td class="app-cell">ID · Indonesia</td><td class="n">$278</td><td class="n">$884</td><td class="n">—</td><td class="n">—</td><td class="n">$1.162</td><td class="n">9,3%</td></tr>
+      <tr><td class="app-cell">VN · Việt Nam</td><td class="n">$173</td><td class="n">$264</td><td class="n">—</td><td class="n">—</td><td class="n">$437</td><td class="n">3,5%</td></tr>
+      <tr><td class="app-cell">HK · Hồng Kông</td><td class="n">—</td><td class="n">—</td><td class="n">$138</td><td class="n">—</td><td class="n">$138</td><td class="n">1,1%</td></tr>
+      <tr><td class="app-cell">TH · Thái Lan</td><td class="n">—</td><td class="n">—</td><td class="n">$114</td><td class="n">—</td><td class="n">$114</td><td class="n">0,9%</td></tr>
+      <tr class="tot"><td>Tổng</td><td class="n">$1.493</td><td class="n">$3.901</td><td class="n">$2.175</td><td class="n">$4.899</td><td class="n">$12.468</td><td class="n">100%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Hàn Quốc đã thành thị trường lớn nhất danh mục, với HeyJapan gánh 86% ngân sách ở đó.</p>
+</section>
+<section id="s4">
+  <div class="sh"><span class="num">04</span><h2>Chẩn đoán va chạm</h2></div>
+
+  <h3>4.1 · Giá đấu không phải là vấn đề</h3>
+  <p>Với mỗi cặp app cùng thị trường, đo tương quan riêng phần giữa CPM của app A và chi tiêu của app B, sau khi loại ảnh hưởng chi tiêu của chính A. Nếu hai app đẩy giá nhau, hệ số phải dương và có ý nghĩa thống kê. Dữ liệu thô cho vài hệ số dương, nhưng đó là giả tương quan do mùa vụ JLPT — cả bốn app cùng tăng chi vào mùa thi. Bảng dưới đã lấy sai phân bậc 1 để triệt tiêu xu hướng và mùa vụ chung.</p>
+
+  <div class="scroll">
+  <table>
+    <caption>Kiểm định đẩy giá đấu nội bộ — sai phân bậc 1</caption>
+    <thead><tr><th>Thị trường</th><th>Cặp app</th><th class="n">Số ngày</th><th class="n">Hệ số r</th><th class="n">Thống kê t</th></tr></thead>
+    <tbody>
+      <tr><td>JP</td><td>Mazii × Todaii Japanese</td><td class="n">140</td><td class="n">−0,67</td><td class="n">−10,5</td></tr>
+      <tr><td>US</td><td>Mazii × HeyJapan</td><td class="n">241</td><td class="n">−0,44</td><td class="n">−7,6</td></tr>
+      <tr><td>US</td><td>Todaii Japanese × HeyJapan</td><td class="n">241</td><td class="n">−0,40</td><td class="n">−6,7</td></tr>
+      <tr><td>VN</td><td>Migii JLPT × Mazii</td><td class="n">244</td><td class="n">−0,30</td><td class="n">−4,8</td></tr>
+      <tr><td>US</td><td>Migii JLPT × Todaii Japanese</td><td class="n">294</td><td class="n">−0,18</td><td class="n">−3,0</td></tr>
+      <tr><td>TW</td><td>Mazii × Todaii Japanese</td><td class="n">416</td><td class="n">−0,10</td><td class="n">−2,1</td></tr>
+      <tr><td>TW</td><td>Migii JLPT × Todaii Japanese</td><td class="n">376</td><td class="n">−0,08</td><td class="n">−1,5</td></tr>
+      <tr><td>ID</td><td>Migii JLPT × Mazii</td><td class="n">140</td><td class="n">−0,06</td><td class="n">−0,7</td></tr>
+      <tr><td>JP</td><td>Migii JLPT × Todaii Japanese</td><td class="n">366</td><td class="n">−0,02</td><td class="n">−0,4</td></tr>
+      <tr><td>JP</td><td>Migii JLPT × Mazii</td><td class="n">140</td><td class="n">+0,03</td><td class="n">+0,3</td></tr>
+      <tr><td>KR</td><td>Todaii Japanese × HeyJapan</td><td class="n">64</td><td class="n">+0,07</td><td class="n">+0,6</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Không cặp nào có hệ số dương đạt ý nghĩa thống kê. Phần lớn bằng 0 hoặc âm — âm nghĩa là ngày app B chi mạnh thì CPM app A lại rẻ hơn, do cùng bắt sóng ngày tồn kho rẻ. Đây là chiều ngược với cannibalization giá.</p>
+
+  <div class="call">
+    <span class="ct">Nguyên tắc bảo vệ SOV</span>
+    <p>Không đề xuất nào trong báo cáo giảm bid, giảm target CPI, hay giảm tổng chi của bất kỳ thị trường nào. Chỉ đổi <em>app nào mang tín hiệu nào</em>. SOV của eUp ở một thị trường là hàm của tổng chi eUp — giữ tổng là giữ SOV. Ngoài ra, giảm target CPI trong UAC làm campaign tụt khỏi learning phase, thường mất nhiều hơn phần tiết kiệm được.</p>
+  </div>
+
+  <h3>4.2 · Ma trận ưu tiên lane theo bản sắc app</h3>
+  <div class="scroll">
+  <table>
+    <caption>Bản chất sản phẩm quyết định app được sở hữu nhu cầu nào</caption>
+    <thead><tr><th>App</th><th>Bản chất sản phẩm</th><th>Phục vụ người học giai đoạn nào</th></tr></thead>
+    <tbody>
+      <tr><td class="app-cell">Mazii</td><td>Công cụ <strong>tra cứu</strong>: từ điển, dịch, chụp ảnh dịch, tra Hán tự</td><td>Mọi giai đoạn, dùng theo tình huống</td></tr>
+      <tr><td class="app-cell">Migii JLPT</td><td>App <strong>luyện thi</strong>: đề mô phỏng, ngân hàng câu hỏi, skill test theo phần thi</td><td>Đã có nền, đang hướng tới kỳ thi</td></tr>
+      <tr><td class="app-cell">Todaii Japanese</td><td>Nội dung <strong>đọc &amp; nghe thật</strong>: tin tức, bài đọc phân cấp, video phụ đề</td><td>Đã qua sơ cấp, học qua nội dung</td></tr>
+      <tr><td class="app-cell">HeyJapan</td><td><strong>Khoá học từ số 0</strong>: 50音, bài học ngắn có lộ trình, hội thoại chủ đề, anime</td><td>Người mới bắt đầu</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="scroll">
+  <table>
+    <caption><span class="chip p0">P0</span> sở hữu, đầu tư mạnh · <span class="chip p1">P1</span> bổ trợ, bắt buộc gắn phương thức riêng · <span class="chip p2">P2</span> ngoài bản sắc, không nên mua</caption>
+    <thead><tr><th>Lane nhu cầu</th><th>Mazii</th><th>Migii JLPT</th><th>Todaii JP</th><th>HeyJapan</th><th>Chủ lane</th></tr></thead>
+    <tbody>
+      <tr><td>Từ điển</td><td><span class="chip p0">P0</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td>Mazii</td></tr>
+      <tr><td>Dịch</td><td><span class="chip p0">P0</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td>Mazii</td></tr>
+      <tr><td>Tra Hán tự</td><td><span class="chip p0">P0</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td>Mazii</td></tr>
+      <tr class="hi"><td><strong>Luyện thi JLPT</strong></td><td><span class="chip p2">P2</span></td><td><span class="chip p0">P0</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td>Migii JLPT</td></tr>
+      <tr><td>Đọc &amp; tin tức</td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p0">P0</span></td><td><span class="chip p2">P2</span></td><td>Todaii Japanese</td></tr>
+      <tr><td>Luyện nghe</td><td><span class="chip p2">P2</span></td><td><span class="chip p1">P1</span></td><td><span class="chip p0">P0</span></td><td><span class="chip p2">P2</span></td><td>Todaii Japanese</td></tr>
+      <tr><td>Người mới bắt đầu</td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p0">P0</span></td><td>HeyJapan</td></tr>
+      <tr><td>Bảng chữ cái 50音</td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p0">P0</span></td><td>HeyJapan</td></tr>
+      <tr><td>Hội thoại</td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p1">P1</span></td><td><span class="chip p0">P0</span></td><td>HeyJapan</td></tr>
+      <tr><td>Anime</td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p0">P0</span></td><td>HeyJapan</td></tr>
+      <tr><td>Từ vựng</td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td>Tách theo phương thức</td></tr>
+      <tr><td>Ngữ pháp</td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td>Tách theo phương thức</td></tr>
+      <tr><td>Tự học</td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td><span class="chip p1">P1</span></td><td>Tách theo phương thức</td></tr>
+      <tr><td>Việc làm &amp; phỏng vấn</td><td><span class="chip p1">P1</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p1">P1</span></td><td>Mazii + HeyJapan</td></tr>
+      <tr><td>Du lịch &amp; sống ở Nhật</td><td><span class="chip p1">P1</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p2">P2</span></td><td><span class="chip p1">P1</span></td><td>Mazii + HeyJapan</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Nguyên tắc xếp tier: một app chỉ sở hữu nhu cầu mà sản phẩm của nó là câu trả lời trực tiếp.</strong> Nhu cầu thuộc hạng mục sản phẩm khác là P2, kể cả khi app có tính năng chạm tới nó. Migii JLPT có phần Hán tự và phần đọc trong đề thi, nhưng nhu cầu <em>tra Hán tự</em> và <em>đọc tin tức</em> ngoài khung thi thuộc về Mazii và Todaii. Luyện nghe giữ P1 vì đó là một kỹ năng thi mà Migii JLPT thật sự luyện. Cùng logic, tra Hán tự là P2 với Todaii.</p>
+  <p><strong>Từ vựng, ngữ pháp và tự học cố ý không có chủ lane.</strong> Cả bốn app đều phục vụ ba nhu cầu này chính đáng, chỉ khác phương thức — giải pháp là bắt mỗi app nói rõ phương thức, không phải giao cho một app.</p>
+
+  <h3>4.3 · Kết quả hai tầng đo</h3>
+  <div class="scroll">
+  <table>
+    <caption>Tầng 1 — chi lệch hẳn lane, theo mức đang sống</caption>
+    <thead><tr><th>Thị trường</th><th>App</th><th>Lane bị lấn</th><th class="n">30 ngày</th><th class="n">90 ngày</th><th class="n">Cả kỳ</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td>KR</td><td class="app-cell">HeyJapan</td><td>Luyện thi JLPT</td><td class="n">$580</td><td class="n">$1.168</td><td class="n">$1.168</td></tr>
+      <tr class="hi"><td>TW</td><td class="app-cell">HeyJapan</td><td>Luyện thi JLPT</td><td class="n">$291</td><td class="n">$1.061</td><td class="n">$1.090</td></tr>
+      <tr><td>TW</td><td class="app-cell">Todaii Japanese</td><td>Luyện thi JLPT</td><td class="n">$161</td><td class="n">$544</td><td class="n">$2.520</td></tr>
+      <tr><td>US</td><td class="app-cell">Todaii Japanese</td><td>Luyện thi JLPT</td><td class="n">$127</td><td class="n">$560</td><td class="n">$1.569</td></tr>
+      <tr><td>TH</td><td class="app-cell">Todaii Japanese</td><td>Luyện thi JLPT</td><td class="n">$114</td><td class="n">$177</td><td class="n">$901</td></tr>
+      <tr><td>ID</td><td class="app-cell">Mazii</td><td>Luyện thi JLPT</td><td class="n">$90</td><td class="n">$209</td><td class="n">$1.797</td></tr>
+      <tr><td>JP</td><td class="app-cell">Todaii Japanese</td><td>Luyện thi JLPT</td><td class="n">$55</td><td class="n">$162</td><td class="n">$452</td></tr>
+      <tr><td>KR</td><td class="app-cell">Todaii Japanese</td><td>Luyện thi JLPT</td><td class="n">$29</td><td class="n">$52</td><td class="n">$391</td></tr>
+      <tr><td>TW</td><td class="app-cell">Mazii</td><td>Luyện thi JLPT</td><td class="n">$20</td><td class="n">$27</td><td class="n">$27</td></tr>
+      <tr><td>HK</td><td class="app-cell">Todaii Japanese</td><td>Luyện thi JLPT</td><td class="n">$14</td><td class="n">$48</td><td class="n">$176</td></tr>
+      <tr><td>VN</td><td class="app-cell">Mazii</td><td>Đọc · tin tức</td><td class="n">$10</td><td class="n">$23</td><td class="n">$23</td></tr>
+      <tr class="tot"><td colspan="3">Tổng · % ngân sách</td><td class="n">$1.491 · 12,0%</td><td class="n">$4.031 · 11,1%</td><td class="n">$10.112 · 11,5%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Mười một khoản, mười trong đó là cùng một lane. Đây không phải nhiều vấn đề rải rác mà là <strong>một vấn đề duy nhất lặp ở mọi thị trường</strong>. Hai khoản HeyJapan chiếm 58% chi lệch lane đang sống, và cả hai đều thuộc campaign mới mở trong ba tháng — tức là định hướng mới đang được scale, không phải tồn dư cũ.</p>
+
+  <div class="scroll">
+  <table>
+    <caption>Tầng 2 — rò rỉ cấp asset, theo app</caption>
+    <thead><tr><th>App</th><th class="n">Cả kỳ</th><th class="n">% ngân sách</th><th class="n">30 ngày</th><th class="n">Số chuỗi</th><th>Nhu cầu bị lấn nhiều nhất</th></tr></thead>
+    <tbody>
+      <tr><td class="app-cell">Todaii Japanese</td><td class="n">$2.564</td><td class="n">8,6%</td><td class="n">$208</td><td class="n">35</td><td>Luyện thi $1.574 · Hán tự $365 · Người mới $270</td></tr>
+      <tr><td class="app-cell">Mazii</td><td class="n">$1.416</td><td class="n">5,3%</td><td class="n">$121</td><td class="n">16</td><td>Luyện thi $782 · 50音 $423 · Người mới $107</td></tr>
+      <tr class="hi"><td class="app-cell">Migii JLPT</td><td class="n">$749</td><td class="n">5,2%</td><td class="n">$117</td><td class="n">10</td><td>Hán tự $749 — toàn bộ</td></tr>
+      <tr><td class="app-cell">HeyJapan</td><td class="n">$638</td><td class="n">3,8%</td><td class="n">$301</td><td class="n">6</td><td>Luyện thi $638 — toàn bộ</td></tr>
+      <tr class="tot"><td>Tổng</td><td class="n">$5.368</td><td class="n">6,1%</td><td class="n">$747</td><td class="n">67</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Migii JLPT sạch tuyệt đối ở tầng lane nhưng vẫn rò rỉ ở tầng asset.</strong> Toàn bộ chi mang tín hiệu đọc và luyện nghe đều gắn khung thi — <code>JLPT 讀解練習</code>, <code>N5–N1 聽力測驗</code> — nên không có vi phạm nào. Riêng Hán tự có $749 chạy không khung. Danh sách đầy đủ 67 chuỗi ở mục 07.</p>
+
+  <h3>4.4 · Chuyển ngân sách cho chủ lane có rẻ hơn không?</h3>
+  <p>Câu trả lời khác nhau theo thị trường, nên phải so trong từng thị trường — CPC giữa các thị trường chênh tới 12 lần, con số gộp không dùng được.</p>
+  <div class="scroll">
+  <table>
+    <caption>CPC trên cụm luyện thi, cửa sổ 90 ngày</caption>
+    <thead><tr><th>Thị trường</th><th class="n">Migii JLPT — chủ lane</th><th class="n">Ba app còn lại</th><th>Kết luận</th></tr></thead>
+    <tbody>
+      <tr><td>KR · Hàn Quốc</td><td class="n">$82 @ 689</td><td class="n">$2.005 @ 3.130</td><td>Chủ lane rẻ hơn <strong>4,55×</strong> — nhưng mẫu chỉ $82</td></tr>
+      <tr><td>ID · Indonesia</td><td class="n">$922 @ 228</td><td class="n">$1.056 @ 307</td><td>Chủ lane rẻ hơn <strong>1,35×</strong> — mẫu đủ tin</td></tr>
+      <tr><td>TW · Đài Loan</td><td class="n">$832 @ 2.704</td><td class="n">$1.560 @ 2.688</td><td>Ngang nhau</td></tr>
+      <tr class="hi"><td>US · Mỹ</td><td class="n">$627 @ 5.000</td><td class="n">$126 @ 3.991</td><td><strong>Ba app kia rẻ hơn 1,25×</strong></td></tr>
+      <tr class="hi"><td>JP · Nhật Bản</td><td class="n">$1.645 @ 3.051</td><td class="n">$79 @ 2.140</td><td><strong>Ba app kia rẻ hơn 1,43×</strong></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Chỉ Indonesia có căn cứ chắc để chuyển ngân sách sang Migii JLPT; Hàn Quốc cần test trước vì mẫu quá nhỏ.</strong> Ở Nhật, Mỹ và Đài Loan, chuyển sang Migii JLPT sẽ <em>đắt hơn hoặc ngang</em> — nên ở ba thị trường đó việc dọn lane là để đúng định vị và tránh trả nhiều lần cho một tệp, không phải để tiết kiệm CPC. Ngân sách thu về nên đưa về lane sở hữu của chính app đang chi.</p>
+</section>
+<section id="s5">
+  <div class="sh"><span class="num">05</span><h2>Chi tiết theo dự án</h2></div>
+  <p>Chỉ số so sánh chéo app dùng CPM, CTR, CPC — ba chỉ số không phụ thuộc cấu hình conversion.</p>
+
+  <article class="app-card">
+    <div class="ac-head">
+      <h3>HeyJapan</h3><span class="role">Khoá học từ số 0 — 50音, bài học ngắn có lộ trình, hội thoại chủ đề, anime</span>
+      <span class="verdict v-bad">Ưu tiên xử lý</span>
+    </div>
+    <div class="ac-grid">
+      <div><span class="k">Chi cả kỳ</span><span class="v">$16.849</span></div>
+      <div><span class="k">Chi 30 ngày</span><span class="v">$4.899</span></div>
+      <div><span class="k">CPC 30 ngày</span><span class="v">2.006</span></div>
+      <div><span class="k">CTR 30 ngày</span><span class="v">3,15%</span></div>
+      <div><span class="k">Lệch lane</span><span class="v" style="color:var(--shu)">13,4%</span></div>
+      <div><span class="k">Rò rỉ asset</span><span class="v" style="color:var(--shu)">$638</span></div>
+    </div>
+    <div class="ac-body">
+      <p>App đang scale nhanh nhất: tỷ trọng ngân sách tăng từ 19,2% lên <strong>39,3%</strong>, hiện là app chi nhiều nhất danh mục. Toàn bộ campaign hiện tại mở trong khoảng 20/05 – 11/08/2026, tập trung ở ba thị trường với Hàn Quốc chiếm 65% chi 30 ngày.</p>
+      <p>Phần lệch gần như toàn bộ nằm ở hai campaign mới: <strong>Hàn Quốc $1.168 và Đài Loan $1.061 ở lane luyện thi</strong> — chiếm 58% chi lệch lane đang sống của cả danh mục. Rò rỉ asset cũng dồn hết vào cùng nhu cầu đó, sáu chuỗi tiếng Hàn kiểu <code>JLPT 학습 및 시험 준비</code>.</p>
+      <p><strong>Điểm quan trọng về thời điểm:</strong> đây là campaign đang scale chứ không phải tồn dư, nên sửa bây giờ rẻ hơn nhiều so với sửa sau. Đó là lý do HeyJapan đứng đầu danh sách hành động dù không phải app lệch nhiều nhất theo lịch sử.</p>
+    </div>
+  </article>
+
+  <article class="app-card">
+    <div class="ac-head">
+      <h3>Todaii Japanese</h3><span class="role">Nội dung đọc &amp; nghe thật — tin tức, bài đọc phân cấp, video phụ đề</span>
+      <span class="verdict v-bad">Lệch nhiều nhất</span>
+    </div>
+    <div class="ac-grid">
+      <div><span class="k">Chi cả kỳ</span><span class="v">$29.813</span></div>
+      <div><span class="k">Chi 30 ngày</span><span class="v">$2.175</span></div>
+      <div><span class="k">CPC 30 ngày</span><span class="v">2.135</span></div>
+      <div><span class="k">CTR 30 ngày</span><span class="v">2,45%</span></div>
+      <div><span class="k">Lệch lane</span><span class="v" style="color:var(--shu)">20,2%</span></div>
+      <div><span class="k">Rò rỉ asset</span><span class="v" style="color:var(--shu)">$2.564</span></div>
+    </div>
+    <div class="ac-body">
+      <p>App chi nhiều nhất cả kỳ và lệch nhiều nhất ở cả hai tầng đo: <strong>$6.008 lệch hẳn lane (một phần năm ngân sách) và $2.564 rò rỉ qua 35 chuỗi text</strong>.</p>
+      <p>Đã thu hẹp mạnh — từ 34,0% xuống 17,4% tỷ trọng, và riêng Đài Loan từ $2.520 xuống $161 trong 30 ngày — nhưng vẫn còn chạy ở 5 thị trường. Ngoài lane luyện thi, còn rò rỉ ở bốn nhu cầu nhỏ hơn: Hán tự $365, người mới $270, bảng chữ 50音 $242, từ điển $113 — đều thuộc hạng mục sản phẩm khác.</p>
+      <p><strong>Thái Lan là ca rõ nhất:</strong> 100% ngân sách Todaii ở đó nằm trong lane luyện thi, dù Todaii là app đọc tin và là app duy nhất của eUp tại thị trường này. Không có va chạm nội bộ vì không app nào khác có mặt — đây là lệch định vị thuần tuý.</p>
+      <p>CTR thấp nhất danh mục (2,45%) và CPC cao thứ hai — dấu hiệu tín hiệu quảng cáo chưa khớp chặt với nhu cầu đang mua.</p>
+    </div>
+  </article>
+
+  <article class="app-card">
+    <div class="ac-head">
+      <h3>Mazii</h3><span class="role">Công cụ tra cứu — từ điển, dịch, chụp ảnh dịch, tra Hán tự</span>
+      <span class="verdict v-mid">Đã tự gỡ phần lớn</span>
+    </div>
+    <div class="ac-grid">
+      <div><span class="k">Chi cả kỳ</span><span class="v">$26.612</span></div>
+      <div><span class="k">Chi 30 ngày</span><span class="v">$3.901</span></div>
+      <div><span class="k">CPC 30 ngày</span><span class="v">998</span></div>
+      <div><span class="k">CTR 30 ngày</span><span class="v">3,93%</span></div>
+      <div><span class="k">Lệch lane</span><span class="v" style="color:var(--amber)">6,9%</span></div>
+      <div><span class="k">Rò rỉ asset</span><span class="v" style="color:var(--amber)">$1.416</span></div>
+    </div>
+    <div class="ac-body">
+      <p>Tỷ trọng ngân sách ổn định (30,3% → 31,3%) và mức lệch lane thấp nhất trong ba app không phải chủ lane thi. Khoản lớn nhất — <strong>Indonesia $1.797 ở lane luyện thi</strong> — đã tự giảm 95%, xuống $90 trong 30 ngày.</p>
+      <p>Rò rỉ asset còn $1.416 qua 16 chuỗi, chia hai nhóm khác nhau về cách sửa. Nhóm <em>bỏ hẳn</em>: cụm <code>Lulus JLPT</code> ở Indonesia và <code>Learn Kanji Hiragana, Katakana</code> ở Mỹ — Mazii không dạy bảng chữ cái. Nhóm <em>gắn khung</em>: các chuỗi nói về đọc và manga vốn đúng bản chất tra cứu, chỉ cần nói rõ là tra <em>khi</em> đọc.</p>
+      <p><strong>Điểm cần xử lý lớn hơn nằm ở lane bổ trợ.</strong> Mazii có $10.768 ở tier P1 — cao nhất danh mục — chủ yếu là từ vựng và việc làm. Riêng lane từ vựng tại Mỹ, Mazii ($636 trong 90 ngày) chạy song song HeyJapan ($1.200) mà copy hai bên không phân biệt phương thức.</p>
+      <p>CPC thấp thứ hai danh mục (998) nhờ tập trung ở Indonesia và Việt Nam.</p>
+    </div>
+  </article>
+
+  <article class="app-card">
+    <div class="ac-head">
+      <h3>Migii JLPT</h3><span class="role">App luyện thi — đề mô phỏng, ngân hàng câu hỏi, skill test theo phần thi</span>
+      <span class="verdict v-mid">Sạch ở lane · hở ở asset</span>
+    </div>
+    <div class="ac-grid">
+      <div><span class="k">Chi cả kỳ</span><span class="v">$14.457</span></div>
+      <div><span class="k">Chi 30 ngày</span><span class="v">$1.493</span></div>
+      <div><span class="k">CPC 30 ngày</span><span class="v">770</span></div>
+      <div><span class="k">CTR 30 ngày</span><span class="v">4,24%</span></div>
+      <div><span class="k">Lệch lane</span><span class="v" style="color:var(--indigo)">0,0%</span></div>
+      <div><span class="k">Rò rỉ asset</span><span class="v" style="color:var(--amber)">$749</span></div>
+    </div>
+    <div class="ac-body">
+      <p>App duy nhất không có quảng cáo nào lệch lane trong suốt 14 tháng: $14.336 vào lane luyện thi, $120 vào lane bổ trợ, $0 lệch lane. Cũng là app có CPC thấp nhất (770) và CTR cao nhất (4,24%) danh mục.</p>
+      <p><strong>Rò rỉ duy nhất là cụm Hán tự chung — $749 qua 10 chuỗi.</strong> <code>Master Kanji Now!</code>, <code>Learn Kanji Faster Now</code>, <code>Build Plan to Conquer Kanji</code> không gắn khung luyện thi nên kéo về tệp của Mazii. Phần Hán tự có khung ($2.306, kiểu <code>Your kanji coach for JLPT</code>) thì đúng bản sắc và giữ nguyên. Cách sửa rẻ: thêm JLPT/N5–N1 vào chuỗi, không cần bỏ.</p>
+      <p>Ngược lại, toàn bộ chi mang tín hiệu đọc và luyện nghe đều gắn khung thi, không vi phạm nào — app diễn đạt hai phần này đúng như phần thi chứ không như nhu cầu học độc lập.</p>
+      <p><strong>Điểm cần chú ý:</strong> app đang thu hẹp — 16,5% xuống 12,0% ngân sách. Ở Hàn Quốc gần như đã rút hẳn ($12 trong 30 ngày) trong khi hai app khác chi $1.220 vào chính lane luyện thi ở đó.</p>
+    </div>
+  </article>
+</section>
+<section id="s6">
+  <div class="sh"><span class="num">06</span><h2>Chi tiết theo thị trường</h2></div>
+  <p>Mỗi thanh lane cho thấy app nào đang chiếm nhu cầu đó và với tier nào. Số liệu theo cửa sổ 90 ngày (24/05–21/08/2026); lane dưới $20 được lược bỏ.</p>
+
+  <article class="mkt">
+    <div class="mkt-head"><span class="code">KR</span><span class="nm">Hàn Quốc</span><span class="sp">30 ngày <strong>$3.684</strong> &nbsp;·&nbsp; 90 ngày $8.627 &nbsp;·&nbsp; cả kỳ $16.314</span></div>
+    <div class="mkt-body">
+      <div class="rank"><span>HeyJapan <b>$6.440</b> · CPC 2.556</span> <span>Todaii JP <b>$2.010</b> · CPC 3.285</span> <span>Migii JLPT <b>$177</b> · CPC 671</span></div>
+      <div class="rails">
+        <div class="lane clash"><span class="ln">Luyện thi JLPT</span><div class="seg"><div class="sg t2" style="flex:0.8971" title="HeyJapan · $1.168 · CPC 2.700"><span class="sn">HeyJapan</span><span class="sv">$1.168</span></div><div class="sg t0" style="flex:0.0800" title="Migii JLPT · $82 · CPC 689"><span class="sn">Migii JLPT</span><span class="sv">$82</span></div><div class="sg t2" style="flex:0.0800" title="Todaii JP · $52 · CPC 2.529"><span class="sn">Todaii JP</span><span class="sv">$52</span></div></div></div>
+        <div class="lane"><span class="ln">Đọc · tin tức</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Todaii JP · $1.227 · CPC 3.686"><span class="sn">Todaii JP</span><span class="sv">$1.227</span></div></div></div>
+        <div class="lane"><span class="ln">Luyện nghe</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Todaii JP · $85 · CPC 3.618"><span class="sn">Todaii JP</span><span class="sv">$85</span></div></div></div>
+        <div class="lane"><span class="ln">Bảng chữ 50音</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="HeyJapan · $549 · CPC 2.774"><span class="sn">HeyJapan</span><span class="sv">$549</span></div></div></div>
+        <div class="lane"><span class="ln">Hội thoại</span><div class="seg"><div class="sg t0" style="flex:0.8121" title="HeyJapan · $1.932 · CPC 3.046"><span class="sn">HeyJapan</span><span class="sv">$1.932</span></div><div class="sg t1" style="flex:0.1879" title="Todaii JP · $447 · CPC 2.963"><span class="sn">Todaii JP</span><span class="sv">$447</span></div></div></div>
+        <div class="lane"><span class="ln">Anime</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="HeyJapan · $1.400 · CPC 2.011"><span class="sn">HeyJapan</span><span class="sv">$1.400</span></div></div></div>
+        <div class="lane"><span class="ln">Từ vựng</span><div class="seg"><div class="sg t1" style="flex:0.7328" title="HeyJapan · $810 · CPC 3.063"><span class="sn">HeyJapan</span><span class="sv">$810</span></div><div class="sg t1" style="flex:0.1808" title="Todaii JP · $200 · CPC 2.375"><span class="sn">Todaii JP</span><span class="sv">$200</span></div><div class="sg t1" style="flex:0.0865" title="Migii JLPT · $96 · CPC 656"><span class="sn">Migii JLPT</span><span class="sv">$96</span></div></div></div>
+        <div class="lane"><span class="ln">Việc làm</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="HeyJapan · $580 · CPC 1.978"><span class="sn">HeyJapan</span><span class="sv">$580</span></div></div></div>
+      </div>
+      <p class="mkt-leak"><strong>Rò rỉ asset tại thị trường này:</strong> Todaii JP $767 · HeyJapan $584 — chi tiết ở mục 07.</p>
+      <p>Thị trường lớn nhất danh mục và là điểm va chạm nặng nhất đang sống. HeyJapan gánh 86% ngân sách, trong đó <strong>$1.168 nằm ở lane luyện thi</strong> — lane của Migii JLPT, trong khi Migii JLPT gần như đã rút khỏi Hàn Quốc ($12 trong 30 ngày). Hai campaign HeyJapan mở 18–19/06 đang scale, nên chi phí sửa tăng theo thời gian.</p><p>Lane hội thoại có Todaii ($447) chạy cạnh HeyJapan ($1.932) — hợp lệ vì Todaii có hội thoại trong nội dung, nhưng copy phải nói rõ điều đó.</p>
+    </div>
+  </article>
+
+  <article class="mkt">
+    <div class="mkt-head"><span class="code">JP</span><span class="nm">Nhật Bản</span><span class="sp">30 ngày <strong>$3.001</strong> &nbsp;·&nbsp; 90 ngày $8.935 &nbsp;·&nbsp; cả kỳ $19.708</span></div>
+    <div class="mkt-body">
+      <div class="rank"><span>Mazii <b>$5.128</b> · CPC 4.012</span> <span>Todaii JP <b>$2.162</b> · CPC 2.000</span> <span>Migii JLPT <b>$1.645</b> · CPC 3.051</span></div>
+      <div class="rails">
+        <div class="lane"><span class="ln">Từ điển</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $1.132 · CPC 3.635"><span class="sn">Mazii</span><span class="sv">$1.132</span></div></div></div>
+        <div class="lane"><span class="ln">Dịch</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $712 · CPC 4.787"><span class="sn">Mazii</span><span class="sv">$712</span></div></div></div>
+        <div class="lane"><span class="ln">Tra Hán tự</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $1.047 · CPC 3.938"><span class="sn">Mazii</span><span class="sv">$1.047</span></div></div></div>
+        <div class="lane clash"><span class="ln">Luyện thi JLPT</span><div class="seg"><div class="sg t0" style="flex:0.9101" title="Migii JLPT · $1.645 · CPC 3.051"><span class="sn">Migii JLPT</span><span class="sv">$1.645</span></div><div class="sg t2" style="flex:0.0899" title="Todaii JP · $162 · CPC 2.051"><span class="sn">Todaii JP</span><span class="sv">$162</span></div></div></div>
+        <div class="lane"><span class="ln">Đọc · tin tức</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Todaii JP · $426 · CPC 2.139"><span class="sn">Todaii JP</span><span class="sv">$426</span></div></div></div>
+        <div class="lane"><span class="ln">Luyện nghe</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Todaii JP · $1.201 · CPC 1.872"><span class="sn">Todaii JP</span><span class="sv">$1.201</span></div></div></div>
+        <div class="lane"><span class="ln">Từ vựng</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="Todaii JP · $372 · CPC 2.315"><span class="sn">Todaii JP</span><span class="sv">$372</span></div></div></div>
+        <div class="lane"><span class="ln">Việc làm</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="Mazii · $2.237 · CPC 4.051"><span class="sn">Mazii</span><span class="sv">$2.237</span></div></div></div>
+      </div>
+      <p class="mkt-leak"><strong>Rò rỉ asset tại thị trường này:</strong> Migii JLPT $226 · Todaii JP $60 · Mazii $15 — chi tiết ở mục 07.</p>
+      <p>Ba app chia lane rõ: Mazii giữ từ điển, dịch và tra Hán tự; Todaii giữ đọc và nghe; Migii JLPT giữ luyện thi. Khoản lệch duy nhất ở lane chính là Todaii $162 trong lane luyện thi.</p><p>Đây cũng là nơi tập trung phần lớn rò rỉ cấp asset: Mazii $1.253 và Migii JLPT $201 (30 ngày) chạy trên quảng cáo có ít nhất một asset lệch lane — chủ yếu là cụm Hán tự không gắn khung.</p>
+    </div>
+  </article>
+
+  <article class="mkt">
+    <div class="mkt-head"><span class="code">TW</span><span class="nm">Đài Loan</span><span class="sp">30 ngày <strong>$2.062</strong> &nbsp;·&nbsp; 90 ngày $7.373 &nbsp;·&nbsp; cả kỳ $17.100</span></div>
+    <div class="mkt-body">
+      <div class="rank"><span>HeyJapan <b>$3.314</b> · CPC 2.054</span> <span>Mazii <b>$1.579</b> · CPC 2.633</span> <span>Todaii JP <b>$1.562</b> · CPC 2.814</span> <span>Migii JLPT <b>$918</b> · CPC 2.734</span></div>
+      <div class="rails">
+        <div class="lane"><span class="ln">Từ điển</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $1.371 · CPC 2.534"><span class="sn">Mazii</span><span class="sv">$1.371</span></div></div></div>
+        <div class="lane"><span class="ln">Dịch</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $57 · CPC 4.080"><span class="sn">Mazii</span><span class="sv">$57</span></div></div></div>
+        <div class="lane clash"><span class="ln">Luyện thi JLPT</span><div class="seg"><div class="sg t2" style="flex:0.4161" title="HeyJapan · $1.061 · CPC 2.727"><span class="sn">HeyJapan</span><span class="sv">$1.061</span></div><div class="sg t0" style="flex:0.3600" title="Migii JLPT · $918 · CPC 2.734"><span class="sn">Migii JLPT</span><span class="sv">$918</span></div><div class="sg t2" style="flex:0.2134" title="Todaii JP · $544 · CPC 2.746"><span class="sn">Todaii JP</span><span class="sv">$544</span></div><div class="sg t2" style="flex:0.0800" title="Mazii · $27 · CPC 4.110"><span class="sn">Mazii</span><span class="sv">$27</span></div></div></div>
+        <div class="lane"><span class="ln">Đọc · tin tức</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Todaii JP · $635 · CPC 2.786"><span class="sn">Todaii JP</span><span class="sv">$635</span></div></div></div>
+        <div class="lane"><span class="ln">Luyện nghe</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Todaii JP · $383 · CPC 2.971"><span class="sn">Todaii JP</span><span class="sv">$383</span></div></div></div>
+        <div class="lane"><span class="ln">Bảng chữ 50音</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="HeyJapan · $196 · CPC 2.184"><span class="sn">HeyJapan</span><span class="sv">$196</span></div></div></div>
+        <div class="lane"><span class="ln">Hội thoại</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="HeyJapan · $872 · CPC 2.962"><span class="sn">HeyJapan</span><span class="sv">$872</span></div></div></div>
+        <div class="lane"><span class="ln">Anime</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="HeyJapan · $151 · CPC 1.586"><span class="sn">HeyJapan</span><span class="sv">$151</span></div></div></div>
+        <div class="lane"><span class="ln">Từ vựng</span><div class="seg"><div class="sg t1" style="flex:0.7508" title="HeyJapan · $320 · CPC 2.292"><span class="sn">HeyJapan</span><span class="sv">$320</span></div><div class="sg t1" style="flex:0.2492" title="Mazii · $106 · CPC 3.262"><span class="sn">Mazii</span><span class="sv">$106</span></div></div></div>
+        <div class="lane"><span class="ln">Việc làm</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="HeyJapan · $493 · CPC 1.387"><span class="sn">HeyJapan</span><span class="sv">$493</span></div></div></div>
+        <div class="lane"><span class="ln">Du lịch · sống ở Nhật</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="HeyJapan · $221 · CPC 882"><span class="sn">HeyJapan</span><span class="sv">$221</span></div></div></div>
+      </div>
+      <p class="mkt-leak"><strong>Rò rỉ asset tại thị trường này:</strong> Todaii JP $1.069 · Mazii $153 · HeyJapan $54 — chi tiết ở mục 07.</p>
+      <p>Thị trường duy nhất có cả bốn app cùng hoạt động, và là nơi lane luyện thi đông nhất: bốn app cùng có mặt, ba trong số đó không phải chủ lane. HeyJapan $1.061 là khoản lớn nhất, thuộc campaign mới mở 20/05.</p><p>Todaii đã giảm mạnh ở lane này — từ $2.520 cả kỳ xuống $544 trong 90 ngày — nhưng vẫn còn chạy.</p>
+    </div>
+  </article>
+
+  <article class="mkt">
+    <div class="mkt-head"><span class="code">US</span><span class="nm">Mỹ</span><span class="sp">30 ngày <strong>$1.869</strong> &nbsp;·&nbsp; 90 ngày $5.755 &nbsp;·&nbsp; cả kỳ $17.458</span></div>
+    <div class="mkt-body">
+      <div class="rank"><span>HeyJapan <b>$2.616</b> · CPC 3.059</span> <span>Todaii JP <b>$1.133</b> · CPC 3.513</span> <span>Mazii <b>$1.012</b> · CPC 3.375</span> <span>Migii JLPT <b>$994</b> · CPC 4.775</span></div>
+      <div class="rails">
+        <div class="lane"><span class="ln">Từ điển</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $305 · CPC 3.480"><span class="sn">Mazii</span><span class="sv">$305</span></div></div></div>
+        <div class="lane clash"><span class="ln">Luyện thi JLPT</span><div class="seg"><div class="sg t0" style="flex:0.6396" title="Migii JLPT · $994 · CPC 4.775"><span class="sn">Migii JLPT</span><span class="sv">$994</span></div><div class="sg t2" style="flex:0.3604" title="Todaii JP · $560 · CPC 4.132"><span class="sn">Todaii JP</span><span class="sv">$560</span></div></div></div>
+        <div class="lane"><span class="ln">Đọc · tin tức</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Todaii JP · $334 · CPC 3.177"><span class="sn">Todaii JP</span><span class="sv">$334</span></div></div></div>
+        <div class="lane"><span class="ln">Người mới</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="HeyJapan · $837 · CPC 4.116"><span class="sn">HeyJapan</span><span class="sv">$837</span></div></div></div>
+        <div class="lane"><span class="ln">Bảng chữ 50音</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="HeyJapan · $62 · CPC 2.886"><span class="sn">HeyJapan</span><span class="sv">$62</span></div></div></div>
+        <div class="lane"><span class="ln">Hội thoại</span><div class="seg"><div class="sg t0" style="flex:0.6842" title="HeyJapan · $517 · CPC 2.623"><span class="sn">HeyJapan</span><span class="sv">$517</span></div><div class="sg t1" style="flex:0.3158" title="Todaii JP · $239 · CPC 2.918"><span class="sn">Todaii JP</span><span class="sv">$239</span></div></div></div>
+        <div class="lane"><span class="ln">Từ vựng</span><div class="seg"><div class="sg t1" style="flex:0.6537" title="HeyJapan · $1.200 · CPC 2.770"><span class="sn">HeyJapan</span><span class="sv">$1.200</span></div><div class="sg t1" style="flex:0.3463" title="Mazii · $636 · CPC 3.311"><span class="sn">Mazii</span><span class="sv">$636</span></div></div></div>
+        <div class="lane"><span class="ln">Việc làm</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="Mazii · $72 · CPC 3.528"><span class="sn">Mazii</span><span class="sv">$72</span></div></div></div>
+      </div>
+      <p class="mkt-leak"><strong>Rò rỉ asset tại thị trường này:</strong> Todaii JP $538 · Mazii $423 · Migii JLPT $263 — chi tiết ở mục 07.</p>
+      <p>Hai vấn đề song song. Lane luyện thi có Todaii $560 chạy cạnh Migii JLPT $994. Lane từ vựng là lane bổ trợ lớn nhất toàn danh mục — Mazii $636 và HeyJapan $1.200 cùng chạy mà copy không phân biệt phương thức.</p><p>Đây cũng là nơi có 5 asset trùng nguyên văn giữa Todaii và HeyJapan ở lane hội thoại, và là nơi Migii JLPT chạy cụm Hán tự chung chung (<code>Master Kanji Now!</code>, <code>Build Plan to Conquer Kanji</code>).</p>
+    </div>
+  </article>
+
+  <article class="mkt">
+    <div class="mkt-head"><span class="code">ID</span><span class="nm">Indonesia</span><span class="sp">30 ngày <strong>$1.162</strong> &nbsp;·&nbsp; 90 ngày $3.490 &nbsp;·&nbsp; cả kỳ $10.350</span></div>
+    <div class="mkt-body">
+      <div class="rank"><span>Mazii <b>$2.568</b> · CPC 328</span> <span>Migii JLPT <b>$922</b> · CPC 228</span></div>
+      <div class="rails">
+        <div class="lane"><span class="ln">Từ điển</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $1.346 · CPC 349"><span class="sn">Mazii</span><span class="sv">$1.346</span></div></div></div>
+        <div class="lane clash"><span class="ln">Luyện thi JLPT</span><div class="seg"><div class="sg t0" style="flex:0.8154" title="Migii JLPT · $922 · CPC 228"><span class="sn">Migii JLPT</span><span class="sv">$922</span></div><div class="sg t2" style="flex:0.1846" title="Mazii · $209 · CPC 351"><span class="sn">Mazii</span><span class="sv">$209</span></div></div></div>
+        <div class="lane"><span class="ln">Từ vựng</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="Mazii · $847 · CPC 298"><span class="sn">Mazii</span><span class="sv">$847</span></div></div></div>
+        <div class="lane"><span class="ln">Việc làm</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="Mazii · $166 · CPC 308"><span class="sn">Mazii</span><span class="sv">$166</span></div></div></div>
+      </div>
+      <p class="mkt-leak"><strong>Rò rỉ asset tại thị trường này:</strong> Mazii $650 · Migii JLPT $54 — chi tiết ở mục 07.</p>
+      <p>Đã tự gỡ gần hết ở lane chính. Mazii từng chi $1.797 ở lane luyện thi trong cả kỳ, nay còn $209 trong 90 ngày và $90 trong 30 ngày — giảm 95%. Mazii giữ từ điển và từ vựng, Migii JLPT giữ luyện thi.</p><p>Rò rỉ còn lại nằm ở cấp asset: $446 chi 30 ngày của Mazii chạy trên quảng cáo có asset lệch lane.</p>
+    </div>
+  </article>
+
+  <article class="mkt">
+    <div class="mkt-head"><span class="code">VN</span><span class="nm">Việt Nam</span><span class="sp">30 ngày <strong>$437</strong> &nbsp;·&nbsp; 90 ngày $1.375 &nbsp;·&nbsp; cả kỳ $3.534</span></div>
+    <div class="mkt-body">
+      <div class="rank"><span>Mazii <b>$761</b> · CPC 672</span> <span>Migii JLPT <b>$614</b> · CPC 646</span></div>
+      <div class="rails">
+        <div class="lane"><span class="ln">Từ điển</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $355 · CPC 700"><span class="sn">Mazii</span><span class="sv">$355</span></div></div></div>
+        <div class="lane"><span class="ln">Tra Hán tự</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Mazii · $62 · CPC 744"><span class="sn">Mazii</span><span class="sv">$62</span></div></div></div>
+        <div class="lane"><span class="ln">Luyện thi JLPT</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Migii JLPT · $614 · CPC 646"><span class="sn">Migii JLPT</span><span class="sv">$614</span></div></div></div>
+        <div class="lane"><span class="ln">Đọc · tin tức</span><div class="seg"><div class="sg t2" style="flex:1.0000" title="Mazii · $23 · CPC 702"><span class="sn">Mazii</span><span class="sv">$23</span></div></div></div>
+        <div class="lane"><span class="ln">Từ vựng</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="Mazii · $49 · CPC 678"><span class="sn">Mazii</span><span class="sv">$49</span></div></div></div>
+        <div class="lane"><span class="ln">Du lịch · sống ở Nhật</span><div class="seg"><div class="sg t1" style="flex:1.0000" title="Mazii · $273 · CPC 622"><span class="sn">Mazii</span><span class="sv">$273</span></div></div></div>
+      </div>
+      <p class="mkt-leak"><strong>Rò rỉ asset tại thị trường này:</strong> Migii JLPT $206 · Mazii $175 — chi tiết ở mục 07.</p>
+      <p>Không có va chạm ở lane chính. Mazii giữ từ điển, du lịch, tra Hán tự; Migii JLPT giữ luyện thi. Đây là thị trường có CPC thấp nhất danh mục và là mô hình phân lane nên nhân sang thị trường khác.</p>
+    </div>
+  </article>
+
+  <article class="mkt">
+    <div class="mkt-head"><span class="code">HK</span><span class="nm">Hồng Kông</span><span class="sp">30 ngày <strong>$138</strong> &nbsp;·&nbsp; 90 ngày $527 &nbsp;·&nbsp; cả kỳ $2.365</span></div>
+    <div class="mkt-body">
+      <div class="rank"><span>Todaii JP <b>$527</b> · CPC 2.242</span></div>
+      <div class="rails">
+        <div class="lane"><span class="ln">Luyện thi JLPT</span><div class="seg"><div class="sg t2" style="flex:1.0000" title="Todaii JP · $48 · CPC 2.508"><span class="sn">Todaii JP</span><span class="sv">$48</span></div></div></div>
+        <div class="lane"><span class="ln">Đọc · tin tức</span><div class="seg"><div class="sg t0" style="flex:1.0000" title="Todaii JP · $479 · CPC 2.218"><span class="sn">Todaii JP</span><span class="sv">$479</span></div></div></div>
+      </div>
+      <p class="mkt-leak"><strong>Rò rỉ asset tại thị trường này:</strong> Todaii JP $18 — chi tiết ở mục 07.</p>
+      <p>Chỉ Todaii hoạt động. Lane đọc tin ($479) đúng bản sắc; $48 ở lane luyện thi gần như đã dừng.</p>
+    </div>
+  </article>
+
+  <article class="mkt">
+    <div class="mkt-head"><span class="code">TH</span><span class="nm">Thái Lan</span><span class="sp">30 ngày <strong>$114</strong> &nbsp;·&nbsp; 90 ngày $177 &nbsp;·&nbsp; cả kỳ $901</span></div>
+    <div class="mkt-body">
+      <div class="rank"><span>Todaii JP <b>$177</b> · CPC 633</span></div>
+      <div class="rails">
+        <div class="lane"><span class="ln">Luyện thi JLPT</span><div class="seg"><div class="sg t2" style="flex:1.0000" title="Todaii JP · $177 · CPC 633"><span class="sn">Todaii JP</span><span class="sv">$177</span></div></div></div>
+      </div>
+      <p class="mkt-leak"><strong>Rò rỉ asset tại thị trường này:</strong> Todaii JP $111 — chi tiết ở mục 07.</p>
+      <p><strong>Toàn bộ ngân sách Thái Lan đang nằm ở lane luyện thi</strong> — trong khi Todaii là app đọc tin và là app duy nhất của eUp ở thị trường này. Không có va chạm nội bộ vì không app nào khác có mặt, nhưng đây là lệch bản sắc rõ nhất: ngân sách nên chuyển toàn bộ về lane đọc-nghe của chính Todaii.</p>
+    </div>
+  </article>
+</section><section id="s7">
+  <div class="sh"><span class="num">07</span><h2>Danh mục rò rỉ asset</h2></div>
+  <p class="lead">67 chuỗi text riêng biệt đang mang tín hiệu ngoài bản sắc mà không kèm khung của app — <strong>$5.368 cả kỳ, $747 trong 30 ngày</strong>. Dưới đây là toàn bộ danh sách theo app và thị trường, kèm cách sửa từng chuỗi.</p>
+  <div class="call">
+    <span class="ct">Quy tắc sửa</span>
+    <p><strong>Gắn khung</strong> khi app thật sự có tính năng ở nhu cầu đó — chỉ cần thêm khung bản sắc vào chuỗi là tín hiệu về đúng tệp. <strong>Bỏ</strong> khi nhu cầu thuộc hạng mục sản phẩm khác — không có cách diễn đạt nào cứu được.</p>
+  </div>
+
+  <h3>Todaii Japanese — $2.564 (8,6% ngân sách) · $208 trong 30 ngày · 35 chuỗi</h3>
+  <div class="stats">
+    <div class="stat"><span class="lb">TW</span><span class="vl">$1.069</span></div>
+    <div class="stat"><span class="lb">KR</span><span class="vl">$767</span></div>
+    <div class="stat"><span class="lb">US</span><span class="vl">$538</span></div>
+    <div class="stat"><span class="lb">TH</span><span class="vl">$111</span></div>
+    <div class="stat"><span class="lb">JP</span><span class="vl">$60</span></div>
+    <div class="stat"><span class="lb">HK</span><span class="vl">$18</span></div>
+  </div>
+  <p>Phân theo nhu cầu bị lấn: <strong>Luyện thi</strong> $1.574 · <strong>Hán tự</strong> $365 · <strong>Người mới</strong> $270 · <strong>Bảng chữ 50音</strong> $242 · <strong>Từ điển</strong> $113.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>TT</th><th>Chuỗi text đang chạy</th><th>Lấn lane</th><th class="n">Cả kỳ</th><th class="n">30 ngày</th><th>Cách sửa</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">KR</td><td><code>JLPT N5–N1 완벽 대비</code></td><td>Luyện thi</td><td class="n">$456</td><td class="n">$19</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>JLPT集中試験対策</code></td><td>Luyện thi</td><td class="n">$184</td><td class="n">$12</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>JLPT試験準備</code></td><td>Luyện thi</td><td class="n">$134</td><td class="n">$10</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>用模擬考通過 JLPT</code></td><td>Luyện thi</td><td class="n">$134</td><td class="n">$10</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>日語平假名、片假名N5-N1</code></td><td>Bảng chữ 50音</td><td class="n">$134</td><td class="n">$10</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">TW</td><td><code>JLPT模擬試験 N1 N2 N3 N4 N5</code></td><td>Luyện thi</td><td class="n">$134</td><td class="n">$10</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">US</td><td><code>Master Kanji the fun way</code></td><td>Hán tự</td><td class="n">$124</td><td class="n">$7</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">US</td><td><code>Improve Japanese Kanji N5-N1</code></td><td>Hán tự</td><td class="n">$124</td><td class="n">$7</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">TW</td><td><code>一鍵查字典，邊讀邊記日文單字</code></td><td>Từ điển</td><td class="n">$113</td><td class="n">$18</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">KR</td><td><code>한자, 히라가나, 가타카나</code></td><td>Bảng chữ 50音</td><td class="n">$108</td><td class="n">$2</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">US</td><td><code>Learn Japanese from scratch</code></td><td>Người mới</td><td class="n">$91</td><td class="n">$9</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">KR</td><td><code>기초 일본어 회화 시작</code></td><td>Người mới</td><td class="n">$82</td><td class="n">$13</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">KR</td><td><code>기초부터 일본어 회화 시작</code></td><td>Người mới</td><td class="n">$82</td><td class="n">$13</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">TW</td><td><code>JLPT模試＆復習に最適</code></td><td>Luyện thi</td><td class="n">$50</td><td class="n">$3</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>JLPT完全網羅, 一発合格へ</code></td><td>Luyện thi</td><td class="n">$50</td><td class="n">$3</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>忙しくても大丈夫, 家でJLPT合格に向けて効率よく学ぼう</code></td><td>Luyện thi</td><td class="n">$50</td><td class="n">$3</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">KR</td><td><code>단어·문법·JLPT 모의고사로 시험 대비를 한 번에 끝내세요</code></td><td>Luyện thi</td><td class="n">$39</td><td class="n">$3</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TH</td><td><code>Japanese Kanji N5-N1</code></td><td>Hán tự</td><td class="n">$34</td><td class="n">$1</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">TH</td><td><code>Master grammar, vocabulary, and Kanji step by step</code></td><td>Hán tự</td><td class="n">$34</td><td class="n">$1</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">TH</td><td><code>Understand Kanji in real context, not just memorize shapes</code></td><td>Hán tự</td><td class="n">$34</td><td class="n">$1</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">US</td><td><code>Pass JLPT Faster Today</code></td><td>Luyện thi</td><td class="n">$33</td><td class="n">$6</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">US</td><td><code>JLPT prep: 100+ mock tests</code></td><td>Luyện thi</td><td class="n">$33</td><td class="n">$6</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">US</td><td><code>1000+ N5–N1 lessons, mock tests, and AI support to boost your JLPT score.</code></td><td>Luyện thi</td><td class="n">$33</td><td class="n">$6</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">US</td><td><code>Practice JLPT exam 2026</code></td><td>Luyện thi</td><td class="n">$33</td><td class="n">$6</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">US</td><td><code>100+ JLPT mock tests with detailed explanation</code></td><td>Luyện thi</td><td class="n">$33</td><td class="n">$6</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">US</td><td><code>100+ mock tests, 1000+ lessons, and AI feedback — all in one JLPT app.</code></td><td>Luyện thi</td><td class="n">$33</td><td class="n">$6</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">JP</td><td><code>100 đề thi JLPT N1-N5</code></td><td>Luyện thi</td><td class="n">$30</td><td class="n">$2</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>Prepare for the JLPT Exam</code></td><td>Luyện thi</td><td class="n">$22</td><td class="n">$1</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>JLPT Mock Test practice</code></td><td>Luyện thi</td><td class="n">$22</td><td class="n">$1</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>All Levels mock test, N5 to N1</code></td><td>Luyện thi</td><td class="n">$22</td><td class="n">$1</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>Take mock tests that mirror real JLPT exam formats.</code></td><td>Luyện thi</td><td class="n">$22</td><td class="n">$1</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">HK</td><td><code>All levels mock test, N5 to N1</code></td><td>Luyện thi</td><td class="n">$18</td><td class="n">$1</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">JP</td><td><code>Conquer Kanji &amp; Grammar</code></td><td>Hán tự</td><td class="n">$15</td><td class="n">$3</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">JP</td><td><code>From beginner to advanced, learn Japanese through stories, examples, and culture</code></td><td>Người mới</td><td class="n">$15</td><td class="n">$3</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">TH</td><td><code>JLPT Mock Test Practice</code></td><td>Luyện thi</td><td class="n">$9</td><td class="n">$5</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr class="tot"><td>—</td><td>35 dòng</td><td>—</td><td class="n">$2.564</td><td class="n">$208</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Mazii — $1.416 (5,3% ngân sách) · $121 trong 30 ngày · 16 chuỗi</h3>
+  <div class="stats">
+    <div class="stat"><span class="lb">ID</span><span class="vl">$650</span></div>
+    <div class="stat"><span class="lb">US</span><span class="vl">$423</span></div>
+    <div class="stat"><span class="lb">VN</span><span class="vl">$175</span></div>
+    <div class="stat"><span class="lb">TW</span><span class="vl">$153</span></div>
+    <div class="stat"><span class="lb">JP</span><span class="vl">$15</span></div>
+  </div>
+  <p>Phân theo nhu cầu bị lấn: <strong>Luyện thi</strong> $782 · <strong>Bảng chữ 50音</strong> $423 · <strong>Người mới</strong> $107 · <strong>Hội thoại</strong> $82 · <strong>Đọc · tin tức</strong> $20 · <strong>Anime</strong> $3.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>TT</th><th>Chuỗi text đang chạy</th><th>Lấn lane</th><th class="n">Cả kỳ</th><th class="n">30 ngày</th><th>Cách sửa</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td class="mono">US</td><td><code>Learn Kanji Hiragana, Katakana, Kanji easily with Custom Flashcard</code></td><td>Bảng chữ 50音</td><td class="n">$423</td><td class="n">$20</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr class="hi"><td class="mono">ID</td><td><code>Lulus JLPT, tidak perlu khawatir tentang kosakata</code></td><td>Luyện thi</td><td class="n">$290</td><td class="n">$29</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">ID</td><td><code>Lulus JLPT, Raih Mimpimu!</code></td><td>Luyện thi</td><td class="n">$180</td><td class="n">$9</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">ID</td><td><code>Lulus JLPT dengan ribuan kosakata</code></td><td>Luyện thi</td><td class="n">$180</td><td class="n">$9</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>N5到N1的JLPT試題</code></td><td>Luyện thi</td><td class="n">$131</td><td class="n">$16</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">VN</td><td><code>Học tiếng Nhật cho người mới</code></td><td>Người mới</td><td class="n">$74</td><td class="n">$9</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">VN</td><td><code>Tự tin nói tiếng Nhật giao tiếp</code></td><td>Hội thoại</td><td class="n">$74</td><td class="n">$9</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">VN</td><td><code>Học Kanji cho người mới</code></td><td>Người mới</td><td class="n">$19</td><td class="n">$2</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">JP</td><td><code>Cách đọc, nghĩa Hán tự</code></td><td>Đọc · tin tức</td><td class="n">$15</td><td class="n">$7</td><td>Gắn khung tra cứu — đọc <em>để tra</em>, không phải đọc để học</td></tr>
+      <tr><td class="mono">TW</td><td><code>學習從入門到高級的專業詞彙。</code></td><td>Người mới</td><td class="n">$14</td><td class="n">$3</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">VN</td><td><code>Học tiếng Nhật giao tiếp chuyên ngành</code></td><td>Hội thoại</td><td class="n">$6</td><td class="n">$2</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr><td class="mono">TW</td><td><code>線上備考 JLPT，透過新聞文章自然累積 N5–N1 單字量</code></td><td>Luyện thi · Đọc · tin tức</td><td class="n">$3</td><td class="n">$2</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">VN</td><td><code>Gặp từ lạ khi đọc truyện hay xem tin? Chụp một cái là có nghĩa và cách đọc.</code></td><td>Đọc · tin tức</td><td class="n">$2</td><td class="n">$1</td><td>Gắn khung tra cứu — đọc <em>để tra</em>, không phải đọc để học</td></tr>
+      <tr><td class="mono">TW</td><td><code>追劇看漫畫，隨手查日語</code></td><td>Anime</td><td class="n">$2</td><td class="n">$1</td><td>Gắn khung tra cứu — tra từ khi xem manga/anime</td></tr>
+      <tr><td class="mono">TW</td><td><code>追劇、看漫畫、讀新聞卡在生字，馬上查就能繼續看下去</code></td><td>Anime · Đọc · tin tức</td><td class="n">$2</td><td class="n">$1</td><td>Gắn khung tra cứu — tra từ khi xem manga/anime</td></tr>
+      <tr><td class="mono">TW</td><td><code>在日本迷路也不怕，查路標與問路對話，一支手機搞定</code></td><td>Hội thoại</td><td class="n">$2</td><td class="n">$1</td><td>Bỏ — ngoài hạng mục sản phẩm</td></tr>
+      <tr class="tot"><td>—</td><td>16 dòng</td><td>—</td><td class="n">$1.416</td><td class="n">$121</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>HeyJapan — $638 (3,8% ngân sách) · $301 trong 30 ngày · 6 chuỗi</h3>
+  <div class="stats">
+    <div class="stat"><span class="lb">KR</span><span class="vl">$584</span></div>
+    <div class="stat"><span class="lb">TW</span><span class="vl">$54</span></div>
+  </div>
+  <p>Phân theo nhu cầu bị lấn: <strong>Luyện thi</strong> $638.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>TT</th><th>Chuỗi text đang chạy</th><th>Lấn lane</th><th class="n">Cả kỳ</th><th class="n">30 ngày</th><th>Cách sửa</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td class="mono">KR</td><td><code>JLPT 학습 및 시험 준비</code></td><td>Luyện thi</td><td class="n">$117</td><td class="n">$58</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr class="hi"><td class="mono">KR</td><td><code>입문자를 위한 JLPT 공부</code></td><td>Luyện thi</td><td class="n">$117</td><td class="n">$58</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr class="hi"><td class="mono">KR</td><td><code>효과적으로 JLPT 공부해요</code></td><td>Luyện thi</td><td class="n">$117</td><td class="n">$58</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr class="hi"><td class="mono">KR</td><td><code>체계적인 학습 플랜으로 일본어 공부와 시험 준비</code></td><td>Luyện thi</td><td class="n">$117</td><td class="n">$58</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr class="hi"><td class="mono">KR</td><td><code>JLPT 학습과 시험 준비 시간을 절약하세요</code></td><td>Luyện thi</td><td class="n">$117</td><td class="n">$58</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr><td class="mono">TW</td><td><code>透過詳細模擬測驗提升 JLPT 分數</code></td><td>Luyện thi</td><td class="n">$54</td><td class="n">$11</td><td>Bỏ cụm luyện thi — giữ được nhãn cấp độ N5–N1</td></tr>
+      <tr class="tot"><td>—</td><td>6 dòng</td><td>—</td><td class="n">$638</td><td class="n">$301</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Migii JLPT — $749 (5,2% ngân sách) · $117 trong 30 ngày · 10 chuỗi</h3>
+  <div class="stats">
+    <div class="stat"><span class="lb">US</span><span class="vl">$263</span></div>
+    <div class="stat"><span class="lb">JP</span><span class="vl">$226</span></div>
+    <div class="stat"><span class="lb">VN</span><span class="vl">$206</span></div>
+    <div class="stat"><span class="lb">ID</span><span class="vl">$54</span></div>
+  </div>
+  <p>Phân theo nhu cầu bị lấn: <strong>Hán tự</strong> $749.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>TT</th><th>Chuỗi text đang chạy</th><th>Lấn lane</th><th class="n">Cả kỳ</th><th class="n">30 ngày</th><th>Cách sửa</th></tr></thead>
+    <tbody>
+      <tr class="hi"><td class="mono">JP</td><td><code>Learn Kanji Faster Now</code></td><td>Hán tự</td><td class="n">$226</td><td class="n">$25</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">US</td><td><code>Memory Kanji Faster with Migii</code></td><td>Hán tự</td><td class="n">$66</td><td class="n">$13</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">US</td><td><code>Build Plan to Conquer Kanji</code></td><td>Hán tự</td><td class="n">$66</td><td class="n">$13</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">US</td><td><code>Master Kanji Now!</code></td><td>Hán tự</td><td class="n">$66</td><td class="n">$13</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">US</td><td><code>Memorize kanji stroke order easily</code></td><td>Hán tự</td><td class="n">$66</td><td class="n">$13</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">ID</td><td><code>Latihan intensif 4 bagian, kosakata, kanji, grammar</code></td><td>Hán tự</td><td class="n">$54</td><td class="n">$13</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">VN</td><td><code>Kanji phân chia từng cấp độ</code></td><td>Hán tự</td><td class="n">$52</td><td class="n">$7</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">VN</td><td><code>Học Kanji thú vị, dễ nhớ.</code></td><td>Hán tự</td><td class="n">$52</td><td class="n">$7</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">VN</td><td><code>Học nhanh nhớ lâu Kanji qua bài luyện nhớ đa giác quan</code></td><td>Hán tự</td><td class="n">$52</td><td class="n">$7</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr><td class="mono">VN</td><td><code>Đa dạng bài luyện ghi nhớ Kanji</code></td><td>Hán tự</td><td class="n">$52</td><td class="n">$7</td><td>Gắn khung thi — thêm JLPT/N5–N1 vào chuỗi</td></tr>
+      <tr class="tot"><td>—</td><td>10 dòng</td><td>—</td><td class="n">$749</td><td class="n">$117</td><td>—</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section><section id="s8">
+  <div class="sh"><span class="num">08</span><h2>Kế hoạch hành động</h2></div>
+  <p>Sáu cụm, xếp theo mức độ đang sống. Không cụm nào giảm bid, giảm target CPI, hay giảm tổng chi của bất kỳ thị trường nào — chỉ đổi app nào mang tín hiệu nào.</p>
+
+  <div class="scroll">
+  <table>
+    <caption>Tổng quan sáu cụm</caption>
+    <thead><tr><th>Cụm</th><th>Việc</th><th class="n">Chi liên quan · 30 ngày</th><th>Phụ thuộc</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">A</td><td>Gỡ cụm luyện thi khỏi ba app không phải chủ lane</td><td class="n">$1.328</td><td>Không — làm ngay</td></tr>
+      <tr><td class="mono">B</td><td>Chốt điểm đến của ngân sách thu về</td><td class="n">$1.214</td><td>Cần quyết định về Migii JLPT</td></tr>
+      <tr><td class="mono">C</td><td>Dọn 67 chuỗi asset lệch lane</td><td class="n">$747</td><td>Không — làm ngay</td></tr>
+      <tr><td class="mono">D</td><td>Xoá asset trùng nguyên văn Todaii × HeyJapan</td><td class="n">—</td><td>Không</td></tr>
+      <tr><td class="mono">E</td><td>Phân biệt copy ở lane bổ trợ</td><td class="n">—</td><td>Sau A và C</td></tr>
+      <tr><td class="mono">F</td><td>Sửa cấu hình conversion</td><td class="n">—</td><td>Song song, chặn rà soát sau</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <article class="act">
+    <div class="act-h"><span class="rk">A</span><h3>Gỡ cụm luyện thi khỏi ba app không phải chủ lane</h3>
+      <span class="amt">chi 30 ngày<b>$1.328</b></span></div>
+    <div class="act-b">
+      <p>Chỉ tác động vào <strong>cụm từ luyện thi</strong>. Nhãn cấp độ N5–N1 gắn với thế mạnh riêng của từng app giữ nguyên. Cụm này thực hiện được ngay, không phụ thuộc cụm B.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th class="n">#</th><th>Thị trường</th><th>App</th><th class="n">30 ngày</th><th class="n">Nhịp/năm</th><th>Vì sao ưu tiên vậy</th></tr></thead>
+        <tbody>
+          <tr class="hi"><td class="n">1</td><td>KR · Hàn Quốc</td><td class="app-cell">HeyJapan</td><td class="n">$580</td><td class="n">$7.053</td><td>Khoản lớn nhất đang sống; campaign mở 18–19/06 đang scale</td></tr>
+          <tr class="hi"><td class="n">2</td><td>TW · Đài Loan</td><td class="app-cell">HeyJapan</td><td class="n">$291</td><td class="n">$3.536</td><td>Campaign mở 20/05, đang chạy mạnh</td></tr>
+          <tr><td class="n">3</td><td>TW · Đài Loan</td><td class="app-cell">Todaii Japanese</td><td class="n">$161</td><td class="n">$1.960</td><td>Đã giảm từ $2.520 cả kỳ nhưng còn sống</td></tr>
+          <tr><td class="n">4</td><td>US · Mỹ</td><td class="app-cell">Todaii Japanese</td><td class="n">$127</td><td class="n">$1.551</td><td>Gộp cùng đợt xử lý cụm D tại Mỹ</td></tr>
+          <tr><td class="n">5</td><td>TH · Thái Lan</td><td class="app-cell">Todaii Japanese</td><td class="n">$114</td><td class="n">$1.386</td><td>100% ngân sách Thái Lan đang nằm ở lane này</td></tr>
+          <tr><td class="n">6</td><td>JP · Nhật Bản</td><td class="app-cell">Todaii Japanese</td><td class="n">$55</td><td class="n">$673</td><td>Nhỏ, gộp vào đợt sửa copy chung</td></tr>
+          <tr class="tot"><td class="n">—</td><td colspan="2">Sáu khoản cần xử lý</td><td class="n">$1.328</td><td class="n">$16.159</td><td>89% chi lệch lane đang sống</td></tr>
+          <tr><td class="n">—</td><td colspan="2">ID, HK, VN, KR/Todaii, TW/Mazii — <em>không cần hành động riêng</em></td><td class="n">$163</td><td class="n">$1.994</td><td>Đã tự giảm 88–95%; chỉ đưa vào quy ước copy cụm E</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <span class="who">Cụm từ cần gỡ</span>
+      <div class="strings">
+        <code>JLPT模擬考題庫</code><code>題庫</code><code>模擬試験</code><code>JLPT完全網羅</code><code>一発合格</code><code>集中試験対策</code><code>100+ JLPT mock tests</code><code>Practice JLPT exam 2026</code><code>Pass JLPT Faster Today</code><code>시험 준비</code><code>JLPT 공부</code><code>완벽 대비</code><code>Lulus JLPT</code><code>Persiapan Ujian</code>
+      </div>
+      <span class="who">Nhãn cấp độ được giữ nguyên</span>
+      <div class="strings keep">
+        <code>Practice reading from N1-N5</code><code>N5–N1 單字，一查就懂</code><code>日本語N5～N1</code><code>Learn Japanese from N5 to N1</code>
+      </div>
+      <p><strong>Thái Lan xử lý khác năm khoản kia:</strong> Migii JLPT không có mặt ở thị trường này, nên toàn bộ $114 chuyển về lane đọc–nghe của chính Todaii.</p>
+    </div>
+  </article>
+
+  <article class="act">
+    <div class="act-h"><span class="rk">B</span><h3>Chốt điểm đến của ngân sách thu về</h3>
+      <span class="amt">phụ thuộc quyết định<b>$1.214</b></span></div>
+    <div class="act-b">
+      <p>Ngân sách thu từ cụm A đi đâu phụ thuộc hai điều: Migii JLPT có giữ lane luyện thi không, và ở thị trường đó chuyển sang Migii JLPT có rẻ hơn không. Mục 4.4 cho thấy câu trả lời thứ hai khác nhau theo thị trường.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Thị trường</th><th class="n">Tiền thu từ cụm A</th><th>Điểm đến đề xuất</th><th>Lý do</th></tr></thead>
+        <tbody>
+          <tr><td>ID · Indonesia</td><td class="n">$90</td><td><strong>Chuyển sang Migii JLPT</strong>, chia hai nhịp trong 6–8 tuần</td><td>Chủ lane rẻ hơn 1,35× trên mẫu đủ tin</td></tr>
+          <tr class="hi"><td>KR · Hàn Quốc</td><td class="n">$609</td><td><strong>Test trước:</strong> ramp Migii JLPT $500 → $1.000 → $1.559/tháng qua 3 nhịp, kiểm CPC và retention mỗi bước</td><td>Chênh CPC 4,55× rất hấp dẫn nhưng mẫu chỉ $82 — chưa đủ để tin</td></tr>
+          <tr><td>TW · Đài Loan</td><td class="n">$452</td><td>Về lane sở hữu của chính app đang chi</td><td>CPC ngang nhau — chuyển không tiết kiệm được gì</td></tr>
+          <tr><td>US · Mỹ</td><td class="n">$127</td><td>Về lane sở hữu của chính app đang chi</td><td>Chủ lane <em>đắt hơn</em> 1,25×</td></tr>
+          <tr><td>JP · Nhật Bản</td><td class="n">$55</td><td>Về lane sở hữu của chính app đang chi</td><td>Chủ lane <em>đắt hơn</em> 1,43×</td></tr>
+          <tr><td>TH · Thái Lan</td><td class="n">$114</td><td>Về lane đọc–nghe của chính Todaii</td><td>Migii JLPT không có mặt</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Điều kiện chặn:</strong> nếu Migii JLPT đang chủ động rút khỏi UAC, bỏ luôn hai dòng ID và KR — mỗi app tự đưa ngân sách về lane sở hữu của mình. Việc gỡ cụm luyện thi ở cụm A vẫn phải làm trong mọi kịch bản.</p>
+    </div>
+  </article>
+
+  <article class="act">
+    <div class="act-h"><span class="rk">C</span><h3>Dọn 67 chuỗi asset lệch lane</h3>
+      <span class="amt">chi 30 ngày<b>$747</b></span></div>
+    <div class="act-b">
+      <p>Khác cụm A: đây là các chuỗi lẻ nằm rải trong những quảng cáo vốn chạy đúng lane. Không đụng ngân sách — chỉ sửa hoặc gỡ text. Danh sách đầy đủ kèm cách sửa từng chuỗi ở <a href="#s7">mục 07</a>.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>App</th><th class="n">Cả kỳ</th><th class="n">30 ngày</th><th class="n">Số chuỗi</th><th>Trọng tâm xử lý</th></tr></thead>
+        <tbody>
+          <tr class="hi"><td class="app-cell">HeyJapan</td><td class="n">$638</td><td class="n">$301</td><td class="n">6</td><td>Sáu chuỗi tiếng Hàn về luyện thi — trùng đúng vấn đề cụm A, sửa cùng lúc</td></tr>
+          <tr><td class="app-cell">Todaii Japanese</td><td class="n">$2.564</td><td class="n">$208</td><td class="n">35</td><td>Nhiều chuỗi nhất; ngoài luyện thi còn Hán tự, người mới, 50音, từ điển</td></tr>
+          <tr class="hi"><td class="app-cell">Migii JLPT</td><td class="n">$749</td><td class="n">$117</td><td class="n">10</td><td>Toàn bộ là Hán tự — chỉ cần <strong>gắn khung</strong>, không phải bỏ</td></tr>
+          <tr><td class="app-cell">Mazii</td><td class="n">$1.416</td><td class="n">$121</td><td class="n">16</td><td>Bỏ cụm <code>Lulus JLPT</code> và 50音; gắn khung tra cứu cho nhóm đọc/manga</td></tr>
+          <tr class="tot"><td>Tổng</td><td class="n">$5.368</td><td class="n">$747</td><td class="n">67</td><td>—</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Vì sao đáng làm dù số tiền nhỏ:</strong> một quảng cáo UAC chỉ cần một asset lệch là toàn bộ quảng cáo bị kéo sai tệp. Dọn 67 chuỗi text tác động lên toàn bộ các quảng cáo chứa chúng, mà không đụng đến bid hay ngân sách.</p>
+    </div>
+  </article>
+
+  <article class="act">
+    <div class="act-h"><span class="rk">D</span><h3>Xoá asset trùng nguyên văn giữa Todaii và HeyJapan tại Mỹ</h3>
+      <span class="amt">chi liên quan<b>$1.417</b></span></div>
+    <div class="act-b">
+      <p>Năm chuỗi giống nhau đến từng ký tự đang chạy đồng thời cho hai app ở cùng thị trường, cộng ba cặp gần trùng chỉ đổi một danh từ. Đây là dấu hiệu dùng lại template copy giữa hai team. Với UAC, hai app nạp cùng chuỗi tín hiệu thì Google suy ra cùng một tệp nhu cầu.</p>
+      <span class="who">Trùng 100% — chạy cho cả hai app</span>
+      <div class="strings">
+        <code>Experience lively, memorable Japanese conversation</code><code>Japanese conversation by topic</code><code>Practice Japanese conversation</code><code>Practice short dialogues by topic</code><code>Standard Japanese conversation</code>
+      </div>
+      <span class="who">Gần trùng — chỉ đổi một danh từ</span>
+      <div class="dupwrap"><div class="dup">
+        <div class="hd">Todaii Japanese</div><div class="hd">HeyJapan</div>
+        <div>Chat with <b>Tomo</b> in Japanese</div><div>Chat with <b>Shibi</b> in Japanese</div>
+        <div>Chat with <b>Tomo</b> to practice more natural speaking</div><div>Chat with <b>Shibi</b> to practice more natural speaking</div>
+        <div>Combine <b>reading</b>, dialogues, and chat to learn speaking</div><div>Combine <b>anime</b>, dialogues, and chat to learn speaking</div>
+      </div></div>
+      <p>Chi các quảng cáo chứa ít nhất một trong năm asset trùng: <strong>$1.417</strong> (HeyJapan $1.140 · Todaii $277), 415.427 lượt hiển thị. Cả hai lane vẫn đang chạy trong 90 ngày.</p>
+      <p><strong>Cách gỡ:</strong> hội thoại là lane sở hữu của HeyJapan và lane bổ trợ của Todaii — HeyJapan giữ nguyên; Todaii viết lại để gắn với nội dung đọc và video, ví dụ <code>Practice conversation from the articles you just read</code>. Tương tự, chuỗi <code>JLPT N5-N1</code> trần đang được cả Migii JLPT và Todaii dùng nguyên văn ở Đài Loan và Mỹ — để cho Migii JLPT.</p>
+    </div>
+  </article>
+
+  <article class="act">
+    <div class="act-h"><span class="rk">E</span><h3>Phân biệt copy ở lane bổ trợ</h3>
+      <span class="amt">chi liên quan<b>$21.440</b></span></div>
+    <div class="act-b">
+      <p>Lane bổ trợ chồng lấn nhưng <strong>hợp lệ</strong> — cả bốn app đều phục vụ thật, chỉ khác phương thức. Chuyển ngân sách ở đây sẽ là sai. Việc cần làm là bắt mỗi app nói rõ phương thức của mình.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Lane</th><th class="n">Chi cả kỳ</th><th>Mazii nói</th><th>Migii JLPT nói</th><th>Todaii nói</th><th>HeyJapan nói</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Từ vựng</strong></td><td class="n">$14.632</td><td>tra được, có ví dụ, sổ tay từ</td><td>từ vựng theo đề thi N5–N1</td><td>từ vựng gặp trong bài đọc</td><td>từ vựng theo chủ đề, có hình ảnh</td></tr>
+          <tr><td><strong>Việc làm · du lịch</strong></td><td class="n">$4.731</td><td>tra tại chỗ: menu, biển báo, giấy tờ</td><td><em>rút</em></td><td><em>rút</em></td><td>khoá phỏng vấn, hội thoại du lịch</td></tr>
+          <tr><td><strong>Tra Hán tự</strong></td><td class="n">$2.077</td><td>tra Hán tự, bộ thủ, cách đọc</td><td>kanji theo cấp độ thi</td><td><em>rút</em></td><td><em>rút</em></td></tr>
+          <tr><td><strong>Ngữ pháp · tự học</strong></td><td class="n">—</td><td>tra mẫu ngữ pháp</td><td>ngữ pháp theo phần thi</td><td>ngữ pháp trong ngữ cảnh bài đọc</td><td>ngữ pháp trong bài học</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Quy tắc chung: cấm dùng cụm trần</strong> kiểu <code>học từ vựng tiếng Nhật</code> hay <code>Learn Japanese vocabulary easily</code>. Không có phương thức đi kèm thì bốn app phát ra cùng một tín hiệu.</p>
+      <p>Ưu tiên trong cụm này là <strong>lane từ vựng tại Mỹ</strong> — lane bổ trợ lớn nhất danh mục ($7.074 cả kỳ) với cả Mazii và HeyJapan đang chạy mạnh.</p>
+    </div>
+  </article>
+
+  <article class="act">
+    <div class="act-h"><span class="rk">F</span><h3>Sửa cấu hình conversion</h3>
+      <span class="amt">chặn mọi rà soát sau<b>—</b></span></div>
+    <div class="act-b">
+      <p>Suy ngược số click theo hai đường độc lập — từ CTR × lượt hiển thị, và từ lượt chuyển đổi ÷ tỷ lệ chuyển đổi — cho kết quả lệch nhau, và mức lệch khác nhau rất xa theo từng app.</p>
+      <div class="scroll">
+      <table>
+        <thead><tr><th>Thị trường / App</th><th class="n">Click suy từ CTR</th><th class="n">Click suy từ CVR</th><th class="n">Tỷ lệ lệch</th></tr></thead>
+        <tbody>
+          <tr class="hi"><td>TW / HeyJapan</td><td class="n">42.946</td><td class="n">554.892</td><td class="n">12,92×</td></tr>
+          <tr class="hi"><td>KR / HeyJapan</td><td class="n">65.499</td><td class="n">579.632</td><td class="n">8,85×</td></tr>
+          <tr class="hi"><td>US / HeyJapan</td><td class="n">54.193</td><td class="n">397.919</td><td class="n">7,34×</td></tr>
+          <tr><td>TW / Mazii</td><td class="n">46.727</td><td class="n">248.735</td><td class="n">5,32×</td></tr>
+          <tr><td>KR / Todaii Japanese</td><td class="n">78.136</td><td class="n">326.649</td><td class="n">4,18×</td></tr>
+          <tr><td>ID / Migii JLPT</td><td class="n">150.293</td><td class="n">607.352</td><td class="n">4,04×</td></tr>
+          <tr><td>US / Mazii</td><td class="n">31.047</td><td class="n">35.151</td><td class="n">1,13×</td></tr>
+          <tr><td>VN / Migii JLPT</td><td class="n">62.564</td><td class="n">65.494</td><td class="n">1,05×</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Bốn app đang đếm tập conversion action khác nhau. Hệ quả: <strong>CPI không so sánh được giữa các app</strong>, chỉ so được trong nội bộ một app theo thời gian.</p>
+      <p><strong>Cách sửa:</strong> thống nhất một conversion action chính là <code>first_open</code> hoặc install cho cột báo cáo chính, đưa in-app event sang cột phụ. Làm song song với cụm A.</p>
+    </div>
+  </article>
+</section>
+
+<section id="s9">
+  <div class="sh"><span class="num">09</span><h2>Dữ liệu cần bổ sung</h2></div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Cần có</th><th>Để làm gì</th><th>Chặn phần nào</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Export UAC không lọc trạng thái</strong> (gồm cả quảng cáo đã tắt/xoá)</td><td>Đo đúng lịch sử thay vì chỉ quảng cáo còn sống</td><td>Mọi con số 14 tháng trong báo cáo</td></tr>
+      <tr><td><strong>Xác nhận định hướng UA của Migii JLPT</strong></td><td>Biết app đang thu hẹp là chủ ý hay trôi dạt</td><td>Cụm hành động B</td></tr>
+      <tr><td><strong>Asset-level performance report của UAC</strong></td><td>Xác nhận asset nào thật sự kéo hiển thị, thay vì suy từ cấp quảng cáo</td><td>Độ chính xác của mục 07</td></tr>
+      <tr><td><strong>Audience overlap</strong> từ Firebase hoặc AppsFlyer</td><td>Đo chồng lấn ở phía người dùng, không chỉ phía tín hiệu quảng cáo</td><td>Ước lượng thiệt hại thật của việc trả nhiều lần cho một tệp</td></tr>
+      <tr><td><strong>Dữ liệu ASA, Meta, TikTok</strong></td><td>UAC chỉ là một kênh; ASA có đấu từ khoá thật với cơ chế khác hẳn</td><td>Bức tranh cannibalization toàn kênh</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+  <p>Nguồn: Google Ads UAC, export cấp Quảng cáo × Ngày, 01/07/2025 – 21/08/2026. 39.519 dòng, 24 campaign, 947 asset text riêng biệt, 8 thị trường.</p>
+  <p>Mã app trong tên campaign: MJ = Migii JLPT · MA = Mazii · TJ = Todaii Japanese · HJ = HeyJapan. Đã loại khỏi phạm vi: HA (Hanzii), TG (Todaii German), MH (Migii HSK), MTK (Migii TOPIK), HC (HeyChina), HK (HeyKorea).</p>
+</footer>
+</main>
+</div>

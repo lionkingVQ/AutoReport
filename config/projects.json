@@ -1,0 +1,852 @@
+{
+ "_doc": "Registry DỰ ÁN — nguồn sự thật duy nhất cho mã dự án + định danh app + phân loại danh mục. Thay thế config/powerbi_projects.json (chỉ có 3 mã) và gỡ app id / package / dev id ra khỏi ~14 script. Dùng qua scripts/registry.py hoặc scripts/lib/registry.mjs.",
+ "_warning": "File này PHẢI được commit. Nhiều script (asc_pull, asc_cpp_screenshots, asc_inapp_event, sensortower_pull...) KHÔNG đọc .mcp.json — nếu registry thiếu app id và cũng không có tầng mặc định thì chúng chết trên bản clone sạch (vi phạm ƯU TIÊN SỐ 1 zero-setup).",
+ "_related": [
+  "config/markets.json",
+  "config/taxonomy.json",
+  "config/credentials-registry.md",
+  "config/agnostic_tokens.json"
+ ],
+ "_lookup_order": "biến môi trường → registry này → BÁO LỖI RÕ RÀNG. KHÔNG có tầng thứ tư là giá trị mặc định của sản phẩm hiện tại.",
+ "_doc_taxonomy": "Mỗi dự án BẮT BUỘC khai `taxonomy` với đủ các chiều required trong config/taxonomy.json (hiện: language + line). Đây là trục để cắt báo cáo danh mục (Portfolio). Thiếu một chiều required → scripts/registry.py BÁO LỖI, không đoán.",
+ "_doc_tokens": "`brand_tokens` + `domain_anchors` là khai báo cho CỔNG agnostic (scripts/lib/agnostic_tokens.py sinh pattern từ đây). brand_tokens = tên thương hiệu viết thường, dạng từ đơn để khớp \\b...\\b. domain_anchors = neo lĩnh vực riêng của sản phẩm (kỳ thi, ngôn ngữ đích) — KHÔNG đưa từ hạ tầng chung (tên font, tên locale) vào đây, sẽ gây báo động giả. Khai [] nghĩa là sản phẩm không có neo riêng.",
+ "_doc_code_collision": "Mã dự án KHÔNG được trùng mã thị trường trong config/markets.json: mã nằm giữa gạch dưới trùng khuôn tên file theo thị trường (`..._<mã>_iOS_...`) nên cổng buộc phải bỏ qua mã đó và mất khả năng canh. `scripts/products_lint.py` chặn cứng việc này. Tiền lệ đã xử lý: Hey Korea từng dùng mã `HK` — trùng mã thị trường Hong Kong — đã đổi thành `HKR` ngày 21/08/2026. Mã dài 2–4 chữ đều hợp lệ. Migii Topik từng dùng mã `MT` — trùng mã ISO của Malta — nên đổi thành `MTK` ngày 29/10/2026 (bí danh vốn có trong tên campaign, xem `campaign_name_substrings`). Báo cáo và ảnh chụp trong Portfolio/ và Reports/ sinh trước ngày đó vẫn ghi `MT`.",
+ "focus_project": "MA",
+ "strict_product_scope": true,
+ "default_project": "MA",
+ "_doc_focus": "`focus_project` = sản phẩm mặc định của phiên khi người dùng không nêu rõ (thay cho ngữ nghĩa cũ 'sản phẩm duy nhất của repo'). `default_project` giữ lại làm bí danh tương thích cho code cũ; hai trường phải trỏ cùng một mã.",
+ "projects": {
+  "MA": {
+   "name": "Mazii",
+   "active": true,
+   "tier": "core",
+   "taxonomy": {
+    "language": "ja",
+    "line": "dictionary"
+   },
+   "brand_tokens": [
+    "mazii"
+   ],
+   "domain_anchors": [
+    "JLPT",
+    "kanji",
+    "kana",
+    "tiếng Nhật",
+    "Japanese"
+   ],
+   "campaign_name_substrings": [
+    "mazii"
+   ],
+   "asc_app_id": "933081417",
+   "asc_provider_token": "111487846",
+   "play_package": "com.mazii.dictionary",
+   "play_dev_id": "6250598781248816207",
+   "play_console_app_id": "4976252214259245574",
+   "asa_adam_id": "933081417",
+   "asa_org_id": "173550",
+   "asa_autopilot": true,
+   "google_ads_customer_id": "6370387918",
+   "ga4_billing_project": "mazii-mkt",
+   "ga4_dataset": "handy-platform-656.analytics_151427231",
+   "ga4_property_id": "151427231",
+   "gcs_bucket": "pubsite_prod_rev_12831724581725512455",
+   "web_domain": "mazii.net",
+   "deeplink_host": "hub.mazii.net",
+   "markets": [
+    "JP",
+    "VN",
+    "TW",
+    "ID",
+    "US"
+   ],
+   "_note": "Đổi phạm vi so ngang 26/08/2026 theo Leader MKT chốt cho tab Business của báo cáo danh mục: revenue_scope transfer-only → all, cost_scope ads-install+ads-non-install+thue → all, để 13 sản phẩm có Business Metrics dùng chung một định nghĩa — khai khác nhau thì bộ cuộn tách thành hai cột và không đặt cạnh nhau được. Hệ QUẢ: Me/Re của Mazii trên bảng danh mục KHÁC báo cáo riêng cũ — đo kỳ 2026-07: (1) báo cáo riêng cũ 306.746.295 / 823.358.538 = 37,25%; (2) dòng Me/Re trên tab Business (tử số vẫn chỉ chi quảng cáo, mẫu số là Re đủ) 306.746.295 / 1.215.488.371 = 25,24% — chỉ đổi MẪU SỐ, tử số y nguyên, vì Re đủ cộng thêm Admob và Web; (3) cột Me/Re của scripts/portfolio_rollup.py với cost_scope=all (đủ 7 khoản chi) 484.608.640 / 1.215.488.371 = 39,87% — đổi cả tử lẫn mẫu. Ba con số đều đúng theo phạm vi của nó; trích số nào thì phải nói kèm phạm vi đó.",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "asc_account": "apple-1",
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ],
+   "google_uac_autopilot": true,
+   "_note_uac_autopilot": "Bật khung UAC Autopilot 06/11/2026 (scripts/uac_autopilot/). Cờ này KHÔNG cho phép ghi: sản phẩm chạy SHADOW (chỉ đề xuất + báo cáo) cho tới khi control file products/<MÃ>/product-info/ua-campaign-specs/google_uac_control.json được kích hoạt bằng KICHHOAT (4 mã băm khớp) và lượt chạy ở trên runner. Hộp thư bot: `uac_autopilot_mailbox` = `marketing` (marketing@eupgroup.net, LuongTD chốt 11/11/2026 cho toàn hệ thống; token config/gmail-marketing-credentials.json do người vận hành tạo trên runner bằng `python scripts/gmail_oauth.py --account marketing`). `asa_autopilot_mailbox` để trống = ASA dùng chung hộp này.",
+   "uac_autopilot_mailbox": "marketing"
+  },
+  "MJ": {
+   "name": "Migii JLPT",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "ja",
+    "line": "test-prep"
+   },
+   "brand_tokens": [
+    "migii"
+   ],
+   "domain_anchors": [
+    "JLPT",
+    "tiếng Nhật"
+   ],
+   "campaign_name_substrings": [
+    "migii jlpt",
+    "migii"
+   ],
+   "_note_tiktok_identity": "Tài khoản TikTok business của MJ = 'Nhà chung Migii' (identity_id 3f3df0c4-eb83-55b6-8afc-12070d827469, loại BC_AUTH_TT, cấp quyền qua BC eUp Group 7027343402739957761, dùng được trên advertiser eUp0818 6997597981692133377). UA ChiNTQ xác nhận 06/11/2026. Dùng làm nguồn khi tạo Engagement Audience / Spark Ads cho MJ.",
+   "asa_adam_id": "1463267540",
+   "asa_org_id": "173550",
+   "asa_extra_credentials": ["config/asa-api-credentials-eUpGlobal.json"],
+   "_note_asa": "Nối 12/11/2026: ngoài org chính 173550, MJ còn chiến dịch ở org 8496940 'eUp global' (chìa config/asa-api-credentials-eUpGlobal.json, khai ở `asa_extra_credentials`). Đo 12/11/2026, cả lịch sử 01/01/2025–11/11/2026: org 8496940 chi MJ 159,31 USD (04/2025 56,60 + 23/06–07/07/2026 102,71); hiện không chi đồng nào ở org đó (chiến dịch đang tạm dừng). `scripts/asa_pull.py` (--campaign-daily, --adgroup-daily, --period) kéo cả hai tài khoản bằng chìa của từng tài khoản rồi gộp vào CÙNG một file. Các script ASA khác (asa_portfolio_pull, asa_settings_snapshot, asa_change_history_pull, asa_update, ASA Autopilot) CỐ Ý vẫn chỉ đọc org chính `asa_org_id`.",
+   "asc_app_id": "1463267540",
+   "asc_account": "apple-2",
+   "play_package": "com.eup.mytest",
+   "play_dev_id": "5471876505635454505",
+   "play_console_app_id": "4975876794894568412",
+   "gcs_bucket": "pubsite_prod_rev_08092459940382459779",
+   "ga4_property_id": "217236032",
+   "ga4_dataset": "mytest-1cbde.analytics_217236032",
+   "ga4_billing_project": "mytest-1cbde",
+   "ga4_sa_key": "config/sa-bigquery-migii.json",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "MH": {
+   "name": "Migii HSK",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "zh",
+    "line": "test-prep"
+   },
+   "brand_tokens": [
+    "migii"
+   ],
+   "domain_anchors": [
+    "HSK",
+    "tiếng Trung"
+   ],
+   "asa_adam_id": "6444041413",
+   "asa_org_id": "173550",
+   "asa_extra_credentials": ["config/asa-api-credentials-eUpGlobal.json"],
+   "_note_asa": "Nối 12/11/2026: ngoài org chính 173550, MH còn chiến dịch ở org 8496940 'eUp global' (chìa config/asa-api-credentials-eUpGlobal.json, khai ở `asa_extra_credentials`). Đo 12/11/2026, cả lịch sử 01/01/2025–11/11/2026: org 8496940 chi MH 10,37 USD (23/06–07/07/2026); hiện không chi đồng nào ở org đó (chiến dịch đang tạm dừng). `scripts/asa_pull.py` (--campaign-daily, --adgroup-daily, --period) kéo cả hai tài khoản bằng chìa của từng tài khoản rồi gộp vào CÙNG một file. Các script ASA khác (asa_portfolio_pull, asa_settings_snapshot, asa_change_history_pull, asa_update, ASA Autopilot) CỐ Ý vẫn chỉ đọc org chính `asa_org_id`.",
+   "asc_app_id": "6444041413",
+   "asc_account": "apple-2",
+   "play_package": "com.eup.migiihsk",
+   "play_dev_id": "5471876505635454505",
+   "play_console_app_id": "4972308531324212203",
+   "gcs_bucket": "pubsite_prod_rev_08092459940382459779",
+   "ga4_property_id": "283900292",
+   "ga4_dataset": "migii-hsk.analytics_283900292",
+   "ga4_billing_project": "migii-hsk",
+   "ga4_billing_cross_project": "Chìa config/sa-bigquery-migii.json thuộc dự án GCP mytest-1cbde nhưng dự án tính tiền khai ở đây là migii-hsk: đã kiểm 29/10/2026 bằng dry-run — job tạo được ngay trong /projects/migii-hsk/jobs nên hoá đơn ghi vào migii-hsk, không phải dự án của chìa. Chạy lại dry-run nếu đổi chìa hoặc quyền.",
+   "ga4_sa_key": "config/sa-bigquery-migii.json",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "MTK": {
+   "name": "Migii Topik",
+   "powerbi_name": "Migii TOPIK",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "ko",
+    "line": "test-prep"
+   },
+   "brand_tokens": [
+    "migii"
+   ],
+   "domain_anchors": [
+    "TOPIK",
+    "tiếng Hàn"
+   ],
+   "campaign_name_substrings": [
+    "mtk"
+   ],
+   "asa_adam_id": "6445801713",
+   "asa_org_id": "173550",
+   "asa_extra_credentials": ["config/asa-api-credentials-eUpGlobal.json"],
+   "_note_asa": "Nối 12/11/2026: ngoài org chính 173550, MTK còn chiến dịch ở org 8496940 'eUp global' (chìa config/asa-api-credentials-eUpGlobal.json, khai ở `asa_extra_credentials`). Đo 12/11/2026, cả lịch sử 01/01/2025–11/11/2026: org 8496940 chi MTK 35,42 USD (23/06–07/07/2026); hiện không chi đồng nào ở org đó (chiến dịch đang tạm dừng). `scripts/asa_pull.py` (--campaign-daily, --adgroup-daily, --period) kéo cả hai tài khoản bằng chìa của từng tài khoản rồi gộp vào CÙNG một file. Các script ASA khác (asa_portfolio_pull, asa_settings_snapshot, asa_change_history_pull, asa_update, ASA Autopilot) CỐ Ý vẫn chỉ đọc org chính `asa_org_id`.",
+   "asc_app_id": "6445801713",
+   "asc_account": "apple-2",
+   "play_package": "com.korean.migiitopik",
+   "play_dev_id": "5471876505635454505",
+   "play_console_app_id": "4975912685479158307",
+   "gcs_bucket": "pubsite_prod_rev_08092459940382459779",
+   "ga4_property_id": "309406280",
+   "ga4_dataset": "migiitopik.analytics_309406280",
+   "ga4_billing_project": "migiitopik",
+   "ga4_billing_cross_project": "Chìa config/sa-bigquery-migii.json thuộc dự án GCP mytest-1cbde nhưng dự án tính tiền khai ở đây là migiitopik: đã kiểm 29/10/2026 bằng dry-run — job tạo được ngay trong /projects/migiitopik/jobs nên hoá đơn ghi vào migiitopik, không phải dự án của chìa. Chạy lại dry-run nếu đổi chìa hoặc quyền.",
+   "ga4_sa_key": "config/sa-bigquery-migii.json",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "HA": {
+   "name": "Hanzii",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "zh",
+    "line": "dictionary"
+   },
+   "brand_tokens": [
+    "hanzii"
+   ],
+   "domain_anchors": [
+    "tiếng Trung"
+   ],
+   "campaign_name_substrings": [
+    "hanzii"
+   ],
+   "asa_adam_id": "1468400944",
+   "asa_org_id": "173550",
+   "asc_app_id": "1468400944",
+   "asc_account": "apple-2",
+   "play_package": "com.eup.hanzii",
+   "gcs_bucket": "pubsite_prod_rev_00035693149071681010",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "HJ": {
+   "name": "Hey Japan",
+   "powerbi_name": "HeyJapan",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "ja",
+    "line": "course"
+   },
+   "brand_tokens": [
+    "heyjapan"
+   ],
+   "brand_search_aliases": [
+    "hey japan"
+   ],
+   "domain_anchors": [
+    "tiếng Nhật"
+   ],
+   "campaign_name_substrings": [
+    "heyjapan",
+    "hey japan"
+   ],
+   "asa_adam_id": "1576311051",
+   "asa_org_id": "173550",
+   "asa_extra_credentials": ["config/asa-api-credentials-eUpGlobal.json"],
+   "_note_asa": "Nối 12/11/2026: HJ chạy ở HAI tài khoản Apple Ads — org chính 173550 (chìa chung) và org 8496940 'eUp global' (chìa config/asa-api-credentials-eUpGlobal.json, khai ở `asa_extra_credentials`). Đo 12/11/2026, cửa sổ 13/10–11/11: org 173550 chi 352,41 USD / 592 install (31 chiến dịch, 2 đang chạy); org 8496940 chi 669,34 USD / 1.339 install (14 chiến dịch, 3 đang chạy) — tức trước khi nối, số ASA của HJ hụt khoảng 2/3. `scripts/asa_pull.py` (--campaign-daily, --adgroup-daily, --period) kéo cả hai tài khoản, mỗi tài khoản bằng chìa của nó, gộp vào CÙNG một file; độ phủ đối chiếu trên tổng hai tài khoản. KHÔNG phải mọi script đã đọc hai tài khoản: asa_portfolio_pull / asa_category_sov / asa_settings_snapshot / asa_change_history_pull / asa_update và ASA Autopilot vẫn chỉ đọc org chính `asa_org_id`.",
+   "asc_app_id": "1576311051",
+   "asc_account": "apple-2",
+   "play_package": "com.eup.heyjapan",
+   "gcs_bucket": "pubsite_prod_rev_08092459940382459779",
+   "singular_apps": ["HeyJapan"],
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "HKR": {
+   "name": "Hey Korea",
+   "powerbi_name": "HeyKorea",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "ko",
+    "line": "course"
+   },
+   "brand_tokens": [
+    "heykorea"
+   ],
+   "brand_search_aliases": [
+    "hey korea"
+   ],
+   "domain_anchors": [
+    "tiếng Hàn"
+   ],
+   "_note_campaign_name_substrings": "`hk` là MÃ CŨ của sản phẩm này, đổi thành `HKR` ngày 21/08/2026 vì trùng mã thị trường Hong Kong (xem _doc_code_collision). Campaign đặt trước ngày đó vẫn mang `hk` ở ô thứ hai — đo 25/08/2026: 44 campaign TikTok. Bỏ bí danh này đi là chi tiêu của chúng biến mất khỏi mọi báo cáo. An toàn vì bộ khớp bỏ qua ô ĐẦU của tên (ô thị trường), nên `HK_MA_...` vẫn về đúng Mazii.",
+   "campaign_name_substrings": [
+    "hk",
+    "heykorea",
+    "hey korea"
+   ],
+   "asc_app_id": "6449217947",
+   "asc_account": "apple-2",
+   "asa_adam_id": "6449217947",
+   "asa_org_id": "173550",
+   "play_package": "com.eup.heykorea",
+   "gcs_bucket": "pubsite_prod_rev_08092459940382459779",
+   "singular_apps": ["HeyKorea"],
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "HC": {
+   "name": "Hey China",
+   "powerbi_name": "HeyChina",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "zh",
+    "line": "course"
+   },
+   "brand_tokens": [
+    "heychina"
+   ],
+   "brand_search_aliases": [
+    "hey china"
+   ],
+   "domain_anchors": [
+    "tiếng Trung"
+   ],
+   "asc_app_id": "1627376962",
+   "asc_account": "apple-2",
+   "asa_adam_id": "1627376962",
+   "asa_org_id": "173550",
+   "play_package": "com.eup.heychina",
+   "gcs_bucket": "pubsite_prod_rev_08092459940382459779",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "EZ": {
+   "name": "Ezami",
+   "active": false,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "itcert",
+    "line": "test-prep"
+   },
+   "brand_tokens": [
+    "ezami"
+   ],
+   "domain_anchors": [],
+   "asc_app_id": "1671931331",
+   "asc_account": "apple-3",
+   "asa_adam_id": "1671931331",
+   "asa_org_id": "173550",
+   "play_package": "com.hth.udecareer",
+   "gcs_bucket": "pubsite_prod_rev_08092459940382459779",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "_note": "Giữ ngoài danh mục đang hoạt động (22/08/2026): chỉ có 1 chiến dịch Apple đã tạm dừng. Cập nhật 26/08/2026 — ĐÃ khai taxonomy: app dạy chứng chỉ CNTT nên chiều `language` dùng mã chủ đề riêng `itcert` (thêm mới vào config/taxonomy.json, cố ý không đụng mã ISO 639-1 để thư mục dọc ngành không đọc lên thành một ngôn ngữ không có thật), chiều `line` = `test-prep` vì đây là app luyện thi lấy chứng chỉ. Khai phân loại KHÁC với bật hoạt động: khai xong thì engine đường dẫn chạy được cho EZ (trước đó `PROJECT_CODE=EZ python scripts/filter_data.py --help` chết vì thiếu hai chiều bắt buộc), nhưng EZ vẫn `active: false` nên vẫn nằm ngoài `--products active` — PA là tiền lệ: khai đủ taxonomy mà vẫn inactive.",
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "TJ": {
+   "name": "Todaii Japanese",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "ja",
+    "line": "reading"
+   },
+   "brand_tokens": [
+    "todaii",
+    "todai"
+   ],
+   "domain_anchors": [
+    "tiếng Nhật"
+   ],
+   "campaign_name_substrings": [
+    "todaii",
+    "todai",
+    "easyjapanese",
+    "easy japanese",
+    "jpnews"
+   ],
+   "asa_adam_id": "1107177166",
+   "asa_org_id": "173550",
+   "asa_extra_credentials": ["config/asa-api-credentials-eUpGlobal.json"],
+   "_note_asa": "Nối 12/11/2026: TJ chạy ở HAI tài khoản Apple Ads — org chính 173550 (chìa chung) và org 8496940 'eUp global' (chìa config/asa-api-credentials-eUpGlobal.json, khai ở `asa_extra_credentials`). Đo 12/11/2026, cửa sổ 13/10–11/11: org 173550 chi 2.963,99 USD / 5.516 install (92 chiến dịch, 21 đang chạy); org 8496940 chi 937,77 USD / 1.776 install (8 chiến dịch, 3 đang chạy) — tức trước khi nối, số ASA của TJ hụt khoảng 24%. `scripts/asa_pull.py` (--campaign-daily, --adgroup-daily, --period) kéo cả hai tài khoản, mỗi tài khoản bằng chìa của nó, gộp vào CÙNG một file; độ phủ đối chiếu trên tổng hai tài khoản. KHÔNG phải mọi script đã đọc hai tài khoản: asa_portfolio_pull / asa_category_sov / asa_settings_snapshot / asa_change_history_pull / asa_update và ASA Autopilot vẫn chỉ đọc org chính `asa_org_id`.",
+   "asc_app_id": "1107177166",
+   "asc_account": "apple-1",
+   "play_package": "mobi.eup.jpnews",
+   "gcs_bucket": "pubsite_prod_rev_00035693149071681010",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "TG": {
+   "name": "Todaii German",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "de",
+    "line": "reading"
+   },
+   "brand_tokens": [
+    "todaii"
+   ],
+   "domain_anchors": [
+    "tiếng Đức"
+   ],
+   "asa_adam_id": "6443652990",
+   "asa_org_id": "173550",
+   "asc_app_id": "6443652990",
+   "asc_account": "apple-1",
+   "play_package": "mobi.eup.easygerman",
+   "gcs_bucket": "pubsite_prod_rev_00035693149071681010",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "TS": {
+   "name": "Todaii Super",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "multi",
+    "line": "bundle"
+   },
+   "brand_tokens": [
+    "todaii"
+   ],
+   "domain_anchors": [],
+   "asc_app_id": "6756005710",
+   "asc_account": "apple-1",
+   "asa_adam_id": "6756005710",
+   "asa_org_id": "173550",
+   "play_package": "com.eup.todaiisuper",
+   "gcs_bucket": "pubsite_prod_rev_00035693149071681010",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "google_ads_accounts": [
+    "4318252161",
+    "6047750482",
+    "6370387918"
+   ]
+  },
+  "MK": {
+   "name": "Mazii Kanji",
+   "active": true,
+   "tier": "incubating",
+   "taxonomy": {
+    "language": "ja",
+    "line": "drill"
+   },
+   "brand_tokens": [
+    "mazii"
+   ],
+   "domain_anchors": [
+    "kanji",
+    "tiếng Nhật"
+   ],
+   "asa_adam_id": "6748006251",
+   "asa_org_id": "173550",
+   "asc_app_id": "6748006251",
+   "play_package": "com.mazii.kanji",
+   "_note": "Định danh đã kiểm 21/08/2026: bundle iOS com.mazii.kanji (asc_list_apps) + blob GCS store_performance_com.mazii.kanji tồn tại từ 08/2025. Chưa khai markets vì bản xuất Play chỉ ghi nhận ID (các thị trường khác dưới ngưỡng 50 lượt xem/ngày).",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "_note_metrics_contract": "Mở khoá 26/08/2026 cùng 11 sản phẩm khác. Ghi chú cũ nói \"không có Business Metrics\" là SAI — đo lại trên đĩa 26/08/2026: products/MK/Raw Data/Business Metrics/ có 120 file CSV hạt ngày, kỳ 2026-07 cho Re = 23.647.516 VND (IAP 21.604.178 + Admob 2.043.338) và Số đơn = 110. Thứ MK thật sự không có là CHI PHÍ: cả 7 cột chi (ME Ads Install, ME Ads Non-Install, ME Booking, ME Branding, ME Tool, Lương NS, Thuế) trống hoàn toàn — 0/24 ô có số, khác hẳn với bằng 0 đo được. Vì vậy Me/Re của MK KHÔNG TỒN TẠI trong kỳ này; chỗ nào cần in thì in dấu “—” kèm lý do, không in 0%.",
+   "gcs_bucket": "pubsite_prod_rev_12831724581725512455",
+   "markets": [
+    "ID",
+    "JP",
+    "VN"
+   ],
+   "_note_markets": "Đo trên 12 tháng dữ liệu phễu cửa hàng Play (08/2025–07/2026): ID 111 dòng-ngày / 7.391 lượt xem trang · JP 12 / 747 · VN 5 / 282 · nhãn 'Other' 338 / 26.126. Chỉ ID có mặt gần như mọi ngày; JP và VN chỉ nổi lên vài ngày vượt sàn 50 lượt xem/ngày của Google, phần còn lại bị dồn vào 'Other'. Vì vậy mọi bảng theo thị trường của MK phải ĐẾM SỐ NGÀY CÓ MẶT trước khi tính %, và KHÔNG được coi 'Other' là một thị trường.",
+   "asc_account": "apple-1"
+  },
+  "AA": {
+   "name": "Artasy",
+   "active": true,
+   "tier": "incubating",
+   "taxonomy": {
+    "language": "art",
+    "line": "lifestyle"
+   },
+   "brand_tokens": [
+    "artasy"
+   ],
+   "domain_anchors": [
+    "mandala"
+   ],
+   "campaign_name_substrings": [
+    "artasy"
+   ],
+   "asc_app_id": "6744361460",
+   "play_package": "com.eup.artasy",
+   "asa_adam_id": "6744361460",
+   "asa_org_id": "8832460",
+   "asa_credentials": "config/asa-api-credentials-AA.json",
+   "_note_asa": "Sửa 25/09/2026: org cũ 173550 là account DÙNG CHUNG, campaign adamId 6744361460 nằm ở đó chỉ là leftover — Leader MKT xác nhận account ASA thật của Artasy là 'eUp_Art' (org 8832460), tài khoản RIÊNG. Đã tạo API client + khoá EC P-256 riêng, trỏ bằng `asa_credentials` (config/asa-api-credentials-AA.json, khoá tại config/asa-api-private-key-AA.pem).",
+   "google_ads_customer_id": "7046230935",
+   "google_ads_accounts": [
+    "7046230935"
+   ],
+   "tiktok_advertiser_id": "7491946626748170248",
+   "meta_ad_account": "act_2284374015311688",
+   "instagram_id": "17841474957432539",
+   "instagram_username": "artasycoloringapp",
+   "_note_instagram": "Khai 27/10/2026: tài khoản Instagram Business của Artasy, đọc/trả lời DM qua scripts/ig_dm.py (mặc định chỉ đọc; gửi cần --send --approve). KHÔNG khai vào config/social-channels.json — registry đó là danh sách tài khoản được phép ĐĂNG bài.",
+   "singular_apps": [
+    "Artasy"
+   ],
+   "_note_singular": "Thêm 17/10/2026: chìa Singular phủ 3 app của eUp (Artasy, HeyJapan, HeyKorea) nên phải khai ĐÚNG tên hiển thị của app thuộc sản phẩm này (chiều `app` trong Singular) — scripts/singular_pull.py lọc theo đây và dừng nếu thiếu. AppLovin không cần khai riêng: scripts/applovin_pull.py lọc theo `asc_app_id` + `play_package` ở trên (khớp `campaign_store_id` của AppLovin).",
+   "ga4_property_id": "479360879",
+   "ga4_dataset": "artasy-68fd4.analytics_479360879",
+   "ga4_billing_project": "artasy-68fd4",
+   "ga4_sa_key": "config/sa-bigquery-AA.json",
+   "_note_ga4": "GA4 AA tự xoá bảng sau 60 ngày (chủ đích, Leader MKT chốt 04/10/2026). Độ phủ theo thành phố, khoảng thiếu và việc service account chưa có Viewer cho GA4 Data API: xem products/AA/knowledge-base/data-notes/global.md.",
+   "_note_push": "Push FCM gửi được bằng `scripts/fcm_send.py --product AA`. Chạm thông báo mở màn trong app (Community, kiểm 28/10/2026); mở link ngoài app: chưa thấy dấu hiệu, theo ghi chú phiên 27/10/2026, chưa kiểm lại; Remote Config 0 tham số (cùng ghi chú) — chi tiết ở products/AA/knowledge-base/product/noti-system.md.",
+   "markets": [
+    "US",
+    "VN",
+    "DE",
+    "FR",
+    "GB",
+    "CA",
+    "AU"
+   ],
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "_note": "Khai 10/09/2026 theo Leader MKT chốt mã AA. App tô màu, KHÔNG dạy ngôn ngữ — ngành riêng, không đặt cùng thước với 13 sản phẩm học ngôn ngữ. Hai cửa hàng đặt tên khác nhau: iOS 'Artasy - Cozy Coloring Book', Android 'Artasy - Adult Coloring Book'. Quy mô đo trên Power BI 10/09/2026: doanh thu 08/2026 = 143.758.177 VND (1,74% doanh thu danh mục cùng kỳ 8.250.356.265 VND), tăng từ 2.637.049 VND kỳ 05/2025; cả iOS lẫn Android đều có doanh thu.",
+   "_note_taxonomy": "`language: art` là mã CHỦ ĐỀ, không phải mã ISO 639-1 — đúng luật trong config/taxonomy.json cho sản phẩm không dạy ngôn ngữ (tiền lệ: EZ dùng `itcert`). Tri thức dọc ngành đã dựng ở knowledge-base/vertical/art/. `line: lifestyle` vì đây là app thư giãn, không nằm trong hành trình người học.",
+   "_note_markets": "Sửa 25/09/2026 — Leader MKT (LuongTD) chốt khai thêm GB, CA, AU cho AA; ba mã được thêm vào config/markets.json dạng tier `candidate` + `active: false` (giống PH/MX) nên bảng mặc định, view và rổ Other của Power BI của mọi sản phẩm KHÔNG đổi. Căn cứ: doanh thu 12 tháng (09/2025–08/09/2026, tổng 880.918.522 VND): US 65,2% · UK 5,1% · Canada 3,4% · Úc 2,3% · VN 2,1% · Đức 1,9% · Philippines 1,7% · Pháp 1,2% · Mexico 1,1% — GB+CA+AU = 10,8%, lớn hơn VN+DE+FR cộng lại (5,2%). LƯU Ý khi phân tích: Business Metrics, Product Performance và cơ cấu gói từ Power BI VẪN gộp GB/CA/AU vào `Other` (bộ kéo chỉ tách mã core); số riêng của ba nước chỉ có ở GA4, App Store Connect, AppTweak và quảng cáo trả phí (dữ liệu quảng cáo có thể ghi `UK` thay `GB`). Philippines và Mexico vẫn chưa khai.",
+   "_note_chua_noi": "BA NGUỒN CHƯA NỐI, cố ý không khai để bản đồ năng lực không báo 'khai rồi, chỉ thiếu một lượt kéo'. (1) `asc_account` — ĐÃ NỐI ngày 18/09/2026: nhà bán 'ARTASY COMPANY LIMITED' có chìa riêng, khai là `apple-4` trong config/asc-accounts.json. Đây là khoá cấp TEAM nên cần issuerId 6c99777f-53ca-4a4f-a16e-0e31e5dca561, khác ba nhà kia dùng khoá individual. Nhà này chỉ có 1 app là com.eup.artasy. (2) `gcs_bucket` — ĐÃ NỐI ngày 16/09/2026: kho của nhà phát hành ARTASY là `pubsite_prod_5016422966613549120` (Leader MKT cung cấp), đọc được bằng CHÍNH service account play-console sẵn có, không phải xin quyền gì thêm. Kho này giữ com.eup.artasy từ 202504 tới 202609 và còn hai app cùng nhà (com.eup.artlexis, com.eup.meup). Kho cũ `pubsite_prod_rev_0809245994...` chỉ có tới 202509/2025 — đó là lý do trước đây tưởng là mất dữ liệu. (3) GA4 ĐÃ NỐI ngày 10/09/2026 bằng chìa riêng `config/sa-bigquery-AA.json` (service account `claude-play-bot@artasy-68fd4`, dự án GCP `artasy-68fd4` — dự án RIÊNG của Artasy, không dùng chung với MA): bộ dữ liệu `analytics_479360879` phủ 14/05/2026–09/09/2026, KHÔNG có lịch sử trước 14/05/2026 dù app mở từ 04/2025. Meta: ĐÃ NỐI ngày 11/09/2026 — chủ tài khoản (Business 'Công ty TNHH Artasy', id 561341133104141) đã chia sẻ tài khoản act_2284374015311688 sang Business eUp (145165456092904), nên System User mazii_ads_manager đọc được. Trước đó trả 403 'Ad account owner has NOT grant ads_management or ads_read permission'. Tài khoản tính tiền bằng VND, múi giờ Asia/Jakarta (KHÁC eUp dùng Asia/Ho_Chi_Minh — lệch múi giờ làm số theo ngày lệch một ngày ở hai đầu kỳ).",
+   "gcs_bucket": "pubsite_prod_5016422966613549120",
+   "admin_db_credentials": "config/admin-db-AA-credentials.json",
+   "asc_account": "apple-4",
+   "gmail_account": "artasyteam",
+   "_note_gmail": "Khai 28/10/2026 theo Leader MKT (LuongTD): hộp thư dùng chung `artasyteam` (artasyteam@gmail.com, token config/gmail-artasyteam-credentials.json) CHỈ để gửi mail của sản phẩm này. scripts/send_email.py và scripts/send_campaign.py với `--account artasyteam` DỪNG nếu đang làm việc cho sản phẩm khác hoặc không nói rõ sản phẩm (`--product AA` hoặc PROJECT_CODE=AA). Hộp thư dùng chung khác muốn nối thì khai `gmail_account` ở sản phẩm sở hữu nó, nếu không script từ chối.",
+   "admin_web_credentials": "config/admin-web-AA-credentials.json",
+   "_note_admin_web": "ĐƠN MUA realtime của Artasy = web admin Laravel https://admin.artasy.net/purchases (đăng nhập form, KHÔNG có API JSON), nối 28/10/2026 để ghép giá bán với giá store và ước doanh thu realtime. Admin KHÔNG có cột giá và KHÔNG phải sổ thu tiền đầy đủ: đơn MỚI được ghi gần đủ (Android 240/241 đơn gốc trong Google Play Earnings; iOS gói năm offer 1,07× số 'New' của App Store Connect) nhưng GIA HẠN chỉ ghi một phần (Android 46/218 = 21%; iOS khoảng 37% theo kiểm chứng độc lập) ⇒ iOS 05/04–24/10/2026: admin 2.158 dòng so 3.476 đơn vị ASC (0,62×), riêng 01–24/10: 331 so 470 (0,70×). Số dòng × giá store chỉ là ƯỚC LƯỢNG realtime (thiếu phần gia hạn), hiệu chỉnh bằng báo cáo bán hàng của store khi có số ngày. Giá store theo (gói × nước) lấy từ file đã có trong repo: Business Metrics/ASC Sales (Customer Price, Developer Proceeds) và Business Metrics/Play Sales (Amount Buyer/Merchant Currency). Gia hạn CÓ sinh dòng mới (mã giao dịch mới): iOS mang ngày mua của chính kỳ đó (dòng kế tiếp cùng email có ngày mua = hạn dòng trước, 233/379 cặp); Android: mã đơn Google gốc + hậu tố ..N, dòng gia hạn GIỮ NGÀY MUA GỐC (74/74 nhóm có ≥2 dòng; hạn tăng một kỳ mỗi dòng) ⇒ lọc theo ngày mua bỏ sót gia hạn Android, bắt dòng mới bằng id (--after-id). Dòng có thể đến muộn (KB 02/10/2026: 531 dòng iOS được ghi >60 phút sau ngày mua) nên số của các ngày gần đây là cận dưới. Loại khỏi doanh thu/KPI: 83 dòng system (cấp tay) · 8 dòng ngày mua 1970 (hạn '-') · 236 dòng Android thử nghiệm (license tester: hạn chỉ 3–180 phút sau ngày mua; không dòng nào có trong sổ thu tiền Google) · 44 dòng email nội bộ miền eupgroup.net · 14 dòng iOS + 16 dòng Android kiểu dùng thử 3 ngày · 72 dòng Gem (Android, 2025) soi riêng. Admin tự ẩn dòng ios-sandbox (KB 02/10/2026: 342 dòng). Đo 28/10/2026: 3.761 bản ghi = ios 2.973 · android 705 · system 83; 17 mã gói cộng đúng 3.761. Theo gói (bỏ tiền tố artasy_sub_/artasy_iap_): monthly 1.505 · weekly 974 · yearly 647 · yearly_offer 468 · gem_pack10 50 · weekly_sale30 36 · gem_pack30 17 · trial_yearly 17 · lifetime 12 · trial_monthly 11 · gem_pack100 5 · weekly_sale50 5 · yearly_sale30 5 · yearly_sale50 5 · monthly_sale30 2 · lifetime_sale30 1 · base_yearly 1; gem_pack* (loại Gem, tiêu hao, hạn '-') chỉ ở Android. Đơn cấp tay lưu dưới mã gói thường kèm nhãn ở product_note: weekly 'Gói 1 tuần' 19 · monthly 'Gói 1 tháng' 30 · artasy_sub_yearly 'Gói 3 tháng' 16 / 'Gói 6 tháng' 2 / 'Gói 1 năm' 10 · lifetime 6. Mã giao dịch không lặp (3.761 mã); id tăng theo thời điểm TẠO bản ghi nên có dòng id mới mà ngày mua cũ. Email có ở 1.745/3.761 dòng (iOS 41%, Android 65%); bảng không có user id nên đơn không email không nối được với người dùng. Trạng thái là cờ lưu: Active 3.318 · Deactive 443; 1.989 dòng Active đã quá hạn, 12 dòng Deactive còn hạn. Khối lượng khoảng 16 dòng/ngày (10/2026: 445 dòng; 01–24/10 iOS 7–26 dòng/ngày, Android 0–4). DB gốc (khoá admin-db) có thêm original_transaction_id, ios-sandbox, webhook từ 25/08/2026 — xem products/AA/knowledge-base/data-notes/admin-db.md."
+  },
+  "PA": {
+   "name": "Panji",
+   "active": false,
+   "tier": "incubating",
+   "taxonomy": {
+    "language": "multi",
+    "line": "dictionary"
+   },
+   "brand_tokens": [
+    "bamii",
+    "panji"
+   ],
+   "domain_anchors": [],
+   "metrics_contract": {
+    "not_connected": true,
+    "why": "Chưa nối nguồn doanh thu nào. Cập nhật 24/08/2026 — kiểm trực tiếp: iOS NẰM TRONG nhà Apple thứ hai của eUp (app id 6793432787, bundle com.eup.bamii, cùng nhà HeyWrite là codebase Panji dựng lại từ đó); tên 'Linh Nguyen' trên listing chỉ là tên hiển thị của tài khoản đó. Đọc được: thông tin app, listing, đánh giá (24/08: 0 đánh giá có nội dung). CHƯA đọc được: lượt tải/analytics iOS (chìa khoá apple-2 chưa được cấp quyền phần này — vấn đề quyền của chìa khoá, KHÔNG phải quyền sở hữu), doanh thu iOS (thiếu mã nhà bán), và toàn bộ số Android — com.eup.bamii không có file báo cáo nào trong cả ba kho Play của eUp, trong khi com.eup.heywrite có tới 202608, tức bản Android ở nhà phát hành thứ tư ('Language Skills Studio') chưa nối. Không đặt cạnh sản phẩm khác trong cùng cột so sánh. CẬP NHẬT 26/08/2026 — lượt mở khoá hợp đồng chỉ số cho 12 sản phẩm còn lại đã đổi ý nghĩa của dòng này: câu \\\"chưa nối nguồn\\\" nay chỉ còn đúng cho riêng PA. Đo trực tiếp trên đĩa 26/08/2026: products/PA/Raw Data/Business Metrics/ KHÔNG TỒN TẠI (0 file), trong khi 13 sản phẩm còn lại đều có (74–461 file CSV hạt ngày mỗi sản phẩm). Vì vậy PA là sản phẩm DUY NHẤT còn `not_connected`, và là sản phẩm duy nhất không lên được tab Business của báo cáo danh mục. Lý do là CHƯA CÓ SỐ để đọc, không phải chưa khai định nghĩa — khai phạm vi cho PA lúc này là dựng một hợp đồng không có gì đối chiếu."
+   },
+   "_note": "Khai 21/08/2026 để giữ nghiên cứu nhận diện sản phẩm. Tên hai store lệch nhau: iOS bán 'Panji - Japanese & Chinese', Android 'Bamii — Dịch & Học'; tài liệu nội bộ (63 file) viết 'Bamii'. Cập nhật 24/08/2026: asc_app_id ĐÃ khai (thêm ngày 22/08 cùng lượt mở khoá ba nhà Apple) — ghi chú cũ nói 'chưa khai vì chưa có quyền' là sai, sửa ở đây. Vẫn CHƯA khai play_package và ga4_dataset: bản Android ở nhà phát hành chưa nối kho báo cáo, còn Firebase 'bamii-d8ed4' chưa nối BigQuery — khai sớm sẽ làm bản đồ năng lực báo 'khai rồi, chưa có dữ liệu' như thể chỉ thiếu một lượt kéo.",
+   "_note_taxonomy": "`language: multi` vì app dịch Nhật VÀ Trung (dùng từ điển của cả Mazii và Hanzii) — cùng nhãn với Todaii Super. Khi cần tri thức dọc ngành riêng thì dựng knowledge-base/vertical/multi/; hiện chưa có skill nào đọc tầng đó cho PA.",
+   "asc_app_id": "6793432787",
+   "asc_account": "apple-2",
+   "play_package": "com.eup.bamii",
+   "_note_play_package": "Khai 09/09/2026 sau khi kiem truc tiep: khoa service account config/svc-handy-platform.json TAO DUOC edit tren com.eup.bamii (HTTP 200), tuc API xuat ban Google Play doc/ghi duoc listing cua PA. Ghi chu cu noi 'chua khai play_package vi ban Android o nha phat hanh chua noi' dung cho KHO BAO CAO (khong co file report nao cho com.eup.bamii trong ba kho GCS, nen van khong keo duoc luot cai/doanh thu Android) nhung SAI cho duong xuat ban - hai quyen khac nhau, va tron hai thu da lam luot day 04/09 ket luan sai la bi chan. Vi vay: day duoc metadata + anh cua hang; van KHONG doc duoc so Android.",
+   "markets": [
+    "VN",
+    "US",
+    "JP",
+    "TW"
+   ],
+   "_note_markets": "Khai 27/08/2026 — bon gian hang iOS da kiem truc tiep co mat (VN/US/JP/TW). Cong o nang luc can markets de sinh o; khong khai thi bo dung anh cua hang dung o chang ke hoach kem thong bao gay hieu nham la 'cong khong chay duoc'."
+  },
+  "4E": {
+   "name": "4English",
+   "active": true,
+   "tier": "maintain",
+   "taxonomy": {
+    "language": "en",
+    "line": "reading"
+   },
+   "brand_tokens": [
+    "4english"
+   ],
+   "domain_anchors": [],
+   "_note_domain_anchors": "Cố ý để RỖNG. Neo lĩnh vực của 4English là 'tiếng Anh' — cụm này nằm rải khắp repo (nội dung dùng chung, và danh mục còn Todaii English / HeyEnglish), nên khai vào đây làm cổng agnostic báo động giả hàng loạt: đo 10/09/2026, thêm 'tiếng Anh' đẩy số lượt dính từ 1.561 lên 1.629 ở 8 tầng và CHẶN commit. Chỉ khai neo khi tìm được cụm THẬT SỰ riêng của 4English.",
+   "campaign_name_substrings": [
+    "4english"
+   ],
+   "asc_app_id": "1287426517",
+   "asc_account": "apple-5",
+   "_note_asc": "Nối 28/10/2026: nhà Apple '4ENGLISH TECHNOLOGY COMPANY LIMITED' = `apple-5` (khoá individual config/ApiKey_IJ30XLMY7XL3.p8, có quyền Admin; khoá đầu RTW0QU6PNPPX đã bị revoke 28/10/2026). Nhà này chứa 6 app của nhóm 4* (4English, 4You, 4Buddy, 4Speak + bản dev, app support) — luôn lọc theo asc_app_id, đừng cộng cả nhà. Đo bằng lệnh đọc trên app 4English: review, phiên bản (11.0.5 đang bán), gói đăng ký 'Sub for PRO', IAP, analytics (1 yêu cầu ONGOING), CPP đều đọc được. CHƯA có vendorNumber trong config/asc-accounts.json nên báo cáo Sales/Subscription chưa kéo được.",
+   "play_package": "com.new4english.learnenglish",
+   "gcs_bucket": "pubsite_prod_5063230763736800302",
+   "_note_play": "Nối 28/10/2026: kho báo cáo Play của nhà phát hành '4English' = `pubsite_prod_5063230763736800302` (Leader MKT - LuongTD cung cấp URI gs://pubsite_prod_5063230763736800302/stats/crashes/; Admin tài khoản Play đã cấp quyền cho service account tool-update-gia-taogoi@handy-platform-656, chính là chìa config/svc-handy-platform.json). Đo cùng ngày bằng service account đó: kho có com.new4english.learnenglish ở stats/installs (202509→202610), stats/ratings (202506→202610), stats/store_performance (202509→202610), stats/crashes (202510→202610), earnings (202510→202609), sales (202510→202610); chưa có total_store_performance tháng 10/2026 (Google chưa phát hành). Kho này KHÁC kho Mazii mặc định trong .mcp.json: tool đọc của MCP play-console phải truyền project=4E, và MCP nạp config/projects.json MỘT LẦN lúc khởi động nên sau khi khai `gcs_bucket` phải khởi động lại Claude Code mới đọc đúng kho (đo 28/10/2026: chưa khởi động lại thì play_get_installs_detail/play_get_store_performance vẫn báo kho Mazii không có gói 4E). play_gcs_pull.py và play_earnings_pull.py đọc config mỗi lần chạy nên dùng được ngay (`play_gcs_pull.py --product 4E --period 2026-10 --list` thấy file store_performance của 4E). Chưa kéo về Raw Data.",
+   "asa_adam_id": "1287426517",
+   "asa_org_id": "19340890",
+   "asa_credentials": "config/asa-api-credentials-4E.json",
+   "_note_asa": "Nối 14/09/2026. Tài khoản Apple Ads RIÊNG — org 19340890 tên '4English', tiền tệ USD, múi giờ Asia/Ho_Chi_Minh, quyền 'API Read Only'. KHÁC org 173550 của 15 sản phẩm còn lại, nên phải có khoá riêng: trỏ bằng `asa_credentials` (khoá EC P-256 ở config/asa-api-private-key-4E.pem). CẢNH BÁO TRỘN SỐ: org này chứa HAI app — 1287426517 (sản phẩm này, 7 chiến dịch) và 6757380843 (app anh em, 3 chiến dịch mang tiền tố `VN_4U_`). Mọi lượt kéo phải lọc theo adamId hoặc theo ô mã sản phẩm trong tên chiến dịch; không lọc là cộng chi của hai app vào nhau. Đo 14/09/2026: 10 chiến dịch, 6 đang chạy + 4 tạm dừng, toàn bộ nhắm thị trường VN.",
+   "google_ads_customer_id": "4539568301",
+   "google_ads_accounts": [
+    "4539568301"
+   ],
+   "google_ads_direct_access": true,
+   "_note_google_ads": "CẢNH BÁO TRỘN SỐ (đo 27/10/2026 bằng truy vấn đọc): tài khoản Google Ads '4English' (453-956-8301) chứa 25 campaign của BỐN app — 4English (iOS 1287426517 + com.new4english.learnenglish: 8 campaign), 4You (6757380843 + com.forlango.foryou_mobile: 13), 4Buddy (6786938841 + com.fourbuddy.fourbuddy: 3) và app mang ô `4S` (6758041859: 1 campaign `Global_4S`); 4Buddy và `4S` chưa khai trong repo. Luôn kéo bằng `--by-app` (gán theo app_id, không phụ thuộc cách đặt tên; app ngoài danh mục vào Portfolio/Raw Data/…) hoặc kèm `--project 4E`, KHÔNG cộng cả tài khoản. Đo 27/10/2026: `--project 4E` giữ đúng 8/8 campaign của hai app 4E (0 sót, 0 lẫn), còn kéo KHÔNG kèm `--project` thì 4 campaign của 4Buddy và `4S` (app chưa khai nên script không biết chủ) lọt vào cây 4E. ĐĂNG NHẬP TRỰC TIẾP (nối 26–27/10/2026): tài khoản ĐỘC LẬP (VND), KHÔNG nằm dưới MCC 'Eup Marketing' (580-010-3674) của chìa khoá; user marketing@eupgroup.net được cấp quyền THẲNG nên gửi header login-customer-id của MCC là 403 USER_PERMISSION_DENIED (đo 26/10/2026). Khai `google_ads_direct_access: true` (hoặc truyền `--direct` cho một lượt) để scripts/google_ads_pull.py bỏ header đó đúng cho tài khoản này. `--list-accounts` chỉ liệt kê con của MCC nên KHÔNG BAO GIỜ thấy tài khoản này — 'quét MCC không thấy' không có nghĩa là sản phẩm không chạy Google Ads (nhầm 27/10/2026). Cột `metrics.conversions` là conversion theo cấu hình campaign (tên campaign ghi 'FO'), chưa đối chiếu với install của MMP/ASA — không đặt cạnh CPI các kênh khác khi chưa kiểm.",
+   "asa_autopilot": true,
+   "google_uac_autopilot": true,
+   "uac_autopilot_mailbox": "marketing",
+   "_note_uac_autopilot": "Bật UAC + ASA Autopilot cho 4E ngày 11/11/2026 theo LuongTD ('bật chạy thật'). Cờ này chưa cho phép ghi: máy chỉ ghi sau khi LuongTD gửi KICHHOAT (4 mã băm khớp) và lượt chạy ở trên runner. Control: products/4E/product-info/ua-campaign-specs/{google_uac_control.json, asa_autopilot_control.json} — KPI tạm = số 28 ngày 14/10–10/11/2026, LuongTD sẽ gửi KPI cập nhật. Người duyệt 4E: PhuongTTT1, AnhDH, NinhLT + LuongTD (duyệt mọi thứ, khối approval_people của config/autopilot_core.json). Thư: To PhuongTTT1 + AnhDH, Cc NinhLT + LuongTD. Hộp thư bot `marketing` (marketing@eupgroup.net) dùng chung cả hai engine. ASA ghi thật cần chìa Read & Write của org 19340890 trên runner (asa-write-credentials-19340890.json) — chìa hiện có chỉ Read Only.",
+   "_note_meta": "Campaign của 4English nằm trong tài khoản Meta DÙNG CHUNG act_275799364 (Business eUp), không phải tài khoản riêng — nên KHÔNG khai `meta_ad_account` (trường phải DUY NHẤT giữa các sản phẩm; khai là dựng ràng buộc sai). Campaign được nhận nhờ ô `4e` trong tên (scripts/campaign_project_match.py). Nguồn: đo 10/09/2026, xem `_note_chua_noi`.",
+   "_note_tiktok": "Đo 27/10/2026 bằng tiktok_list_campaigns: advertiser '4English Technology' (7560715208998633473, nối vào token 26/10/2026) chứa 27 campaign gồm VN_4E_* (sản phẩm này), VN_4U_* (4You) và VN_4B_* (4Buddy) — advertiser DÙNG CHUNG của nhóm 4*, nên KHÔNG khai `tiktok_advertiser_id` (trường phải DUY NHẤT). Mọi lượt kéo phải lọc theo ô mã sản phẩm trong tên campaign; không lọc là cộng chi của 4U/4B vào 4E.",
+   "ga4_property_id": "542106971",
+   "ga4_dataset": "dotted-axle-442507-n7.analytics_542106971",
+   "ga4_billing_project": "dotted-axle-442507-n7",
+   "ga4_billing_cross_project": "Chìa config/sa-bigquery.json thuộc dự án GCP mazii-mkt nhưng dự án tính tiền khai ở đây là dotted-axle-442507-n7: đã kiểm 29/10/2026 bằng dry-run — job tạo được ngay trong /projects/dotted-axle-442507-n7/jobs nên hoá đơn ghi vào dotted-axle-442507-n7, không phải dự án của chìa. Chạy lại dry-run nếu đổi chìa hoặc quyền.",
+   "ga4_sa_key": "config/sa-bigquery.json",
+   "web_domain": "4englishapp.com",
+   "deeplink_host": "4englishapp.com",
+   "markets": [
+    "VN"
+   ],
+   "powerbi_report": "busmetrics_4e",
+   "_note_powerbi_report": "4English KHÔNG nằm trên report BusMetrics dùng chung (đo 10/09/2026: report đó liệt kê 32 dự án, không có 4English). Nó có report riêng, khai trong config/powerbi_models.json dưới khoá `busmetrics_4e` — model khác, tên bảng đo khác. Report đó chứa BỐN dự án (4English, 4You, 4Buddy, 4Speak) nên mọi truy vấn bắt buộc lọc `project = 4English`; trường `name` ở trên chính là giá trị lọc đó.",
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "_note": "Khai 10/09/2026 theo Leader MKT chốt mã 4E. App tự học tiếng Anh cho người Việt (từ điển + tin + video + podcast + ôn từ vựng), sống từ 2017, có tài liệu kỹ thuật riêng trong hệ thống nội bộ (không gian '4English Tech doc', BRD chia sẻ bộ từ vựng cập nhật 29/08/2026) và có 6 campaign trong sổ campaign 2026. Bật `active: true` ngày 11/09/2026 khi nguồn Business Metrics đã nối và đối chiếu khớp — trước đó để false vì mọi ô đều rỗng.",
+   "_note_code": "Mã `4E` mở đầu bằng CHỮ SỐ — trước 10/09/2026 ba bộ đọc định danh (scripts/registry.py, scripts/lib/registry.mjs, scripts/products_lint.py) đều bắt mã phải bắt đầu bằng chữ cái và CHẶN mã này. Leader MKT chốt giữ `4E`, nên luật đã nới: mã được mở đầu bằng chữ số nhưng PHẢI có ít nhất một chữ cái (mã toàn số lẫn với trường năm/tháng trong khuôn tên file). Đây là sản phẩm ĐẦU TIÊN dùng dạng mã đó — thêm sản phẩm mã-số-đầu sau này không cần đụng engine nữa.",
+   "_note_taxonomy": "`language: en` — app dạy tiếng Anh, mã ISO 639-1 đã có sẵn trong config/taxonomy.json. `line: reading` vì vòng lặp sản phẩm là đọc/nghe nội dung (tin, video, podcast) rồi tra từ và ôn lại — cùng hình dạng với dòng Todaii, KHÁC app khoá học (Hey*) và app luyện thi (Migii*). Muốn xếp vào `bundle` (app đa tính năng) thì đổi một dòng ở đây, không đụng engine.",
+   "_note_markets": "Chỉ khai VN, căn cứ đo được 10/09/2026: cả 3 campaign Meta của 4English đều mang tiền tố thị trường `VN_`, và listing hai cửa hàng viết bằng tiếng Việt cho người Việt học tiếng Anh. CHƯA có số cửa hàng để xác nhận thị trường nào khác — thêm mã mới chỉ khi có dữ liệu cửa hàng thật, đừng đoán.",
+   "_note_chua_noi": "CẬP NHẬT 27/10/2026: các mục (3) Apple Ads (14/09), (4) GA4, (5) Google Ads, (6) Power BI và TikTok đã nối — xem `asa_*`, `ga4_*`, `google_ads_*`, `powerbi_report`, `_note_tiktok`; Meta dùng tài khoản chung (`_note_meta`). ĐÃ NỐI 28/10/2026: (1) `asc_account` — xem `_note_asc`; (2) `gcs_bucket` — xem `_note_play`. Phần dưới là ghi chú ĐO NGÀY 10/09/2026, giữ làm lịch sử — thẻ truy cập (`python scripts/data_access.py --product 4E`) mới là trạng thái hiện tại. SÁU NGUỒN CHƯA NỐI, cố ý không khai để bản đồ năng lực không báo 'khai rồi, chỉ thiếu một lượt kéo'. (1) `asc_account` — app id 1287426517 thuộc nhà bán '4ENGLISH TECHNOLOGY COMPANY LIMITED', đo 10/09/2026 KHÔNG nằm trong ba chìa App Store Connect của repo (apple-1 22 app, apple-2 21 app, apple-3 16 app); cần chìa API riêng của nhà đó. (2) `gcs_bucket` — quét cả ba kho báo cáo Play (17 + 18 + 10 = 45 package) không có com.new4english.learnenglish; nhà phát hành '4English' chưa nối kho. `play_package` VẪN khai vì đó là định danh thật, dùng cho Sensor Tower / AppTweak; nhưng mọi lệnh đọc số Android trả rỗng cho tới khi có mã kho. Kèm theo: khoá dịch vụ config/svc-handy-platform.json bị từ chối (403) trên package này ở đường xuất bản, trong khi com.mazii.dictionary đọc bình thường — tức chưa được mời vào tài khoản nhà phát hành. (3) ĐÃ NỐI 14/09/2026 — xem `_note_asa`. Ghi chú cũ đúng ở chỗ org 173550 không chứa app này, nhưng kết luận 'chưa nối' đã hết đúng: 4English có tài khoản Apple Ads RIÊNG (org 19340890) và nay đã có khoá. (4) `ga4_dataset` + `ga4_property_id` + `ga4_billing_project` — chìa BigQuery hiện chỉ đọc được đúng một bộ dữ liệu (analytics_151427231 của MA), chưa có bộ nào của 4English. (5) ĐÃ NỐI 27/10/2026 — xem `_note_google_ads`. (6) `powerbi_project` — chưa có tên trên report BusMetrics. Meta: KHÔNG khai `meta_ad_account` dù đã tìm thấy 3 campaign `VN_4E_*` (chi 2.977.928 VND, 10/2025, đã dừng) — chúng nằm trong tài khoản DÙNG CHUNG act_275799364 của eUp, không phải tài khoản riêng của 4English; `meta_ad_account` là trường phải DUY NHẤT giữa các sản phẩm nên khai vào đây là dựng một ràng buộc sai. Campaign của 4English vẫn được nhận đúng nhờ ô `4e` trong tên (scripts/campaign_project_match.py khớp mã sản phẩm như một ô riêng). TikTok: quét 655 campaign của cả 3 advertiser, không có campaign nào của 4English.",
+   "_note_metrics_contract": "Mở khoá 11/09/2026 sau khi nối được report Power BI riêng của nhóm 4English. Ghi chú cũ `not_connected` đã SAI kể từ lượt kéo đó: products/4E/Raw Data/Business Metrics/ hiện có 102 file CSV hạt ngày phủ 2025-10-01 → 2026-09-10, Re toàn kỳ 6.256.729.388 VND, cả 12 tháng đối chiếu khớp tổng cấp dự án của Power BI. Khai `all`/`all` giống 14 sản phẩm còn lại để đứng chung một cột so ngang; kiểm chứng cấu phần ở knowledge-base/data-notes/revenue-scope.md (bốn cấu phần doanh thu cộng khớp cột Re từng đồng)."
+  },
+  "4U": {
+   "name": "4You",
+   "active": true,
+   "tier": "incubating",
+   "taxonomy": {
+    "language": "multi",
+    "line": "reading"
+   },
+   "brand_tokens": [
+    "4you"
+   ],
+   "domain_anchors": [],
+   "_note_domain_anchors": "Cố ý để RỖNG, cùng lý do với sản phẩm 4E: sản phẩm dạy hơn 10 ngôn ngữ nên neo lĩnh vực sẽ là những cụm dùng chung khắp repo, khai vào là cổng agnostic báo động giả hàng loạt.",
+   "campaign_name_substrings": [
+    "4you"
+   ],
+   "asc_app_id": "6757380843",
+   "asc_account": "apple-5",
+   "_note_asc": "Nối 28/10/2026 cùng nhà Apple với 4E (`apple-5`). Đo bằng lệnh đọc: app 4You có 0 yêu cầu analytics (đo 28/10/2026) nên phễu cửa hàng iOS của 4U chưa có dữ liệu; khoá hiện tại (IJ30XLMY7XL3) có quyền Admin nên TẠO được yêu cầu (phép thử trả 409), chưa tạo; review, phiên bản, gói đăng ký, IAP đọc được. Chi tiết: config/credentials-registry.md mục `ApiKey_RTW0QU6PNPPX.p8`.",
+   "play_package": "com.forlango.foryou_mobile",
+   "asa_adam_id": "6757380843",
+   "asa_org_id": "19340890",
+   "asa_credentials": "config/asa-api-credentials-4E.json",
+   "google_ads_accounts": [
+    "4539568301"
+   ],
+   "google_ads_direct_access": true,
+   "_note_google_ads": "Khai 09/11/2026 từ ghi chú `_note_google_ads` của 4E (đo 27/10/2026 bằng truy vấn đọc): tài khoản Google Ads '4English' (453-956-8301) chứa 13 campaign của 4You (iOS 6757380843 + com.forlango.foryou_mobile — đúng asc_app_id/play_package của sản phẩm này). Tài khoản ĐỘC LẬP (VND), không nằm dưới MCC của chìa → đăng nhập TRỰC TIẾP (`google_ads_direct_access: true`). Dùng CHUNG tài khoản với 4E nên KHÔNG khai `google_ads_customer_id` (trường phải DUY NHẤT giữa các sản phẩm — 4E đang giữ); `google_ads_accounts` là nơi cần quét. Luôn kéo bằng `--by-app` (gán campaign theo app_id), KHÔNG cộng cả tài khoản: chung tài khoản với 4English, 4Buddy và app ô `4S`.",
+   "powerbi_report": "busmetrics_4e",
+   "web_domain": "4you.study",
+   "markets": [
+    "VN",
+    "US",
+    "KR",
+    "JP",
+    "DE",
+    "TW"
+   ],
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "_note": "Khai 14/09/2026. Leader MKT chỉ ra 4You là MỘT SẢN PHẨM RIÊNG, không phải biến thể của 4E — trước đó nó chỉ xuất hiện gián tiếp dưới dạng ô `4U` trong tên chiến dịch Apple Ads và dưới dạng một dòng trong report Power BI dùng chung của nhóm. App học ngoại ngữ qua video (bật phụ đề song ngữ trên video YouTube/TikTok rồi sinh bài luyện nghe, nhại, điền từ bằng AI), cùng nhà phát hành với 4E là 4ENGLISH TECHNOLOGY CO.,LTD. Tên hai cửa hàng hiện đang lệch nhau theo thị trường: bản tiếng Việt là '4You: Học ngoại ngữ qua video', bản quốc tế có lúc ghi 'Learn English via video'.",
+   "_note_taxonomy": "`language: multi` vì sản phẩm dạy hơn 10 ngôn ngữ (Anh, Trung, Hàn, Nhật, Đức, Tây Ban Nha, Pháp, Ý, Bồ, Việt) — cùng nhãn với Todaii Super và Panji, KHÁC 4E vốn chỉ dạy tiếng Anh. `line: reading` vì vòng lặp sản phẩm là tiêu thụ NỘI DUNG có sẵn (video) rồi tra từ và luyện lại, không phải giáo trình theo cấp (course) cũng không phải luyện đề (test-prep).",
+   "_note_markets": "Khai 6 thị trường theo doanh thu đo được kỳ 10/2025–13/09/2026 (tổng 1.772.753.589 VND): Việt Nam 1.501.111.724 (84,7%) · Mỹ 61.826.046 · Hàn Quốc 60.101.637 · Nhật 35.475.922 · Đức 19.403.909 · Đài Loan 15.745.033. Úc (32.538.306) và Canada (12.883.584) đứng trên Đức và Đài Loan nhưng CHƯA có mã trong config/markets.json nên chưa khai được — bật thêm mã là việc cấp danh mục, để Leader MKT chốt.",
+   "_note_metrics_contract": "Khai `all`/`all` giống 15 sản phẩm còn lại để đứng chung một cột so ngang. Kiểm chứng kỳ 2026-08: bốn cấu phần doanh thu cộng khớp cột Re từng đồng (636.027.771), bảy khoản chi cộng 365.539.013 → Me/Re 57,47%. Cả 12 tháng kéo về đều đối chiếu khớp tổng cấp dự án của Power BI.",
+   "_note_asa": "Nối 14/09/2026 cùng lượt với 4E — DÙNG CHUNG tài khoản Apple Ads org 19340890 và chung cặp khoá (`asa_credentials` trỏ cùng một file). Đo 14/09/2026: 3 chiến dịch, đều tạm dừng, tổng chi 264,27 USD, toàn bộ nhắm thị trường VN. Vì hai sản phẩm chung một org nên MỌI lượt kéo phải lọc theo adamId hoặc theo ô mã sản phẩm trong tên chiến dịch — không lọc là cộng chi của hai app vào nhau."
+  },
+  "MTC": {
+   "name": "Migii TOEIC",
+   "active": false,
+   "tier": "incubating",
+   "taxonomy": {
+    "language": "en",
+    "line": "test-prep"
+   },
+   "brand_tokens": [
+    "migii"
+   ],
+   "domain_anchors": [
+    "TOEIC"
+   ],
+   "markets": [
+    "VN"
+   ],
+   "_note": "Khai 24/10/2026 theo Leader MKT - LuongTD: sản phẩm mới chưa phát hành (tra Google Play + App Store VN cùng ngày không thấy app nào mang tên Migii TOEIC), nên chưa có asc_app_id / play_package / ga4_dataset / tài khoản quảng cáo. Để `active: false` đến ngày phát hành để các vòng lặp danh mục (`--products active`) không chạy vào sản phẩm chưa có nguồn số; khi phát hành thì bật `active: true` và khai đủ binding theo docs/add-new-product.md. Thị trường đầu tiên: VN."
+  },
+  "ME": {
+   "name": "MeUp",
+   "active": true,
+   "tier": "incubating",
+   "taxonomy": {
+    "language": "selfgrowth",
+    "line": "course"
+   },
+   "brand_tokens": [
+    "meup"
+   ],
+   "domain_anchors": [],
+   "_note_domain_anchors": "Cố ý để RỖNG: MeUp dạy kỹ năng mềm / phát triển bản thân (Feel, Think, Work, Connect, Learn, Explore Better) — các cụm này dùng chung khắp repo nên khai vào là cổng agnostic báo động giả. Cùng cách với 4E/4U.",
+   "campaign_name_substrings": [
+    "meup",
+    "_me_"
+   ],
+   "asc_app_id": "6755175330",
+   "asc_account": "apple-3",
+   "_note_asc": "Nối 29/10/2026 — đo bằng lệnh đọc: nhà Apple `apple-3` (khoá individual) thấy app 'Daily Growth Trainer - MeUp' (id 6755175330, bundle com.eup.meup). Cùng nhà còn một app '(Legacy)' bundle com.meup.test (id 6772922812) — bản thử, KHÔNG khai. Hai nhà `apple-1`/`apple-2` trả 401 khi thử ngày 29/10/2026 (chưa rõ nguyên nhân, không ảnh hưởng ME vì app nằm ở apple-3).",
+   "play_package": "com.eup.meup",
+   "gcs_bucket": "pubsite_prod_5016422966613549120",
+   "_note_gcs": "Nối 29/10/2026 — kho của nhà phát hành ARTASY (cùng kho AA, xem `AA._note_chua_noi`); đọc được bằng service account play-console sẵn có. Đo: 84 file stats/installs/installs_com.eup.meup_* phủ 202511–202610. Hai sản phẩm CÙNG kho là đúng (kho theo nhà phát hành, không theo app) — chìa phân biệt là package `com.eup.meup`.",
+   "ga4_property_id": "506099324",
+   "ga4_dataset": "meup-bf64f.analytics_506099324",
+   "ga4_billing_project": "meup-bf64f",
+   "ga4_sa_key": "config/sa-bigquery.json",
+   "_note_ga4": "Nối 29/10/2026 — Leader MKT cấp quyền cho service account `mazii-claude-playstore@mazii-mkt` (chìa chung `config/sa-bigquery.json`) trên project Firebase RIÊNG `meup-bf64f`. Đo bằng truy vấn thật: dataset `analytics_506099324` có 60 bảng events_* từ 30/08/2026 đến 28/10/2026 (đúng 60 ngày — có dấu hiệu tự xoá sau 60 ngày như GA4 AA, CHƯA xác nhận cấu hình retention nên đừng coi là lịch sử dài hạn); 8.246 user, 7.142 first_open. Tính tiền vào `meup-bf64f` (dry-run 1,9 MB/ngày chạy được). Project còn có firebase_crashlytics, firebase_messaging, firebase_performance. Cơ cấu: iOS ~6,3 nghìn user VN vs Android ~1,2 nghìn user VN; nguồn trực tiếp (direct) 7.032 user, google-play organic 1.103, fb paid 56, google cpc 14. Giá hiển thị trong app là VND (699.000đ).",
+   "google_ads_accounts": [
+    "6047750482"
+   ],
+   "_note_google_ads": "Nối 29/10/2026 — đo bằng lệnh đọc: tài khoản con `Eup.Mytest` (604-775-0482, VND) dưới MCC dùng chung có 13 campaign mang mã ME (VN_Meup_and_*, VN_ME_and_*, US_ME_ios_*, US_ME_and_* …), đều PAUSED lúc đo. Ba tài khoản còn lại của MCC (Eup.Hanzii, Eup.Mazii, eUp_Art) 0 campaign ME. KHÔNG khai `google_ads_customer_id` vì tài khoản dùng chung — campaign của ME nhận bằng `campaign_name_substrings`.",
+   "_note_meta": "Meta + TikTok: DÙNG CHUNG tài khoản của eUp, KHÔNG khai `meta_ad_account`/`tiktok_advertiser_id` (luật ghi chú-thay-vì-khai cho tài khoản chung). Đo 29/10/2026: Meta `act_275799364` (Công ty Cổ phần Công nghệ eUp, VND, Asia/Ho_Chi_Minh) có 15 campaign mã ME, tổng chi 74.416.648 VND từ 25/03/2026 — đang chạy: `VN_ME_tiennt_iOS_install` (34,4 triệu VND, 3.409 install) và `Global_ME_tiennt_iOS_reach`; còn lại tạm dừng (US, PH, TW, CA, Spanish). TikTok advertiser `6997597981692133377`: 1 campaign `VN_ME_tiennt_iOS_install` (ENABLE).",
+   "markets": [
+    "US",
+    "VN",
+    "TW",
+    "PH",
+    "CA"
+   ],
+   "metrics_contract": {
+    "revenue_scope": "all",
+    "cost_scope": "all",
+    "order_definition": "so-don-tra-phi-trong-ky",
+    "currency": "VND",
+    "kb_source": "knowledge-base/data-notes/revenue-scope.md"
+   },
+   "_note": "Khai 29/10/2026 theo yêu cầu thêm sản phẩm MeUp (mã `ME` đã được Leader MKT xác nhận 20/10/2026 trong config/team-roster.md). MeUp = app micro-learning phát triển bản thân của eUpgroup (bài ~5 phút + thói quen + gamification; 60+ khoá, 6 nhóm chủ đề; nội dung song song Việt/Anh/Trung/Nhật/Hàn) — nguồn: [MeUp] Giới thiệu sản phẩm_220726.pdf. Tên cửa hàng iOS: 'Daily Growth Trainer - MeUp'. CHỈ khai những gì đã đo được bằng lệnh đọc ngày 29/10/2026 (xem `_note_asc`, `_note_gcs`, `_note_google_ads`, `_note_meta`). CHƯA nối: Apple Search Ads (không thấy campaign MeUp / adamId 6755175330 ở cả 3 org đã có chìa: 173550, 19340890, 8832460), Singular (chìa chỉ phủ Artasy/HeyJapan/HeyKorea), DB admin. GA4/BigQuery ĐÃ nối 29/10/2026 (xem `_note_ga4`). `metrics_contract` khai `all`/`all` theo chuẩn chung của danh mục (Leader MKT chốt 26/08/2026) để đứng chung cột so ngang; Power BI (report dùng chung) CÓ dự án 'MeUp' — Total rev đo 11.276.082 VND kỳ 01/07–28/10/2026 — nhưng chưa kéo về `Raw Data/Business Metrics/` nên Me/Re của ME chưa tính.",
+   "_note_taxonomy": "`language: selfgrowth` là mã CHỦ ĐỀ (không phải ISO 639-1) vì MeUp không dạy ngôn ngữ — thêm giá trị mới vào config/taxonomy.json cùng lượt, cùng cách với `art` (AA) và `itcert` (EZ). `line: course` vì sản phẩm tổ chức theo khoá học / bài học theo lộ trình (Category → Course → Lesson); nếu Leader MKT muốn tách dòng riêng (vd `habit`) thì thêm vào taxonomy.json `line.values`. CHƯA xác nhận với Leader MKT — suy từ tài liệu giới thiệu sản phẩm.",
+   "_note_markets": "Khai 29/10/2026 theo campaign Meta đã chạy: VN (chủ lực — 34,4 triệu / 74,4 triệu VND tổng chi, đang chạy), US (thử nghiệm từ 25/03/2026, tạm dừng), TW, PH, CA (thử ngắn, tạm dừng). Campaign `Spanish_ME_*` (6,9 triệu VND, 196 install) nhắm theo NGÔN NGỮ chứ không theo nước nên chưa gán mã thị trường nào; `Global_ME_*` là reach toàn cầu. PH và CA là tier `candidate` + `active: false` trong config/markets.json (cùng cách AA khai CA) nên bảng mặc định của mọi sản phẩm không đổi. Số liệu tài liệu giới thiệu (20–24/05/2026) chỉ đo US."
+  }
+ },
+ "env_overrides": {
+  "_doc": "Tên biến môi trường ghi đè từng trường. Ưu tiên cao hơn registry.",
+  "project": "PROJECT_CODE",
+  "asc_app_id": "ASC_APP_ID",
+  "play_package": "PLAY_PACKAGE_NAME",
+  "asa_org_id": "ASA_ORG_ID",
+  "google_ads_customer_id": "GOOGLE_ADS_CUSTOMER_ID"
+ },
+ "_doc_metrics_contract": "`metrics_contract` của từng sản phẩm = định nghĩa doanh thu / chi phí / đơn / tiền tệ dùng khi SO NGANG danh mục. Đây là NGUỒN DUY NHẤT (trước 21/08/2026 nó nằm ở config/portfolio_metrics.json và đã lệch với tri thức của sản phẩm). `kb_source` trỏ file tri thức giải thích cùng nội dung; products_lint V9 đối chiếu hai bên qua dòng máy-đọc trong file đó và CHẶN khi lệch — hai nguồn nói khác nhau thì báo cáo một sản phẩm và bảng so ngang ra hai con số, cái nào cũng 'đúng'.",
+ "_doc_strict_product_scope": "true = KHÔNG có sản phẩm mặc định khi nhiều sản phẩm đang hoạt động: công cụ dòng lệnh BÁO LỖI đòi `--product <MÃ>` / `PROJECT_CODE=<MÃ>`, và Claude lấy mã từ cột `Project phụ trách` của người đang làm trong config/team-roster.md (đúng một mã hợp lệ thì dùng luôn), không có căn cứ đó thì phải HỎI user bằng AskUserQuestion thay vì tự chọn. Bật 23/08/2026 theo yêu cầu Leader MKT sau khi một lượt dựng báo cáo im lặng lùi về sản phẩm focus. `focus_project` vẫn giữ để dùng khi CHỈ có một sản phẩm hoạt động, và cho các lệnh tự khai `--product`.",
+ "_doc_google_ads_accounts": "Danh sách tài khoản Google Ads con (dưới MCC Eup Marketing) mà campaign của sản phẩm có thể nằm trong. MỘT app xuất hiện ở nhiều tài khoản và MỘT tài khoản chạy nhiều app, nên đây là danh sách NƠI CẦN QUÉT, không phải quan hệ 1-1. Gán campaign → sản phẩm bằng `app_id` (khớp play_package / asc_app_id / asa_adam_id), KHÔNG bằng tên campaign — xem config/paid_ads_engines.json §_google_ads_mcc."
+}

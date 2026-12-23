@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "designer-aso/manifest.schema.json",
+  "title": "designer-aso batch manifest",
+  "description": "1 manifest = 1 bộ screenshot cho 1 (store × device × locale × variant). frame_compose.py + render_batch.py đọc file này. Giá trị brand (màu/font/app_slug) KHÔNG nằm ở đây — lấy từ brand.json. Manifest chỉ chứa nội dung + bố cục per frame + khai báo MODE (basic/creative).",
+  "type": "object",
+  "required": ["store", "device", "locale", "frames"],
+  "$defs": {
+    "calloutEntry": {
+      "type": "object",
+      "properties": {
+        "anchor_text": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Chữ hiển thị TRÊN phần tử UI cần khoanh, theo TỪNG locale (vd {\"vi\": \"Tra cứu\", \"ja\": \"検索\", \"en\": \"Search\"}). DETECT (callout_detect.py, OCR Tesseract + snap-to-component) tìm bounding-box theo chữ này trên ảnh app của locale đang render → tự đúng mọi locale, hết bug 1-bộ-số-mọi-locale. AUTO-SELECT (orchestrator) tự điền khi user không chỉ đích danh. Anchor là từ generic dễ trùng (vd 'Tra cứu' vừa tab vừa nút) → PHẢI kèm region_hint."
+        },
+        "region_hint": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x,y,w,h] phân số 0-1 áng chừng trong app_image — thu hẹp vùng OCR + phân giải anchor trùng. Fallback cấp 2 khi anchor miss."
+        },
+        "region": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 4,
+          "maxItems": 4,
+          "description": "[x,y,w,h] phân số 0-1 nhập tay CHÍNH XÁC — fallback CUỐI (legacy) khi không dùng được DETECT. Lưu ý: region tay áp cho mọi locale sẽ lệch ở bản dịch — ưu tiên anchor_text."
+        },
+        "zoom": { "type": "number", "default": 1.35, "description": "1.3–1.4×. Engine chặn trần theo độ phân giải ảnh gốc (không upscale quá native — chống mờ); zoom hiệu dụng < zoom_min_effective → flag." },
+        "slot": { "type": "string", "enum": ["auto", "left", "right"], "default": "auto", "description": "Khe bên đặt breakout card. auto = cùng phía phần tử nguồn (nguồn nửa trái → khe trái). Ở BASIC bị ghi đè bởi callout_slot cấp bộ nếu có (+ cờ basic_ignored_override:callout_slot)." },
+        "y_snap": { "type": "string", "enum": ["auto", "top", "mid", "bottom"], "default": "auto", "description": "Hít vị trí dọc của card vào 3 mức cố định (tránh mỗi frame một chỗ). auto = mức gần tâm phần tử nguồn nhất; card đè ring → engine tự thử mức khác → đổi slot ngược + cờ slot_flipped." },
+        "glow_color": { "type": "string", "description": "DEPRECATED — giữ tương thích manifest cũ, engine breakout bỏ qua (ring/connector dùng brand.colors.accent)." }
+      },
+      "anyOf": [
+        { "required": ["anchor_text"] },
+        { "required": ["region_hint"] },
+        { "required": ["region"] }
+      ]
+    }
+  },
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": ["basic", "creative"],
+      "default": "basic",
+      "description": "TRỤC AN TOÀN — quyết định uniformity. basic (mặc định) = store-safe, ĐỒNG ĐỀU cả bộ, AC-8 (device cùng size) + AC-10 (font cùng size) ENFORCED; per-frame override band_h/device_style/layout/font_scale/highlight_color/accent BỊ BỎ QUA + gắn cờ basic_ignored_override:<field>. creative = tự do per-frame (band_h/device_style/layout/font_scale/highlight_color/accent được honor), AC-8/AC-10 chỉ ADVISORY (flag, không FAIL). Mơ hồ → basic. Store hard-spec (px/format/alpha), chữ có dấu, brand-safety, thumbnail-readable, ngưỡng đọc-được VẪN áp CẢ HAI mode. Độc lập với 'variant' (A/B): basic vẫn có thể có nhiều variant kỷ luật."
+    },
+    "store": { "type": "string", "enum": ["apple", "play"] },
+    "device": { "type": "string", "enum": ["iphone69", "ipad13", "phone", "tablet7", "tablet10"] },
+    "locale": { "type": "string", "description": "vi | ja | zh-TW | id | en — khớp brand.json.locales" },
+    "style": { "type": "string", "description": "Khoá preset từ brand.json.styles. A/B là preset trung tính backward-compatible; store mặc định dùng evergreen nếu frame không có key_color.", "default": "B" },
+    "variant": { "type": "string", "description": "Nhãn biến thể A/B test. ĐỘC LẬP với mode: một bộ basic vẫn có thể có nhiều variant (kỷ luật đồng đều trong mỗi variant).", "default": "A" },
+    "device_style": {
+      "type": "string",
+      "enum": ["phone", "tablet", "none", "realistic", "card"],
+      "description": "(Tùy chọn, cấp BỘ) Kiểu khung máy áp CHO CẢ BỘ — nguồn set-wide để BASIC ép đồng đều. Bỏ trống → engine suy từ device (phone/tablet). Ở basic, per-frame device_style bị bỏ qua và dùng giá trị này; ở creative, per-frame được honor. card = ảnh bo góc + viền trắng + glow, không khung máy."
+    },
+    "layout": {
+      "type": "string",
+      "enum": ["band", "overlay", "split"],
+      "default": "band",
+      "description": "(Tùy chọn, cấp BỘ) Bố cục áp CHO CẢ BỘ — nguồn set-wide để BASIC ép đồng đều. Ở basic, per-frame layout bị bỏ qua và dùng giá trị này; ở creative, per-frame được honor."
+    },
+    "brief_source": { "type": "string", "description": "Đường dẫn brief (ua-aso-specialist Mode B hoặc inline) để log/trace" },
+    "band_pos": {
+      "type": "string",
+      "enum": ["top", "bottom"],
+      "description": "(Tùy chọn, cấp BỘ) Vị trí caption band set-wide cho BASIC. Ở basic, bỏ trống -> top đồng đều cả bộ; nếu có thì dùng top/bottom cho cả bộ và bỏ qua per-frame band_pos. Creative vẫn dùng band_pos theo role/per-frame."
+    },
+    "callout_slot": {
+      "type": "string",
+      "enum": ["left", "right"],
+      "description": "(Tùy chọn, cấp BỘ) Khe đặt breakout card KHOÁ CHUNG cả bộ ở BASIC (đồng đều — orchestrator chốt lúc dựng manifest, mặc định = bên có nhiều phần tử nguồn nhất trong các frame có callout). Khi có mặt, ở BASIC per-frame callout.slot bị bỏ qua (+ cờ basic_ignored_override:callout_slot); CREATIVE honor slot per-frame."
+    },
+    "headline_size_px": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Tùy chọn, cấp BỘ. Kết quả auto-fit set-wide cho BASIC: khi có thì override headline_size_ratio bằng 1 cỡ headline đồng nhất cho mọi frame trong manifest; Creative vẫn nhân tiếp bằng font_scale."
+    },
+    "sub_size_px": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Tùy chọn, cấp BỘ. Kết quả auto-fit set-wide cho BASIC: khi có thì override sub_size_ratio bằng 1 cỡ subcaption đồng nhất cho mọi frame trong manifest; Creative vẫn nhân tiếp bằng font_scale."
+    },
+    "frames": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["order", "role", "headline"],
+        "anyOf": [
+          { "required": ["app_image"] },
+          { "required": ["cards"] }
+        ],
+        "properties": {
+          "order": { "type": "integer", "minimum": 1, "description": "Thứ tự frame (1..N). iOS 1-3 = CTR" },
+          "role": {
+            "type": "string",
+            "enum": ["hook", "clarity", "differentiation", "depth", "transformation", "trust", "action"],
+            "description": "Vai trò (screenshot-storytelling.md). Quyết band-pos mặc định + layout gợi ý"
+          },
+          "headline": { "type": "string", "description": "Caption chính ≤5-7 từ. Cho phép \\n ngắt dòng (CJK) và token [[accent]]…[[/accent]] để tô accent. Style Kanji (creative): đây là cụm chữ NHẤN, render trong khối màu bút dạ." },
+          "subcaption": { "type": "string", "description": "Dòng phụ (tùy chọn)", "default": "" },
+          "headline_pre": { "type": "string", "description": "(Style Kanji — CREATIVE only, tùy chọn) Dòng chữ thường phía TRÊN headline, ví dụ \"From Beginer To\". Chỉ hiện khi có." },
+          "highlight_color": { "type": "string", "description": "(Style Kanji — CREATIVE only, tùy chọn) Có giá trị = bật kiểu headline 2 tầng + khối màu bút dạ (band cao 0.30). Nhận hex #RRGGBB hoặc tên palette (blue/yellow/pink/green/purple/red). Ở BASIC field này bị bỏ qua (fallback band đồng đều) + gắn cờ basic_ignored_override:highlight_color để giữ AC-8. Màu chữ trong khối tự đổi trắng/đen theo độ sáng khối." },
+          "accent": { "type": "string", "description": "(CREATIVE only per-frame) Màu cho cụm [[accent]]...[[/accent]] trong headline, override style.accent nhưng không đổi bg/bg2. Nhận hex #RRGGBB hoặc tên palette: yellow, blue, red, green, pink, purple. Ở BASIC bị bỏ qua + cờ basic_ignored_override:accent." },
+          "bg": { "type": "string", "description": "(Tùy chọn) Màu nền hex #RRGGBB. Style Kanji dùng làm nền pastel (bỏ trống = pastel xanh nhạt mặc định)." },
+          "text_theme": { "type": "string", "enum": ["light", "dark"], "default": "light", "description": "Màu chữ headline/subcaption: light = trắng (mặc định, dùng nền tối/trung bình); dark = xanh brand primary (dùng khi nền sáng/pastel để giữ tương phản, không dùng text-stroke). Cho phép cả 2 mode; ngưỡng đọc-được (AC-9) vẫn enforced." },
+          "app_image": {
+            "type": ["string", "null"],
+            "description": "Tên logic ảnh UI (resolve qua app-ui/<locale>|shared). null → placeholder wireframe (KHÔNG cho Finalized)"
+          },
+          "layout": { "type": "string", "enum": ["band", "overlay", "split"], "default": "band", "description": "(CREATIVE only per-frame) band = caption band + app-zone tách; overlay = full-bleed UI + caption overlay+scrim; split. Ở BASIC per-frame layout bị bỏ qua (dùng layout cấp bộ) + cờ basic_ignored_override:layout." },
+          "band_pos": { "type": "string", "enum": ["top", "bottom"], "description": "(CREATIVE only per-frame) Mặc định theo role: hook/trust -> top, action -> bottom. Ở BASIC per-frame band_pos bị bỏ qua (dùng band_pos cấp bộ nếu có, ngược lại top) + cờ basic_ignored_override:band_pos khi khác giá trị áp dụng." },
+          "band_h": { "type": "number", "minimum": 0.2, "maximum": 0.5, "default": 0.25, "description": "(CREATIVE only per-frame) Tỉ lệ chiều cao caption band (0..1) — quyết định GIÁN TIẾP kích thước device (app_zone = 1 - band_h - safe). Ở BASIC per-frame band_h bị bỏ qua (dùng band_h đồng đều set-wide từ brand.screenshot_layout.band_h_by_role.default ≈ 0.25) + cờ basic_ignored_override:band_h để giữ AC-8 (device cùng size cả bộ)." },
+          "font_scale": { "type": "number", "minimum": 0.7, "maximum": 1.5, "default": 1.0, "description": "(CREATIVE only per-frame) Nhân với headline_size + sub_size set-wide để nhấn/giảm cỡ chữ riêng frame. Ở BASIC bị bỏ qua (giữ AC-10 font đồng nhất cả bộ) + cờ basic_ignored_override:font_scale." },
+          "device_style": { "type": "string", "enum": ["phone", "tablet", "none", "realistic", "card"], "default": "phone", "description": "(CREATIVE only per-frame) phone/tablet = khung CSS; none = không khung; realistic = ghép bezel thật; card = ảnh bo góc + viền trắng + glow, không khung máy. Ở BASIC per-frame bị bỏ qua (dùng device_style cấp bộ) + cờ basic_ignored_override:device_style để giữ AC-8." },
+          "card_radius": { "type": "number", "minimum": 0, "description": "Bán kính bo góc card, đơn vị px theo hệ tọa độ frame 1290w; engine scale theo width thật. Áp dụng cả basic và creative. Bỏ trống = calc(var(--frame-w) * 0.178)." },
+          "card_rotate": { "type": "number", "minimum": -30, "maximum": 30, "default": 0, "description": "(CREATIVE only per-frame) Góc xoay card đơn, đơn vị độ. Ở BASIC bị bỏ qua + cờ basic_ignored_override:card_rotate." },
+          "text_align": { "type": "string", "enum": ["left", "center", "right"], "default": "center", "description": "(CREATIVE only per-frame) Căn caption-band và align-items tương ứng. Ở BASIC bị bỏ qua + cờ basic_ignored_override:text_align nếu khác center." },
+          "cards": {
+            "type": "array",
+            "description": "(CREATIVE only per-frame) Collage nhiều ảnh app, bỏ single device-frame khi có cards. Ở BASIC bị bỏ qua + cờ basic_ignored_override:cards.",
+            "items": {
+              "type": "object",
+              "required": ["app_image"],
+              "properties": {
+                "app_image": { "type": "string", "description": "Tên logic ảnh UI, resolve qua app-ui/<locale>|shared như app_image frame." },
+                "rotate": { "type": "number", "minimum": -30, "maximum": 30, "default": 0, "description": "Góc xoay card, đơn vị độ." },
+                "x": { "type": "number", "default": 50, "description": "Tọa độ tâm card theo % chiều rộng app-zone." },
+                "y": { "type": "number", "default": 50, "description": "Tọa độ tâm card theo % chiều cao app-zone." },
+                "scale": { "type": "number", "minimum": 0, "maximum": 1.5, "default": 1, "description": "Tỉ lệ so với base width khoảng 46% frame-w." },
+                "z": { "type": "integer", "default": 0, "description": "z-index của card trong collage." },
+                "radius": { "type": "number", "minimum": 0, "description": "Override radius riêng card, px theo hệ tọa độ frame 1290w; bỏ trống dùng card_radius frame/default." }
+              }
+            }
+          },
+          "bg_texture": { "type": "string", "enum": ["flat", "halftone"], "description": "flat = nền trơn (không sunburst/halftone); halftone = nền trang trí mặc định. Bỏ trống = halftone, riêng frame dùng headline 2 tầng thì tự flat (giữ hành vi cũ)." },
+          "device_frame": { "type": "string", "description": "(device_style=realistic) Khoá bezel tường minh (vd apple_iphone69) hoặc \"auto\" (selector chọn màu khung theo brand + contrast nền). Ở BASIC dùng 1 khung/màu đồng đều cho cả bộ (theo device-frame-selection §Set-level); per-frame divergence chỉ ở creative." },
+          "device_model": { "type": "string", "description": "(device_style=realistic, tùy chọn) Ép model khung (vd iphone69). Bỏ trống + device_frame=auto → engine tự suy model theo độ phân giải ảnh app." },
+          "device_frame_prefer": { "type": "string", "description": "(device_style=realistic, tùy chọn override policy) Ưu tiên key|family|temperature|#hex khi selector chọn màu khung." },
+          "device_frame_allow_warm": { "type": "boolean", "description": "(device_style=realistic, tùy chọn) Cho phép selector chọn khung tông ấm (T4) — mặc định false." },
+          "device_frame_allow_tier": { "type": "string", "enum": ["T1", "T2", "T3", "T4"], "description": "(device_style=realistic, tùy chọn) Nới tier tối đa selector được chọn." },
+          "style_override": { "type": "string", "description": "(CREATIVE only per-frame) Override style khác manifest.style cho riêng frame này. Ở BASIC bị bỏ qua (dùng style cấp bộ) + cờ basic_ignored_override:style_override." },
+          "key_color": { "type": "string", "description": "Màu key visual cho CPP/custom listing campaign-themed. Nhận hex #RRGGBB hoặc tên palette: yellow, blue, pink, green, purple, red. Bỏ trống = evergreen store. Nếu set → nên set đồng đều cả bộ (áp cho cả basic)." },
+          "bg_ai": { "type": ["string", "null"], "description": "Đường dẫn nền AI đã gen cho frame (creative — nền nghệ thuật). null → nền CSS brand (mặc định basic). Basic dùng background bank/set nhất quán cả bộ.", "default": null },
+          "callout": {
+            "oneOf": [
+              { "$ref": "#/$defs/calloutEntry" },
+              {
+                "type": "array",
+                "items": { "$ref": "#/$defs/calloutEntry" },
+                "minItems": 1,
+                "description": "Array = nhiều callout/frame, CHỈ hiệu lực ở CREATIVE. BASIC: chỉ phần tử đầu được dùng + cờ basic_ignored_override:callout_multi."
+              }
+            ],
+            "description": "(Tùy chọn — OPT-IN, chỉ chạy khi frame khai field này) Callout breakout: DETECT định vị phần tử qua anchor_text per-locale (callout_detect.py) → PROBE geometry frame đã render (probe_frame_geometry.py) → PLACE breakout card khe bên + ring highlight + connector + dim/vignette, KHÔNG blur toàn màn (callout_compose.py). Cần ≥1 trong anchor_text / region_hint / region. Thay cho decor.type=callout (chip chữ) đã deprecated."
+          },
+          "decor": {
+            "type": "array",
+            "description": "Decor tùy chọn (badge rating, tag số, callout chip). decor.type=callout DEPRECATED cho mục đích zoom UI thật — dùng field `callout` cấp frame thay thế; decor.callout chỉ còn dùng cho chip chữ thuần tuý không liên quan ảnh.",
+            "items": {
+              "type": "object",
+              "required": ["type", "text"],
+              "properties": {
+                "type": { "type": "string", "enum": ["badge-rating", "tag", "callout"] },
+                "text": { "type": "string" },
+                "pos": { "type": "string", "enum": ["tl", "tr", "bl", "br"], "default": "tr" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

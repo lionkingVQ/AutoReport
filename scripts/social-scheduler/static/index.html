@@ -1,0 +1,1523 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Social Scheduler</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0b0b13;
+  --surface:  #13131f;
+  --panel:    #1a1a2e;
+  --border:   #252540;
+  --border2:  #2e2e50;
+  --muted:    #5a5a80;
+  --text2:    #8888aa;
+  --text1:    #c8c8e0;
+  --white:    #eeeeff;
+  --accent:   #7c5cfc;
+  --accent2:  #9d7fff;
+  --teal:     #2dd4bf;
+  --red:      #f87171;
+  --yellow:   #fbbf24;
+  --ig:       #e1306c;
+  --fb:       #1877f2;
+  --tt:       #ff0050;
+  --yt:       #ff0000;
+  --radius:   10px;
+  --radius-sm:6px;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text1);
+  display: flex;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── RAIL ── */
+.rail {
+  width: 56px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 4px;
+  z-index: 10;
+}
+
+.rail-logo {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.rail-btn {
+  width: 40px; height: 40px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  transition: background .15s, color .15s;
+  position: relative;
+}
+
+.rail-btn:hover { background: var(--panel); color: var(--text1); }
+.rail-btn.active { background: rgba(124,92,252,.18); color: var(--accent2); }
+
+.rail-btn .tooltip {
+  position: absolute;
+  left: calc(100% + 10px);
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  color: var(--white);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .1s;
+  z-index: 100;
+}
+
+.rail-btn:hover .tooltip { opacity: 1; }
+
+/* ── MAIN ── */
+.main {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.tab-panel {
+  display: none;
+  flex: 1;
+  overflow: hidden;
+}
+
+.tab-panel.active { display: flex; }
+
+/* ── COMPOSE ── */
+.compose-layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  height: 100%;
+  overflow: hidden;
+}
+
+.compose-form {
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.compose-preview {
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.section-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.field { margin-bottom: 16px; }
+
+label.field-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text2);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+input[type="url"],
+input[type="datetime-local"],
+input[type="text"],
+textarea,
+select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--white);
+  font-size: 13px;
+  padding: 8px 10px;
+  outline: none;
+  transition: border-color .15s;
+  font-family: inherit;
+}
+
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+textarea { resize: vertical; min-height: 96px; line-height: 1.55; }
+
+/* type toggle */
+.type-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.type-btn {
+  flex: 1;
+  padding: 7px 0;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.type-btn.active {
+  background: rgba(124,92,252,.15);
+  border-color: var(--accent);
+  color: var(--accent2);
+}
+
+/* account checkboxes */
+.account-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.acc-check-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  user-select: none;
+}
+
+.acc-check-item:hover { border-color: var(--border2); background: var(--panel); }
+.acc-check-item.checked { border-color: var(--accent); background: rgba(124,92,252,.1); }
+
+.acc-check-item input { display: none; }
+
+.plat-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.plat-dot.instagram { background: var(--ig); }
+.plat-dot.facebook  { background: var(--fb); }
+.plat-dot.tiktok    { background: var(--tt); }
+.plat-dot.youtube   { background: var(--yt); }
+
+.acc-info { flex: 1; min-width: 0; }
+.acc-name { font-size: 13px; color: var(--text1); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acc-handle { font-size: 11px; color: var(--muted); }
+
+.check-mark {
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--border2);
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  transition: all .12s;
+}
+
+.acc-check-item.checked .check-mark {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* preview area */
+.media-preview {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+  max-height: 280px;
+}
+
+.media-preview img,
+.media-preview video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.preview-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.preview-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.preview-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.preview-card-caption {
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--text1);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.preview-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 60px 20px;
+  font-size: 13px;
+}
+
+.char-count {
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.char-count.warn { color: var(--yellow); }
+.char-count.over { color: var(--red); }
+
+/* submit btn */
+.btn-submit {
+  width: 100%;
+  padding: 11px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s;
+  margin-top: 4px;
+}
+
+.btn-submit:hover { opacity: .88; }
+.btn-submit:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ── QUEUE ── */
+.queue-panel {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.queue-header {
+  padding: 20px 24px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+}
+
+.queue-header h2 { font-size: 16px; font-weight: 700; color: var(--white); flex: 1; }
+
+.filter-btn {
+  padding: 4px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .12s;
+}
+
+.filter-btn:hover, .filter-btn.active {
+  background: rgba(124,92,252,.15);
+  border-color: var(--accent);
+  color: var(--accent2);
+}
+
+.queue-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.post-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px;
+  transition: border-color .15s;
+}
+
+.post-card:hover { border-color: var(--border2); }
+
+.post-thumb {
+  width: 56px; height: 56px;
+  border-radius: var(--radius-sm);
+  background: var(--border);
+  object-fit: cover;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.post-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.post-body { flex: 1; min-width: 0; }
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.post-caption {
+  font-size: 13px;
+  color: var(--text1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 8px;
+}
+
+.post-accounts {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.acc-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 7px;
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  color: var(--text2);
+}
+
+.post-time {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.status-scheduled { background: rgba(124,92,252,.15); color: var(--accent2); }
+.status-posted    { background: rgba(45,212,191,.12); color: var(--teal); }
+.status-failed    { background: rgba(248,113,113,.12); color: var(--red); }
+.status-partial   { background: rgba(251,191,36,.12); color: var(--yellow); }
+.status-processing{ background: rgba(251,191,36,.1);  color: var(--yellow); }
+
+.post-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+
+.btn-action {
+  padding: 5px 12px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .12s;
+  white-space: nowrap;
+}
+
+.btn-action:hover { border-color: var(--accent); color: var(--accent2); }
+.btn-action.danger:hover { border-color: var(--red); color: var(--red); }
+.btn-action.success:hover { border-color: var(--teal); color: var(--teal); }
+
+.empty-state {
+  text-align: center;
+  color: var(--muted);
+  padding: 60px 20px;
+  font-size: 13px;
+}
+
+/* ── ACCOUNTS ── */
+.accounts-panel {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.accounts-header {
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.accounts-header h2 { font-size: 16px; font-weight: 700; color: var(--white); flex: 1; }
+
+.btn-import {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: rgba(124,92,252,.2);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: var(--accent2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .15s;
+}
+
+.btn-import:hover { background: rgba(124,92,252,.32); }
+.btn-import:disabled { opacity: .4; cursor: not-allowed; }
+
+.btn-add-manual {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.btn-add-manual:hover { border-color: var(--border2); color: var(--text1); background: var(--panel); }
+
+.accounts-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.platform-group { margin-bottom: 28px; }
+
+.platform-group-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.platform-badge {
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+
+.accounts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.acc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: border-color .15s;
+}
+
+.acc-card:hover { border-color: var(--border2); }
+
+.acc-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--border2);
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.acc-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.acc-card-info { flex: 1; min-width: 0; }
+.acc-card-name { font-size: 13px; font-weight: 600; color: var(--text1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acc-card-handle { font-size: 11px; color: var(--muted); }
+
+.btn-disconnect {
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .12s;
+}
+
+.btn-disconnect:hover { border-color: var(--red); color: var(--red); }
+
+/* manual add form */
+.manual-add-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 20px;
+  display: none;
+}
+
+.manual-add-section.open { display: block; }
+.manual-add-section h3 { font-size: 14px; font-weight: 700; color: var(--white); margin-bottom: 14px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.btn-save-manual {
+  margin-top: 12px;
+  padding: 8px 18px;
+  background: var(--accent);
+  border: none;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ── TOAST ── */
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text1);
+  pointer-events: auto;
+  animation: slide-in .2s ease;
+  max-width: 320px;
+}
+
+.toast.ok  { border-color: var(--teal); color: var(--teal); }
+.toast.err { border-color: var(--red);  color: var(--red); }
+.toast.warn{ border-color: var(--yellow); color: var(--yellow); }
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* modal */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,.7);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  padding: 24px;
+  width: 420px;
+  max-width: 95vw;
+}
+
+.modal h3 { font-size: 16px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.modal p  { font-size: 13px; color: var(--text2); margin-bottom: 16px; line-height: 1.6; }
+
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+.btn-cancel {
+  padding: 7px 16px;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.btn-confirm {
+  padding: 7px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* url warning */
+.url-note {
+  font-size: 11px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin-top: 6px;
+  display: none;
+  line-height: 1.5;
+}
+
+.url-note.warn { display: block; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); color: var(--yellow); }
+.url-note.ok   { display: block; background: rgba(45,212,191,.07); border: 1px solid rgba(45,212,191,.25); color: var(--teal); }
+.url-note.err  { display: block; background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.25); color: var(--red); }
+
+/* ── upload zone ── */
+.upload-zone {
+  border: 2px dashed var(--border2);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+  overflow: hidden;
+  min-height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--accent);
+  background: rgba(124,92,252,.05);
+}
+.upload-zone.has-file {
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--border);
+  cursor: default;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+.upload-placeholder {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+}
+.upload-icon { font-size: 26px; }
+.upload-inner-preview img, .upload-inner-preview video {
+  width: 100%; max-height: 180px; object-fit: cover; display: block;
+}
+.upload-file-info {
+  padding: 7px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.btn-replace {
+  background: none;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  color: var(--text2);
+  font-size: 10px;
+  padding: 2px 8px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.btn-replace:hover { border-color: var(--accent); color: var(--accent2); }
+</style>
+</head>
+<body>
+
+<!-- Rail -->
+<nav class="rail">
+  <div class="rail-logo">📅</div>
+  <button class="rail-btn active" data-tab="compose" onclick="switchTab('compose')">
+    ✏️<span class="tooltip">Compose</span>
+  </button>
+  <button class="rail-btn" data-tab="queue" onclick="switchTab('queue')">
+    📋<span class="tooltip">Queue</span>
+  </button>
+  <button class="rail-btn" data-tab="accounts" onclick="switchTab('accounts')">
+    👤<span class="tooltip">Accounts</span>
+  </button>
+</nav>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- ═══ COMPOSE ═══ -->
+  <div class="tab-panel active" id="tab-compose">
+    <div class="compose-layout">
+
+      <!-- Form -->
+      <div class="compose-form">
+        <div class="section-title">Compose</div>
+
+        <!-- Account selector -->
+        <div class="field">
+          <label class="field-label">Đăng lên tài khoản</label>
+          <div class="account-check-list" id="account-check-list">
+            <div style="color:var(--muted);font-size:12px;padding:8px">
+              Chưa có tài khoản — vào <b>Accounts</b> để thêm
+            </div>
+          </div>
+        </div>
+
+        <!-- Media type -->
+        <div class="field">
+          <label class="field-label">Loại media</label>
+          <div class="type-row">
+            <button class="type-btn active" id="type-photo" onclick="setType('photo')">🖼 Photo</button>
+            <button class="type-btn" id="type-reel" onclick="setType('reel')">🎬 Reel</button>
+            <button class="type-btn" id="type-text" onclick="setType('text')">📝 Text</button>
+          </div>
+        </div>
+
+        <!-- Media upload -->
+        <div class="field" id="media-url-field">
+          <label class="field-label" id="media-url-label">Ảnh (JPEG / PNG)</label>
+          <div class="upload-zone" id="upload-zone"
+               onclick="zoneClick(event)"
+               ondragover="onDragOver(event)"
+               ondrop="onDrop(event)"
+               ondragleave="onDragLeave(event)">
+            <input type="file" id="file-input" style="display:none"
+                   accept="image/*" onchange="onFileSelect(this.files[0])" />
+            <div class="upload-placeholder" id="upload-placeholder">
+              <div class="upload-icon">📁</div>
+              <div>Kéo thả hoặc click để chọn</div>
+              <div style="font-size:11px">JPEG · PNG · MP4</div>
+            </div>
+            <div class="upload-inner-preview" id="upload-preview" style="display:none"></div>
+          </div>
+          <div class="url-note" id="url-note"></div>
+          <input type="hidden" id="media_url" />
+        </div>
+
+        <!-- Cover URL (Reels only) -->
+        <div class="field" id="cover-url-field" style="display:none">
+          <label class="field-label">Cover URL <span style="color:var(--muted);font-weight:400">(thumbnail — tuỳ chọn)</span></label>
+          <input id="cover_url" type="url" placeholder="https://..." />
+        </div>
+
+        <!-- Caption -->
+        <div class="field">
+          <label class="field-label">Caption</label>
+          <textarea id="caption" placeholder="Nội dung bài đăng..." oninput="updateCaption(this.value)"></textarea>
+          <div class="char-count" id="char-count">0</div>
+        </div>
+
+        <!-- Schedule time -->
+        <div class="field">
+          <label class="field-label">Thời gian đăng</label>
+          <input id="scheduled_time" type="datetime-local" />
+        </div>
+
+        <button class="btn-submit" id="btn-submit" onclick="submitPost()">Lên lịch</button>
+      </div>
+
+      <!-- Preview -->
+      <div class="compose-preview">
+        <div class="section-title">Preview</div>
+        <div id="preview-area">
+          <div class="preview-empty">Điền thông tin bên trái để xem preview</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ QUEUE ═══ -->
+  <div class="tab-panel" id="tab-queue">
+    <div class="queue-panel">
+      <div class="queue-header">
+        <h2>Queue</h2>
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all')">Tất cả</button>
+        <button class="filter-btn" data-filter="scheduled" onclick="setFilter('scheduled')">⏳ Chờ</button>
+        <button class="filter-btn" data-filter="posted" onclick="setFilter('posted')">✅ Đã đăng</button>
+        <button class="filter-btn" data-filter="failed" onclick="setFilter('failed')">❌ Lỗi</button>
+        <button onclick="loadQueue()" style="margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px" title="Refresh">↻</button>
+      </div>
+      <div class="queue-list" id="queue-list">
+        <div class="empty-state">Đang tải...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ACCOUNTS ═══ -->
+  <div class="tab-panel" id="tab-accounts">
+    <div class="accounts-panel">
+      <div class="accounts-header">
+        <h2>Accounts</h2>
+        <button class="btn-import" id="btn-import" onclick="importMeta()">⬇ Import từ Meta</button>
+        <button class="btn-add-manual" onclick="toggleManualForm()">+ Thêm thủ công</button>
+      </div>
+      <div class="accounts-body">
+        <!-- Manual add form -->
+        <div class="manual-add-section" id="manual-add-form">
+          <h3>Thêm tài khoản thủ công</h3>
+          <div class="form-row">
+            <div>
+              <label class="field-label">Nền tảng</label>
+              <select id="m-platform">
+                <option value="tiktok">TikTok</option>
+                <option value="youtube">YouTube</option>
+                <option value="facebook">Facebook</option>
+                <option value="instagram">Instagram</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Tên hiển thị</label>
+              <input id="m-name" type="text" placeholder="Tên tài khoản" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label class="field-label">Username / Handle</label>
+              <input id="m-username" type="text" placeholder="@username" />
+            </div>
+            <div>
+              <label class="field-label">Page / Account ID</label>
+              <input id="m-page-id" type="text" placeholder="1234567890" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Access Token</label>
+            <input id="m-token" type="text" placeholder="Paste access token..." />
+          </div>
+          <button class="btn-save-manual" onclick="saveManualAccount()">Lưu tài khoản</button>
+        </div>
+
+        <div id="accounts-list">
+          <div class="empty-state">Đang tải...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Confirm modal -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h3 id="modal-title">Xác nhận</h3>
+    <p id="modal-body"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Huỷ</button>
+      <button class="btn-confirm" id="modal-confirm">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────────
+let allAccounts = [];
+let allPosts = [];
+let currentType = 'photo';
+let currentFilter = 'all';
+let confirmCallback = null;
+let previewTimer = null;
+let localObjectUrl = null;
+let isUploading = false;
+
+const PLAT_ICON = { instagram: '📸', facebook: '👥', tiktok: '🎵', youtube: '▶️' };
+const PLAT_COLOR = { instagram: 'var(--ig)', facebook: 'var(--fb)', tiktok: 'var(--tt)', youtube: 'var(--yt)' };
+
+// ── Tab ────────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  if (tab === 'queue') loadQueue();
+  if (tab === 'accounts') loadAccounts();
+}
+
+// ── Accounts ───────────────────────────────────────────────────────────────────
+async function loadAccounts() {
+  const res = await fetch('/api/accounts');
+  allAccounts = await res.json();
+  renderAccountsList();
+  renderAccountCheckboxes();
+}
+
+function renderAccountCheckboxes() {
+  const list = document.getElementById('account-check-list');
+  if (!allAccounts.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px">Chưa có tài khoản — vào <b>Accounts</b> để thêm</div>';
+    return;
+  }
+  list.innerHTML = allAccounts.map(a => `
+    <div class="acc-check-item" id="chk-${a.id}" onclick="toggleCheck('${a.id}')">
+      <span class="plat-dot ${a.platform}"></span>
+      <div class="acc-info">
+        <div class="acc-name">${esc(a.name)}</div>
+        <div class="acc-handle">${a.username ? '@'+esc(a.username) : esc(a.platform)}</div>
+      </div>
+      <span class="check-mark" id="cm-${a.id}"></span>
+    </div>
+  `).join('');
+}
+
+function toggleCheck(id) {
+  const item = document.getElementById('chk-' + id);
+  const cm = document.getElementById('cm-' + id);
+  const checked = item.classList.toggle('checked');
+  cm.textContent = checked ? '✓' : '';
+  updatePreview();
+}
+
+function getSelectedAccountIds() {
+  return allAccounts.filter(a => document.getElementById('chk-'+a.id)?.classList.contains('checked')).map(a => a.id);
+}
+
+function renderAccountsList() {
+  const container = document.getElementById('accounts-list');
+  if (!allAccounts.length) {
+    container.innerHTML = '<div class="empty-state">Chưa có tài khoản nào. Bấm "Import từ Meta" hoặc thêm thủ công.</div>';
+    return;
+  }
+  const grouped = {};
+  for (const a of allAccounts) {
+    if (!grouped[a.platform]) grouped[a.platform] = [];
+    grouped[a.platform].push(a);
+  }
+  const order = ['instagram', 'facebook', 'tiktok', 'youtube'];
+  const sorted = [...new Set([...order, ...Object.keys(grouped)])].filter(p => grouped[p]);
+
+  container.innerHTML = sorted.map(plat => `
+    <div class="platform-group">
+      <div class="platform-group-label">
+        <span class="platform-badge" style="background:${PLAT_COLOR[plat]}"></span>
+        ${PLAT_ICON[plat] || ''} ${plat.charAt(0).toUpperCase()+plat.slice(1)}
+        <span style="color:var(--border2)">·</span>
+        <span style="font-weight:400;text-transform:none;letter-spacing:0">${grouped[plat].length} tài khoản</span>
+      </div>
+      <div class="accounts-grid">
+        ${grouped[plat].map(a => `
+          <div class="acc-card">
+            <div class="acc-avatar">${a.avatar_url ? `<img src="${esc(a.avatar_url)}" onerror="this.style.display='none'"/>` : PLAT_ICON[a.platform] || '?'}</div>
+            <div class="acc-card-info">
+              <div class="acc-card-name">${esc(a.name)}</div>
+              <div class="acc-card-handle">${a.username ? '@'+esc(a.username) : 'ID: '+a.page_id.slice(0,10)+'...'}</div>
+            </div>
+            <button class="btn-disconnect" onclick="disconnectAccount('${a.id}', '${esc(a.name)}')">✕</button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function importMeta() {
+  const btn = document.getElementById('btn-import');
+  btn.disabled = true;
+  btn.textContent = '⏳ Đang import...';
+  try {
+    const res = await fetch('/api/accounts/import-meta', { method: 'POST' });
+    const data = await res.json();
+    if (data.ok) {
+      if (data.count > 0) {
+        toast(`✅ Đã thêm ${data.count} tài khoản`, 'ok');
+        await loadAccounts();
+      } else {
+        toast('Không tìm thấy tài khoản mới (đã import hết rồi)', 'warn');
+      }
+    } else {
+      toast('❌ Import thất bại: ' + (data.error || 'Lỗi không xác định'), 'err');
+    }
+  } catch(e) {
+    toast('❌ Không kết nối được server', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '⬇ Import từ Meta';
+  }
+}
+
+function disconnectAccount(id, name) {
+  confirm_modal(`Ngắt kết nối "${name}"?`, 'Tài khoản sẽ bị xoá khỏi danh sách. Các bài đã lên lịch sẽ không đăng được.', async () => {
+    await fetch('/api/accounts/delete', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({id}) });
+    toast('Đã xoá tài khoản', 'ok');
+    loadAccounts();
+  });
+}
+
+function toggleManualForm() {
+  document.getElementById('manual-add-form').classList.toggle('open');
+}
+
+async function saveManualAccount() {
+  const payload = {
+    platform: document.getElementById('m-platform').value,
+    name: document.getElementById('m-name').value.trim(),
+    username: document.getElementById('m-username').value.trim(),
+    page_id: document.getElementById('m-page-id').value.trim(),
+    token: document.getElementById('m-token').value.trim(),
+  };
+  if (!payload.name || !payload.page_id || !payload.token) { toast('Điền đủ thông tin bắt buộc', 'warn'); return; }
+  const res = await fetch('/api/accounts/add', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  const data = await res.json();
+  if (data.ok) {
+    toast('✅ Đã thêm tài khoản', 'ok');
+    document.getElementById('manual-add-form').classList.remove('open');
+    loadAccounts();
+  } else {
+    toast('❌ ' + data.error, 'err');
+  }
+}
+
+// ── Compose ────────────────────────────────────────────────────────────────────
+function setType(type) {
+  currentType = type;
+  ['photo','reel','text'].forEach(t => document.getElementById('type-'+t).classList.toggle('active', t===type));
+  const mediaField = document.getElementById('media-url-field');
+  const coverField = document.getElementById('cover-url-field');
+  const label = document.getElementById('media-url-label');
+
+  if (type === 'text') {
+    mediaField.style.display = 'none';
+    coverField.style.display = 'none';
+  } else {
+    mediaField.style.display = 'block';
+    coverField.style.display = type === 'reel' ? 'block' : 'none';
+    label.textContent = type === 'photo' ? 'Ảnh (JPEG / PNG)' : 'Video (MP4)';
+    document.getElementById('file-input').accept = type === 'photo' ? 'image/*' : 'video/*';
+  }
+  updatePreview();
+}
+
+// ── File upload ────────────────────────────────────────────────────────────────
+function zoneClick(e) {
+  if (e.target.classList.contains('btn-replace') || e.target.closest?.('.btn-replace')) return;
+  if (document.getElementById('upload-zone').classList.contains('has-file')) return;
+  document.getElementById('file-input').click();
+}
+
+function onDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag-over');
+}
+
+function onDragLeave() {
+  document.getElementById('upload-zone').classList.remove('drag-over');
+}
+
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) onFileSelect(file);
+}
+
+function resetUploadZone() {
+  if (localObjectUrl) { URL.revokeObjectURL(localObjectUrl); localObjectUrl = null; }
+  document.getElementById('media_url').value = '';
+  document.getElementById('upload-zone').classList.remove('has-file', 'drag-over');
+  document.getElementById('upload-placeholder').style.display = 'flex';
+  document.getElementById('upload-preview').style.display = 'none';
+  document.getElementById('upload-preview').innerHTML = '';
+  document.getElementById('url-note').className = 'url-note';
+  document.getElementById('url-note').textContent = '';
+  document.getElementById('file-input').value = '';
+  isUploading = false;
+  updatePreview();
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+async function onFileSelect(file) {
+  if (!file) return;
+  const isVideo = file.type.startsWith('video/');
+  const isImage = file.type.startsWith('image/');
+  if (!isVideo && !isImage) { toast('Chỉ hỗ trợ ảnh (JPEG/PNG) và video (MP4)', 'warn'); return; }
+
+  if (localObjectUrl) URL.revokeObjectURL(localObjectUrl);
+  localObjectUrl = URL.createObjectURL(file);
+
+  const zone = document.getElementById('upload-zone');
+  const ph   = document.getElementById('upload-placeholder');
+  const prev = document.getElementById('upload-preview');
+  zone.classList.add('has-file');
+  zone.classList.remove('drag-over');
+  ph.style.display = 'none';
+  prev.style.display = 'block';
+  prev.innerHTML = (isVideo
+    ? `<video src="${localObjectUrl}" style="width:100%;max-height:180px;object-fit:cover;display:block" muted></video>`
+    : `<img src="${localObjectUrl}" style="width:100%;max-height:180px;object-fit:cover;display:block" />`)
+    + `<div class="upload-file-info">
+        <span>${esc(file.name)} · ${formatSize(file.size)}</span>
+        <button class="btn-replace" onclick="resetUploadZone()">↩ Đổi file</button>
+       </div>`;
+
+  document.getElementById('media_url').value = '';
+  const note = document.getElementById('url-note');
+  note.className = 'url-note warn';
+  note.textContent = '⏳ Đang upload lên server...';
+  isUploading = true;
+  updatePreview();
+
+  try {
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: {
+        'Content-Type': file.type || 'application/octet-stream',
+        'X-Filename': encodeURIComponent(file.name),
+      },
+      body: file,
+    });
+    const data = await res.json();
+    if (data.ok) {
+      document.getElementById('media_url').value = data.url;
+      note.className = 'url-note ok';
+      note.textContent = '✓ Upload xong — sẵn sàng lên lịch';
+    } else {
+      note.className = 'url-note err';
+      note.textContent = '❌ ' + (data.error || 'Upload thất bại');
+    }
+  } catch (err) {
+    note.className = 'url-note err';
+    note.textContent = '❌ ' + (err?.message || 'Không kết nối được server');
+  }
+  isUploading = false;
+}
+
+function updateCaption(val) {
+  const cc = document.getElementById('char-count');
+  const len = val.length;
+  cc.textContent = len;
+  cc.className = 'char-count' + (len > 2200 ? ' over' : len > 1800 ? ' warn' : '');
+  updatePreview();
+}
+
+function updatePreview() {
+  const area = document.getElementById('preview-area');
+  const caption = document.getElementById('caption').value.trim();
+  const selectedIds = getSelectedAccountIds();
+  const accounts = allAccounts.filter(a => selectedIds.includes(a.id));
+  const previewUrl = localObjectUrl || document.getElementById('media_url')?.value.trim() || '';
+
+  if (!accounts.length && !previewUrl && !caption) {
+    area.innerHTML = '<div class="preview-empty">Điền thông tin bên trái để xem preview</div>';
+    return;
+  }
+
+  const name = accounts[0]?.name || 'Your Account';
+  const avatar = accounts[0]?.avatar_url || '';
+  const platform = accounts[0]?.platform || 'instagram';
+  let mediaHtml = '';
+
+  if (currentType !== 'text' && previewUrl) {
+    if (currentType === 'reel') {
+      mediaHtml = `<video src="${esc(previewUrl)}" controls style="width:100%;max-height:260px;object-fit:cover;background:#000" onerror="this.style.display='none'"></video>`;
+    } else {
+      mediaHtml = `<img src="${esc(previewUrl)}" style="width:100%;max-height:280px;object-fit:cover;display:block" onerror="this.style.display='none'" />`;
+    }
+  }
+
+  area.innerHTML = `
+    <div class="preview-card">
+      <div class="preview-card-header">
+        <div class="preview-avatar">${avatar ? `<img src="${esc(avatar)}" />` : PLAT_ICON[platform]}</div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--white)">${esc(name)}</div>
+          <div style="font-size:11px;color:var(--muted)">${accounts.length > 1 ? `+${accounts.length-1} tài khoản khác` : esc(platform)}</div>
+        </div>
+        <div style="margin-left:auto;font-size:18px;opacity:.4">···</div>
+      </div>
+      ${mediaHtml}
+      ${caption ? `<div class="preview-card-caption">${esc(caption)}</div>` : ''}
+    </div>
+    ${accounts.length > 1 ? `<div style="font-size:11px;color:var(--muted);margin-top:8px">Sẽ đăng lên ${accounts.length} tài khoản: ${accounts.map(a=>esc(a.name)).join(', ')}</div>` : ''}
+  `;
+}
+
+// Default schedule: 1 hour from now
+function setDefaultTime() {
+  const d = new Date(Date.now() + 3600000);
+  d.setSeconds(0, 0);
+  document.getElementById('scheduled_time').value = d.toISOString().slice(0, 16);
+}
+
+async function submitPost() {
+  const accountIds = getSelectedAccountIds();
+  if (!accountIds.length) { toast('Chọn ít nhất 1 tài khoản', 'warn'); return; }
+
+  const mediaUrl = document.getElementById('media_url')?.value.trim() || '';
+  const caption = document.getElementById('caption').value.trim();
+  const scheduledTime = document.getElementById('scheduled_time').value;
+
+  if (currentType !== 'text' && !mediaUrl) {
+    toast(isUploading ? '⏳ Đang upload, vui lòng chờ...' : 'Chọn file ảnh/video', 'warn');
+    return;
+  }
+  if (!scheduledTime) { toast('Chọn thời gian đăng', 'warn'); return; }
+  if (currentType === 'text' && !caption) { toast('Nhập nội dung caption', 'warn'); return; }
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true; btn.textContent = 'Đang lưu...';
+
+  try {
+    const res = await fetch('/api/posts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        account_ids: accountIds,
+        media_type: currentType,
+        media_url: mediaUrl,
+        cover_url: document.getElementById('cover_url')?.value.trim() || '',
+        caption,
+        scheduled_time: scheduledTime,
+      }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      toast('✅ Đã lên lịch!', 'ok');
+      resetUploadZone();
+      document.getElementById('caption').value = '';
+      document.getElementById('cover_url') && (document.getElementById('cover_url').value = '');
+      document.getElementById('char-count').textContent = '0';
+      setDefaultTime();
+      updatePreview();
+    } else {
+      toast('❌ ' + (data.error || 'Lỗi'), 'err');
+    }
+  } catch(e) {
+    toast('❌ Không kết nối được server', 'err');
+  } finally {
+    btn.disabled = false; btn.textContent = 'Lên lịch';
+  }
+}
+
+// ── Queue ──────────────────────────────────────────────────────────────────────
+async function loadQueue() {
+  const res = await fetch('/api/posts');
+  allPosts = await res.json();
+  renderQueue();
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+  renderQueue();
+}
+
+function renderQueue() {
+  const list = document.getElementById('queue-list');
+  let posts = allPosts;
+  if (currentFilter !== 'all') posts = posts.filter(p => p.status === currentFilter || (currentFilter === 'failed' && p.status === 'partial'));
+  posts = [...posts].sort((a,b) => b.scheduled_time.localeCompare(a.scheduled_time));
+
+  if (!posts.length) {
+    list.innerHTML = `<div class="empty-state">${currentFilter === 'all' ? 'Chưa có bài nào' : 'Không có bài nào ở trạng thái này'}</div>`;
+    return;
+  }
+
+  const accMap = Object.fromEntries(allAccounts.map(a => [a.id, a]));
+
+  list.innerHTML = posts.map(p => {
+    const accs = (p.account_ids || []).map(id => accMap[id]).filter(Boolean);
+    const thumbHtml = (p.media_type !== 'text' && p.media_url)
+      ? `<div class="post-thumb"><img src="${esc(p.media_url)}" onerror="this.parentElement.innerHTML='${p.media_type==='reel'?'🎬':'🖼'}'" /></div>`
+      : `<div class="post-thumb">${p.media_type === 'text' ? '📝' : '🖼'}</div>`;
+
+    const statusHtml = `<span class="status-badge status-${p.status}">${statusLabel(p.status)}</span>`;
+    const accPills = accs.map(a => `<span class="acc-pill"><span class="plat-dot ${a.platform}" style="width:6px;height:6px"></span>${esc(a.name)}</span>`).join('');
+
+    const actions = [];
+    if (p.status === 'scheduled' || p.status === 'failed') {
+      actions.push(`<button class="btn-action success" onclick="publishNow('${p.id}')">Đăng ngay</button>`);
+    }
+    actions.push(`<button class="btn-action danger" onclick="deletePost('${p.id}')">Xoá</button>`);
+
+    // error detail
+    const errorDetail = p.status === 'failed' || p.status === 'partial'
+      ? Object.entries(p.results || {}).filter(([,v]) => !v.ok).map(([id,v]) => {
+          const acc = accMap[id];
+          return `<div style="font-size:11px;color:var(--red);margin-top:4px">${acc ? esc(acc.name) : id}: ${esc(v.error || 'Lỗi')}</div>`;
+        }).join('')
+      : '';
+
+    return `
+      <div class="post-card">
+        ${thumbHtml}
+        <div class="post-body">
+          <div class="post-meta">
+            ${statusHtml}
+            <span class="post-time">${formatTime(p.scheduled_time)}</span>
+          </div>
+          <div class="post-caption">${p.caption ? esc(p.caption) : '<em style="color:var(--muted)">Không có caption</em>'}</div>
+          <div class="post-accounts">${accPills}</div>
+          ${errorDetail}
+        </div>
+        <div class="post-actions">${actions.join('')}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function statusLabel(s) {
+  return { scheduled: '⏳ Chờ đăng', posted: '✅ Đã đăng', failed: '❌ Lỗi', partial: '⚠ Một phần', processing: '⚙ Xử lý' }[s] || s;
+}
+
+async function publishNow(id) {
+  confirm_modal('Đăng ngay bài này?', 'Bài sẽ được đăng ngay lên tất cả tài khoản đã chọn.', async () => {
+    const res = await fetch('/api/posts/publish-now', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id}) });
+    const data = await res.json();
+    if (data.ok) toast('✅ Đã đăng thành công!', 'ok');
+    else toast('❌ Một số tài khoản báo lỗi — xem chi tiết trong Queue', 'warn');
+    loadQueue();
+  });
+}
+
+async function deletePost(id) {
+  confirm_modal('Xoá bài này?', 'Bài sẽ bị xoá khỏi lịch vĩnh viễn.', async () => {
+    await fetch('/api/posts/delete', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({id}) });
+    loadQueue();
+  });
+}
+
+// ── Utils ──────────────────────────────────────────────────────────────────────
+function esc(s) {
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function formatTime(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('vi-VN', { dateStyle:'short', timeStyle:'short' });
+}
+
+function toast(msg, type='ok') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 4000);
+}
+
+function confirm_modal(title, body, cb) {
+  confirmCallback = cb;
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').textContent = body;
+  document.getElementById('confirm-modal').classList.add('open');
+  document.getElementById('modal-confirm').onclick = () => { closeModal(); cb(); };
+}
+
+function closeModal() {
+  document.getElementById('confirm-modal').classList.remove('open');
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────────
+setDefaultTime();
+loadAccounts().then(() => {
+  updatePreview();
+  loadQueue();
+});
+setInterval(loadQueue, 30000);
+</script>
+</body>
+</html>

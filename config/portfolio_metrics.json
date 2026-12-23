@@ -1,0 +1,210 @@
+{
+  "_doc": "HỢP ĐỒNG SO NGANG cho tầng danh mục. Khai chỉ số nào được so giữa các sản phẩm, chỉ số đó cộng NHỮNG CẤU PHẦN NÀO, và điều kiện phải thoả. scripts/portfolio_rollup.py đọc file này; thiếu điều kiện thì nó TỪ CHỐI so, không ra số.",
+  "_vi_sao": "So ngang hai sản phẩm là chỗ dễ ra số sai mà trông hợp lệ nhất: cùng gọi là 'Re' nhưng một sản phẩm gộp Admob, sản phẩm kia không; cùng gọi là 'CR' nhưng mẫu số khác nhau. Số ra vẫn đẹp, và không ai phát hiện bằng mắt. Vì vậy cổng ở đây là fail-loud: thiếu khai báo = từ chối so, kèm lý do.",
+  "_vi_sao_scope_components": "Bổ sung 22/08/2026 sau lỗi B2-2/B2-3/B2-4: bảng danh mục cộng THẲNG cột tổng ghi trong `source`, không đọc phạm vi mà sản phẩm đã khai. Đo trên số thật kỳ 2026-06 của một sản phẩm đang vận hành: ô doanh thu in 1.494.997.285 VND (cột `Re` tổng) trong khi phạm vi đã khai `transfer-only` chỉ gồm IAP+Mobile = 950.351.946 (+57,31%); ô chi phí in 413.256.513 (cột `ME tổng`) trong khi phạm vi `ads-install+ads-non-install+thue` = 278.502.061 (+48,39%). Hai đầu phình hai hướng nên sai số KHÔNG triệt tiêu — Me/Re, ARPPU, CPI đều lệch. Từ nay chuỗi phạm vi phải phân giải được ra DANH SÁCH CỘT SỐ cụ thể ngay trong file này; không có định nghĩa = báo lỗi, KHÔNG lùi về cột tổng.",
+  "_related": [
+    "config/projects.json",
+    "config/taxonomy.json",
+    "scripts/portfolio_rollup.py",
+    "scripts/products_lint.py"
+  ],
+  "_doc_metrics": "Chỉ số được phép so ngang. `agg` = cách gộp khi cuộn nhiều market/platform. `requires` = điều kiện phải khai đủ ở TỪNG sản phẩm; thiếu thì ô của sản phẩm đó để TRỐNG kèm lý do, không âm thầm tính. Nguồn số lấy theo MỘT trong hai cách, loại trừ nhau: `scope_key` = cấu phần đọc từ `scope_components` theo phạm vi sản phẩm đã khai (dùng cho tiền — doanh thu, chi phí); `source` = một cột duy nhất trong bản trích Business Metrics (dùng cho chỉ số không có phạm vi, ví dụ lượt cài).",
+  "metrics": {
+    "Re": {
+      "label_vi": "Doanh thu",
+      "label_en": "Revenue",
+      "scope_key": "revenue_scope",
+      "agg": "sum",
+      "requires": [
+        "revenue_scope"
+      ],
+      "note": "KHÔNG lấy cột `Re` tổng — cộng đúng cấu phần mà phạm vi đã khai chỉ định (có/không gộp doanh thu quảng cáo trong app, có/không gộp Web)."
+    },
+    "ME": {
+      "label_vi": "Chi phí marketing",
+      "label_en": "ME tổng",
+      "scope_key": "cost_scope",
+      "agg": "sum",
+      "requires": [
+        "cost_scope"
+      ],
+      "note": "KHÔNG lấy cột `ME tổng` — cộng đúng cấu phần mà phạm vi đã khai chỉ định (có/không gộp booking/branding/tool/lương)."
+    },
+    "User tổng": {
+      "label_vi": "Lượt cài",
+      "label_en": "Total User",
+      "source": "User tổng",
+      "agg": "sum",
+      "requires": []
+    },
+    "User Ads": {
+      "label_vi": "Lượt cài từ quảng cáo",
+      "label_en": "Paid User",
+      "source": "User Ads",
+      "agg": "sum",
+      "requires": []
+    },
+    "User Organic": {
+      "label_vi": "Lượt cài tự nhiên",
+      "label_en": "Organic User",
+      "source": "User Organic",
+      "agg": "sum",
+      "requires": []
+    },
+    "Số đơn": {
+      "label_vi": "Số đơn",
+      "label_en": "Orders",
+      "source": "Số đơn",
+      "agg": "sum",
+      "requires": [
+        "order_definition"
+      ]
+    }
+  },
+  "_doc_derived": "Chỉ số suy ra — tính SAU khi cuộn, từ tổng, không lấy trung bình của trung bình.",
+  "derived": {
+    "Me/Re": {
+      "label_vi": "Chi phí / doanh thu",
+      "formula": "ME / Re",
+      "requires": [
+        "revenue_scope",
+        "cost_scope"
+      ]
+    },
+    "ARPPU": {
+      "label_vi": "Doanh thu mỗi đơn",
+      "formula": "Re / Số đơn",
+      "requires": [
+        "revenue_scope",
+        "order_definition"
+      ]
+    },
+    "CPI": {
+      "label_vi": "Chi phí mỗi lượt cài quảng cáo",
+      "label_en": "CPI Ads",
+      "formula": "ME / User Ads",
+      "requires": [
+        "cost_scope"
+      ]
+    },
+    "CR": {
+      "label_vi": "Tỉ lệ chuyển đổi",
+      "formula": "Số đơn / User tổng",
+      "requires": [
+        "order_definition"
+      ]
+    }
+  },
+  "thresholds": {
+    "_doc": "SÀN ĐỂ MỘT TỈ LỆ ĐƯỢC COI LÀ ĐỌC ĐƯỢC. Không phải ngưỡng đánh giá tốt/xấu — bảng ngưỡng Me/Re đang lệch giữa hai nguồn và chưa chốt, nên KHÔNG khai ở đây. Đây là sàn chống NHIỄU: mẫu số quá nhỏ thì một khoản chi bé cũng đẩy tỉ lệ lên hàng trăm phần trăm, và con số đó chiếm hết chú ý trong khi tiền thật sau nó không đáng kể.",
+    "min_re_vnd": 50000000,
+    "_why_min_re_vnd": "Đo trên 13 sản phẩm có Business Metrics, kỳ 2026-07, Re đủ (IAP+Admob+Mobile+Web): 10 sản phẩm nằm từ 185.397.188 (HC, thấp nhất nhóm) đến 1.973.711.308 (HA); 3 sản phẩm còn lại nằm dưới hẳn: MK 23.647.516 · EZ 3.036.554 · TS 1.993.296. Khoảng trống giữa hai nhóm rộng 7,8 lần (23,6tr → 185,4tr) nên mọi ngưỡng trong khoảng đó đều không cắt ngang sản phẩm nào; 50 triệu lấy điểm tròn gần giữa. Vì sao phải có: ba sản phẩm dưới sàn cộng lại được 28.677.366 VND = 0,35% doanh thu danh mục, nhưng in ra Me/Re 270,73% (EZ) và 480,98% (TS) — hai con số to nhất trang, trong khi tiền chi thật sau chúng chỉ là 8.220.739 và 9.587.270 VND. Độ nhạy: ở Re = 50tr, lệch 1 triệu VND chi làm Me/Re đổi 2 điểm; ở Re = 185tr chỉ đổi 0,54 điểm.",
+    "_don_vi": "VND, cho MỘT kỳ của bảng (kỳ tháng ở số đo trên). Kỳ dài hơn tháng thì nơi dùng phải nói rõ có nhân sàn theo số tháng hay không.",
+    "_luu_y": "Sàn này KHÁC hai cổng đã có: `Me/Re` không tồn tại (MK — không ô chi phí nào có số) thì in dấu “—”, và độ phủ mẫu số thấp thì chặn in % theo cổng riêng của nó. Ba lý do khác nhau, không ghép chung một cờ."
+  },
+  "_doc_scope_components": "CHỮ ↔ SỐ. Mỗi phạm vi mà sản phẩm khai trong config/projects.json → `metrics_contract` phải nằm ở đây và phân giải ra danh sách CỘT trong bản trích Business Metrics. `_parts` = từ điển mảnh ghép (một tên chữ → các cột số của nó). `values` = các phạm vi hợp lệ, mỗi phạm vi liệt kê mảnh nó gồm. `_total_column` = cột tổng của họ chỉ số này; KHÔNG mảnh nào được phép trỏ vào nó, vì lấy cột tổng chính là lỗi đang vá.",
+  "_doc_scope_slug": "Quy ước đọc chuỗi phạm vi, để cổng khai báo đối chiếu được CHỮ với SỐ: chuỗi 'all' = gồm mọi mảnh đã khai; ngoài ra tách chuỗi theo dấu '+' thành các mảnh, riêng chuỗi chỉ có MỘT mảnh được phép mang hậu tố '-only' (nghĩa là chỉ mảnh đó). Tập mảnh đọc ra từ chuỗi phải TRÙNG KHỚP `parts` đã khai — lệch là chuỗi nói một đằng, số cộng một nẻo.",
+  "scope_components": {
+    "revenue_scope": {
+      "_total_column": "Re",
+      "_parts": {
+        "transfer": [
+          "IAP",
+          "Mobile"
+        ],
+        "web": [
+          "Web"
+        ],
+        "admob": [
+          "Admob"
+        ]
+      },
+      "values": {
+        "transfer-only": {
+          "label_vi": "Chỉ Transfer (IAP + Mobile)",
+          "parts": [
+            "transfer"
+          ],
+          "why": "Phạm vi marketing can thiệp được: loại cả doanh thu quảng cáo trong app (Admob) lẫn Web. Đây là mặc định của sản phẩm từ điển đang vận hành."
+        },
+        "transfer+web": {
+          "label_vi": "Transfer + Web",
+          "parts": [
+            "transfer",
+            "web"
+          ],
+          "why": "Dùng khi Web là kênh marketing chủ động của sản phẩm."
+        },
+        "all": {
+          "label_vi": "Toàn bộ doanh thu",
+          "parts": [
+            "transfer",
+            "web",
+            "admob"
+          ],
+          "why": "Bức tranh tài chính đầy đủ. Tổng các mảnh phải bằng cột `Re` — đã đối chiếu kỳ 2026-06 của sản phẩm đang vận hành: 1.494.997.284,90 khớp cột `Re`."
+        }
+      }
+    },
+    "cost_scope": {
+      "_total_column": "ME tổng",
+      "_parts": {
+        "ads-install": [
+          "ME Ads Install"
+        ],
+        "ads-non-install": [
+          "ME Ads Non-Install"
+        ],
+        "booking": [
+          "ME Booking"
+        ],
+        "branding": [
+          "ME Branding"
+        ],
+        "tool": [
+          "ME Tool"
+        ],
+        "luong-ns": [
+          "Lương NS"
+        ],
+        "thue": [
+          "Thuế"
+        ]
+      },
+      "values": {
+        "ads-install+ads-non-install+thue": {
+          "label_vi": "Quảng cáo (cài + không cài) + thuế",
+          "parts": [
+            "ads-install",
+            "ads-non-install",
+            "thue"
+          ],
+          "why": "Phần chi phí marketing gắn trực tiếp với lượt cài trong kỳ. Loại booking/branding/tool/lương vì các khoản đó khai ở mức TỔNG, không lọc được theo thị trường × nền tảng."
+        },
+        "all": {
+          "label_vi": "Toàn bộ chi phí marketing",
+          "parts": [
+            "ads-install",
+            "ads-non-install",
+            "booking",
+            "branding",
+            "tool",
+            "luong-ns",
+            "thue"
+          ],
+          "why": "Tổng các mảnh phải bằng cột `ME tổng` — đã đối chiếu kỳ 2026-06 của sản phẩm đang vận hành: 413.256.513,10 khớp cột `ME tổng`."
+        }
+      }
+    }
+  },
+  "_doc_declarations": "Định nghĩa doanh thu / chi phí / đơn / tiền tệ của TỪNG sản phẩm KHÔNG khai ở đây (21/08/2026): nó sống trong khối sản phẩm ở config/projects.json → `metrics_contract`, cạnh mọi định danh khác, và được products_lint V9 đối chiếu với tri thức của sản phẩm, V10 đối chiếu với `scope_components` ở trên. Để hai nơi thì chúng lệch nhau — đã xảy ra: file này từng khai phạm vi doanh thu gồm Web, trong khi tri thức ghi mặc định loại cả Admob và Web.",
+  "_doc_fairness": "Ba điều kiện công bằng khi so ngang, kiểm bằng máy trước khi ra bảng.",
+  "fairness": {
+    "require_same_declarations": true,
+    "require_same_period": true,
+    "require_same_currency": true,
+    "warn_if_different_line": true,
+    "_note_line": "Khác dòng sản phẩm (từ điển vs luyện thi) thì vẫn cho so nhưng PHẢI ghi chú — thước CR/ARPPU của hai dòng không cùng bản chất.",
+    "_note_same_declarations": "`require_same_declarations` KHÔNG còn là dòng chữ cảnh báo. Từ 22/08/2026 nó là HÀNH VI: hai sản phẩm khai định nghĩa khác nhau thì bộ cuộn tách chúng sang HAI CỘT khác nhau (`Re [transfer-only]` vs `Re [all]`), không có cách nào đặt chúng cạnh nhau trong một cột."
+  }
+}

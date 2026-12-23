@@ -1,0 +1,206 @@
+{
+  "_doc": "Nội dung riêng của tuần này. Cấu trúc báo cáo nằm trong scripts/ua_weekly/ — KHÔNG sửa code để đổi nội dung tuần, điền vào đây.",
+  "week": "2026-07-22_2026-07-31",
+  "report_date": "23/08/2026",
+  "requested_by": "Leader MKT - LuongTD",
+  "sources": {
+    "_doc": "Ghi chú CÁCH ĐỌC từng nguồn, in ở phần “Nguồn dữ liệu” của header, dưới nhãn “Ghi chú cách đọc nguồn (người viết)”. KHÔNG gõ mốc 'số có đến ngày X' ở đây — mốc đó tự sinh từ sổ nguồn (data_manifest.json); gõ thêm là có hai mốc trái nhau trên cùng trang, và cổng kiểm chặn khi mốc gõ tay cũ hơn dữ liệu quá 7 ngày.",
+    "aso": [
+      "Phễu cửa hàng iOS đọc từ bản xuất ONGOING của App Store Connect; ngày ngoài phạm vi bản báo cáo để TRỐNG, không phải bằng 0.",
+      "Phễu cửa hàng Android đọc từ bản xuất bulk trong bucket của Google Play (dấu `.` là thập phân). Bản này KHÔNG có keyword theo từng thị trường, không có bảng chéo nước × nguồn truy cập, không có benchmark ngành — ba thứ đó chỉ có ở đường đăng nhập giao diện.",
+      "Thao tác gian hàng đọc từ sổ đẩy store trong Finalized/aso/_logs/ (mỗi lượt đẩy một file, có before/after)."
+    ],
+    "paid": [
+      "Apple Search Ads: bản kéo API theo ngày, giữ đơn vị USD gốc; campaign gán theo mã app Apple (adamId), không theo tên campaign.",
+      "Google Ads: bản kéo từ 3 tài khoản con dưới MCC Eup Marketing, gán campaign → sản phẩm theo `app_id` trong cấu hình campaign App; giữ đơn vị VND gốc; cột `app_store` là chỗ tách Android với iOS.",
+      "Meta Ads và TikTok Ads chỉ có ở sản phẩm đã nối tài khoản (hiện chỉ một sản phẩm), nên bảng kênh của các sản phẩm khác không có hai dòng này.",
+      "Bản ghi thay đổi của Google Ads chỉ giữ khoảng 30 ngày ⇒ phần đầu kỳ (22–25/07) không còn bản ghi cài đặt nào để đối chiếu."
+    ],
+    "overview": [
+      "User tổng ghép từ số pull trực tiếp của cửa hàng và kênh quảng cáo, không đọc sổ nội bộ.",
+      "Tiền quy về VND theo tỷ giá bình quân từng kỳ khai trong sổ này; bảng của tab Paid vẫn giữ đơn vị gốc từng kênh."
+    ]
+  },
+  "seasonal": {
+    "_doc": "Mốc mùa vụ dùng để khử mùa khi so liền kỳ. Ngày phải lấy từ nguồn CÓ NGÀY (trang chính thức của kỳ thi / lịch nghỉ lễ quốc gia) và kiểm thứ trong tuần.",
+    "label": "",
+    "date": "",
+    "prev_year_date": "",
+    "note": "",
+    "none_reason": "Kỳ 22–31/07/2026 không chứa mốc mùa vụ nào verify được ngày: kỳ thi JLPT tháng 7 rơi 05/07/2026 (Chủ nhật) — trước kỳ; Obon 13/08/2026 — sau kỳ. Vì vậy không khử mùa vụ cho kỳ này; mọi thay đổi liền kỳ đọc thẳng."
+  },
+  "fx_usd_vnd": {
+    "_doc": "Tỷ giá bình quân từng kỳ, lấy bằng: python scripts/fx_rate.py --avg <từ> <đến>. Bảng của tab Paid giữ đơn vị gốc từng kênh; tỷ giá dùng cho card + chart tỷ trọng chi của tab đó, và cho TOÀN BỘ số tiền của tab Overview (tab đó phải cộng được chi của nhiều kênh khác đơn vị mới ra chi phí trên mỗi user).",
+    "cur": 26313.62,
+    "pop": 26261.32,
+    "yoy": 26163.98,
+    "weeks": {
+      "2026-W24": 26335.27,
+      "2026-W25": 26331.5,
+      "2026-W26": 26319.29,
+      "2026-W27": 26292.9,
+      "2026-W28": 26284.64,
+      "2026-W29": 26257.5,
+      "2026-W30": 26304.14,
+      "2026-W31": 26299.23
+    }
+  },
+  "slice_states": {
+    "_doc": "Lát chưa có số vì lý do NGOÀI dữ liệu (app mới mở báo cáo, store chưa sinh số). Khoá: 'MÃDỰÁN|Store|ThịTrường', dùng * cho mọi.",
+    "MH|iOS|*": {
+      "state": "nodata",
+      "note": "Không đo được phần cửa hàng iOS: chưa có yêu cầu báo cáo phân tích trên App Store Connect (chìa của nhà Apple đó không đủ quyền tạo — cần bật trong giao diện)."
+    },
+    "MT|iOS|*": {
+      "state": "nodata",
+      "note": "Không đo được phần cửa hàng iOS: chưa có yêu cầu báo cáo phân tích trên App Store Connect (cùng lý do MH)."
+    },
+    "TJ|iOS|*": {
+      "state": "nodata",
+      "note": "Không đo được phần cửa hàng iOS: yêu cầu báo cáo phân tích chỉ được tạo ngày 23/08/2026 — sau kỳ này, Apple không truy hồi quá khứ."
+    },
+    "TG|iOS|*": {
+      "state": "nodata",
+      "note": "Không đo được phần cửa hàng iOS: yêu cầu báo cáo phân tích chỉ được tạo ngày 23/08/2026 — sau kỳ này."
+    },
+    "TS|iOS|*": {
+      "state": "nodata",
+      "note": "Không đo được phần cửa hàng iOS: yêu cầu báo cáo phân tích chỉ được tạo ngày 23/08/2026 — sau kỳ này."
+    },
+    "MK|iOS|*": {
+      "state": "nodata",
+      "note": "Không đo được phần cửa hàng iOS: đã có yêu cầu ONGOING nhưng bản xuất chưa sinh số cho kỳ này."
+    }
+  },
+  "excluded_campaigns": [
+    "\"Lồng tiếng\"_GDN_Hanzii_daudt (loại kênh DISPLAY, không phải campaign mục tiêu lượt cài)",
+    "7Zip STRI4H8 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "7Zip STRI5H8 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "Alfred STRI4R9 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "Alfred STRI5R9 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "AppCleaner STRI4O6 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "AppCleaner STRI5O6 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "Au_mytest hiển thị (loại kênh DISPLAY, không phải campaign mục tiêu lượt cài)",
+    "Campaign #1 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "CrossOver STRI4L3 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "CrossOver STRI5L3 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "DaisyDisk STRI4Y7 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "DaisyDisk STRI5Y7 (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)",
+    "Diduli Mạng tìm kiếm_Chuẩn bị trước khi đi du lịch (loại kênh SEARCH, không phải campaign mục tiêu lượt cài)"
+  ],
+  "aso_ops": [
+    {
+      "date": "2026-07-22",
+      "label": "MA · iOS 6.8.42 — đẩy bộ ảnh gian hàng chính (main listing) lên App Store Connect, trạng thái hoàn tất",
+      "src": "Sổ đẩy store: products/MA/Finalized/aso/_logs/ios-6842-mainlisting_20260722.json (status=completed, appId 933081417)"
+    },
+    {
+      "date": "2026-07-22",
+      "label": "MA · iOS 6.8.42 — đổi tên app + phụ đề cho 2 ngôn ngữ (TH, KO); TH: “Mazii: พจนานุกรมภาษาญี่ปุ่น / เรียนญี่ปุ่น คันจิ JLPT” → “พจนานุกรมญี่ปุ่น Mazii / ค้นศัพท์เร็ว ตัวอย่าง คำอ่าน”",
+      "src": "Sổ đẩy store: products/MA/Finalized/aso/_logs/ios-6842-name-subtitle_20260722.json (dryRun=false, status=updated, có before/after từng locale)"
+    },
+    {
+      "date": "2026-07-22",
+      "label": "MA · 4 thị trường mới (TH, KR, MM, NP) — đẩy 8 ảnh gian hàng mỗi thị trường lên CẢ App Store và Google Play",
+      "src": "Sổ đẩy store: products/MA/Finalized/aso/_log_entry-4mkt_20260722.json (requested_by Leader MKT - LuongTD) + _logs/entry-4mkt-storepush_20260722.json (status=partial)"
+    },
+    {
+      "date": "2026-07-23",
+      "label": "MA · iOS — dựng trang sản phẩm tuỳ biến “VN AdsLink” (deep link Meta/TikTok): 8 ảnh × 3 ngôn ngữ (ja, vi, en-US) + chữ quảng bá",
+      "src": "Sổ đẩy store: products/MA/Finalized/aso/_logs/cpp-vn-adslink_20260723.json (requested_by Leader MKT - LuongTD)"
+    }
+  ],
+  "aso_obs": [
+    {
+      "date": "2026-07-23",
+      "label": "MA · iOS — thử tạo thí nghiệm trang sản phẩm (PPO “Kanji”, 50% lưu lượng) KHÔNG thành: một lượt chỉ chạy thử khô, một lượt live bị chặn ⇒ trong kỳ KHÔNG có thí nghiệm nào đang chạy",
+      "src": "Sổ đẩy store: _logs/ios-ppo-experiment_20260723T035323Z.json (dry_run=true) + _logs/ios-ppo-codex-live-attempt_20260723.json (status=blocked)"
+    },
+    {
+      "date": "2026-07-22",
+      "label": "Phễu cửa hàng iOS của 6 sản phẩm (MH, MT, TJ, TG, TS, MK) không có số trong kỳ — app chưa bật báo cáo phân tích trên App Store Connect, KHÔNG phải bằng 0",
+      "src": "Quan sát: python scripts/asc_report_request_ensure.py --products active --dry-run (23/08/2026: 5/12 sản phẩm chưa có yêu cầu ONGOING; MK có yêu cầu nhưng chưa sinh số)"
+    }
+  ],
+  "paid_ops": [
+    {
+      "date": "2026-07-26",
+      "channel": "Google Ads",
+      "label": "(không gán được sản phẩm) — đổi app đích của campaign, containsEuPoliticalAdvertising, cửa hàng đích (1 bản ghi)",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing2@eupgroup.net"
+    },
+    {
+      "date": "2026-07-26",
+      "channel": "Google Ads",
+      "label": "MT — đổi app đích của campaign, chế độ tối ưu phân phối, containsEuPoliticalAdvertising (1 bản ghi) · vd: KR_MTK_IOS_Luyện thi TOPIK_260726",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing2@eupgroup.net"
+    },
+    {
+      "date": "2026-07-27",
+      "channel": "Google Ads",
+      "label": "(không gán được sản phẩm) — đổi trạng thái (2 bản ghi) · trạng thái ENABLED → PAUSED · vd: ID_HW_and_24/07; VN_HW_and_24/07",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing1@eupgroup.net"
+    },
+    {
+      "date": "2026-07-27",
+      "channel": "Google Ads",
+      "label": "HA — đổi mục tiêu CPA (1 bản ghi) · CPA mục tiêu 1,300đ → 1,420đ · vd: TH_HA_and_Thaintt_15.12.25",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Hanzii; người thao tác: marketing1@eupgroup.net"
+    },
+    {
+      "date": "2026-07-27",
+      "channel": "Google Ads",
+      "label": "MT — đổi app đích của campaign, biddingStrategyType, chế độ tối ưu phân phối (7 bản ghi) · CPA mục tiêu 10,000đ → 15,000đ; CPA mục tiêu 15,000đ → 3,000đ · vd: KR_MTK_IOS_Luyện thi TOPIK_260726; TH_MTK_AND_Chintq_080626",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing2@eupgroup.net"
+    },
+    {
+      "date": "2026-07-28",
+      "channel": "Google Ads",
+      "label": "(không gán được sản phẩm) — đổi trạng thái (4 bản ghi) · trạng thái ENABLED → PAUSED; trạng thái PAUSED → ENABLED · vd: ID_HW_and_24/07; VN_HW_and_24/07",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing1@eupgroup.net"
+    },
+    {
+      "date": "2026-07-28",
+      "channel": "Google Ads",
+      "label": "MJ — đổi mục tiêu CPA (1 bản ghi) · CPA mục tiêu 7,700đ → 8,000đ · vd: TW_MJ_ngoclm_9/8",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing1@eupgroup.net"
+    },
+    {
+      "date": "2026-07-28",
+      "channel": "Google Ads",
+      "label": "MT — đổi mục tiêu CPA (1 bản ghi) · CPA mục tiêu 2,000đ → 2,400đ · vd: VN_MTK_Ngoclm_28/05_tách giáo trình",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing1@eupgroup.net"
+    },
+    {
+      "date": "2026-07-29",
+      "channel": "Google Ads",
+      "label": "MT — đổi mục tiêu CPA (1 bản ghi) · CPA mục tiêu 3,000đ → 5,000đ · vd: VN_MTK_IOS_Luyện thi TOPIK_270626",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing1@eupgroup.net"
+    },
+    {
+      "date": "2026-07-30",
+      "channel": "Google Ads",
+      "label": "(không gán được sản phẩm) — đổi app đích của campaign, containsEuPoliticalAdvertising, cửa hàng đích (1 bản ghi)",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing2@eupgroup.net"
+    },
+    {
+      "date": "2026-07-30",
+      "channel": "Google Ads",
+      "label": "MJ — đổi app đích của campaign, chế độ tối ưu phân phối, containsEuPoliticalAdvertising (1 bản ghi) · vd: KR_MJ_Chintq_JLPT_300726",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing2@eupgroup.net"
+    },
+    {
+      "date": "2026-07-31",
+      "channel": "Google Ads",
+      "label": "(không gán được sản phẩm) — đổi app đích của campaign, chế độ tối ưu phân phối, containsEuPoliticalAdvertising (4 bản ghi) · vd: MX_AL_and_31/7; MX_AL_ios_31/7",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Mytest; người thao tác: marketing2@eupgroup.net"
+    },
+    {
+      "date": "2026-07-31",
+      "channel": "Google Ads",
+      "label": "TS — đổi trạng thái (3 bản ghi) · trạng thái ENABLED → PAUSED · vd: DE_TS_minhdn_1.6.26; JP_TS_minhdn_1.6.26",
+      "src": "Bản ghi thay đổi Google Ads (change history), tài khoản Eup.Hanzii; người thao tác: marketing2@eupgroup.net"
+    }
+  ],
+  "paid_obs": []
+}

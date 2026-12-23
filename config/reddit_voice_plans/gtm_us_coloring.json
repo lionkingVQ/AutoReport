@@ -1,0 +1,110 @@
+{
+  "_doc": "KẾ HOẠCH CRAWL tiếng nói người dùng MỸ về APP TÔ MÀU (adult coloring / cozy coloring / color-by-number) cho nghiên cứu GTM Mỹ ngày 17/10/2026: động lực dùng (stress/ngủ/hobby/rảnh), phàn nàn thuê bao, app được khen/chê, cách phát hiện app. Đọc bởi scripts/reddit_voice_crawl.py; sàng bởi scripts/reddit_voice_filter.py. Thêm truy vấn = thêm một dòng Ở ĐÂY, không sửa code.",
+  "_scope": "vertical=art (dữ liệu dọc ngành tô màu, không thuộc riêng sản phẩm nào — xem config/data_scopes.json). Output: Raw Data/Social Data/research_voice/art/<slug>.",
+  "_query_semantics": "Kho lưu trữ Arctic Shift tìm toàn văn tiêu đề + nội dung BÀI ĐĂNG (không có bình luận). Nhiều từ = AND → truy vấn để 1–3 từ. Subreddit không tồn tại hoặc không hoạt động sẽ trả 0 bài và được ghi vào bảng thống kê, không làm dừng lượt crawl.",
+  "_brand_safety": "Không thêm truy vấn về tôn giáo / tâm linh (kể cả nghĩa tâm linh của 'mandala'), LGBTQ+, hôn nhân (CLAUDE.md §Dữ liệu & chất lượng đầu ra).",
+  "_filters_mapping_note": "Engine lọc dùng tên khoá của bản Nhật (japan_context, mechanism, pain_money, pain_work_social). Ở plan này: japan_context = từ chỉ BỐI CẢNH TÔ MÀU; mechanism = từ chỉ APP/NỀN TẢNG/TÊN APP; pain_money = thuê bao/giá/quảng cáo; pain_work_social = động lực (thư giãn/stress/ngủ/hobby); firsthand = lời kể ngôi thứ nhất. japan_native_subreddits để TRỐNG có chủ đích: r/coloring phần lớn là tranh tô tay, bài phải tự nhắc cả 'tô màu' lẫn 'app' mới qua sàng.",
+  "dataset": "gtm_us_coloring_voice",
+  "groups": [
+    {
+      "language": "English",
+      "lang_code": "en",
+      "sources": [
+        {
+          "subreddit": "coloring",
+          "queries": [
+            "app", "coloring app", "ipad", "digital coloring", "subscription", "Lake", "Pigment",
+            "Recolor", "Colorfy", "Color Pop", "Happy Color", "Zen Color", "color by number",
+            "procreate", "Apple Pencil", "relaxing", "stress", "sleep", "TikTok", "recommend",
+            "alternative", "free app"
+          ]
+        },
+        {
+          "subreddit": "AdultColoring",
+          "queries": [
+            "app", "digital", "ipad", "Lake", "Pigment", "Recolor", "subscription",
+            "Apple Pencil", "relaxing", "anxiety"
+          ]
+        },
+        {
+          "subreddit": "ipad",
+          "queries": [
+            "coloring app", "coloring book app", "adult coloring", "color by number",
+            "Apple Pencil coloring", "Lake coloring", "Pigment"
+          ]
+        },
+        {
+          "subreddit": "iosapps",
+          "queries": ["coloring", "coloring app", "color by number", "adult coloring"]
+        },
+        {
+          "subreddit": "apps",
+          "queries": ["coloring app", "coloring book app", "adult coloring"]
+        },
+        {
+          "subreddit": "procreate",
+          "queries": ["coloring app", "coloring book", "coloring pages", "digital coloring book"]
+        },
+        {
+          "subreddit": "digitalart",
+          "queries": ["coloring app", "coloring book app", "coloring pages", "color by number"]
+        },
+        {
+          "subreddit": "cozygames",
+          "queries": ["coloring", "coloring app", "color by number", "coloring game", "paint by number"]
+        },
+        {
+          "subreddit": "AppHookup",
+          "queries": ["coloring", "coloring app", "color by number", "Lake"]
+        },
+        {
+          "subreddit": "iosgaming",
+          "queries": ["color by number", "coloring", "Happy Color", "paint by number"]
+        },
+        {
+          "subreddit": "mobilegaming",
+          "queries": ["color by number", "coloring", "Happy Color", "paint by number"]
+        },
+        {
+          "subreddit": "ADHD",
+          "queries": ["coloring app", "coloring book", "color by number"]
+        },
+        {
+          "subreddit": "Anxiety",
+          "queries": ["coloring app", "coloring book", "adult coloring", "color by number"]
+        }
+      ]
+    }
+  ],
+  "_filters_doc": "Sàng nhanh, KHÔNG phải phán quyết cuối: bài qua sàng được người đọc tiêu đề + nội dung rồi mã hoá tay (reddit_threads_coded.csv).",
+  "filters": {
+    "japan_native_subreddits": [],
+    "japan_context": [
+      "coloring", "colouring", "color by number", "colour by number", "colors by number", "paint by number",
+      "coloring book", "coloring page", "coloring pages", "coloring game", "adult coloring", "color game"
+    ],
+    "mechanism": [
+      "app", "apps", "ipad", "iphone", "ios", "android", "apple pencil", "app store", "play store",
+      "subscription", "lake", "pigment", "recolor", "colorfy", "color pop", "colorpop", "happy color",
+      "zen color", "pixel art", "paint.ly", "colora", "cozy home", "color goods", "infinity coloring",
+      "procreate", "tiktok"
+    ],
+    "pain_money": [
+      "subscription", "subscribe", "paywall", "free trial", "trial", "cancel", "price", "expensive",
+      "per week", "weekly", "per year", "yearly", "worth it", "refund", "charged", "premium",
+      "ads", "ad-free", "pay", "paid", "free"
+    ],
+    "pain_work_social": [
+      "relax", "relaxing", "stress", "anxiety", "calm", "sleep", "adhd", "hobby", "cozy", "therapy",
+      "mindful", "unwind", "bored", "gift", "kids", "mom", "grandma", "recommend"
+    ],
+    "firsthand": [
+      "i use", "i've been", "i have been", "i started", "i downloaded", "my favorite", "i tried",
+      "i bought", "i paid", "i love", "i hate", "i got", "i switched"
+    ],
+    "spam_solicitation": ["dm me", "check my profile", "link in bio", "promo code", "use my code"],
+    "spam_recruitment": ["hiring", "we are hiring", "job opening", "apply now"],
+    "spam_affiliate": ["affiliate link", "referral code", "sign up with my", "use code"],
+    "min_relevance_score": 4
+  }
+}

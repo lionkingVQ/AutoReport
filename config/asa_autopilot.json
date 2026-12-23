@@ -1,0 +1,165 @@
+{
+  "_doc": "Chính sách ASA Autopilot (docs/asa-autopilot.md). Khối `_default` áp mọi sản phẩm; khối `<MÃ>` chỉ được SIẾT (validator config.py từ chối nới). Đổi file này = đổi mã băm policy = mã KIỂM TOÁN (D5, 14/11/2026): áp NGAY lượt kế trên máy đã pull, sổ ghi POLICY_UPDATE + báo trong thư ngày, KHÔNG về SHADOW (khoá kích hoạt chỉ gồm control của sản phẩm + người duyệt). Trần cứng KHÔNG nằm ở đây — là hằng số trong scripts/asa_update.py. Tiền: USD.",
+  "global": {
+    "kill_switch": false,
+    "_note_runner": "KHÔNG còn runner cố định (14/11/2026): mọi máy chạy được; quyền chạy/ghi (ASA, sản phẩm) = máy đang GIỮ KHOÁ trong sổ khoá chung (scripts/autopilot_core/claims.py, nhánh autopilot-claims) — cài bằng `python scripts/asa_autopilot/run.py --product <MÃ> install --yes`. Danh tính máy không vào mã băm nào. kill_switch ở đây chỉ dừng ASA; công tắc chung ở config/autopilot_core.json.",
+    "company_domains": ["eupgroup.net"],
+    "_note_company_domains": "Domain công ty (11/11/2026): lệnh qua thư (kể cả DUNG) chỉ nhận từ địa chỉ thuộc domain này (autopilot_core.commands.verify_sender). Chỉ đọc Authentication-Results TRÊN CÙNG theo RFC 8601 (chú thích/ngoặc kép không tạo kết quả giả; sai cú pháp = từ chối); mọi kết quả fail tường minh cho domain người gửi (dmarc=fail; dkim=fail / spf=fail căn chỉnh) = từ chối; dmarc=pass phải có header.from căn chỉnh; hơn một kết quả dmarc = từ chối (12/11/2026). Rỗng = từ chối mọi lệnh thư. Ngoại lệ (MUST-1, 15/11/2026): địa chỉ được GHI TƯỜNG MINH trong danh bạ hợp nhất (config/autopilot_people.json ∪ danh bạ cục bộ của máy — vd hộp cá nhân của người duyệt toàn cục) được nhận dù domain ngoài danh sách này — chỉ đúng địa chỉ đó, không mở cả domain; Authentication-Results (dmarc/dkim căn chỉnh domain người gửi), bậc + sản phẩm vẫn kiểm như cũ (scripts/asa_autopilot/run.py sender_book / _verify_sender).",
+    "org_timezone_default": "UTC",
+    "data_lag_days": 2,
+    "max_writes_per_org_day": 120,
+    "api_quota_reserve_for_safety": 20,
+    "_note_mirror": "Bản sao sổ trên nhánh autopilot-claims (mirror/ASA/<MÃ>/, MUST-3 15/11/2026): máy giữ khoá ĐẨY ngay cuối MỌI lượt có dòng sổ ghi mới (EXECUTED/INTENT/UNKNOWN, KILL/RESUME, ACTIVATE, APPROVED/REJECTED, STRUCT_CREATED, HUMAN_EDIT, TEST_*, KPI_OVERRIDE/DECISION, SELFCHECK, IMPORT) hoặc file KILL đổi — mọi slot (MAIN/POLL/AFTERNOON/EVENING, run.py poll/kill/rollback), không chờ nhịp tim 6 giờ. Độ trễ thật: vài giây tới vài chục giây sau khi lượt ghi xong (một git fetch + commit + push). Đẩy lỗi (mất mạng, remote từ chối) không làm hỏng lượt: .autopilot-runtime/asa/mirror_state/<MÃ>.json ghi pending, lượt KẾ trong lịch đẩy bù (POLL mỗi 30 phút 10:40–17:40, AFTERNOON 14:55, EVENING 18:05, MAIN 10:05 sáng hôm sau ⇒ trễ tối đa ~15 giờ qua đêm khi mạng hỏng suốt buổi tối); lượt bị ngắt giữa ghi và đẩy (mất điện) cũng được đẩy bù ở lượt kế (so với đầu chuỗi đã đẩy lần cuối). Lượt KHÔNG ghi gì thì không đẩy; nhịp tim MAIN vẫn đẩy khi tới hạn heartbeat_hours. uninstall đẩy bản cuối khi nhả khoá. Bản sao của máy KHÁC chưa được sổ máy này nhập → không bao giờ đẩy đè (lượt chỉ phanh/giảm + P1 — SAFETY-1).",
+    "_note_org_cap": "max_writes_per_org_day / api_quota_reserve_for_safety là trần của CẢ org Apple Ads. Nhiều máy cùng chạy các sản phẩm của một org (mỗi máy giữ khoá sản phẩm riêng, chỉ thấy sổ của máy mình) → trần HIỆU LỰC mỗi máy = max(1, floor(trần / số máy đang giữ khoá ASA còn hạn trên các sản phẩm cùng asa_org_id)), phần chừa cho phanh chia cùng tỉ lệ (scripts/asa_autopilot/account_state.org_cap, D7). bot_user_ids hiệu lực = khối này (nếu khai) ∪ control.bot_user_ids ∪ userId chìa ghi của máy (cache /me) ∪ bot máy giữ khoá trước (dòng IMPORT của sổ đã nhập)."
+  },
+  "_default": {
+    "budget": {
+      "auto_ceiling_pct": 1.20,
+      "leader_ceiling_pct": 1.35,
+      "owner_ceiling_pct": 1.50,
+      "self_overspend_requires": {"marginal_cpi_max_x_kpi": 1.00, "month_cpi_after_max_x_kpi": 0.95, "quality_not": ["AMBER", "RED"]},
+      "cpi_buffer_x_kpi": 0.95,
+      "pacing_cut_over_pct": 1.10,
+      "pacing_push_under_pct": 0.85,
+      "approval_ttl_hours": 24
+    },
+    "allocation": {
+      "reallocate_weekday": 0,
+      "min_installs_cell_for_marginal": 30,
+      "cell_kpi_floor_x_kpi": 0.40,
+      "cell_kpi_cap_x_kpi": 1.60
+    },
+    "integrity": {
+      "require_coverage_ok": true,
+      "snapshot_max_age_days": 1,
+      "change_history_max_lag_days": 2,
+      "user_ads_max_gap": 0.05
+    },
+    "classification": {
+      "_note": "Loại camp (ô = thị trường × loại): control.campaign_types (người khai theo campaign id) → tên (nhãn loai_campaign / taxonomy config/paid_ads_engines.json) → SUY TỪ CẤU TRÚC snapshot cài đặt có ngày (scripts/asa_autopilot/facts.py infer_ctype_structural) → UNKNOWN (máy không đụng). Suy cấu trúc tất định, không dùng số chi: đơn vị = từ khoá đang bật của ad group đang bật (từ khoá tạm dừng không tính; ít hơn min_keywords từ khoá đang bật → UNKNOWN) + 1 cho mỗi ad group bật Search Match không từ khoá; lớp theo thứ tự brand chủ → đối thủ/app anh em → khám phá (BROAD / ad group Search Match) → exact. brand chủ ≥ brand_min_share → BRAND; ≥ owner_mix_max_share → UNKNOWN (lẫn); đối thủ ≥ competitor_min_share → COMPETITOR; khám phá ≥ discovery_min_share → DISCOVERY; exact ≥ generic_min_share → GENERIC; còn lại UNKNOWN. Snapshot thiếu / cũ hơn snapshot_max_age_days / không nạp được brand → UNKNOWN. Khối sản phẩm chỉ được siết (tắt, ngưỡng chặt hơn).",
+      "structural": {
+        "enabled": true,
+        "snapshot_max_age_days": 7,
+        "min_keywords": 3,
+        "brand_min_share": 0.8,
+        "owner_mix_max_share": 0.2,
+        "competitor_min_share": 0.6,
+        "discovery_min_share": 0.6,
+        "generic_min_share": 0.6
+      }
+    },
+    "quality": {
+      "schedule": {"weekday": 3, "time_local": "13:35", "cohort_mature_days": 3, "gate_due_days": 5, "_note": "chấm chất lượng 1 lần/tuần (0=T2): tuần cohort T2–CN vừa xong, bảng productPerf tới CN+cohort_mature_days; lượt hằng ngày đòi kết quả của tuần có CN+gate_due_days ≤ hôm nay. gate_due_days=5 (thứ Sáu) để lượt 10:05 thứ Năm không trượt cổng trước khi job 13:35 cùng ngày chạy. 13:35 (không phải 13:30): lịch runner dùng chung với UAC — 13:30 trùng phút REFRESH/POLL của UAC (scripts/autopilot_core/schedule.py kiểm)"},
+      "r1_baseline_weeks": 8,
+      "min_new_users": 250,
+      "amber": {"rel": -0.10, "abs_pp": 0.015, "z": -2.0},
+      "red": {"rel": -0.20, "z": -3.0},
+      "red_reverts_ups_days": 7
+    },
+    "rules": {
+      "R1_brake": {"spend_x_kpi_cell": 2.0, "min_taps": 10, "window_days": 14, "campaign_zero_install_budget_x_kpi": 5.0},
+      "R3_repair": {"cpi_x_kpi_cell": 1.20, "hard_cpi_x_kpi_cell": 1.50, "min_installs": 10, "step": -0.10, "hard_step": -0.15, "window_days": 14},
+      "R4_headroom": {"tiers": [[0.85, -0.20], [0.70, -0.18]], "min_bid_over_cpt": 2.5, "floor_x_cpt": 1.3},
+      "R5_scale": {"share_max": 0.50, "cpi7_x_kpi_cell": 0.85, "bid_step": 0.10, "budget_step": 0.20, "budget_capped_days": 4, "cell_cpi_x_kpi": 0.90, "post_check_days": 7, "revert_full_marginal_x_kpi": 1.20, "revert_half_marginal_x_kpi": 1.00,
+        "_doc_budget_v3": "SPEC v3 §B.4 — nhánh NGÂN SÁCH của R5 (lõi scripts/autopilot_core/budget_ladder.py, cùng tham số với UAC): hết ngân sách = chi ≥ budget_hit_ratio × ngân sách TỪNG ngày ở ≥ budget_hit_days_min/7 ngày (≥ budget_min_data_days ngày có số; chỉ đếm ngày SAU lần đổi ngân sách gần nhất, cần budget_hit_days_min_post_change) + lần tăng trước có phản ứng chi ≥ budget_min_spend_response (hoặc chưa tăng trong 28 ngày); bước +budget_step_small (cách budget_spacing_small_days) / +budget_step_strong khi mạnh (cách budget_spacing_strong_days); thang ≤ +budget_ladder_max so ngân sách THẤP NHẤT budget_anchor_floor_days ngày, giữ budget_ladder_hold_days; luỹ kế 28 ngày ≤ budget_cum28_auto_x → AUTO, ≤ budget_cum28_approve_x → LEADER (writer chặn > 2,0); tự hoàn theo r_max kẹp [budget_revert_rise_floor; budget_revert_rise_cap]; cổng tiền lệ CPI biên khi ≥ budget_precedent_min_events lần đo; Brand chỉ tăng khi share hiển thị 14 ngày < brand_max_impr_share. Bí danh cũ: budget_capped_days = budget_hit_days_min, budget_step = budget_step_strong (dải tuning giữ); cell_cpi_x_kpi không còn dùng cho nhánh ngân sách. Nhánh bid của R5 giữ nguyên.",
+        "budget_hit_ratio": 0.95, "budget_hit_days_min": 4, "budget_hit_days_strong": 6, "budget_min_data_days": 5,
+        "budget_hit_days_min_post_change": 3,
+        "budget_step_small": 0.10, "budget_step_strong": 0.20, "budget_spacing_small_days": 3,
+        "budget_spacing_strong_days": 7, "budget_ladder_max": 0.30, "budget_ladder_hold_days": 7,
+        "budget_anchor_floor_days": 28, "budget_cum28_auto_x": 1.5, "budget_cum28_approve_x": 2.0,
+        "budget_min_spend_response": 0.30, "budget_revert_rise_floor": 0.05, "budget_revert_rise_cap": 0.15,
+        "budget_marginal_cpi_max_x_kpi": 1.0, "budget_precedent_min_events": 3, "budget_propose_step": 0.30,
+        "brand_max_impr_share": 0.80, "allow_modes": ["SCALE", "HOLD"], "quality_missing_max_step": 0.10},
+      "R6_squeeze": {"min_installs_14d": 30, "band_low_x_kpi_cell": 0.85, "step": -0.05, "every_days": 14},
+      "R7_pacing": {"cut_step": -0.20},
+      "oscillation": {"no_reverse_days": 7, "max_bid_changes_14d": 2, "avoid_reverted_level_days": 28}
+    },
+    "structure": {
+      "experiment_budget_pct": 0.10,
+      "new_thing_eval_days": 14,
+      "new_thing_kill": {"spend_x_kpi": 5.0, "cpi_x_kpi": 1.5},
+      "harvest": {"min_installs_28d": 5, "cpi_x_kpi_target": 0.90, "max_per_day": 10, "max_new_adgroups_per_day": 2, "start_bid_x_cpt": 1.10, "start_bid_max_x_bidcap": 0.80},
+      "negative": {"spend_x_kpi": 2.0, "min_taps": 20, "window_days": 28, "max_per_day": 10},
+      "match_type": {"broad_offterm_share": 0.60, "max_per_day": 5},
+      "search_match": {"off_spend_x_kpi": 3.0, "off_cpi_x_kpi": 1.30, "max_per_day": 2},
+      "new_campaign": {"max_per_week": 2, "start_daily_budget_pct_month": 0.02},
+      "pause_loser": {"cpi_x_kpi": 1.5, "min_spend_x_kpi": 10.0, "max_per_day": 2, "max_cell_spend_share_28d": 0.30,
+                      "_note": "S6 (rep_39 §6 P5): ngưỡng CPI so với max(KPI ô, KPI thị trường); không dừng camp Brand / chưa phân loại; Σ chi 28 ngày các camp S6 đã dừng trong ô ≤ 30% chi ô — trừ camp CPI > feasibility.hard_max_cpi_x_kpi × KPI thị trường (chống đốt tiền)"},
+      "cpp": {"yield_below_median": 0.30, "max_per_day": 2, "name_market_regex": "(?<![^\\W_])([A-Z][A-Z0-9])(?![^\\W_])"},
+      "audience": {"max_per_week": 1, "enabled": false, "_note": "S8 (tách khách cũ): tắt tới khi selftest S8 có bước bật + chép keyword trong cùng nhóm lệnh xanh (SPEC v3 §C.4.2 mục 7, F6)"},
+      "reenable_after_days": 14,
+      "reenable_max_per_day": 5,
+      "_doc_v3": "SPEC v3 §C.4.2 / §C.4.3 — khuôn 5 nhóm × thị trường (BRAND · COMPETITOR · CATEGORY · ADVANTAGE · DISCOVERY). enabled = công tắc policy cho mọi lệnh đổi khung (chỉ được tắt); opt-in theo thị trường ở control.structure.markets. template.min_seeds = số hạt giống tối thiểu mới dựng (Discovery luôn được); split = S10 tách camp trộn; cross_negative = S11 negative chéo + đồng bộ hai chiều (gỡ bằng tạm dừng sau unblock_after_days); dedupe = S12; regen_* = dựng lại sau thua qua structops.generation_allowed (≤ regen_max_generations thế hệ, khoá regen_relock_days ngày). Trần cứng số thực thể tạo ở writer (asa_update.py), policy chỉ được siết.",
+      "enabled": true,
+      "template": {"min_seeds": {"BRAND": 1, "ADVANTAGE": 1, "CATEGORY": 3, "COMPETITOR": 3}, "discovery_broad_max": 200, "competitor_auto_min_installs": 5},
+      "split": {"settle_days": 7, "max_campaigns_week": 3, "max_per_market_week": 1, "max_keywords_day": 100},
+      "cross_negative": {"max_per_day": 50, "unblock_after_days": 7},
+      "dedupe": {"max_per_day": 10, "keep_min_impr_days": 3},
+      "regen_max_generations": 3,
+      "regen_relock_days": 90
+    },
+    "testing": {
+      "_doc": "SPEC v3 §D — test key content THEO YÊU CẦU (scripts/asa_autopilot/testing_asa.py · lõi scripts/autopilot_core/testing.py, cùng mặc định ASA_DEFAULTS). Test không nằm trong control: mở bằng thư TEST + xác nhận, sống trên sổ máy (TEST_*). ASA luôn tách bằng camp riêng có endTime, mặc định chỉ ad group Exact (asa_exact_only — khối sản phẩm không được tắt); cam kết test ≤ max_share_month phần chia thị trường (writer chặn 20% _month_budget); quỹ chung: quỹ thám hiểm của máy = min(10%, 20% − tỉ trọng test đang mở). min_daily_x_kpi_cell = ngân sách ngày camp test tối thiểu theo KPI ô (dưới mức → phiếu cảnh báo, cần xác nhận lại).",
+      "enabled": true, "max_share_month": 0.20, "default_days": 21, "min_days": 21, "max_days": 28,
+      "extend_once": true, "extend_max_days": 14, "extend_step_days": 7, "delta_target": 0.20, "win_margin_x_kpi": 1.20,
+      "kill_cpi_x_kpi": 1.5, "kill_min_matured_days": 7, "zero_conv_spend_x_tcpa": 10,
+      "burn_in_days": 7, "data_lag_days": 3,
+      "adgroup_share_prior": 0.05, "adgroup_min_share_x_equal": 0.5, "volume_min_ratio": 0.5,
+      "volume_min_scored_days": 7, "cannibal_min_incr_ratio": 0.5, "require_media": true,
+      "win_keep_until_decision": true, "merge_fallback_after_days": 42, "max_open_per_cell": 1,
+      "max_open_per_product": 2, "warn_mde_max": 0.50, "confirm_ttl_hours": 72, "core_protect_cpi7_x_kpi": 1.15,
+      "min_daily_x_kpi_cell": 10, "asa_exact_only": true
+    },
+    "feasibility": {
+      "_doc": "KPI không khả thi (scripts/asa_autopilot/feasible.py · lõi scripts/autopilot_core/feasibility.py · rep_39 §6). Đánh giá THEO THỊ TRƯỜNG: INFEASIBLE khi đủ ≥ min_days ngày, ≥ min_tighten_steps ngày có bước siết (hoặc bước siết bị chặn: đang chờ người xem lại KPI / ngày trước đã INFEASIBLE — việc giữ không tự hết hiệu lực), cận lạc quan CPI 14 ngày > KPI × (1 + gap_tol), volume ròng ≤ ladder_min_net_volume × mốc. INFEASIBLE → giữ ở sàn (ngừng R3/R6/R7-do-CPI/S6 của thị trường); liên tục ≥ review_after_infeasible_days ngày → thư xem lại KPI 3 phương án (máy KHÔNG tự nâng KPI). Sàn = volume_floor_x_baseline × mốc (mốc = install/ngày cao nhất của khối 7 ngày trong baseline_lookback_days, kẹp ≤ baseline_peak_cap_x × khối ở bách phân vị 75 — một tuần cao điểm khuyến mãi/mùa vụ không đẩy sàn lên trên volume bình thường); control ghi đè feasibility.min_installs_per_day.<THỊ TRƯỜNG>. CPI thực thể > hard_max_cpi_x_kpi × KPI VÀ > burn_vs_market_cpi_x × CPI thị trường → vẫn siết (chống đốt tiền) + cảnh báo P1.",
+      "enabled": true,
+      "min_days": 14, "at_risk_min_days": 7, "min_tighten_steps": 2, "gap_tol": 0.05,
+      "window_days": 14, "lookback_days": 28, "ladder_min_net_volume": 0.85, "net_volume_window_days": 7,
+      "z80": 1.2816, "phi": 1.0,
+      "curve_min_points": 3, "curve_min_spread": 1.1, "curve_settle_days": 1, "curve_min_segment_days": 3,
+      "prior_epsilon": 0.5,
+      "volume_floor_x_baseline": 0.5, "baseline_lookback_days": 56, "baseline_peak_cap_x": 1.5, "hard_max_cpi_x_kpi": 2.0, "burn_vs_market_cpi_x": 1.5,
+      "kpi_up_max_pct": 30, "kpi_override_max_x": 1.3,
+      "kpi_down_margin": 0.15, "kpi_down_max_pct": 30, "kpi_down_min_pace": 0.95,
+      "review_after_infeasible_days": 7, "review_ttl_days": 7, "review_renotify_days": 7,
+      "underdelivery_pace_max": 0.85, "underdelivery_min_days": 10,
+      "collapse_volume_x_baseline": 0.5, "collapse_zero_spend_days": 3, "collapse_min_share": 0.05
+    },
+    "value_guard": {
+      "_doc": "LTV/CAC cấp THỊ TRƯỜNG (scripts/asa_autopilot/valueguard.py · lõi scripts/autopilot_core/value.py · rep_37). LTV/CAC = Σ Re ÷ Σ ME tổng (= 1 ÷ Me/Re) cửa sổ window_days kết thúc D − settle_lag_days, tính 1 lần/tuần (job quality-weekly, dòng sổ VALUE_WEEK). r = tỉ số ÷ mục tiêu (control.value_guard); |ln r| ≤ max(band_min, band_cv_mult × CV28) → giữ hệ số; ngoài vùng chết k = k_cũ × exp(gain × ln r ÷ (1 − elasticity_prior)), bước ≤ step_max_pct %, kẹp [max(k_min, min_spend_x_plan), k_max]. k nhân vào TRẦN CHI (mức tự vượt + trần ngày theo ô), KHÔNG vào trần CPI; k < 1 hoặc dữ liệu lỗi → không tự vượt 100% kế hoạch. Đọc lỗi → giữ k cũ ≤ stale_max_days rồi về 1,0, chặn nới. r < infeasible_ratio liên tiếp infeasible_weeks tuần → ngừng cắt thêm, cảnh báo KPI Me/Re không khả thi. Chỉ áp khi control.value_guard.enabled = true.",
+      "window_days": 28, "settle_lag_days": 3, "band_min": 0.10, "band_cv_mult": 1.0, "gain": 0.5,
+      "elasticity_prior": 0.24, "step_max_pct": 15, "k_min": 0.70, "k_max": 1.20, "infeasible_ratio": 0.6,
+      "infeasible_weeks": 4, "stale_max_days": 7, "min_spend_x_plan": 0.6
+    },
+    "activation": {
+      "_doc": "TỰ KÍCH HOẠT bởi máy GIỮ KHOÁ (LuongTD 16/11/2026: 'cho phép người khác tự động kích hoạt, không cần email, không cần qua tôi — tôi đã phân quyền write rồi; rule chống chạy trùng nhiều thiết bị giữ nguyên'). auto_by_holder = true → máy đang GIỮ KHOÁ (ASA, MÃ) trên nhánh autopilot-claims VÀ có chìa ghi dùng được (năng lực ghi WRITE_OK) tự ghi dòng ACTIVATE (handle holder-auto, mang đủ 4 mã) cho bộ mã KHOÁ hiện hành (control + người duyệt) mỗi khi chưa kích hoạt / mã khoá lệch — không cấp thư KICHHOAT, không chờ ai trả lời (scripts/asa_autopilot/run.py auto_activate · lõi scripts/autopilot_core/activation.py auto_gate). KHÔNG đổi: khoá sản phẩm / chống chạy trùng nhiều máy, trần cứng của writer (hằng số), KILL (tự kích hoạt KHÔNG gỡ dừng — chỉ TIEPTUC gỡ), worktree sạch, product_core + múi giờ org đã đối chiếu, các cổng toàn vẹn, sổ chỉ ghi thêm. Tắt = đặt false (hoặc xoá khối) → quay về đường thư cấp mã KICHHOAT. Khối sản phẩm không nới được.",
+      "auto_by_holder": true
+    },
+    "approval": {
+      "nl": {
+        "_doc": "Hiểu câu trả lời NGÔN NGỮ TỰ NHIÊN trên thư của máy (scripts/asa_autopilot/nlmail.py + run._nl_scan · lõi scripts/autopilot_core/nl_intent.py + nl_rules.py · DESIGN v5 16/11/2026). BẬT MẶC ĐỊNH mọi máy, mọi sản phẩm — chỉ enabled = false ở đây hoặc control approval_nl.enabled = false tường minh mới tắt. Thứ tự: cú pháp cứng → luật cụm từ tất định (vi có dấu / không dấu / en; `rules` chỉ để selftest tắt) → LLM (`claude -p` không công cụ, model ghim; không có lệnh `claude` → bỏ bước này, cảnh báo P3 NL_TAT; trần timeout_s mỗi lần, max_seconds_per_poll + max_llm_calls_per_poll mỗi lượt) → vẫn mơ hồ thì HỎI LẠI bằng lựa chọn đánh số, không làm gì. Thư phải trả lời ĐÚNG một thư bot còn hạn (In-Reply-To/References khớp băm Message-ID trong sổ; thiếu header thì luồng Gmail có đúng một thư bot còn hạn). Đầu ra LLM là tập đóng (mục + động từ) rồi kiểm tất định; lệnh tăng chi chỉ làm khi ý rõ (luật khớp rõ hoặc LLM 2 lần đọc trùng, độ tin ≥ min_confidence), không thì xin xác nhận (confirm_ttl_hours). DỪNG luôn hiểu bằng bộ lọc tất định, kể cả khi LLM chết. TIẾP TỤC bằng câu ('chạy lại') chạy thẳng khi người gửi đủ quyền; KICHHOAT bằng câu chỉ luật tất định, chỉ owner trả lời NGAY TRÊN thư cấp mã hiện hành. reply_ttl_hours = hạn trả lời thư báo cáo/cảnh báo/'Đã hiểu' (thư đề xuất dùng hạn mã của chính nó). Khối sản phẩm chỉ được SIẾT: min_confidence chỉ tăng, max_seconds_per_poll chỉ giảm, rules chỉ tắt.",
+        "enabled": true, "model": "claude-sonnet-5-5", "timeout_s": 60, "max_chars": 2000,
+        "max_llm_calls_per_poll": 20, "max_items_per_mail": 10, "confirm_ttl_hours": 24,
+        "require_consensus_for_increase": true, "allow_amend": true, "reply_ttl_hours": 72,
+        "min_confidence": 0.8, "max_seconds_per_poll": 300, "rules": true
+      }
+    },
+    "rate":{"max_changes_per_entity_day": 1, "max_numeric_per_product_day": 40},
+    "cooldown_days": {"bid": 7, "default_bid": 7, "cpa_goal": 7, "daily_budget": 7, "status": 3, "search_match": 14, "after_rollback": 14},
+    "human_freeze_days": {"same_lever": 14, "other_lever": 3},
+    "magnitude": {"bid_min_x_cpt28": 0.30, "bid_max_x_cpt28": 3.0, "budget_min_x_avg": 0.20, "budget_max_x_avg": 5.0},
+    "watch": {"window_days": 14, "min_installs": 10, "keep_max_cpi_delta": 0.10, "revert_min_cpi_delta": 0.25, "use_bid_watch_verdict": true},
+    "schedule": {"up_hours_local": [10, 17], "up_weekdays": [0, 1, 2, 3, 4, 5, 6], "seasonal_freeze_blocks_up": true, "seasonal_kinds": null, "seasonal_max_span_days": 7},
+    "tuning": {
+      "_doc": "Dải máy được tự chỉnh mỗi ngày từ bộ nhớ (A12). Ngoài dải = phải commit + KICHHOAT.",
+      "rules.R3_repair.step": [-0.20, -0.05],
+      "rules.R5_scale.bid_step": [0.05, 0.15],
+      "rules.R5_scale.budget_step": [0.10, 0.20],
+      "rules.R6_squeeze.step": [-0.10, -0.03],
+      "rules.R6_squeeze.every_days": [7, 28],
+      "structure.harvest.min_installs_28d": [3, 15],
+      "structure.harvest.start_bid_x_cpt": [0.9, 1.3],
+      "rule_disable": {"min_n": 8, "revert_rate": 0.30, "days": 28}
+    }
+  }
+}

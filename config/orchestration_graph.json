@@ -1,0 +1,17 @@
+{
+  "_readme": "Khai báo cho ĐỒ THỊ ĐIỀU PHỐI — ai gọi ai giữa skill, workflow và agent. Nút thì tự tìm trên đĩa (skill/agent/workflow đều là file), cạnh thì tự trích ở chỗ máy đọc được (đường dẫn workflow trong tài liệu skill/agent, `agentType` trong code workflow). File này CHỈ khai những thứ KHÔNG suy ra được từ đĩa. Dùng bởi scripts/orchestration_graph_lint.py.",
+  "_vi_sao": "23/08/2026: đồ thị bên TRONG mỗi workflow thì máy đọc được (nằm trong code), nhưng đồ thị GIỮA các skill chỉ tồn tại dưới dạng văn xuôi trong 36 file skill — nên đổi tên hay xoá một agent mà quên sửa skill gọi nó thì không cổng nào bắt. Lần dựng thử bằng cách đoán từ văn xuôi cho kết quả sai cả hai chiều: báo 9 cạnh gãy đều là báo động giả (agent có sẵn của hệ thống không nằm trong .claude/agents/), đồng thời sinh cạnh ma vì một tên agent nằm trong tên agent khác. Kết luận: phải KHAI danh sách nút, không được đoán.",
+  "builtin_agents": [
+    "general-purpose",
+    "claude",
+    "claude-code-guide",
+    "Explore",
+    "Plan",
+    "statusline-setup"
+  ],
+  "_note_builtin": "Agent CÓ SẴN của Claude Code — hợp lệ nhưng không có file trong .claude/agents/. Thiếu danh sách này thì mọi workflow gọi `general-purpose` đều bị báo gãy oan. Claude Code thêm agent sẵn mới → thêm tên vào đây.",
+  "declared_routes": [],
+  "_note_declared_routes": "Chỗ khai tay các cạnh KHÔNG trích được: skill → skill (leader route xuống chuyên gia) và skill → agent gọi trực tiếp. Khuôn mỗi dòng: {\"from\": \"skill:ua-leader\", \"to\": \"skill:ua-aso-specialist\", \"rel\": \"routes_to\", \"why\": \"...\"}. v1 để rỗng CÓ Ý: 36 skill route nhau bằng văn xuôi, khai tay là việc cần đọc-và-quyết từng cặp, không phải việc máy suy ra được — tách thành quyết định riêng. Cổng đã sẵn sàng: thêm dòng vào đây là được kiểm ngay, không phải sửa mã.",
+  "allowlist": [],
+  "_note_allowlist": "Miễn một nút khỏi một phép kiểm, có lý do. Khuôn: {\"node\": \"workflow:ten-file.js\", \"check\": \"no_inbound_route\", \"reason\": \"...\"}. Chỉ dùng khi tình trạng đó là CHỦ ĐÍCH — không dùng để dập một phát hiện thật."
+}

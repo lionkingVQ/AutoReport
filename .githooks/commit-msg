@@ -1,0 +1,28 @@
+#!/bin/sh
+# Git hook — chặn commit có message không đủ chi tiết/rõ ràng.
+#
+# Vì sao cần cả hook git (ngoài hook của Claude Code): hook Claude chỉ soi lệnh do Claude chạy.
+# Commit gõ tay trong terminal / IDE không đi qua đó → cùng một chuẩn phải có mặt ở tầng git.
+# Luật + ngưỡng: config/commit_message_policy.json · logic: scripts/commit_message_lint.py
+#
+# Kích hoạt: `core.hooksPath=.githooks` (setup.py tự trỏ, không ai phải làm tay).
+# Fail-open: không tìm được Python thì cho commit đi qua, chỉ nhắc.
+set -e
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
+# Chọn Python CHẠY ĐƯỢC: trên Windows, `command -v python3` hay trúng shortcut
+# Microsoft Store (chỉ in lời nhắc rồi thoát lỗi) → hook tưởng có Python và chặn oan.
+pick_py() {
+  for cand in python3 python py; do
+    found=$(command -v "$cand" 2>/dev/null) || continue
+    "$found" -c "" >/dev/null 2>&1 && { printf '%s' "$found"; return 0; }
+  done
+  return 1
+}
+PY=$(pick_py || true)
+if [ -z "$PY" ]; then
+  echo "[commit-msg] Bỏ qua kiểm message: không tìm thấy Python trên máy." >&2
+  exit 0
+fi
+LINT="$REPO_ROOT/scripts/commit_message_lint.py"
+[ -f "$LINT" ] || exit 0
+PYTHONIOENCODING=utf-8 "$PY" "$LINT" --file "$1"

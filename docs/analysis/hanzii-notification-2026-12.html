@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanzii Notification Q4</title>
+<meta name="claude:search" content="Báo cáo tỷ lệ mở app từ notification (push) của app Hanzii từ 01/10 đến 09/12/2026 theo số Firebase Messaging: lượt gửi, nhận, hiển thị, mở theo ngày, tuần, tháng và theo ngày sale. Mở đầu bằng biểu đồ cột lượt mở theo ngày, ngày sale tô vàng.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: báo cáo kiểm toán, câu kết luận trước số
+   IDEA: tờ báo cáo số liệu có một ô vàng đánh dấu con số quan trọng
+   PICTURE: doanh thu theo ngày 2026 so với 2025, cột vàng là ngày sale
+   COLOUR and TYPE: trắng, mực #101418, vàng #ffd84a chỉ cho con số chính; Manrope
+   LAYOUT: tiêu đề kết luận, biểu đồ ngay dưới, chỉ số chính, rồi các mục */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mute:light-dark(#5b6670,#9aa6b1);--rule:light-dark(#e3e6ea,#2a3138);--y:#ffd84a;--y-ink:#101418;--s:light-dark(#3d4954,#c3ccd5);--ly:light-dark(#b7c0c8,#4d5862);--panel:light-dark(#f6f7f8,#161c22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;margin:0 0 12px;text-wrap:balance;font-weight:700;max-width:22ch}
+h2{font-size:26px;line-height:1.15;margin:48px 0 12px;font-weight:700}h3{font-size:19px;margin:32px 0 8px}
+.lede{color:var(--mute);max-width:70ch;margin:0 0 20px}
+.fig{position:relative;height:340px;margin:8px 0 6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:24px 0}
+.kpi{background:var(--bg);padding:16px}.kpi b{display:block;font-size:clamp(26px,3vw,34px);line-height:1.1}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.hot b{background:var(--y);color:var(--y-ink);display:inline-block;padding:0 6px}
+.meta{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:12px}.meta p{margin:4px 0}
+.toc{display:flex;gap:18px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--rule);font-size:14px;white-space:nowrap}
+.toc a{color:var(--ink);text-decoration:none;flex:none}.toc a:hover{text-decoration:underline}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:2}}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}th{font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em;background:var(--panel);padding:1px 4px;border-radius:3px}
+ul{padding-left:20px}li{margin:6px 0;max-width:80ch}p{max-width:80ch}
+html{scroll-padding-top:56px}
+@media(max-width:600px){table{font-size:13px}h2{font-size:22px}}
+</style></head><body>
+<header class="band">
+<h1>Notification Hanzii: Android chỉ mở 0,25%, TH thấp nhất, và iOS chưa đo được tỷ lệ mở</h1>
+<p class="lede">Lượt mở app từ notification theo ngày, 01/10 – 09/12/2026 (Firebase Messaging, tổng mọi thị trường; bảng theo thị trường ở mục 2.1). Cột vàng là ngày sale, cột nhạt là flash sale vài giờ.</p>
+<div class="fig"><svg id="ch" role="img" aria-label="Biểu đồ doanh thu theo ngày 2026 so với 2025"></svg></div>
+<div class="legend"><span><i style="background:var(--y)"></i>Ngày sale</span><span><i style="background:var(--s)"></i>Ngày khác</span><span><i style="background:var(--s);opacity:.45"></i>Flash sale vài giờ</span></div>
+<div class="kpis">
+<div class="kpi hot"><b>0,25%</b><span>Android: mở / nhận (T10, T11); 0,27% đầu T12</span></div>
+<div class="kpi"><b>0,18–0,20%</b><span>TH Android, thấp nhất trong 4 thị trường</span></div>
+<div class="kpi"><b>26%</b><span>Lượt mở từ iOS — nhưng iOS không ghi lượt nhận</span></div>
+<div class="kpi"><b>0,20% / 0,27%</b><span>Android: ngày gửi nhiều so với ngày thường</span></div>
+</div>
+<div class="meta"><p><strong>Ngày phân tích:</strong> 10/12/2026 · <strong>Kỳ:</strong> 01/10 – 09/12/2026 (file Firebase Messaging "Quarter to Date" do team xuất). Tháng 5–9 chưa có file.
+<strong>Nguồn:</strong> Firebase Console → Messaging → Reports (<code>ALL_SENDS</code>, <code>REMOTE_NOTIFICATION_RECEIVED</code>, <code>REMOTE_NOTIFICATION_DISPLAY</code>, <code>REMOTE_NOTIFICATION_OPEN</code>), cộng tất cả thị trường và nền tảng; GA4 (<code>notification_receive</code>, <code>notification_open</code> theo ngày × quốc gia, 09/10–09/12); Power BI (<code>Số đơn</code>, toàn Hanzii); lịch sale theo bài đăng fanpage.
+<strong>Cách tính:</strong> tỷ lệ mở Android = lượt mở Android ÷ lượt nhận Android (GA4); bảng tổng Firebase dùng lượt mở ÷ lượt hiển thị. Tính theo tháng/tuần vì lượt nhận thường ghi sang ngày hôm sau so với ngày gửi (ví dụ 04/11 gửi 5,48 tr, 05/11 gửi 0,09 tr nhưng vẫn nhận 0,32 tr).</p></div>
+</header>
+<nav class="band toc" style="padding-top:0;padding-bottom:0"><a href="#s0">0. Chốt</a><a href="#s1">1. Executive Summary</a><a href="#s2">2. Bảng số</a><a href="#s3">3. Chi tiết</a><a href="#s4">4. Next steps</a><a href="#s5">5. Note</a></nav>
+<main class="band" style="padding-top:8px"><h2 id="s0">0. Chốt</h2>
+<ul>
+<li><strong>Chỉ Android có số lượt nhận.</strong> Trong GA4 (09/10–09/12), 100% lượt nhận notification là Android; iOS chỉ ghi lượt mở (17.895 lượt, 26% tổng lượt mở). Vì vậy tỷ lệ mở đúng chỉ tính được cho <strong>Android</strong>; con số tổng 0,33–0,37% của Firebase đang lấy cả lượt mở iOS chia cho lượt nhận Android nên cao hơn thực tế.</li>
+<li><strong>Tỷ lệ mở Android (mở ÷ nhận): 0,25% (09–31/10) → 0,25% (T11) → 0,27% (01–09/12).</strong> Theo thị trường: VN 0,25–0,28%, TH 0,18–0,20%, ID 0,20–0,24%, KR 0,36–0,73% (KR chỉ 2–5 lượt mở/ngày).</li>
+<li><strong>iOS: chỉ đếm được lượt mở.</strong> VN 218–277 lượt/ngày, TH 6–10, KR ~1, ID dưới 1. Chưa có lượt gửi/nhận iOS nên chưa có tỷ lệ mở iOS.</li>
+<li><strong>Lịch gửi chung cho mọi thị trường, và đợt gửi thêm mở kém hơn:</strong> ngày gửi nhiều, lượt nhận Android tăng ×2–2,5 ở cả 4 thị trường nhưng tỷ lệ mở Android giảm (toàn bộ 0,20% so với 0,27% ngày thường; ID 0,17% so với 0,25%).</li>
+<li><strong>TH giảm rõ nhất:</strong> lượt nhận Android 31 nghìn/ngày (09–31/10) → 17 nghìn (01–09/12); lượt mở Android 61 → 35/ngày. TH cũng là thị trường có tỷ lệ mở thấp nhất (0,16–0,22% theo tuần).</li>
+<li><strong>Lượt mở tổng (Android + iOS) giảm 16% từ T10 sang T11</strong> (Firebase: 1.233 → 1.039/ngày), chủ yếu vì gửi ít hơn (lượt hiển thị −11%), không phải vì tỷ lệ mở giảm.</li>
+<li><strong>Chỉ ~11% lượt gửi được ghi là đã nhận.</strong> Một phần lớn khoảng hụt có thể là lượt gửi tới máy iOS, nơi app không ghi lượt nhận; phần còn lại là máy đã gỡ app hoặc token cũ. Cần số gửi tách theo nền tảng để biết mỗi phần bao nhiêu.</li>
+</ul>
+
+<h2 id="s1">1. Executive Summary</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Vấn đề</th>
+<th>Ưu tiên</th>
+<th>Bằng chứng</th>
+<th>Giải pháp</th>
+<th>Chỉ số kỳ vọng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tỷ lệ mở Android ~0,25%</td>
+<td><strong>P1</strong></td>
+<td>0,20–0,31% theo tuần, không tuần nào vượt 0,35%</td>
+<td>Thử A/B nội dung/giờ gửi trên ~10% tập người nhận trước khi gửi cả tập</td>
+<td>Tỷ lệ mở Android ≥ 0,4%</td>
+</tr>
+<tr>
+<td>iOS không đo được tỷ lệ mở</td>
+<td><strong>P1</strong></td>
+<td>iOS có 17.895 lượt mở nhưng 0 lượt nhận trong GA4</td>
+<td>Dev bật ghi sự kiện nhận notification trên iOS (cần Notification Service Extension); trong lúc chờ, xuất số gửi theo nền tảng từ Firebase</td>
+<td>Có tỷ lệ mở iOS theo thị trường</td>
+</tr>
+<tr>
+<td>Lịch gửi chung cho mọi thị trường</td>
+<td><strong>P1</strong></td>
+<td>Ngày gửi nhiều lượt nhận ×2–2,5 ở cả VN, TH, ID, KR; tỷ lệ mở Android ngày gửi nhiều thấp hơn ở cả 4</td>
+<td>Tách lịch và nội dung theo thị trường (TH, ID theo ngôn ngữ/lịch sale riêng)</td>
+<td>Mở/nhận Android TH, ID ≥ 0,3%</td>
+</tr>
+<tr>
+<td>Gửi thêm ngày sale kém hiệu quả</td>
+<td>P2</td>
+<td>Mở/nhận Android ngày gửi nhiều 0,20% so với 0,27% ngày thường</td>
+<td>Đợt gửi thêm ngày sale chỉ gửi nhóm có hành vi mua (đã mở màn nâng cấp, gói hết hạn)</td>
+<td>Mở/nhận ngày sale ≥ 0,27%</td>
+</tr>
+<tr>
+<td>Chưa biết notification mang về bao nhiêu đơn</td>
+<td>P2</td>
+<td>Lượt mở và <code>Số đơn</code> theo ngày đi cùng nhau (tương quan 0,52) nhưng chưa có số đơn từ notification</td>
+<td>Gắn tham số theo dõi cho link trong notification</td>
+<td>Có số đơn từ notification</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="s2">2. Bảng số</h2>
+<h3>2.1. Theo thị trường và nền tảng (GA4, 09/10 – 09/12/2026)</h3>
+<p>Nguồn: GA4 → <code>notification_receive</code>, <code>notification_open</code> theo ngày × quốc gia × nền tảng. Tổng khớp Firebase cùng kỳ (nhận 19.870.867 so với 19.870.763; mở 67.932 so với 67.931). GA4 chỉ cho xuất từ 09/10.</p>
+<p><strong>Toàn bộ:</strong> Android 19.870.867 lượt nhận, 50.037 lượt mở · iOS 0 lượt nhận, 17.895 lượt mở.</p>
+<p><strong>Android — TB/ngày theo kỳ:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Thị trường</th>
+<th style="text-align: right;">Nhận 09–31/10</th>
+<th style="text-align: right;">Nhận T11</th>
+<th style="text-align: right;">Nhận 01–09/12</th>
+<th style="text-align: right;">Mở 09–31/10</th>
+<th style="text-align: right;">Mở T11</th>
+<th style="text-align: right;">Mở 01–09/12</th>
+<th style="text-align: right;">Mở/nhận 09–31/10</th>
+<th style="text-align: right;">Mở/nhận T11</th>
+<th style="text-align: right;">Mở/nhận 01–09/12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN</td>
+<td style="text-align: right;">269.328</td>
+<td style="text-align: right;">242.468</td>
+<td style="text-align: right;">236.694</td>
+<td style="text-align: right;">677</td>
+<td style="text-align: right;">615</td>
+<td style="text-align: right;">658</td>
+<td style="text-align: right;">0,25%</td>
+<td style="text-align: right;">0,25%</td>
+<td style="text-align: right;">0,28%</td>
+</tr>
+<tr>
+<td>TH</td>
+<td style="text-align: right;">31.279</td>
+<td style="text-align: right;">25.910</td>
+<td style="text-align: right;">17.262</td>
+<td style="text-align: right;">61</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">0,19%</td>
+<td style="text-align: right;">0,18%</td>
+<td style="text-align: right;">0,20%</td>
+</tr>
+<tr>
+<td>ID</td>
+<td style="text-align: right;">23.243</td>
+<td style="text-align: right;">25.479</td>
+<td style="text-align: right;">19.682</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">0,24%</td>
+<td style="text-align: right;">0,20%</td>
+<td style="text-align: right;">0,23%</td>
+</tr>
+<tr>
+<td>KR</td>
+<td style="text-align: right;">679</td>
+<td style="text-align: right;">800</td>
+<td style="text-align: right;">727</td>
+<td style="text-align: right;">2,4</td>
+<td style="text-align: right;">2,9</td>
+<td style="text-align: right;">5,3</td>
+<td style="text-align: right;">0,36%</td>
+<td style="text-align: right;">0,37%</td>
+<td style="text-align: right;">0,73%</td>
+</tr>
+<tr>
+<td>Nước khác</td>
+<td style="text-align: right;">16.230</td>
+<td style="text-align: right;">18.346</td>
+<td style="text-align: right;">19.335</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">58</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">0,33%</td>
+<td style="text-align: right;">0,31%</td>
+<td style="text-align: right;">0,33%</td>
+</tr>
+<tr>
+<td><strong>Tổng</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>851</strong></td>
+<td style="text-align: right;"><strong>773</strong></td>
+<td style="text-align: right;"><strong>808</strong></td>
+<td style="text-align: right;"><strong>0,25%</strong></td>
+<td style="text-align: right;"><strong>0,25%</strong></td>
+<td style="text-align: right;"><strong>0,27%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>iOS — lượt mở/ngày (không có lượt nhận):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Thị trường</th>
+<th style="text-align: right;">09–31/10</th>
+<th style="text-align: right;">T11</th>
+<th style="text-align: right;">01–09/12</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN</td>
+<td style="text-align: right;">277</td>
+<td style="text-align: right;">218</td>
+<td style="text-align: right;">236</td>
+</tr>
+<tr>
+<td>TH</td>
+<td style="text-align: right;">10,3</td>
+<td style="text-align: right;">8,5</td>
+<td style="text-align: right;">6,3</td>
+</tr>
+<tr>
+<td>ID</td>
+<td style="text-align: right;">0,5</td>
+<td style="text-align: right;">0,7</td>
+<td style="text-align: right;">0,3</td>
+</tr>
+<tr>
+<td>KR</td>
+<td style="text-align: right;">0,8</td>
+<td style="text-align: right;">0,9</td>
+<td style="text-align: right;">1,7</td>
+</tr>
+<tr>
+<td>Nước khác</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">36</td>
+</tr>
+<tr>
+<td><strong>Tổng</strong></td>
+<td style="text-align: right;"><strong>322</strong></td>
+<td style="text-align: right;"><strong>266</strong></td>
+<td style="text-align: right;"><strong>280</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Android — mở/nhận theo tuần (thứ Ba – thứ Hai):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Thị trường</th>
+<th style="text-align: right;">13/10</th>
+<th style="text-align: right;">20/10</th>
+<th style="text-align: right;">27/10</th>
+<th style="text-align: right;">03/11</th>
+<th style="text-align: right;">10/11</th>
+<th style="text-align: right;">17/11</th>
+<th style="text-align: right;">24/11</th>
+<th style="text-align: right;">01/12</th>
+<th style="text-align: right;">08/12*</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN</td>
+<td style="text-align: right;">0,27%</td>
+<td style="text-align: right;">0,26%</td>
+<td style="text-align: right;">0,21%</td>
+<td style="text-align: right;">0,26%</td>
+<td style="text-align: right;">0,24%</td>
+<td style="text-align: right;">0,23%</td>
+<td style="text-align: right;">0,27%</td>
+<td style="text-align: right;">0,32%</td>
+<td style="text-align: right;">0,20%</td>
+</tr>
+<tr>
+<td>TH</td>
+<td style="text-align: right;">0,18%</td>
+<td style="text-align: right;">0,22%</td>
+<td style="text-align: right;">0,16%</td>
+<td style="text-align: right;">0,17%</td>
+<td style="text-align: right;">0,18%</td>
+<td style="text-align: right;">0,20%</td>
+<td style="text-align: right;">0,17%</td>
+<td style="text-align: right;">0,22%</td>
+<td style="text-align: right;">0,17%</td>
+</tr>
+<tr>
+<td>ID</td>
+<td style="text-align: right;">0,24%</td>
+<td style="text-align: right;">0,27%</td>
+<td style="text-align: right;">0,19%</td>
+<td style="text-align: right;">0,20%</td>
+<td style="text-align: right;">0,20%</td>
+<td style="text-align: right;">0,20%</td>
+<td style="text-align: right;">0,18%</td>
+<td style="text-align: right;">0,25%</td>
+<td style="text-align: right;">0,20%</td>
+</tr>
+<tr>
+<td>KR</td>
+<td style="text-align: right;">0,69%</td>
+<td style="text-align: right;">0,41%</td>
+<td style="text-align: right;">0,22%</td>
+<td style="text-align: right;">0,32%</td>
+<td style="text-align: right;">0,31%</td>
+<td style="text-align: right;">0,35%</td>
+<td style="text-align: right;">0,46%</td>
+<td style="text-align: right;">0,96%</td>
+<td style="text-align: right;">0,41%</td>
+</tr>
+<tr>
+<td><strong>Tổng</strong></td>
+<td style="text-align: right;">0,26%</td>
+<td style="text-align: right;">0,26%</td>
+<td style="text-align: right;">0,21%</td>
+<td style="text-align: right;">0,25%</td>
+<td style="text-align: right;">0,23%</td>
+<td style="text-align: right;">0,23%</td>
+<td style="text-align: right;">0,27%</td>
+<td style="text-align: right;">0,31%</td>
+<td style="text-align: right;">0,20%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>iOS — lượt mở/ngày theo tuần:</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">13/10</th>
+<th style="text-align: right;">20/10</th>
+<th style="text-align: right;">27/10</th>
+<th style="text-align: right;">03/11</th>
+<th style="text-align: right;">10/11</th>
+<th style="text-align: right;">17/11</th>
+<th style="text-align: right;">24/11</th>
+<th style="text-align: right;">01/12</th>
+<th style="text-align: right;">08/12*</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN</td>
+<td style="text-align: right;">297</td>
+<td style="text-align: right;">264</td>
+<td style="text-align: right;">237</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">216</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">272</td>
+<td style="text-align: right;">212</td>
+<td style="text-align: right;">321</td>
+</tr>
+<tr>
+<td>TH</td>
+<td style="text-align: right;">15,6</td>
+<td style="text-align: right;">6,1</td>
+<td style="text-align: right;">7,9</td>
+<td style="text-align: right;">5,6</td>
+<td style="text-align: right;">7,3</td>
+<td style="text-align: right;">14,1</td>
+<td style="text-align: right;">7,9</td>
+<td style="text-align: right;">5,6</td>
+<td style="text-align: right;">9,0</td>
+</tr>
+</tbody>
+</table></div>
+<p>* Tuần 08/12 chỉ có 08–09/12.</p>
+<p><strong>Android — theo loại ngày (theo mức gửi ở VN; 62 ngày):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Thị trường</th>
+<th style="text-align: right;">Mở/nhận ngày gửi nhiều (13 ngày)</th>
+<th style="text-align: right;">Mở/nhận ngày thường (38 ngày)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN</td>
+<td style="text-align: right;">0,20%</td>
+<td style="text-align: right;">0,27%</td>
+</tr>
+<tr>
+<td>TH</td>
+<td style="text-align: right;">0,17%</td>
+<td style="text-align: right;">0,20%</td>
+</tr>
+<tr>
+<td>ID</td>
+<td style="text-align: right;">0,17%</td>
+<td style="text-align: right;">0,25%</td>
+</tr>
+<tr>
+<td>KR</td>
+<td style="text-align: right;">0,38%</td>
+<td style="text-align: right;">0,42%</td>
+</tr>
+<tr>
+<td><strong>Tổng</strong></td>
+<td style="text-align: right;"><strong>0,20%</strong></td>
+<td style="text-align: right;"><strong>0,27%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>Lượt mở iOS ở VN cũng theo lịch gửi: 406/ngày khi gửi nhiều, 240 ngày thường, 59 ngày gần như không gửi → lượt gửi iOS đang đi cùng lịch Android.</p>
+<ul>
+<li><strong>VN:</strong> tỷ lệ mở Android nhích lên đầu T12 (0,32% tuần 01/12). iOS chiếm ~26% lượt mở ở VN.</li>
+<li><strong>TH:</strong> tỷ lệ mở Android thấp nhất (0,16–0,22%), lượt nhận giảm 45% từ T10 tới đầu T12. Lượt mở iOS TH rất ít (6–16/ngày) → notification gần như không chạm tới người dùng iOS TH; chưa biết do gửi ít tới iOS TH hay do ít người iOS TH bật nhận (cần số gửi iOS theo thị trường). Hai tuần TH tăng (13/10, 17/11) đi cùng lượt nhận TH tăng riêng → có đợt gửi riêng cho TH; tuần 17/11 trùng In-App Event Loy Krathong.</li>
+<li><strong>ID:</strong> tỷ lệ mở Android 0,18–0,27%; gần như không có lượt mở iOS.</li>
+<li><strong>KR:</strong> quá nhỏ (2–5 lượt mở Android/ngày) để kết luận.</li>
+</ul>
+<h3>2.2. Toàn Hanzii (Firebase, 01/10 – 09/12)</h3>
+<blockquote>
+<p>Bảng dưới là tổng Firebase: lượt mở gồm cả iOS (~26%), lượt nhận/hiển thị chỉ Android → tỷ lệ "mở / hiển thị" ở đây cao hơn tỷ lệ mở Android thật (mục 2.1). Giữ để xem xu hướng lượng gửi và lượt mở.</p>
+</blockquote>
+<p><strong>Theo tháng (TB/ngày):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">T10</th>
+<th style="text-align: right;">T11</th>
+<th style="text-align: right;">01–09/12</th>
+<th style="text-align: right;">T11 so với T10</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lượt gửi</td>
+<td style="text-align: right;">3.303.677</td>
+<td style="text-align: right;">2.928.444</td>
+<td style="text-align: right;">3.234.278</td>
+<td style="text-align: right;">−11%</td>
+</tr>
+<tr>
+<td>Lượt nhận</td>
+<td style="text-align: right;">350.043</td>
+<td style="text-align: right;">313.002</td>
+<td style="text-align: right;">293.689</td>
+<td style="text-align: right;">−11%</td>
+</tr>
+<tr>
+<td>Lượt hiển thị</td>
+<td style="text-align: right;">348.824</td>
+<td style="text-align: right;">311.976</td>
+<td style="text-align: right;">292.552</td>
+<td style="text-align: right;">−11%</td>
+</tr>
+<tr>
+<td>Lượt mở</td>
+<td style="text-align: right;">1.233</td>
+<td style="text-align: right;">1.039</td>
+<td style="text-align: right;">1.088</td>
+<td style="text-align: right;">−16%</td>
+</tr>
+<tr>
+<td>Nhận / gửi</td>
+<td style="text-align: right;">10,6%</td>
+<td style="text-align: right;">10,7%</td>
+<td style="text-align: right;">9,1%</td>
+<td style="text-align: right;"></td>
+</tr>
+<tr>
+<td><strong>Mở / hiển thị</strong></td>
+<td style="text-align: right;"><strong>0,35%</strong></td>
+<td style="text-align: right;"><strong>0,33%</strong></td>
+<td style="text-align: right;"><strong>0,37%</strong></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Theo tuần (thứ Ba – thứ Hai, TB/ngày):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tuần</th>
+<th style="text-align: right;">29/09*</th>
+<th style="text-align: right;">06/10</th>
+<th style="text-align: right;">13/10</th>
+<th style="text-align: right;">20/10</th>
+<th style="text-align: right;">27/10</th>
+<th style="text-align: right;">03/11</th>
+<th style="text-align: right;">10/11</th>
+<th style="text-align: right;">17/11</th>
+<th style="text-align: right;">24/11</th>
+<th style="text-align: right;">01/12</th>
+<th style="text-align: right;">08/12*</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gửi (nghìn)</td>
+<td style="text-align: right;">2.664</td>
+<td style="text-align: right;">4.161</td>
+<td style="text-align: right;">3.058</td>
+<td style="text-align: right;">3.071</td>
+<td style="text-align: right;">2.893</td>
+<td style="text-align: right;">3.053</td>
+<td style="text-align: right;">2.801</td>
+<td style="text-align: right;">2.944</td>
+<td style="text-align: right;">3.296</td>
+<td style="text-align: right;">2.720</td>
+<td style="text-align: right;">5.034</td>
+</tr>
+<tr>
+<td>Hiển thị (nghìn)</td>
+<td style="text-align: right;">295</td>
+<td style="text-align: right;">394</td>
+<td style="text-align: right;">321</td>
+<td style="text-align: right;">336</td>
+<td style="text-align: right;">329</td>
+<td style="text-align: right;">272</td>
+<td style="text-align: right;">307</td>
+<td style="text-align: right;">322</td>
+<td style="text-align: right;">390</td>
+<td style="text-align: right;">250</td>
+<td style="text-align: right;">442</td>
+</tr>
+<tr>
+<td>Mở</td>
+<td style="text-align: right;">1.361</td>
+<td style="text-align: right;">1.345</td>
+<td style="text-align: right;">1.183</td>
+<td style="text-align: right;">1.190</td>
+<td style="text-align: right;">967</td>
+<td style="text-align: right;">925</td>
+<td style="text-align: right;">970</td>
+<td style="text-align: right;">998</td>
+<td style="text-align: right;">1.364</td>
+<td style="text-align: right;">1.036</td>
+<td style="text-align: right;">1.269</td>
+</tr>
+<tr>
+<td>Mở / hiển thị</td>
+<td style="text-align: right;">0,46%</td>
+<td style="text-align: right;">0,34%</td>
+<td style="text-align: right;">0,37%</td>
+<td style="text-align: right;">0,35%</td>
+<td style="text-align: right;">0,29%</td>
+<td style="text-align: right;">0,34%</td>
+<td style="text-align: right;">0,32%</td>
+<td style="text-align: right;">0,31%</td>
+<td style="text-align: right;">0,35%</td>
+<td style="text-align: right;">0,41%</td>
+<td style="text-align: right;">0,29%</td>
+</tr>
+<tr>
+<td><code>Số đơn</code> (Power BI)</td>
+<td style="text-align: right;">101</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: right;">139</td>
+<td style="text-align: right;">113</td>
+<td style="text-align: right;">131</td>
+<td style="text-align: right;">117</td>
+<td style="text-align: right;">126</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">136</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">152</td>
+</tr>
+</tbody>
+</table></div>
+<p>* Tuần 29/09 chỉ có 01–05/10; tuần 08/12 chỉ có 08–09/12.</p>
+<p><strong>Theo loại ngày (01/10 – 07/12):</strong></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Loại ngày</th>
+<th style="text-align: right;">Số ngày</th>
+<th style="text-align: right;">Nhận TB</th>
+<th style="text-align: right;">Mở TB</th>
+<th style="text-align: right;">Mở / nhận</th>
+<th style="text-align: right;"><code>Số đơn</code> TB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ngày sale (deal 2 ngày, Black Friday)</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">574.001</td>
+<td style="text-align: right;">1.630</td>
+<td style="text-align: right;">0,28%</td>
+<td style="text-align: right;">195</td>
+</tr>
+<tr>
+<td>Flash sale vài giờ (13, 20, 27/11)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">386.514</td>
+<td style="text-align: right;">1.227</td>
+<td style="text-align: right;">0,32%</td>
+<td style="text-align: right;">77</td>
+</tr>
+<tr>
+<td>Ngày thường, gửi 2,3–3,1 tr</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">347.608</td>
+<td style="text-align: right;">1.261</td>
+<td style="text-align: right;">0,36%</td>
+<td style="text-align: right;">107</td>
+</tr>
+<tr>
+<td>Ngày gửi ít (&lt; 0,6 tr)</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">74.356</td>
+<td style="text-align: right;">473</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">82</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="s3">3. Chi tiết</h2>
+<ul>
+<li><strong>Lượng gửi có 3 mức rõ:</strong> ~2,8 tr (ngày thường), ~5,4–7,4 tr (20 ngày, gần như 2 đợt gửi), &lt; 0,6 tr (12 ngày, gần như không gửi: 01/11, 06–07/11, 14–15/11, 19/11, 22/11, 30/11, 05/12…). Ngày gửi nhiều thì lượt nhận tăng gấp đôi vào <strong>ngày hôm sau</strong>.</li>
+<li><strong>Mỗi 100 nghìn lượt nhận thêm ≈ 216 lượt mở thêm</strong> (đường thẳng qua 68 ngày; phần cố định ~430 lượt mở/ngày).</li>
+<li><strong>Ngày nhiều lượt mở nhất:</strong> 25/11 (Black Friday, 2.578 lượt mở, 240 đơn), 13/10 (1.893), 14/10 (1.839), 07/10 (1.752). Flash sale 27/11 có 1.712 lượt mở nhưng chỉ 80 đơn.</li>
+<li><strong>Tháng 10 tốt hơn tháng 11:</strong> cùng mức gửi, tuần 06–20/10 có 1.183–1.345 lượt mở/ngày; tuần 27/10–23/11 chỉ 925–998. Lượt hiển thị tuần 03/11 thấp nhất (272 nghìn) do nhiều ngày gần như không gửi.</li>
+<li><strong>Lượt mở và <code>Số đơn</code> theo ngày có tương quan 0,52</strong> — chỉ là đi cùng nhau (ngày sale vừa gửi nhiều vừa có nhiều đơn), chưa nói được notification tạo ra đơn.</li>
+</ul>
+
+<h2 id="s4">4. Next steps</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Hành động</th>
+<th>Mục tiêu</th>
+<th>Thời hạn</th>
+<th>Bộ phận</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="n">1</td>
+<td>Xuất thêm báo cáo Firebase Messaging 01/05–30/09 (nếu Console cho chọn khoảng ngày) và bản tách theo nền tảng (iOS/Android)</td>
+<td>Có đủ kỳ từ tháng 5; tách được phần iOS</td>
+<td>1 tuần</td>
+<td>In-App MKT</td>
+</tr>
+<tr>
+<td class="n">2</td>
+<td>A/B 2–3 nội dung/giờ gửi trên 10% tập người nhận trước khi gửi cả tập</td>
+<td>Tỷ lệ mở ≥ 0,5%</td>
+<td>2 tuần</td>
+<td>In-App MKT</td>
+</tr>
+<tr>
+<td class="n">3</td>
+<td>Đợt gửi thêm ngày sale chỉ gửi nhóm có hành vi mua (đã mở màn nâng cấp, gói hết hạn)</td>
+<td>Mở / nhận Android ngày sale ≥ 0,27%</td>
+<td>Đợt sale tới</td>
+<td>In-App MKT, Performance</td>
+</tr>
+<tr>
+<td class="n">4</td>
+<td>Dọn token không hoạt động &gt; 90 ngày</td>
+<td>Nhận / gửi tăng, giảm lượt gửi vô ích</td>
+<td>1 tháng</td>
+<td>Dev, In-App MKT</td>
+</tr>
+<tr>
+<td class="n">6</td>
+<td>Dev bật ghi sự kiện nhận notification trên iOS; trong lúc chờ, xuất báo cáo Firebase Messaging lọc riêng iOS</td>
+<td>Có tỷ lệ mở iOS theo thị trường</td>
+<td>2 tuần</td>
+<td>Dev, In-App MKT</td>
+</tr>
+<tr>
+<td class="n">5</td>
+<td>Gắn tham số theo dõi vào link notification để đo đơn từ notification</td>
+<td>Có số đơn/doanh thu từ notification</td>
+<td>2 tuần</td>
+<td>Dev, In-App MKT</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="s5">5. Note</h2>
+<p><strong>Đã kiểm:</strong>
+- Tỷ lệ tính trên tổng tháng/tuần, không trung bình tỷ lệ từng ngày (vì lượt nhận lệch ngày so với lượt gửi).
+- <code>Số đơn</code> lấy từ Power BI toàn Hanzii, tới 07/12 cho phần so loại ngày.</p>
+<p><strong>Giới hạn:</strong>
+- File Firebase không tách thị trường và nền tảng; phần theo thị trường/nền tảng dùng GA4 (từ 09/10).
+- iOS không ghi <code>notification_receive</code> trong GA4 → chưa có tỷ lệ mở iOS; cần số gửi iOS theo thị trường (Firebase) hoặc dev bật ghi lượt nhận trên iOS.
+- Chưa có tháng 5–9 → chưa so được với trước tháng 10.
+- Chưa có số mở app/đơn hàng từ notification theo từng người dùng (cần GA4 khi được cấp quyền).</p>
+<p><strong>Nguồn:</strong> <code>products/HA/Raw Data/GA4/Firebase Messaging/fcm_HA_messaging_report_2026-10-01_2026-12-09.csv</code>; <code>products/HA/Raw Data/GA4/ga4_HA_notification_events_2026-10-09_2026-12-09.csv</code>; <code>03_ga4_daily_by_market.csv</code>, <code>04_by_market_period.csv</code>, <code>05_weekly_by_market.csv</code>; bảng tính <code>docs/analysis/hanzii-notification-2026-12/</code> (<code>01_daily.csv</code>, <code>02_weekly.csv</code>); Power BI <code>Raw Data/Business Metrics/2026/</code>; <code>products/HA/Raw Data/GA4/ga4_HA_notification_events_byPlatform_2026-10-09_2026-12-09.csv</code>; <code>06_by_market_period_Adr.csv</code>, <code>06_by_market_period_iOS.csv</code>, <code>07_weekly_android_rate_ios_opens.csv</code>.</p></main>
+<script>{
+const D={"lab": ["01/10", "02/10", "03/10", "04/10", "05/10", "06/10", "07/10", "08/10", "09/10", "10/10", "11/10", "12/10", "13/10", "14/10", "15/10", "16/10", "17/10", "18/10", "19/10", "20/10", "21/10", "22/10", "23/10", "24/10", "25/10", "26/10", "27/10", "28/10", "29/10", "30/10", "31/10", "01/11", "02/11", "03/11", "04/11", "05/11", "06/11", "07/11", "08/11", "09/11", "10/11", "11/11", "12/11", "13/11", "14/11", "15/11", "16/11", "17/11", "18/11", "19/11", "20/11", "21/11", "22/11", "23/11", "24/11", "25/11", "26/11", "27/11", "28/11", "29/11", "30/11", "01/12", "02/12", "03/12", "04/12", "05/12", "06/12", "07/12", "08/12", "09/12"], "y26": [1315, 1437, 1548, 1292, 1214, 1031, 1752, 1675, 1282, 1255, 1352, 1066, 1893, 1839, 1531, 609, 1132, 349, 927, 1668, 961, 1198, 999, 1288, 1198, 1018, 517, 1687, 1307, 900, 993, 382, 985, 1022, 1714, 1013, 244, 257, 1301, 925, 1573, 1538, 1120, 1053, 352, 230, 926, 1623, 1592, 364, 915, 1077, 412, 1004, 1405, 2578, 1181, 1712, 1081, 1073, 519, 1306, 1451, 1103, 918, 423, 1044, 1009, 1041, 1496], "y25": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "sale": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, true, false, false, false, false, true, true, false, false, false, false, false, true, true, false, false, false, false, false, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, true], "flash": [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, true, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false]};
+const s=document.getElementById('ch');
+const css=n=>`var(${n})`;
+const draw=()=>{const W=s.clientWidth,Hh=s.clientHeight,L=40,R=8,T=12,B=28,n=D.lab.length;
+const mx=Math.max(...D.y26)*1.08,bw=(W-L-R)/n;
+const y=v=>T+(Hh-T-B)*(1-v/mx);let o='';
+for(const t of [0,500,1000,1500,2000,2500]){if(t>mx)break;o+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" style="stroke:${css('--rule')}"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end" font-size="11" style="fill:${css('--mute')}">${t}</text>`}
+D.y26.forEach((v,i)=>{if(v!==v)return;const c=D.sale[i]?css('--y'):css('--s');const op=D.flash[i]?0.45:1;o+=`<rect x="${L+i*bw+bw*.15}" y="${y(v)}" width="${bw*.7}" height="${y(0)-y(v)}" style="fill:${c}" opacity="${op}"><title>${D.lab[i]}: ${v} lượt mở</title></rect>`});
+let p='';D.y25.forEach((v,i)=>{if(v===null||v!==v)return;p+=(p?'L':'M')+(L+i*bw+bw/2)+','+y(v)});
+o+=`<path d="${p}" style="fill:none;stroke:${css('--ly')}" stroke-width="2"/>`;
+const step=W<520?14:7;D.lab.forEach((l,i)=>{if(i%step)return;o+=`<text x="${L+i*bw+bw/2}" y="${Hh-8}" text-anchor="middle" font-size="11" style="fill:${css('--mute')}">${l}</text>`});
+o+=`<text x="${L}" y="${T}" font-size="11" style="fill:${css('--mute')}">lượt mở/ngày</text>`;
+s.innerHTML=o};
+const ro=new ResizeObserver(draw);ro.observe(s);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}</script>
+</body></html>

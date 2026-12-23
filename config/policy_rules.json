@@ -1,0 +1,162 @@
+[
+  {
+    "id": "R1-filter-before-raw-read",
+    "hook": "PreToolUse",
+    "tool_matcher": "Read",
+    "when": {
+      "path_glob": [
+        "Raw Data/UA/Paid Ads/**",
+        "Raw Data/Business Metrics/**",
+        "Raw Data/Market Metrics/**"
+      ],
+      "path_exclude_glob": [
+        "Raw Data/_filtered/**"
+      ],
+      "min_size_kb": 50
+    },
+    "require_prior_in_session": {
+      "tool": "Bash|PowerShell",
+      "input_regex": "filter_data\\.py|extract_bm_period\\.py|anomaly_scan\\.py"
+    },
+    "decision_if_missing": "ask",
+    "message": "Đọc thẳng file Raw Data lớn — CLAUDE.md §Common Commands BẮT BUỘC chạy filter_data.py / extract_bm_period.py / anomaly_scan.py trước (tránh double-process + bắt anomaly baseline). Chưa thấy bước này trong phiên."
+  },
+  {
+    "id": "R1b-filter-before-raw-read-shell",
+    "_vi_sao": "R1 chỉ soi tool `Read`, nên đọc thẳng file Raw Data lớn bằng một dòng python qua Bash (`pd.read_csv('Raw Data/...')`, `open(...)`, `csv.DictReader`) đi lọt hoàn toàn — mà đó mới là đường hay dùng khi cần cả bảng. Cùng một luật, chỉ khác đường vào.",
+    "hook": "PreToolUse",
+    "tool_matcher": "Bash|PowerShell",
+    "when": {
+      "command_regex": [
+        "read_csv\\s*\\(\\s*[^)]*Raw Data",
+        "read_excel\\s*\\(\\s*[^)]*Raw Data",
+        "open\\s*\\(\\s*['\\\"][^'\\\"]*Raw Data[^'\\\"]*\\.(?:csv|xlsx|xls|tsv)",
+        "DictReader\\s*\\(\\s*[^)]*Raw Data",
+        "Import-Csv[^|;&]*Raw Data",
+        "Get-Content[^|;&]*Raw Data[^|;&]*\\.(?:csv|tsv)"
+      ],
+      "command_exclude_regex": [
+        "filter_data\\.py|extract_bm_period\\.py|anomaly_scan\\.py",
+        "scripts/(?:product_data_scope_lint|product_paths_lint|data_registry_scan|data_manifest|refresh_data|paid_coverage|clean_paid_ads)\\.py",
+        "--dry-run|--check\\b|--selftest",
+        "\\bwc\\s+-l\\b|\\bhead\\b|\\bsed\\s+-n\\b"
+      ]
+    },
+    "require_prior_in_session": {
+      "tool": "Bash|PowerShell",
+      "input_regex": "filter_data\\.py|extract_bm_period\\.py|anomaly_scan\\.py"
+    },
+    "decision_if_missing": "ask",
+    "message": "Lệnh này đọc THẲNG file Raw Data lớn bằng shell/python. Đường chuẩn là lát sẵn: `filter_data.py` (cắt theo kỳ/thị trường) · `extract_bm_period.py` (gộp BusMetrics đúng công thức) · `anomaly_scan.py` (quét dị thường trước khi so kỳ). Nạp cả bảng rồi tự cộng là đúng lớp lỗi đã làm báo cáo mất 20–38% chi phí mà không ai thấy bằng mắt — xem `.claude/rules/commands-cookbook.md`. Thật sự cần đọc thô thì cứ chạy lại lệnh này."
+  },
+  {
+    "id": "R2-session-identity-before-report",
+    "hook": "PreToolUse",
+    "tool_matcher": "Write",
+    "when": {
+      "path_glob": [
+        "Reports/**/*.md"
+      ]
+    },
+    "require_prior_in_session": {
+      "tool": "AskUserQuestion",
+      "input_regex": "Identity|Vị trí"
+    },
+    "decision_if_missing": "ask",
+    "message": "Chưa thấy hỏi Session Identity (Vị trí - Tên) trong phiên — BẮT BUỘC trước khi xuất report (field 'Yêu cầu bởi')."
+  },
+  {
+    "id": "R3-duplicate-report-check",
+    "hook": "PreToolUse",
+    "tool_matcher": "Write",
+    "when": {
+      "path_glob": [
+        "Reports/**/*.md"
+      ],
+      "file_must_not_exist": true
+    },
+    "require_prior_in_session": {
+      "tool": "Glob|Grep",
+      "input_regex": "Reports"
+    },
+    "decision_if_missing": "ask",
+    "message": "Chưa thấy scan Reports/ tìm report trùng topic+market+period trước khi tạo report mới (Duplicate Report Check — CLAUDE.md §Quality Control)."
+  },
+  {
+    "id": "R4-extractor-before-pull",
+    "hook": "PreToolUse",
+    "tool_matcher": "Bash|PowerShell",
+    "when": {
+      "command_regex_source": "pull_tools"
+    },
+    "require_prior_in_session": {
+      "tool": "Skill|Agent|Task",
+      "input_regex": "extractor",
+      "or_first_prompt_regex": "source-extractor"
+    },
+    "decision_if_missing": "ask",
+    "message": "Lệnh này KÉO DATA MỚI vào Raw Data/ mà chưa đi qua Extractor trong phiên. Extractor là puller DUY NHẤT (CLAUDE.md §CSV-first · .claude/skills/_shared/data-sourcing-contract.md) vì nó bắt buộc làm 3 bước mà pull tay hay bỏ: (1) land/normalize ra data sẵn-sàng-phân-tích, (2) verify độ phủ + reconcile, (3) ghi sổ độ phủ (tháng chưa đóng = CỤT nhưng trông như tháng đủ — sự cố 05/08/2026, process-incidents #12).\n• Cần data cho phân tích/báo cáo → gọi Skill(extractor), hoặc chạy `python scripts/refresh_data.py` (cổng chuẩn, không bị hỏi; các nguồn chạy song song theo làn).\n• Cần ≥2 nguồn → KHÔNG kéo lần lượt: `python scripts/extractor_dispatch.py --product <MÃ> --sources a,b` dựng kế hoạch rồi gửi N tool call Agent trong MỘT message (nối lệnh pull của ≥2 nguồn, hoặc kéo từng sản phẩm một, lần lượt — `;` `&&` vòng for — bị hook sequential_pull_guard chặn; ngay trong một lệnh dùng `python scripts/par_run.py \"lệnh 1\" \"lệnh 2\"`, nhiều sản phẩm dùng `for_each_product.py --jobs 4`).\n• Chỉ soi độ phủ / ước lượng → thêm --check hoặc --dry-run (tự cho qua).\n• Data DÙNG MỘT LẦN cho research ngắn hạn → DUYỆT rồi chạy, không cần qua Extractor.\n• Chìa/ID của sản phẩm: `python scripts/data_access.py --product <MÃ> [--source <nguồn>]` — đừng dò từng chìa/tài khoản (`CHƯA NỐI` = sản phẩm không có nguồn đó)."
+  },
+  {
+    "id": "R5-repo-tool-sweep-before-platform-fetch",
+    "hook": "PreToolUse",
+    "tool_matcher": "WebFetch",
+    "when": {
+      "input_regex": [
+        "instagram\\.com",
+        "tiktok\\.com",
+        "facebook\\.com",
+        "fb\\.watch",
+        "threads\\.net",
+        "threads\\.com",
+        "reddit\\.com",
+        "youtube\\.com/(watch|shorts)",
+        "youtu\\.be/"
+      ]
+    },
+    "require_prior_in_session": {
+      "tool": "Bash|PowerShell|Glob|Grep",
+      "input_regex": "social_extract|scripts/|tools/|\\.mcp\\.json"
+    },
+    "decision_if_missing": "ask",
+    "message": "Đang bóc nội dung một nền tảng social bằng WebFetch mà chưa quét công cụ có sẵn trong repo ở phiên này.\n• Repo ĐÃ CÓ `python scripts/social_extract.py <url> --download-dir <dir> --max-images N` — trả caption + stats + TẢI ẢNH/CAROUSEL về để đọc bằng mắt. WebFetch chỉ thấy phần HTML công khai, thường bị tường đăng nhập → dễ kết luận sai là 'nền tảng chặn'.\n• BLOCKED gate (CLAUDE.md P6): trước khi nói 'không lấy được', phải quét `scripts/`, `tools/`, `.mcp.json` và chứng minh phủ định.\n• WebFetch chỉ để lấy trang web thường (blog/docs) thì DUYỆT rồi chạy."
+  },
+  {
+    "id": "R6-extractor-before-mcp-pull",
+    "hook": "PreToolUse",
+    "tool_matcher": "mcp__app-store-connect__asc_get_analytics|mcp__play-console__play_get_installs_detail|mcp__play-console__play_get_store_traffic_cross|mcp__play-console__play_get_store_performance|mcp__play-console__play_get_keyword_installs|mcp__play-console__play_get_reviews|mcp__meta-ads__meta_get_insights|mcp__tiktok-ads__tiktok_get_report",
+    "when": {
+      "input_regex": [
+        "."
+      ]
+    },
+    "require_prior_in_session": {
+      "tool": "Skill|Agent|Task",
+      "input_regex": "extractor",
+      "or_first_prompt_regex": "source-extractor"
+    },
+    "decision_if_missing": "ask",
+    "message": "Tool MCP này đọc SỐ LIVE của một nguồn ĐÃ CÓ đường land ra Raw Data/, mà phiên này chưa đi qua Extractor. Bản đọc live KHÔNG qua reconcile và không có sổ độ phủ — tháng chưa đóng trông như tháng đủ (sự cố 05/08/2026, process-incidents #12).\n• Đã có CSV trên đĩa → ĐỌC CSV (bảng thay thế: .claude/skills/_shared/data-sourcing-contract.md §8).\n• Thiếu kỳ/phạm vi → gọi Skill(extractor) hoặc `python scripts/refresh_data.py` (cổng chuẩn).\n• Nguồn live-snapshot CHƯA có đường land (crash/ANR/rating/voided, asc reviews + sales report, meta creative performance/retention) NẰM NGOÀI cổng này — cứ gọi, nhưng phải dán nhãn caveat theo §7.\n• Truyền đúng account / advertiser / project của SẢN PHẨM ghi trong thẻ truy cập: `python scripts/data_access.py --product <MÃ> --source <nguồn>` — đừng dò từng tài khoản."
+  },
+  {
+    "id": "R7-no-apptweak-sensortower-endpoint",
+    "hook": "PreToolUse",
+    "tool_matcher": "Bash|PowerShell",
+    "when": {
+      "command_regex": [
+        "(python[0-9.]*|py)(\\.exe)?[\"']?\\s+(-\\S+\\s+)*[\"']?\\S*(apptweak|sensortower)_(pull|login)\\.py"
+      ],
+      "command_exclude_regex": [
+        "--help(\\s|$)",
+        "(^|\\s)-h(\\s|$)"
+      ]
+    },
+    "require_prior_in_session": {
+      "tool": "NoSuchTool",
+      "input_regex": "^$",
+      "or_first_prompt_regex": "apptweak|app ?tweak|sensor ?tower"
+    },
+    "decision_if_missing": "ask",
+    "message": "AppTweak / Sensor Tower bị CẤM dùng endpoint (CLAUDE.md §Dữ liệu & chất lượng đầu ra — \"Cấm endpoint AppTweak + Sensor Tower\"). Chỉ chạy khi user ĐÍCH DANH yêu cầu AppTweak/Sensor Tower trong lượt này; yêu cầu chung (\"phân tích đối thủ\", \"lấy keyword ngành\") KHÔNG tính.\n• Không có yêu cầu đích danh → DỪNG lệnh này: dùng CSV đã có trong Raw Data/Market Metrics/** hoặc báo thiếu dữ liệu (không coi đây là \"cách chưa thử\").\n• Có yêu cầu đích danh → chạy được; nêu rõ trong kết quả là user đã yêu cầu."
+  }
+]

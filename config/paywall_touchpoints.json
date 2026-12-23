@@ -1,0 +1,117 @@
+{
+ "_doc": "Điểm chạm vào paywall THEO SẢN PHẨM, cho scripts/email_report/paywall_daily.py. Điểm chạm = màn app đang mở ngay trước khi người dùng vào màn paywall (tham số GA4 firebase_previous_screen của screen_view). Script đọc file này lúc chạy; thiếu khối của sản phẩm đang xét thì báo lỗi, KHÔNG mượn của sản phẩm khác. Chỉ đo app iOS + Android (web không có tham số này). Gom nhóm theo thứ tự: màn đầu tiên khớp regex thì thuộc nhóm đó.",
+ "4E": {
+  "owners": {
+   "marketing": {"handle": "AnhDH", "role": "Leader MKT", "_scope": "lịch popup/thông báo đẩy, ưu đãi coupon/flash sale, nguồn cài mới"},
+   "product": {"handle": "KhanhTD", "role": "PM 4E", "_scope": "luồng thanh toán, vị trí/điều kiện hiện paywall, gắn sự kiện đo lường với team dev"}
+  },
+  "_note_owners": "PIC của các việc nên làm trong báo cáo paywall hằng ngày, theo NHÓM việc. Handle phải có trong config/team-roster.md. Leader MKT - AnhDH xác nhận ngày 31/10/2026: marketing = AnhDH, product = KhanhTD — đổi tại đây, báo cáo đọc lại lúc chạy.",
+  "requested_by": "Leader MKT - AnhDH",
+  "events": {"dau": "session_start", "new_app": "first_open", "new_web": "first_visit", "click": "upgrade_click", "coupon_view": "paywall_coupon", "coupon_apply": "paywall_coupon_apply", "purchase": "purchase", "iap": "in_app_purchase"},
+  "orders": {
+   "sum_with_iap": true,
+   "purchase_label": "Đơn chuyển khoản",
+   "caveat": "`purchase` đổi nguồn phát từ máy chủ sang app ngày 28–30/10 (từ 30/10 mọi đơn mang `payment_type` = chuyển khoản), nên TB 7 ngày trước 30/10 có thể lệch định nghĩa."
+  },
+  "_note_orders": "Cách đếm đơn của sản phẩm. sum_with_iap = true khi sheet event tracking xác nhận IAP KHÔNG bắn sự kiện mua (`purchase` = chuyển khoản, `in_app_purchase` = IAP App Store/Google Play): hai loại đơn tách rời, tổng đơn = đơn mua + đơn IAP. Bỏ khối này = hai sự kiện đo song song, không cộng với nhau (cách tính cũ). Leader MKT - AnhDH chốt 04/11/2026 cho 4E.",
+  "entry_orders": {
+   "event": "popup_show", "filter_param": "popup_id", "filter_value": "success_buy", "source_param": "entry_source",
+   "note": "Popup mua thành công (`popup_id` = success_buy) mang điểm chạm gốc (`entry_source`), cả IAP lẫn chuyển khoản; chỉ app iOS + Android."
+  },
+  "_note_entry_orders": "Đơn mua theo điểm chạm gốc cho sản phẩm mà sự kiện mua chưa mang nguồn: đếm user duy nhất của sự kiện `event` có `filter_param` = `filter_value` theo giá trị `source_param`. Chưa có bản app nào gửi tham số thì bảng không hiện và báo cáo nêu việc xác nhận ngày phát hành.",
+  "campaign_signals": {"popup_event": "popup_click", "popup_param": "popup_id", "notification_event": "notification_open_ios"},
+  "paywall_screens": ["paywall_master", "paywall_pro"],
+  "internal_regex": "^(paywall|payment)",
+  "_note_internal": "Màn trước là chính các màn paywall/thanh toán (đổi gói, nhập coupon, chọn cách trả) = người đang ở trong paywall, không tính là điểm chạm mới.",
+  "none_label": "Không có màn trước (thông báo, liên kết, mở lại app)",
+  "other_label": "Màn khác",
+  "groups": [
+   {"label": "Trang chủ", "regex": "^home"},
+   {"label": "Gói từ vựng", "regex": "^vocabpack"},
+   {"label": "Gia sư AI (Tutor)", "regex": "^tutor"},
+   {"label": "Ngữ pháp", "regex": "^grammar"},
+   {"label": "Tài khoản", "regex": "^account"},
+   {"label": "Thông báo", "regex": "^notification"},
+   {"label": "Nghe", "regex": "^listening"},
+   {"label": "IELTS", "regex": "^ielts"},
+   {"label": "Từ vựng, từ điển", "regex": "^(vocab|dict)"},
+   {"label": "Bài tập", "regex": "^exercise"},
+   {"label": "Đọc, tin tức", "regex": "^(reading|read_|news|bireader|epubpdf)"},
+   {"label": "Video, shorts", "regex": "^(video|shorts)"}
+  ],
+  "_note_entry_source": "Báo cáo NGÀY lấy điểm chạm theo FILE EVENT TRACKING (Leader MKT - AnhDH chốt 12/11/2026): điểm chạm = tham số `entry_source` mà sheet khai trên screen_view của màn paywall và trên popup success_buy (giá trị = screen_name của màn gọi theo tab param_screen_name; popup:<popup_id>; noti:<noti_type>; deeplink; unknown). Tên hiển thị đọc từ tab `event` (gid 648635838) của bản chụp sheet mới nhất: cột Trigger của dòng screen_view và định nghĩa popup_id; tab param_screen_name chỉ bù màn tab event chưa có. App bắt đầu gửi từ 05–06/11/2026 nên TB 7 ngày chỉ tính trên ngày có độ phủ ≥ min_coverage %. Khối groups/none_label/other_label/internal_regex bên trên (gom theo màn trước paywall) chỉ còn cho báo cáo kỳ 7 ngày paywall_period.py.",
+  "entry_source": {
+   "param": "entry_source",
+   "min_coverage": 80,
+   "top_n": 15,
+   "none_label": "Chưa gửi entry_source (bản app cũ)",
+   "rest_label": "Các điểm chạm khác",
+   "prefix_labels": {"popup:": "Popup", "noti:": "Thông báo đẩy"},
+   "value_labels": {"deeplink": "Liên kết mở app (deeplink)", "unknown": "Không xác định nguồn (unknown)"},
+   "_note_feature_groups": "Bảng chính của báo cáo NGÀY: điểm chạm gom theo MÀN TÍNH NĂNG (Leader MKT - AnhDH yêu cầu 13/11/2026: Home, Vocab, Luyện đề IELTS…). entry_source là màn → màn đó; popup:<mã> → màn đang hiện popup = tham số `source` của popup_show cùng mã gần nhất, cùng người cùng ngày (tab event: popup_show mang source = screen_view cuối; đối chiếu GA4 11/11/2026: ~99% lượt vào paywall từ popup tìm được màn). Gom theo thứ tự: màn đầu tiên khớp regex thì thuộc nhóm đó. Tên màn theo tab event của sheet event tracking; menu chính của app: home, vocab, speak, listen, read, entertainment, explore, account.",
+   "feature_groups": {
+    "popup_source_param": "source",
+    "noti_label": "Thông báo đẩy",
+    "popup_nosrc_label": "Popup không ghi màn đang mở",
+    "other_label": "Màn khác",
+    "groups": [
+     {"label": "Trong paywall (đổi gói, thanh toán)", "regex": "^(paywall|payment)"},
+     {"label": "Home (trang chủ)", "regex": "^(home|mission_sheet|achievements|widget_settings)"},
+     {"label": "AI Tutor", "regex": "^(tutor|chatgpt)"},
+     {"label": "Luyện đề IELTS", "regex": "^ielts"},
+     {"label": "Vocab (từ vựng)", "regex": "^(vocab|yourvocab|import_words)"},
+     {"label": "Từ điển (tra từ)", "regex": "^(dict|short_dictionary)"},
+     {"label": "Speak (luyện nói)", "regex": "^speak"},
+     {"label": "Luyện nghe", "regex": "^(listen|podcast)"},
+     {"label": "Luyện đọc (báo, sách, song ngữ)", "regex": "^(read|news|bireader|books|stories|epubpdf|browser)"},
+     {"label": "Giải trí (video, truyện chêm, game)", "regex": "^(entertainment|video|shorts|vbattle|game)"},
+     {"label": "Ngữ pháp, bài tập", "regex": "^(grammar|exercises)"},
+     {"label": "Khám phá", "regex": "^explore"},
+     {"label": "Tài khoản", "regex": "^(account|login|sign_up|forgot_password|notification_list)"},
+     {"label": "Onboarding", "regex": "^onb"}
+    ]
+   }
+  },
+  "_note_branches": "Nhánh theo dõi riêng trong báo cáo paywall NGÀY (Leader MKT - AnhDH yêu cầu 13/11/2026: số đơn Master từ nhánh Luyện tập Từ vựng trong AI Tutor). Mỗi nhánh = một popup khoá dẫn vào paywall, theo đúng tab event của sheet event tracking: popup_show/popup_click với popup_id (tutor_p12 = hết lượt Luyện tập Từ vựng, nút Nâng cấp Master), paywall mang entry_source = popup:<popup_id>, popup mua thành công (success_buy) mang cùng entry_source. Gói của đơn = SKU của `purchase`/`in_app_purchase` cùng người cùng ngày (popup mua thành công không mang SKU); target_sku_regex chọn gói đích (Master = SKU có `_full_`). Đo trên GA4: popup tutor_p12 hiện thật từ 06/11/2026, chỉ Android (iOS chưa phát hành).",
+  "branches": [
+   {"label": "Luyện tập Từ vựng (AI Tutor)", "popup_id": "tutor_p12", "click_action": "upgrade",
+    "target_label": "Master", "target_sku_regex": "_full_", "since": "2026-11-06"}
+  ],
+  "_note_sku_groups": "Gom SKU đơn mua thành GÓI cho bảng 'Cơ cấu gói theo SKU' của báo cáo ngày. SKU lấy từ GA4: đơn chuyển khoản = items[].item_id của `purchase`, đơn IAP = tham số product_id của `in_app_purchase`. Quy ước tên SKU 4E (đối chiếu GA4 05–09/11/2026 và bảng total_revenue_4eng của Power BI): 4e_<i|a|p>_[full_]<thời hạn>_<% giảm>; có `full` = Master, không có = Pro. Gom theo thứ tự: SKU đầu tiên khớp regex thì thuộc nhóm đó; không khớp nhóm nào → sku_other_label.",
+  "sku_groups": [
+   {"label": "Master Lifetime", "regex": "_full_lifetime"},
+   {"label": "Master 1 năm", "regex": "_full_365days"},
+   {"label": "Master 3 tháng", "regex": "_full_90days"},
+   {"label": "Master 1 tháng", "regex": "_full_30days"},
+   {"label": "Pro Lifetime", "regex": "_lifetime"},
+   {"label": "Pro 1 năm", "regex": "(_365days|yearly)"},
+   {"label": "Pro 3 tháng", "regex": "_90days"},
+   {"label": "Pro 1 tháng", "regex": "(_30days|monthly)"}
+  ],
+  "sku_other_label": "Gói khác"
+ },
+ "AA": {
+  "_note": "Nguồn paywall đã ghi sẵn ở tham số `paywall_source` của sự kiện `paywall_scr_view` nên điểm chạm đọc thẳng ở đó (khối `entry`), không dùng màn đứng trước. Các giá trị nguồn dưới đây đọc từ bảng GA4 ngày 02/11/2026, giữ NGUYÊN VĂN giá trị của nguồn (không đặt tên diễn giải); giá trị mới xuất hiện sẽ rơi vào nhóm 'Nguồn khác' cho tới khi khai thêm. Sự kiện mua `paywall_payment_complete` đã mang sẵn `paywall_source` nên `purchase_has_source` = true. Chưa khai `owners` (PIC) và `requested_by` vì chưa có người xác nhận: báo cáo ghi 'Chưa khai PIC'.",
+  "events": {"dau": "session_start", "new_app": "first_open", "click": "paywall_upgrade_click", "purchase": "paywall_payment_complete", "iap": "in_app_purchase"},
+  "entry": {"event": "paywall_scr_view", "param": "paywall_source"},
+  "purchase_has_source": true,
+  "purchase_source_param": "paywall_source",
+  "none_label": "Không có nguồn (paywall_source trống)",
+  "other_label": "Nguồn khác",
+  "groups": [
+   {"label": "app_launch", "regex": "^app_launch$"},
+   {"label": "onboarding", "regex": "^onboarding$"},
+   {"label": "premium_pic", "regex": "^premium_pic$"},
+   {"label": "intro_offer_paywall", "regex": "^intro_offer_paywall$"},
+   {"label": "premium_palette", "regex": "^premium_palette$"},
+   {"label": "app_bar", "regex": "^app_bar$"},
+   {"label": "intro_floating_button", "regex": "^intro_floating_button$"},
+   {"label": "blank_canvas", "regex": "^blank_canvas$"},
+   {"label": "home_banner", "regex": "^home_banner$"},
+   {"label": "premium_collection", "regex": "^premium_collection$"},
+   {"label": "demo_brush", "regex": "^demo_brush$"},
+   {"label": "after_fm_session", "regex": "^after_fm_session$"},
+   {"label": "remove_ads", "regex": "^remove_ads$"}
+  ]
+ }
+}

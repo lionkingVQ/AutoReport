@@ -1,0 +1,51 @@
+#!/bin/sh
+# Git hook — sau khi gộp/pull (kể cả gộp TIẾN THẲNG, vốn không tạo commit nên không qua pre-commit /
+# pre-merge-commit): NHẮC nếu lần gộp mang vào file nằm sai chỗ theo kiến trúc (config/repo_layout.json +
+# config/data_scopes.json), kèm lệnh tự xếp.
+#
+# Cố ý CHỈ NHẮC, không tự đổi cây làm việc: hook chạy sau MỌI lần pull, kể cả ở thư mục đang chạy Autopilot (máy
+# giữ khoá là máy làm việc của một người; thư mục chạy nên chỉ pull `main`, không sửa code — docs/uac-autopilot.md
+# §2.17) — để lại thay đổi đã stage sau pull là dễ commit nhầm và làm hỏng lượt pull sau. Tự xếp thật diễn ra ở
+# pre-commit / pre-merge-commit.
+# Sau đó: tự làm mới lịch Autopilot nếu máy có cài (xem cuối file; cùng bộ điều phối với post-rewrite/post-checkout/
+# post-commit). Không chặn được gì (git đã gộp xong) → luôn thoát 0. Không có Python: máy KHÔNG cài lịch thì im lặng;
+# máy CÓ cài lịch thì in cảnh báo + ghi .autopilot-runtime/autoupdate_last.json ok=false (autoupdate.health → P1).
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
+pick_py() {
+  # python đã ghi lúc `install --yes` (.autopilot-runtime/python — macOS): pull bằng app git GUI thì python3 trên PATH
+  # là shim /usr/bin/python3 của Command Line Tools (bật hộp thoại cài / Python 3.9) → dùng python đã cài trước
+  rp="$REPO_ROOT/.autopilot-runtime/python"
+  if [ -f "$rp" ]; then
+    cand=$(head -n 1 "$rp" 2>/dev/null)
+    if [ -n "$cand" ] && [ -x "$cand" ] && "$cand" -c "" >/dev/null 2>&1; then printf '%s' "$cand"; return 0; fi
+  fi
+  for cand in python3 python py; do
+    found=$(command -v "$cand" 2>/dev/null) || continue
+    "$found" -c "" >/dev/null 2>&1 && { printf '%s' "$found"; return 0; }
+  done
+  return 1
+}
+APPLY="python scripts/autopilot_core/autoupdate.py --apply"
+[ "$(uname -s 2>/dev/null)" = "Darwin" ] && APPLY="python3 scripts/autopilot_core/autoupdate.py --apply"
+no_python() {
+  echo "[autopilot] sau $1: KHÔNG tìm thấy Python — lịch Autopilot CHƯA được làm mới theo code vừa kéo; chạy: $APPLY"
+  at=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || true)
+  printf '{"at": "%s", "hook": "%s", "ok": false, "failed": ["hook không tìm thấy Python — lịch chưa làm mới"], "line": "không tìm thấy Python"}\n' "$at" "$1" > "$REPO_ROOT/.autopilot-runtime/autoupdate_last.json" 2>/dev/null || true
+}
+PY=$(pick_py || true)
+if [ -z "$PY" ]; then
+  [ -f "$REPO_ROOT/.autopilot-runtime/installed.json" ] && no_python post-merge
+  exit 0
+fi
+script="$REPO_ROOT/scripts/repo_layout_guard.py"
+if [ -f "$script" ]; then
+  PYTHONIOENCODING=utf-8 "$PY" "$script" --git-post-merge || true
+fi
+# Tự cập nhật Autopilot sau pull (R6): máy CÓ cài lịch (.autopilot-runtime/installed.json) → so dấu vân tay lịch với
+# bản code vừa pull, lệch thì đăng ký lại task (scripts/autopilot_core/autoupdate.py — in 1 dòng, trần thời gian, không
+# mạng, không sửa file đang theo dõi). Máy không cài lịch: không chạy Python. Luôn thoát 0.
+au="$REPO_ROOT/scripts/autopilot_core/autoupdate.py"
+if [ -f "$REPO_ROOT/.autopilot-runtime/installed.json" ] && [ -f "$au" ]; then
+  PYTHONIOENCODING=utf-8 "$PY" "$au" --hook post-merge "$1" || true
+fi
+exit 0

@@ -1,0 +1,55 @@
+{
+  "_doc": "Bảng nhận diện lời CHỈNH của Leader cho scripts/correction_capture_hook.py (UserPromptSubmit). Gặp khớp thì hook bơm một lời nhắc vào context: sau khi xử lý việc user nhờ, Claude tự đánh giá lỗi/luật đó có lặp lại được không rồi sửa THẲNG đúng nhà trong repo (bảng nhà ở config/memory_policy.json) — cùng đường với cổng memory, nhưng chủ động thay vì đợi Claude định ghi memory. Thêm cụm = sửa JSON, không sửa mã. Mẫu là regex, so không phân biệt hoa thường trên NGUYÊN VĂN prompt.",
+  "_vi_sao": "Phần lớn tám cổng analysis-integrity và các luật trong CLAUDE.md sinh ra từ đúng loại tín hiệu này (13 lần Leader MKT chỉnh lại quy trình trong 21–22/08/2026) nhưng việc biến lời chỉnh thành luật hoàn toàn dựa vào Claude tự nhớ làm. Hook chỉ NHẮC, không chặn: nhận diện bằng cụm từ nên sẽ có báo nhầm, và báo nhầm chỉ tốn một lời nhắc.",
+  "max_prompt_chars": 900,
+  "_max": "Prompt dài hơn ngưỡng này là giao việc/dán tài liệu, không phải lời chỉnh — bỏ qua. Prompt bắt đầu bằng '/' (lệnh) hoặc '<' (bản tin hệ thống) cũng bỏ qua.",
+  "tiers": [
+    {
+      "id": "lap-loi",
+      "label": "lỗi LẶP LẠI hoặc user phải nhắc lại",
+      "_doc": "Mạnh nhất: luật đã có mà vẫn vi phạm thì việc đúng là SIẾT luật/cổng đang có, không thêm câu chữ mới.",
+      "patterns": [
+        "\\bđã\\s+(?:nói|bảo|dặn|nhắc)\\b",
+        "\\bnói\\s+rồi\\b",
+        "\\bnhắc\\s+(?:rồi|lại|mấy lần|nhiều lần)\\b",
+        "\\blại\\s+(?:sai|quên|bỏ sót)\\b",
+        "\\blần\\s+(?:nữa|thứ\\s*\\d)\\b",
+        "\\bvẫn\\s+(?:sai|lỗi|như cũ|chưa (?:sửa|đúng))\\b",
+        "\\bgiải thích nhiều quá\\b",
+        "\\bđừng\\s+(?:hỏi|giải thích|diễn giải)\\s+(?:nữa|nhiều)\\b",
+        "\\bcó\\s+(?:rule|luật|quy tắc)\\s+mà\\s+(?:vẫn|còn)\\b"
+      ]
+    },
+    {
+      "id": "sai",
+      "label": "user chỉ ra SAI hoặc phản đối cách làm",
+      "patterns": [
+        "\\bsai\\s+rồi\\b",
+        "\\bkhông\\s+đúng\\b",
+        "\\bchưa\\s+đúng\\b",
+        "\\bnhầm\\s+rồi\\b",
+        "\\blàm\\s+sai\\b",
+        "\\bhiểu\\s+(?:sai|nhầm)\\b",
+        "\\bchưa\\s+chuẩn\\b",
+        "\\bkhông\\s+phải\\s+(?:thế|vậy|như vậy|cái\\s+(?:này|đó))\\b",
+        "\\b(?:số|kết quả|con số)\\s+(?:sai|lệch)\\b",
+        "\\b(?:sao|tại sao)\\s+(?:em|bạn|claude)\\s+(?:lại|còn|vẫn|không)\\b",
+        "\\bcó\\s+hiểu\\s+(?:yêu cầu|ý)\\s+(?:của\\s+)?(?:anh|tôi|mình)\\b"
+      ]
+    },
+    {
+      "id": "quy-tac-moi",
+      "label": "user đặt LUẬT hoặc SỞ THÍCH lâu dài",
+      "_doc": "Ghi rõ người + ngày vào skill/luật mà sở thích đó chi phối; không lập hồ sơ cá nhân riêng.",
+      "patterns": [
+        "\\btừ\\s+(?:giờ|nay)\\b",
+        "\\blần\\s+sau\\b",
+        "\\bluôn\\s+(?:luôn\\s+)?(?:phải|nhớ|cần)\\b",
+        "\\bkhông\\s+bao\\s+giờ\\b",
+        "\\bmặc\\s+định\\s+(?:là|phải)\\b",
+        "\\bluật\\s+mới\\b",
+        "\\bnhớ\\s+(?:là|rằng|luôn)\\b"
+      ]
+    }
+  ]
+}

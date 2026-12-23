@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Scheduler — Mazii</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f0f13; color: #e0e0e0; min-height: 100vh; padding: 24px; }
+    h1 { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+    h1 span.badge { font-size: 11px; font-weight: 500; background: #8b5cf6; color: #fff; padding: 2px 8px; border-radius: 99px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tab { padding: 9px 18px; border: 1px solid #2a2a38; border-radius: 9px; background: #1a1a24; color: #9ca3af; font-size: 14px; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .tab.active { background: #3b1f6e; border-color: #8b5cf6; color: #c4b5fd; }
+    .tab:hover:not(.active) { border-color: #4a4a60; color: #e0e0e0; }
+    .subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+    .subtab { padding: 6px 13px; border: 1px solid #232330; border-radius: 7px; background: #14141c; color: #8b8b99; font-size: 12px; font-weight: 600; cursor: pointer; transition: all .15s; }
+    .subtab.active { background: #1e3a5f; border-color: #3b82f6; color: #93c5fd; }
+    .subtab:hover:not(.active) { border-color: #3a3a4a; color: #ccc; }
+    .note { font-size: 12px; color: #fbbf24; margin-bottom: 12px; line-height: 1.5; }
+    .note code { background:#0f0f13; padding:1px 6px; border-radius:4px; color:#c4b5fd; }
+    .sheet-wrap { background: #14141c; border: 1px solid #2a2a38; border-radius: 12px; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th { background: #1a1a24; text-align: left; font-size: 11px; font-weight: 700; color: #93c5fd; text-transform: uppercase; letter-spacing: .04em; padding: 10px 10px; border-bottom: 2px solid #2a2a38; border-right: 1px solid #20202c; white-space: nowrap; position: sticky; top: 0; }
+    td { padding: 0; border-bottom: 1px solid #1e1e2a; border-right: 1px solid #1a1a24; vertical-align: middle; }
+    td.stt { text-align: center; color: #6b7280; font-weight: 600; width: 42px; padding: 0 6px; }
+    td input, td select { width: 100%; min-width: 110px; background: transparent; border: none; color: #e0e0e0; font-size: 13px; padding: 9px 10px; outline: none; font-family: inherit; }
+    td input:focus, td select:focus { background: #0f1830; box-shadow: inset 0 0 0 2px #3b82f6; }
+    td input[type=date], td input[type=time] { min-width: 120px; color-scheme: dark; }
+    td select option { background: #1a1a24; }
+    td.col-media_url input, td.col-caption input, td.col-title input { min-width: 200px; }
+    td.published a { color: #4ade80; padding: 0 10px; font-size: 12px; white-space: nowrap; }
+    td.published .none { color: #444; padding: 0 10px; font-size: 12px; }
+    td.act { white-space: nowrap; padding: 0 8px; }
+    .status { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; margin-right: 6px; }
+    .status-draft { background: #2a2a38; color: #9ca3af; }
+    .status-scheduled { background: #1e3a5f; color: #60a5fa; }
+    .status-posted { background: #14532d; color: #4ade80; }
+    .status-draft_sent { background: #3b2a00; color: #fbbf24; }
+    .status-scheduled_up { background: #164e63; color: #67e8f9; }
+    .status-uploading { background: #312e81; color: #a5b4fc; }
+    .status-failed { background: #450a0a; color: #f87171; }
+    .btn-sm { padding: 3px 9px; border: none; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; margin-right: 4px; }
+    .btn-sm:hover { opacity: .8; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    tr.row-new td input, tr.row-new td select { color: #9ca3af; }
+    tr.row-posted td input, tr.row-posted td select { color: #6b7280; }
+    .hint { font-size: 11px; color: #4b5563; margin-top: 10px; }
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #1a1a24; border: 1px solid #2a2a38; border-radius: 10px; padding: 12px 18px; font-size: 13px; z-index: 999; display: none; max-width: 340px; }
+    .toast.show { display: block; }
+    .toast.ok { border-color: #16a34a; color: #4ade80; }
+    .toast.err { border-color: #dc2626; color: #f87171; }
+    /* Combo (đăng đa kênh) */
+    #combo-panel .card { max-width: 560px; }
+    #combo-panel label { display:block; font-size:12px; color:#9ca3af; margin:14px 0 5px; }
+    #combo-panel input, #combo-panel textarea { width:100%; background:#0f0f13; border:1px solid #2a2a38; border-radius:8px; color:#e0e0e0; font-size:14px; padding:9px 12px; outline:none; }
+    #combo-panel input:focus, #combo-panel textarea:focus { border-color:#8b5cf6; }
+    #combo-panel textarea { min-height:70px; resize:vertical; font-family:inherit; }
+    .targets { display:flex; flex-direction:column; gap:8px; margin-top:6px; }
+    .trow { display:flex; gap:8px; align-items:center; }
+    .ck { flex:1; display:flex; align-items:center; gap:9px; font-size:13px; color:#e0e0e0; cursor:pointer; padding:8px 10px; border:1px solid #232330; border-radius:8px; background:#14141c; }
+    .ck input { width:auto; }
+    .pl { flex:1; min-width:0; }
+    .btn { width:100%; margin-top:18px; padding:11px; border:none; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; background:#8b5cf6; color:#fff; }
+    .btn:hover { opacity:.85; }
+  </style>
+</head>
+<body>
+  <h1>📅 Social Scheduler <span class="badge">Mazii</span></h1>
+  <div class="tabs" id="platform-tabs"></div>
+  <div class="subtabs" id="channel-tabs"></div>
+  <div class="note" id="note"></div>
+  <div class="sheet-wrap"><table id="sheet"><thead></thead><tbody></tbody></table></div>
+  <div id="combo-panel" style="display:none"></div>
+  <div class="hint">Gõ trực tiếp vào ô · tự lưu khi rời ô · điền đủ Link video + Giờ + Ngày là tự lên lịch · tự refresh 30s</div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let CONFIG = [], ALL_POSTS = [];
+    let curPlatform = null, COMBO = false;
+    const curChannel = {}, META = {};
+
+    async function init() {
+      CONFIG = await (await fetch('/api/config')).json();
+      CONFIG.forEach(p => {
+        META[p.id] = { icon: p.icon, name: p.name, channels: {} };
+        (p.channels || []).forEach(c => META[p.id].channels[c.id] = c.name);
+        if (p.channels && p.channels.length) curChannel[p.id] = p.channels[0].id;
+      });
+      curPlatform = CONFIG[0] || null;
+      renderTabs();
+      await loadPosts();
+      setInterval(softRefresh, 30000);
+    }
+
+    // ---------- Tabs ----------
+    function renderTabs() {
+      const combo = `<button class="tab ${COMBO ? 'active' : ''}" onclick="selectCombo()">🔗 Đăng đa kênh</button>`;
+      document.getElementById('platform-tabs').innerHTML = combo + CONFIG.map(p =>
+        `<button class="tab ${!COMBO && p.id === curPlatform.id ? 'active' : ''}" onclick="selectPlatform('${p.id}')">${p.icon} ${p.name}</button>`).join('');
+      renderChannelTabs();
+    }
+
+    function toggleCombo(on) {
+      document.getElementById('channel-tabs').style.display = on ? 'none' : 'flex';
+      document.getElementById('note').style.display = on ? 'none' : 'block';
+      document.querySelector('.sheet-wrap').style.display = on ? 'none' : 'block';
+      document.getElementById('combo-panel').style.display = on ? 'block' : 'none';
+    }
+
+    function selectCombo() { COMBO = true; renderTabs(); toggleCombo(true); renderCombo(); }
+
+    function renderCombo() {
+      const targets = [];
+      CONFIG.forEach(p => {
+        if (p.id === 'instagram') return; // đăng đa kênh chỉ cho nền tảng video (YouTube/TikTok)
+        (p.channels || []).forEach(c =>
+          targets.push({ platform: p.id, pname: p.name, icon: p.icon, cid: c.id, cname: c.name, ready: c.ready }));
+      });
+      const d = new Date(Date.now() + 3600000); d.setSeconds(0, 0);
+      const rows = targets.map(t => `
+        <div class="trow">
+          <label class="ck"><input type="checkbox" data-p="${t.platform}" data-c="${t.cid}" ${t.ready === false ? '' : 'checked'}>
+            ${t.icon} ${t.pname} — ${t.cname} ${t.ready === false ? '<span style="color:#f87171;font-size:11px">(chưa cấp quyền)</span>' : ''}</label>
+          <input class="pl" type="text" placeholder="Danh sách phát${t.platform === 'tiktok' ? ' (thêm tay trong app)' : ''}">
+        </div>`).join('');
+      document.getElementById('combo-panel').innerHTML = `
+        <div class="card">
+          <h2>Đăng đa kênh — 1 lần nhập, nhiều nền tảng</h2>
+          <label>Link video (Google Drive / MP4)</label><input id="c_media_url" type="url" placeholder="https://...">
+          <label>Tiêu đề (dùng cho YouTube)</label><input id="c_title" type="text" maxlength="100" placeholder="Tiêu đề video">
+          <label>Caption / Mô tả</label><textarea id="c_caption" placeholder="Nội dung..."></textarea>
+          <label>Hashtag</label><input id="c_hashtag" type="text" placeholder="#hashtag1 #hashtag2">
+          <div style="display:flex;gap:12px">
+            <div style="flex:1"><label>Giờ đăng</label><input id="c_time" type="time" value="${d.toTimeString().slice(0,5)}"></div>
+            <div style="flex:1"><label>Ngày đăng</label><input id="c_date" type="date" value="${d.toISOString().slice(0,10)}"></div>
+          </div>
+          <label style="margin-top:16px">Đăng lên các kênh (điền danh sách phát bên cạnh nếu muốn):</label>
+          <div class="targets">${rows}</div>
+          <button class="btn" id="c_submit">Lên lịch đa kênh</button>
+          <div class="note" style="margin-top:12px">YouTube: tự thêm video vào danh sách phát đã điền (tự tạo playlist nếu chưa có). TikTok: API không thêm playlist được — ô này chỉ để nhắc, anh/chị thêm tay khi đăng trong app.</div>
+        </div>`;
+      document.getElementById('c_submit').onclick = submitCombo;
+    }
+
+    async function submitCombo() {
+      const v = id => (document.getElementById(id).value || '').trim();
+      const targets = [...document.querySelectorAll('#combo-panel .trow')]
+        .filter(r => r.querySelector('input[type=checkbox]').checked)
+        .map(r => { const cb = r.querySelector('input[type=checkbox]'); return { platform: cb.dataset.p, channel: cb.dataset.c, playlist: (r.querySelector('.pl').value || '').trim() }; });
+      if (!v('c_media_url')) return toast('Cần nhập Link video', false);
+      if (!targets.length) return toast('Chọn ít nhất 1 kênh', false);
+      const payload = {
+        targets, media_url: v('c_media_url'), title: v('c_title'), caption: v('c_caption'),
+        hashtag: v('c_hashtag'), time: v('c_time'), date: v('c_date'),
+      };
+      const btn = document.getElementById('c_submit'); btn.disabled = true; btn.textContent = 'Đang lưu...';
+      const data = await postJSON('/api/combo', payload);
+      btn.disabled = false; btn.textContent = 'Lên lịch đa kênh';
+      if (data.ok) { toast(`✅ Đã lên lịch ${data.count} kênh!`, true); await loadPosts(); renderCombo(); }
+      else toast('❌ ' + (data.error || 'Lỗi'), false);
+    }
+    function renderChannelTabs() {
+      document.getElementById('channel-tabs').innerHTML = (curPlatform.channels || []).map(c =>
+        `<button class="subtab ${c.id === curChannel[curPlatform.id] ? 'active' : ''}" onclick="selectChannel('${c.id}')">${c.name}</button>`).join('');
+      updateNote();
+    }
+    function selectPlatform(id) { COMBO = false; toggleCombo(false); curPlatform = CONFIG.find(p => p.id === id); renderTabs(); renderSheet(); }
+    function selectChannel(id) { curChannel[curPlatform.id] = id; renderChannelTabs(); renderSheet(); }
+    function curChannelObj() { return (curPlatform.channels || []).find(c => c.id === curChannel[curPlatform.id]) || {}; }
+    function updateNote() {
+      const ch = curChannelObj(), note = document.getElementById('note');
+      if (ch.ready === false) {
+        const cmd = ch.cred ? `python scripts/youtube_oauth.py --cred ${ch.cred}` : 'youtube_oauth.py';
+        note.innerHTML = `⚠️ Kênh "<b>${ch.name}</b>" chưa cấp quyền — vẫn nhập/lưu lịch được, nhưng chưa đăng thật. Cấp quyền 1 lần: <code>${cmd}</code>`;
+      } else note.textContent = '';
+    }
+
+    // ---------- Columns (theo connector, hoặc tự sinh) ----------
+    function columns() {
+      if (curPlatform.columns) return curPlatform.columns;
+      const cols = [{ key: 'stt', label: 'STT' }];
+      (curPlatform.fields || []).forEach(f => cols.push({ key: f.key, label: f.label }));
+      cols.push({ key: 'time', label: 'Giờ đăng' }, { key: 'date', label: 'Ngày đăng' }, { key: 'published', label: 'Link bài đã đăng' });
+      return cols;
+    }
+    function fieldDef(key) { return (curPlatform.fields || []).find(f => f.key === key); }
+
+    // ---------- Posts ----------
+    async function loadPosts() { ALL_POSTS = await (await fetch('/api/posts')).json(); renderSheet(); }
+    async function softRefresh() {
+      if (document.activeElement && document.activeElement.closest('#sheet')) return; // đang gõ → khỏi refresh
+      await loadPosts();
+    }
+    function rowsForCurrent() {
+      return ALL_POSTS.filter(p => p.platform === curPlatform.id && (p.channel || '') === (curChannel[curPlatform.id] || ''));
+    }
+
+    // LOCKED = đã upload xong (đã đăng / đã lên lịch YouTube) → không sửa, không xoá.
+    // NONEDIT = LOCKED + đang tải lên → khoá SỬA (nhưng 'uploading' vẫn cho xoá nếu kẹt).
+    const LOCKED = ['posted', 'scheduled_up'];
+    const NONEDIT = ['posted', 'scheduled_up', 'uploading'];
+
+    function cellInput(post, key) {
+      const f = fieldDef(key);
+      const id = post ? post.id : 'new';
+      const disabled = post && NONEDIT.includes(post.status) ? 'disabled' : '';
+      if (key === 'time') return `<input type="time" data-id="${id}" data-key="time" value="${post ? (post.scheduled_time || '').slice(11, 16) : '17:00'}" ${disabled}>`;
+      if (key === 'date') return `<input type="date" data-id="${id}" data-key="date" value="${post ? (post.scheduled_time || '').slice(0, 10) : defaultDate()}" ${disabled}>`;
+      if (key === 'published') {
+        return post && post.post_url ? `<a href="${post.post_url}" target="_blank">↗ Mở</a>` : `<span class="none">—</span>`;
+      }
+      // field columns
+      if (f && f.type === 'choice') {
+        const v = post ? (post[key] || f.default || '') : (f.default || '');
+        return `<select data-id="${id}" data-key="${key}" ${disabled}>${f.options.map(o => `<option value="${o.value}" ${o.value === v ? 'selected' : ''}>${o.label}</option>`).join('')}</select>`;
+      }
+      const val = post ? esc(post[key] || '') : '';
+      const ml = f && f.maxlength ? `maxlength="${f.maxlength}"` : '';
+      return `<input type="text" data-id="${id}" data-key="${key}" value="${val}" placeholder="${f ? f.label : ''}" ${ml} ${disabled}>`;
+    }
+
+    function renderSheet() {
+      const cols = columns();
+      document.querySelector('#sheet thead').innerHTML =
+        '<tr>' + cols.map(c => `<th>${c.label}</th>`).join('') + '<th></th></tr>';
+
+      const rows = rowsForCurrent();
+      let html = rows.map((p, i) => rowHtml(p, i + 1, cols)).join('');
+      html += rowHtml(null, rows.length + 1, cols); // dòng trống để thêm mới
+      document.querySelector('#sheet tbody').innerHTML = html;
+    }
+
+    function rowHtml(post, stt, cols) {
+      const cls = !post ? 'row-new' : (NONEDIT.includes(post.status) ? 'row-posted' : '');
+      const cells = cols.map(c => {
+        if (c.key === 'stt') return `<td class="stt">${stt}</td>`;
+        return `<td class="col-${c.key}">${cellInput(post, c.key)}</td>`;
+      }).join('');
+      let act = '';
+      if (post) {
+        act = `<span class="status status-${post.status}">${statusLabel(post.status)}</span>`;
+        if (post.status === 'scheduled' || post.status === 'failed') act += `<button class="btn-sm btn-green" onclick="publishNow('${post.id}')">Đăng ngay</button>`;
+        if (!LOCKED.includes(post.status)) act += `<button class="btn-sm btn-red" onclick="del('${post.id}')">Xoá</button>`;
+      }
+      return `<tr class="${cls}">${cells}<td class="act">${act}</td></tr>`;
+    }
+
+    function statusLabel(s) { return { draft: '✏️ Nháp', scheduled: '⏳ Chờ', uploading: '⏳ Đang tải lên…', posted: '✅ Đã đăng', scheduled_up: '🕒 Đã lên lịch (YouTube tự công khai)', draft_sent: '📥 Nháp trong app — mở app đăng', failed: '❌ Lỗi' }[s] || s; }
+    function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    // Ngày mặc định cho dòng mới = hôm nay (năm hiện tại 2026). User tự đổi ngày/tháng nếu cần.
+    function defaultDate() { const d = new Date(); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+
+    // ---------- Lưu khi rời ô ----------
+    function gatherRow(id) {
+      const vals = {};
+      document.querySelectorAll(`#sheet [data-id="${id}"]`).forEach(el => { vals[el.dataset.key] = el.value.trim(); });
+      return vals;
+    }
+
+    document.getElementById('sheet').addEventListener('change', async (e) => {
+      const el = e.target;
+      if (!el.dataset || !el.dataset.id) return;
+      const id = el.dataset.id;
+      const vals = gatherRow(id);
+
+      if (id === 'new') {
+        if (!vals.media_url) return; // chưa có link video thì chưa tạo dòng
+        const payload = { platform: curPlatform.id, channel: curChannel[curPlatform.id] || '', ...vals };
+        const data = await postJSON('/api/posts', payload);
+        if (data.ok) { toast('✅ Đã thêm dòng', true); await loadPosts(); }
+        else toast('❌ ' + (data.error || 'Lỗi'), false);
+      } else {
+        const data = await postJSON('/api/posts/update', { id, ...vals });
+        if (data.ok) {
+          toast('💾 Đã lưu', true);
+          // cập nhật badge trạng thái không cần render lại toàn bảng
+          const row = el.closest('tr'); const badge = row.querySelector('.status');
+          if (badge && data.post) { badge.className = 'status status-' + data.post.status; badge.textContent = statusLabel(data.post.status); }
+        } else toast('❌ ' + (data.error || 'Lỗi'), false);
+      }
+    });
+
+    async function postJSON(url, body) {
+      try { return await (await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json(); }
+      catch (e) { return { error: 'Lỗi kết nối server' }; }
+    }
+
+    async function publishNow(id) {
+      if (!confirm('Đăng ngay dòng này?')) return;
+      const data = await postJSON('/api/posts/publish-now', { id });
+      toast(data.ok ? '✅ Đã đăng!' : '❌ ' + (data.error || 'Lỗi đăng'), !!data.ok);
+      loadPosts();
+    }
+    async function del(id) {
+      if (!confirm('Xoá dòng này?')) return;
+      await postJSON('/api/posts/delete', { id });
+      loadPosts();
+    }
+    function toast(msg, ok) { const t = document.getElementById('toast'); t.textContent = msg; t.className = 'toast show ' + (ok ? 'ok' : 'err'); setTimeout(() => t.className = 'toast', 2500); }
+
+    init();
+  </script>
+</body>
+</html>

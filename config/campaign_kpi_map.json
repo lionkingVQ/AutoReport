@@ -1,0 +1,461 @@
+{
+  "_doc_product_scoped": "Hình thái theo-sản-phẩm: `_default` (dùng chung) + một khối cho từng MÃ DỰ ÁN. Đọc qua scripts/product.py::product_config('campaign_kpi_map.json', code). Thiếu khối của sản phẩm đang xét → BÁO LỖI RÕ, không mượn khối của sản phẩm khác (mượn thì phân tích tra event không tồn tại và trả 0 chứ không báo lỗi).",
+  "_doc_pham_vi": "Bản đồ KPI của một campaign cụ thể — RIÊNG của từng app.",
+  "_default": {},
+  "MA": {
+    "version": 2,
+    "description": "Mapping KPI campaign Sống tốt ở Nhật. Script resolve row/col động theo section, subgroup, label và market/date trong Google Sheet; không hardcode ô.",
+    "market_rules": {
+      "business_no_en": [
+        "JP",
+        "VN",
+        "ID",
+        "TW",
+        "Others"
+      ],
+      "campaign_core_no_en": [
+        "JP",
+        "VN",
+        "ID",
+        "TW",
+        "Others"
+      ],
+      "all_blocks": [
+        "JP",
+        "VN",
+        "EN",
+        "ID",
+        "TW",
+        "Others"
+      ]
+    },
+    "metrics": [
+      {
+        "metric_id": "business_re",
+        "section": "CHỈ SỐ KINH DOANH",
+        "subgroup": "1. RE (IAP + Pur)",
+        "label": "1. RE (IAP + Pur)",
+        "source": "busmetrics",
+        "field": "Re",
+        "minus_field": "Admob",
+        "note": "RE (IAP + Pur) = Re - Admob: loại doanh thu quảng cáo Admob khỏi tổng Re. Khớp định nghĩa ARPPU chuẩn (Re-Admob)/Số đơn của normalize_business_metrics.py — tránh nhầm sang ARPU.",
+        "market_rule": "business_no_en"
+      },
+      {
+        "metric_id": "business_orders",
+        "section": "CHỈ SỐ KINH DOANH",
+        "subgroup": "1. RE (IAP + Pur)",
+        "label": "Số đơn",
+        "source": "busmetrics",
+        "field": "Số đơn",
+        "market_rule": "business_no_en"
+      },
+      {
+        "metric_id": "business_me_ads_non_install",
+        "section": "CHỈ SỐ KINH DOANH",
+        "subgroup": "2. ME",
+        "label": "ME ads non install",
+        "source": "busmetrics",
+        "field": "ME Ads Non-Install",
+        "market_rule": "business_no_en"
+      },
+      {
+        "metric_id": "business_me_communication",
+        "section": "CHỈ SỐ KINH DOANH",
+        "subgroup": "2. ME",
+        "label": "ME truyền thông",
+        "source": "busmetrics",
+        "field": "TODO_ME_truyen_thong",
+        "market_rule": "business_no_en",
+        "notes": "Chưa chốt field nguồn trong Business Metrics; script sẽ cảnh báo và skip tới khi map field đúng."
+      },
+      {
+        "metric_id": "marketing_active_users",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": null,
+        "label": "Active users",
+        "source": "ga4",
+        "field": "marketing_active_users",
+        "market_rule": "business_no_en",
+        "ga4_event": "activeUsers"
+      },
+      {
+        "metric_id": "marketing_study_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": null,
+        "label": "StudyScr_Show",
+        "source": "ga4",
+        "field": "marketing_study_show",
+        "market_rule": "business_no_en",
+        "ga4_event": "StudyScr_Show"
+      },
+      {
+        "metric_id": "marketing_mynote_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": null,
+        "label": "MyNoteScr_Show",
+        "source": "ga4",
+        "field": "marketing_mynote_show",
+        "market_rule": "business_no_en",
+        "ga4_event": "MyNoteScr_Show"
+      },
+      {
+        "metric_id": "marketing_community_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": null,
+        "label": "ComScr_Show",
+        "source": "ga4",
+        "field": "marketing_community_show",
+        "market_rule": "business_no_en",
+        "ga4_event": "ComScr_Show"
+      },
+      {
+        "metric_id": "marketing_au_dictscr_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "AU tính năng",
+        "label": "Tra cứu (DictScr_Show)",
+        "source": "ga4",
+        "field": "marketing_au_dictscr_show",
+        "aggregation": "unique_users",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "DictScr_Show"
+      },
+      {
+        "metric_id": "marketing_au_transscr_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "AU tính năng",
+        "label": "Dịch (TransScr_Show)",
+        "source": "ga4",
+        "field": "marketing_au_transscr_show",
+        "aggregation": "unique_users",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "TransScr_Show"
+      },
+      {
+        "metric_id": "marketing_au_mynotescr_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "AU tính năng",
+        "label": "Sổ tay (MyNoteScr_Show)",
+        "source": "ga4",
+        "field": "marketing_au_mynotescr_show",
+        "aggregation": "unique_users",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "MyNoteScr_Show"
+      },
+      {
+        "metric_id": "marketing_au_dictscr_writetrans_clicked",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "AU tính năng",
+        "label": "Tra từ viết tay (DictScr_WriteTrans_Clicked)",
+        "source": "ga4",
+        "field": "marketing_au_dictscr_writetrans_clicked",
+        "aggregation": "unique_users",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "DictScr_WriteTrans_Clicked"
+      },
+      {
+        "metric_id": "marketing_au_addtonotebookscr_add_clicked",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "AU tính năng",
+        "label": "Thêm vào sổ tay (AddToNotebookScr_Add_Clicked)",
+        "source": "ga4",
+        "field": "marketing_au_addtonotebookscr_add_clicked",
+        "aggregation": "unique_users",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "AddToNotebookScr_Add_Clicked"
+      },
+      {
+        "metric_id": "marketing_au_specializedscr_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "AU tính năng",
+        "label": "Sổ tay chuyên ngành (SpecializedScr_Show)",
+        "source": "ga4",
+        "field": "marketing_au_specializedscr_show",
+        "aggregation": "unique_users",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "SpecializedScr_Show"
+      },
+      {
+        "metric_id": "marketing_freq_dictscr_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "Tần suất sử dụng (lượt/AU)",
+        "label": "Tra cứu",
+        "source": "ga4",
+        "field": "marketing_freq_dictscr_show",
+        "computed": "event_count / AU",
+        "numerator": "event_count",
+        "denominator": "unique_users",
+        "denominator_metric_id": "marketing_au_dictscr_show",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "DictScr_Show"
+      },
+      {
+        "metric_id": "marketing_freq_transscr_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "Tần suất sử dụng (lượt/AU)",
+        "label": "Dịch",
+        "source": "ga4",
+        "field": "marketing_freq_transscr_show",
+        "computed": "event_count / AU",
+        "numerator": "event_count",
+        "denominator": "unique_users",
+        "denominator_metric_id": "marketing_au_transscr_show",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "TransScr_Show"
+      },
+      {
+        "metric_id": "marketing_freq_mynotescr_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "Tần suất sử dụng (lượt/AU)",
+        "label": "Sổ tay",
+        "source": "ga4",
+        "field": "marketing_freq_mynotescr_show",
+        "computed": "event_count / AU",
+        "numerator": "event_count",
+        "denominator": "unique_users",
+        "denominator_metric_id": "marketing_au_mynotescr_show",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "MyNoteScr_Show"
+      },
+      {
+        "metric_id": "marketing_freq_dictscr_writetrans_clicked",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "Tần suất sử dụng (lượt/AU)",
+        "label": "Tra từ viết tay",
+        "source": "ga4",
+        "field": "marketing_freq_dictscr_writetrans_clicked",
+        "computed": "event_count / AU",
+        "numerator": "event_count",
+        "denominator": "unique_users",
+        "denominator_metric_id": "marketing_au_dictscr_writetrans_clicked",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "DictScr_WriteTrans_Clicked"
+      },
+      {
+        "metric_id": "marketing_freq_addtonotebookscr_add_clicked",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "Tần suất sử dụng (lượt/AU)",
+        "label": "Thêm vào sổ tay",
+        "source": "ga4",
+        "field": "marketing_freq_addtonotebookscr_add_clicked",
+        "computed": "event_count / AU",
+        "numerator": "event_count",
+        "denominator": "unique_users",
+        "denominator_metric_id": "marketing_au_addtonotebookscr_add_clicked",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "AddToNotebookScr_Add_Clicked"
+      },
+      {
+        "metric_id": "marketing_freq_specializedscr_show",
+        "section": "CHỈ SỐ MARKETING",
+        "subgroup": "Tần suất sử dụng (lượt/AU)",
+        "label": "Sổ tay chuyên ngành",
+        "source": "ga4",
+        "field": "marketing_freq_specializedscr_show",
+        "computed": "event_count / AU",
+        "numerator": "event_count",
+        "denominator": "unique_users",
+        "denominator_metric_id": "marketing_au_specializedscr_show",
+        "market_rule": "campaign_core_no_en",
+        "ga4_event": "SpecializedScr_Show"
+      },
+      {
+        "metric_id": "owned_reach",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "1. Owned media",
+        "label": "Reach",
+        "source": "organic",
+        "field": "reach",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "owned_post_count",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "1. Owned media",
+        "label": "Số Post",
+        "source": "organic",
+        "field": "post_count",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "owned_engagement",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "1. Owned media",
+        "label": "EGM",
+        "source": "organic",
+        "field": "engagement_total",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "booking_cost",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "2. Booking",
+        "label": "Chi phí",
+        "source": "organic",
+        "field": "TODO_booking_cost",
+        "market_rule": "all_blocks",
+        "notes": "Chưa chốt source/field chi phí booking."
+      },
+      {
+        "metric_id": "booking_video_count",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "2. Booking",
+        "label": "Số video",
+        "source": "organic",
+        "field": "TODO_booking_video_count",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "booking_total_view",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "2. Booking",
+        "label": "Tổng view",
+        "source": "organic",
+        "field": "TODO_booking_total_view",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "booking_total_engage",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "2. Booking",
+        "label": "Tổng Engage",
+        "source": "organic",
+        "field": "TODO_booking_total_engage",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "booking_coupon_orders",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "2. Booking",
+        "label": "Tổng đơn qua mã",
+        "source": "organic",
+        "field": "TODO_booking_coupon_orders",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "seeding_post_count",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "3. Seeding tính năng",
+        "label": "Số post",
+        "source": "organic",
+        "field": "TODO_seeding_post_count",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "seeding_reach",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "3. Seeding tính năng",
+        "label": "Reach",
+        "source": "organic",
+        "field": "TODO_seeding_reach",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "seeding_engagement",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "3. Seeding tính năng",
+        "label": "EGM",
+        "source": "organic",
+        "field": "TODO_seeding_engagement",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "comm_in_app_post_count",
+        "section": "CHỈ SỐ TRUYỀN THÔNG",
+        "subgroup": "4. Comm in-app",
+        "label": "Số post",
+        "source": "organic",
+        "field": "TODO_comm_in_app_post_count",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "inapp_noti",
+        "section": "CHỈ SỐ IN-APP",
+        "subgroup": null,
+        "label": "Noti",
+        "source": "ga4",
+        "field": "marketing_noti_received",
+        "ga4_events": ["notification_receive"],
+        "note": "FCM received (campaign push đã gửi tới máy). open rate = noti_open / noti_received.",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "inapp_noti_open",
+        "section": "CHỈ SỐ IN-APP",
+        "subgroup": null,
+        "label": "Noti open",
+        "source": "ga4",
+        "field": "marketing_noti_open",
+        "ga4_events": ["notification_open"],
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "inapp_banner",
+        "section": "CHỈ SỐ IN-APP",
+        "subgroup": null,
+        "label": "Banner",
+        "source": "ga4",
+        "field": "marketing_banner_show",
+        "ga4_events": ["DictScr_Banner_Show", "HomeScr_Banner_Show", "SearchScr_InhouseBanner_Show"],
+        "note": "tổng show 3 vị trí banner in-app (Home/Dict/Search-inhouse) — chỉ số show.",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "digital_reach_ads",
+        "section": "CHỈ SỐ DIGITAL",
+        "subgroup": null,
+        "label": "Số lượt Reach ads",
+        "source": "ads",
+        "field": "impression",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "digital_engagement_ads",
+        "section": "CHỈ SỐ DIGITAL",
+        "subgroup": null,
+        "label": "Số lượt tương tác ads",
+        "source": "ads",
+        "field": "click",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "digital_reach_ads_sale",
+        "section": "CHỈ SỐ DIGITAL",
+        "subgroup": null,
+        "label": "Số lượt Reach ads Sale",
+        "source": "ads",
+        "field": "TODO_sale_impression",
+        "market_rule": "all_blocks",
+        "notes": "Cần filter campaign/ad theo Sale trước khi fill."
+      },
+      {
+        "metric_id": "digital_engagement_ads_sale",
+        "section": "CHỈ SỐ DIGITAL",
+        "subgroup": null,
+        "label": "Số lượt tương tác ads Sale",
+        "source": "ads",
+        "field": "TODO_sale_click",
+        "market_rule": "all_blocks",
+        "notes": "Cần filter campaign/ad theo Sale trước khi fill."
+      },
+      {
+        "metric_id": "cskh_total_orders",
+        "section": "CHỈ SỐ CSKH",
+        "subgroup": null,
+        "label": "Tổng đơn",
+        "source": "busmetrics",
+        "field": "TODO_cskh_total_orders",
+        "market_rule": "all_blocks"
+      },
+      {
+        "metric_id": "cskh_success_orders",
+        "section": "CHỈ SỐ CSKH",
+        "subgroup": null,
+        "label": "Số đơn thành công",
+        "source": "busmetrics",
+        "field": "TODO_cskh_success_orders",
+        "market_rule": "all_blocks"
+      }
+    ]
+  }
+}

@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Cây phân tích AdMob</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: một công thức ở giữa, hai chiều đọc ở hai bên. Xanh = chẩn đoán (xuống), cam = thiết kế (lên). Xanh lá và đỏ chỉ dùng cho tốt/xấu của chỉ số. */
+:root {
+  --bg: #f6f7f9;
+  --panel: #eef1f5;
+  --well: #e3e8ee;
+  --surface: #ffffff;
+  --ink: #12161d;
+  --muted: #566274;
+  --line: #c9d0da;
+  --edge: #7a8699;
+  --dx: #1565b0;
+  --dz: #c0540a;
+  --ok: #1d7a46;
+  --warn: #8a6100;
+  --bad: #b3261e;
+  --font-body: 'Be Vietnam Pro', system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1217;
+    --panel: #121820;
+    --well: #0b0f14;
+    --surface: #1b232d;
+    --ink: #e7ebf0;
+    --muted: #9ba6b5;
+    --line: #313c4a;
+    --edge: #6d798c;
+    --dx: #62b4f2; --dz: #f2a362; --ok: #4cc37f; --warn: #e3b94d; --bad: #ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1217;
+  --panel: #121820;
+  --well: #0b0f14;
+  --surface: #1b232d;
+  --ink: #e7ebf0;
+  --muted: #9ba6b5;
+  --line: #313c4a;
+  --edge: #6d798c;
+  --dx: #62b4f2; --dz: #f2a362; --ok: #4cc37f; --warn: #e3b94d; --bad: #ff8a80;
+  color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 1560px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 32px); padding-block: 32px 72px; display: flex; flex-direction: column; gap: 48px; }
+h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { margin: 0; font-size: 16px; font-weight: 600; }
+h2.big { font-size: 22px; font-weight: 700; letter-spacing: -0.005em; }
+p { margin: 0; }
+a { color: var(--dx); }
+
+.head { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.lede { color: var(--muted); font-size: 16px; text-wrap: pretty; }
+.formula { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-family: var(--font-mono); font-size: 14px; padding-top: 6px; }
+.formula .lbl { font-family: var(--font-body); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.formula .f { padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.formula .o { color: var(--muted); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw-dx, .sw-dz { width: 22px; height: 0; border-top: 3px solid var(--dx); }
+.sw-dz { border-top-color: var(--dz); }
+.sw-lever, .sw-nogo { width: 22px; height: 14px; border-radius: 4px; background: var(--surface); border: 2px solid var(--dz); }
+.sw-nogo { border: 1.5px dashed var(--muted); }
+
+figure { margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.scroll svg { display: block; width: 100%; min-width: 1100px; height: auto; }
+figcaption { font-size: 13px; color: var(--muted); max-width: 760px; text-wrap: pretty; }
+
+.dia text { font-family: var(--font-body); }
+.dia .edge { stroke: var(--edge); stroke-width: 1.6; fill: none; }
+.dia .n { fill: var(--surface); stroke: var(--line); stroke-width: 1.3; }
+.dia .n-key { fill: var(--surface); stroke: var(--ink); stroke-width: 1.5; }
+.dia .n-root { fill: var(--ink); stroke: none; }
+.dia .n-pos { fill: var(--surface); stroke: var(--ok); stroke-width: 2; }
+.dia .n-neg { fill: var(--surface); stroke: var(--bad); stroke-width: 2; }
+.dia .lever { fill: var(--surface); stroke: var(--dz); stroke-width: 2; }
+.dia .nogo { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.dia .well { fill: var(--well); stroke: var(--line); stroke-width: 1; }
+.dia .mask-w { fill: var(--well); }
+.dia .t-name { font-size: 15.5px; font-weight: 600; fill: var(--ink); }
+.dia .t-name-s { font-size: 14px; font-weight: 600; fill: var(--ink); }
+.dia .t-sub { font-size: 12px; fill: var(--muted); }
+.dia .t-root { font-size: 18px; font-weight: 700; fill: var(--bg); }
+.dia .t-root-sub { font-size: 12px; fill: var(--bg); opacity: 0.78; }
+.dia .xmark { stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.dia .tag { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
+.dia .rail-title { font-size: 15px; font-weight: 700; letter-spacing: 0.06em; }
+.dia .tag-dx { fill: var(--dx); }
+.dia .tag-dz { fill: var(--dz); }
+.dia .note-q { font-size: 14.5px; font-weight: 500; fill: var(--ink); }
+.dia .note-m { font-size: 12.5px; fill: var(--muted); }
+.dia .note-i { font-size: 12px; font-style: italic; fill: var(--muted); }
+.dia .rail-dx { stroke: var(--dx); stroke-width: 3; stroke-linecap: round; }
+.dia .rail-dz { stroke: var(--dz); stroke-width: 3; stroke-linecap: round; }
+.dia .loop { stroke: var(--edge); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.dia .fill-dx { fill: var(--dx); }
+.dia .fill-dz { fill: var(--dz); }
+.dia .fill-loop { fill: var(--edge); }
+.dia .fill-pos { fill: var(--ok); }
+.dia .fill-neg { fill: var(--bad); }
+.dia .e-pos { stroke: var(--ok); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
+.dia .e-neg { stroke: var(--bad); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
+.dia .lane-pos { font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; fill: var(--ok); }
+.dia .lane-neg { font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; fill: var(--bad); }
+.dia .axis { stroke: var(--edge); stroke-width: 1.4; }
+.dia .guide { stroke: var(--edge); stroke-width: 1; stroke-dasharray: 2 4; }
+.dia .axis-t { font-size: 12.5px; fill: var(--muted); }
+.dia .mask { fill: var(--panel); }
+.dia .loop-label { font-size: 12.5px; fill: var(--muted); text-anchor: middle; }
+
+.how { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 32px 48px; max-width: 1100px; }
+.col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.col h2 { padding-bottom: 8px; border-bottom: 2px solid var(--dx); }
+.col.dz h2 { border-bottom-color: var(--dz); }
+.col.dx h2 { color: var(--dx); }
+.col.dz h2 { color: var(--dz); }
+.col ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.col li { text-wrap: pretty; }
+.loopnote { max-width: 760px; text-wrap: pretty; }
+.fine { font-size: 13px; color: var(--muted); max-width: 760px; text-wrap: pretty; }
+
+.sec { display: flex; flex-direction: column; gap: 24px; }
+.sec-intro { max-width: 760px; color: var(--muted); text-wrap: pretty; }
+.sub-h { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.block { display: flex; flex-direction: column; gap: 14px; }
+
+.mgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 28px; }
+.mg { display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 2px solid var(--line); min-width: 0; }
+.mg h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.mg .when { font-size: 12px; color: var(--muted); }
+.mg ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+
+.m { display: inline-flex; align-items: center; font-size: 12px; font-weight: 500; line-height: 1.5; padding: 1px 9px; border-radius: 6px; border: 1px solid currentColor; white-space: nowrap; }
+.m.g { color: var(--ok); }
+.m.b { color: var(--bad); }
+.m.n { color: var(--muted); }
+.m.w { color: var(--warn); }
+.ms { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.cmp-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.cmp { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14px; }
+.cmp th, .cmp td { text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cmp tr:last-child td { border-bottom: 0; }
+.cmp th { font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.cmp td.mid { vertical-align: middle; }
+.cmp .yield { display: flex; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 13px; }
+.cmp .bar { display: block; height: 8px; width: calc(var(--p) * 1.6px); min-width: 2px; border-radius: 4px; background: var(--dz); }
+.verdict { font-size: 12px; font-weight: 600; padding: 3px 11px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; display: inline-block; }
+.v-ok { color: var(--ok); }
+.v-warn { color: var(--warn); }
+.v-bad { color: var(--bad); }
+.v-none { color: var(--muted); }
+
+.rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; max-width: 860px; }
+.rules li { text-wrap: pretty; }
+
+.ex-grid { display: flex; flex-direction: column; gap: 28px; }
+.ex { display: flex; flex-direction: column; gap: 20px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; }
+.ex-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.ex-id { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--ink); color: var(--bg); flex: none; }
+.ex-head h3 { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; flex: 1 1 260px; min-width: 0; text-wrap: balance; }
+.ex-idea { color: var(--muted); font-size: 14px; max-width: 860px; text-wrap: pretty; }
+.path { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 0; }
+.path li { position: relative; margin-left: 16px; font-size: 12px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); display: inline-flex; gap: 6px; }
+.path li:first-child { margin-left: 0; }
+.path li + li::before { content: "›"; position: absolute; left: -12px; top: 50%; transform: translateY(-52%); color: var(--muted); }
+.path li b { color: var(--dz); font-family: var(--font-mono); font-weight: 500; }
+.path li.lv { border-color: var(--dz); }
+.path li.stop { border-style: dashed; color: var(--muted); }
+
+.ex-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 32px 56px; }
+.pane { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.pane-h { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding-bottom: 8px; border-bottom: 2px solid var(--dz); color: var(--dz); }
+.pane.gd .pane-h { color: var(--dx); border-bottom-color: var(--dx); }
+.steps { display: grid; grid-template-columns: minmax(0, 104px) minmax(0, 1fr); gap: 18px 18px; margin: 0; }
+.steps dt { font-size: 11.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+.steps dd { margin: 0; font-size: 14px; line-height: 1.65; text-wrap: pretty; min-width: 0; }
+.steps ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.calc { margin-top: 2px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.75; padding: 10px 12px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); overflow-x: auto; }
+.calc .res { font-weight: 500; color: var(--dz); }
+.calc .why { display: block; margin-top: 4px; font-family: var(--font-body); font-size: 12px; color: var(--muted); white-space: normal; }
+.calc-note { display: block; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.scn { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.scn li { display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; border-bottom: 1px dashed var(--line); }
+.scn li:last-child { border-bottom: 0; padding-bottom: 0; }
+.scn .do { margin: 0; font-size: 14px; text-wrap: pretty; }
+.scn .do::before { content: "⇒ "; color: var(--muted); }
+.takeaways { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; max-width: 860px; }
+.takeaways li { text-wrap: pretty; }
+@media (max-width: 560px) {
+  .ex { padding: 18px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .steps dt { padding-top: 12px; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <h1>Cây phân tích AdMob</h1>
+    <p class="lede">Một cây nhân tố, hai chiều đọc. Đọc từ trên xuống để tìm vì sao doanh thu đổi. Đọc từ dưới lên để quyết định đặt quảng cáo ở đâu và đặt loại nào.</p>
+    <p class="formula" aria-label="Doanh thu mỗi format bằng DAU nhân Reach nhân Event trên User nhân Impr trên Event nhân eCPM chia 1000">
+      <span class="lbl">Doanh thu mỗi format</span>
+      <span class="f">DAU</span><span class="o">×</span><span class="f">Reach</span><span class="o">×</span><span class="f">Event/User</span><span class="o">×</span><span class="f">Impr/Event</span><span class="o">×</span><span class="f">eCPM</span><span class="o">÷</span><span class="f">1000</span>
+    </p>
+  </header>
+
+  <section aria-label="Sơ đồ">
+    <figure>
+      <div class="legend">
+        <span><i class="sw-dx"></i>Chẩn đoán, đọc từ trên xuống</span>
+        <span><i class="sw-dz"></i>Thiết kế, đọc từ dưới lên</span>
+        <span><i class="sw-lever"></i>Đòn bẩy bạn chỉnh trực tiếp</span>
+        <span><i class="sw-nogo"></i>Vùng cấm, không đặt ad</span>
+      </div>
+      <div class="scroll"><svg class="dia" viewBox="0 0 1600 1170" role="img" aria-label="Một cây nhân tố doanh thu AdMob đọc theo hai chiều: cột trái đọc từ trên xuống để chẩn đoán, cột phải đọc từ dưới lên để thiết kế vị trí quảng cáo. Event count được tách thành phễu DAU, Reach, Event/User. Viền cam đánh dấu các đòn bẩy thiết kế."><line class="loop" x1="32" y1="28" x2="1568" y2="28"/><line class="loop" x1="32" y1="1130" x2="1568" y2="1130"/><line class="rail-dx" x1="32" y1="28" x2="32" y2="1130"/><line class="rail-dz" x1="1568" y1="1130" x2="1568" y2="28"/><polygon class="fill-loop" points="1070,22 1070,34 1058,28"/><polygon class="fill-loop" points="530,1124 530,1136 542,1130"/><rect class="mask" x="560" y="17" width="480" height="22"/><text class="loop-label" x="800" y="33">đo kết quả thực tế, đưa vào chẩn đoán</text><rect class="mask" x="540" y="1119" width="520" height="22"/><text class="loop-label" x="800" y="1135">nguyên nhân tìm được, quay lại chỉnh thiết kế</text><text class="rail-title tag-dx" x="58" y="56">↓ CHẨN ĐOÁN</text><text class="note-m" x="58" y="76">doanh thu giảm vì đâu?</text><text class="rail-title tag-dz" x="1308" y="56">↑ THIẾT KẾ</text><text class="note-m" x="1308" y="76">đặt quảng cáo ở đâu?</text><text class="tag tag-dx" x="58" y="112">1 · KẾT QUẢ</text><text class="note-q" x="58" y="136">Doanh thu đổi bao nhiêu %?</text><text class="note-m" x="58" y="158">so với kỳ trước</text><text class="tag tag-dz" x="1308" y="112">1 · KẾT QUẢ</text><text class="note-q" x="1308" y="136">Net value &gt; 0?</text><text class="note-m" x="1308" y="158">giữ · bỏ · mở rộng placement</text><polygon class="fill-dx" points="26,135 38,135 32,146"/><polygon class="fill-dz" points="1562,145 1574,145 1568,134"/><text class="tag tag-dx" x="58" y="262">2 · FORMAT</text><text class="note-q" x="58" y="286">Format nào kéo xuống?</text><text class="note-m" x="58" y="308">xem Δ doanh thu từng format</text><text class="tag tag-dz" x="1308" y="262">2 · FORMAT</text><text class="note-q" x="1308" y="286">Khoảnh khắc nào, format nào?</text><text class="note-m" x="1308" y="308">nhãn dưới mỗi ô = khoảnh khắc</text><polygon class="fill-dx" points="26,285 38,285 32,296"/><polygon class="fill-dz" points="1562,295 1574,295 1568,284"/><text class="tag tag-dx" x="58" y="412">3 · GIÁ × LƯỢNG</text><text class="note-q" x="58" y="436">Do giá hay do lượng?</text><text class="note-m" x="58" y="458">so Δ% eCPM với Δ% Impressions</text><text class="tag tag-dz" x="1308" y="412">3 · GIÁ × LƯỢNG</text><text class="note-q" x="1308" y="436">Dự báo yield</text><text class="note-m" x="1308" y="458">lượng × giá, trước khi build</text><polygon class="fill-dx" points="26,435 38,435 32,446"/><polygon class="fill-dz" points="1562,445 1574,445 1568,434"/><text class="tag tag-dx" x="58" y="562">4 · CƠ HỘI × CHUYỂN ĐỔI</text><text class="note-q" x="58" y="586">Ít cơ hội hay hiển thị hụt?</text><text class="note-m" x="58" y="608">Event count so với Impr/Event</text><text class="tag tag-dz" x="1308" y="562">4 · CƠ HỘI × CHUYỂN ĐỔI</text><text class="note-q" x="1308" y="586">Đặt luật hiển thị</text><text class="note-m" x="1308" y="608">cap · cooldown · preload</text><polygon class="fill-dx" points="26,585 38,585 32,596"/><polygon class="fill-dz" points="1562,595 1574,595 1568,584"/><text class="tag tag-dx" x="58" y="742">5 · DAU</text><text class="note-q" x="58" y="766">Tổng user có ít đi không?</text><text class="note-m" x="58" y="788">user mới, retention R1 · R7</text><text class="tag tag-dz" x="1308" y="742">5 · DAU</text><text class="note-q" x="1308" y="766">Chọn phân khúc</text><text class="note-m" x="1308" y="788">geo · user mới/cũ · mua gói</text><polygon class="fill-dx" points="26,765 38,765 32,776"/><polygon class="fill-dz" points="1562,775 1574,775 1568,764"/><text class="tag tag-dx" x="58" y="862">6 · REACH</text><text class="note-q" x="58" y="886">User có tới màn hình đặt ad?</text><text class="note-m" x="58" y="908">% DAU tới màn hình</text><text class="tag tag-dz" x="1308" y="862">6 · REACH</text><text class="note-q" x="1308" y="886">Chọn màn hình theo reach</text><text class="note-m" x="1308" y="908">loại vùng cấm trước</text><polygon class="fill-dx" points="26,885 38,885 32,896"/><polygon class="fill-dz" points="1562,895 1574,895 1568,884"/><text class="tag tag-dx" x="58" y="982">7 · EVENT / USER</text><text class="note-q" x="58" y="1006">Mỗi user tạo ít cơ hội hơn?</text><text class="note-m" x="58" y="1028">session duration, độ sâu nội dung</text><text class="tag tag-dz" x="1308" y="982">7 · EVENT / USER</text><text class="note-q" x="1308" y="1006">Đo event/user thật</text><text class="note-m" x="1308" y="1028">Firebase / GA4, từng màn hình</text><polygon class="fill-dx" points="26,1005 38,1005 32,1016"/><polygon class="fill-dz" points="1562,1015 1574,1015 1568,1004"/><rect class="well" x="326" y="664" width="470" height="412" rx="16"/><text class="note-m" x="458" y="696">Phễu: mỗi tầng lọc tiếp số user còn lại</text><line class="edge" x1="720" y1="168" x2="720" y2="212"/><line class="edge" x1="416" y1="212" x2="1024" y2="212"/><line class="edge" x1="416" y1="212" x2="416" y2="262"/><line class="edge" x1="416" y1="318" x2="416" y2="340"/><line class="edge" x1="568" y1="212" x2="568" y2="262"/><line class="edge" x1="568" y1="318" x2="568" y2="340"/><line class="edge" x1="720" y1="212" x2="720" y2="262"/><line class="edge" x1="720" y1="318" x2="720" y2="340"/><line class="edge" x1="872" y1="212" x2="872" y2="262"/><line class="edge" x1="872" y1="318" x2="872" y2="340"/><line class="edge" x1="1024" y1="212" x2="1024" y2="262"/><line class="edge" x1="1024" y1="318" x2="1024" y2="340"/><line class="edge" x1="416" y1="340" x2="1024" y2="340"/><line class="edge" x1="720" y1="340" x2="720" y2="382"/><line class="edge" x1="687" y1="382" x2="1176" y2="382"/><line class="edge" x1="687" y1="382" x2="687" y2="412"/><line class="edge" x1="1176" y1="382" x2="1176" y2="412"/><text class="note-i" x="734" y="368">áp dụng cho từng format</text><line class="edge" x1="687" y1="468" x2="687" y2="500"/><line class="edge" x1="434" y1="500" x2="940" y2="500"/><line class="edge" x1="434" y1="500" x2="434" y2="562"/><line class="edge" x1="940" y1="500" x2="940" y2="562"/><line class="edge" x1="434" y1="618" x2="434" y2="742"/><line class="edge" x1="434" y1="798" x2="434" y2="862"/><line class="edge" x1="434" y1="918" x2="434" y2="982"/><rect class="mask-w" x="420" y="817" width="28" height="26"/><path class="xmark" d="M428 824 L440 836 M440 824 L428 836"/><rect class="mask-w" x="420" y="937" width="28" height="26"/><path class="xmark" d="M428 944 L440 956 M440 944 L428 956"/><line class="edge" x1="862" y1="618" x2="862" y2="880"/><line class="edge" x1="862" y1="700" x2="884" y2="700"/><line class="edge" x1="862" y1="790" x2="884" y2="790"/><line class="edge" x1="862" y1="880" x2="884" y2="880"/><line class="edge" x1="1098" y1="468" x2="1098" y2="770"/><line class="edge" x1="1098" y1="590" x2="1114" y2="590"/><line class="edge" x1="1098" y1="680" x2="1114" y2="680"/><line class="edge" x1="1098" y1="770" x2="1114" y2="770"/><line class="edge" x1="524" y1="770" x2="576" y2="770"/><line class="edge" x1="524" y1="890" x2="576" y2="890"/><line class="edge" x1="524" y1="1010" x2="576" y2="1010"/><rect class="n-root" x="580" y="112" width="280" height="56" rx="12"/><text class="t-root" x="720.0" y="137.0" text-anchor="middle">Doanh thu AdMob</text><text class="t-root-sub" x="720.0" y="155.0" text-anchor="middle">tổng doanh thu các format</text><rect class="lever" x="348" y="262" width="136" height="56" rx="10"/><text class="t-name" x="416.0" y="287.0" text-anchor="middle">Rewarded</text><text class="t-sub" x="416.0" y="305.0" text-anchor="middle">value exchange</text><rect class="lever" x="500" y="262" width="136" height="56" rx="10"/><text class="t-name" x="568.0" y="287.0" text-anchor="middle">Interstitial</text><text class="t-sub" x="568.0" y="305.0" text-anchor="middle">natural break</text><rect class="lever" x="652" y="262" width="136" height="56" rx="10"/><text class="t-name" x="720.0" y="287.0" text-anchor="middle">App Open</text><text class="t-sub" x="720.0" y="305.0" text-anchor="middle">launch · resume</text><rect class="lever" x="804" y="262" width="136" height="56" rx="10"/><text class="t-name" x="872.0" y="287.0" text-anchor="middle">Native</text><text class="t-sub" x="872.0" y="305.0" text-anchor="middle">duyệt thụ động</text><rect class="lever" x="956" y="262" width="136" height="56" rx="10"/><text class="t-name" x="1024.0" y="287.0" text-anchor="middle">Banner</text><text class="t-sub" x="1024.0" y="305.0" text-anchor="middle">duyệt thụ động</text><rect class="nogo" x="1108" y="262" width="136" height="56" rx="10"/><text class="t-name" x="1176.0" y="287.0" text-anchor="middle">Vùng cấm</text><text class="t-sub" x="1176.0" y="305.0" text-anchor="middle">đang tập trung</text><rect class="n-key" x="577" y="412" width="220" height="56" rx="10"/><text class="t-name" x="687.0" y="437.0" text-anchor="middle">Impressions</text><text class="t-sub" x="687.0" y="455.0" text-anchor="middle">lượng</text><path class="xmark" d="M935 434 L947 446 M947 434 L935 446"/><rect class="n-key" x="1086" y="412" width="180" height="56" rx="10"/><text class="t-name" x="1176.0" y="437.0" text-anchor="middle">eCPM</text><text class="t-sub" x="1176.0" y="455.0" text-anchor="middle">giá / 1.000 impr</text><rect class="n-key" x="344" y="562" width="180" height="56" rx="10"/><text class="t-name" x="434.0" y="587.0" text-anchor="middle">Event count</text><text class="t-sub" x="434.0" y="605.0" text-anchor="middle">cơ hội hiển thị</text><path class="xmark" d="M681 584 L693 596 M693 584 L681 596"/><rect class="n-key" x="850" y="562" width="180" height="56" rx="10"/><text class="t-name" x="940.0" y="587.0" text-anchor="middle">Impr / Event</text><text class="t-sub" x="940.0" y="605.0" text-anchor="middle">tỷ lệ cơ hội → ad</text><rect class="n" x="344" y="742" width="180" height="56" rx="10"/><text class="t-name" x="434.0" y="767.0" text-anchor="middle">DAU</text><text class="t-sub" x="434.0" y="785.0" text-anchor="middle">user mỗi ngày</text><rect class="n" x="576" y="742" width="200" height="56" rx="10"/><text class="t-name-s" x="676.0" y="767.0" text-anchor="middle">User mới + Retention</text><text class="t-sub" x="676.0" y="785.0" text-anchor="middle">R1 · R7 · R30</text><rect class="n" x="344" y="862" width="180" height="56" rx="10"/><text class="t-name" x="434.0" y="887.0" text-anchor="middle">Reach</text><text class="t-sub" x="434.0" y="905.0" text-anchor="middle">% DAU tới màn hình đặt ad</text><rect class="lever" x="576" y="862" width="200" height="56" rx="10"/><text class="t-name-s" x="676.0" y="887.0" text-anchor="middle">Vị trí đặt ad</text><text class="t-sub" x="676.0" y="905.0" text-anchor="middle">trong hành trình</text><rect class="n" x="344" y="982" width="180" height="56" rx="10"/><text class="t-name" x="434.0" y="1007.0" text-anchor="middle">Event / User</text><text class="t-sub" x="434.0" y="1025.0" text-anchor="middle">cơ hội mỗi user tới được</text><rect class="n" x="576" y="982" width="200" height="56" rx="10"/><text class="t-name-s" x="676.0" y="1007.0" text-anchor="middle">Avg Session Duration</text><text class="t-sub" x="676.0" y="1025.0" text-anchor="middle">độ sâu nội dung</text><rect class="lever" x="884" y="674" width="146" height="52" rx="10"/><text class="t-name-s" x="957.0" y="697.0" text-anchor="middle">Frequency cap</text><text class="t-sub" x="957.0" y="715.0" text-anchor="middle">luật hiển thị</text><rect class="n" x="884" y="764" width="146" height="52" rx="10"/><text class="t-name-s" x="957.0" y="787.0" text-anchor="middle">Match rate</text><text class="t-sub" x="957.0" y="805.0" text-anchor="middle">nhu cầu · floor</text><rect class="n" x="884" y="854" width="146" height="52" rx="10"/><text class="t-name-s" x="957.0" y="877.0" text-anchor="middle">Show rate</text><text class="t-sub" x="957.0" y="895.0" text-anchor="middle">preload · latency</text><path class="xmark" d="M951 739 L963 751 M963 739 L951 751"/><path class="xmark" d="M951 829 L963 841 M963 829 L951 841"/><rect class="n" x="1114" y="564" width="152" height="52" rx="10"/><text class="t-name-s" x="1190.0" y="587.0" text-anchor="middle">Geo mix</text><text class="t-sub" x="1190.0" y="605.0" text-anchor="middle">tỷ trọng theo nước</text><rect class="lever" x="1114" y="654" width="152" height="52" rx="10"/><text class="t-name-s" x="1190.0" y="677.0" text-anchor="middle">Ad source · floor</text><text class="t-sub" x="1190.0" y="695.0" text-anchor="middle">bidding · waterfall</text><rect class="n" x="1114" y="744" width="152" height="52" rx="10"/><text class="t-name-s" x="1190.0" y="767.0" text-anchor="middle">Mùa vụ · creative</text><text class="t-sub" x="1190.0" y="785.0" text-anchor="middle">chất lượng ad</text></svg></div>
+      <figcaption>Cả hai chiều đi qua cùng các nút. Cột trái ghi câu hỏi cần trả lời ở mỗi tầng khi doanh thu đổi. Cột phải ghi quyết định cần đưa ra ở tầng đó khi thiết kế vị trí. Event count tách thành một phễu ba tầng: từ tổng user (DAU), còn lại bao nhiêu % tới màn hình có điểm đặt ad (Reach), rồi mỗi người tạo ra bao nhiêu cơ hội hiển thị (Event/User).</figcaption>
+    </figure>
+  </section>
+
+  <section class="how" aria-label="Cách đọc">
+    <div class="col dx">
+      <h2>Chẩn đoán, từ trên xuống</h2>
+      <ol>
+        <li>Tính Δ% của từng nhân tố giữa hai kỳ, bắt đầu từ tầng Giá × Lượng.</li>
+        <li>Doanh thu là tích các nhân tố, nên Δ% doanh thu xấp xỉ tổng Δ% của chúng. Nhân tố lệch nhiều nhất là nguyên nhân chính.</li>
+        <li>Đi xuống một tầng ở nhánh đó và lặp lại, cho đến khi gặp một ô viền cam hoặc một yếu tố bên ngoài như mùa vụ và geo.</li>
+        <li>Khi retention hoặc hành vi lõi cũng giảm, so với nhóm đối chứng trước khi kết luận quảng cáo là nguyên nhân.</li>
+      </ol>
+    </div>
+    <div class="col dz">
+      <h2>Thiết kế, từ dưới lên</h2>
+      <ol>
+        <li>Đo event/user và reach thật của từng màn hình, theo từng phân khúc DAU.</li>
+        <li>Gắn mỗi màn hình với một loại khoảnh khắc (nhãn dưới ô format). Loại vùng cấm trước, rồi chọn format cho các điểm còn lại.</li>
+        <li>Đặt luật hiển thị và dự báo yield bằng lượng × giá.</li>
+        <li>Chạy A/B với nhóm đối chứng. Đọc ARPDAU ads cùng guardrail (hành vi lõi, R1/R7, mua Pro) rồi chấm Net value.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" aria-label="Guardrail">
+    <h2 class="big">Guardrail: quảng cáo kéo ngược vào cây</h2>
+    <p class="sec-intro">Một thay đổi về quảng cáo kéo nhiều nhân tố của cây cùng lúc, theo hai hướng ngược nhau. Vì vậy mọi thay đổi phải được đọc cùng guardrail, không đọc riêng ARPDAU ads.</p>
+
+    <figure>
+      <div class="scroll"><svg class="dia" viewBox="0 0 1240 372" role="img" aria-label="Tăng quảng cáo đi theo hai đường: đường nhanh làm Impr/Event và doanh thu ad tăng ngay trong phiên; đường chậm làm friction tăng, Event/User giảm, rồi R1 R7 giảm và churn tăng sau vài ngày. Cả hai gặp nhau ở Net value."><text class="lane-pos" x="300" y="26">NHANH · cộng ngay trong phiên</text><text class="lane-neg" x="300" y="226">CHẬM · trừ dần về sau</text><path class="e-pos" d="M240 163 H270 V72 H300"/><polygon class="fill-pos" points="290,66 290,78 300,72"/><path class="e-neg" d="M240 191 H270 V268 H300"/><polygon class="fill-neg" points="290,262 290,274 300,268"/><path class="e-pos" d="M510 72 H560"/><polygon class="fill-pos" points="550,66 550,78 560,72"/><path class="e-pos" d="M770 72 H1150 V145"/><polygon class="fill-pos" points="1144,135 1156,135 1150,145"/><path class="e-neg" d="M510 268 H560"/><polygon class="fill-neg" points="550,262 550,274 560,268"/><path class="e-neg" d="M770 268 H820"/><polygon class="fill-neg" points="810,262 810,274 820,268"/><path class="e-neg" d="M1030 268 H1150 V209"/><polygon class="fill-neg" points="1144,219 1156,219 1150,209"/><text class="lane-pos" x="960" y="62" text-anchor="middle">cộng vào Net value</text><text class="lane-neg" x="1150" y="296" text-anchor="middle">trừ khỏi Net value</text><rect class="lever" x="20" y="145" width="220" height="64" rx="10"/><text class="t-name" x="130.0" y="174.0" text-anchor="middle">Tăng quảng cáo</text><text class="t-sub" x="130.0" y="192.0" text-anchor="middle">tần suất ↑ hoặc thêm vị trí</text><rect class="n-pos" x="300" y="40" width="210" height="64" rx="10"/><text class="t-name" x="405.0" y="69.0" text-anchor="middle">Impr/Event ↑</text><text class="t-sub" x="405.0" y="87.0" text-anchor="middle">tầng 4 · hiển thị nhiều hơn</text><rect class="n-pos" x="560" y="40" width="210" height="64" rx="10"/><text class="t-name" x="665.0" y="69.0" text-anchor="middle">Doanh thu ad ↑</text><text class="t-sub" x="665.0" y="87.0" text-anchor="middle">thấy ngay trong phiên</text><rect class="n-neg" x="300" y="236" width="210" height="64" rx="10"/><text class="t-name" x="405.0" y="265.0" text-anchor="middle">Friction ↑</text><text class="t-sub" x="405.0" y="283.0" text-anchor="middle">gián đoạn · bấm nhầm</text><rect class="n-neg" x="560" y="236" width="210" height="64" rx="10"/><text class="t-name" x="665.0" y="265.0" text-anchor="middle">Event/User ↓</text><text class="t-sub" x="665.0" y="283.0" text-anchor="middle">tầng 7 · dùng app ít đi</text><rect class="n-neg" x="820" y="236" width="210" height="64" rx="10"/><text class="t-name" x="925.0" y="265.0" text-anchor="middle">R1 · R7 ↓ · churn ↑</text><text class="t-sub" x="925.0" y="283.0" text-anchor="middle">tầng 5 · DAU giảm</text><rect class="n-key" x="1070" y="145" width="160" height="64" rx="10"/><text class="t-name" x="1150.0" y="174.0" text-anchor="middle">Net value</text><text class="t-sub" x="1150.0" y="192.0" text-anchor="middle">ngắn hạn trừ dài hạn</text><line class="axis" x1="300" y1="332" x2="1030" y2="332"/><line class="guide" x1="405" y1="300" x2="405" y2="332"/><line class="axis" x1="405" y1="326" x2="405" y2="338"/><text class="axis-t" x="405" y="358" text-anchor="middle">trong phiên</text><line class="guide" x1="665" y1="300" x2="665" y2="332"/><line class="axis" x1="665" y1="326" x2="665" y2="338"/><text class="axis-t" x="665" y="358" text-anchor="middle">vài ngày đầu</text><line class="guide" x1="925" y1="300" x2="925" y2="332"/><line class="axis" x1="925" y1="326" x2="925" y2="338"/><text class="axis-t" x="925" y="358" text-anchor="middle">D7 trở đi</text></svg></div>
+      <figcaption>Impr/Event (tầng 4) tăng ngay trong phiên và cộng vào doanh thu. Event/User (tầng 7) và DAU (tầng 5) giảm chậm hơn, qua friction, và trừ khỏi doanh thu về sau. Các nhân tố của cây không độc lập với nhau, nên chỉ nhìn ARPDAU ads sẽ thấy phần cộng mà bỏ sót phần trừ.</figcaption>
+    </figure>
+
+    <div class="block">
+      <h3 class="sub-h">Bốn nhóm chỉ số cần đọc cùng nhau</h3>
+      <div class="mgrid">
+        <div class="mg">
+          <h3>Chỉ số chính</h3>
+          <span class="when">cho biết ad có sinh tiền không</span>
+          <ul><li>ARPDAU ads</li><li>Impressions/DAU</li><li>eCPM</li></ul>
+        </div>
+        <div class="mg">
+          <h3>Hành vi lõi</h3>
+          <span class="when">thấy sau vài ngày</span>
+          <ul><li>Event/User của tính năng lõi, như số tra cứu mỗi phiên hay số bài thi mỗi tuần</li><li>Tỷ lệ né nội dung, như chuyển tab ít đi</li><li>Thời gian mỗi phiên, thoát app ngay sau ad</li></ul>
+        </div>
+        <div class="mg">
+          <h3>Giữ chân</h3>
+          <span class="when">thấy sau D7 trở đi</span>
+          <ul><li>R1, R7, R30</li><li>Churn 7 ngày</li><li>Số phiên mỗi user mỗi tuần</li></ul>
+        </div>
+        <div class="mg">
+          <h3>Kinh doanh và uy tín</h3>
+          <span class="when">đọc theo tuần</span>
+          <ul><li>Mua Pro</li><li>Rating và review nhắc tới quảng cáo</li><li>CTR ad bất thường, dấu hiệu bấm nhầm và rủi ro chính sách</li></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3 class="sub-h">Đọc tổ hợp chỉ số</h3>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <thead><tr><th>Tổ hợp thấy trong A/B</th><th>Nghĩa là</th><th>Làm gì</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="ms"><span class="m g">ARPDAU ads ↑</span><span class="m n">Hành vi →</span><span class="m n">Retention →</span></div></td>
+              <td>Ad kiếm thêm tiền mà không đổi cách user dùng app.</td>
+              <td>Giữ. Mở rộng từng bước, mỗi lần một thay đổi, và đo lại.</td>
+            </tr>
+            <tr>
+              <td><div class="ms"><span class="m g">ARPDAU ads ↑</span><span class="m b">Hành vi ↓</span><span class="m n">Retention chưa đủ ngày</span></div></td>
+              <td>Cảnh báo sớm. User dùng app ít đi trong phiên nhưng chưa bỏ. Retention thường giảm theo sau, sau vài ngày đến vài tuần.</td>
+              <td>Giảm cap ngay. Chờ đủ D7 trước khi kết luận.</td>
+            </tr>
+            <tr>
+              <td><div class="ms"><span class="m g">ARPDAU ads ↑</span><span class="m b">Hành vi ↓</span><span class="m b">R7 ↓</span><span class="m b">Churn ↑</span></div></td>
+              <td>Ad ăn vào phần lõi của sản phẩm. Doanh thu tăng ngắn hạn nhưng mất user, về sau cả ad lẫn Pro đều giảm.</td>
+              <td>Tính Net value. Thường phải rollback hoặc đổi sang format ít friction hơn.</td>
+            </tr>
+            <tr>
+              <td><div class="ms"><span class="m n">ARPDAU ads →</span><span class="m b">Hành vi ↓</span><span class="m b">R7 ↓</span></div></td>
+              <td>Mất user mà không thu thêm tiền. Thường do ad tải chậm, show rate thấp hoặc creative xấu.</td>
+              <td>Gỡ. Sửa tầng 4 (preload, floor) trước khi thử lại.</td>
+            </tr>
+            <tr>
+              <td><div class="ms"><span class="m g">ARPDAU ads ↑</span><span class="m n">Retention →</span><span class="m b">Mua Pro ↓</span></div></td>
+              <td>Ad đang ăn vào doanh thu Pro. User chịu quảng cáo thay vì nâng cấp.</td>
+              <td>So Net value gồm cả Pro. Thêm lời mời nâng cấp ngay tại điểm đặt ad.</td>
+            </tr>
+            <tr>
+              <td><div class="ms"><span class="m b">ARPDAU ads ↓</span><span class="m n">Hành vi →</span><span class="m n">Retention →</span></div></td>
+              <td>Vấn đề nằm ở phía cung, không phải trải nghiệm.</td>
+              <td>Quay lại cây chẩn đoán: tầng 3 (giá hay lượng), tầng 4 (match rate, show rate), eCPM theo geo.</td>
+            </tr>
+            <tr>
+              <td><div class="ms"><span class="m b">R7 ↓ ở cả nhóm có ad lẫn nhóm đối chứng</span></div></td>
+              <td>Nguyên nhân không phải quảng cáo. Thường là mùa thi, đổi nguồn UA hoặc bản cập nhật.</td>
+              <td>Tách theo cohort và nguồn UA. Không gỡ ad chỉ vì số chung giảm.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3 class="sub-h">Ba quy tắc khi chạy thử</h3>
+      <ol class="rules">
+        <li>Luôn có nhóm đối chứng (holdout) không thấy thay đổi, chạy cùng thời kỳ. So với kỳ trước rất dễ nhầm, vì mùa thi, đổi nguồn UA hay bản cập nhật cũng làm retention đổi.</li>
+        <li>Đặt ngưỡng dừng trước khi chạy, ví dụ "R7 của nhóm có ad thấp hơn nhóm đối chứng quá mức đã thống nhất thì gỡ". Con số do team chọn, trang này không đặt sẵn.</li>
+        <li>Chờ đủ chu kỳ. R1 chỉ cần 1 ngày, nhưng R7 cần ít nhất 7 ngày kể từ lúc user vào thử nghiệm. Tách user mới khỏi user cũ, vì user mới thường nhạy với quảng cáo hơn.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" aria-label="Ví dụ thiết kế">
+    <h2 class="big">Ví dụ thiết kế trên Mazii</h2>
+    <p class="sec-intro">Mỗi ví dụ có hai nửa. Nửa trái là thiết kế, đi lên từ tầng 7. Nửa phải là guardrail: các tổ hợp chỉ số bạn sẽ gặp khi chạy A/B và cách quyết định. Phần dự báo dùng số giả định để minh họa cách tính, không phải số thật của Mazii. Các tổ hợp chỉ số chỉ nêu hướng tăng giảm, không kèm số. Số trong ô nhỏ là số tầng trên sơ đồ, ô viền cam là đòn bẩy được chọn.</p>
+
+    <div class="ex-grid">
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-id">A</span>
+          <h3>Chuyển tab trong kết quả tra cứu</h3>
+          <span class="verdict v-warn">Làm có điều kiện</span>
+        </div>
+        <p class="ex-idea">Tra cứu là tính năng có reach cao nhất. Màn kết quả có các tab Kanji, Ngữ pháp, Ví dụ câu… Ý tưởng là đặt Interstitial khi user chuyển sang các tab đó.</p>
+        <ol class="path" aria-label="Đường đi qua các tầng">
+          <li><b>7</b>chuyển tab</li><li><b>6</b>màn kết quả tra cứu</li><li class="lv"><b>2</b>Interstitial</li><li class="lv"><b>4</b>cap 1 / 3 lần</li><li><b>3</b>≈ $360/ngày</li><li><b>1</b>A/B + guardrail</li>
+        </ol>
+        <div class="ex-cols">
+          <div class="pane">
+            <h4 class="pane-h">Thiết kế</h4>
+            <dl class="steps">
+              <dt>Đo<br>tầng 7 · 6 · 5</dt>
+              <dd>Event là lượt chuyển sang tab khác. Reach là % DAU xem màn kết quả tra cứu. Tách theo user mới/cũ, geo, Pro/free.</dd>
+              <dt>Format<br>tầng 2</dt>
+              <dd>Điểm chuyển nội dung nhưng user vẫn đang tra cứu. Google khuyên tránh Interstitial lúc user đang tập trung vì dễ bấm nhầm, nên đây là ứng viên có điều kiện.</dd>
+              <dt>Luật<br>tầng 4</dt>
+              <dd>Trần của Google: không quá 1 Interstitial sau mỗi 2 hành động, tính cả nút Back. Nên chặt hơn: bỏ lần chuyển tab đầu, hiện sau mỗi 3 lần chuyển, cách nhau khoảng 2 phút. Không hiện ở phiên đầu của user mới hoặc với Pro. Preload khi màn kết quả mở.</dd>
+              <dt>Dự báo<br>tầng 3</dt>
+              <dd>
+                <div class="calc">100.000 DAU × 80% Reach × 5 event/user × 0,30 Impr/Event × $3 eCPM ÷ 1000<br><span class="res">≈ $360 mỗi ngày</span><span class="why">Impr/Event 0,30 ≈ cap 1 ad mỗi 3 lần chuyển tab (0,33) × show rate 90%. Số giả định.</span></div>
+              </dd>
+            </dl>
+          </div>
+          <div class="pane gd">
+            <h4 class="pane-h">Guardrail</h4>
+            <dl class="steps">
+              <dt>Chỉ số chính</dt>
+              <dd>ARPDAU ads và Impressions/DAU của Interstitial ở các tab.</dd>
+              <dt>Guardrail</dt>
+              <dd>
+                <ul>
+                  <li><b>Trong phiên:</b> số tra cứu mỗi phiên, tỷ lệ chuyển tab mỗi lượt tra, thoát app ngay sau ad.</li>
+                  <li><b>Giữ chân:</b> R1, R7, churn 7 ngày. Tách user mới.</li>
+                  <li><b>Kinh doanh:</b> mua Pro, CTR ad bất thường, review nhắc quảng cáo.</li>
+                </ul>
+              </dd>
+              <dt>Đọc tổ hợp</dt>
+              <dd>
+                <ul class="scn">
+                  <li>
+                    <div class="ms"><span class="m g">ARPDAU ads ↑</span><span class="m n">Tra cứu/phiên →</span><span class="m n">Chuyển tab →</span><span class="m n">R7 →</span></div>
+                    <p class="do">Ad kiếm thêm tiền mà không đổi cách dùng. Giữ, rồi tăng dần cap hoặc thêm tab, mỗi lần một thay đổi.</p>
+                  </li>
+                  <li>
+                    <div class="ms"><span class="m g">ARPDAU ads ↑</span><span class="m b">Chuyển tab ↓</span><span class="m b">Tra cứu/phiên ↓</span><span class="m n">R7 chưa đủ ngày</span></div>
+                    <p class="do">User né các tab Kanji, Ngữ pháp, Ví dụ câu để khỏi gặp ad, tức giá trị sản phẩm đang giảm. Retention thường giảm theo sau. Giảm cap ngay và chờ đủ D7 trước khi kết luận.</p>
+                  </li>
+                  <li>
+                    <div class="ms"><span class="m g">ARPDAU ads ↑</span><span class="m b">R7 ↓</span><span class="m b">Churn ↑</span></div>
+                    <p class="do">Ad ăn vào phần lõi. Doanh thu tăng ngắn hạn nhưng mất user, về sau cả ad lẫn Pro cùng giảm. Rollback, hoặc đổi sang Native trong màn kết quả.</p>
+                  </li>
+                  <li>
+                    <div class="ms"><span class="m b">R7 ↓ ở cả hai nhóm</span><span class="m n">Hành vi lõi → như đối chứng</span></div>
+                    <p class="do">Không phải do ad. Xem mùa thi, nguồn UA, bản cập nhật. Không gỡ ad chỉ vì số chung giảm.</p>
+                  </li>
+                </ul>
+              </dd>
+              <dt>Dừng khi</dt>
+              <dd>R7 hoặc số tra cứu mỗi phiên của nhóm có ad thấp hơn nhóm đối chứng quá ngưỡng đã thống nhất. Lúc đó giảm cap hoặc chuyển sang Native trong màn kết quả.</dd>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-id">B</span>
+          <h3>Kết quả bài thi JLPT</h3>
+          <span class="verdict v-bad">Sửa lại thiết kế</span>
+        </div>
+        <p class="ex-idea">Làm xong bài thi JLPT, user phải xem Rewarded mới thấy kết quả và chữa bài.</p>
+        <ol class="path" aria-label="Đường đi qua các tầng">
+          <li><b>7</b>hoàn thành bài thi</li><li><b>6</b>màn kết quả</li><li class="lv"><b>2</b>Rewarded</li><li class="lv"><b>4</b>1 lần mở trọn bài</li><li><b>3</b>≈ $75/ngày</li><li><b>1</b>A/B + guardrail + mua Pro</li>
+        </ol>
+        <div class="ex-cols">
+          <div class="pane">
+            <h4 class="pane-h">Thiết kế</h4>
+            <dl class="steps">
+              <dt>Đo<br>tầng 7 · 6 · 5</dt>
+              <dd>Event là hoàn thành bài thi. Reach thấp hơn tra cứu nhưng động lực xem kết quả rất cao. Tách theo Pro/free và người làm bài lần đầu.</dd>
+              <dt>Format<br>tầng 2</dt>
+              <dd>Đây là value exchange nên hợp với Rewarded. Chỗ cần sửa là việc ép xem. Chính sách Rewarded của AdMob yêu cầu user chủ động đồng ý xem, và từ chối không được cản việc dùng app bình thường. Theo cách tôi đọc, không xem là không thấy điểm thì đang chặn chức năng cốt lõi. Cách an toàn hơn là cho xem điểm và đạt/trượt miễn phí, khóa phần chữa bài chi tiết sau nút "Xem quảng cáo để mở", kèm lối khác là nâng cấp Pro.</dd>
+              <dt>Luật<br>tầng 4</dt>
+              <dd>Một lần xem mở khóa trọn bài thi đó, không hỏi lại từng câu. Tối đa một Rewarded mỗi bài thi, không hiện với Pro. Preload khi user vào câu cuối. Ghi rõ trước khi xem là xem quảng cáo để mở phần nào.</dd>
+              <dt>Dự báo<br>tầng 3</dt>
+              <dd>
+                <div class="calc">100.000 DAU × 12% Reach × 1,2 bài/user × 0,52 Impr/Event × $10 eCPM ÷ 1000<br><span class="res">≈ $75 mỗi ngày</span><span class="why">Impr/Event 0,52 ≈ 55% user chọn xem × 95% show rate. Số giả định.</span></div>
+                <span class="calc-note">Reach thấp nên doanh thu ad nhỏ. Giá trị lớn hơn của điểm này là chuyển đổi mua Pro ngay lúc user muốn xem chữa bài.</span>
+              </dd>
+            </dl>
+          </div>
+          <div class="pane gd">
+            <h4 class="pane-h">Guardrail</h4>
+            <dl class="steps">
+              <dt>Chỉ số chính</dt>
+              <dd>Tỷ lệ chọn xem, Rewarded impressions/DAU, mua Pro tại màn kết quả.</dd>
+              <dt>Guardrail</dt>
+              <dd>
+                <ul>
+                  <li><b>Trong phiên:</b> tỷ lệ thoát ở màn kết quả, tỷ lệ mở chữa bài, số bài thi bắt đầu mỗi user.</li>
+                  <li><b>Giữ chân:</b> R7 và số bài thi mỗi user mỗi tuần.</li>
+                  <li><b>Kinh doanh:</b> mua Pro, rating, review nhắc việc ép xem quảng cáo.</li>
+                </ul>
+              </dd>
+              <dt>Đọc tổ hợp</dt>
+              <dd>
+                <ul class="scn">
+                  <li>
+                    <div class="ms"><span class="m g">Chọn xem ↑</span><span class="m n">Thoát màn kết quả →</span><span class="m n">Mua Pro →</span><span class="m n">R7 →</span></div>
+                    <p class="do">Khóa mềm chạy tốt. Giữ.</p>
+                  </li>
+                  <li>
+                    <div class="ms"><span class="m b">Chọn xem ↓</span><span class="m b">Thoát màn kết quả ↑</span></div>
+                    <p class="do">Khóa quá nặng hoặc quá sớm. Thu hẹp phần bị khóa, ví dụ chỉ khóa giải thích từng câu.</p>
+                  </li>
+                  <li>
+                    <div class="ms"><span class="m g">Chọn xem ↑</span><span class="m b">Mua Pro ↓</span></div>
+                    <p class="do">Rewarded đang ăn vào mua Pro. Tính Net value gồm cả Pro, thêm lời mời nâng cấp cạnh nút xem ad.</p>
+                  </li>
+                  <li>
+                    <div class="ms"><span class="m b">Bài thi bắt đầu/user ↓</span><span class="m b">R7 ↓</span></div>
+                    <p class="do">User ngại làm bài vì biết kết quả bị khóa, tức ad đang bóp Reach của tầng làm bài. Làm nhẹ khóa hoặc gỡ.</p>
+                  </li>
+                </ul>
+              </dd>
+              <dt>Dừng khi</dt>
+              <dd>Tỷ lệ thoát ở màn kết quả hoặc số bài thi mỗi user của nhóm có khóa thấp hơn nhóm đối chứng quá ngưỡng đã thống nhất.</dd>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-id">C</span>
+          <h3>Danh sách từ đã lưu và lịch sử tra</h3>
+          <span class="verdict v-ok">Nên làm</span>
+        </div>
+        <p class="ex-idea">User chỉ lướt xem danh sách, không đang làm tác vụ nào. Ad Native xen giữa các mục.</p>
+        <ol class="path" aria-label="Đường đi qua các tầng">
+          <li><b>7</b>cuộn tới vị trí ad</li><li><b>6</b>màn danh sách</li><li class="lv"><b>2</b>Native</li><li class="lv"><b>4</b>1 ad / 8 mục</li><li><b>3</b>≈ $97/ngày</li><li><b>1</b>A/B + guardrail</li>
+        </ol>
+        <div class="ex-cols">
+          <div class="pane">
+            <h4 class="pane-h">Thiết kế</h4>
+            <dl class="steps">
+              <dt>Đo<br>tầng 7 · 6 · 5</dt>
+              <dd>Event là lần cuộn tới một vị trí có ad. Đo % DAU mở danh sách và độ sâu cuộn trung bình.</dd>
+              <dt>Format<br>tầng 2</dt>
+              <dd>Đây là khoảnh khắc duyệt thụ động. Native xen vào ít gây gián đoạn nhất và là điểm ít rủi ro nhất trong bốn ví dụ.</dd>
+              <dt>Luật<br>tầng 4</dt>
+              <dd>Một ad sau mỗi 8 mục, không đặt ở 3 mục đầu. Giao diện giống mục danh sách nhưng có nhãn "Quảng cáo" rõ ràng. Tránh đặt ad sát các nút thao tác như xóa hay phát âm.</dd>
+              <dt>Dự báo<br>tầng 3</dt>
+              <dd>
+                <div class="calc">100.000 DAU × 30% Reach × 3 event/user × 0,90 Impr/Event × $1,2 eCPM ÷ 1000<br><span class="res">≈ $97 mỗi ngày</span><span class="why">eCPM giả định thấp hơn các format toàn màn hình. Số giả định.</span></div>
+              </dd>
+            </dl>
+          </div>
+          <div class="pane gd">
+            <h4 class="pane-h">Guardrail</h4>
+            <dl class="steps">
+              <dt>Chỉ số chính</dt>
+              <dd>ARPDAU ads và Impressions/DAU của Native.</dd>
+              <dt>Guardrail</dt>
+              <dd>
+                <ul>
+                  <li><b>Trong phiên:</b> thời gian ở màn danh sách, độ sâu cuộn, thao tác thật như xóa và phát âm.</li>
+                  <li><b>Giữ chân:</b> R7.</li>
+                  <li><b>Kinh doanh:</b> CTR ad bất thường.</li>
+                </ul>
+              </dd>
+              <dt>Đọc tổ hợp</dt>
+              <dd>
+                <ul class="scn">
+                  <li>
+                    <div class="ms"><span class="m g">ARPDAU ads ↑</span><span class="m n">Thời gian ở màn danh sách →</span><span class="m n">R7 →</span></div>
+                    <p class="do">Giữ. Có thể thêm vị trí ở các danh sách khác.</p>
+                  </li>
+                  <li>
+                    <div class="ms"><span class="m w">CTR ad ↑ bất thường</span><span class="m b">Thao tác thật ↓</span></div>
+                    <p class="do">Dấu hiệu bấm nhầm vì ad sát nút. Dời ad ra xa nút và thêm khoảng đệm. Đây cũng là rủi ro chính sách.</p>
+                  </li>
+                  <li>
+                    <div class="ms"><span class="m b">Thời gian ở màn danh sách ↓</span><span class="m b">Độ sâu cuộn ↓</span></div>
+                    <p class="do">Ad làm danh sách khó đọc. Tăng khoảng cách giữa các ad hoặc bỏ bớt.</p>
+                  </li>
+                </ul>
+              </dd>
+              <dt>Dừng khi</dt>
+              <dd>CTR ad tăng bất thường cùng lúc thao tác thật giảm, hoặc R7 thấp hơn nhóm đối chứng quá ngưỡng đã thống nhất.</dd>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <article class="ex">
+        <div class="ex-head">
+          <span class="ex-id">D</span>
+          <h3>Đang làm bài thi</h3>
+          <span class="verdict v-none">Vùng cấm</span>
+        </div>
+        <p class="ex-idea">Màn làm bài thi JLPT có reach và event rất cao nên rất dễ bị hấp dẫn đặt ad.</p>
+        <ol class="path" aria-label="Đường đi qua các tầng">
+          <li><b>7</b>mỗi câu hỏi</li><li><b>6</b>màn làm bài</li><li class="stop"><b>2</b>vùng cấm</li><li class="stop">dừng, không tính yield</li>
+        </ol>
+        <div class="ex-cols">
+          <div class="pane">
+            <h4 class="pane-h">Thiết kế</h4>
+            <dl class="steps">
+              <dt>Đo<br>tầng 7 · 6</dt>
+              <dd>Mỗi câu hỏi là một event, nên đây là màn có nhiều event nhất trong một lượt thi. Nếu chỉ nhìn volume, bảng chấm điểm sẽ xếp nó rất cao.</dd>
+              <dt>Format<br>tầng 2</dt>
+              <dd>Loại ngay ở bước phân loại khoảnh khắc: user đang tập trung, đồng hồ chạy, có phần nghe. Banner hay Interstitial giữa các câu đều dễ bấm nhầm và làm sai lệch kết quả luyện thi của user. Không tính yield cho điểm này.</dd>
+              <dt>Chuyển sang</dt>
+              <dd>Đưa cơ hội sang điểm chuyển cảnh ngay sau khi nộp bài, như ví dụ B.</dd>
+            </dl>
+          </div>
+          <div class="pane gd">
+            <h4 class="pane-h">Guardrail</h4>
+            <dl class="steps">
+              <dt>Guardrail</dt>
+              <dd>Không đặt ad thì không cần guardrail. Chỉ cần ghi rõ vùng cấm trong tài liệu thiết kế để người khác không thêm ad vào sau.</dd>
+              <dt>Nếu ai thêm ad</dt>
+              <dd>
+                <ul class="scn">
+                  <li>
+                    <div class="ms"><span class="m b">Hoàn thành bài thi ↓</span><span class="m w">Review nhắc quảng cáo ↑</span></div>
+                    <p class="do">Gỡ ngay. User dễ bấm nhầm và bỏ bài, kết quả luyện thi cũng bị sai lệch.</p>
+                  </li>
+                </ul>
+              </dd>
+            </dl>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="block">
+      <h3 class="sub-h">So sánh bốn ví dụ</h3>
+      <div class="cmp-wrap">
+        <table class="cmp">
+          <thead>
+            <tr><th>Ví dụ</th><th>Format</th><th>Yield ads giả định mỗi ngày</th><th>Guardrail phải đọc cùng</th><th>Đánh giá</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>A · Chuyển tab kết quả tra cứu</td><td>Interstitial</td><td class="mid"><span class="yield"><i class="bar" style="--p:100"></i>≈ $360</span></td><td>Tra cứu/phiên, chuyển tab, R7</td><td><span class="verdict v-warn">Làm có điều kiện</span></td></tr>
+            <tr><td>B · Kết quả bài thi JLPT</td><td>Rewarded</td><td class="mid"><span class="yield"><i class="bar" style="--p:21"></i>≈ $75</span></td><td>Thoát ở màn kết quả, bài thi/user, mua Pro</td><td><span class="verdict v-bad">Sửa lại thiết kế</span></td></tr>
+            <tr><td>C · Danh sách từ đã lưu</td><td>Native</td><td class="mid"><span class="yield"><i class="bar" style="--p:27"></i>≈ $97</span></td><td>CTR bất thường, thời gian ở màn danh sách</td><td><span class="verdict v-ok">Nên làm</span></td></tr>
+            <tr><td>D · Đang làm bài thi</td><td>Không đặt</td><td class="mid"><span class="yield"><i class="bar" style="--p:0"></i>$0</span></td><td>Không áp dụng</td><td><span class="verdict v-none">Vùng cấm</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="takeaways">
+        <li>Yield cao nhất chưa chắc nên làm. A có yield cao nhất nhưng friction cao nhất và sát ranh giới chính sách, nên cần cap chặt, nhóm đối chứng và ngưỡng dừng.</li>
+        <li>B cho doanh thu ad nhỏ nhưng là điểm bán Pro tốt nhất. Khi đánh giá, tính cả Net value từ mua Pro.</li>
+        <li>D cho thấy vùng cấm loại điểm đặt ad trước khi tính yield.</li>
+        <li>Mỗi đề xuất đặt ad cần đi kèm guardrail và ngưỡng dừng. Không có hai thứ đó thì chưa thể kết luận đề xuất là tốt.</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="loopnote">Hai chiều khép thành một vòng. Số đo từ A/B và doanh thu kỳ mới là đầu vào của chẩn đoán, và nguyên nhân tìm được quay lại chỉnh vị trí và luật hiển thị.</p>
+
+  <p class="fine">Reach là % DAU tới được màn hình có điểm đặt ad. Event/User là số cơ hội hiển thị trên mỗi user tới được. Impr/Event gồm frequency cap, match rate (matched requests / requests) và show rate (impressions / matched requests). Định nghĩa chỉ số theo <a href="https://support.google.com/admob/table/9462111" target="_blank" rel="noopener">bảng thuật ngữ báo cáo của AdMob</a>. eCPM cần lấy từ lịch sử của chính app theo format và geo. Các ràng buộc trong ví dụ lấy từ <a href="https://support.google.com/admob/answer/7313578" target="_blank" rel="noopener">chính sách Rewarded</a> và <a href="https://support.google.com/admob/answer/6066980" target="_blank" rel="noopener">hướng dẫn Interstitial</a> của AdMob. Hãy đọc lại bản mới nhất trước khi triển khai. Các tổ hợp guardrail là cách đọc theo kinh nghiệm chung của ngành, cần kiểm chứng bằng dữ liệu của chính app.</p>
+</main>
+
+</body>
+</html>

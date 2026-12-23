@@ -1,0 +1,592 @@
+<title>Thị trường app tiếng Trung VN–TH</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: một cột đọc rộng 1080px, khối Chốt nổi đầu trang, bảng số + biểu đồ theo từng thị trường, tab VN/TH cho phần chi tiết */
+:root{
+  --bg:#F6F8F8; --surface:#FFFFFF; --ink:#13232A; --muted:#5B6B70; --line:#DCE3E4;
+  --accent:#0F766E; --accent-soft:#E2F1EF; --warn:#B45309; --warn-soft:#FBF0E2; --pos:#15803D; --neg:#B91C1C;
+  --c-hanzii:#0F766E; --c-heychina:#D97706; --c-migii:#7C3AED; --c-super:#2563EB; --c-hello:#DB2777; --c-chinesia:#64748B; --c-other:#A8B4B8; --c-duo:#65A30D;
+  --f-text:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1719; --surface:#152225; --ink:#E4ECEC; --muted:#93A4A8; --line:#26383C;
+  --accent:#2DD4BF; --accent-soft:#123A37; --warn:#F59E0B; --warn-soft:#3A2A10; --pos:#4ADE80; --neg:#F87171;
+  --c-hanzii:#2DD4BF; --c-heychina:#FBBF24; --c-migii:#A78BFA; --c-super:#60A5FA; --c-hello:#F472B6; --c-chinesia:#94A3B8; --c-other:#5B6B70; --c-duo:#A3E635; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1719; --surface:#152225; --ink:#E4ECEC; --muted:#93A4A8; --line:#26383C;
+  --accent:#2DD4BF; --accent-soft:#123A37; --warn:#F59E0B; --warn-soft:#3A2A10; --pos:#4ADE80; --neg:#F87171;
+  --c-hanzii:#2DD4BF; --c-heychina:#FBBF24; --c-migii:#A78BFA; --c-super:#60A5FA; --c-hello:#F472B6; --c-chinesia:#94A3B8; --c-other:#5B6B70; --c-duo:#A3E635; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-text);font-size:15px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 72px;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:clamp(26px,4vw,36px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;font-weight:700;display:flex;gap:12px;align-items:baseline}
+h2 .n{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:500}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 28px;font-size:13px;color:var(--muted);margin-top:16px}
+.meta b{color:var(--ink);font-weight:600}
+section{display:flex;flex-direction:column;gap:18px;min-width:0}
+.tldr{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:20px 24px}
+.tldr ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:8px}
+.tldr li b{font-weight:600}
+.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--muted);background:color-mix(in srgb,var(--line) 35%,var(--surface));white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td.r,th.r{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.c,th.c{text-align:center}
+tr.own td:first-child{font-weight:600}
+tr.own{background:var(--accent-soft)}
+tr.ref td{color:var(--muted);font-style:italic}
+.p{display:inline-block;font-family:var(--f-mono);font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px}
+.p1{background:var(--accent);color:var(--surface)}
+.p2{background:var(--accent-soft);color:var(--accent)}
+.p3{background:color-mix(in srgb,var(--line) 70%,transparent);color:var(--muted)}
+.up{color:var(--pos)} .dn{color:var(--neg)}
+.tag{font-size:11px;font-family:var(--f-mono);color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.card .sub{font-size:12.5px;color:var(--muted)}
+.chart{position:relative;height:260px}
+.share{display:flex;flex-direction:column;gap:12px}
+.share .row{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;font-size:13px}
+.bar{display:flex;height:24px;border-radius:5px;overflow:hidden;background:var(--line)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:inherit;font-size:14px;font-weight:600;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.notes{font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px;padding-left:18px;margin:0}
+.notes b{color:var(--ink);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .v{font-family:var(--f-mono);font-size:22px;font-weight:500;margin-top:2px}
+.kpi .d{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+td[rowspan]{background:color-mix(in srgb,var(--line) 20%,var(--surface))}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Strategic Consultant · Mode A (Market Assessment) + Mode E (Business Strategy: Pricing)</div>
+  <h1>Thị trường app học tiếng Trung VN &amp; TH: đánh giá hiện trạng, dự báo 2027 và kế hoạch tăng giá Hanzii</h1>
+  <div class="meta">
+    <div><b>Sản phẩm:</b> Hanzii (chính) · HeyChina, Migii HSK (tham chiếu danh mục)</div>
+    <div><b>Ngày báo cáo:</b> 2026-12-06 · bản 5 (dựng lại theo skill strategic-consultant)</div>
+    <div><b>Kỳ dữ liệu:</b> thị trường 01/2024–11/2026; nội bộ Hanzii 06/2025–11/2026</div>
+    <div><b>So sánh:</b> YoY = cùng kỳ năm trước; Q4 = T10–T11 (T12 chưa có)</div>
+    <div><b>Nguồn:</b> Sensor Tower (Downloads/Revenue, DAU, Rankings, Impression Share) · Power BI Business Metrics + Sales Package Structure của Hanzii · trang store đối thủ (03/12/2026)</div>
+    <div><b>Scope doanh thu:</b> thị trường = IAP gross (USD) của 10 app, không gồm quảng cáo · Hanzii nội bộ = Re (IAP + Mobile + Web + Admob, VND)</div>
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">0</span>Strategic Direction: đọc trong 30 giây</h2>
+  <div class="tldr">
+    <ul>
+      <li><b>Key finding:</b> Sensor Tower chỉ thấy khoảng 24% doanh thu Hanzii VN. Số nội bộ: Re T1–11/2026 là <span class="num">18,6 tỷđ</span> (≈ $713k). Trong đó chuyển khoản trong app chiếm 60%, IAP store 24%, Web 6%, Admob 9%. Doanh thu VN Q4 <span class="dn">−20%</span> YoY, khớp với lượng người dùng mới (<span class="dn">−23%</span>). Tỷ lệ đơn/người dùng mới và giá trị mỗi đơn gần như không đổi. Như vậy Hanzii đang hụt <b>lưu lượng</b>, còn khả năng thu tiền vẫn giữ được.</li>
+      <li><b>Bằng chứng về giá:</b> từ 01/7/2026, giá thực thu gói vĩnh viễn tăng <span class="num">+21%</span> (487k → 588k). Số đơn vĩnh viễn/tháng giảm <span class="dn">−41%</span>, còn đơn gói 1 năm tăng gấp <span class="num">2,9</span>. Người mua <b>đổi sang gói rẻ hơn</b> chứ không bỏ mua, và doanh thu trên mỗi đơn đi ngang (~460k).</li>
+      <li><b>Kế hoạch 15/12</b> (vĩnh viễn 2.000k, 1 năm 899k) bằng <b>3,4 lần</b> và <b>2,4 lần</b> giá thực thu hiện nay (~590k / ~370k). Mức này vượt xa bước +21% đã kiểm chứng. Cả hai gói cùng tăng nên không còn gói rẻ hơn để người mua chuyển sang.</li>
+      <li><b>Direction:</b> (1) Không triển khai một lần cho cả VN + TH. Thay vào đó tăng theo bậc có cổng kiểm tra, áp cho người mua mới ở VN. Kênh chuyển khoản cho phép Hanzii tự đặt giá theo nhóm người dùng (mục E5–E6). (2) Ở mảng thị trường, ưu tiên lấy lại lưu lượng VN trong mùa T3 và T6–T9/2027, đúng lúc SuperChinese và HelloChinese đang giảm kéo người dùng mới (mục A5).</li>
+      <li><b>Confidence:</b> <b>Medium</b>. Chỉ có một thử nghiệm giá thật (+21%, một chiều), và nó trùng với mùa thấp. <b>Risk:</b> nếu áp 2M/899k cùng lúc, đơn có thể giảm mạnh hơn phần giá tăng, đúng lúc lượng người dùng mới đang −23%.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">A</span>Market Assessment: VN &amp; TH, 2024–11/2026</h2>
+
+  <h3>A1. Signal Pool (chỉ ghi số, chưa diễn giải)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Signal</th><th>Category</th><th>Số liệu</th><th>Nguồn</th><th>Period</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>Lượt tải thị trường VN giảm</td><td>Market/Volume</td><td>T9–11 <span class="dn">−23%</span> YoY; riêng T11 −40% (197k so với 328k); cả năm 2026e 3,81M (đi ngang)</td><td>Sensor Tower</td><td>T9–T11/2026</td><td><span class="p p1">P1</span></td></tr>
+      <tr><td>S2</td><td>Doanh thu thị trường VN tăng</td><td>Market/Revenue</td><td>2026e $1,22M (<span class="up">+43%</span>); SuperChinese chiếm 92% phần tăng; Q4 <span class="up">+60%</span></td><td>Sensor Tower</td><td>2026</td><td><span class="p p2">P2</span></td></tr>
+      <tr><td>S3</td><td>Doanh thu Hanzii VN giảm</td><td>Business/Revenue</td><td>Re Q4 <span class="dn">−19,6%</span> YoY; T6–11 −12,8%; Mobile (chuyển khoản) −26,5%, IAP store <span class="up">+14,9%</span>, Web +39,6%</td><td>Power BI</td><td>T6–T11/2026</td><td><span class="p p1">P1</span></td></tr>
+      <tr><td>S4</td><td>Người dùng mới Hanzii VN giảm, tỷ lệ mua giữ</td><td>Business/Funnel</td><td>New User Q4 <span class="dn">−23,3%</span>, Số đơn −19,5%; Số đơn/New User 3,7–3,9% (cùng kỳ 3,2–4,1%); ARPPU 441–465k (cùng kỳ 470–481k)</td><td>Power BI</td><td>T10–T11/2026</td><td><span class="p p1">P1</span></td></tr>
+      <tr><td>S5</td><td>Điều chỉnh giá Hanzii 01/7/2026</td><td>Product/Pricing</td><td>Giá thực thu vĩnh viễn 487k → 588k (+21%); đơn vĩnh viễn 2.773 → 1.650/tháng; giá 1 năm 377k → 367k, đơn 357 → 1.024/tháng</td><td>Sales Package Structure</td><td>T1–6 so với T7–11/2026</td><td><span class="p p1">P1</span></td></tr>
+      <tr><td>S6</td><td>Hanzii TH tăng</td><td>Business/Revenue</td><td>Re Q4 <span class="up">+91%</span> YoY, Số đơn +103%, New User +14%; Re T1–11 1,75 tỷđ</td><td>Power BI</td><td>T10–T11/2026</td><td><span class="p p2">P2</span></td></tr>
+      <tr><td>S7</td><td>SuperChinese và HelloChinese giảm lượt tải, tăng doanh thu/user</td><td>Competitive</td><td>Lượt tải iOS VN T11 −69% / −70% YoY; doanh thu/DAU của SuperChinese +67%; hạng iOS Education 11 → 25 và 24 → 47</td><td>Sensor Tower</td><td>2026</td><td><span class="p p1">P1</span></td></tr>
+      <tr><td>S8</td><td>Chinesia tăng ở phân khúc miễn phí</td><td>Competitive</td><td>DAU VN 4,4k → 49,6k; lượt tải Q4 +18% YoY; AdMob 21 ngày/tháng; IAP Android = 0 từ T9</td><td>Sensor Tower + store</td><td>T1/2025–T11/2026</td><td><span class="p p2">P2</span></td></tr>
+      <tr><td>S9</td><td>Gói AI cao giá xuất hiện</td><td>Competitive/Pricing</td><td>SuperChinese AI CHAO 559kđ/tháng, 1.999kđ/năm; HelloChinese Premium+ đến 1.999kđ</td><td>Trang store</td><td>03/12/2026</td><td><span class="p p2">P2</span></td></tr>
+      <tr><td>S10</td><td>Làn sóng HSK 3.0</td><td>External/Content</td><td>4 app đã chuyển: HelloChinese, Chinesia, Pleco, Du Chinese</td><td>Release note</td><td>T12/2025–T11/2026</td><td><span class="p p3">P3</span></td></tr>
+      <tr><td>S11</td><td>Khi một app vắng mặt, user không chuyển sang app khác</td><td>Competitive</td><td>SuperChinese vắng iOS T10/2025, HelloChinese vắng T12/2025: lượt tải iOS của các app khác không tăng</td><td>Sensor Tower</td><td>T10–T12/2025</td><td><span class="p p3">P3</span></td></tr>
+      <tr><td>S12</td><td>SuperChinese chạy lại ASA ở TH</td><td>Channel/Paid</td><td>Lượt tải iOS TH 6,6k → 12,0k (T9 → T11)</td><td>Impression Share</td><td>T11/2026</td><td><span class="p p2">P2</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>A2. Market Dimensions (Hanzii trong thị trường; mỗi ô gồm số, liền kỳ, YoY)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Dimension</th><th>Việt Nam</th><th>Thái Lan</th></tr></thead>
+    <tbody>
+      <tr><td><b>Volume position</b></td><td>Thị trường 2026e 3,81M lượt tải (2025: 3,82M). Q4 −24% YoY, −35% QoQ (theo mùa vụ chỉ nên khoảng −17%). Hanzii Q4 −29% YoY. New User nội bộ Q4 −23%</td><td>Thị trường 1,07M (+32%), Q4 +15% YoY, +5% QoQ. Hanzii Q4 lượt tải +18%. New User nội bộ +14%</td></tr>
+      <tr><td><b>Revenue position</b></td><td>Re nội bộ T1–11 18,6 tỷđ, Q4 −20% YoY. Riêng IAP store (phần Sensor Tower thấy được) +15% T6–11. Thị trường IAP +43%</td><td>Re nội bộ T1–11 1,75 tỷđ, Q4 +91% YoY, gần như toàn bộ là IAP store. Thị trường +60%</td></tr>
+      <tr><td><b>Growth trajectory</b></td><td>Hanzii tăng chậm hơn thị trường về doanh thu, vì SuperChinese gánh 92% phần tăng. Lượt tải giảm cùng nhịp thị trường</td><td>Hanzii tăng nhanh hơn thị trường. Mức khử mùa vụ của thị trường đã chững từ T6</td></tr>
+      <tr><td><b>Competitive dynamics</b></td><td>Hai app dẫn đầu doanh thu chuyển sang khai thác user có sẵn (S7). Chinesia lấy phân khúc miễn phí (S8). Gói AI đẩy giá trần lên (S9)</td><td>SuperChinese chiếm 50% doanh thu và vừa chạy lại ASA (S12)</td></tr>
+      <tr><td><b>Efficiency</b></td><td>Me/Re kế hoạch T10–12: 22–25%. Thực tế ME T10–11 là 245M và 240M</td><td>ME T10–11: 91M và 80M, Re 163M và 139M</td></tr>
+      <tr><td><b>User quality</b></td><td>Số đơn/New User 3,7–3,9%, ngang cùng kỳ. Doanh thu gia hạn 62M → 132M/tháng (T6/2025 → T11/2026)</td><td>Số đơn/New User 2,8–3,7% (cùng kỳ 1,6–2,0%)</td></tr>
+      <tr><td><b>Channel maturity</b></td><td>Doanh thu 60% qua chuyển khoản, 24% qua store. Quảng cáo: ASA, YouTube, AdMob có hiển thị ~30 ngày/tháng</td><td>Chỉ IAP store; ASA ~30 ngày/tháng</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>A3. Strategic Questions</h3>
+  <ol class="notes">
+    <li><b>Q1 (P1):</b> Doanh thu Hanzii VN giảm vì hụt lưu lượng hay vì thu tiền kém đi?</li>
+    <li><b>Q2 (P1):</b> Lượt tải VN T9–11 giảm 23% là do nhu cầu thị trường co lại, hay do các app lớn chủ động giảm kéo người dùng mới?</li>
+    <li><b>Q3 (P2):</b> Đà tăng của Hanzii TH có bền khi thị trường TH đã chững và SuperChinese quay lại ASA?</li>
+    <li><b>Q4 (P2):</b> Người mua Hanzii phản ứng với giá như thế nào? Đây là đầu vào cho phần E.</li>
+  </ol>
+
+  <h3>A4. Hypotheses &amp; Evidence</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Q</th><th>Hypothesis</th><th>Evidence FOR</th><th>Evidence AGAINST</th><th>Evidence MISSING</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2">Q1</td><td><b>H1a.</b> Hụt lưu lượng</td><td>New User Q4 −23% và Re −20% đi cùng nhịp. Số đơn/New User và ARPPU gần như không đổi (S4). Lượt tải Hanzii theo Sensor Tower −29%</td><td>T7–9 New User −11% nhưng Re chỉ −7%, tức có thời điểm lệch nhau</td><td>Nguồn người dùng mới theo kênh (organic, ASA, YouTube) theo tháng 2025–2026: có trong file GA4 first_user_source nhưng chỉ từ T10/2026</td></tr>
+      <tr><td><b>H1b.</b> Thu tiền kém đi do đổi giá T7</td><td>Đơn vĩnh viễn giảm 41% sau 01/7 (S5)</td><td>Tổng số đơn T7–9 +2% YoY; ARPPU T7–11 (441–465k) ngang T1–6 (448–459k). Phần giảm ở gói vĩnh viễn được gói 1 năm bù về số đơn</td><td>Tỷ lệ gia hạn của nhóm mua gói 1 năm từ T7/2026: phải đến T7/2027 mới đo được</td></tr>
+      <tr><td rowspan="2">Q2</td><td><b>H2a.</b> Cầu co lại</td><td>Mức khử mùa vụ của cả 10 app giảm đều khoảng 3,4%/tháng; Duolingo VN cũng −8% lượt tải</td><td>DAU thị trường VN Q4 vẫn +8% YoY; Chinesia lượt tải +18%</td><td>Search volume từ khóa "học tiếng Trung": có Google Trends trong repo nhưng chưa đọc theo VN/TH</td></tr>
+      <tr><td><b>H2b.</b> App lớn chủ động giảm kéo user mới</td><td>SuperChinese lượt tải −52% nhưng doanh thu +63%; doanh thu/lượt tải 0,6 → 2,0 USD; HelloChinese không chạy quảng cáo (S7)</td><td>SuperChinese vẫn có hiển thị ASA gần như hằng ngày</td><td>Mức chi quảng cáo (Impression Share chỉ cho biết có hiển thị, không cho biết chi bao nhiêu)</td></tr>
+      <tr><td rowspan="2">Q3</td><td><b>H3a.</b> Bền</td><td>Số đơn/New User TH tăng (1,6–2,0% → 2,8–3,7%); Re Q4 +91% trong khi New User chỉ +14%</td><td>Thị trường TH chững từ T6. Đỉnh T5–6/2026 (đơn 616–730) chưa lặp lại</td><td>CPT/CPI ASA TH theo tuần từ T11, để đo tác động của SuperChinese</td></tr>
+      <tr><td><b>H3b.</b> Đỉnh do chiến dịch</td><td>T6/2026 New User 41k (gấp 2 tháng thường), rồi về 12–19k</td><td>Đơn T9–11 (450–537/tháng) vẫn cao hơn gấp đôi cùng kỳ (241–325)</td><td>Lịch khuyến mãi TH năm 2026</td></tr>
+      <tr><td rowspan="2">Q4</td><td><b>H4a.</b> Người mua đổi gói khi giá tăng</td><td>Sau 01/7: đơn vĩnh viễn −41%, đơn 1 năm gấp 2,9. Tỷ trọng doanh thu của gói vĩnh viễn 87% → 67%</td><td>Gói 1 năm được hạ nhẹ cùng lúc (377k → 367k) và đẩy mạnh, nên khó tách tác động của việc tăng giá vĩnh viễn với việc đẩy gói 1 năm</td><td>Lịch thay đổi giá và màn hình paywall chính thức theo ngày</td></tr>
+      <tr><td><b>H4b.</b> Người mua bỏ hẳn khi giá tăng</td><td>Re T10–11 −20% YoY</td><td>Số đơn/New User không giảm. Phần Re giảm khớp với New User giảm (H1a)</td><td>Chưa có trường hợp nào cả hai gói cùng tăng mạnh. Kế hoạch 15/12 chính là trường hợp đó</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub" style="font-size:13px;color:var(--muted)">Ngày 30/6/2026 có 588 đơn vĩnh viễn ở giá ~397k, gấp 4–5 lần ngày thường. Ngày 30/6/2025 cũng có 1.295 đơn. Như vậy đây là đợt khuyến mãi cuối tháng 6 lặp lại hằng năm, <b>không</b> dùng làm bằng chứng cho việc người dùng mua dồn trước khi tăng giá.</p>
+
+  <div class="grid2">
+    <div class="card"><h3>Hanzii VN: số đơn theo gói</h3><div class="sub">Đơn/tháng, gói vĩnh viễn và 1 năm (gồm cả gói AI), T6/2025–T11/2026; T9/2026 thiếu dữ liệu gói</div><div class="chart"><canvas id="pkgOrders" role="img" aria-label="Số đơn gói vĩnh viễn và 1 năm theo tháng"></canvas></div></div>
+    <div class="card"><h3>Hanzii VN: giá thực thu/đơn</h3><div class="sub">Nghìn đồng/đơn = doanh thu ÷ số đơn; mốc đổi giá 01/7/2026</div><div class="chart"><canvas id="pkgPrice" role="img" aria-label="Giá thực thu mỗi đơn theo tháng"></canvas></div></div>
+  </div>
+
+  <h3>A5. Strategic Direction</h3>
+  <p style="font-size:14px"><b>5a. Sinh option.</b> Dùng 3 kỹ thuật: JTBD, Asymmetric advantage, Analogical. Ra 6 option thô, giữ 3 option qua được bộ lọc Non-Obvious.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Option</th><th>Technique</th><th>Evidence trace</th><th>Qua lọc?</th></tr></thead>
+    <tbody>
+      <tr><td>O1</td><td>Tăng ngân sách UA chung</td><td>(baseline)</td><td>S1, S3</td><td>Loại: hiển nhiên, chưa nói rõ cơ chế</td></tr>
+      <tr><td>O2</td><td><b>Hanzii là từ điển đi kèm cho người đang học ở app khác</b>: ASO/ASA và creative "tra chữ khi học SuperChinese/Duolingo/Chinesia"</td><td>JTBD</td><td>S7, S8, S11: DAU của đối thủ tăng (Chinesia ×11, Duolingo 2,75M) trong khi họ ít kéo người mới; nhu cầu gắn với thương hiệu nên khó giành user, nhưng có thể đi kèm</td><td><b>Giữ</b></td></tr>
+      <tr><td>O3</td><td><b>Dùng biên lợi nhuận của kênh chuyển khoản để trả giá thầu cao hơn trong mùa cao điểm</b> (T3, T6–T9)</td><td>Asymmetric advantage</td><td>60% doanh thu VN không mất phí store 15–30%. Trong mùa cao điểm, Hanzii chịu được CPI cao hơn ở cùng Me/Re. S7: app dẫn đầu đang nhường vị trí</td><td><b>Giữ</b></td></tr>
+      <tr><td>O4</td><td><b>Bộ máy gia hạn và nâng cấp cho nhóm gói 1 năm mới</b>: ~1.000 đơn/tháng từ T7/2026 sẽ đến hạn từ T7/2027; cho phép trừ tiền đã trả khi lên gói vĩnh viễn</td><td>Analogical (cơ chế nâng cấp trừ tiền của phần mềm thuê bao)</td><td>S5 + doanh thu gia hạn 62M → 132M/tháng</td><td><b>Giữ</b></td></tr>
+      <tr><td>O5</td><td>Gắn nhãn HSK 3.0 vào từ điển Hanzii, Migii HSK, HeyChina</td><td>White-space</td><td>S10</td><td>Giữ ở mức P3 (đối thủ đã làm, chỉ để không bị tụt lại)</td></tr>
+      <tr><td>O6</td><td>Hạ giá để đấu Chinesia</td><td>Assumption reversal</td><td>S8</td><td>Loại: ngược với S4 (Hanzii đang giữ được tỷ lệ mua và giá trị đơn)</td></tr>
+    </tbody>
+  </table></div>
+
+  <p style="font-size:14px"><b>5b. Evidence chain cho 3 option được giữ</b></p>
+  <div class="tbl"><table>
+    <thead><tr><th>Element</th><th>O3 · Giá thầu mùa cao điểm, nhờ biên kênh chuyển khoản</th><th>O2 · Từ điển đi kèm</th><th>O4 · Gia hạn và nâng cấp</th></tr></thead>
+    <tbody>
+      <tr><td>Signal</td><td>New User Q4 −23%; S7 (đối thủ nhường vị trí)</td><td>DAU đối thủ tăng, lượt tải của họ giảm</td><td>Đơn 1 năm ×2,9 từ T7/2026</td></tr>
+      <tr><td>Mechanism</td><td>Doanh thu/New User VN ≈ 19–21kđ, phần lớn không mất phí store, nên CPI chịu được cao hơn đối thủ chỉ bán qua store khi giữ cùng Me/Re</td><td>Người học ở app khác cần tra chữ. Hanzii lấy được lượt tải từ nhu cầu đã có, không phải giành user khỏi app họ đang dùng</td><td>Người mua gói 1 năm đã trả tiền một lần, nên khoản chênh để lên gói vĩnh viễn là quyết định nhỏ hơn mua mới</td></tr>
+      <tr><td>Evidence FOR</td><td>S3, S4; Me/Re kế hoạch 22–25%</td><td>S11 (nhu cầu gắn thương hiệu); Hanzii là app từ điển</td><td>Doanh thu gia hạn tăng gấp đôi trong 17 tháng</td></tr>
+      <tr><td>Evidence AGAINST</td><td>Chưa biết đối thủ có kênh thanh toán ngoài store hay không. <b>Không giả định</b> họ thiếu kênh này</td><td>Từ khóa mang tên đối thủ trên ASA có thể đắt hoặc bị hạn chế</td><td>Nhóm gói 1 năm có thể ít gia hạn hơn nhóm cũ</td></tr>
+      <tr><td>Evidence MISSING</td><td>CPI và doanh thu/New User theo kênh (Paid Ads + GA4)</td><td>Lượng tìm kiếm từ khóa ghép "tên app + từ điển"</td><td>Tỷ lệ gia hạn tháng 12 của nhóm mua T12/2025</td></tr>
+      <tr><td>Expected outcome</td><td>New User mùa T6–T9/2027 từ −10% đến +10% so với 2026 (thay vì −23%)</td><td>+5% đến +15% lượt tải tự nhiên iOS</td><td>Doanh thu gia hạn và nâng cấp +20% đến +40% so với T7–11/2026</td></tr>
+      <tr><td>Falsification</td><td>CPI mùa T3/2027 tăng hơn 40% mà New User không tăng → dừng</td><td>Test ASA 4 tuần có CR từ hiển thị ra cài đặt thấp hơn 50% nhóm từ khóa thương hiệu → dừng</td><td>Tỷ lệ nâng cấp dưới 2% nhóm đến hạn → dừng</td></tr>
+      <tr><td>Channel</td><td>ASA, YouTube (đang chạy)</td><td>ASO + ASA</td><td>In-app, paywall</td></tr>
+      <tr><td>Confidence</td><td>Medium</td><td>Low (cần test)</td><td>Medium</td></tr>
+      <tr><td>Test design</td><td>Tăng giá thầu theo bậc ở T3/2027, đo doanh thu/New User theo nguồn</td><td>1 nhóm quảng cáo ASA, 4 tuần</td><td>Thông báo trong app cho nhóm đến hạn T1–T3/2027</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>A6. Next Steps (handoff)</h3>
+  <ul class="notes">
+    <li><b>→ ua-leader:</b> kế hoạch giá thầu cho mùa T3 và T6–T9/2027 theo O3. Đầu vào: chỉ số mùa vụ ở Phụ lục, doanh thu/New User theo kênh. Thêm theo dõi CPT ASA TH theo tuần trong T12–T2 (S12).</li>
+    <li><b>→ per-monet-specialist:</b> thiết kế O4 (nâng cấp trừ tiền đã trả) và phần E.</li>
+    <li><b>→ researcher:</b> đọc Google Trends VN/TH để kiểm H2a; kiểm tra đối thủ có kênh thanh toán ngoài store hay không (Evidence AGAINST của O3).</li>
+    <li><b>→ User/Leadership:</b> HeyChina (lượt tải −44%, số ngày có quảng cáo T10–11 là 22 và 16) cần chốt trước T3/2027: chạy lại UA hay gộp lối vào với Hanzii.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">E</span>Business Strategy: Pricing Hanzii (kế hoạch 15/12/2026)</h2>
+
+  <h3>E1. Problem Frame</h3>
+  <ul class="notes">
+    <li><b>Kế hoạch:</b> gói vĩnh viễn 2.000.000đ, gói 1 năm 899.000đ, áp dụng từ 15/12/2026.</li>
+    <li><b>Giá đang thu thật</b> (T10–11/2026, VN): gói vĩnh viễn 583–618k/đơn, gói 1 năm 371–374k/đơn. Phần lớn đơn vĩnh viễn trả qua chuyển khoản ở mức 620–700k. Đơn giá đầy đủ trên store (SKU không giảm giá) chỉ chiếm số ít. Như vậy giá niêm yết đang <b>khác xa</b> giá thực thu.</li>
+    <li><b>Nếu giữ nguyên trong 6–12 tháng:</b> Re VN đi theo New User (Q4 −20% YoY). Theo dự báo cơ sở, lượt tải thị trường VN 2027 −22% nên Re 2027 có thể giảm cùng chiều nếu không lấy lại lưu lượng.</li>
+    <li><b>Hai cách hiểu "2 triệu"</b> dẫn tới hai quyết định khác nhau:
+      <ul>
+        <li>(a) <b>Giá niêm yết, vẫn có khuyến mãi:</b> nếu giữ tỷ lệ thực thu như hiện nay, giá thu được khoảng 1–1,2 triệu, tức +70–100%.</li>
+        <li>(b) <b>Giá thực thu:</b> +240% với gói vĩnh viễn, +140% với gói 1 năm.</li>
+      </ul>
+      Cả hai đều lớn hơn nhiều so với bước +21% đã kiểm chứng.</li>
+    <li><b>Người duyệt và metric quan tâm:</b> Leader Marketing Hanzii, theo dõi Re và Me/Re (kế hoạch T12: Re 2,16 tỷđ toàn app, Me/Re 22%).</li>
+  </ul>
+
+  <h3>E2. Options (6 thô → 3 shortlist)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Option</th><th>Technique</th><th>Evidence trace</th><th>Durable?</th><th>Non-Obvious?</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>Giữ nguyên giá</td><td>baseline</td><td>S4: tỷ lệ mua giữ được, vấn đề nằm ở lưu lượng</td><td>–</td><td>–</td></tr>
+      <tr><td>B</td><td><b>Theo kế hoạch:</b> vĩnh viễn 2M, 1 năm 899k, áp cả VN + TH từ 15/12</td><td>(phương án của team)</td><td>Neo theo giá đối thủ: SuperChinese AI 1.999k/năm, HelloChinese Premium 899k</td><td>Không</td><td>Không</td></tr>
+      <tr><td>C</td><td><b>Tăng theo bậc, có cổng</b>, chỉ cho người mua mới ở VN: mỗi bậc gần cỡ bước đã đo được (+20–35% giá thực thu), qua cổng mới lên bậc tiếp</td><td>Assumption reversal ("tăng giá là một lần")</td><td>S5: bước +21% đã có dữ liệu phản ứng; kênh chuyển khoản cho đặt giá theo nhóm</td><td>Có</td><td>Có</td></tr>
+      <tr><td>D</td><td><b>2M là giá neo, gói 1 năm là gói chính</b>: niêm yết vĩnh viễn 2M nhưng chỉ tăng gói 1 năm vừa phải, để vĩnh viễn làm mốc so sánh</td><td>JTBD (người mua chọn theo thời gian cần dùng, ví dụ đến kỳ thi)</td><td>S5: khi gói vĩnh viễn đắt lên, người mua chuyển sang gói 1 năm</td><td>Có</td><td>Có</td></tr>
+      <tr><td>E</td><td>Tách AI thành gói bổ sung, giữ giá gói cơ bản</td><td>Analogical (mô hình mua thêm từng phần như Pleco)</td><td>S9; nhưng gói AI của Hanzii chỉ chiếm 1,2–2,3% doanh thu VN</td><td>?</td><td>Có</td></tr>
+      <tr><td>F</td><td>Áp riêng cho TH</td><td>First-principles</td><td>S6: TH đang tăng; giá thực thu vĩnh viễn TH 379–431k, thấp hơn VN</td><td>–</td><td>Loại: TH đang tăng nhờ tỷ lệ mua, không có lý do đổi ngay</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>E3. Strategic Fit Check</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Positioning fit</th><th>Channel fit</th><th>Brand equity</th><th>Capability</th></tr></thead>
+    <tbody>
+      <tr><td>B</td><td>⚠ Đặt Hanzii ngang SuperChinese AI trong khi giá trị chính là từ điển; Hanzi Dict bán 89–199k</td><td>⚠ Đúng lúc New User −23%</td><td>⚠ Rủi ro bị nhìn là tăng giá gấp nhiều lần</td><td>✓ Đổi giá dễ</td></tr>
+      <tr><td>C</td><td>✓ Giữ định vị</td><td>✓ Kênh chuyển khoản cho đổi giá theo nhóm và đảo lại nhanh</td><td>✓</td><td>✓ Đã làm một lần (T7)</td></tr>
+      <tr><td>D</td><td>✓</td><td>✓</td><td>✓ Có mốc so sánh, không phải tăng mạnh</td><td>✓</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub" style="font-size:13px;color:var(--muted)">Thư mục KB về positioning, brand và resources của Hanzii đang trống. Phần fit ở trên dựa trên dữ liệu bán hàng và bảng giá đối thủ, chưa đối chiếu với tài liệu định vị chính thức.</p>
+
+  <h3>E4. Risk Matrix</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Reversibility</th><th>Execution risk</th><th>Opportunity cost</th><th>Stakeholder buy-in</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>High</td><td>Low</td><td>Bỏ lỡ phần tăng giá trị đơn mà thị trường đang chấp nhận (S9)</td><td>–</td></tr>
+      <tr><td>B</td><td><b>Low</b>: hạ giá lại sau khi tăng mạnh là tín hiệu xấu; người đã mua giá cao có thể đòi hoàn tiền</td><td>High: chưa có dữ liệu cho mức +140–240%</td><td>Nếu đơn giảm mạnh hơn mức giá tăng, mất Re đúng lúc mùa cao điểm T3</td><td>Đã có (kế hoạch của team)</td></tr>
+      <tr><td>C</td><td>Medium–High: mỗi bậc nhỏ, đảo lại được trên kênh chuyển khoản</td><td>Low–Medium</td><td>Lên tới mức giá đích chậm hơn 1–2 tháng</td><td>Cần team chấp nhận lộ trình nhiều bậc</td></tr>
+      <tr><td>D</td><td>Medium</td><td>Medium: cần thiết kế lại paywall</td><td>Doanh thu gói vĩnh viễn giảm tiếp</td><td>Trung bình</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>E5. Recommendation</h3>
+  <p style="font-size:14px"><b>Chọn C, kết hợp phần neo giá của D.</b> Từ 15/12, chỉ người mua mới ở VN thấy giá niêm yết mới (2M / 899k làm mốc). Giá thực thu tăng theo bậc khoảng +20–35% mỗi bậc, sau đó qua cổng. Người đang gia hạn giữ giá cũ. TH giữ nguyên. Theo quy tắc của skill: với lựa chọn khó đảo ngược (B) mà độ tin cậy chỉ Medium thì phải có cổng kiểm tra trước khi cam kết, không khuyến nghị B thẳng.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Element</th><th>Nội dung</th></tr></thead>
+    <tbody>
+      <tr><td>Signal</td><td>S5: tăng +21% thì đơn chuyển sang gói khác chứ không mất; S4: tỷ lệ mua và giá trị đơn đang ổn định</td></tr>
+      <tr><td>Mechanism</td><td>Tăng từng bậc nhỏ giữ được lựa chọn rẻ hơn cho người mua. Mỗi bậc cho dữ liệu phản ứng trước khi lên bậc tiếp</td></tr>
+      <tr><td>Evidence FOR</td><td>Một thử nghiệm thật (T7/2026); giá đối thủ cho thấy thị trường chấp nhận mức cao hơn (S9)</td></tr>
+      <tr><td>Evidence AGAINST</td><td>Bước T7 trùng mùa thấp và trùng việc đẩy gói 1 năm, nên chưa tách sạch được tác động</td></tr>
+      <tr><td>Evidence MISSING</td><td>Lịch giá và paywall chính thức theo ngày; tỷ lệ gia hạn của nhóm gói 1 năm</td></tr>
+      <tr><td>Expected outcome</td><td>ARPPU VN +15% đến +30% sau 2 bậc, Số đơn/New User giảm không quá 15%</td></tr>
+      <tr><td>Falsification</td><td>Sau bậc 1, Số đơn/New User giảm hơn 25% mà ARPPU tăng dưới 15% → giá không phải đòn bẩy, quay lại giá trước bậc 1</td></tr>
+      <tr><td>Confidence</td><td>Medium</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>E6. Decision Gates</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Gate</th><th>Timeline</th><th>Leading indicator</th><th>Threshold</th><th>If fail</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>15–28/12/2026</td><td>Số đơn/New User VN (theo ngày, cộng dồn)</td><td>≥ 3,3% (T12/2025: 4,1%; T11/2026: 3,9%; ngưỡng ≈ −15%)</td><td>Pause, giữ bậc hiện tại</td></tr>
+      <tr><td>2</td><td>29/12/2026–11/01/2027</td><td>Doanh thu/New User VN và ARPPU</td><td>Doanh thu/New User ≥ 19kđ (T12/2025: 20,2k; T1/2026: 18,8k) <b>và</b> ARPPU ≥ 500k (T11/2026: 441k)</td><td>Reassess, quay về giá trước bậc 1 trên kênh chuyển khoản</td></tr>
+      <tr><td>3</td><td>02–03/2027 (vào mùa cao điểm T3)</td><td>Re YoY so với New User YoY; tỷ lệ hoàn tiền</td><td>Re YoY không kém New User YoY quá 5 điểm %; tỷ lệ hoàn tiền không tăng gấp đôi</td><td>Kill/pivot sang D</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub" style="font-size:13px;color:var(--muted)">Mốc so sánh nên dùng cùng kỳ T12/2025–T1/2026 để tách yếu tố mùa vụ: chỉ số mùa vụ doanh thu thị trường VN tháng 12 và tháng 1 là 0,88 và 0,70.</p>
+
+  <h3>E7. Handoff Briefs</h3>
+  <ul class="notes">
+    <li><b>→ per-monet-specialist:</b> spec giá từng bậc cho kênh chuyển khoản, Web và store; khóa giá cho người đang gia hạn; kiểm tra quy định của App Store và Google Play về tăng giá gói tự gia hạn trước ngày áp dụng.</li>
+    <li><b>→ per-funnel-specialist:</b> theo dõi CR paywall theo ngày và tỷ lệ chọn vĩnh viễn so với 1 năm sau mỗi bậc.</li>
+    <li><b>→ User/Leadership:</b> chốt cách hiểu "2 triệu": giá niêm yết có khuyến mãi, hay giá thực thu. Duyệt lộ trình nhiều bậc thay cho tăng một lần.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">P</span>Phụ lục: số liệu thị trường, dự báo 2027 và đối thủ</h2>
+
+<h3 style="font-size:17px">P1. Quy mô, dự báo 2027 và mùa vụ</h3>
+  <h3>Quy mô thị trường 2024–2026 (10 app tiếng Trung, không gồm Duolingo)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Thị trường</th><th>Chỉ số</th><th class="r">2024</th><th class="r">2025</th><th class="r">2026e</th><th class="r">YoY T1–11/2026</th><th class="r">YoY T9–11/2026</th></tr></thead>
+    <tbody id="sizeBody"></tbody>
+  </table></div>
+
+  <h3>Dự báo 2027 theo kịch bản</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Thị trường</th><th>Chỉ số</th><th class="r">2026e</th><th class="r">2027 Thấp</th><th class="r">2027 Cơ sở</th><th class="r">2027 Cao</th></tr></thead>
+    <tbody id="fcBody"></tbody>
+  </table></div>
+  <ul class="notes">
+    <li><b>Chỉ số mùa vụ</b> lấy từ 2 năm đủ 12 tháng (2024, 2025). Số tháng 12/2026 = T11/2026 × tỷ lệ T12/T11 trung bình của 2024–2025.</li>
+    <li><b>Cơ sở:</b> giữ nguyên mức khử mùa vụ trung bình T9–T11/2026 suốt năm 2027, rồi nhân lại với chỉ số mùa vụ của từng tháng.</li>
+    <li><b>Thấp / Cao:</b> lấy giá trị thấp nhất / cao nhất trong các phương án sau: (a) xu hướng 12 tháng gần nhất kéo dài thêm 6 tháng; (b) quay về mức trung bình 2026; (c) quay về mức nửa đầu 2026; (d) cơ sở ±8%.</li>
+  </ul>
+
+  <div class="grid2">
+    <div class="card"><h3>Lượt tải theo tháng: Việt Nam</h3><div class="sub">2024–2026 thực tế (T12/2026 ước tính), 2027 cơ sở; vùng mờ là khoảng thấp–cao</div><div class="chart"><canvas id="fcDlVN" role="img" aria-label="Lượt tải theo tháng Việt Nam 2024-2027"></canvas></div></div>
+    <div class="card"><h3>Lượt tải theo tháng: Thái Lan</h3><div class="sub">2024–2026 thực tế (T12/2026 ước tính), 2027 cơ sở; vùng mờ là khoảng thấp–cao</div><div class="chart"><canvas id="fcDlTH" role="img" aria-label="Lượt tải theo tháng Thái Lan 2024-2027"></canvas></div></div>
+    <div class="card"><h3>Doanh thu theo tháng: Việt Nam</h3><div class="sub">USD, IAP gross</div><div class="chart"><canvas id="fcRvVN" role="img" aria-label="Doanh thu theo tháng Việt Nam 2024-2027"></canvas></div></div>
+    <div class="card"><h3>Doanh thu theo tháng: Thái Lan</h3><div class="sub">USD, IAP gross</div><div class="chart"><canvas id="fcRvTH" role="img" aria-label="Doanh thu theo tháng Thái Lan 2024-2027"></canvas></div></div>
+  </div>
+
+  <h3>Chỉ số mùa vụ lượt tải (1,00 = tháng trung bình; 2024–2025)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Thị trường</th><th class="r">T1</th><th class="r">T2</th><th class="r">T3</th><th class="r">T4</th><th class="r">T5</th><th class="r">T6</th><th class="r">T7</th><th class="r">T8</th><th class="r">T9</th><th class="r">T10</th><th class="r">T11</th><th class="r">T12</th></tr></thead>
+    <tbody id="seasBody"></tbody>
+  </table></div>
+
+  <h3>Thị phần 2026 (lượt tải · doanh thu · DAU)</h3>
+  <div class="grid2">
+    <div class="card"><h3>Việt Nam</h3><div class="share" id="shareVN"></div></div>
+    <div class="card"><h3>Thái Lan</h3><div class="share" id="shareTH"></div></div>
+  </div>
+  <div class="legend" id="legend"></div>
+<h3 style="font-size:17px">P2. Bảng đối thủ theo thị trường</h3>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-vn" aria-selected="true" data-c="Vietnam">Việt Nam</button>
+    <button role="tab" id="tab-th" aria-selected="false" data-c="Thailand">Thái Lan</button>
+  </div>
+  <h3 id="compTitle">Bảng đối thủ</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>App</th><th class="r">Lượt tải T1–11/26</th><th class="r">YoY</th><th class="r">Thị phần</th><th class="r">Doanh thu T1–11/26</th><th class="r">YoY</th><th class="r">Thị phần</th><th class="r">DAU TB 2026</th><th class="r">YoY</th><th class="r">Doanh thu/DAU/tháng</th><th class="r">Doanh thu 2024 → 2025</th></tr></thead>
+    <tbody id="compBody"></tbody>
+  </table></div>
+  <div class="grid2">
+    <div class="card"><h3>DAU theo tháng: top app</h3><div class="sub">DAU trung bình ngày, iOS + Android, 01/2024–11/2026</div><div class="chart"><canvas id="dauChart" role="img" aria-label="DAU theo tháng"></canvas></div></div>
+    <div class="card"><h3>Doanh thu theo tháng: top app</h3><div class="sub">USD, 01/2024–11/2026</div><div class="chart"><canvas id="revChart" role="img" aria-label="Doanh thu theo tháng"></canvas></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card" id="rankCard">
+      <h3>Hạng iOS Top Free Education 2026 (VN, trung vị tháng)</h3>
+      <div class="tbl" style="border:none"><table>
+        <thead><tr><th>App</th><th class="r">T1</th><th class="r">T6</th><th class="r">T11</th></tr></thead>
+        <tbody>
+          <tr><td>Duolingo</td><td class="r">6</td><td class="r">1</td><td class="r">3</td></tr>
+          <tr class="own"><td>Hanzii</td><td class="r">10</td><td class="r">7</td><td class="r">15</td></tr>
+          <tr><td>SuperChinese</td><td class="r">11</td><td class="r">9</td><td class="r">25</td></tr>
+          <tr><td>HelloChinese</td><td class="r">24</td><td class="r">18</td><td class="r">47</td></tr>
+          <tr class="own"><td>HeyChina</td><td class="r">42</td><td class="r">27</td><td class="r">61</td></tr>
+          <tr class="own"><td>Migii HSK</td><td class="r">77</td><td class="r">46</td><td class="r">72</td></tr>
+        </tbody>
+      </table></div>
+      <div class="sub">File xếp hạng 2024–2025 lấy theo hạng tổng (overall), còn file 2026 theo Education, nên không so trực tiếp giữa các năm.</div>
+    </div>
+    <div class="card">
+      <h3>Hoạt động quảng cáo 2026 (số ngày có hiển thị)</h3>
+      <div class="tbl" style="border:none"><table>
+        <thead><tr><th>App · thị trường</th><th class="r">T1–T9</th><th class="r">T10</th><th class="r">T11</th><th>Mạng chính</th></tr></thead>
+        <tbody>
+          <tr class="own"><td>Hanzii · VN</td><td class="r">≈ 30/tháng</td><td class="r">31</td><td class="r">30</td><td>ASA, YouTube, AdMob</td></tr>
+          <tr class="own"><td>HeyChina · VN</td><td class="r">≈ 30/tháng</td><td class="r">22</td><td class="r">16</td><td>ASA</td></tr>
+          <tr class="own"><td>Migii HSK · VN</td><td class="r">≈ 30/tháng</td><td class="r">31</td><td class="r">30</td><td>ASA</td></tr>
+          <tr><td>SuperChinese · VN</td><td class="r">T3–T9 ≈ 30</td><td class="r">31</td><td class="r">30</td><td>ASA, AdMob, Meta AN, YouTube</td></tr>
+          <tr class="own"><td>Hanzii · TH</td><td class="r">≈ 30/tháng</td><td class="r">31</td><td class="r">30</td><td>ASA</td></tr>
+          <tr class="own"><td>Migii HSK · TH</td><td class="r">T8: 26</td><td class="r">0</td><td class="r">0</td><td>ASA</td></tr>
+        </tbody>
+      </table></div>
+      <div class="sub">Impression Share chỉ cho biết có hiển thị hay không, không cho biết mức chi. SuperChinese VN vẫn có hiển thị gần như mỗi ngày, nên lượt tải giảm không phải do tắt quảng cáo.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h3 style="font-size:17px">P3. Nhật ký hành động đối thủ (2025–2026)</h3>
+<p class="sub" style="font-size:13px;color:var(--muted)">Nhãn bằng chứng: <span class="tag">T1</span> nguồn có bản ghi (release note, trang store, thông cáo); <span class="tag">T2</span> quan sát từ chuỗi số Sensor Tower; <span class="tag">T4</span> suy diễn có dán nhãn.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Đối thủ</th><th>Thời điểm</th><th>Hành động</th><th>Bằng chứng</th><th>Diễn biến trong dữ liệu Sensor Tower</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="4"><b>SuperChinese</b></td><td>T9–T10/2025</td><td>Bản iOS gần như vắng mặt: lượt tải iOS T10 = 0 ở cả VN và TH, doanh thu iOS ~$0; quảng cáo ASA ở VN dừng T9–T12/2025</td><td><span class="tag">T2</span></td><td>Doanh thu VN T9–10/2025 giảm còn ~$15k/tháng, rồi hồi lại $34k ở T11</td></tr>
+      <tr><td>Hiện tại (chưa rõ ngày ra mắt)</td><td>Hai gói: PLUS (VN 199–279kđ/tháng) và <b>AI CHAO</b>, gói gia sư AI (559kđ/tháng, 1.999kđ/năm; TH ฿890/tháng)</td><td><span class="tag">T1</span> trang store</td><td>Doanh thu/DAU/tháng ở VN tăng từ $1,07 (2025) lên $1,79 (2026, +67%); doanh thu VN lên $60–69k/tháng từ T3/2026. Việc gói AI góp phần vào mức tăng này là suy diễn <span class="tag">T4</span></td></tr>
+      <tr><td>T4–T11/2026</td><td>Nhịp phát hành 2 tuần/lần: học offline (T4), thẻ sưu tập Tây Du Ký (T6), bài học 3–8 phút (T7), Review Center ôn tập thông minh (T9)</td><td><span class="tag">T1</span> release note</td><td>VN: lượt tải T11 <span class="dn">−52%</span> YoY nhưng doanh thu vẫn +63%; doanh thu/lượt tải tăng từ 0,6 lên 2,0 USD</td></tr>
+      <tr><td>T11/2026</td><td>Chạy lại ASA ở TH sau 11 tháng dừng (T12/2025–T10/2026)</td><td><span class="tag">T2</span> Impression Share</td><td>Lượt tải iOS TH tăng 6,6k → 7,8k → 12,0k (T9–T11); tổng lượt tải TH T11 +38% so với T10 (+82% YoY)</td></tr>
+      <tr><td rowspan="3"><b>HelloChinese</b></td><td>T11–T12/2025</td><td>Main Course 2.0 theo chuẩn HSK mới (phủ HSK mới cấp 1–2), phát triển khoảng 3 năm</td><td><span class="tag">T1</span> release note (Android)</td><td>Cùng thời điểm này bản iOS vắng mặt trong T12/2025 (lượt tải VN 295, TH 0). Hai sự kiện có liên quan với nhau hay không thì chưa xác định được</td></tr>
+      <tr><td>T1–T11/2026</td><td>Sau khi bản iOS quay lại: thêm hệ thống streak (T4), mở rộng Main Course 2.0 lên trung cao cấp (T8). Bảng giá gồm Premium và Premium+ (VN đến 1.999kđ)</td><td><span class="tag">T1</span></td><td>Doanh thu iOS VN tăng từ ~$14–16k/tháng (2025) lên $20–25k (T3–T11/2026). Doanh thu Android giảm: VN từ $6,1k (T9) xuống $1,7k (T11), TH từ $2,4k (T6) xuống $0,6–1,4k <span class="tag">T2</span></td></tr>
+      <tr><td>2024–2026</td><td>Không xuất hiện trên mạng quảng cáo nào trong dữ liệu</td><td><span class="tag">T2</span></td><td>Lượt tải iOS VN T11/2026 <span class="dn">−70%</span> YoY</td></tr>
+      <tr><td rowspan="4"><b>Chinesia</b><br><span class="sub">Octopus Times, Thâm Quyến</span></td><td>T5/2025</td><td>Mở lớp học nhóm trực tuyến (live) tại <b>Việt Nam, Thái Lan</b>; đối tác giáo trình là Đại học Ngoại ngữ Bắc Kinh</td><td><span class="tag">T1</span> thông cáo của công ty</td><td>Lượt tải VN tăng từ 27k (T4/2025) lên 58k (T6/2025)</td></tr>
+      <tr><td>T10/2025–T1/2026</td><td>Cơ chế "năng lượng" freemium (T10); khóa Basic theo <b>HSK 3.0</b> (T1/2026); các khóa cốt lõi miễn phí</td><td><span class="tag">T1</span></td><td>DAU VN tăng từ 4,4k (T1/2025) lên 49,6k (T11/2026). Lượt tải gần như toàn bộ đến từ Android (~98%)</td></tr>
+      <tr><td>T7–T9/2026</td><td>Luyện nói với AI (T7), chương trình mời bạn nhận VIP (T8), <b>làm mới AI Tutor</b> với 5 giáo viên AI và hội thoại tự do (T9). Giá VIP thấp: từ 49kđ/tháng, 399kđ/năm</td><td><span class="tag">T1</span></td><td>Doanh thu IAP Android về 0 từ T9/2026 ở cả VN và TH <span class="tag">T2</span>. Nguyên nhân (đổi kênh thanh toán hay đổi mô hình) chưa xác định được</td></tr>
+      <tr><td>T10–T11/2026</td><td>Quảng cáo AdMob ở VN 21 ngày/tháng, tăng từ 1–8 ngày trước đó</td><td><span class="tag">T2</span></td><td>Là app duy nhất gần như giữ được lượt tải T11 (−7% YoY), trong khi thị trường −40%</td></tr>
+      <tr><td rowspan="2"><b>Duolingo</b></td><td>T4/2025</td><td>Mở khóa tiếng Trung cho người học từ tiếng Việt và tiếng Thái (148 khóa xây bằng AI)</td><td><span class="tag">T1</span> tin báo chí</td><td>Không tách được phần người học tiếng Trung trong dữ liệu</td></tr>
+      <tr><td>T4/2026</td><td>Miễn phí nội dung Advanced Stories / DuoRadio cấp B2, gồm cả tiếng Trung</td><td><span class="tag">T1</span> TechCrunch</td><td>Doanh thu iOS VN tăng từ $162k (T5) lên $240k (T6/2026); lượt tải iOS VN tăng từ 77k (T1) lên 177k (T10)</td></tr>
+      <tr><td><b>ChineseSkill</b></td><td>T1/2025 → T11/2026</td><td>Dừng ASA ở VN (T1/2025) và TH (T2/2025); chuyển trọng tâm sang tiếng phương ngữ: Quảng Đông (T6/2026), Phúc Kiến (T10–11/2026); có gói trọn đời 11.999kđ</td><td><span class="tag">T1</span> + <span class="tag">T2</span></td><td>Lượt tải VN T1–11/2026 <span class="dn">−40%</span>, DAU −62%</td></tr>
+      <tr><td><b>Làn sóng HSK 3.0</b></td><td>T12/2025–T11/2026</td><td>HelloChinese (T12/2025), Chinesia (T1), Pleco (T5), Du Chinese (T11/2026) đều đã chuyển nội dung sang chuẩn HSK 3.0</td><td><span class="tag">T1</span></td><td>Đây là chuẩn nội dung mới của thị trường</td></tr>
+      <tr><td><b>Hanzi Dict (Yodesoft)</b></td><td>T5–T9/2026</td><td>Chạy ASA theo đợt ở cả VN và TH; ra v3.0 (T5) với tính năng chữ tương tự</td><td><span class="tag">T1</span> + <span class="tag">T2</span></td><td>Là đối thủ cùng mảng từ điển với Hanzii, nhưng quy mô nhỏ (lượt tải VN 128k, −18%)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Bảng giá đối thủ (App Store, 03/12/2026)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>App</th><th>Việt Nam</th><th>Thái Lan</th><th>Định vị</th></tr></thead>
+    <tbody>
+      <tr><td>SuperChinese</td><td>PLUS 199–279kđ/tháng, 649k–1.099kđ/năm; <b>AI CHAO 559kđ/tháng, 1.999kđ/năm</b></td><td>PLUS ฿259–369/tháng; AI CHAO ฿890/tháng, ฿2,990/năm</td><td>Cao cấp, có gia sư AI</td></tr>
+      <tr><td>HelloChinese</td><td>Premium 159k–899kđ; Premium+ 349k–1.999kđ</td><td>Premium ฿249–1,490; Premium+ ฿499–2,999</td><td>Cao cấp, giáo trình HSK</td></tr>
+      <tr><td>ChineseSkill</td><td>199kđ/tháng, 999kđ/năm; trọn đời 11.999kđ</td><td>฿199/tháng; trọn đời ฿14,990</td><td>Trung–cao</td></tr>
+      <tr><td>Chinesia</td><td>VIP 49–99kđ/tháng; 399kđ/năm (tuần đầu miễn phí) đến 1.299kđ</td><td>฿79–149/tháng; ฿499/năm</td><td>Giá thấp, khóa cốt lõi miễn phí</td></tr>
+      <tr><td>Duolingo</td><td>Super 599k–860kđ (không ghi kỳ hạn)</td><td>Super ฿949–1,370</td><td>Đa ngôn ngữ</td></tr>
+      <tr><td>Hanzi Dict</td><td>Premium 89k–199kđ</td><td>–</td><td>Từ điển giá thấp</td></tr>
+    </tbody>
+  </table></div>
+  <p class="sub" style="font-size:13px;color:var(--muted)">Một gói có nhiều mức giá (ví dụ PLUS năm có 4 mức) nhiều khả năng là giá ưu đãi hoặc giá cũ, không phải bằng chứng đã đổi giá. Không tìm thấy thông báo đổi giá nào có ghi ngày.</p>
+
+
+  <h3 style="font-size:17px">P4. Ghi chú phương pháp</h3>
+  <ul class="notes">
+    <li><b>Hai nguồn doanh thu, không cộng chéo:</b> số thị trường là ước tính IAP gross (USD) của Sensor Tower, chỉ gồm giao dịch qua store. Số Hanzii là Re nội bộ (VND), gồm IAP store, Mobile (chuyển khoản trong app), Web và Admob. IAP store nội bộ T1–11/2026 ở VN là 4,49 tỷđ (≈ $172k ở tỷ giá 26.074), khớp tương đối với ước tính Sensor Tower $149k gross. Phần chuyển khoản và Web không nằm trong dữ liệu Sensor Tower, nên thị phần doanh thu của Hanzii trong bảng thị trường bị thấp hơn thực tế.</li>
+    <li><b>Đính chính so với bản trước:</b> câu "doanh thu Hanzii VN giảm 2 năm liền" chỉ đúng với phần IAP store mà Sensor Tower thấy được. Re nội bộ chỉ có từ 06/2025, và cho thấy T6–11/2026 giảm 12,8% YoY. Chỉ tiêu "doanh thu/DAU $0,068 → $0,10 (≈ +$90k)" ở bản trước đã bỏ, vì nó ghép doanh thu chỉ-qua-store với DAU.</li>
+    <li><b>Cơ cấu gói:</b> lấy từ Sales Package Structure (theo ngày × SKU). Giá thực thu = doanh thu ÷ số đơn, gồm cả đơn khuyến mãi. Dữ liệu gói của <b>T9/2026 không có</b> (Business Metrics T9 thì có), nên các trung bình T7–11 tính trên 4 tháng.</li>
+    <li><b>Độ hạt Sensor Tower:</b> dữ liệu 2024–2025 theo ngày; 2026 của VN theo tuần (chia đều 7 ngày), của TH theo ngày. Hai file DAU "(1)" ở VN trùng bản gốc nên bỏ qua. File Impression Share "… Thailand" nằm trong thư mục Vietnam được gán về TH.</li>
+    <li><b>Dự báo 2027:</b> chỉ số mùa vụ lấy từ 2024–2025. Kịch bản cơ sở giữ mức khử mùa vụ trung bình T9–T11/2026. Kịch bản thấp/cao lấy giá trị nhỏ nhất/lớn nhất trong: xu hướng 12 tháng kéo dài 6 tháng, quay về mức trung bình 2026, quay về mức nửa đầu 2026, cơ sở ±8%.</li>
+    <li><b>Quy trình skill:</b> theo strategic-consultant Mode A và Mode E. Đã tự kiểm 7 nguyên tắc anti-rationalization: có trình tự signal → hypothesis, đủ chuỗi bằng chứng, có điều kiện bác bỏ, có cơ chế, không gán nhãn thị trường, có phương án thay thế, đã sinh ≥5/≥4 option. Thư mục KB strategy/brand/resources của Hanzii đang trống, nên phần fit check chưa đối chiếu được với định vị chính thức.</li>
+  </ul>
+</section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const D = {"Vietnam": {"market": {"dl": {"2024": [214112.0, 215907.0, 308685.0, 254753.0, 285052.0, 282372.0, 318123.0, 287709.0, 268489.0, 269244.0, 230407.0, 200464.0], "2025": [167803.0, 293358.0, 323279.0, 295809.0, 328733.0, 391077.0, 421559.0, 360130.0, 369016.0, 277984.0, 327692.0, 260100.0], "2026": [290838.0, 243563.0, 388951.0, 363387.0, 359125.0, 459780.0, 447116.0, 343050.0, 282828.0, 266158.0, 196699.0, 163631.0]}, "rev": {"2024": [44616.0, 46672.0, 71442.0, 66651.0, 60239.0, 64594.0, 66722.0, 70588.0, 73024.0, 72267.0, 63217.0, 58366.0], "2025": [48810.0, 79432.0, 87487.0, 73144.0, 80076.0, 82392.0, 77337.0, 82206.0, 59160.0, 56784.0, 68746.0, 59746.0], "2026": [62777.0, 74557.0, 111025.0, 108804.0, 109618.0, 111718.0, 124248.0, 116947.0, 119002.0, 107341.0, 93515.0, 83805.0]}, "dau": {"2024": [237711.0, 210366.0, 270972.0, 233718.0, 244556.0, 285883.0, 316976.0, 317763.0, 285135.0, 281173.0, 295283.0, 278995.0], "2025": [276516.0, 311476.0, 356551.0, 301930.0, 302489.0, 319127.0, 363760.0, 392934.0, 386074.0, 356508.0, 327645.0, 288715.0], "2026": [277299.0, 204587.0, 249204.0, 266501.0, 284557.0, 333495.0, 408655.0, 383057.0, 381547.0, 376518.0, 360657.0, 329284.0]}}, "fc": {"dl": {"y24": 3135317.0, "y25": 3816540.0, "y26": 3805127.1479583136, "low": 2521371.262288798, "base": 2975093.866110766, "high": 4363706.372533321, "m27low": [161399.0, 202508.0, 246005.0, 206097.0, 222148.0, 233486.0, 257000.0, 225717.0, 221106.0, 192472.0, 193246.0, 160186.0], "m27base": [166989.0, 216777.0, 272457.0, 236163.0, 263371.0, 286398.0, 315241.0, 276869.0, 271213.0, 236090.0, 237039.0, 196487.0], "m27high": [244930.0, 317957.0, 399626.0, 346391.0, 386298.0, 420074.0, 462379.0, 406096.0, 397801.0, 346285.0, 347675.0, 288197.0], "slope": -0.03347062205603625, "L": 247924.48884256382, "avg26": 325859.2940744232, "pct_low": -0.3373752927962814, "pct_base": -0.21813549181737912, "pct_high": 0.14679646772768695}, "rev": {"y24": 758398.8800000001, "y25": 855317.82, "y26": 1223357.889890296, "low": 1155341.2798008588, "base": 1302875.6232539373, "high": 1501456.01784877, "m27low": [66950.0, 89197.0, 113505.0, 100168.0, 99966.0, 104848.0, 103054.0, 109288.0, 95579.0, 93396.0, 94582.0, 84809.0], "m27base": [75499.0, 100587.0, 127999.0, 112959.0, 112732.0, 118236.0, 116214.0, 123244.0, 107784.0, 105323.0, 106660.0, 95639.0], "m27high": [77723.0, 106603.0, 139651.0, 126873.0, 130349.0, 140742.0, 138335.0, 146703.0, 128300.0, 125371.0, 126963.0, 113843.0], "slope": 0.029466613344946657, "L": 108572.96860449477, "avg26": 102044.87650870247, "pct_low": -0.055598292741248834, "pct_base": 0.0649995671918806, "pct_high": 0.2273236068174722}, "dau": {"y24": 271544.1599338771, "y25": 331977.065047363, "y26": 321280.1526634239, "low": 291740.84079607535, "base": 349849.3943428849, "high": 392276.661615687, "m27low": [249196.0, 249869.0, 302231.0, 258219.0, 264286.0, 293797.0, 330112.0, 343353.0, 322811.0, 307692.0, 302589.0, 276734.0], "m27base": [298831.0, 299637.0, 362429.0, 309650.0, 316926.0, 352315.0, 395863.0, 411742.0, 387109.0, 368978.0, 362859.0, 331854.0], "m27high": [305881.0, 313942.0, 388690.0, 339922.0, 356117.0, 405222.0, 455309.0, 473573.0, 445240.0, 424387.0, 417349.0, 381688.0], "slope": 0.02359210215751734, "L": 349849.39434288495, "avg26": 316965.81103316793, "pct_low": -0.09194253557982535, "pct_base": 0.08892314524448808, "pct_high": 0.2209800647929836}}, "seas": {"dl": [0.674, 0.874, 1.099, 0.953, 1.062, 1.155, 1.272, 1.117, 1.094, 0.952, 0.956, 0.793], "rev": [0.695, 0.926, 1.179, 1.04, 1.038, 1.089, 1.07, 1.135, 0.993, 0.97, 0.982, 0.881], "dau": [0.854, 0.856, 1.036, 0.885, 0.906, 1.007, 1.132, 1.177, 1.107, 1.055, 1.037, 0.949]}, "apps": {"ChineseSkill": {"2024": {"dl11": 137408.0, "rev11": 29090.19, "dau11": 2074.781157515084, "dl": [9745.0, 11899.0, 17513.0, 19094.0, 16155.0, 12805.0, 13577.0, 10500.0, 9776.0, 8434.0, 7910.0, 7254.0], "rev": [2379.44, 2328.91, 3421.22, 2912.77, 2728.04, 2897.74, 2512.45, 2738.96, 2429.59, 2081.02, 2660.05, 2421.96], "dau": [1785.5483870967741, 1793.6206896551723, 1937.6774193548388, 2125.133333333333, 2576.548387096774, 1873.0333333333333, 3317.548387096774, 1856.1935483870968, 1694.0333333333333, 1599.3225806451612, 2263.9333333333334, 1749.2903225806451]}, "2025": {"dl11": 113960.0, "rev11": 22960.309999999998, "dau11": 2774.2375925150122, "dl": [6742.0, 10009.0, 9700.0, 9332.0, 9732.0, 10042.0, 15227.0, 12563.0, 11749.0, 9554.0, 9310.0, 7420.0], "rev": [1795.1399999999999, 2667.24, 3441.5, 2078.16, 2204.94, 1653.0, 2168.8, 2243.77, 1777.18, 1729.19, 1201.3899999999999, 1116.79], "dau": [2539.064516129032, 3406.9285714285716, 2987.9032258064517, 2077.4, 1408.3870967741937, 1869.1, 4134.322580645161, 2890.548387096774, 2881.9, 2314.2258064516127, 4006.8333333333335, 867.8387096774194]}, "2026": {"dl11": 68783.28571428571, "rev11": 16614.897142857146, "dau11": 1040.497311827957, "dl": [7490.142857142857, 5500.571428571428, 9139.714285714286, 7449.0, 7010.857142857143, 7969.428571428572, 8334.714285714286, 4204.428571428572, 4721.285714285714, 4816.142857142857, 2147.0, 0.0], "rev": [1421.207142857143, 1760.1257142857144, 1559.13, 1714.482857142857, 1327.0985714285716, 1350.9328571428573, 1455.7142857142858, 1579.2014285714286, 1418.4242857142858, 1613.5542857142857, 1415.0257142857142, 0.0], "dau": [1570.6451612903227, 971.25, 695.7096774193549, 654.2, 853.0322580645161, 1110.4, 1048.0967741935483, 1433.9354838709678, 1386.6666666666667, 1132.967741935484, 588.5666666666667, 0.0]}}, "Chinesia": {"2024": {"dl11": 65899.0, "rev11": 125.77999999999999, "dau11": 1836.9851612903228, "dl": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 8258.0, 15763.0, 16234.0, 12065.0, 13579.0, 19337.0], "rev": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 52.91, 31.080000000000002, 12.66, 29.13, 3.49], "dau": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 709.2666666666667, 1281.9354838709678, 1959.7333333333333, 2278.2903225806454, 2955.7, 3857.7419354838707]}, "2025": {"dl11": 424520.0, "rev11": 1590.92, "dau11": 11770.16801424382, "dl": [16054.0, 19389.0, 26467.0, 27489.0, 42089.0, 58010.0, 47068.0, 43570.0, 42355.0, 35387.0, 66642.0, 52886.0], "rev": [50.76, 73.49, 101.93, 58.19, 15.04, 104.13, 84.77, 169.41, 240.46, 100.39, 592.35, 156.12], "dau": [4352.225806451613, 5391.464285714285, 6441.580645161291, 7515.233333333334, 9649.677419354839, 12183.333333333334, 13229.548387096775, 15034.58064516129, 16195.333333333334, 17483.870967741936, 21995.0, 21431.225806451614]}, "2026": {"dl11": 724251.2857142857, "rev11": 3112.88, "dau11": 36891.89148163664, "dl": [65119.14285714286, 58059.71428571428, 65573.71428571429, 60550.14285714286, 63702.57142857143, 86233.85714285714, 78512.71428571428, 72187.57142857142, 53611.42857142857, 58963.142857142855, 61737.28571428571, 0.0], "rev": [114.17714285714285, 393.09000000000003, 200.09571428571428, 339.31857142857143, 400.4585714285714, 324.50571428571425, 370.1585714285714, 402.8642857142857, 325.6871428571429, 197.81714285714287, 44.707142857142856, 0.0], "dau": [25857.0, 26791.64285714286, 29359.612903225807, 31221.133333333335, 34523.645161290326, 37938.166666666664, 39395.8064516129, 42191.12903225807, 43043.03333333333, 45851.903225806454, 49637.73333333333, 0.0]}}, "Du Chinese": {"2024": {"dl11": 2317.0, "rev11": 9161.550000000001, "dau11": 256.0466983517039, "dl": [262.0, 229.0, 565.0, 250.0, 124.0, 44.0, 82.0, 176.0, 154.0, 124.0, 307.0, 456.0], "rev": [841.34, 812.89, 705.6999999999999, 749.72, 743.3000000000001, 1361.09, 725.5500000000001, 928.7900000000001, 748.88, 748.51, 795.78, 750.59], "dau": [315.9032258064516, 299.86206896551727, 318.06451612903226, 304.1666666666667, 267.19354838709677, 239.36666666666667, 212.25806451612902, 217.83870967741936, 215.7, 206.19354838709677, 219.96666666666667, 246.25806451612902]}, "2025": {"dl11": 13759.0, "rev11": 8835.42, "dau11": 475.5659963692222, "dl": [183.0, 417.0, 500.0, 1324.0, 1660.0, 1107.0, 1771.0, 1356.0, 2283.0, 1488.0, 1670.0, 1887.0], "rev": [798.48, 908.2900000000001, 815.14, 824.32, 717.07, 965.9399999999999, 794.8100000000001, 830.06, 511.83000000000004, 808.87, 860.61, 922.4599999999999], "dau": [225.7741935483871, 233.35714285714286, 252.19354838709677, 348.3, 430.6774193548387, 460.6333333333333, 559.9032258064516, 555.5483870967741, 724.5666666666667, 688.8387096774194, 751.4333333333333, 810.6451612903226]}, "2026": {"dl11": 17948.42857142857, "rev11": 9776.617142857145, "dau11": 971.3690615835777, "dl": [1824.7142857142858, 1287.5714285714284, 3105.714285714286, 2245.142857142857, 1794.7142857142858, 2079.714285714286, 2257.4285714285716, 1006.0, 666.2857142857142, 866.2857142857142, 814.8571428571429, 0.0], "rev": [758.657142857143, 966.9900000000001, 912.9028571428571, 808.96, 676.9957142857143, 706.9971428571429, 990.9885714285714, 909.6342857142857, 1036.5185714285712, 1209.2414285714285, 798.7314285714286, 0.0], "dau": [841.0322580645161, 855.25, 1007.3870967741935, 1005.7333333333333, 1010.0, 1055.2, 1106.225806451613, 970.3225806451613, 1019.8, 927.741935483871, 886.3666666666667, 0.0]}}, "Duolingo": {"2024": {"dl11": 5039688.0, "rev11": 2168927.5199999996, "dau11": 1597610.0642734354, "dl": [442719.0, 458565.0, 444364.0, 409648.0, 435247.0, 464812.0, 528210.0, 537332.0, 531018.0, 442308.0, 345465.0, 364609.0], "rev": [194789.96000000002, 131628.0, 210844.88, 181608.13, 169683.55, 173592.32, 186079.99, 200233.61, 248054.88, 260757.68, 211654.52, 276308.32], "dau": [1348132.6451612904, 1312980.7586206896, 1344009.4838709678, 1444440.9, 1407029.064516129, 1551099.9333333333, 1690113.3870967743, 1803423.0322580645, 1978463.2333333334, 1898527.935483871, 1795490.3333333333, 1956314.5483870967]}, "2025": {"dl11": 4727601.0, "rev11": 2811361.3000000003, "dau11": 2372174.5845482475, "dl": [326086.0, 404337.0, 467143.0, 288314.0, 444555.0, 533703.0, 450798.0, 538867.0, 558241.0, 401102.0, 314455.0, 388009.0], "rev": [239587.76, 196981.11, 297150.4, 253221.36, 263823.89, 289526.64, 287576.45, 269349.83999999997, 251085.89, 246222.24, 216835.72, 236263.28], "dau": [2000271.6451612904, 2176534.8214285714, 2365723.4838709678, 2309170.4, 2256300.580645161, 2391794.1666666665, 2450936.9032258065, 2629524.6774193547, 2628985.7333333334, 2456262.4516129033, 2428415.566666667, 2524431.6774193547]}, "2026": {"dl11": 4337786.142857143, "rev11": 2945112.0271428567, "dau11": 2502628.0377321607, "dl": [369699.4285714286, 319032.14285714284, 327891.0, 324763.85714285716, 443370.7142857143, 483164.7142857143, 424155.0, 424836.5714285714, 431333.4285714285, 423958.2857142857, 365581.0, 0.0], "rev": [227215.46000000002, 165170.79714285713, 233628.01428571428, 226606.58428571426, 237763.67, 339844.41142857145, 315315.1928571429, 330533.6771428571, 288619.90142857144, 305364.3914285714, 275049.92714285717, 0.0], "dau": [2408574.064516129, 2236814.0, 2316938.935483871, 2140909.466666667, 2293925.35483871, 2508926.933333333, 2696636.5483870967, 2744381.7741935486, 2683714.1, 2756242.870967742, 2741844.3666666667, 0.0]}}, "Hanzi Dict (Yodesoft)": {"2024": {"dl11": 102421.0, "rev11": 4683.39, "dau11": 1671.4411736946772, "dl": [6839.0, 6250.0, 8805.0, 8859.0, 9386.0, 10608.0, 10859.0, 9575.0, 10491.0, 10845.0, 9904.0, 8134.0], "rev": [256.61, 123.86, 432.74, 340.52, 463.03000000000003, 468.69, 558.81, 545.54, 497.31, 526.24, 470.04, 400.54], "dau": [1271.483870967742, 1318.103448275862, 1449.1935483870968, 1566.7333333333333, 1615.6774193548388, 1811.9, 1793.6451612903227, 1733.483870967742, 1863.3, 1968.032258064516, 1994.3, 1907.483870967742]}, "2025": {"dl11": 156254.0, "rev11": 7140.839999999999, "dau11": 2244.908183214635, "dl": [5311.0, 8846.0, 12267.0, 11487.0, 10959.0, 15756.0, 24971.0, 17859.0, 20413.0, 14090.0, 14295.0, 11883.0], "rev": [428.40000000000003, 628.0699999999999, 928.1999999999999, 596.9, 606.3399999999999, 794.84, 823.38, 728.51, 569.51, 572.66, 464.03, 457.3], "dau": [1648.225806451613, 2011.7857142857142, 1960.3548387096773, 1960.1666666666667, 1945.8387096774193, 2374.6666666666665, 2816.032258064516, 2601.8064516129034, 2525.0, 2432.6129032258063, 2417.5, 2289.7741935483873]}, "2026": {"dl11": 127542.14285714287, "rev11": 5735.7757142857145, "dau11": 2621.807596704371, "dl": [10237.857142857143, 6233.285714285715, 15339.142857142857, 13947.571428571428, 11947.428571428572, 14330.285714285714, 16782.428571428572, 11497.714285714286, 11588.57142857143, 10369.142857142859, 5268.714285714286, 0.0], "rev": [446.0357142857143, 360.7914285714285, 677.7357142857143, 589.3814285714285, 539.6728571428572, 682.2571428571429, 733.0257142857142, 516.9385714285714, 474.3571428571429, 442.8514285714286, 272.72857142857146, 0.0], "dau": [2450.0967741935483, 2285.285714285714, 2525.516129032258, 2498.4666666666667, 2625.516129032258, 2820.266666666667, 2866.483870967742, 2816.3548387096776, 2675.733333333333, 2677.0967741935483, 2599.0666666666666, 0.0]}}, "Hanzii": {"2024": {"dl11": 893206.0, "rev11": 191796.68999999994, "dau11": 179909.71993797823, "dl": [63375.0, 54174.0, 83731.0, 67657.0, 75427.0, 77179.0, 99182.0, 95403.0, 91720.0, 102749.0, 82609.0, 70170.0], "rev": [8202.91, 8164.37, 20036.92, 18464.2, 15643.58, 17438.96, 19004.94, 21456.909999999996, 22602.27, 22603.21, 18178.42, 17334.51], "dau": [169131.2258064516, 124682.4827586207, 175668.87096774194, 154164.36666666667, 150296.16129032258, 175592.7, 195564.38709677418, 207841.5806451613, 191667.9, 208883.67741935485, 225513.56666666668, 209800.74193548388]}, "2025": {"dl11": 1125760.0, "rev11": 171976.55, "dau11": 244206.18932411677, "dl": [51682.0, 94420.0, 105175.0, 97667.0, 93460.0, 115545.0, 121738.0, 117214.0, 129667.0, 101838.0, 97354.0, 77288.0], "rev": [10959.25, 21307.27, 17715.53, 14546.050000000001, 17706.79, 19325.34, 14760.02, 11576.7, 16307.06, 15031.08, 12741.46, 11136.99], "dau": [205663.09677419355, 233500.9642857143, 268201.1935483871, 226438.96666666667, 218773.5806451613, 223261.4, 254523.29032258064, 286482.51612903224, 279190.1666666667, 260960.7741935484, 229272.13333333333, 198010.74193548388]}, "2026": {"dl11": 997381.1428571428, "rev11": 148569.8757142857, "dau11": 197144.02834101385, "dl": [79247.28571428571, 53447.0, 97665.57142857142, 93009.42857142858, 92217.71428571429, 124158.14285714286, 122587.42857142858, 102636.42857142858, 90489.14285714286, 83087.0, 58836.0, 0.0], "rev": [9637.335714285713, 7752.345714285713, 14680.211428571429, 13251.505714285713, 10093.085714285713, 10164.34, 16899.797142857144, 17305.61142857143, 18522.975714285712, 17764.071428571428, 12498.595714285715, 0.0], "dau": [183294.51612903227, 115846.32142857143, 155825.09677419355, 157629.86666666667, 163722.87096774194, 196249.33333333334, 253701.8064516129, 230401.29032258064, 239317.86666666667, 237413.70967741936, 235181.63333333333, 0.0]}}, "HelloChinese": {"2024": {"dl11": 386618.0, "rev11": 198916.32999999996, "dau11": 25599.409990898977, "dl": [28140.0, 27941.0, 40448.0, 35765.0, 37352.0, 42329.0, 47438.0, 40784.0, 31375.0, 28810.0, 26236.0, 21456.0], "rev": [15818.060000000001, 12427.25, 18239.04, 18415.04, 17039.21, 19615.74, 18446.41, 19376.8, 20247.71, 21049.27, 18241.800000000003, 14570.740000000002], "dau": [18550.225806451614, 20935.103448275862, 25199.129032258064, 21511.133333333335, 30121.1935483871, 39496.5, 36799.967741935485, 29346.322580645163, 23115.4, 20917.967741935485, 15600.566666666668, 15951.935483870968]}, "2025": {"dl11": 405085.0, "rev11": 226066.08999999997, "dau11": 23987.75151515152, "dl": [18459.0, 41687.0, 41238.0, 34957.0, 35230.0, 41948.0, 47581.0, 41229.0, 39870.0, 33602.0, 29284.0, 14643.0], "rev": [16073.279999999999, 20492.18, 24812.629999999997, 18522.190000000002, 21755.949999999997, 22487.059999999998, 19399.489999999998, 23022.19, 22075.47, 20365.33, 17060.32, 6065.47], "dau": [28967.25806451613, 17529.5, 23875.8064516129, 19179.466666666667, 18394.25806451613, 25440.7, 30914.483870967742, 35072.0, 32200.333333333332, 18314.1935483871, 13977.266666666666, 19638.709677419356]}, "2026": {"dl11": 388458.0, "rev11": 286127.5985714285, "dau11": 25511.060284876417, "dl": [15382.285714285716, 29319.142857142855, 48186.57142857143, 48832.0, 50216.428571428565, 50655.0, 42636.28571428571, 31722.42857142857, 28847.428571428572, 26672.0, 15988.428571428572, 0.0], "rev": [6517.858571428571, 18986.535714285714, 30427.52142857143, 30338.992857142854, 30462.89857142857, 31392.71285714286, 32623.137142857144, 28770.464285714286, 29640.658571428572, 25236.408571428572, 21730.41, 0.0], "dau": [13289.967741935483, 13070.285714285714, 10363.806451612903, 17477.866666666665, 22870.322580645163, 29372.666666666668, 42893.32258064516, 43077.45161290323, 34593.86666666667, 28112.8064516129, 25499.3, 0.0]}}, "HeyChina": {"2024": {"dl11": 520758.0, "rev11": 9315.27, "dau11": 10376.7800013483, "dl": [44107.0, 44263.0, 56917.0, 55727.0, 64489.0, 47959.0, 43720.0, 35214.0, 42978.0, 44810.0, 40574.0, 34010.0], "rev": [742.49, 800.09, 1043.4199999999998, 629.7700000000001, 864.53, 549.85, 760.01, 756.99, 1091.19, 1088.11, 988.82, 1222.75], "dau": [7437.741935483871, 8217.206896551725, 9401.129032258064, 10073.4, 11043.967741935483, 10680.266666666666, 10779.516129032258, 10443.032258064517, 11875.766666666666, 11946.41935483871, 12246.133333333333, 11907.193548387097]}, "2025": {"dl11": 446672.0, "rev11": 12558.939999999999, "dau11": 14468.85677977936, "dl": [23021.0, 38567.0, 41937.0, 38334.0, 38212.0, 51404.0, 54904.0, 44939.0, 52194.0, 34402.0, 28758.0, 20927.0], "rev": [787.34, 888.6, 1181.89, 1006.9300000000001, 1332.38, 1395.41, 1645.35, 1411.43, 1203.65, 905.89, 800.0699999999999, 1075.57], "dau": [11326.193548387097, 13847.142857142857, 13263.483870967742, 13599.266666666666, 13993.129032258064, 15511.066666666668, 15852.967741935483, 15433.290322580646, 15173.4, 15611.483870967742, 15546.0, 14739.161290322581]}, "2026": {"dl11": 251316.4285714286, "rev11": 10440.207142857142, "dau11": 15896.307875994973, "dl": [17831.428571428572, 13078.428571428572, 25477.857142857145, 23635.857142857145, 26911.714285714286, 37875.428571428565, 35553.42857142857, 23806.714285714286, 19075.428571428572, 18202.857142857145, 9867.285714285714, 0.0], "rev": [958.1528571428572, 498.28000000000003, 1328.17, 1153.7042857142858, 910.2614285714285, 832.1285714285714, 1105.2328571428573, 761.8442857142857, 1173.1542857142856, 888.0, 831.2785714285714, 0.0], "dau": [14950.516129032258, 14985.42857142857, 16241.193548387097, 15468.333333333334, 16218.387096774193, 17450.466666666667, 16863.58064516129, 15683.0, 16344.2, 15886.58064516129, 14767.7, 0.0]}}, "Migii HSK": {"2024": {"dl11": 308040.0, "rev11": 11662.019999999999, "dau11": 4211.115377355311, "dl": [24825.0, 28575.0, 27723.0, 20018.0, 25087.0, 35261.0, 34282.0, 34344.0, 30289.0, 27006.0, 20630.0, 15066.0], "rev": [1427.1499999999999, 897.93, 802.17, 891.0500000000001, 722.4399999999999, 703.31, 964.18, 1201.6499999999999, 1458.59, 1225.91, 1367.6399999999999, 1209.49], "dau": [4200.387096774193, 5677.6551724137935, 6185.548387096775, 3521.4666666666667, 3282.1612903225805, 3797.133333333333, 3911.548387096774, 4974.0, 4256.3, 3099.935483870968, 3416.133333333333, 2742.1290322580644]}, "2025": {"dl11": 209767.0, "rev11": 11339.26, "dau11": 2516.7605362379554, "dl": [11878.0, 21887.0, 19625.0, 21352.0, 21804.0, 20962.0, 20493.0, 18354.0, 21168.0, 15856.0, 16388.0, 16802.0], "rev": [740.9399999999999, 1103.1100000000001, 1099.05, 1121.71, 1171.85, 1112.52, 970.64, 950.4, 884.84, 1275.64, 908.5600000000001, 844.97], "dau": [1741.3870967741937, 2824.714285714286, 3315.7419354838707, 3924.1666666666665, 1903.8387096774193, 1526.8, 3629.064516129032, 2877.6451612903224, 1916.0, 2203.7741935483873, 1821.2333333333333, 2610.935483870968]}, "2026": {"dl11": 220551.0, "rev11": 8451.08, "dau11": 4136.930393799747, "dl": [12673.571428571428, 16521.142857142855, 24138.571428571428, 24813.142857142855, 22208.428571428572, 24662.285714285714, 25499.285714285714, 24017.714285714283, 19864.714285714286, 16573.428571428572, 9578.714285714286, 0.0], "rev": [846.3657142857143, 511.9942857142857, 872.23, 693.7528571428571, 513.4071428571428, 994.2042857142858, 1087.7442857142855, 632.69, 964.2085714285714, 953.6385714285714, 380.8442857142857, 0.0], "dau": [4041.516129032258, 3386.3214285714284, 3833.2258064516127, 4994.066666666667, 3805.6774193548385, 7193.533333333334, 4462.903225806452, 2937.451612903226, 3760.2, 4793.8387096774195, 2297.5, 0.0]}}, "Pleco": {"2024": {"dl11": 70061.0, "rev11": 2622.35, "dau11": 6636.88126537904, "dl": [5042.0, 4605.0, 7316.0, 6020.0, 6176.0, 6163.0, 7648.0, 7541.0, 6683.0, 6741.0, 6126.0, 5592.0], "rev": [232.43, 381.73999999999995, 218.74, 173.24, 339.66999999999996, 232.04000000000002, 208.12, 234.39000000000001, 188.76999999999998, 256.6, 156.61, 285.18], "dau": [6650.290322580645, 7835.172413793103, 7614.709677419355, 7575.233333333334, 7107.096774193548, 6168.4, 8833.322580645161, 5388.387096774193, 4913.266666666666, 5290.548387096775, 5629.266666666666, 5093.4838709677415]}, "2025": {"dl11": 75278.0, "rev11": 3500.4800000000005, "dau11": 4424.535092864126, "dl": [4170.0, 6140.0, 7263.0, 6058.0, 7541.0, 6708.0, 7907.0, 8404.0, 7833.0, 7497.0, 5757.0, 5285.0], "rev": [167.6, 338.76, 479.17, 272.23, 236.02, 333.85, 381.45, 387.64, 399.44, 252.07, 252.25, 602.3399999999999], "dau": [4368.451612903225, 4287.0, 5117.0, 5024.4, 4894.322580645161, 4140.4, 3294.8709677419356, 3520.8709677419356, 5896.233333333334, 3577.9032258064517, 4548.433333333333, 2937.935483870968]}, "2026": {"dl11": 64210.57142857143, "rev11": 2692.4871428571428, "dau11": 3389.3535260438493, "dl": [5106.571428571429, 3824.4285714285716, 5778.571428571428, 5089.142857142857, 5957.857142857143, 6486.142857142857, 6846.285714285714, 6820.142857142857, 7332.0, 6208.857142857143, 4760.571428571428, 0.0], "rev": [561.0685714285714, 289.41999999999996, 385.0314285714286, 136.39428571428573, 227.73857142857142, 317.9642857142857, 87.73142857142857, 147.56285714285713, 161.60857142857142, 181.23714285714286, 196.73000000000002, 0.0], "dau": [4996.774193548387, 3550.9285714285716, 3908.3548387096776, 2742.8333333333335, 2757.8709677419356, 2161.366666666667, 3316.2903225806454, 3728.0, 3619.3, 3479.9032258064517, 3021.266666666667, 0.0]}}, "SuperChinese": {"2024": {"dl11": 448125.0, "rev11": 242659.57, "dau11": 39295.59799103381, "dl": [31777.0, 37971.0, 65667.0, 41363.0, 50856.0, 50024.0, 53077.0, 38409.0, 28789.0, 27660.0, 22532.0, 18989.0], "rev": [14715.87, 20735.09, 26542.239999999998, 24074.260000000002, 21695.19, 21326.63, 23541.61, 23295.55, 23729.1, 22675.28, 20328.75, 20166.489999999998], "dau": [28368.129032258064, 39606.724137931036, 43197.1935483871, 32876.5, 38245.8064516129, 46223.666666666664, 55054.45161290323, 54680.54838709677, 43573.26666666667, 24982.25806451613, 25443.033333333333, 25739.225806451614]}, "2025": {"dl11": 585385.0, "rev11": 329603.1000000001, "dau11": 29040.974759111858, "dl": [30303.0, 51996.0, 59107.0, 47809.0, 68046.0, 69595.0, 79899.0, 54642.0, 41484.0, 24270.0, 58234.0, 51079.0], "rev": [17008.41, 31024.72, 36911.740000000005, 34116.93, 34329.62, 34219.74, 36307.86, 40885.67, 15190.87, 15742.52, 33865.020000000004, 37367.9], "dau": [15683.838709677419, 28443.464285714286, 31135.677419354837, 21863.1, 31094.90322580645, 32359.1, 34805.54838709677, 28464.74193548387, 29370.6, 32920.54838709677, 33309.2, 25378.387096774193]}, "2026": {"dl11": 781053.4285714286, "rev11": 648031.0842857142, "dau11": 32949.26409021087, "dl": [75925.42857142858, 56292.0, 94545.85714285714, 83815.71428571429, 77157.71428571429, 105329.42857142858, 108105.57142857142, 65150.857142857145, 46631.571428571435, 40399.28571428572, 27700.0, 0.0], "rev": [41516.247142857144, 43037.74428571429, 59981.71428571429, 59777.34857142857, 64466.798571428575, 64952.20428571429, 68894.28285714285, 65919.72, 65284.48714285715, 58854.577142857146, 55345.96000000001, 0.0], "dau": [26007.41935483871, 22844.60714285714, 25444.0, 32808.933333333334, 36169.709677419356, 38143.333333333336, 43000.16129032258, 39818.290322580644, 35786.36666666667, 36241.48387096774, 26177.6, 0.0]}}}, "plat": {"ChineseSkill": {"dl_ios": 30511.285714285714, "dl_and": 38272.0, "rev_ios": 15366.591428571428, "rev_and": 1248.3057142857144}, "Chinesia": {"dl_ios": 12341.285714285714, "dl_and": 711910.0, "rev_ios": 2437.902857142857, "rev_and": 674.9771428571429}, "Du Chinese": {"dl_ios": 8908.57142857143, "dl_and": 9039.857142857143, "rev_ios": 9426.695714285714, "rev_and": 349.9214285714286}, "Duolingo": {"dl_ios": 1412527.857142857, "dl_and": 2925258.285714286, "rev_ios": 1954621.0157142857, "rev_and": 990491.0114285714}, "Hanzi Dict (Yodesoft)": {"dl_ios": 68271.0, "dl_and": 59271.142857142855, "rev_ios": 5651.34, "rev_and": 84.43571428571428}, "Hanzii": {"dl_ios": 556859.4285714285, "dl_and": 440521.71428571426, "rev_ios": 129888.39857142857, "rev_and": 18681.477142857144}, "HelloChinese": {"dl_ios": 183935.7142857143, "dl_and": 204522.2857142857, "rev_ios": 226173.97142857144, "rev_and": 59953.62714285714}, "HeyChina": {"dl_ios": 116929.71428571429, "dl_and": 134386.7142857143, "rev_ios": 10292.89, "rev_and": 147.31714285714284}, "Migii HSK": {"dl_ios": 72015.28571428571, "dl_and": 148535.7142857143, "rev_ios": 8318.391428571429, "rev_and": 132.6885714285714}, "Pleco": {"dl_ios": 31102.714285714286, "dl_and": 33107.857142857145, "rev_ios": 1800.077142857143, "rev_and": 892.4100000000001}, "SuperChinese": {"dl_ios": 397484.0, "dl_and": 383569.4285714286, "rev_ios": 452064.1314285714, "rev_and": 195966.95285714287}}}, "Thailand": {"market": {"dl": {"2024": [26257.0, 22980.0, 31856.0, 31575.0, 39388.0, 36204.0, 42338.0, 45556.0, 43143.0, 51629.0, 37672.0, 39532.0], "2025": [48041.0, 44052.0, 46986.0, 52566.0, 66701.0, 79237.0, 81130.0, 85484.0, 79612.0, 88170.0, 73665.0, 57137.0], "2026": [66450.0, 70747.0, 91539.0, 93642.0, 98857.0, 110313.0, 97523.0, 85939.0, 83766.0, 96030.0, 90689.0, 82754.0]}, "rev": {"2024": [10566.0, 9839.0, 10253.0, 9696.0, 10887.0, 10128.0, 10595.0, 11582.0, 13903.0, 14064.0, 12316.0, 12283.0], "2025": [15164.0, 13663.0, 15479.0, 16038.0, 16348.0, 22011.0, 20946.0, 21807.0, 18674.0, 17286.0, 22170.0, 18619.0], "2026": [20942.0, 28791.0, 29887.0, 31593.0, 34666.0, 34214.0, 26180.0, 26219.0, 27606.0, 29162.0, 30288.0, 27822.0]}, "dau": {"2024": [16044.0, 16935.0, 15191.0, 14488.0, 14246.0, 15052.0, 14882.0, 14320.0, 13388.0, 14511.0, 13525.0, 14272.0], "2025": [15750.0, 14093.0, 14135.0, 15339.0, 18464.0, 20610.0, 22308.0, 28131.0, 30065.0, 32062.0, 33673.0, 31511.0], "2026": [35895.0, 40158.0, 42203.0, 43397.0, 44121.0, 46438.0, 47406.0, 49233.0, 47171.0, 52256.0, 51490.0, 51260.0]}}, "fc": {"dl": {"y24": 448130.0, "y25": 802781.0, "y26": 1068249.0060104828, "low": 823561.221666527, "base": 914068.0676506002, "high": 1271788.0190385974, "m27low": [53023.0, 46554.0, 55681.0, 57204.0, 70480.0, 72477.0, 78956.0, 84045.0, 78917.0, 90868.0, 70997.0, 64359.0], "m27base": [54129.0, 48516.0, 59239.0, 62129.0, 78144.0, 82034.0, 89368.0, 95128.0, 89324.0, 102851.0, 80359.0, 72846.0], "m27high": [75312.0, 67503.0, 82422.0, 86443.0, 108726.0, 114138.0, 124342.0, 132357.0, 124281.0, 143102.0, 111807.0, 101355.0], "slope": -0.0204336569489971, "L": 76172.33897088336, "avg26": 92395.33687292998, "pct_low": -0.22905500774372323, "pct_base": -0.14433052358802723, "pct_high": 0.19053517661416586}, "rev": {"y24": 136112.16, "y25": 218204.34000000003, "y26": 347370.4252130086, "low": 284883.34332945634, "base": 309655.8079668004, "high": 399126.78111301357, "m27low": [20956.0, 19215.0, 20834.0, 20617.0, 22065.0, 24967.0, 24761.0, 26357.0, 26740.0, 26002.0, 27361.0, 25008.0], "m27base": [22778.0, 20886.0, 22645.0, 22409.0, 23984.0, 27138.0, 26914.0, 28649.0, 29065.0, 28264.0, 29740.0, 27183.0], "m27high": [29360.0, 26921.0, 29188.0, 28884.0, 30913.0, 34979.0, 34691.0, 36926.0, 37463.0, 36430.0, 38333.0, 35037.0], "slope": -0.005802238794531817, "L": 25804.650663900033, "avg26": 29608.5779477588, "pct_low": -0.17988601604536425, "pct_base": -0.108571756571048, "pct_high": 0.14899471038234702}, "dau": {"y24": 14737.783808287866, "y25": 23011.697747055816, "y26": 45919.01635242912, "low": 39804.38007405887, "base": 43265.63051528138, "high": 48056.90890742519, "m27low": [35288.0, 35057.0, 32739.0, 32831.0, 35207.0, 38152.0, 39390.0, 43667.0, 44081.0, 47326.0, 47387.0, 46526.0], "m27base": [38357.0, 38106.0, 35586.0, 35686.0, 38269.0, 41469.0, 42816.0, 47465.0, 47914.0, 51441.0, 51508.0, 50572.0], "m27high": [42605.0, 42326.0, 39527.0, 39638.0, 42506.0, 46061.0, 47557.0, 52721.0, 53220.0, 57138.0, 57212.0, 56173.0], "slope": 0.011049845435138105, "L": 43265.63051528138, "avg26": 46447.27640859035, "pct_low": -0.13316130797402814, "pct_base": -0.057784030406552334, "pct_high": 0.04655789093101892}}, "seas": {"dl": [0.711, 0.637, 0.778, 0.816, 1.026, 1.077, 1.173, 1.249, 1.173, 1.35, 1.055, 0.956], "rev": [0.883, 0.809, 0.878, 0.868, 0.929, 1.052, 1.043, 1.11, 1.126, 1.095, 1.153, 1.053], "dau": [0.887, 0.881, 0.823, 0.825, 0.885, 0.958, 0.99, 1.097, 1.107, 1.189, 1.191, 1.169]}, "apps": {"ChineseSkill": {"2024": {"dl11": 32659.0, "rev11": 9660.609999999999, "dau11": 303.99847642161325, "dl": [2256.0, 1986.0, 2922.0, 3144.0, 3575.0, 2872.0, 3019.0, 3295.0, 3579.0, 3442.0, 2569.0, 2380.0], "rev": [924.99, 718.42, 921.54, 923.27, 1238.05, 1024.81, 639.94, 806.0899999999999, 1071.74, 617.99, 773.77, 743.46], "dau": [254.16129032258064, 239.20689655172413, 287.1290322580645, 310.46666666666664, 337.3225806451613, 307.0, 304.4193548387097, 323.80645161290323, 347.6333333333333, 342.8709677419355, 289.96666666666664, 267.80645161290323]}, "2025": {"dl11": 36560.0, "rev11": 7264.120000000001, "dau11": 329.78736210026534, "dl": [3148.0, 2348.0, 2162.0, 2239.0, 2119.0, 3572.0, 4006.0, 3839.0, 4061.0, 5555.0, 3511.0, 2167.0], "rev": [936.39, 746.9200000000001, 515.0600000000001, 495.9, 564.63, 612.65, 807.72, 543.6600000000001, 687.59, 666.3100000000001, 687.29, 271.21], "dau": [309.83870967741933, 276.7857142857143, 246.6451612903226, 248.73333333333332, 233.58064516129033, 327.8333333333333, 363.35483870967744, 364.0, 387.46666666666664, 482.3225806451613, 387.1, 279.48387096774195]}, "2026": {"dl11": 24329.0, "rev11": 5580.869999999999, "dau11": 253.20092165898623, "dl": [2970.0, 2466.0, 2890.0, 2603.0, 2589.0, 2895.0, 2127.0, 1417.0, 1625.0, 1627.0, 1120.0, 0.0], "rev": [447.79999999999995, 618.94, 610.65, 397.4, 522.59, 521.35, 466.44, 596.39, 491.75, 555.5400000000001, 352.02, 0.0], "dau": [318.61290322580646, 293.07142857142856, 299.80645161290323, 285.9, 279.03225806451616, 303.3666666666667, 251.19354838709677, 201.25806451612902, 200.76666666666668, 192.93548387096774, 159.26666666666668, 0.0]}}, "Chinesia": {"2024": {"dl11": 42555.0, "rev11": 8.86, "dau11": 784.9956374807989, "dl": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4230.0, 8818.0, 9334.0, 10995.0, 9178.0, 10651.0], "rev": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.64, 0.88, 0.24, 1.24, 5.86, 22.23], "dau": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 322.7857142857143, 524.5806451612904, 773.6, 1062.6451612903227, 1241.3666666666666, 1539.8709677419354]}, "2025": {"dl11": 148080.0, "rev11": 309.76, "dau11": 3390.020262533166, "dl": [10764.0, 11214.0, 12144.0, 13067.0, 15458.0, 16363.0, 12788.0, 12711.0, 13258.0, 15892.0, 14421.0, 13457.0], "rev": [11.85, 17.38, 17.84, 6.000000000000001, 9.41, 14.229999999999999, 48.28, 17.919999999999998, 10.5, 62.09, 94.25999999999999, 28.529999999999998], "dau": [1807.516129032258, 2126.214285714286, 2391.6451612903224, 2717.5333333333333, 3160.032258064516, 3509.7, 3598.7419354838707, 4032.1290322580644, 4357.366666666667, 4638.677419354839, 4950.666666666667, 5240.032258064516]}, "2026": {"dl11": 230414.0, "rev11": 1229.54, "dau11": 7941.474856863566, "dl": [16210.0, 16337.0, 21656.0, 23014.0, 22093.0, 23232.0, 21994.0, 22838.0, 19608.0, 21097.0, 22335.0, 0.0], "rev": [51.4, 92.84, 204.47, 150.93, 150.32, 196.05, 28.89, 134.59, 100.94, 96.55, 22.56, 0.0], "dau": [5753.612903225807, 5997.464285714285, 6643.580645161291, 7140.7, 7446.548387096775, 8073.133333333333, 8424.387096774193, 8949.612903225807, 9022.3, 9635.483870967742, 10269.4, 0.0]}}, "Du Chinese": {"2024": {"dl11": 7724.0, "rev11": 7318.9299999999985, "dau11": 343.003421309873, "dl": [364.0, 287.0, 596.0, 433.0, 573.0, 418.0, 1546.0, 982.0, 953.0, 911.0, 661.0, 533.0], "rev": [1020.71, 633.0, 717.63, 527.91, 651.3299999999999, 514.87, 478.97, 502.63, 870.5, 864.15, 537.23, 670.86], "dau": [274.4193548387097, 257.0, 285.19354838709677, 281.5, 299.93548387096774, 289.1, 368.51612903225805, 387.03225806451616, 435.56666666666666, 450.7741935483871, 444.0, 440.7741935483871]}, "2025": {"dl11": 10789.0, "rev11": 8701.27, "dau11": 530.5435134757716, "dl": [617.0, 502.0, 715.0, 936.0, 1194.0, 1429.0, 1392.0, 1113.0, 995.0, 964.0, 932.0, 790.0], "rev": [996.55, 901.31, 739.1500000000001, 839.0, 762.48, 595.27, 783.96, 733.78, 655.01, 640.56, 1054.2, 1005.4399999999999], "dau": [445.741935483871, 417.35714285714283, 439.2903225806452, 473.23333333333335, 513.2258064516129, 554.6333333333333, 590.516129032258, 581.8064516129032, 606.8666666666667, 604.7741935483871, 608.5333333333333, 590.0645161290323]}, "2026": {"dl11": 8724.0, "rev11": 6570.3099999999995, "dau11": 601.9015081692501, "dl": [776.0, 830.0, 1278.0, 1375.0, 1198.0, 1194.0, 785.0, 413.0, 174.0, 192.0, 509.0, 0.0], "rev": [535.78, 527.3299999999999, 649.29, 576.2099999999999, 474.34, 473.08000000000004, 685.14, 636.0400000000001, 541.27, 581.39, 890.4399999999999, 0.0], "dau": [587.258064516129, 588.5714285714286, 640.741935483871, 649.7333333333333, 673.3870967741935, 684.7666666666667, 652.2258064516129, 587.3225806451613, 551.3666666666667, 498.7096774193548, 506.8333333333333, 0.0]}}, "Duolingo": {"2024": {"dl11": 1889488.0, "rev11": 943398.3600000001, "dau11": 197892.12503792092, "dl": [128063.0, 119144.0, 202644.0, 147353.0, 142685.0, 139517.0, 152928.0, 172233.0, 174078.0, 267321.0, 243522.0, 302119.0], "rev": [80319.92000000001, 54062.6, 73095.83, 65027.81, 71333.39, 74180.2, 82806.04000000001, 90817.07999999999, 113994.3, 124260.63, 113500.56, 175936.99], "dau": [145363.29032258064, 167347.06896551725, 155456.25806451612, 169674.56666666668, 165983.7741935484, 176052.93333333332, 195412.5483870968, 203362.1935483871, 240673.56666666668, 261933.74193548388, 295553.43333333335, 372159.06451612903]}, "2025": {"dl11": 3320914.0, "rev11": 2105628.14, "dau11": 534972.5214704649, "dl": [299997.0, 385623.0, 411026.0, 227419.0, 322608.0, 289694.0, 234722.0, 317226.0, 303531.0, 309179.0, 219889.0, 211965.0], "rev": [192911.33000000002, 155704.26, 194835.59, 174320.64, 192942.76, 209000.71999999997, 200606.41999999998, 200972.93000000002, 194260.78, 188443.52, 201629.19, 260290.67], "dau": [407443.3548387097, 450534.60714285716, 516616.5806451613, 538436.8, 514437.93548387097, 516117.3333333333, 587451.0967741936, 550925.0, 552244.0, 615286.1612903225, 635204.8666666667, 638394.2258064516]}, "2026": {"dl11": 2817741.0, "rev11": 2494537.87, "dau11": 622416.6780687056, "dl": [314978.0, 282061.0, 268606.0, 236632.0, 295897.0, 275064.0, 242217.0, 216365.0, 201779.0, 257496.0, 226646.0, 0.0], "rev": [251824.59, 191323.19, 222379.4, 203413.15000000002, 214763.76, 238628.51, 225488.09000000003, 257854.83000000002, 224210.99000000002, 231902.64999999997, 232748.71, 0.0], "dau": [668236.6774193548, 674054.6071428572, 646669.7419354839, 554342.8666666667, 561390.2258064516, 567582.5333333333, 628511.8387096775, 637881.3870967742, 611865.8, 651050.5806451613, 644997.2, 0.0]}}, "Hanzi Dict (Yodesoft)": {"2024": {"dl11": 43193.0, "rev11": 1713.92, "dau11": 3401.8680655273533, "dl": [2584.0, 2301.0, 2763.0, 2807.0, 5202.0, 5455.0, 4910.0, 4500.0, 4222.0, 4360.0, 4089.0, 3677.0], "rev": [85.02000000000001, 117.78999999999999, 92.91000000000001, 67.36, 151.8, 158.32, 200.84, 290.64, 278.21999999999997, 157.49, 113.53, 129.29000000000002], "dau": [3044.516129032258, 3053.655172413793, 3190.7419354838707, 3154.9333333333334, 3437.7096774193546, 3520.9666666666667, 3377.3225806451615, 3525.2258064516127, 3643.6666666666665, 3724.6774193548385, 3747.133333333333, 3797.0]}, "2025": {"dl11": 69526.0, "rev11": 3898.5200000000004, "dau11": 4353.279681608713, "dl": [3677.0, 2994.0, 3183.0, 3367.0, 5610.0, 7367.0, 8272.0, 9122.0, 9049.0, 9762.0, 7123.0, 6181.0], "rev": [229.09, 299.95000000000005, 377.52, 292.8, 371.68, 525.3299999999999, 407.03, 408.95, 409.72, 261.2, 315.25, 249.11], "dau": [3815.8709677419356, 3788.8571428571427, 3941.1935483870966, 4055.6, 4281.612903225807, 4225.133333333333, 4368.741935483871, 4667.903225806452, 4822.466666666666, 5042.096774193548, 4876.6, 5200.8387096774195]}, "2026": {"dl11": 79490.0, "rev11": 3870.15, "dau11": 5905.6246823069405, "dl": [6032.0, 4872.0, 6454.0, 6374.0, 7169.0, 9604.0, 8897.0, 7896.0, 7731.0, 9000.0, 5461.0, 0.0], "rev": [351.84999999999997, 294.47, 353.76, 341.21000000000004, 391.71, 498.20000000000005, 401.78999999999996, 320.11, 397.23, 341.27, 178.55, 0.0], "dau": [5248.612903225807, 5312.75, 5523.548387096775, 5560.566666666667, 5805.645161290323, 6103.8, 6040.709677419355, 6181.709677419355, 6235.9, 6687.129032258064, 6261.5, 0.0]}}, "Hanzii": {"2024": {"dl11": 428.0, "rev11": 1797.95, "dau11": 391.7507499915731, "dl": [1.0, 13.0, 42.0, 15.0, 24.0, 3.0, 0.0, 10.0, 16.0, 113.0, 191.0, 105.0], "rev": [222.36, 191.25, 232.79, 165.33, 44.21, 54.15, 5.880000000000001, 261.68, 229.48000000000002, 247.07000000000002, 143.75, 100.23], "dau": [471.6774193548387, 476.58620689655174, 450.1290322580645, 436.3, 409.51612903225805, 380.6666666666667, 357.80645161290323, 335.7096774193548, 368.23333333333335, 299.0, 323.6333333333333, 295.83870967741933]}, "2025": {"dl11": 111436.0, "rev11": 12733.85, "dau11": 4220.386105292557, "dl": [105.0, 15.0, 54.0, 1941.0, 7951.0, 15055.0, 18283.0, 19161.0, 17190.0, 17965.0, 13716.0, 10767.0], "rev": [192.0, 128.99, 72.51, 173.43, 332.09, 1278.6599999999999, 1897.22, 1822.1, 2704.81, 1944.61, 2187.43, 1768.74], "dau": [291.35483870967744, 286.64285714285717, 270.03225806451616, 464.03333333333336, 1366.225806451613, 3241.866666666667, 5151.419354838709, 7024.612903225807, 8368.833333333334, 9654.225806451614, 10305.0, 10738.645161290322]}, "2026": {"dl11": 226650.0, "rev11": 42217.33000000001, "dau11": 19239.686601033376, "dl": [14519.0, 17052.0, 21136.0, 20818.0, 26303.0, 28430.0, 23751.0, 19399.0, 17814.0, 21282.0, 16146.0, 0.0], "rev": [2252.6, 2864.34, 4393.34, 4198.45, 5036.5, 6063.740000000001, 3291.3199999999997, 2840.03, 3912.4100000000003, 4111.49, 3253.11, 0.0], "dau": [11940.161290322581, 13248.32142857143, 14860.58064516129, 16144.666666666666, 18579.322580645163, 20511.833333333332, 21568.322580645163, 22527.516129032258, 22901.133333333335, 24854.16129032258, 24500.533333333333, 0.0]}}, "HelloChinese": {"2024": {"dl11": 125588.0, "rev11": 48238.73, "dau11": 1799.7040280446288, "dl": [6693.0, 6611.0, 8835.0, 9730.0, 12702.0, 13373.0, 15013.0, 14751.0, 12345.0, 15052.0, 10483.0, 10699.0], "rev": [3836.4300000000003, 3979.65, 3874.48, 3355.8199999999997, 3879.7799999999997, 3986.74, 4172.15, 4764.13, 5170.68, 5813.51, 5405.36, 4499.63], "dau": [1237.3225806451612, 1257.103448275862, 1401.8387096774193, 1517.4, 1793.1612903225807, 1942.8, 2105.483870967742, 2193.483870967742, 2083.266666666667, 2283.483870967742, 1981.4, 1960.9354838709678]}, "2025": {"dl11": 167020.0, "rev11": 76163.25, "dau11": 2458.9041474654377, "dl": [12506.0, 10076.0, 10891.0, 12653.0, 14267.0, 15779.0, 15318.0, 19151.0, 19709.0, 21607.0, 15063.0, 7459.0], "rev": [7112.9, 4767.22, 5589.36, 5956.67, 6034.26, 8401.42, 7456.54, 8505.3, 7705.370000000001, 8360.029999999999, 6274.18, 2199.69], "dau": [2079.8709677419356, 1984.0714285714287, 1969.9354838709678, 2116.1, 2250.6129032258063, 2469.1666666666665, 2441.7419354838707, 2797.3225806451615, 2965.9, 3146.2903225806454, 2826.9333333333334, 2220.8387096774195]}, "2026": {"dl11": 177507.0, "rev11": 95044.55000000002, "dau11": 2781.647521295908, "dl": [6797.0, 13600.0, 17978.0, 18616.0, 18195.0, 19918.0, 18017.0, 14722.0, 16217.0, 18810.0, 14637.0, 0.0], "rev": [3519.65, 10483.41, 9027.16, 9804.49, 12055.93, 9841.45, 7741.08, 8068.3, 8437.35, 7727.16, 8338.57, 0.0], "dau": [1885.7096774193549, 2407.8571428571427, 2707.1290322580644, 2909.733333333333, 2931.548387096774, 3178.4, 3048.5806451612902, 2777.8387096774195, 2928.0, 3050.2258064516127, 2773.1, 0.0]}}, "HeyChina": {"2024": {"dl11": 354.0, "rev11": 55.559999999999995, "dau11": 5.561404928034516, "dl": [43.0, 0.0, 216.0, 42.0, 51.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "rev": [33.0, 0.12, 0.0, 0.0, 0.47000000000000003, 0.16, 21.81, 0.0, 0.0, 0.0, 0.0, 51.989999999999995], "dau": [8.333333333333334, 1.5862068965517242, 10.193548387096774, 9.333333333333334, 7.129032258064516, 4.6, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0]}, "2025": {"dl11": 207.0, "rev11": 147.51, "dau11": 5.543848624493785, "dl": [0.0, 8.0, 29.0, 5.0, 7.0, 48.0, 60.0, 0.0, 0.0, 2.0, 48.0, 0.0], "rev": [0.0, 23.58, 0.54, 17.3, 101.0, 0.89, 0.0, 0.0, 0.0, 4.2, 0.0, 0.0], "dau": [4.0, 4.428571428571429, 4.612903225806452, 4.5, 4.290322580645161, 6.666666666666667, 8.096774193548388, 6.32258064516129, 5.233333333333333, 5.064516129032258, 7.766666666666667, 5.290322580645161]}, "2026": {"dl11": 0.0, "rev11": 129.69, "dau11": 5.0, "dl": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "rev": [10.72, 7.659999999999999, 0.0, 28.6, 0.96, 22.150000000000002, 28.78, 0.0, 30.82, 0.0, 0.0, 0.0], "dau": [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 0.0]}}, "Migii HSK": {"2024": {"dl11": 417.0, "rev11": 72.93, "dau11": 15.521542454579164, "dl": [1.0, 0.0, 0.0, 0.0, 0.0, 7.0, 0.0, 0.0, 1.0, 0.0, 408.0, 603.0], "rev": [6.11, 0.0, 0.0, 0.0, 5.2, 0.0, 0.53, 30.78, 19.2, 0.31, 10.8, 81.76], "dau": [23.70967741935484, 20.689655172413794, 18.0, 17.5, 17.06451612903226, 15.6, 9.451612903225806, 7.645161290322581, 9.266666666666667, 8.709677419354838, 23.1, 95.35483870967742]}, "2025": {"dl11": 2023.0, "rev11": 652.9, "dau11": 100.15715682167296, "dl": [320.0, 219.0, 128.0, 164.0, 197.0, 407.0, 150.0, 25.0, 250.0, 94.0, 69.0, 81.0], "rev": [6.96, 66.2, 52.49999999999999, 79.87, 54.57, 57.06, 20.520000000000003, 151.57, 98.12, 64.68, 0.8500000000000001, 72.59], "dau": [100.96774193548387, 99.78571428571429, 97.16129032258064, 98.46666666666667, 101.0, 112.43333333333334, 104.19354838709677, 98.0, 110.03333333333333, 95.38709677419355, 84.3, 81.48387096774194]}, "2026": {"dl11": 3859.0, "rev11": 951.0500000000001, "dau11": 144.46839128613325, "dl": [86.0, 54.0, 168.0, 143.0, 145.0, 243.0, 270.0, 1730.0, 541.0, 273.0, 206.0, 0.0], "rev": [80.27, 109.73, 66.27, 60.18, 134.47, 76.05, 1.31, 104.52, 158.71, 142.84, 16.700000000000003, 0.0], "dau": [84.96774193548387, 80.10714285714286, 86.93548387096774, 84.43333333333334, 88.06451612903226, 100.06666666666666, 113.2258064516129, 231.80645161290323, 258.96666666666664, 239.6451612903226, 220.93333333333334, 0.0]}}, "Pleco": {"2024": {"dl11": 52887.0, "rev11": 6453.01, "dau11": 6959.487952944351, "dl": [4282.0, 3813.0, 4857.0, 4608.0, 5125.0, 6141.0, 5269.0, 4951.0, 4647.0, 5070.0, 4124.0, 4382.0], "rev": [380.89, 375.98, 450.17, 596.25, 398.02, 634.25, 786.6, 626.38, 876.24, 829.5, 498.73, 824.6300000000001], "dau": [9537.548387096775, 10532.379310344828, 8229.064516129032, 7444.833333333333, 6521.741935483871, 7420.566666666667, 6890.645161290323, 5905.612903225807, 4603.666666666667, 4989.741935483871, 4478.566666666667, 4875.870967741936]}, "2025": {"dl11": 60250.0, "rev11": 8784.960000000001, "dau11": 5310.073460410557, "dl": [4690.0, 4666.0, 5121.0, 4747.0, 6332.0, 6355.0, 6412.0, 6258.0, 5705.0, 5525.0, 4439.0, 4278.0], "rev": [800.15, 530.39, 820.7, 829.06, 913.8299999999999, 827.17, 1023.5, 803.04, 1048.68, 597.02, 591.42, 876.03], "dau": [5567.645161290323, 3639.25, 3298.2258064516127, 3584.0, 4950.741935483871, 4562.066666666667, 3987.967741935484, 6863.290322580645, 6990.7, 6982.387096774193, 7984.533333333334, 5570.290322580645]}, "2026": {"dl11": 57913.0, "rev11": 6186.839999999999, "dau11": 6619.903498114788, "dl": [4831.0, 4189.0, 5489.0, 5116.0, 5545.0, 6588.0, 6143.0, 5911.0, 5084.0, 4823.0, 4194.0, 0.0], "rev": [586.52, 725.3199999999999, 636.32, 815.5000000000001, 525.8199999999999, 531.0699999999999, 557.5899999999999, 623.63, 524.86, 449.33, 210.88, 0.0], "dau": [8360.677419354839, 10634.964285714286, 9697.258064516129, 8750.033333333333, 6431.354838709677, 5331.2, 5334.419354838709, 6078.032258064516, 3163.0666666666666, 4964.032258064516, 4073.9, 0.0]}}, "SuperChinese": {"2024": {"dl11": 102793.0, "rev11": 48508.939999999995, "dau11": 1202.3924899720228, "dl": [10033.0, 7969.0, 11625.0, 10796.0, 12136.0, 7933.0, 8351.0, 8249.0, 8046.0, 11686.0, 5969.0, 6502.0], "rev": [4056.13, 3822.61, 3963.19, 4060.4399999999996, 4518.23, 3754.25, 4287.98, 4299.17, 5386.65, 5533.04, 4827.25, 5158.64], "dau": [1192.774193548387, 1096.5862068965516, 1318.483870967742, 1315.7333333333333, 1422.4193548387098, 1170.7, 1141.6451612903227, 1112.4516129032259, 1118.6, 1345.2903225806451, 991.6333333333333, 994.8064516129032]}, "2025": {"dl11": 139753.0, "rev11": 80929.12, "dau11": 1540.3500977517106, "dl": [12214.0, 12010.0, 12559.0, 13447.0, 13566.0, 12862.0, 14449.0, 14104.0, 9395.0, 10804.0, 14343.0, 11957.0], "rev": [4878.52, 6180.8, 7293.37, 7347.86, 7203.65, 9698.36, 8501.029999999999, 8821.07, 5354.42, 4685.25, 10964.79, 12147.740000000002], "dau": [1327.032258064516, 1469.25, 1476.6451612903227, 1576.5333333333333, 1602.6451612903227, 1600.4666666666667, 1692.9032258064517, 1696.0, 1449.9, 1410.741935483871, 1641.7333333333333, 1583.9032258064517]}, "2026": {"dl11": 176609.0, "rev11": 157768.55, "dau11": 1940.568628683145, "dl": [14229.0, 11347.0, 14490.0, 15583.0, 15620.0, 18209.0, 15539.0, 11613.0, 14972.0, 18926.0, 26081.0, 0.0], "rev": [13105.91, 13067.119999999999, 13945.279999999999, 15220.37, 15373.619999999999, 15990.869999999999, 12978.03, 12895.21, 13010.7, 15156.050000000001, 17025.39, 0.0], "dau": [1710.0967741935483, 1589.6785714285713, 1738.3225806451612, 1866.5333333333333, 1880.9354838709678, 2146.766666666667, 1967.6774193548388, 1693.032258064516, 1904.7, 2128.6451612903224, 2719.866666666667, 0.0]}}}, "plat": {"ChineseSkill": {"dl_ios": 13532.0, "dl_and": 10797.0, "rev_ios": 5205.91, "rev_and": 374.96000000000004}, "Chinesia": {"dl_ios": 7949.0, "dl_and": 222465.0, "rev_ios": 862.12, "rev_and": 367.42}, "Du Chinese": {"dl_ios": 4923.0, "dl_and": 3801.0, "rev_ios": 6149.84, "rev_and": 420.47}, "Duolingo": {"dl_ios": 598189.0, "dl_and": 2219552.0, "rev_ios": 1677964.74, "rev_and": 816573.13}, "Hanzi Dict (Yodesoft)": {"dl_ios": 32880.0, "dl_and": 46610.0, "rev_ios": 3615.23, "rev_and": 254.92000000000002}, "Hanzii": {"dl_ios": 108514.0, "dl_and": 118136.0, "rev_ios": 38979.86, "rev_and": 3237.47}, "HelloChinese": {"dl_ios": 76043.0, "dl_and": 101464.0, "rev_ios": 74681.19, "rev_and": 20363.36}, "HeyChina": {"dl_ios": 0.0, "dl_and": 0.0, "rev_ios": 98.07000000000001, "rev_and": 31.619999999999997}, "Migii HSK": {"dl_ios": 3372.0, "dl_and": 487.0, "rev_ios": 890.3, "rev_and": 60.75}, "Pleco": {"dl_ios": 27633.0, "dl_and": 30280.0, "rev_ios": 6186.25, "rev_and": 0.5900000000000001}, "SuperChinese": {"dl_ios": 60296.0, "dl_and": 116313.0, "rev_ios": 80085.95, "rev_and": 77682.6}}}};
+const MO = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+const YRS = ['2024','2025','2026'];
+const OWN = ['Hanzii','HeyChina','Migii HSK'];
+const COLOR_KEY = {'Hanzii':'--c-hanzii','HeyChina':'--c-heychina','Migii HSK':'--c-migii','SuperChinese':'--c-super','HelloChinese':'--c-hello','Chinesia':'--c-chinesia','Duolingo':'--c-duo'};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const col = a => css(COLOR_KEY[a] || '--c-other');
+const sum = a => a.reduce((s,v)=>s+(v||0),0);
+const avg = a => a.length ? sum(a)/a.length : 0;
+const vn = (v,d) => v.toFixed(d).replace('.',',');
+const fmtN = v => v>=1e6 ? vn(v/1e6,2)+'M' : v>=1e3 ? Math.round(v/1e3).toLocaleString('vi-VN')+'k' : Math.round(v).toLocaleString('vi-VN');
+const fmtU = v => '$'+fmtN(v);
+const pct = (v,d=0) => isFinite(v) ? (v>0?'+':'')+vn(v*100,d)+'%' : '–';
+const dcls = v => v>0.02?'up':(v<-0.02?'dn':'');
+const pc = v => `<span class="${dcls(v)}">${pct(v)}</span>`;
+const label = {'Vietnam':'VN','Thailand':'TH'};
+
+function appStats(c){
+  const rows=[];
+  for (const [a,v] of Object.entries(D[c].apps)){
+    const y6=v['2026'], y5=v['2025'], y4=v['2024'];
+    rows.push({a, dl:y6.dl11, rev:y6.rev11, dau:y6.dau11,
+      ydl:y6.dl11/y5.dl11-1, yrev:y6.rev11/y5.rev11-1, ydau:y6.dau11/y5.dau11-1,
+      arpdau:(y6.rev11/11)/y6.dau11, r4:y4.rev11, r5:y5.rev11});
+  }
+  const ex=rows.filter(r=>r.a!=='Duolingo');
+  const T={dl:sum(ex.map(r=>r.dl)),rev:sum(ex.map(r=>r.rev)),dau:sum(ex.map(r=>r.dau))};
+  rows.forEach(r=>{r.sdl=r.dl/T.dl;r.srev=r.rev/T.rev;r.sdau=r.dau/T.dau});
+  return {rows:rows.sort((x,y)=>y.dl-x.dl),T};
+}
+const S = {Vietnam:appStats('Vietnam'),Thailand:appStats('Thailand')};
+
+(function(){
+  const out=[];
+  for(const c of ['Vietnam','Thailand']){
+    const m=D[c].market;
+    for(const [k,n,f,isAvg] of [['dl','Lượt tải',fmtN,false],['rev','Doanh thu',fmtU,false],['dau','DAU trung bình',fmtN,true]]){
+      const agg=a=>isAvg?avg(a):sum(a);
+      const y=YRS.map(yy=>agg(m[k][yy]));
+      const ytd=yy=>agg(m[k][yy].slice(0,11)), son=yy=>agg(m[k][yy].slice(8,11));
+      out.push(`<tr><td>${label[c]}</td><td>${n}</td>${y.map(v=>`<td class="r">${f(v)}</td>`).join('')}<td class="r">${pc(ytd('2026')/ytd('2025')-1)}</td><td class="r">${pc(son('2026')/son('2025')-1)}</td></tr>`);
+    }
+  }
+  document.getElementById('sizeBody').innerHTML=out.join('');
+  const fc=[];
+  for(const c of ['Vietnam','Thailand']) for(const [k,n,f] of [['dl','Lượt tải',fmtN],['rev','Doanh thu',fmtU],['dau','DAU trung bình',fmtN]]){
+    const x=D[c].fc[k];
+    fc.push(`<tr><td>${label[c]}</td><td>${n}</td><td class="r">${f(x.y26)}</td><td class="r">${f(x.low)} (${pc(x.pct_low)})</td><td class="r"><b>${f(x.base)}</b> (${pc(x.pct_base)})</td><td class="r">${f(x.high)} (${pc(x.pct_high)})</td></tr>`);
+  }
+  document.getElementById('fcBody').innerHTML=fc.join('');
+  document.getElementById('seasBody').innerHTML=['Vietnam','Thailand'].map(c=>`<tr><td>${label[c]}</td>${D[c].seas.dl.map(v=>`<td class="r" style="${v>=1.1?'color:var(--accent);font-weight:600':v<0.85?'color:var(--muted)':''}">${vn(v,2)}</td>`).join('')}</tr>`).join('');
+})();
+
+function renderShares(){
+  const order=['Hanzii','HeyChina','Migii HSK','SuperChinese','HelloChinese','Chinesia'];
+  for(const c of ['Vietnam','Thailand']){
+    const rows=S[c].rows.filter(r=>r.a!=='Duolingo');
+    const bar=k=>{
+      let other=0, h='';
+      rows.forEach(r=>{ if(!order.includes(r.a)) other+=r[k]; });
+      order.forEach(a=>{const r=rows.find(x=>x.a===a); if(r&&r[k]>0) h+=`<span style="width:${(r[k]*100).toFixed(2)}%;background:${col(a)}" title="${a}: ${vn(r[k]*100,1)}%"></span>`;});
+      return h+`<span style="width:${(other*100).toFixed(2)}%;background:${css('--c-other')}" title="Khác: ${vn(other*100,1)}%"></span>`;
+    };
+    const hz=rows.find(r=>r.a==='Hanzii');
+    document.getElementById('share'+label[c]).innerHTML=[['Lượt tải','sdl'],['Doanh thu','srev'],['DAU','sdau']].map(([l,k])=>`<div class="row"><div>${l}<br><span class="num" style="color:var(--c-hanzii);font-size:12px">Hanzii ${Math.round(hz[k]*100)}%</span></div><div class="bar">${bar(k)}</div></div>`).join('');
+  }
+  document.getElementById('legend').innerHTML=[...order,'Khác'].map(a=>`<span><i style="background:${a==='Khác'?css('--c-other'):col(a)}"></i>${a}</span>`).join('');
+}
+
+let curC='Vietnam';
+function renderComp(){
+  const {rows}=S[curC];
+  document.getElementById('compTitle').textContent='Bảng đối thủ: '+(curC==='Vietnam'?'Việt Nam':'Thái Lan')+' (T1–T11, thị phần tính trên 10 app không gồm Duolingo)';
+  const f2=v=>isFinite(v)?'$'+vn(v,v<0.1?3:2):'–';
+  const sh=v=>vn(v*100,1)+'%';
+  const ex=rows.filter(r=>r.a!=='Duolingo'), duo=rows.find(r=>r.a==='Duolingo');
+  const tr=(r,ref)=>`<tr class="${OWN.includes(r.a)?'own':''}${ref?' ref':''}"><td>${r.a}${OWN.includes(r.a)?' <span class="tag">eUp</span>':''}</td><td class="r">${fmtN(r.dl)}</td><td class="r">${pc(r.ydl)}</td><td class="r">${ref?'–':sh(r.sdl)}</td><td class="r">${fmtU(r.rev)}</td><td class="r">${pc(r.yrev)}</td><td class="r">${ref?'–':sh(r.srev)}</td><td class="r">${fmtN(r.dau)}</td><td class="r">${pc(r.ydau)}</td><td class="r">${f2(r.arpdau)}</td><td class="r">${fmtU(r.r4)} → ${fmtU(r.r5)}</td></tr>`;
+  document.getElementById('compBody').innerHTML=ex.map(r=>tr(r,false)).join('')+tr(duo,true);
+}
+
+const charts={};
+function baseOpts(yFmt){
+  const ink=css('--muted'), grid=css('--line');
+  return {responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:'index',intersect:false},
+    plugins:{legend:{labels:{color:ink,boxWidth:10,boxHeight:10,font:{family:'Be Vietnam Pro',size:11},filter:i=>!i.text.startsWith('_')}},
+      tooltip:{filter:i=>!i.dataset.label.startsWith('_'),callbacks:{label:i=>i.dataset.label+': '+yFmt(i.parsed.y)}}},
+    scales:{x:{ticks:{color:ink,font:{size:10},autoSkip:true,maxRotation:0},grid:{display:false}},y:{beginAtZero:true,ticks:{color:ink,font:{family:'IBM Plex Mono',size:11},callback:v=>yFmt(v)},grid:{color:grid}}}};
+}
+const LAB36 = YRS.flatMap(y=>MO.map(m=>m+"/"+y.slice(2)));
+function fcChart(id,c,k,f){
+  const x=D[c].fc[k], m=D[c].market[k];
+  const labels=[...LAB36,...MO.map(mm=>mm+"/27")];
+  const N=48, pad=a=>[...Array(36).fill(null),...a];
+  const acc=css('--accent'), mut=css('--muted');
+  const act=[...m['2024'],...m['2025'],...m['2026'].slice(0,11),null,...Array(12).fill(null)];
+  const est=[...Array(34).fill(null),m['2026'][10],m['2026'][11],x.m27base[0],...Array(11).fill(null)];
+  charts[id]?.destroy();
+  charts[id]=new Chart(document.getElementById(id),{type:'line',data:{labels,datasets:[
+    {label:'_high',data:pad(x.m27high),borderWidth:0,pointRadius:0,fill:false},
+    {label:'_low',data:pad(x.m27low),borderWidth:0,pointRadius:0,fill:'-1',backgroundColor:acc+'26'},
+    {label:'Thực tế 2024–2026',data:act,borderColor:mut,backgroundColor:mut,borderWidth:1.8,pointRadius:0,tension:.25},
+    {label:'_est',data:est,borderColor:mut,borderDash:[3,3],borderWidth:1.5,pointRadius:0},
+    {label:'2027 cơ sở',data:pad(x.m27base),borderColor:acc,backgroundColor:acc,borderWidth:2,borderDash:[6,4],pointRadius:0,tension:.25},
+  ]},options:baseOpts(f)});
+}
+function appChart(id,k,f){
+  const apps=D[curC].apps;
+  const key = k==='dau'?'dau':'rev';
+  const top=S[curC].rows.filter(r=>r.a!=='Duolingo').sort((a,b)=>b[key]-a[key]).slice(0,5).map(r=>r.a);
+  OWN.forEach(a=>{ if(!top.includes(a) && apps[a] && sum(apps[a]['2026'][k])>50) top.push(a); });
+  const ser=a=>[...apps[a]['2024'][k],...apps[a]['2025'][k],...apps[a]['2026'][k].slice(0,11)];
+  charts[id]?.destroy();
+  charts[id]=new Chart(document.getElementById(id),{type:'line',data:{labels:LAB36.slice(0,35),datasets:top.map(a=>({label:a,data:ser(a),borderColor:col(a),backgroundColor:col(a),borderWidth:OWN.includes(a)?2.4:1.4,pointRadius:0,tension:.25}))},options:baseOpts(f)});
+}
+function renderAll(){
+  if(window.Chart){
+    fcChart('fcDlVN','Vietnam','dl',fmtN); fcChart('fcDlTH','Thailand','dl',fmtN);
+    fcChart('fcRvVN','Vietnam','rev',fmtU); fcChart('fcRvTH','Thailand','rev',fmtU);
+    appChart('dauChart','dau',fmtN); appChart('revChart','rev',fmtU);
+  }
+  renderShares(); renderComp();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  curC=b.dataset.c;
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
+  document.getElementById('rankCard').hidden = curC!=='Vietnam';
+  renderAll();
+}));
+renderAll();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',renderAll);
+new MutationObserver(renderAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+
+<script>
+(function(){
+const L=['T6/25','T7','T8','T9','T10','T11','T12','T1/26','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11'];
+const lt=[4170,2322,2464,3792,3756,3076,2583,2478,2155,3253,2850,2880,3671,1946,1778,null,1582,1291];
+const y1=[202,200,157,120,101,197,265,331,296,399,365,357,430,930,989,null,1136,1043];
+const ltp=[508,569,541,480,488,486,484,490,482,486,486,485,476,578,575,null,618,583];
+const y1p=[445,442,433,467,440,404,369,371,353,374,390,386,373,362,359,null,374,371];
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let ch=[];
+function draw(){
+  ch.forEach(c=>c.destroy()); ch=[];
+  const grid=css('--line')||'#ddd', txt=css('--muted')||'#666';
+  const a=css('--c-hanzii')||'#c0392b', b=css('--c-super')||'#2e86de';
+  const opt={responsive:true,maintainAspectRatio:false,spanGaps:false,plugins:{legend:{labels:{color:txt}}},scales:{x:{ticks:{color:txt},grid:{color:grid}},y:{ticks:{color:txt},grid:{color:grid},beginAtZero:true}}};
+  ch.push(new Chart(document.getElementById('pkgOrders'),{type:'bar',data:{labels:L,datasets:[{label:'Vĩnh viễn',data:lt,backgroundColor:a},{label:'1 năm',data:y1,backgroundColor:b}]},options:opt}));
+  const o2=JSON.parse(JSON.stringify(opt)); o2.scales.y.beginAtZero=false;
+  ch.push(new Chart(document.getElementById('pkgPrice'),{type:'line',data:{labels:L,datasets:[{label:'Vĩnh viễn (k/đơn)',data:ltp,borderColor:a,backgroundColor:a,tension:.2},{label:'1 năm (k/đơn)',data:y1p,borderColor:b,backgroundColor:b,tension:.2}]},options:o2}));
+}
+if(window.Chart){draw(); window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw); new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}
+})();
+</script>

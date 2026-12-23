@@ -1,0 +1,38 @@
+#!/bin/sh
+# Git hook — sau `git rebase` (vd `git pull --rebase` khi máy có commit riêng: git KHÔNG chạy post-merge) trên máy
+# đang chạy Autopilot: tự làm mới lịch (Task Scheduler / launchd) nếu bản code mới đổi lịch (R6).
+#
+# Chỉ khi $1 = rebase (bỏ qua amend). Máy không cài lịch (không có .autopilot-runtime/installed.json) → không chạy
+# Python. Bộ điều phối scripts/autopilot_core/autoupdate.py: in 1 dòng, trần thời gian, làm sạch env git, không mạng,
+# không sửa file đang theo dõi. Không chặn được gì (rebase đã xong) → luôn thoát 0; thiếu Python → cảnh báo + ghi
+# autoupdate_last.json ok=false (autoupdate.health → P1 ở preflight / báo cáo ngày).
+[ "$1" = "rebase" ] || exit 0
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
+[ -f "$REPO_ROOT/.autopilot-runtime/installed.json" ] || exit 0
+au="$REPO_ROOT/scripts/autopilot_core/autoupdate.py"
+[ -f "$au" ] || exit 0
+pick_py() {
+  # python đã ghi lúc `install --yes` (.autopilot-runtime/python — macOS): pull bằng app git GUI thì python3 trên PATH
+  # là shim /usr/bin/python3 của Command Line Tools (bật hộp thoại cài / Python 3.9) → dùng python đã cài trước
+  rp="$REPO_ROOT/.autopilot-runtime/python"
+  if [ -f "$rp" ]; then
+    cand=$(head -n 1 "$rp" 2>/dev/null)
+    if [ -n "$cand" ] && [ -x "$cand" ] && "$cand" -c "" >/dev/null 2>&1; then printf '%s' "$cand"; return 0; fi
+  fi
+  for cand in python3 python py; do
+    found=$(command -v "$cand" 2>/dev/null) || continue
+    "$found" -c "" >/dev/null 2>&1 && { printf '%s' "$found"; return 0; }
+  done
+  return 1
+}
+APPLY="python scripts/autopilot_core/autoupdate.py --apply"
+[ "$(uname -s 2>/dev/null)" = "Darwin" ] && APPLY="python3 scripts/autopilot_core/autoupdate.py --apply"
+PY=$(pick_py || true)
+if [ -z "$PY" ]; then
+  echo "[autopilot] sau post-rewrite: KHÔNG tìm thấy Python — lịch Autopilot CHƯA được làm mới; chạy: $APPLY"
+  at=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || true)
+  printf '{"at": "%s", "hook": "post-rewrite", "ok": false, "failed": ["hook không tìm thấy Python — lịch chưa làm mới"], "line": "không tìm thấy Python"}\n' "$at" > "$REPO_ROOT/.autopilot-runtime/autoupdate_last.json" 2>/dev/null || true
+  exit 0
+fi
+PYTHONIOENCODING=utf-8 "$PY" "$au" --hook post-rewrite "$1" </dev/null || true
+exit 0

@@ -1,0 +1,264 @@
+/* designer-aso · frame.css — layout chung cho 1 screenshot ASO.
+   PRODUCT-AGNOSTIC: KHÔNG có hex/tên app/tên font cứng. Mọi giá trị brand qua var(--...),
+   do frame_compose.py điền vào :root từ brand.json + manifest. frame_compose inline file này
+   vào {{FRAME_CSS}} của frame.html.tmpl.
+
+   Biến cần điền ở :root (xem frame-grammar.md "Contract template ↔ frame_compose"):
+   --frame-w --frame-h --safe --bg --bg2 --accent --ink --paper
+   --band-h --app-zone-h --headline-size --sub-size --headline-font --sub-font
+   font-family thực tế khai trong {{FONT_FACE_BLOCK}}.
+*/
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { width: var(--frame-w); height: var(--frame-h); }
+
+.frame {
+  position: relative;
+  width: var(--frame-w);
+  height: var(--frame-h);
+  overflow: hidden;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+}
+
+/* band-pos = bottom → đảo thứ tự (app trên, caption dưới) */
+.frame.band-bottom { flex-direction: column-reverse; }
+
+/* ── z0 NỀN ──────────────────────────────────────────────────────────────── */
+.bg-layer {
+  position: absolute; inset: 0; z-index: 0;
+}
+/* Mode 2: nền nghệ thuật AI làm background-image (frame_compose set .bg-layer.ai) */
+.bg-layer.ai { background: center/cover no-repeat var(--ai-bg); }
+/* Explicit bg/key_color: nền màu đơn sắc từ frame/brand vars */
+.bg-layer.solid { background: var(--bg); }
+/* Style Kanji: nền pastel phẳng, radial rất mềm */
+.bg-layer.flat {
+  background: radial-gradient(circle at 50% 28%, var(--bg2, var(--bg)) 0%, var(--bg) 80%);
+}
+
+/* ── z3 CAPTION BAND ──────────────────────────────────────────────────────── */
+.caption-band {
+  position: relative; z-index: 3;
+  height: var(--band-h);
+  padding: var(--safe) calc(var(--safe) * 1.2);
+  display: flex; flex-direction: column; justify-content: center;
+  align-items: var(--caption-align, center);
+  gap: calc(var(--frame-h) * 0.012);
+  text-align: var(--text-align, center);
+}
+.headline {
+  font-family: var(--headline-font);
+  font-size: var(--headline-size);
+  line-height: 1.04;
+  font-weight: 800;
+  color: var(--text-color, var(--paper));
+  letter-spacing: -0.01em;
+  /* KHÔNG dùng viền chữ (text-stroke) — chỉ đổ bóng mềm (blur) để đọc rõ trên mọi nền */
+  text-shadow: 0 calc(var(--frame-h) * 0.006) calc(var(--frame-h) * 0.014) var(--text-shadow-color, rgba(0,0,0,0.30));
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  white-space: pre-line; /* tôn trọng \n ngắt dòng thủ công (CJK) */
+}
+.headline .hl-accent { color: var(--accent); }
+.subcaption {
+  font-family: var(--sub-font);
+  font-size: var(--sub-size);
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text-color, var(--paper));
+  opacity: 0.95;
+  white-space: pre-line;
+}
+
+/* ── Style Kanji (tùy chọn): headline 2 tầng + chữ nhấn trong khối màu bút dạ ── */
+.headline-pre:empty { display: none; }
+.style-kanji .caption-band { gap: calc(var(--frame-h) * 0.013); }
+.style-kanji .headline-pre {
+  font-family: var(--headline-font);
+  font-size: var(--pre-size, var(--headline-size));
+  font-weight: 800;
+  line-height: 1.04;
+  color: var(--pre-color, var(--text-color));
+  text-shadow: 0 calc(var(--frame-h) * 0.004) calc(var(--frame-h) * 0.01) var(--text-shadow-color, rgba(0,0,0,0.12));
+  white-space: pre-line;
+}
+.style-kanji .headline { text-shadow: none; }
+.style-kanji .headline .hl-block {
+  display: inline-block;
+  background: var(--hl-block-bg, var(--accent));
+  color: var(--hl-word-color, var(--paper));
+  padding: 0.02em 0.3em 0.12em;
+  border-radius: calc(var(--frame-w) * 0.022);
+  transform: rotate(-1.6deg);
+  box-shadow: 0 calc(var(--frame-h) * 0.005) calc(var(--frame-h) * 0.015) rgba(0,0,0,0.16);
+  line-height: 1.0;
+}
+.style-kanji .subcaption { color: var(--pre-color, var(--text-color)); opacity: 1; }
+
+/* ── z1 APP-ZONE + device bezel ───────────────────────────────────────────── */
+.app-zone {
+  position: relative; z-index: 1;
+  height: var(--app-zone-h);
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 calc(var(--safe) * 1.5) var(--safe);
+}
+.frame.band-bottom .app-zone {
+  padding-top: var(--safe);
+  padding-bottom: 0;
+}
+.device-frame {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1170 / 2532; /* tỉ lệ phone tham chiếu; ảnh cover bên trong */
+  max-width: calc(var(--frame-w) - var(--safe) * 3);
+  border-radius: calc(var(--frame-w) * 0.08);
+  background: linear-gradient(152deg, #2b3340 0%, #1f2530 40%, #141920 75%, #090b0f 100%);
+  padding: calc(var(--frame-w) * 0.012);
+  box-shadow:
+    inset 0 0 0 calc(var(--frame-w) * 0.0012) rgba(255,255,255,0.30),
+    inset 0 calc(var(--frame-w) * 0.002) calc(var(--frame-w) * 0.01) rgba(255,255,255,0.18),
+    0 calc(var(--frame-h)*0.014) calc(var(--frame-h)*0.045) rgba(10,28,58,0.34);
+  overflow: visible;
+}
+.device-frame.tablet { aspect-ratio: 2064 / 2752; border-radius: calc(var(--frame-w) * 0.035); }
+.device-frame.none { background: transparent; padding: 0; box-shadow: none; border-radius: 0; }
+.device-frame.card {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+  transform: rotate(var(--card-rotate, 0deg));
+  transform-origin: center center;
+}
+.device-frame.card .app-image {
+  border-radius: var(--card-radius, calc(var(--frame-w) * 0.178));
+  border: calc(var(--frame-w) * 0.008) solid #FFFFFF;
+  box-shadow:
+    0 0 calc(var(--frame-w) * 0.035) rgba(255,255,255,0.55),
+    0 calc(var(--frame-h) * 0.014) calc(var(--frame-w) * 0.05) rgba(15,23,42,0.18);
+}
+
+/* ── Realistic device: ưu tiên ảnh đã pre-composite bằng Pillow ─────────
+   Khi có screen_mask.png + app image thật, frame_compose chèn một <img class="device-composed">.
+   Fallback không-mask/placeholder vẫn dùng .app-image + .device-bezel theo bbox/radius. */
+.device-frame.realistic {
+  background: transparent; padding: 0; box-shadow: none; border-radius: 0;
+  aspect-ratio: var(--frame-aspect, auto); height: 100%; width: auto; max-width: none;
+  isolation: isolate;
+}
+.device-frame.realistic .device-btn { display: none; }
+.device-frame.realistic .device-composed {
+  height: 100%; width: auto; display: block;
+}
+.device-frame.realistic .app-image {
+  position: absolute; z-index: 1;
+  left: calc(var(--screen-x) - var(--screen-bleed, 0%));
+  top: calc(var(--screen-y) - var(--screen-bleed, 0%));
+  width: calc(var(--screen-w) + var(--screen-bleed, 0%) * 2);
+  height: calc(var(--screen-h) + var(--screen-bleed, 0%) * 2);
+  border-radius: var(--screen-radius);
+  object-fit: cover; object-position: top center;
+}
+.device-frame.realistic .app-image.placeholder { position: absolute; }
+.device-bezel {
+  position: relative; z-index: 2; display: block;
+  height: 100%; width: auto; pointer-events: none;
+}
+.device-frame.realistic.rim-shadow .device-bezel {
+  filter: drop-shadow(0 0 calc(var(--frame-w) * 0.01) rgba(255,255,255,0.45))
+          drop-shadow(0 calc(var(--frame-h) * 0.006) calc(var(--frame-w) * 0.012) rgba(0,0,0,0.22));
+}
+.app-image {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: top center;
+  border-radius: calc(var(--frame-w) * 0.065);
+  display: block;
+}
+.device-frame.none .app-image { border-radius: calc(var(--frame-w) * 0.02); }
+
+.app-zone.has-collage {
+  overflow: visible;
+}
+.app-collage {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.app-card {
+  position: absolute;
+  left: var(--card-x, 50%);
+  top: var(--card-y, 50%);
+  width: var(--card-w);
+  aspect-ratio: 1170 / 2532;
+  transform: translate(-50%, -50%) rotate(var(--card-rotate, 0deg));
+  transform-origin: center center;
+  z-index: var(--card-z, 0);
+  border-radius: var(--card-radius-local, var(--card-radius, calc(var(--frame-w) * 0.178)));
+  border: calc(var(--frame-w) * 0.008) solid #FFFFFF;
+  box-shadow:
+    0 0 calc(var(--frame-w) * 0.035) rgba(255,255,255,0.55),
+    0 calc(var(--frame-h) * 0.014) calc(var(--frame-w) * 0.05) rgba(15,23,42,0.18);
+  overflow: hidden;
+  background: var(--paper);
+}
+.app-card .app-image {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+
+/* Nút bấm cạnh máy (mute + volume trái, nguồn phải) — chỉ hiện ở device_style=phone */
+.device-btn {
+  position: absolute;
+  background: linear-gradient(90deg, #4a5568, #6b7684);
+  border-radius: calc(var(--frame-w) * 0.006);
+  z-index: 1;
+}
+.btn-mute      { left: calc(var(--frame-w) * -0.007); top: 15.5%; width: calc(var(--frame-w) * 0.009); height: 2.6%; }
+.btn-vol-up    { left: calc(var(--frame-w) * -0.007); top: 20.5%; width: calc(var(--frame-w) * 0.009); height: 4.4%; }
+.btn-vol-down  { left: calc(var(--frame-w) * -0.007); top: 26.5%; width: calc(var(--frame-w) * 0.009); height: 4.4%; }
+.btn-power     { right: calc(var(--frame-w) * -0.007); top: 19%; width: calc(var(--frame-w) * 0.009); height: 6.5%; }
+.device-frame.tablet .device-btn,
+.device-frame.none .device-btn,
+.device-frame.card .device-btn { display: none; }
+
+/* placeholder wireframe (KHÔNG dùng cho Finalized) */
+.app-image.placeholder {
+  display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(45deg, #e9edf2 0 24px, #dfe5ec 24px 48px);
+  color: #6b7785; font-family: var(--sub-font);
+  font-size: calc(var(--frame-w) * 0.035); text-align: center; padding: 8%;
+}
+
+/* ── z2 SCRIM (Layout B overlay) ──────────────────────────────────────────── */
+.frame.layout-overlay .caption-band { position: absolute; left: 0; right: 0; z-index: 3; }
+.frame.layout-overlay.band-top .caption-band { top: 0; }
+.frame.layout-overlay.band-bottom .caption-band { bottom: 0; }
+.frame.layout-overlay .scrim {
+  position: absolute; left: 0; right: 0; z-index: 2; height: calc(var(--band-h) * 1.3);
+  background: linear-gradient(to bottom, rgba(0,0,0,0.55), rgba(0,0,0,0));
+}
+.frame.layout-overlay.band-bottom .scrim { bottom: 0; transform: scaleY(-1); }
+
+/* ── z4 DECOR (badge/tag/callout tùy chọn) ───────────────────────────────── */
+.decor { position: absolute; z-index: 4; }
+.badge-rating {
+  font-family: var(--sub-font); font-weight: 800; color: var(--ink);
+  background: var(--paper); border-radius: 999px;
+  padding: 0.3em 0.7em; font-size: calc(var(--frame-w) * 0.03);
+}
+/* Callout: chip pill nổi, straddle ranh giới band/app-zone (giới thiệu màn hình bên dưới) */
+.callout {
+  left: 50%; transform: translateX(-50%);
+  top: calc(var(--band-h) - calc(var(--frame-w) * 0.055));
+  font-family: var(--sub-font); font-weight: 800; color: var(--paper);
+  background: var(--accent); border-radius: 999px;
+  padding: 0.55em 1.1em; font-size: calc(var(--frame-w) * 0.032);
+  box-shadow: 0 calc(var(--frame-h) * 0.006) calc(var(--frame-h) * 0.014) rgba(0,0,0,0.25);
+  white-space: nowrap;
+}

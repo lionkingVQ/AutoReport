@@ -1,0 +1,48 @@
+# Mazii Strategy — Python dependencies
+# Single source of truth cho deps third-party. `python setup.py` đọc file này
+# để kiểm tra + tự cài khi thiếu. Thêm import third-party mới ở script nào →
+# thêm 1 dòng ở đây (giữ tối thiểu, chỉ thứ thực sự dùng).
+
+pandas
+numpy
+scipy           # scripts/asa_autopilot/stats.py — kiểm định thống kê của engine ASA Autopilot (import ở đầu module: thiếu là engine không nạp được)
+openpyxl
+matplotlib      # chart PNG cho report (pie/bar) khi cần visual trong .md
+ftfy
+requests
+PyJWT
+cryptography
+openai>=2.43.0,<3
+playwright
+Pillow
+pyotp           # sinh mã TOTP cho auto-login Power BI khi tài khoản bật MFA dạng app (lazy import)
+gspread
+google-auth
+google-cloud-storage
+google-cloud-bigquery
+google-api-python-client
+google-ads         # scripts/google_ads_{oauth,pull}.py — kéo Google Ads/UAC qua Google Ads API (OAuth); creds ở config/google-ads-credentials.json (gitignored)
+python-docx
+google-play-scraper==1.2.7  # fetch_playstore.py (ua-aso-specialist) — pin: API đổi giữa version
+# Meta Ads creative pipeline
+faster-whisper  # STT offline (Whisper via ctranslate2, không cần API key)
+pytesseract     # OCR chữ trên màn hình (cần Tesseract binary + tessdata langs)
+PyMySQL         # scripts/admin_db_query.py — đọc read-only DB admin nội bộ của sản phẩm (vd AA/Artasy)
+# Tách từ cho bộ rút keyword xu hướng (scripts/trend_keywords.py). Ba ngôn ngữ không có
+# khoảng trắng giữa từ nên phải có bộ tách riêng; các ngôn ngữ còn lại tách bằng khoảng trắng.
+jieba           # tiếng Trung
+janome          # tiếng Nhật
+pythainlp       # tiếng Thái
+
+# Mã + tên quốc gia theo ISO 3166 — ghép các nguồn dùng mã (Play GCS, paid ads, store) với
+# các nguồn dùng tên (Power BI, GA4) khi xét thị trường; không có thì phải gõ tay ~250 dòng.
+pycountry>=24.6.1
+markdown>=3.5  # scripts/meta_claude_daily_report.py — dựng email HTML từ report .md
+matplotlib>=3.7  # scripts/email_report/ua_daily.py — biểu đồ PNG nhúng trong email UA Daily
+pillow-heif  # scripts/drive_rename_creatives.py — đọc ảnh iPhone .HEIF để Claude nhìn nội dung đặt tên
+curl_cffi>=0.5.10,<0.13  # yt-dlp --impersonate → liệt kê cả kênh TikTok đối thủ (pin <0.13 cho yt-dlp compat)
+bilibili-api-python  # kéo post-level Bilibili đối thủ (space/dynamic feed; vượt chặn 412 bằng WBI + buvid activation) — vd MOJi辞書
+deep-translator  # dịch máy bình luận cộng đồng (research_voice) sang tiếng Anh cho phân tích
+tzdata  # zoneinfo trên Windows — scripts/uac_autopilot/ (múi giờ tài khoản Google Ads / lịch chạy) + scripts/asa_autopilot/core/clock.py (múi giờ org Apple Ads); Mac/Linux đã có sẵn
+fonttools       # artasy-web/tools/build_fonts.py — cắt phông Petrona + Manrope thành WOFF2 (chỉ khi dựng lại phông)
+brotli          # artasy-web/tools/build_fonts.py — nén WOFF2

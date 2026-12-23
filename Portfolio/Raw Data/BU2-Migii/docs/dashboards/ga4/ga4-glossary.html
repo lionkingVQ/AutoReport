@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GA4 Metrics Glossary — Migii Analytics</title>
+<style>
+:root {
+  --bg: #0f1117; --surface: #1a1d27; --surface2: #242836; --border: #2e3345;
+  --text: #e4e6f0; --text-secondary: #8b90a5;
+  --accent: #6366f1; --accent-light: #818cf8;
+  --green: #22c55e; --green-bg: rgba(34,197,94,0.12);
+  --red: #ef4444; --red-bg: rgba(239,68,68,0.12);
+  --yellow: #f59e0b; --yellow-bg: rgba(245,158,11,0.12);
+  --cyan: #06b6d4; --pink: #ec4899; --orange: #f97316;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh}
+.header{background:linear-gradient(135deg,#1e1b4b,#312e81,#4338ca);padding:24px 40px;border-bottom:1px solid var(--border)}
+.header h1{font-size:26px;font-weight:700;margin-bottom:2px}
+.header .subtitle{color:rgba(255,255,255,0.7);font-size:13px}
+.header .nav-links{margin-top:12px;display:flex;gap:16px}
+.header .nav-links a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:12px;padding:4px 12px;border:1px solid rgba(255,255,255,0.2);border-radius:6px;transition:all 0.2s}
+.header .nav-links a:hover{color:#fff;border-color:rgba(255,255,255,0.5)}
+.header .nav-links a.active{color:#fff;border-color:var(--accent);background:rgba(99,102,241,0.2)}
+
+.container{max-width:1200px;margin:0 auto;padding:32px 40px}
+
+.search-bar{margin-bottom:24px;position:relative}
+.search-bar input{width:100%;padding:12px 16px 12px 42px;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color 0.2s}
+.search-bar input:focus{border-color:var(--accent)}
+.search-bar input::placeholder{color:var(--text-secondary)}
+.search-bar svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-secondary);width:18px;height:18px}
+
+.category{margin-bottom:32px}
+.category-title{font-size:16px;font-weight:600;color:var(--accent-light);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.category-icon{width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin-bottom:10px;transition:border-color 0.2s}
+.metric-card:hover{border-color:var(--accent)}
+.metric-card.hidden{display:none}
+.metric-name{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.metric-name .en{font-size:12px;color:var(--text-secondary);font-weight:400}
+.metric-def{font-size:13px;color:var(--text);margin-bottom:8px;line-height:1.7}
+.metric-meta{display:flex;gap:16px;flex-wrap:wrap}
+.metric-tag{font-size:11px;padding:3px 10px;border-radius:5px;font-weight:500}
+.metric-tag.formula{color:var(--cyan);background:rgba(6,182,212,0.1);border:1px solid rgba(6,182,212,0.2)}
+.metric-tag.source{color:var(--accent-light);background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.2)}
+.metric-tag.note{color:var(--yellow);background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2)}
+
+.no-results{text-align:center;padding:40px;color:var(--text-secondary);font-size:14px;display:none}
+
+.footer{text-align:center;padding:20px;color:var(--text-secondary);font-size:11px;border-top:1px solid var(--border);margin-top:32px}
+
+@media(max-width:768px){.container{padding:16px}.metric-meta{flex-direction:column;gap:6px}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>GA4 Metrics Glossary</h1>
+  <div class="subtitle">Định nghĩa các chỉ số trong Migii GA4 Performance Dashboards</div>
+  <div class="nav-links">
+    <a href="ga4-portal.html">← Portal</a>
+    <a href="jlpt/2026-03-ga4-dashboard-jlpt.html">JLPT</a>
+    <a href="topik/2026-03-ga4-dashboard-topik.html">TOPIK</a>
+    <a href="hsk/2026-03-ga4-dashboard-hsk.html">HSK</a>
+    <a class="active" href="#">Glossary</a>
+  </div>
+</div>
+
+<div class="container">
+
+<div class="search-bar">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+  <input type="text" id="searchInput" placeholder="Tìm kiếm chỉ số... (VD: engagement, sessions, YOY)" oninput="filterMetrics()">
+</div>
+
+<!-- ==================== ACQUISITION ==================== -->
+<div class="category" id="cat-acquisition">
+  <div class="category-title"><span class="category-icon" style="background:rgba(99,102,241,0.15);color:var(--accent-light)">📥</span> Acquisition — Chỉ số thu hút người dùng</div>
+
+  <div class="metric-card" data-search="active users người dùng hoạt động mau">
+    <div class="metric-name">Active Users <span class="en">(Người dùng hoạt động)</span></div>
+    <div class="metric-def">Số người dùng duy nhất (unique) đã có ít nhất 1 engaged session trong kỳ báo cáo. Đây là chỉ số chính đo quy mô user base.</div>
+    <div class="metric-meta">
+      <span class="metric-tag source">GA4 Standard Metric</span>
+      <span class="metric-tag note">Dedup theo user ID / device ID</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="new users người dùng mới first visit">
+    <div class="metric-name">New Users <span class="en">(Người dùng mới)</span></div>
+    <div class="metric-def">Số người dùng lần đầu tiên truy cập app/web trong kỳ báo cáo. Được xác định bởi sự kiện <code>first_visit</code> (web) hoặc <code>first_open</code> (app).</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">Trigger: first_visit / first_open event</span>
+      <span class="metric-tag source">GA4 Standard Metric</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="sessions phiên truy cập session">
+    <div class="metric-name">Sessions <span class="en">(Phiên truy cập)</span></div>
+    <div class="metric-def">Tổng số phiên truy cập. Một session bắt đầu khi user mở app/web và kết thúc sau 30 phút không hoạt động (timeout mặc định của GA4). Một user có thể có nhiều sessions trong một ngày.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">Session timeout: 30 phút không hoạt động</span>
+      <span class="metric-tag source">GA4 Standard Metric</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="returning user nguoi dung quay lai new vs returning retention">
+    <div class="metric-name">Returning User % <span class="en">(Tỷ lệ người dùng quay lại)</span></div>
+    <div class="metric-def">Phần trăm người dùng đã từng truy cập trước đó (không phải lần đầu) trong tổng số active users. Chỉ số proxy cho retention — tỷ lệ cao = user base trung thành.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">returning users / (returning + new users) × 100</span>
+      <span class="metric-tag source">GA4 Dimension: newVsReturning</span>
+      <span class="metric-tag note">Proxy cho retention (D1/D7/D30 không khả dụng qua GA4 standard API)</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ENGAGEMENT ==================== -->
+<div class="category" id="cat-engagement">
+  <div class="category-title"><span class="category-icon" style="background:rgba(34,197,94,0.15);color:var(--green)">💡</span> Engagement — Chỉ số mức độ tương tác</div>
+
+  <div class="metric-card" data-search="engagement rate ty le tuong tac engaged sessions er">
+    <div class="metric-name">Engagement Rate <span class="en">(Tỷ lệ tương tác)</span></div>
+    <div class="metric-def">Phần trăm sessions được coi là "engaged". Một session được tính là engaged nếu thỏa <strong>ít nhất 1 trong 3 điều kiện</strong>: (1) kéo dài hơn 10 giây, (2) có ≥2 pageviews/screenviews, hoặc (3) có conversion event.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">engagedSessions / sessions × 100</span>
+      <span class="metric-tag source">GA4 Standard Metric</span>
+      <span class="metric-tag note">Ngược với Bounce Rate (Bounce Rate = 100% - Engagement Rate)</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="average session duration thoi gian phien trung binh avg">
+    <div class="metric-name">Avg Session Duration <span class="en">(Thời gian phiên trung bình)</span></div>
+    <div class="metric-def">Thời gian trung bình của mỗi session, tính từ lúc bắt đầu đến khi kết thúc (bao gồm cả thời gian idle/không hoạt động). Đơn vị: giây hoặc phút.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">averageSessionDuration (GA4 built-in)</span>
+      <span class="metric-tag source">GA4 Standard Metric</span>
+      <span class="metric-tag note">Bao gồm idle time — khác với Engagement Time</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="engagement time per user thoi gian tuong tac moi nguoi dung eng time">
+    <div class="metric-name">Eng. Time / User <span class="en">(Thời gian tương tác / người dùng)</span></div>
+    <div class="metric-def">Tổng thời gian mà người dùng thực sự tương tác (active engagement) chia cho số active users trong kỳ. Chỉ tính thời gian app/page ở foreground và user đang tương tác — <strong>không tính idle time</strong>.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">userEngagementDuration / activeUsers</span>
+      <span class="metric-tag source">GA4 API: userEngagementDuration metric</span>
+      <span class="metric-tag note">Chính xác hơn Avg Session Duration vì loại bỏ idle</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="sessions per user so phien moi nguoi dung frequency">
+    <div class="metric-name">Sessions / User <span class="en">(Số phiên / người dùng)</span></div>
+    <div class="metric-def">Số phiên truy cập trung bình mỗi người dùng trong kỳ báo cáo. Đo tần suất quay lại — giá trị cao = user quay lại thường xuyên.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">sessions / activeUsers</span>
+      <span class="metric-tag source">GA4 Standard Metric: sessionsPerUser</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="pageviews per session so trang xem moi phien screen views pv">
+    <div class="metric-name">Pageviews / Session <span class="en">(Số trang xem / phiên)</span></div>
+    <div class="metric-def">Số trang/màn hình trung bình mà user xem trong mỗi session. Đo mức độ khám phá nội dung — giá trị cao = user explore sâu.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">screenPageViews / sessions</span>
+      <span class="metric-tag source">GA4 Standard Metric: screenPageViewsPerSession</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="dau mau daily active monthly active stickiness do dinh">
+    <div class="metric-name">DAU/MAU <span class="en">(Độ dính — Daily Active / Monthly Active)</span></div>
+    <div class="metric-def">Tỷ lệ người dùng hoạt động hàng ngày so với hàng tháng. Đo "stickiness" — sản phẩm có mức DAU/MAU cao nghĩa là user quay lại hàng ngày. Benchmark: &gt;20% là tốt cho education apps.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">avg(daily active users) / monthly active users × 100</span>
+      <span class="metric-tag source">Computed từ GA4 daily data</span>
+      <span class="metric-tag note">Trong dashboard: estimated từ daily trend data</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="wau mau weekly active monthly active stickiness do dinh">
+    <div class="metric-name">WAU/MAU <span class="en">(Weekly Active / Monthly Active)</span></div>
+    <div class="metric-def">Tỷ lệ người dùng hoạt động hàng tuần so với hàng tháng. Phiên bản tuần của DAU/MAU — phù hợp hơn cho apps mà user không cần dùng hàng ngày (như exam prep).</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">avg(weekly active users) / monthly active users × 100</span>
+      <span class="metric-tag source">Computed từ GA4 weekly data</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PLATFORM ==================== -->
+<div class="category" id="cat-platform">
+  <div class="category-title"><span class="category-icon" style="background:rgba(6,182,212,0.15);color:var(--cyan)">📱</span> Platform — Chỉ số nền tảng & thiết bị</div>
+
+  <div class="metric-card" data-search="device category thiet bi mobile tablet desktop">
+    <div class="metric-name">Device Category <span class="en">(Loại thiết bị)</span></div>
+    <div class="metric-def">Phân loại thiết bị truy cập: <strong>mobile</strong> (điện thoại), <strong>tablet</strong> (máy tính bảng), <strong>desktop</strong> (máy tính). Dùng để phân tích platform mix và ưu tiên tối ưu hóa.</div>
+    <div class="metric-meta">
+      <span class="metric-tag source">GA4 Dimension: deviceCategory</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="operating system he dieu hanh ios android windows mac">
+    <div class="metric-name">Operating System <span class="en">(Hệ điều hành)</span></div>
+    <div class="metric-def">Hệ điều hành của thiết bị: iOS, Android, Windows, Macintosh, Linux. Dùng để phân tích platform preference theo market.</div>
+    <div class="metric-meta">
+      <span class="metric-tag source">GA4 Dimension: operatingSystem</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="traffic source nguon truy cap session source medium channel">
+    <div class="metric-name">Traffic Source <span class="en">(Nguồn truy cập)</span></div>
+    <div class="metric-def">Kênh dẫn user đến app/web. Các nguồn chính: <strong>Direct</strong> (truy cập trực tiếp), <strong>Firebase notification</strong> (push notification), <strong>Google CPC</strong> (quảng cáo trả phí), <strong>Google Play organic</strong> (tìm kiếm app store), <strong>Google organic</strong> (tìm kiếm web).</div>
+    <div class="metric-meta">
+      <span class="metric-tag source">GA4 Dimensions: sessionSource, sessionMedium</span>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== COMPUTED ==================== -->
+<div class="category" id="cat-computed">
+  <div class="category-title"><span class="category-icon" style="background:rgba(249,115,22,0.15);color:var(--orange)">📊</span> Computed — Chỉ số so sánh & tổng hợp</div>
+
+  <div class="metric-card" data-search="yoy year over year so sanh nam so voi cung ky nam truoc">
+    <div class="metric-name">YOY <span class="en">(Year-over-Year — So cùng kỳ năm trước)</span></div>
+    <div class="metric-def">So sánh giá trị hiện tại với cùng kỳ năm trước. VD: YOY Active Users = (Mar 2026 - Mar 2025) / Mar 2025 × 100%. Đo tăng trưởng dài hạn, loại bỏ yếu tố mùa vụ.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">(current_period - same_period_last_year) / same_period_last_year × 100</span>
+      <span class="metric-tag note">Giá trị dương (+) = tăng trưởng | Âm (-) = suy giảm</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="mom month over month so sanh thang truoc">
+    <div class="metric-name">MOM <span class="en">(Month-over-Month — So tháng trước)</span></div>
+    <div class="metric-def">So sánh giá trị tháng hiện tại với tháng liền trước. VD: MOM = (Mar 2026 - Feb 2026) / Feb 2026 × 100%. Đo momentum ngắn hạn.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">(current_month - previous_month) / previous_month × 100</span>
+      <span class="metric-tag note">Lưu ý: số ngày khác nhau giữa các tháng có thể ảnh hưởng (Feb = 28d, Mar = 31d)</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="ytd year to date cong don tu dau nam">
+    <div class="metric-name">YTD <span class="en">(Year-to-Date — Cộng dồn từ đầu năm)</span></div>
+    <div class="metric-def">Tổng cộng dồn từ ngày 1 tháng 1 đến thời điểm hiện tại. VD: YTD Q1 2026 = tổng Jan + Feb + Mar 2026. Dùng để đánh giá tiến độ so với mục tiêu năm.</div>
+    <div class="metric-meta">
+      <span class="metric-tag formula">Sum(Jan 1 → current date)</span>
+      <span class="metric-tag note">Active Users YTD là unique users cả kỳ, không phải tổng 3 tháng (user có thể trùng)</span>
+    </div>
+  </div>
+
+  <div class="metric-card" data-search="traffic light den giao thong on track at risk off track status">
+    <div class="metric-name">Traffic Light Indicators <span class="en">(Đèn tín hiệu trạng thái)</span></div>
+    <div class="metric-def">Hệ thống đánh giá nhanh trạng thái metric:<br>
+      🟢 <strong style="color:var(--green)">On Track</strong> — Đạt hoặc vượt target, tăng trưởng tích cực<br>
+      🟡 <strong style="color:var(--yellow)">At Risk</strong> — Gần ngưỡng, cần theo dõi, thay đổi nhỏ<br>
+      🔴 <strong style="color:var(--red)">Off Track</strong> — Dưới target, suy giảm, cần hành động</div>
+    <div class="metric-meta">
+      <span class="metric-tag note">Trong dashboard: xanh = positive delta, đỏ = negative delta, vàng = flat/neutral</span>
+    </div>
+  </div>
+</div>
+
+<div id="noResults" class="no-results">Không tìm thấy chỉ số phù hợp. Thử từ khóa khác.</div>
+
+</div>
+
+<div class="footer">
+  Generated by Claude Code | Migii GA4 Metrics Glossary<br>
+  <a href="ga4-portal.html" style="color:var(--accent-light);text-decoration:none">← Quay về Portal</a>
+</div>
+
+<script>
+function filterMetrics(){
+  const q=document.getElementById('searchInput').value.toLowerCase().trim();
+  const cards=document.querySelectorAll('.metric-card');
+  const cats=document.querySelectorAll('.category');
+  let totalVisible=0;
+
+  cards.forEach(c=>{
+    const searchText=(c.dataset.search||'')+' '+(c.textContent||'');
+    const match=!q||searchText.toLowerCase().includes(q);
+    c.classList.toggle('hidden',!match);
+    if(match)totalVisible++;
+  });
+
+  cats.forEach(cat=>{
+    const visibleCards=cat.querySelectorAll('.metric-card:not(.hidden)');
+    cat.style.display=visibleCards.length?'':'none';
+  });
+
+  document.getElementById('noResults').style.display=totalVisible?'none':'block';
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,311 @@
+{
+  "_doc": "NĂNG LỰC theo sản phẩm — sản phẩm nào nối được nguồn nào, chạy ở thị trường/nền tảng nào, và nối rồi thì PHẢI khai thêm tham số nào. Đọc qua scripts/product_readiness.py (bản đồ + cổng cell) và scripts/products_lint.py (kiểm V8).",
+  "_doc_vi_sao": "Đa sản phẩm sinh ra một lớp sai mới: phân tích chạy cho một ô (thị trường × nền tảng × nguồn) mà sản phẩm đó KHÔNG có, rồi kết luận 'giảm' / 'không có dữ liệu' — trong khi sự thật là chưa bao giờ có. Ô không tồn tại phải bị LOẠI KÈM LÝ DO trước khi fan-out, không để agent tự đoán.",
+  "_doc_trang_thai": "TRẠNG THÁI TỰ ĐO, không khai tay: `chưa khai` (thiếu trường định danh trong config/projects.json) → `thiếu chìa` (khai rồi nhưng không có credential) → `khai rồi, chưa có dữ liệu` → `có dữ liệu`. Khai tay thì bảng sẽ nói 'đã nối' rất lâu sau khi đường nối đã đứt.",
+  "requirements": {
+    "ga4": {
+      "label": "GA4 / BigQuery",
+      "trigger_field": "ga4_dataset",
+      "also_required_fields": [
+        "ga4_billing_project"
+      ],
+      "config_blocks": [
+        "ga4_funnels.json",
+        "growth_config.json",
+        "user_quality_scorecard.json"
+      ],
+      "why": "Tên event, chuỗi bước phễu và ngưỡng aha là RIÊNG của từng app. Có dataset mà thiếu khối tham số ⇒ truy vấn chạy được, tra event không tồn tại, trả 0 — không lỗi, chỉ sai."
+    },
+    "paid_ads": {
+      "label": "Paid ads (phân loại campaign)",
+      "trigger_field": "campaign_name_substrings",
+      "config_blocks": [
+        "paid_ads_engines.json"
+      ],
+      "why": "Chuỗi nhận diện campaign quyết định chi phí thuộc sản phẩm nào; thiếu khai ở engine thì chi phí rơi vào nhóm 'không rõ' và biến mất khỏi CPI."
+    },
+    "asa_autopilot": {
+      "label": "ASA Autopilot (tự vận hành Apple Search Ads)",
+      "trigger_field": "asa_autopilot",
+      "also_required_fields": [
+        "asa_adam_id",
+        "asa_org_id"
+      ],
+      "config_blocks": [
+        "asa_autopilot.json"
+      ],
+      "product_files": [
+        "product-info/ua-campaign-specs/product_core.json"
+      ],
+      "why": "Bật autopilot mà thiếu định danh app/org thì máy không lọc được thực thể của sản phẩm; control file products/<MÃ>/product-info/ua-campaign-specs/asa_autopilot_control.json được scripts/asa_autopilot/config.py kiểm lúc chạy (thiếu → dừng, không lùi về sản phẩm khác). product_core.json (đặc tính cốt lõi: keyword/chủ đề không bao giờ bỏ, chữ cấm) thiếu hoặc sai → engine chỉ chạy SHADOW và chặn mọi lệnh gỡ/giảm keyword; nội dung kiểm ở cổng V12 của scripts/products_lint.py (dựng nháp: scripts/product_core_draft.py --product <MÃ>)."
+    },
+    "powerbi": {
+      "label": "Business Metrics (Power BI)",
+      "trigger_field": "powerbi_project",
+      "config_blocks": [],
+      "why": "Tên dự án trên báo cáo BI phải khai để bộ kéo lọc đúng sản phẩm; tên lấy từ `name`/`powerbi_name` trong config/projects.json."
+    },
+    "uac_autopilot": {
+      "label": "UAC Autopilot (Google Ads App)",
+      "trigger_field": "google_uac_autopilot",
+      "config_blocks": [
+        "uac_autopilot.json"
+      ],
+      "product_files": [
+        "product-info/ua-campaign-specs/google_uac_control.json",
+        "product-info/ua-campaign-specs/product_core.json"
+      ],
+      "why": "Bật autopilot mà không có control file thì engine không biết camp nào được quản, KPI ô nào, ai duyệt — mọi lượt chạy báo lỗi cấu hình và sản phẩm không có cả báo cáo SHADOW. product_core.json (đặc tính cốt lõi: chủ đề chữ quảng cáo tối thiểu, chữ cấm) thiếu hoặc sai → không ghi chữ, chỉ SHADOW; nội dung kiểm ở cổng V12 của scripts/products_lint.py. `product_files` tính từ gốc sản phẩm products/<MÃ>/."
+    }
+  },
+  "platforms": {
+    "_doc": "Nền tảng hợp lệ + nguồn dữ liệu tối thiểu để phân tích được nền tảng đó.",
+    "iOS": {
+      "label": "iOS — App Store",
+      "requires_any": [
+        "asc",
+        "asa",
+        "ga4"
+      ]
+    },
+    "Android": {
+      "label": "Android — Google Play",
+      "requires_any": [
+        "play_console",
+        "play_gcs",
+        "ga4"
+      ]
+    },
+    "Web": {
+      "label": "Web",
+      "requires_any": [
+        "powerbi",
+        "ga4"
+      ]
+    }
+  },
+  "sources": {
+    "_doc": "Mỗi nguồn khai: trường định danh bắt buộc (trong config/projects.json), chìa khoá cần có, và ĐƯỜNG DÒ DỮ LIỆU tương đối trong `products/<MÃ>/Raw Data/` để tự đo trạng thái. `requires_fields` = phải khai ĐỦ mọi trường; `requires_any_fields` = khai MỘT trong các trường là đủ (Google Ads: `google_ads_customer_id` hoặc `google_ads_accounts`). Meta Ads và TikTok Ads cố ý KHÔNG đòi trường nào: campaign được nhận bằng mã sản phẩm ở ô thứ hai của tên + `campaign_name_substrings` + `play_package` (scripts/campaign_project_match.py), nên đòi `campaign_name_substrings` làm bản đồ báo 'chưa khai' ở sản phẩm đã có dữ liệu (đo 27/10/2026: 3 sản phẩm). Chìa/ID/lệnh theo từng sản phẩm × nguồn: `python scripts/data_access.py --product <MÃ>` (công thức ở config/data_access.json).",
+    "asc": {
+      "label": "App Store Connect (ASO + doanh thu iOS)",
+      "requires_fields": [
+        "asc_app_id",
+        "asc_account"
+      ],
+      "credentials": [
+        "config/credentials-registry.md"
+      ],
+      "data_probe": [
+        "UA/ASO/App Store Connect/**/*.csv"
+      ],
+      "platforms": [
+        "iOS"
+      ],
+      "note": "`asc_account` cũng BẮT BUỘC, không chỉ `asc_app_id`: repo giữ ba chìa App Store Connect của ba nhà bán khác nhau, lệnh ASC chọn nhà bằng trường này. Khai mỗi app id mà app thuộc nhà thứ tư (tiền lệ AA và 4E) thì lệnh đọc SAI NHÀ — bản đồ này từng báo 'khai rồi, chưa có dữ liệu' như thể chỉ thiếu một lượt kéo, trong khi sự thật là chưa có chìa. Sửa 10/09/2026."
+    },
+    "play_console": {
+      "label": "Play Console (ASO + cài đặt Android)",
+      "requires_fields": [
+        "play_package"
+      ],
+      "data_probe": [
+        "UA/ASO/Play Console/**/*.csv"
+      ],
+      "platforms": [
+        "Android"
+      ]
+    },
+    "play_gcs": {
+      "label": "Play — thùng dữ liệu số lớn (GCS)",
+      "requires_fields": [
+        "gcs_bucket"
+      ],
+      "data_probe": [
+        "UA/ASO/Play Console/GCS/**/*.csv"
+      ],
+      "platforms": [
+        "Android"
+      ]
+    },
+    "asa": {
+      "label": "Apple Search Ads",
+      "requires_fields": [
+        "asa_adam_id",
+        "asa_org_id"
+      ],
+      "data_probe": [
+        "UA/Paid Ads/asa_*.csv",
+        "UA/Paid Ads/**/asa_*.csv"
+      ],
+      "platforms": [
+        "iOS"
+      ]
+    },
+    "google_ads": {
+      "label": "Google Ads (UAC)",
+      "requires_any_fields": [
+        "google_ads_customer_id",
+        "google_ads_accounts"
+      ],
+      "data_probe": [
+        "UA/Paid Ads/Google Ads/**/*.csv"
+      ],
+      "platforms": [
+        "iOS",
+        "Android"
+      ],
+      "note": "Chìa khoá Google Ads cố tình KHÔNG commit (token tạo quảng cáo = tiêu tiền) nên chỉ chạy được trên máy đã cấp quyền."
+    },
+    "meta_ads": {
+      "label": "Meta Ads",
+      "requires_fields": [],
+      "data_probe": [
+        "UA/Paid Ads/Meta/**/*.csv"
+      ],
+      "platforms": [
+        "iOS",
+        "Android"
+      ]
+    },
+    "tiktok_ads": {
+      "label": "TikTok Ads",
+      "requires_fields": [],
+      "data_probe": [
+        "UA/Paid Ads/TikTok/**/*.csv"
+      ],
+      "platforms": [
+        "iOS",
+        "Android"
+      ]
+    },
+    "ga4": {
+      "label": "GA4 / BigQuery (hành vi trong app)",
+      "requires_fields": [
+        "ga4_dataset",
+        "ga4_billing_project"
+      ],
+      "data_probe": [
+        "GA4/**/*.csv"
+      ],
+      "platforms": [
+        "iOS",
+        "Android",
+        "Web"
+      ]
+    },
+    "powerbi": {
+      "label": "Business Metrics (doanh thu, chi phí)",
+      "requires_fields": [],
+      "data_probe": [
+        "Business Metrics/**/*.csv"
+      ],
+      "platforms": [
+        "iOS",
+        "Android",
+        "Web"
+      ]
+    },
+    "social": {
+      "label": "Kênh social (bài đăng, tương tác)",
+      "requires_fields": [],
+      "data_probe": [
+        "Social Data/**/*.csv"
+      ],
+      "platforms": [
+        "iOS",
+        "Android",
+        "Web"
+      ]
+    },
+    "apptweak": {
+      "label": "AppTweak / SensorTower (dữ liệu dọc ngành)",
+      "requires_fields": [],
+      "data_probe": [],
+      "scope": "vertical",
+      "note": "Dữ liệu theo NGÀNH, sống ở gốc repo (Raw Data/Market Metrics) chứ không trong thư mục sản phẩm — xem config/data_scopes.json."
+    }
+  },
+  "products": {
+    "_doc": "Phạm vi vận hành của từng sản phẩm. `markets` bỏ trống = lấy từ `markets` trong config/projects.json. `platforms` bỏ trống = suy từ định danh app đã khai (có asc_app_id → iOS, có play_package → Android). Khai ở đây khi phạm vi THỰC hẹp hơn thứ suy ra được.",
+    "MA": {
+      "platforms": [
+        "iOS",
+        "Android",
+        "Web"
+      ],
+      "sources_expected": [
+        "asc",
+        "play_console",
+        "play_gcs",
+        "asa",
+        "google_ads",
+        "meta_ads",
+        "tiktok_ads",
+        "ga4",
+        "powerbi",
+        "social"
+      ],
+      "note": "Web chỉ có trong Business Metrics (doanh thu), không có phễu store — mọi phân tích ASO/UA của Web phải báo là không áp dụng."
+    },
+    "MK": {
+      "platforms": [
+        "iOS",
+        "Android"
+      ],
+      "sources_expected": [
+        "asc",
+        "play_console",
+        "play_gcs"
+      ],
+      "note": "Bật 21/08/2026. Hiện chỉ có phễu cửa hàng Play (GCS) + định danh iOS; CHƯA nối doanh thu, chưa có paid ads riêng, chưa khai markets (bản xuất Play chỉ ghi nhận ID — các thị trường khác dưới ngưỡng 50 lượt xem/ngày nên bị dồn vào nhãn Other). Vì vậy mọi phân tích doanh thu/chi phí của MK phải báo là KHÔNG áp dụng, không phải 'bằng 0'."
+    }
+  },
+  "analyses": {
+    "_doc": "Loại phân tích → nguồn nào đủ để chạy. Dùng cho `product_readiness.py --cells --for <loại>`. HAI CƠ SỞ ĐO, khai bằng `basis`: (1) mặc định `basis=\"data\"` + `sources_any` — ô chỉ hợp lệ khi nền tảng của ô có ÍT NHẤT một nguồn ĐANG CÓ DỮ LIỆU; dùng cho việc ĐỌC SỐ, nhờ vậy 'Web' không lọt vào phân tích phễu store và nền tảng chưa nối nguồn bị loại KÈM LÝ DO thay vì để agent đọc rỗng rồi viết 'giảm về 0'. (2) `basis=\"declared\"` + `sources_declared_any` — ô hợp lệ khi sản phẩm ĐÃ KHAI định danh trên gian hàng đó, KHÔNG cần có số; dùng cho việc SẢN XUẤT ẤN PHẨM (dựng ảnh cửa hàng) vì việc đó không đọc số nào.",
+    "_vi_sao_hai_co_so": "03/09/2026 — Panji (PA) có mặt thật trên 4 gian hàng iOS, đã khai asc_app_id, thừa điều kiện dựng ảnh cửa hàng; nhưng bộ dựng `scripts/aso_listing/` hỏi cổng bằng `--for aso` (cơ sở DỮ LIỆU) nên nhận 0 ô và DỪNG với 'không gian hàng nào hợp lệ'. Cổng đang lấy thước 'có số để phân tích' đem gác việc 'có mặt để dựng ảnh' — hai câu hỏi khác nhau. Tách `store_presence` ra giữ nguyên guardrail cho nhánh ĐỌC SỐ, đồng thời mở nhánh SẢN XUẤT. KHÔNG nới `aso`.",
+    "aso": {
+      "label": "ASO / phễu store",
+      "sources_any": [
+        "asc",
+        "play_console",
+        "play_gcs"
+      ]
+    },
+    "store_presence": {
+      "label": "Có mặt trên gian hàng (dựng ảnh cửa hàng)",
+      "basis": "declared",
+      "sources_declared_any": [
+        "asc",
+        "play_console"
+      ],
+      "note": "CHỈ dùng cho khâu SẢN XUẤT ấn phẩm cửa hàng (scripts/aso_listing/). Tuyệt đối KHÔNG dùng cho skill phân tích — phân tích đọc số thì phải hỏi 'aso'."
+    },
+    "paid": {
+      "label": "Paid ads",
+      "sources_any": [
+        "asa",
+        "google_ads",
+        "meta_ads",
+        "tiktok_ads"
+      ]
+    },
+    "growth": {
+      "label": "Hành vi trong app (GA4)",
+      "sources_any": [
+        "ga4"
+      ]
+    },
+    "business": {
+      "label": "Doanh thu / chi phí (Business Metrics)",
+      "sources_any": [
+        "powerbi"
+      ]
+    },
+    "social": {
+      "label": "Kênh social",
+      "sources_any": [
+        "social"
+      ]
+    }
+  }
+}

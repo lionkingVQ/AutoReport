@@ -1,0 +1,28 @@
+{
+  "_doc": "Cấu hình CHUNG của bot chat nội bộ (không bí mật, không riêng sản phẩm nào). Token + địa chỉ dịch vụ: config/chat-bot-credentials.json (gitignore). Phần RIÊNG từng sản phẩm (lệnh, lịch, file nguồn, nhóm nhận): products/<MÃ>/product-info/chat-bot.json — thiếu file thì báo lỗi, KHÔNG mượn của sản phẩm khác.",
+  "user_agent": "report-bot/1.0",
+  "_note_user_agent": "BẮT BUỘC có User-Agent: cổng của dịch vụ chặn mặc định của urllib/Python (HTTP 403, error code 1010), curl thì qua.",
+  "poll_timeout_s": 30,
+  "max_message_chars": 3400,
+  "_note_max": "Bản thử ngày 10/11/2026 cắt tin ở 3.500 ký tự; giữ 3.400 cho an toàn. Báo cáo tự tách thành nhiều tin theo khối.",
+  "advice": {
+    "revenue_gap": 0.9,
+    "cpi_over": 1.1,
+    "cpi_under": 0.9,
+    "spend_under": 0.9,
+    "cpi_wow_rise": 0.2,
+    "aso_gap": 0.95,
+    "aso_impr_drop": 0.1,
+    "social_gap": 0.8,
+    "max_items": 6
+  },
+  "_note_advice": "Ngưỡng của khối 'Đề xuất cải tiến' (luật máy, không phải nhận định của AI): revenue_gap = Re dưới 90% mục tiêu thì tách User×CR×ARPU tìm thừa số thiếu; cpi_over/cpi_under = CPI kênh trên 110% hoặc dưới 90% MT; spend_under = chi dưới 90% MT mới đề xuất scale; cpi_wow_rise = kênh chưa có MT thì cảnh báo khi CPI tăng quá 20% so tuần trước; aso_gap = CTR/CR dưới 95% MT; aso_impr_drop = Impression iOS giảm quá 10% so tuần trước; social_gap = chỉ số Social dưới 80% MT; max_items = số đề xuất tối đa.",
+  "daily": {
+    "lookback_days": 10,
+    "note_pct": 10,
+    "top_drivers": 3,
+    "cpi_split_pct": 5,
+    "min_expected_share": 0.5
+  },
+  "_note_daily": "Ngưỡng báo cáo NGÀY (scripts/chat_bot/daily.py): lookback_days = hàng thiếu số ngày báo cáo thì lùi tối đa bấy nhiêu ngày tìm ngày đủ số gần nhất; note_pct = |Δ| từ mức này trở lên thì phần Tóm tắt nêu yếu tố tác động chính, dưới mức này ghi 'Ổn định'; top_drivers = số yếu tố hiển thị; cpi_split_pct = chỉ giải thích CPI từng nền tảng (CPM×CTR×CR) khi CPI đổi từ mức này; min_expected_share = một nền tảng được coi là 'phải có số' ở nguồn khi có số ≥ tỉ lệ này số ngày của 28 ngày đã lắng (ngày thiếu nền tảng đó = ngày chưa đủ, bỏ)."
+}

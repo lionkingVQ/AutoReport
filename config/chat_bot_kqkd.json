@@ -1,0 +1,30 @@
+{
+  "_doc": "Báo cáo KẾT QUẢ KINH DOANH NGÀY theo từng sản phẩm: MỘT tin tóm tắt + MỘT file .md đầy đủ. Code: scripts/chat_bot/kqkd.py. Token bot: config/chat-bot-credentials.json (gitignore). Mỗi sản phẩm có báo cáo ngày khai ở products/<MÃ>/product-info/kqkd-bot.json (title, slug, products, schedule, post_chats, full_report); target tháng ở products/<MÃ>/product-info/kqkd-targets.json.",
+  "_note_schedule": "Gửi theo giờ máy mỗi ngày (giờ từng sản phẩm khai trong kqkd-bot.json, lệch vài phút để các tin không chồng nhau). Trước đó refresh_lead_minutes phút máy kéo số mới (Power BI + 4 kênh quảng cáo) của sản phẩm rồi chờ đến giờ mới gửi.",
+  "_note_post_chats": "'groups' = mọi nhóm bot đang là thành viên; hoặc danh sách chat_id cụ thể.",
+  "_note_full_report": "'file' = tin tóm tắt kèm file .md đầy đủ (đính kèm qua /bot/v1/files, đo 17/11/2026) · 'thread' = đăng toàn văn thành các tin trả lời trong luồng · 'none' = chỉ tin tóm tắt. File .md luôn được ghi ra đĩa.",
+  "wait_for_data": {
+    "lag_days": 2,
+    "retry_minutes": 30,
+    "deadline": "15:00"
+  },
+  "_note_wait_for_data": "Quyền Phạm chốt 18/11/2026: Power BI chậm 2 ngày (hôm nay 18 → số tới ngày 16). Đến giờ gửi mà doanh thu ngày D−2 chưa đủ (thiếu iOS/Android, hoặc iOS dưới 40% TB cùng thứ) thì KHÔNG gửi, kéo lại Power BI mỗi 30 phút và lùi giờ gửi. Quá 15:00 vẫn chưa đủ → gửi báo cáo ngày gần nhất đã đủ số, kèm dòng ⚠️ ghi rõ ngày nào chưa về.",
+  "baseline_weeks": 4,
+  "_note_baseline": "So với trung bình CÙNG THỨ của 4 tuần trước.",
+  "flags": {
+    "min_yellow_pct": 15,
+    "min_red_pct": 30,
+    "yellow_sigma": 1.5,
+    "red_sigma": 2.5,
+    "history_weeks": 12,
+    "_note": "Ngưỡng RIÊNG từng sản phẩm × chỉ số theo mức dao động ngày bình thường: σ = trung vị |%Δ| của 12 ngày cùng thứ trước đó so với TB 4 tuần của chính chúng. Vàng = max(min_yellow_pct, 1,5σ), đỏ = max(min_red_pct, 2,5σ). Giảm quá đỏ = 🔴, giảm quá vàng = 🟡, tăng quá đỏ = 🔵 (tốt bất thường, cần kiểm), còn lại 🟢.",
+    "cpi_yellow_pct": 20,
+    "cpi_red_pct": 50,
+    "cpi_cheap_pct": 30,
+    "cpi_trend_pct": 20,
+    "delivery_min_spend": 100000,
+    "target_red": 0.9,
+    "target_yellow": 1.0,
+    "_note_cpi": "CPI kênh: tăng ≥20% 🟡, ≥50% 🔴, giảm ≥30% 🔵 (rẻ bất thường — kiểm chất lượng user). CPI 7 ngày so với 4 tuần trước tăng ≥20% → 🟡 'tăng dần'. Kênh có TB chi ≥100K/ngày mà ngày báo cáo chi 0 → 🟡 mất delivery. Tiến độ target (doanh thu tháng ÷ target × số ngày tháng ÷ số ngày đã qua) <90% 🔴, <100% 🟡."
+  }
+}

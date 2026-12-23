@@ -1,0 +1,877 @@
+{
+  "_note": "Funnel registry do growth-strategist sở hữu. BẮT BUỘC mọi funnel breakdown gồm market + platform (event lệch nền tảng — dựng tách iOS/Adr). data_start = ngày GA4 funnel có data sớm nhất → YoY chưa khả dụng tới ~2027 (PoP + daily trend). Step = event GA4 thật (tra knowledge-base/product/ga4-event-dictionary.csv).",
+  "_redesign_29_06": "Gom hệ Performance về 1 skill growth-strategist. Chỉ GIỮ 2 funnel chính: onboarding (A) + payment-tới-buy-click (B). LÝ DO truncate B: doanh thu chuyển khoản chỉ ghi nội bộ, không lên store → event `purchased`/PreOrder/Order KHÔNG đáng tin cho CR → track tới `PaywallScr_Buy_Click` (ý định) là đủ; CR/ARPPU outcome thật lấy từ BM (extract_bm_period.py). Các funnel feature (OCR/AI/JLPT) KHÔNG model thành funnel — thay bằng paywall-mix theo type (C) + event-counts (ga4_event_counts.py). Funnel disable giữ lại để re-enable khi cần, KHÔNG xoá.",
+  "_contract": "Agent/workflow ĐỌC file này lúc chạy, KHÔNG liệt kê tên funnel hay tên event trong prompt. Lọc theo: enabled=true (false = chưa có data, phân tích sẽ ra rỗng) và owner ('growth' = per-growth/growth-analyzer, 'monet' = per-monet). Trường `role` cho biết vai trò ngữ nghĩa của funnel (onboarding / path_to_paywall / payment / churn) để prompt nói theo VAI TRÒ thay vì theo tên event.",
+  "_doc_product_scoped": "Hình thái theo-sản-phẩm: `_default` (dùng chung) + một khối cho từng MÃ DỰ ÁN. Đọc qua scripts/product.py::product_config('ga4_funnels.json', code). Thiếu khối của sản phẩm đang xét → BÁO LỖI RÕ, không mượn khối của sản phẩm khác (mượn thì phân tích tra event không tồn tại và trả 0 chứ không báo lỗi).",
+  "_doc_pham_vi": "Chuỗi bước từng phễu GA4 — tên event RIÊNG của từng app.",
+  "_default": {},
+  "AA": {
+    "version": 1,
+    "owner": "growth-strategist",
+    "data_start": "20260514",
+    "_note": "Khai 10/09/2026 từ bảng event của đội sản phẩm (products/AA/knowledge-base/product/event-tracking.md). Tên event lấy ĐÚNG bảng đó nhưng CHƯA đối chiếu với dữ liệu thật trong analytics_479360879 — bước nào trả 0 thì kiểm tên event trước khi kết luận phễu hụt. Đối chiếu với dữ liệu thật ngày 10/09/2026 (cửa sổ 10/08–08/09/2026, `artasy-68fd4.analytics_479360879`): 14/20 event khai trong bảng của đội sản phẩm CÓ bắn; toàn bộ nhóm `ai_*` và `free_trial_*` KHÔNG tồn tại; `color_fm_done_click` chỉ có 3 lượt của 1 user. Phễu nào tắt bên dưới là vì event không có trong dữ liệu, KHÔNG phải vì chưa cần.",
+    "funnels": [
+      {
+        "id": "activation_onboarding",
+        "name": "A — Onboarding / Activation",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "first_open"
+          },
+          {
+            "event_name": "obd_scr_view"
+          },
+          {
+            "event_name": "obd_complete_click"
+          },
+          {
+            "event_name": "color_fm_scr_view"
+          }
+        ],
+        "_note_neo_first_open": "20/10/2026 đổi mốc xuất phát từ `splash_scr_view` sang `first_open` và bước cuối từ `gallery_scr_view` sang `color_fm_scr_view`. Lý do (đo trên chính file phễu 24/08–20/09, iOS): splash 14.834 user so với first_open 10.132 — splash bật ở MỌI lần mở app nên mốc cũ trộn người dùng cũ vào mẫu số (68% từ splash sang obd_scr_view thực ra là 99% khi tính từ first_open); gallery_scr_view chỉ 29% số người xong onboarding đi qua, trong khi 80% số first_open vào color_fm_scr_view. File phễu cũ cùng id (trước 20/10/2026) dùng định nghĩa cũ — không so chung.",
+        "aha": {
+          "event_name": "color_fm_palette_color_save",
+          "threshold": 1,
+          "note": "Đo 10/09/2026 cửa sổ 30 ngày: 6.742 lượt / 4.092 user — hành vi trong-lúc-tô duy nhất có lượng thật. `color_fm_done_click` mà bảng event khai là 'hoàn thành tô màu' chỉ có 3 lượt của 1 user trong cùng cửa sổ, tức KHÔNG bắn — đừng dùng. `color_fm_scr_view` (15.645 user) thì gần bằng `first_open` (15.192 user) nên không phân biệt được ai đã 'aha'. CẦN đội sản phẩm xác nhận event nào thật sự bắn khi user tô xong một tranh."
+        },
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "role": "onboarding",
+        "_note_obd": "Bảng event khai 18 event OBD, trong đó 6 bước có thể bỏ qua (name / theme / brush / quote / sign + noti_permission). Bốn bước trên là xương sống; muốn biết bước nào bị bỏ qua nhiều thì đếm cặp *_click vs *_skip, đừng nhồi vào phễu.",
+        "_measured_2026_09_10": "Cửa sổ 10/08–08/09/2026: splash_scr_view 51.137 lượt / 21.649 user · obd_scr_view 15.484 / 15.045 · obd_complete_click 14.637 / 14.601 · gallery_scr_view 48.215 / 6.479. first_open 15.197 / 15.192."
+      },
+      {
+        "id": "monetization_feature",
+        "name": "B — Thanh toán (payment funnel)",
+        "enabled": true,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "paywall_scr_view"
+          },
+          {
+            "event_name": "paywall_upgrade_click"
+          },
+          {
+            "event_name": "paywall_payment_complete"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "type",
+          "paywall_source"
+        ],
+        "owner": "monet",
+        "role": "payment",
+        "_note_khac_mazii": "KHÁC Mazii: Artasy không có kênh chuyển khoản (đo Business Metrics kỳ 07–08/2026: Purchase Mobile = 0, Purchase Web = 0, doanh thu 99,6%+ là IAP) nên `paywall_payment_complete` KHÔNG bị lỗ hổng transfer-không-track. Vẫn đối chiếu cột `Số đơn` của Business Metrics trước khi dùng làm CR outcome.",
+        "_measured_2026_09_10": "Cửa sổ 10/08–08/09/2026: paywall_scr_view 93.298 lượt / 20.381 user · paywall_upgrade_click 3.963 / 2.670 · paywall_payment_complete 281 / 267. Có thêm `in_app_purchase` (255 / 255) là tín hiệu mua THỨ HAI, lệch nhẹ với paywall_payment_complete — phải chốt dùng cái nào trước khi trích CR. `paywall_exit_click` 85.397 lượt."
+      },
+      {
+        "id": "path_to_paywall",
+        "name": "C — Dẫn đến paywall",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "gallery_scr_view"
+          },
+          {
+            "event_name": "paywall_scr_view"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "type",
+          "paywall_source"
+        ],
+        "owner": "growth",
+        "role": "path_to_paywall",
+        "_note": "Tham số `paywall_source` (home / gallery / search / myzone) cho biết màn nào đẩy user tới paywall — cắt theo nó để ra nguồn paywall-mix."
+      },
+      {
+        "id": "payment_overall",
+        "name": "B' — Thanh toán, TỔNG theo market × platform",
+        "enabled": true,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "paywall_scr_view"
+          },
+          {
+            "event_name": "paywall_upgrade_click"
+          },
+          {
+            "event_name": "paywall_payment_complete"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "monet",
+        "role": "payment",
+        "_note": "Thêm 20/10/2026 cho báo cáo email in-app. Phễu B chia theo type × paywall_source nên MỘT user xem paywall ở nhiều nguồn bị đếm ở từng nguồn — cộng các dòng của B lại ra gấp ~2,2 lần số người thật (đo US iOS 08–14/10: tổng các dòng 3.753 so với 1.680 user riêng biệt). Phễu này cùng các bước, chỉ chia market × platform để ra số người ĐẾM MỘT LẦN. Dùng B cho phân tích theo nguồn, dùng B' cho tổng."
+      },
+      {
+        "id": "path_to_paywall_overall",
+        "name": "C' — Dẫn đến paywall, TỔNG theo market × platform",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "gallery_scr_view"
+          },
+          {
+            "event_name": "paywall_scr_view"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "role": "path_to_paywall",
+        "_note": "Thêm 20/10/2026 — cùng lý do với payment_overall: phễu C chia theo type nên một user duyệt nhiều loại tranh bị đếm nhiều lần."
+      },
+      {
+        "id": "core_fo_to_freemode",
+        "name": "D — Core: mở app lần đầu → vào Free Mode",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "first_open"
+          },
+          {
+            "event_name": "color_fm_scr_view"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "_note": "Chính là phễu mà bảng event của đội sản phẩm gọi là 'Funnel FO → Free Mode'.",
+        "_measured_2026_09_10": "Cửa sổ 10/08–08/09/2026: first_open 15.197 / 15.192 user · color_fm_scr_view 58.198 / 15.645. Hai con số user gần bằng nhau nghĩa là gần như ai mở app cũng vào Free Mode — phễu này không phải chỗ thất thoát."
+      },
+      {
+        "id": "feat_ai_generation",
+        "name": "E1 — Tính năng cao giá: sinh ảnh AI",
+        "enabled": false,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "ai_icon_click"
+          },
+          {
+            "event_name": "ai_scr_view"
+          },
+          {
+            "event_name": "ai_generate_click"
+          },
+          {
+            "event_name": "ai_gem_upgrade_click"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "monet",
+        "_note": "Bước cuối là nhấn nâng cấp để dùng thêm AI — nối tính năng cao giá với ý định trả tiền.",
+        "_disabled_reason": "KHÔNG có event `ai_*` nào trong dữ liệu (đo 10/09/2026, cửa sổ 10/08–08/09/2026, quét theo mẫu `^ai_`: 0 kết quả). Bảng event của đội sản phẩm khai 64 event AI — hoặc tính năng chưa gắn đo, hoặc tên event khác hẳn bảng khai. Bật lại khi xác nhận được tên thật."
+      },
+      {
+        "id": "feat_community",
+        "name": "E2 — Cộng đồng: xem bài → tô lại",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "community_scr_view"
+          },
+          {
+            "event_name": "community_post_view"
+          },
+          {
+            "event_name": "community_post_color"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "_measured_2026_09_10": "Cửa sổ 10/08–08/09/2026: community_scr_view 19.337 lượt / 6.396 user · community_post_view 81.202 / 4.029 · community_post_color 4.971 / 1.045."
+      },
+      {
+        "id": "free_trial",
+        "name": "F — Dùng thử miễn phí",
+        "enabled": false,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "free_trial_scr_view"
+          },
+          {
+            "event_name": "free_trial_start_click"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "monet",
+        "role": "payment",
+        "_disabled_reason": "KHÔNG có `free_trial_scr_view` / `free_trial_start_click` trong dữ liệu (đo 10/09/2026). Tín hiệu ưu đãi giới thiệu THẬT đang bắn là `paywall_intro_offer_shown` (21.666 lượt / 10.064 user cửa sổ 30 ngày) — dựng lại phễu quanh event đó sau khi đội sản phẩm xác nhận nó ứng với bước nào."
+      }
+    ],
+    "verified_against_data": "2026-09-10",
+    "_note_loi_ten_event": "Dữ liệu thật có một event SAI CHÍNH TẢ đang chạy: `finsh_save_click` (thiếu chữ 'i', 11 lượt) bên cạnh `finish_scr_view` (32) và `finish_cont_click` (26). Đừng tự sửa tên trong phễu — phễu phải khớp đúng dữ liệu đang có; sửa ở code app thì mới đổi được tên.",
+    "profile": {
+      "cohort_event": "first_open",
+      "purchase_events": [
+        "paywall_payment_complete",
+        "in_app_purchase"
+      ],
+      "purchase_window_days": 7,
+      "answers": [
+        {
+          "dim": "onboarding_flow",
+          "event": "obd_scr_view",
+          "param": "firebase_screen"
+        },
+        {
+          "dim": "age",
+          "event": "obd_age_click",
+          "param": "age"
+        },
+        {
+          "dim": "gender",
+          "event": "obd_gender_click",
+          "param": "gender"
+        },
+        {
+          "dim": "theme",
+          "event": "obd_theme_click",
+          "param": "themes",
+          "multi": true
+        },
+        {
+          "dim": "content_type",
+          "event": "obd_type_click",
+          "param": "type",
+          "multi": true
+        },
+        {
+          "dim": "noti_permission",
+          "event": "noti_permission",
+          "param": "value"
+        },
+        {
+          "dim": "paywall_source",
+          "event": "paywall_scr_view",
+          "param": "paywall_source"
+        }
+      ],
+      "_note": "Khai 25/09/2026 sau lượt đo thật 15–21/09/2026 (artasy-68fd4.analytics_479360879): obd_age_click/obd_gender_click CHỈ bắn ở luồng onboarding cũ (firebase_screen='onboarding', ~220 user/tuần) — luồng mới 'onboardingVer2' không hỏi tuổi/giới tính, chỉ có theme/brush/quote/sign (obd_theme_click ~2.700 user/tuần, tham số `themes` là chuỗi nhiều giá trị nối dấu phẩy). Vì vậy tuổi/giới tính là MẪU NHỎ và lệch theo phiên bản app — đọc cùng chiều onboarding_flow, đừng suy ra cho toàn bộ user. Tuổi có lựa chọn `under_13`. Hai event mua (`paywall_payment_complete`, `in_app_purchase`) gộp làm 'đã mua trong 7 ngày'. Trích bằng scripts/ga4_profile_extract.py (entry `ga4_profile` trong config/bq_query_registry.json)."
+    }
+  },
+  "MA": {
+    "version": 3,
+    "owner": "growth-strategist",
+    "data_start": "20260427",
+    "funnels": [
+      {
+        "id": "activation_onboarding",
+        "name": "A — Onboarding / Activation",
+        "enabled": true,
+        "window_days": 1,
+        "_note_neo_first_open": "20/10/2026 đổi mốc xuất phát từ `SplashScr_Show` sang `first_open`: Splash bật ở MỌI lần mở app (từ điển sự kiện: 632.667 user so với first_open 95.272) nên mốc cũ trộn người dùng cũ vào mẫu số — JP iOS 13–16/08 ra Splash 115.124 → Language 1.942 (1,69%), con số không phản ánh onboarding. File phễu cũ cùng id (trước 20/10/2026) dùng định nghĩa cũ — không so chung. Cũng 20/10/2026: bỏ hai bước giữa `LanguageScr_Show` và `LevelScr_Show` khỏi chuỗi vì CHÚNG LÀ MÀN CÓ THỂ BỎ QUA — đo JP iOS 11–17/10: 3.995 first_open, 2.609 thấy LanguageScr_Show, và trong 1.386 người còn lại có 1.109 (80%) vẫn vào HomeScr_Show trong 1 ngày mà không qua màn đó; chuỗi 4 bước chặt cho 63,1% từ first_open tới Home trong khi tối thiểu 90,9% thật sự vào Home. Soi riêng hai màn này thì đếm cặp event (LanguageScr_Show, LevelScr_Show) từ first_open, đừng nhồi vào chuỗi.",
+        "steps": [
+          {
+            "event_name": "first_open"
+          },
+          {
+            "event_name": "HomeScr_Show"
+          }
+        ],
+        "aha": {
+          "event_name": "DictScr_Query_Submit",
+          "threshold": 3,
+          "note": "Submit >= 3 = tra >= 3 tu (North Star)"
+        },
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "role": "onboarding"
+      },
+      {
+        "id": "monetization_feature",
+        "name": "B — Thanh toan (payment funnel) — truncate toi Buy_Click",
+        "enabled": true,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "PaywallScr_Show"
+          },
+          {
+            "event_name": "PaywallScr_Buy_Click"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "type"
+        ],
+        "_note_truncate": "DUNG o Buy_Click. Buoc sau (PreOrderScr_Show / OrderScr_Show / purchased) KHONG dang tin vi doanh thu chuyen khoan khong track tren GA4/store. CR/ARPPU outcome that = BM (extract_bm_period.py). Buy_Click/Show theo type = CR-y-dinh cho phan ra Mix-vs-Rate.",
+        "_steps_downstream_untrusted": [
+          "PreOrderScr_Show",
+          "OrderScr_Show",
+          "purchased"
+        ],
+        "owner": "monet",
+        "role": "payment"
+      },
+      {
+        "id": "path_to_paywall",
+        "name": "C — Dan den paywall (nguon paywall-mix theo type)",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "HomeScr_Show"
+          },
+          {
+            "event_name": "PaywallScr_Show"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "type"
+        ],
+        "_note": "PaywallScr_Show theo `type` = luot + ti trong tung loai paywall (proxy tan suat dung feature gated). Ket hop B (Buy_Click/Show theo type) = CR-y-dinh tung type cho Mix-vs-Rate.",
+        "owner": "growth",
+        "role": "path_to_paywall"
+      },
+      {
+        "id": "payment_overall",
+        "name": "B' — Thanh toan, TONG theo market x platform — truncate toi Buy_Click",
+        "enabled": true,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "PaywallScr_Show"
+          },
+          {
+            "event_name": "PaywallScr_Buy_Click"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "monet",
+        "role": "payment",
+        "_note": "Thêm 20/10/2026 cho báo cáo email in-app. Phễu B chia theo `type` nên MỘT user xem nhiều loại paywall bị đếm ở từng loại — cộng các dòng B lại sẽ cao hơn số người thật. Phễu này cùng các bước, chỉ chia market × platform để ra số người ĐẾM MỘT LẦN. Vẫn dừng ở Buy_Click (doanh thu chuyển khoản không track): CR thật lấy từ BM."
+      },
+      {
+        "id": "path_to_paywall_overall",
+        "name": "C' — Dan den paywall, TONG theo market x platform",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "HomeScr_Show"
+          },
+          {
+            "event_name": "PaywallScr_Show"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "role": "path_to_paywall",
+        "_note": "Thêm 20/10/2026 — cùng lý do với payment_overall: phễu C chia theo `type` nên một user thấy nhiều loại paywall bị đếm nhiều lần."
+      },
+      {
+        "id": "core_kpi_purchase",
+        "name": "D — Core: Home -> mua",
+        "enabled": false,
+        "window_days": 30,
+        "steps": [
+          {
+            "event_name": "HomeScr_Show"
+          },
+          {
+            "event_name": "purchased"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "_disabled_reason": "Dung `purchased` — khong dang tin (transfer khong track). CR outcome lay tu BM.",
+        "owner": "growth"
+      },
+      {
+        "id": "feat_ocr",
+        "name": "E1 — Tinh nang cao-gia: OCR / Camera dich",
+        "enabled": false,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "TransScr_Show"
+          },
+          {
+            "event_name": "TransScr_ImageTrans_Clicked"
+          },
+          {
+            "event_name": "CameraTransScr_TakePicture_Clicked"
+          },
+          {
+            "event_name": "TransScr_Camera_OCRSuccess"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "_disabled_reason": "Khong model thanh funnel (redesign 29/06). Tan suat dung feature = paywall-mix theo type (C) + ga4_event_counts.py. Re-enable neu can soi sau 1 feature.",
+        "owner": "growth"
+      },
+      {
+        "id": "feat_ai_chatbot",
+        "name": "E2 — Tinh nang cao-gia: AI Chatbot",
+        "enabled": false,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "AI_ChatbotScr_Show"
+          },
+          {
+            "event_name": "AI_ChatbotScr_Sent_Clicked"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "chat_type"
+        ],
+        "_disabled_reason": "Khong model thanh funnel (redesign 29/06). Dung paywall-mix + event-counts. Re-enable neu can soi sau.",
+        "owner": "growth"
+      },
+      {
+        "id": "feat_jlpt_test",
+        "name": "E3 — Tinh nang cao-gia: JLPT Test",
+        "enabled": false,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "ListTestScr_Show"
+          },
+          {
+            "event_name": "ListTestScr_Item_Clicked"
+          },
+          {
+            "event_name": "TestScr_Content_Show"
+          },
+          {
+            "event_name": "TestScr_Submit_Clicked"
+          },
+          {
+            "event_name": "TestScr_Result_Show"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "_disabled_reason": "Khong model thanh funnel (redesign 29/06). Dung paywall-mix + event-counts. Re-enable neu can soi sau.",
+        "owner": "growth"
+      },
+      {
+        "id": "subscription_lifecycle",
+        "name": "F — Vong doi subscription (sub-cancel)",
+        "enabled": false,
+        "window_days": 30,
+        "steps": [
+          {
+            "event_name": "subscription_started"
+          },
+          {
+            "event_name": "subscription_completed"
+          },
+          {
+            "event_name": "subscription_cancelled"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "_disabled_reason": "Churn cua skill nay = ROI BO/XOA app (app_remove), KHONG phai huy goi. Sub-cancel = revenue-quality, pending nguon goi noi bo. Re-enable khi lam LTV/revenue-quality.",
+        "owner": "growth",
+        "role": "churn"
+      },
+      {
+        "id": "upg_ab_purchase",
+        "name": "Upg A/B -> purchased",
+        "enabled": false,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "Upg_Scr_Show"
+          },
+          {
+            "event_name": "purchased"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "variant",
+          "sale_type"
+        ],
+        "_disabled_reason": "Dung `purchased` khong dang tin (transfer). A/B pricing pending nguon goi noi bo.",
+        "owner": "monet"
+      }
+    ]
+  },
+  "ART": {
+    "version": 1,
+    "owner": "growth-strategist",
+    "data_start": "20260514",
+    "funnels": [
+      {
+        "id": "activation_onboarding",
+        "name": "A — Onboarding / Activation",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "first_open"
+          },
+          {
+            "event_name": "splash_scr_view"
+          },
+          {
+            "event_name": "obd_scr_view"
+          },
+          {
+            "event_name": "obd_complete_click"
+          },
+          {
+            "event_name": "home_scr_view"
+          }
+        ],
+        "aha": {
+          "event_name": "color_fm_session_end",
+          "threshold": 1,
+          "note": "Hoàn tất >= 1 phiên tô màu Free Mode = đã chạm giá trị lõi của app."
+        },
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "role": "onboarding",
+        "_note_buoc_phu": "Bốn bước phụ (quote/theme/brush/sign) mỗi bước có HAI nhánh click|skip. Schema 1 bước = 1 event nên KHÔNG hợp nhất OR được; đưa riêng nhánh click vào sẽ hụt ~30% người bấm skip. Soi sâu thì dùng cặp: obd_quote_click|obd_quote_skip, obd_theme_click|obd_theme_skip, obd_brush_click|obd_brush_skip, obd_sign_click|obd_sign_skip."
+      },
+      {
+        "id": "monetization_feature",
+        "name": "B — Thanh toán (payment funnel)",
+        "enabled": true,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "home_scr_view"
+          },
+          {
+            "event_name": "paywall_scr_view"
+          },
+          {
+            "event_name": "paywall_upgrade_click"
+          },
+          {
+            "event_name": "in_app_purchase"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "monet",
+        "role": "payment",
+        "_note": "in_app_purchase là event chuẩn GA4, 30 ngày có 262 user — dùng được làm bước cuối. Khác MA (dừng ở Buy_Click vì doanh thu chuyển khoản không track), Artasy bán hoàn toàn qua store nên bước mua đáng tin."
+      },
+      {
+        "id": "core_coloring",
+        "name": "C — Vào tô màu (giá trị lõi)",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "first_open"
+          },
+          {
+            "event_name": "home_scr_view"
+          },
+          {
+            "event_name": "color_fm_scr_view"
+          },
+          {
+            "event_name": "color_fm_session_start"
+          },
+          {
+            "event_name": "color_fm_session_end"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "role": "core",
+        "_note_bo_buoc": "Bỏ `color_appearance_scr_view` khỏi chuỗi (đo 11/09/2026 trên nhóm 10.728 user mới: chỉ 18,9% đi qua bước này trong khi 78,8% vào thẳng color_fm_scr_view) — đây là màn phụ, KHÔNG nằm trên đường đi chính. Để lại sẽ tạo một cú rơi giả 77% ngay giữa phễu."
+      }
+    ],
+    "_note_events_da_kiem": "Mọi tên event ở khối này ĐÃ ĐỐI CHIẾU TRỰC TIẾP với BigQuery ngày 11/09/2026 (cửa sổ 11/08-09/09/2026, dataset có 213 event khác nhau). KHÔNG khai theo trí nhớ hay tài liệu cũ.",
+    "_canh_bao_tracking": "CẢNH BÁO TRACKING — `color_fm_done_click` KHÔNG DÙNG ĐƯỢC: 30 ngày (11/08-09/09/2026) chỉ có 1 user / 3 lượt, trong khi `color_fm_scr_view` có 15.674 user. Tài liệu artasy-analytics/metrics/07_fm_completion_rate.md định nghĩa FM Completion = color_fm_done_click / color_fm_scr_view — công thức đó hiện cho ~0,006%, tức VÔ NGHĨA, gần như chắc chắn là event chưa bắn đúng. Vì vậy chuỗi bước dùng `color_fm_session_end` (14.026 user) làm mốc hoàn tất. Sửa tracking xong thì đổi lại. Ngoài ra `color_mode_scr_view` và `first_visit` (có trong tài liệu) KHÔNG TỒN TẠI trong dataset."
+  },
+  "ME": {
+    "version": 1,
+    "owner": "growth-strategist",
+    "data_start": "20260830",
+    "_note": "Khai 29/10/2026 từ bảng event của đội sản phẩm ([MeUp] Event Tracking.xlsx) ĐỐI CHIẾU với dữ liệu thật trong meup-bf64f.analytics_506099324 (60 ngày 30/08–28/10/2026, 8.246 user). Tên event trong phễu dưới đây đều có mặt trong dữ liệu. Khác bảng event: bảng ghi `paywall_subscribe_click` nhưng dữ liệu thật chỉ có 1 lượt; tín hiệu mua thật là `subscription_completed` (32 user) — `in_app_purchase` chỉ 4 user, `paywall_payment_complete` KHÔNG tồn tại trong app này.",
+    "funnels": [
+      {
+        "id": "activation_onboarding",
+        "name": "A — Onboarding / Activation",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "first_open"
+          },
+          {
+            "event_name": "obd_welcome_scr_view"
+          },
+          {
+            "event_name": "obd_age_select"
+          },
+          {
+            "event_name": "obd_course_select"
+          },
+          {
+            "event_name": "home_scr_view"
+          }
+        ],
+        "aha": {
+          "event_name": "keypoint_complete_scr_view",
+          "threshold": 1,
+          "note": "Hoàn thành >= 1 bài học (màn kết thúc bài) = đã chạm giá trị lõi 'học xong một micro-lesson ~5 phút'. Đo 60 ngày: 3.152 user có event này / 8.246 user. GIẢ ĐỊNH của người khai — CHƯA ai chốt định nghĩa aha cho MeUp; đổi khi Leader MKT/đội sản phẩm chốt."
+        },
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "role": "onboarding",
+        "_note_obd": "Có HAI luồng onboarding chạy song song: v1 (obd_* không có onboard_version) và v2 (`onboard_version`='v2', có thêm onboard_v2_path_select / onboard_v2_courses_loaded / onboard_v2_complete 1.270 user, obd_goal_select, obd_struggle_select). Bốn bước trên là xương sống chung; muốn tách theo luồng thì cắt theo tham số `onboard_version`.",
+        "_measured_2026_10_29": "60 ngày: first_open 7.142 lượt / 7.089 user · obd_welcome_scr_view 7.613 / 6.872 · obd_age_select 6.644 / 6.383 · obd_course_select 6.139 / 6.029 · home_scr_view 19.045 / 4.526. Lưu ý splash_scr_view nhiều user hơn first_open (8.037 vs 7.089) — cùng hiện tượng đã thấy ở AA, nên mốc xuất phát chọn first_open."
+      },
+      {
+        "id": "monetization_feature",
+        "name": "B — Thanh toán (payment funnel)",
+        "enabled": true,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "paywall_scr_view"
+          },
+          {
+            "event_name": "paywall_plan_click"
+          },
+          {
+            "event_name": "paywall_upgrade_click"
+          },
+          {
+            "event_name": "subscription_completed"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "source"
+        ],
+        "owner": "monet",
+        "role": "payment",
+        "_note": "`source` là tham số của paywall_scr_view/paywall_upgrade_click cho biết màn nào mở paywall (vd home_premium_button, habit_full_slot). Doanh thu KHÔNG lấy từ GA4: subscription_completed không mang giá trị/tiền tệ — doanh thu và số đơn lấy từ Business Metrics / store. Đối chiếu `subscription_completed` với số đơn thật trước khi trích CR.",
+        "_measured_2026_10_29": "60 ngày: paywall_scr_view 1.681 lượt / 952 user · paywall_plan_click 277 / 86 · paywall_upgrade_click 103 / 66 · subscription_completed 39 / 32 · subscription_failed 8 / 1."
+      },
+      {
+        "id": "payment_overall",
+        "name": "B' — Thanh toán, TỔNG theo market × platform",
+        "enabled": true,
+        "window_days": 7,
+        "steps": [
+          {
+            "event_name": "paywall_scr_view"
+          },
+          {
+            "event_name": "paywall_plan_click"
+          },
+          {
+            "event_name": "paywall_upgrade_click"
+          },
+          {
+            "event_name": "subscription_completed"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "monet",
+        "role": "payment",
+        "_note": "Cùng bốn bước với phễu B nhưng chỉ cắt market × platform (không cắt `source`) để ra tổng gọn."
+      },
+      {
+        "id": "path_to_paywall",
+        "name": "C — Dẫn đến paywall",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "home_scr_view"
+          },
+          {
+            "event_name": "paywall_scr_view"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "source"
+        ],
+        "owner": "growth",
+        "role": "path_to_paywall",
+        "_note": "Cắt theo `source` của paywall_scr_view để ra nguồn paywall-mix. Ngoài paywall chính còn hai paywall phụ có event riêng: `paywall_gift_scr_view` (3.340 user, 7.998 lượt) và `paywall_offer_scr_view` (2.896 user) — thuộc phễu offer bên dưới, không cộng vào paywall_scr_view."
+      },
+      {
+        "id": "paywall_offer",
+        "name": "D — Paywall ưu đãi / quà tặng",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "paywall_offer_scr_view"
+          },
+          {
+            "event_name": "paywall_offer_claim_click"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform",
+          "source"
+        ],
+        "owner": "monet",
+        "_note": "Đo 60 ngày: paywall_offer_scr_view 5.214 / 2.896 user · paywall_offer_claim_click 294 / 244 · paywall_gift_scr_view 7.998 / 3.340 · paywall_gift_open_click 5.559 / 2.975. Chưa rõ quan hệ giữa gift và offer — hỏi đội sản phẩm trước khi gộp."
+      },
+      {
+        "id": "core_learning",
+        "name": "E — Học một bài (core loop)",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "roadmap_scr_view"
+          },
+          {
+            "event_name": "keypoint_intro_scr_view"
+          },
+          {
+            "event_name": "keypoint_read_scr_view"
+          },
+          {
+            "event_name": "keypoint_complete_scr_view"
+          },
+          {
+            "event_name": "keypoint_complete_click"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "_measured_2026_10_29": "60 ngày: roadmap_scr_view 32.519 / 6.587 user · keypoint_intro_scr_view 16.389 / 5.279 · keypoint_read_scr_view 153.940 / 5.720 · keypoint_complete_scr_view 9.166 / 3.152 · keypoint_complete_click 5.212 / 1.895."
+      },
+      {
+        "id": "feat_habit",
+        "name": "F — Thói quen (habit)",
+        "enabled": true,
+        "window_days": 1,
+        "steps": [
+          {
+            "event_name": "habit_start_scr_view"
+          },
+          {
+            "event_name": "habit_start_add"
+          }
+        ],
+        "breakdowns": [
+          "market",
+          "platform"
+        ],
+        "owner": "growth",
+        "_measured_2026_10_29": "60 ngày: habit_start_scr_view 11.163 / 4.175 user · habit_start_add 8.866 / 3.058 · habit_start_skip 2.607 / 1.374 · habit_scr_view 8.407 / 3.089."
+      }
+    ],
+    "verified_against_data": "2026-10-29",
+    "profile": {
+      "cohort_event": "first_open",
+      "purchase_events": [
+        "subscription_completed"
+      ],
+      "purchase_window_days": 7,
+      "answers": [
+        {
+          "dim": "onboarding_flow",
+          "event": "obd_age_select",
+          "param": "onboard_version"
+        },
+        {
+          "dim": "age",
+          "event": "obd_age_select",
+          "param": "age"
+        },
+        {
+          "dim": "path",
+          "event": "obd_paths_select",
+          "param": "path_selected"
+        },
+        {
+          "dim": "paywall_source",
+          "event": "paywall_scr_view",
+          "param": "source"
+        }
+      ],
+      "_note": "Khai 29/10/2026 sau lượt đo tháng 10/2026: `age` có 5 giá trị (vd 25_34), `path_selected` có 36 giá trị (vd feel), `onboard_version`='v2' trên các event obd_* mới. CHƯA kiểm với `ga4_profile_extract.py` — chạy thử trước khi tin."
+    }
+  }
+}

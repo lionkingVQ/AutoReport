@@ -1,0 +1,30 @@
+{
+  "_doc": "Cấu hình DÙNG CHUNG của mọi engine Autopilot (UAC Google Ads + ASA Apple Search Ads) — đọc bởi scripts/autopilot_core/settings.py. MỌI máy chạy được hệ thống (không còn runner cố định từ 14/11/2026): quyền chạy một (network, sản phẩm) = máy đang GIỮ KHOÁ trong sổ khoá chung (khối claims, scripts/autopilot_core/claims.py); cấu hình riêng của máy (machine_id, người chạy, hộp thư, thư mục chạy) ở .autopilot-runtime/machine.json (gitignore). Một công tắc dừng chung. File hỏng/sai kiểu = mọi network coi như DỪNG và không máy nào nhận/giữ khoá (fail-closed). Lịch chạy: scripts/autopilot_core/schedule.py.",
+  "schema_version": 1,
+  "kill_switch": false,
+  "kill_networks": [],
+  "_doc_kill": "kill_switch=true dừng MỌI network của MỌI sản phẩm; kill_networks [\"GG\"] / [\"ASA\"] dừng một network. Đọc mỗi lượt, KHÔNG vào mã băm kích hoạt (dừng khẩn rồi bỏ dừng không bắt KICHHOAT lại). Dừng một sản phẩm: thư DUNG <MÃ> [GG|ASA] (docs/uac-autopilot.md §2.2, docs/asa-autopilot.md §4).",
+  "runner": {
+    "secrets_root": ".secrets",
+    "schedule_tz": "Asia/Ho_Chi_Minh",
+    "_note": "Không còn host/user/worktree (bỏ 14/11/2026): mọi máy chạy được, danh tính máy KHÔNG vào mã băm kích hoạt. Khoá HMAC của MỖI máy (ledger/approval/permit/account) tự sinh ở lần `install --yes` đầu, nằm ở <secrets_root>/uac-autopilot và <secrets_root>/asa-autopilot (gitignore, không rời máy). Thư mục task chạy = gốc repo nơi chạy `install --yes` (bỏ chế độ worktree khác gốc 15/11/2026). Giờ trong sổ lịch là giờ schedule_tz; lúc cài/tự cập nhật, giờ task được ĐỔI sang giờ đồng hồ của máy (máy khác múi giờ vẫn chạy đúng giờ ICT; đổi múi giờ máy → autoupdate.py --apply, preflight báo lịch lệch). Task chạy ẩn qua conhost --headless (không bật cửa sổ). machine.json gắn dấu máy (tên máy, tài khoản, thư mục): chép thư mục repo sang máy khác KHÔNG mang theo quyền chạy."
+  },
+  "claims": {
+    "remote": "origin",
+    "branch": "autopilot-claims",
+    "lease_hours": 48,
+    "heartbeat_hours": 6,
+    "retries": 5,
+    "_doc": "Sổ khoá chống chạy chồng: mỗi (network GG|ASA, sản phẩm) chỉ MỘT máy được chạy. Sổ là nhánh dùng chung `branch` trên `remote` (claims/<NET>/<MÃ>.json + bản sao sổ mirror/<NET>/<MÃ>/), chỉ scripts/autopilot_core/claims.py ghi bằng plumbing (không đổi cây làm việc) rồi push KHÔNG ép: push bị từ chối = máy khác vừa ghi trước → đọc lại, quyết lại (thử tối đa `retries` lần). Nhận khoá khi trống/đã nhả; máy khác đang giữ còn hạn → từ chối (nêu máy/người/hộp thư đang giữ); quá hạn → chỉ nhận lại bằng `takeover --reason`. Máy giữ khoá gia hạn khi nhịp tim cũ hơn `heartbeat_hours`, hạn khoá = nhịp tim + `lease_hours`. Mất mạng: chỉ chạy tiếp khi bản khoá đã lưu còn hạn, không bao giờ nhận khoá mới. Gỡ lịch (`run.py --product MÃ uninstall --yes`) tự ghi nhả (đẩy bản sao sổ cuối trước). Nhận / nhả khoá sản phẩm thật CHỈ qua install / uninstall của engine (claims.py claim/takeover/release từ chối, trừ khoá LOOP). Bản sao sổ do máy khác đẩy không bị ghi đè khi máy này chưa nhập. Yêu cầu DỪNG gửi nhầm hộp thư được chuyển qua stops/<NET>/<MÃ>.json (claims.py stop). Bảo vệ nhánh: config/branch_policy.json → machine_state_branches. Xem/ra lệnh tay: python scripts/autopilot_core/claims.py status. Không vào mã băm kích hoạt."
+  },
+  "watchdog": {
+    "daily_deadline": "11:30",
+    "quality_deadline": {"dow": "THU", "time": "15:30"},
+    "_note": "Máy canh chạy trên máy dev (không cần giữ khoá sản phẩm nào): python scripts/autopilot_core/watchdog.py --install in lệnh cài lịch."
+  },
+  "approval_people": {
+    "_doc": "Người duyệt + người nhận Cc TOÀN CỤC của mọi engine Autopilot (scripts/autopilot_core/people.py). super_approvers: duyệt MỌI sản phẩm × MỌI engine × MỌI bậc — gộp vào bậc cao nhất (UAC T3, ASA owner), kể cả KICHHOAT và nâng KPI. always_cc: luôn được Cc MỌI thư autopilot; riêng thư mang mã xác nhận 6 số chỉ gửi người yêu cầu, người trong always_cc nhận thư báo riêng KHÔNG có mã. Chỉ ghi handle — email ở danh bạ người duyệt (config/autopilot_people.json ∪ danh bạ cục bộ của máy). Khoá kích hoạt (D5, 14/11/2026): super_approvers thuộc approvers_lock của CẢ HAI engine — đổi = mọi sản phẩm về SHADOW tới KICHHOAT; always_cc KHÔNG thuộc khoá (chỉ thêm/bớt người được Cc, áp ngay lượt kế). Khối sai = mọi network dừng (fail-closed).",
+    "super_approvers": ["LuongTD"],
+    "always_cc": ["LuongTD"]
+  }
+}

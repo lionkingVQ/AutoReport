@@ -1,0 +1,1263 @@
+{
+  "_doc": "Registry of every BigQuery pull for this repo. Quy ước: MỌI nhu cầu BQ phải khai ở đây; extractor (scripts/bq_extract.py) kéo theo kỳ; KHÔNG script/skill nào query BQ riêng lẻ (enforced bởi scripts/bq_query_guard.py PreToolUse hook + ask-first). Thêm nhu cầu mới: append 1 entry, dry-run để size, rồi chạy bq_extract.py. Không đăng ký scripts/ga4_bq_query.py vì đó là ad-hoc SELECT tool. scripts/ga4_single_pass_extract.py được đăng ký là ga4_events_slim vì --help cho thấy đây là recurring slim extractor sạch, có --start-date/--end-date, --dry-run và --max-gb; user_quality_extract.py đọc local events_slim nên chạy sau entry này.",
+  "sa": "config/sa-bigquery.json",
+  "entries": [
+    {
+      "id": "ga4_funnels",
+      "description": "Incremental GA4 slim cache plus local configured funnel CSVs; watermark-based, no period args forced by the registry.",
+      "consumer": "performance-leader, per-funnel-specialist, per-monet-specialist",
+      "builder": [
+        "python",
+        "scripts/ga4_extract_funnels.py"
+      ],
+      "period_args": [],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "incremental",
+      "output": "products/{product}/Raw Data/GA4/funnels/",
+      "max_gb": 5
+    },
+    {
+      "id": "ga4_monet_funnel",
+      "description": "Monthly sequential monetization funnel from GA4 daily export.",
+      "consumer": "performance-leader, per-monet-specialist",
+      "builder": [
+        "python",
+        "scripts/ga4_monet_funnel.py"
+      ],
+      "period_args": [
+        "--start",
+        "{start_suffix}",
+        "--end",
+        "{end_suffix}",
+        "--out",
+        "products/{product}/Raw Data/GA4/monet_funnel/ga4_monet_funnel_{month}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "monthly",
+      "output": "products/{product}/Raw Data/GA4/monet_funnel/ga4_monet_funnel_{month}.csv",
+      "max_gb": 60
+    },
+    {
+      "id": "ga4_events_slim",
+      "description": "Incremental per-day all-market GA4 events_slim cache; skips date=YYYYMMDD partitions that already have valid part files and manifests.",
+      "consumer": "performance-leader, per-iam-specialist, user_quality",
+      "builder": [
+        "python",
+        "scripts/ga4_single_pass_extract.py",
+        "--event-scope",
+        "all"
+      ],
+      "period_args": [
+        "--start-date",
+        "{start}",
+        "--end-date",
+        "{end}"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "incremental daily cache before user_quality",
+      "output": "products/{product}/Raw Data/GA4/events_slim/",
+      "max_gb": 120
+    },
+    {
+      "id": "user_quality",
+      "description": "User Quality Scorecard cohort extract from local date=YYYYMMDD events_slim partitions; BigQuery bytes should remain 0 and this runs after ga4_events_slim.",
+      "consumer": "performance-leader, per-iam-specialist, ua-paid-ads-specialist",
+      "builder": [
+        "python",
+        "scripts/user_quality_extract.py",
+        "--market",
+        "{market}",
+        "--platform",
+        "{platform}"
+      ],
+      "period_args": [
+        "--start-date",
+        "{start}",
+        "--end-date",
+        "{end}",
+        "--out",
+        "products/{product}/Raw Data/GA4/user_quality/uqs_{market}_{platform}_{month}.csv"
+      ],
+      "matrix": {
+        "market": [
+          "ID",
+          "JP",
+          "TW",
+          "US",
+          "VN"
+        ],
+        "platform": [
+          "android",
+          "ios"
+        ]
+      },
+      "supports_dry_run": true,
+      "supports_max_gb": false,
+      "cadence": "monthly after ga4_events_slim",
+      "output": "products/{product}/Raw Data/GA4/user_quality/uqs_{market}_{platform}_{month}.csv"
+    },
+    {
+      "id": "ga4_buyer_profile",
+      "description": "So sánh hành vi nguoi MUA vs KHONG MUA cho 1 thi truong trong 1 thang; gop cohort ngay trong SQL nen dau ra nho. GA4 khong co co premium nen cohort dinh nghia bang hanh vi mua quan sat duoc (purchased/in_app_purchase/subscription_started) — caveat: chuyen khoan khong len store.",
+      "consumer": "growth-strategist, leader-mkt, per-monet-specialist",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/ga4_id_buyer_profile_{month_us}.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "500"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/buyer_profile/ga4_buyer_profile_ID_{month}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yeu cau phan tich (khong dinh ky) — 57,6 GiB/thang cho 1 thi truong, chi chay khi co duyet",
+      "output": "products/{product}/Raw Data/GA4/buyer_profile/ga4_buyer_profile_{market}_{month}.csv",
+      "max_gb": 70,
+      "_note_cost": "Chi phi do bang dry-run 06/08/2026: 57,580 GiB cho ID T7/2026. Phan event_params chiem ~2/3; bo params xuong ~17,5 GiB nhung mat bo param thoi-diem-mua (num_open/num_search/num_translate/day) — chinh la du lieu tra loi cau khoanh-khac-mua."
+    },
+    {
+      "id": "pfm_daily",
+      "description": "D1/D3/D7 retention (đo trên ngày T, scope App=Android+iOS), New User, DAU, Event/User — công thức đã xác minh khớp CHÍNH XÁC với Báo cáo ngày AnhBTN cho 29/09-04/10/2026. Time on site KHÔNG lấy ở đây (đọc Power BI productPerf CSV cột Duration/AU, dòng Total/App).",
+      "consumer": "em-thu-ky (Báo cáo ngày), performance-leader",
+      "builder": [
+        "python",
+        "scripts/pfm_daily_ga4.py",
+        "--product",
+        "{product}"
+      ],
+      "period_args": [
+        "--start-date",
+        "{start}",
+        "--end-date",
+        "{end}",
+        "--out",
+        "products/{product}/Raw Data/GA4/pfm_daily/pfm_daily_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "daily",
+      "output": "products/{product}/Raw Data/GA4/pfm_daily/pfm_daily_{product}_{start}_{end}.csv",
+      "max_gb": 10,
+      "_note_cost": "Đo thực tế MA 6 ngày + 7 ngày lookback: ~9 GiB tổng cả 2 query (~$0.06). 05/10/2026 từng gặp lỗi 'Quota exceeded: free query bytes scanned' trên project billing mazii-mkt sau nhiều lượt dò công thức cùng ngày — không phải lỗi script, chờ quota reset hoặc dùng project billing khác."
+    },
+    {
+      "id": "uac_quality",
+      "description": "UAC Autopilot — bảng chất lượng user theo camp UAC: cohort first_open theo ngày × nhóm traffic (uac theo session_traffic_source_last_click.google_ads_campaign / organic Google Play tham chiếu) × campaign_id × ad group × nước × nền tảng × bản app; đếm NGƯỜI n, R1/R3/R7 (ngày hoạt động theo config/ga4_event_classes.json), onboarding D0, bounce (chỉ first_open), app_remove D0, trung vị event chủ động/engagement_ms/session D0. Ghi GỘP theo khoá (tích luỹ local vì bảng GA4 có thể hết hạn). Dataset theo sản phẩm qua registry.bq_defaults.",
+      "consumer": "scripts/uac_autopilot/quality.py (cổng chất lượng §4), ua-paid-ads-specialist",
+      "builder": [
+        "python",
+        "scripts/uac_quality_extract.py",
+        "--product",
+        "{product}"
+      ],
+      "period_args": [
+        "--week",
+        "{start}",
+        "--end",
+        "{end}"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "weekly — LuongTD chốt 07/11/2026 (kiểm chất lượng user 1 lần/tuần, bỏ trích hằng ngày vì tốn dữ liệu quét). Một lượt mỗi tuần, lịch QUALITY của UAC Autopilot (mặc định thứ Năm 13:45 theo global.schedule_tz, thử lại +20/+60 phút khi lỗi; khai ở config/uac_autopilot.json → global.quality.weekly_run): --period <T2>:<CN> của tuần cohort đã xong gần nhất → builder nhận --week <T2> --end <CN> (period khác đúng một tuần T2–CN → lỗi). Bảng event quét tới CN + 3 (R1, R3 chín cả tuần; R7 KHÔNG trích, để trống — gộp file giữ R7 đã có từ lượt bù) và không bao giờ vượt bảng chắc chắn đã về (trước 13:30 giờ máy lùi thêm một ngày → rN chưa chín để TRỐNG, không ra 0). Lần đầu (pull --backfill): 8 lượt, mỗi tuần nền một lượt. Khoảng tuỳ ý (bù / ad-hoc): gọi thẳng scripts/uac_quality_extract.py --start/--end --max-gb <N>.",
+      "output": "products/{product}/Raw Data/GA4/uac_quality/{product}_uac_quality_{start}_{end}.csv",
+      "max_gb": 35,
+      "_note_max_gb": "35 GiB = một lượt TUẦN của sản phẩm lớn nhất đã nối GA4 (dry-run 07/11/2026, tuần cohort 26/10–01/11, bảng event tới 04/11: 28,19 GiB) + ~25% dư cho tăng trưởng user. Không có trần chung nào ép ≤ 15 GiB (cổng chi phí bq_query_guard chỉ hỏi khi chặn trên > 10 USD; 35 GiB ≈ 0,21 USD). Không tách hai nửa tuần: mỗi nửa vẫn phải quét bảng event tới CN + 3 của nửa đó nên tổng byte hai lượt > một lượt tuần. Trích hằng ngày cũ ≈ 7 × (4,6 + 12,2) ≈ 118 GiB/tuần so với ≈ 28 GiB/tuần bây giờ.",
+      "_note_cost": "Dry-run 06/11/2026: sản phẩm lớn nhất đã nối GA4 — cohort 3 ngày (01–03/11, bảng event tới 05/11) 12,24 GiB; cohort 1 ngày 4,64 GiB; cohort 7 ngày vượt trần (event_params là cột nặng, ~2,2 GiB/bảng ngày). Sản phẩm nhỏ: cohort 7 ngày 1,93 GiB. Cột nặng (first_open + event_params) đọc bằng bảng NGÀY tường minh — dùng wildcard thì BigQuery gộp mọi tham chiếu thành một lượt quét và tính cột nặng trên cả cửa sổ event (15,9 GiB cho 1 ngày cohort)."
+    },
+    {
+      "id": "campaign_holder_feature_baseline",
+      "description": "Aggregate GA4 feature usage baseline (unique users + event count) for campaign-holder skill Stage 1 Objectives #2 (feature promotion). Feature groups: Tra_Cuu, So_Tay, Thi_Thu_JLPT. Direct aggregate query on events_* (not read from events_slim cache — cache does not contain feature events for these 3 features).",
+      "consumer": "campaign-holder",
+      "builder": [
+        "python",
+        "scripts/campaign_holder_feature_baseline.py",
+        "--market",
+        "{market}"
+      ],
+      "period_args": [
+        "--start-date",
+        "{start}",
+        "--end-date",
+        "{end}"
+      ],
+      "matrix": {
+        "market": [
+          "VN"
+        ]
+      },
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "on-demand per campaign",
+      "output": "products/{product}/Raw Data/GA4/feature_baseline/campaign_holder_feature_baseline_{market}_{start}_{end}.csv",
+      "max_gb": 50
+    },
+    {
+      "id": "ga4_profile",
+      "description": "Hồ sơ user tự khai (câu trả lời onboarding, chủ đề chọn, nguồn paywall...) ghép với kết quả sau cài: mua trong N ngày, còn hoạt động D1/D7; gộp sẵn trong SQL theo nước × nền tảng × chiều × giá trị nên đầu ra nhỏ. Event/tham số đọc từ khối `profile` của sản phẩm trong config/ga4_funnels.json — sản phẩm chưa khai khối đó thì builder dừng kèm lý do.",
+      "consumer": "researcher, growth-strategist, per-growth, per-monet-specialist",
+      "builder": [
+        "python",
+        "scripts/ga4_profile_extract.py"
+      ],
+      "period_args": [
+        "--start",
+        "{start_suffix}",
+        "--end",
+        "{end_suffix}",
+        "--out",
+        "products/{product}/Raw Data/GA4/profile/ga4_profile_{product}_{start_suffix}_{end_suffix}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "on-demand (persona / phân khúc)",
+      "output": "products/{product}/Raw Data/GA4/profile/ga4_profile_{product}_{start_suffix}_{end_suffix}.csv",
+      "max_gb": 60
+    },
+    {
+      "id": "aa_ga4_payers_userlevel",
+      "description": "AA: mỗi người từng thanh toán trong app (paywall_payment_complete / in_app_purchase) kèm loại máy, nước, mốc cài và mốc trả tiền đầu tiên — để đo độ trễ cài→mua và thứ/giờ mua theo giờ địa phương, tách máy tính bảng / điện thoại. uid băm MD5. Cửa sổ cố định trong SQL (14/05–30/09/2026) nên chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "leader-mkt, per-monet-specialist, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_payers_userlevel.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "20000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_payers_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu phân tích (thứ trong tuần của người mua AA) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_payers_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 30
+    },
+    {
+      "id": "aa_ga4_hourly_device",
+      "description": "AA: hoạt động theo giờ UTC × nền tảng × loại máy × nước (cài mới, phiên, lượt xem paywall, thanh toán, người hoạt động) — để đổi sang thứ/giờ địa phương và so tablet với phone. Không đọc event_params. Cửa sổ cố định trong SQL (14/05–30/09/2026) nên chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "leader-mkt, per-monet-specialist, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_hourly_device.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "400000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_hourly_device_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu phân tích (thứ trong tuần của người mua AA) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_hourly_device_{product}_{start}_{end}.csv",
+      "max_gb": 60
+    },
+    {
+      "id": "aa_ga4_retention_d1d3_us_ios",
+      "description": "AA: retention D1/D2/D3/D7 theo NGÀY cài (cohort first_open) của US iOS, tách theo loại máy; 'còn dùng' = có session_start đúng ngày d0+k. Không đọc event_params. Cửa sổ cố định trong SQL (cohort 01/08–30/09/2026, quan sát tới 01/10) nên chạy với --period 2026-08-01:2026-10-01.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_retention_d1d3_us_ios.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_retention_d1d3_us_ios_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (xu hướng retention D1/D3 US iOS của AA) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_retention_d1d3_us_ios_{product}_{start}_{end}.csv",
+      "max_gb": 20
+    },
+    {
+      "id": "aa_ga4_event_inventory",
+      "description": "AA: kiểm kê mọi event_name đã bắn × nền tảng — lần đầu/lần cuối thấy, bản app đầu/cuối, lượt + user 01–30/09/2026, danh sách tên tham số — để đối chiếu bảng khai event tracking của đội sản phẩm với dữ liệu thật. Chỉ phần tên tham số đọc event_params. Cửa sổ cố định trong SQL (lịch sử 01/01/2025–01/10/2026, thực tế export có từ 14/05/2026) nên chạy với --period 2025-01-01:2026-10-01.",
+      "consumer": "per-funnel-specialist, per-growth, per-monet-specialist (kb product/event-tracking.md)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_event_inventory.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "5000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_event_inventory_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc khi đội sản phẩm đổi bảng khai event hoặc ra bản app mới — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_event_inventory_{product}_{start}_{end}.csv",
+      "max_gb": 25
+    },
+    {
+      "id": "aa_ga4_event_param_values",
+      "description": "AA: giá trị tham số thật theo (event_name × tên tham số), 01–30/09/2026 — kiểu giá trị, số giá trị khác nhau, 12 giá trị phổ biến nhất; bỏ tham số tự sinh của Firebase. Dùng đối chiếu cột Param_Value trong bảng khai event tracking. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-01:2026-09-30.",
+      "consumer": "per-funnel-specialist, per-growth, per-monet-specialist (kb product/event-tracking.md)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_event_param_values.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "20000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_event_param_values_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc khi đội sản phẩm đổi bảng khai event hoặc ra bản app mới — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_event_param_values_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_onboarding_segments_userlevel",
+      "description": "AA: mỗi user mới (first_open 01/08–22/09/2026) một dòng — lựa chọn onboarding (luồng, từng bước bấm/bỏ qua, chủ đề, tuổi/giới tính ở luồng cũ, quyền thông báo), usage 7 ngày đầu (ngày hoạt động, phiên, phút tương tác, phiên tô, tranh hoàn thành, cộng đồng), retention D1/D3/D7, paywall + mua trong 7 ngày (đã bỏ lượt debug). uid băm MD5. Cửa sổ cố định trong SQL nên chạy với --period 2026-08-01:2026-09-30.",
+      "consumer": "per-growth, per-monet-specialist, leader-mkt",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_onboarding_segments_userlevel.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "200000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_onboarding_segments_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (segment theo onboarding × usage × CR của AA) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_onboarding_segments_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 40
+    },
+    {
+      "id": "aa_ga4_image_category_from_gallery",
+      "description": "AA: suy chủ đề của từng tranh từ GA4 — lượt mở tranh trong 10 phút sau lượt xem tab gallery (gallery_scr_view.type), không màn khác chen giữa → image_id × gallery type × lượt mở + user. Là SUY DIỄN (bảng tranh–chủ đề thật ở admin DB picture_category). Cửa sổ cố định trong SQL nên chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth, researcher",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_image_category_from_gallery.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "50000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_image_category_from_gallery_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc khi cần gán chủ đề cho tranh mà không có admin DB — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_image_category_from_gallery_{product}_{start}_{end}.csv",
+      "max_gb": 60
+    },
+    {
+      "id": "aa_ga4_newuser_image_sessions",
+      "description": "AA: user mới (first_open 01/08–22/09/2026) × tranh đã mở/tô trong 7 ngày đầu — lượt mở Free Mode, phiên tô, phút tô, phiên hoàn thành, nguồn mở đầu, image_type. uid băm MD5, cùng cohort với aa_ga4_onboarding_segments_userlevel. Cửa sổ cố định trong SQL nên chạy với --period 2026-08-01:2026-09-30.",
+      "consumer": "per-growth, researcher",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_newuser_image_sessions.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "300000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_newuser_image_sessions_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (chủ đề chọn ở onboarding so với tranh thật sự tô) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_newuser_image_sessions_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 40
+    },
+    {
+      "id": "aa_ga4_onboarding_segments_userlevel_v2",
+      "description": "AA: bản 2 của aa_ga4_onboarding_segments_userlevel — mỗi user mới một dòng cho mọi cohort cài có đủ 7 ngày GA4 (14/05–05/06, 17–19/06, 01–05/07, 03/08–22/09; né lỗ export 13–16/06, 27–30/06, 13/07–02/08). Khoảng 13/07–02/08 thực ra là bảng GA4 đã tự xoá: dataset analytics_479360879 của AA đặt hạn bảng 60 ngày kể từ lúc tạo, chủ đích (Leader MKT chốt 04/10/2026; theo kiểm INFORMATION_SCHEMA 03/10/2026, chưa kiểm lại) — chạy lại cho cohort cũ hơn ~55 ngày thì các bảng đầu đã mất, số user co lại âm thầm; kiểm ngày bảng đầu (INFORMATION_SCHEMA hoặc __TABLES__) và so số user chuẩn sau mỗi lần kéo. Thêm dbid_hash (MD5 user_id = user.id DB), múi giờ, bản OS, mốc mua đầu, usage cắt tại lúc mua, mốc phiên đầu, sự kiện cuối. Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Cửa sổ cố định trong SQL nên chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth, per-monet-specialist, researcher (onboarding-segment-why-buy 02/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_onboarding_segments_userlevel_v2.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "400000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_onboarding_segments_userlevel_v2_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (hành vi segment onboarding + lý do mua, 02/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_onboarding_segments_userlevel_v2_{product}_{start}_{end}.csv",
+      "max_gb": 60
+    },
+    {
+      "id": "aa_ga4_segment_journey_daily",
+      "description": "AA: hành trình theo ngày (user × ngày 0..7 có hoạt động) của cùng cohort với aa_ga4_onboarding_segments_userlevel_v2 — phiên, phút, giờ địa phương, sự kiện theo nhóm tính năng, lượt paywall theo nhóm khoảnh khắc, tách trước/sau lúc mua. Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth, per-monet-specialist, researcher (onboarding-segment-why-buy 02/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_segment_journey_daily.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "600000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_segment_journey_daily_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (hành vi segment onboarding + lý do mua, 02/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_segment_journey_daily_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 60
+    },
+    {
+      "id": "aa_ga4_purchase_moment_paths",
+      "description": "AA: mỗi sự kiện mua GA4 14/05–30/09 (bỏ debug) kèm ngữ cảnh tới lúc mua (lượt chốt trong 600 giây, đếm luỹ kế, 12 sự kiện trước mua, phiên) và 24 giờ sau mua (tô gì, có dùng đúng thứ đã đòi mở). Nối admin DB bằng dbid_hash. Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth, per-monet-specialist, researcher (onboarding-segment-why-buy 02/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_purchase_moment_paths.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "50000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_purchase_moment_paths_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (hành vi segment onboarding + lý do mua, 02/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_purchase_moment_paths_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 80
+    },
+    {
+      "id": "aa_ga4_paywall_visits_atrisk",
+      "description": "AA: mọi lượt xem paywall trong 7 ngày đầu của user mới (cohort như v2) kèm ngữ cảnh luỹ kế trước lượt xem và kết quả mua trong 2/10/30 phút (mỗi lượt mua gán cho đúng một lượt xem). Mẫu số CR theo khoảnh khắc + đối chứng cùng khoảnh khắc. Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth, per-monet-specialist, researcher (onboarding-segment-why-buy 02/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_paywall_visits_atrisk.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "900000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_paywall_visits_atrisk_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (hành vi segment onboarding + lý do mua, 02/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_paywall_visits_atrisk_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 80
+    },
+    {
+      "id": "aa_ga4_newuser_image_sessions_v2",
+      "description": "AA: bản 2 của aa_ga4_newuser_image_sessions — user mới (cohort như aa_ga4_onboarding_segments_userlevel_v2) × tranh trong 7 ngày đầu, TÁCH trước/sau lúc mua đầu (phiên, phiên có thao tác, phút, tô xong). Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth, researcher (onboarding-segment-why-buy 02/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_newuser_image_sessions_v2.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "400000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_newuser_image_sessions_v2_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (hành vi segment onboarding + lý do mua, 02/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_newuser_image_sessions_v2_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 40
+    },
+    {
+      "id": "aa_ga4_post_purchase_nav",
+      "description": "AA: mỗi sự kiện mua GA4 14/05–30/09 (định nghĩa như aa_ga4_purchase_moment_paths) kèm chuỗi sự kiện NGAY SAU lúc mua: 25 sự kiện đầu trong 600 giây, lần mở màn tô đầu tiên trong 24 giờ (giây, source, image_id), số lượt Home/Gallery/My Zone và lượt bấm tranh xen giữa, screen_view kèm màn trước. Dùng để tách 'app tự mở tranh vừa mở khoá' với 'user tự quay lại bấm'. Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth, per-monet-specialist (onboarding-segment-why-buy, vòng phản biện 03/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_post_purchase_nav.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "50000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_post_purchase_nav_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (vòng phản biện report onboarding-segment-why-buy, 03/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_post_purchase_nav_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 80
+    },
+    {
+      "id": "aa_ga4_paywall_visit_entry",
+      "description": "AA: người dùng đang ở đâu ngay trước mỗi lượt xem paywall của user mới (cohort như aa_ga4_paywall_visits_atrisk, 7 ngày đầu): sự kiện điều hướng gần nhất (Home, tab thư viện theo chủ đề, bộ sưu tập, tìm kiếm, màn tô, quà…) kèm tham số và số giây trước lượt xem; màn gần nhất; tab thư viện gần nhất; bộ sưu tập gần nhất; lượt xem có nằm trong màn tô không. Khớp visits_atrisk bằng (uid_hash, visit_ts). Dùng để so lượt bấm vào thứ bị khoá có mua với không mua theo nơi bấm (Leader hỏi 03/10/2026 về 40% đơn đầu gắn với thứ cụ thể). Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth, per-monet-specialist (onboarding-segment-why-buy, phân tích 40% đơn đầu gắn với thứ cụ thể, 03/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_paywall_visit_entry.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "900000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_paywall_visit_entry_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (phân tích 40% đơn đầu gắn với thứ cụ thể, report onboarding-segment-why-buy, 03/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_paywall_visit_entry_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 80
+    },
+    {
+      "id": "aa_ga4_first_open_prev_count",
+      "description": "AA: user mới có phải cài lại không — previous_first_open_count của first_open (GA4), một dòng/user của cohort như aa_ga4_paywall_visit_entry (bốn cửa sổ cài 14/05–22/09). Dùng để tách người cài lại khỏi 'người mua mới' theo GA4 (phản biện phần làm thêm 04/10/2026 của report onboarding-segment-why-buy). Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth (onboarding-segment-why-buy, phản biện phần làm thêm 04/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_first_open_prev_count.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "400000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_first_open_prev_count_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (phản biện phần làm thêm 04/10/2026, report onboarding-segment-why-buy) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_first_open_prev_count_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 40
+    },
+    {
+      "id": "aa_ga4_noti_permission_ts",
+      "description": "AA: mọi lượt noti_permission trong d0..d0+7 của user mới (cohort như aa_ga4_onboarding_segments_userlevel_v2) kèm mốc thời gian + giá trị (lượt đầu, lượt cuối, chuỗi theo giây sau first_open) — để cắt quyền thông báo tại mốc 1 giờ / 24 giờ hoặc tại lúc mua. Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-growth (onboarding-segment-why-buy, vòng phản biện 03/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_noti_permission_ts.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "200000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_noti_permission_ts_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (vòng phản biện report onboarding-segment-why-buy, 03/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_noti_permission_ts_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 40
+    },
+    {
+      "id": "aa_ga4_paywall_visit_intro_flag",
+      "description": "AA: mỗi lượt xem paywall của user mới trong d0..d0+7 (cohort như aa_ga4_paywall_visits_atrisk) — có hiện ưu đãi giới thiệu (paywall_intro_offer_shown, có từ 09–10/07/2026) trong lượt đó không, kèm type của paywall. Mẫu số phơi nhiễm cho lý do 'ưu đãi'. Khớp visits_atrisk bằng (uid_hash, visit_ts). Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-monet-specialist (onboarding-segment-why-buy, vòng phản biện 03/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_paywall_visit_intro_flag.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "900000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_paywall_visit_intro_flag_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (vòng phản biện report onboarding-segment-why-buy, 03/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_paywall_visit_intro_flag_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 40
+    },
+    {
+      "id": "aa_ga4_post_purchase_tools",
+      "description": "AA: mỗi lượt mua GA4 14/05–30/09 tại paywall công cụ (demo_brush, premium_palette, color_peek, blank_canvas) kèm chuỗi thao tác công cụ 24 giờ sau mua: cọ của lượt chốt, lượt tô đầu tiên dùng cọ nào, có bấm chọn lại đúng cọ đó trước khi tô không, số phiên tô có dùng cọ đó. Để biết cọ vừa mở khoá được chọn lại hay chỉ đang được chọn sẵn. Dữ liệu theo user (băm) — output ở thư mục làm việc đã gitignore. Chạy với --period 2026-05-14:2026-09-30.",
+      "consumer": "per-monet-specialist (onboarding-segment-why-buy, vòng phản biện 03/10/2026)",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_post_purchase_tools.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "20000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_post_purchase_tools_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (vòng phản biện report onboarding-segment-why-buy, 03/10/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/seg-behavior-20261002/pull/ga4/ga4_post_purchase_tools_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 40
+    },
+    {
+      "id": "aa_ga4_active_users_by_country",
+      "description": "AA: DAU / WAU / MAU theo ngày báo cáo × nhóm nước (Indonesia · United States · Other) × nền tảng, cài mới theo ngày — để tách xem WAU giảm do nước/nguồn user nào. Hoạt động = có ≥1 event trong ngày; nước/nền tảng của user = event mới nhất trong cửa sổ. Không đọc event_params. Cửa sổ cố định trong SQL (01/09–12/10/2026, bảng GA4 từ 14/08) nên chạy với --period 2026-09-01:2026-10-12.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_active_users_by_country.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "5000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_active_users_by_country_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (WAU giảm trong khi DAU tăng, 13/10/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_active_users_by_country_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_ios_version_daily",
+      "description": "AA: phiên bản app iOS (app_info.version) theo ngày — người có event, cài mới, phiên, tổng event — để biết bản nào lên kệ ngày nào và chiếm bao nhiêu người. Không đọc event_params. Cửa sổ cố định trong SQL (14/08–12/10/2026) nên chạy với --period 2026-08-14:2026-10-12.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_ios_version_daily.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "5000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_ios_version_daily_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (kiểm tra thay đổi của bản cập nhật iOS mới nhất, 13/10/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_ios_version_daily_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_ios_version_events",
+      "description": "AA: event iOS theo phiên bản app × event_name — lượt, người, ngày đầu/cuối thấy — để so bản mới với bản trước (tính năng thêm/bỏ). Không đọc event_params. Cửa sổ cố định trong SQL (01/09–12/10/2026) nên chạy với --period 2026-09-01:2026-10-12.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_ios_version_events.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "20000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_ios_version_events_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (kiểm tra thay đổi của bản cập nhật iOS mới nhất, 13/10/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_ios_version_events_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_ad_events_by_country",
+      "description": "AA: event quảng cáo trong app (ad_*, popup sale user mới) theo ngày × nền tảng × bản app × nước, kèm người dùng bản 2.1.6/2.2.0 theo nước ngày 12–13/10 (13/10 lấy bảng intraday) — để kiểm bản 2.1.6 thử mô hình quảng cáo IAA ở thị trường nào. Không đọc event_params. Cửa sổ cố định trong SQL (01/09–13/10/2026) nên chạy với --period 2026-09-01:2026-10-13.",
+      "consumer": "leader-mkt, per-monet-specialist",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_ad_events_by_country.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "20000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_ad_events_by_country_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (bản 2.1.6 thử IAA, 13/10/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_ad_events_by_country_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_retention_d1_ios_daily",
+      "description": "AA: retention D1 theo NGÀY cài (cohort first_open) của iOS mọi thị trường, tách US/Other và tablet/mobile; 'còn dùng' = có session_start đúng ngày d0+1 (cùng định nghĩa aa_ga4_retention_d1d3_us_ios). Không đọc event_params. Cửa sổ cố định trong SQL (cohort 23/09–17/10/2026, quan sát tới 18/10) nên chạy với --period 2026-09-23:2026-10-18.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_retention_d1_ios_daily.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_retention_d1_ios_daily_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (retention D1 iOS 25 ngày gần đây, 19/10/2026; lần trước 14 ngày ngày 13/10) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_retention_d1_ios_daily_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "ga4_funnel_by_version_activation_onboarding",
+      "description": "Phễu Onboarding TÁCH THEO PHIÊN BẢN APP (app_info.version) × loại máy × ngày neo — cùng định nghĩa phễu với ga4_extract_funnels (bước + cửa sổ đọc từ config/ga4_funnels.json), đọc thẳng BigQuery vì bộ đệm slim không lưu app_version. Dùng khi một dòng market × platform của email in-app rơi để biết có tập trung ở một bản app không. Lọc market/platform thêm bằng --market/--platform khi chạy tay (scripts/ga4_funnel_by_version.py).",
+      "consumer": "performance-leader, per-growth, per-monet-specialist",
+      "builder": [
+        "python",
+        "scripts/ga4_funnel_by_version.py",
+        "--funnel",
+        "activation_onboarding"
+      ],
+      "period_args": [
+        "--since",
+        "{start_suffix}",
+        "--until",
+        "{end_suffix}",
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/funnel_by_version_activation_onboarding_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "theo yêu cầu khi một dòng funnel của email in-app tuần rơi (chẩn đoán theo bản app) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/funnel_by_version_activation_onboarding_{product}_{start}_{end}.csv",
+      "max_gb": 50
+    },
+    {
+      "id": "ga4_funnel_by_version_monetization_feature",
+      "description": "Phễu Thanh toán theo type × nguồn paywall TÁCH THEO PHIÊN BẢN APP (app_info.version) × loại máy × ngày neo — cùng định nghĩa phễu với ga4_extract_funnels (bước + cửa sổ đọc từ config/ga4_funnels.json), đọc thẳng BigQuery vì bộ đệm slim không lưu app_version. Dùng khi một dòng market × platform của email in-app rơi để biết có tập trung ở một bản app không. Lọc market/platform thêm bằng --market/--platform khi chạy tay (scripts/ga4_funnel_by_version.py).",
+      "consumer": "performance-leader, per-growth, per-monet-specialist",
+      "builder": [
+        "python",
+        "scripts/ga4_funnel_by_version.py",
+        "--funnel",
+        "monetization_feature",
+        "--bin-days",
+        "7"
+      ],
+      "period_args": [
+        "--since",
+        "{start_suffix}",
+        "--until",
+        "{end_suffix}",
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/funnel_by_version_monetization_feature_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "theo yêu cầu khi một dòng funnel của email in-app tuần rơi (chẩn đoán theo bản app) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/funnel_by_version_monetization_feature_{product}_{start}_{end}.csv",
+      "max_gb": 50
+    },
+    {
+      "id": "aa_ga4_retention_d1d3d7_app_daily",
+      "description": "AA: retention D1/D3/D7 theo NGÀY cài (cohort first_open) của Android + iOS mọi thị trường; 'còn dùng' = có session_start đúng ngày d0+k (cùng định nghĩa các entry retention AA khác). Không đọc event_params. Cửa sổ cố định trong SQL (cohort 20/09–19/10/2026, quan sát tới 26/10) nên chạy với --period 2026-09-20:2026-10-19.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_retention_d1d3d7_app_daily.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_retention_d1d3d7_app_daily_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (retention R1/R3/R7 AA 30 ngày gần đây, 27/10/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_retention_d1d3d7_app_daily_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_retention_d1d3_app_daily_oct",
+      "description": "AA: retention D1/D3 theo NGÀY cài (cohort first_open) của Android + iOS mọi thị trường, cohort 03/09–28/10/2026, quan sát tới 31/10 — phục vụ báo cáo tháng 10 và chart 8 tuần. 'còn dùng' = có session_start đúng ngày d0+k. Không đọc event_params. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-03:2026-10-28.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_retention_d1d3_app_daily_oct.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_retention_d1d3_app_daily_oct_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (báo cáo tháng 10 AA, 02/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_retention_d1d3_app_daily_oct_{product}_{start}_{end}.csv",
+      "max_gb": 20
+    },
+    {
+      "id": "aa_ga4_engagement_per_user_daily",
+      "description": "AA: người hoạt động, tổng event, số phiên, cài mới và tổng thời gian tương tác (engagement_time_msec) theo ngày × nền tảng (Android + iOS mọi thị trường), 03/09–31/10/2026 — để tính event/user, session/user, phút/user cho báo cáo chất lượng người dùng tháng 10. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-03:2026-10-31.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_engagement_per_user_daily.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_engagement_per_user_daily_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (báo cáo tháng 10 AA, 02/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_engagement_per_user_daily_{product}_{start}_{end}.csv",
+      "max_gb": 20
+    },
+    {
+      "id": "aa_ga4_behavior_usios_vs_app_monthly",
+      "description": "AA: chỉ số hành vi in-app tháng 10 so với tháng 9 cho US iOS và toàn app — retention D1/D3, kích hoạt ngày 0 (vào màn tô), event/session/phút/lượt tô xong mỗi user, % user thấy paywall, mua/thấy paywall, DAU trung bình, cài mới (T9 = 03–30/09, T10 = 04–31/10). Cửa sổ cố định trong SQL nên chạy với --period 2026-09-03:2026-10-31.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_behavior_usios_vs_app_monthly.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "50"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_behavior_usios_vs_app_monthly_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (báo cáo tháng 10 AA, 02/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_behavior_usios_vs_app_monthly_{product}_{start}_{end}.csv",
+      "max_gb": 20
+    },
+    {
+      "id": "aa_ga4_daily_engagement_last8",
+      "description": "AA: event/user, session/user, thời gian tương tác theo ngày × nền tảng, 8 ngày gần nhất — phần 'chất lượng người dùng' của UA Daily Report.",
+      "consumer": "meta-claude-daily-report",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_daily_engagement_last8.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "500"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/daily/ga4_daily_engagement_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "hằng ngày 09:30 theo lịch UA Daily Report (scripts/meta_claude_daily_report.py); cửa sổ 8 ngày tính từ CURRENT_DATE trong SQL — --period chỉ đặt tên file, truyền <hôm qua-7>:<hôm qua>",
+      "output": "products/{product}/Raw Data/GA4/daily/ga4_daily_engagement_{product}_{start}_{end}.csv",
+      "max_gb": 4
+    },
+    {
+      "id": "aa_ga4_daily_retention_last8",
+      "description": "AA: retention D1/D3 theo ngày cài (cohort first_open) × nền tảng, 8 ngày gần nhất — phần retention của UA Daily Report.",
+      "consumer": "meta-claude-daily-report",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_daily_retention_last8.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "500"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/daily/ga4_daily_retention_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "hằng ngày 09:30 theo lịch UA Daily Report (scripts/meta_claude_daily_report.py); cửa sổ 8 ngày tính từ CURRENT_DATE trong SQL — --period chỉ đặt tên file, truyền <hôm qua-7>:<hôm qua>",
+      "output": "products/{product}/Raw Data/GA4/daily/ga4_daily_retention_{product}_{start}_{end}.csv",
+      "max_gb": 4
+    },
+    {
+      "id": "aa_ga4_weekly_engagement_8w",
+      "description": "AA: hành vi in-app theo ngày × nền tảng × vùng (active, event, session, thời lượng, tô màu, paywall, mua), 57 ngày — gộp 8 tuần cho UA Weekly Report.",
+      "consumer": "ua-weekly-report",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_weekly_engagement_8w.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/weekly/ga4_weekly_engagement_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "hằng tuần, Thứ 2 09:30 (scripts/meta_claude_daily_report.py --kind weekly); cửa sổ 57 ngày tính từ CURRENT_DATE trong SQL — --period chỉ đặt tên file, truyền <CN vừa rồi-55>:<CN vừa rồi>",
+      "output": "products/{product}/Raw Data/GA4/weekly/ga4_weekly_engagement_{product}_{start}_{end}.csv",
+      "max_gb": 25
+    },
+    {
+      "id": "aa_ga4_weekly_retention_8w",
+      "description": "AA: retention D1/D3 + kích hoạt ngày 0 theo ngày cài × nền tảng × vùng, 57 ngày — gộp 8 tuần cho UA Weekly Report.",
+      "consumer": "ua-weekly-report",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_weekly_retention_8w.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/weekly/ga4_weekly_retention_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "hằng tuần, Thứ 2 09:30 (scripts/meta_claude_daily_report.py --kind weekly); cửa sổ 57 ngày tính từ CURRENT_DATE trong SQL — --period chỉ đặt tên file, truyền <CN vừa rồi-55>:<CN vừa rồi>",
+      "output": "products/{product}/Raw Data/GA4/weekly/ga4_weekly_retention_{product}_{start}_{end}.csv",
+      "max_gb": 25
+    },
+    {
+      "id": "aa_ga4_fo_country_daily",
+      "description": "AA: cài mới (first_open) theo ngày × nền tảng × nước, 03/09–31/10/2026 — User tổng theo thị trường cho báo cáo Paid Ads tháng. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-03:2026-10-31.",
+      "consumer": "leader-mkt, ua-leader",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_fo_country_daily.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "20000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_fo_country_daily_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (báo cáo Paid Ads tháng 10 AA, 02/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_fo_country_daily_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_fo_source_daily",
+      "description": "AA: cài mới (first_open) theo ngày × nền tảng × nguồn/medium (traffic_source), 03/09–31/10/2026 — tách UAC (google / cpc) và Organic. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-03:2026-10-31.",
+      "consumer": "leader-mkt, ua-leader",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_fo_source_daily.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "20000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_fo_source_daily_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (báo cáo Paid Ads tháng 10 AA, 02/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_fo_source_daily_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_fo_uac_country_daily",
+      "description": "AA: cài mới (first_open) từ UAC (google / cpc) theo ngày × nền tảng × nước, 03/09–31/10/2026 — tách User Ads của UAC theo thị trường (UAC không có chi tiêu trên máy này). Cửa sổ cố định trong SQL nên chạy với --period 2026-09-03:2026-10-31.",
+      "consumer": "leader-mkt, ua-leader",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_fo_uac_country_daily.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "20000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_fo_uac_country_daily_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (báo cáo Paid Ads tháng 10 AA, 02/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_fo_uac_country_daily_{product}_{start}_{end}.csv",
+      "max_gb": 10
+    },
+    {
+      "id": "aa_ga4_event_name_monthly_compare",
+      "description": "AA: số event và số user theo event_name × nền tảng × kỳ (T9 = 03–30/09, T10 = 01–31/10/2026) — tìm event làm event/user giảm cho báo cáo tháng 10. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-03:2026-10-31.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_event_name_monthly_compare.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "5000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_event_name_monthly_compare_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (báo cáo tháng 10 AA, 02/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_event_name_monthly_compare_{product}_{start}_{end}.csv",
+      "max_gb": 20
+    },
+    {
+      "id": "aa_ga4_usage_segments_t9_t10",
+      "description": "AA: usage của toàn bộ user hoạt động theo nhóm hành vi — có hoàn thành tranh, số tranh khác nhau (0/1/2-3/4+), số thao tác tô (tool use), có vào MyZone — T9 (03–30/09) so với T10 (04–31/10), phạm vi all và ipad (iOS + tablet). Mỗi dòng = kỳ × phạm vi × phân khúc: user, event, ngày hoạt động, phút, session, lượt tô xong, tranh, tỷ lệ MyZone/paywall/mua. Có đọc event_params (image_id, is_completed, engagement_time_msec) nên quét lớn hơn các entry không đọc params. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-03:2026-10-31. Bảng GA4 hết hạn sau 60 ngày: chạy sớm, các ngày 03–05/09 có thể đã mất.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_usage_segments_t9_t10.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "200"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_usage_segments_t9_t10_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (bổ sung báo cáo user in-app AA tháng 10, 05/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_usage_segments_t9_t10_{product}_{start}_{end}.csv",
+      "max_gb": 20
+    },
+    {
+      "id": "aa_ga4_newuser_d0_home_actions",
+      "description": "AA: ngày cài đặt (d0) của user mới — user KHÔNG mở màn tô (không có color_fm_scr_view) làm gì so với user có mở: số user theo event, nguồn paywall đầu tiên (paywall_source, premium_pic = bấm tranh khoá), màn cuối trước khi rời; phạm vi all và ipad. Để kiểm giả thuyết 'vào trang chủ nhưng không chọn được tranh'. Cửa sổ cố định trong SQL (cohort cài 03/09–31/10/2026) nên chạy với --period 2026-09-03:2026-10-31. Bảng GA4 hết hạn sau 60 ngày: chạy sớm.",
+      "consumer": "leader-mkt, per-growth",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_newuser_d0_home_actions.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "5000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/Raw Data/GA4/adhoc/ga4_newuser_d0_home_actions_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (bổ sung báo cáo user in-app AA tháng 10, 05/11/2026) — không định kỳ",
+      "output": "products/{product}/Raw Data/GA4/adhoc/ga4_newuser_d0_home_actions_{product}_{start}_{end}.csv",
+      "max_gb": 20
+    },
+    {
+      "id": "aa_ga4_feature_usage_d0_retention",
+      "description": "AA: user mới (first_open 05/09–26/10/2026) × tính năng đã dùng trong NGÀY ĐẦU × giữ chân D1/D3/D7/D14 (session_start đúng ngày d0+k). Mỗi dòng = (user, event_name); uid băm MD5, output ở thư mục làm việc đã gitignore. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-05:2026-11-02. GA4 AA chỉ giữ bảng 60 ngày: kỳ này kéo lại không được sau ~04/11/2026.",
+      "consumer": "per-growth, leader-mkt",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_feature_usage_d0_retention.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/feature-retention-20261104/pull/ga4/ga4_feature_usage_d0_retention_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (top tính năng được dùng + giữ chân user, Leader MKT - LuongTD 04/11/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/feature-retention-20261104/pull/ga4/ga4_feature_usage_d0_retention_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 60
+    },
+    {
+      "id": "aa_ga4_feature_usage_weekly_retention",
+      "description": "AA: mọi user đang hoạt động trong tuần × tính năng đã dùng trong tuần × quay lại tuần sau, hai cửa sổ lặp (12–18/10→19–25/10 và 19–25/10→26/10–01/11/2026). Mỗi dòng = (cửa sổ, user, event_name); uid băm MD5, output ở thư mục làm việc đã gitignore. Cửa sổ cố định trong SQL nên chạy với --period 2026-10-12:2026-11-01.",
+      "consumer": "per-growth, leader-mkt",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_feature_usage_weekly_retention.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "2000000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/feature-retention-20261104/pull/ga4/ga4_feature_usage_weekly_retention_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (top tính năng được dùng + giữ chân user, Leader MKT - LuongTD 04/11/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/feature-retention-20261104/pull/ga4/ga4_feature_usage_weekly_retention_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 60
+    },
+    {
+      "id": "aa_ga4_newuser_screen_time_color_sessions",
+      "description": "AA: user mới (first_open 05/09–26/10/2026, cùng cohort aa_ga4_feature_usage_d0_retention) × (a) thời gian dùng app NGÀY ĐẦU theo từng màn hình (user_engagement), (b) từng phiên tô màu 7 ngày đầu kèm cờ nhạc/Color Peek/hoàn thành/loại tranh. uid băm MD5, output ở thư mục làm việc đã gitignore. Cửa sổ cố định trong SQL nên chạy với --period 2026-09-05:2026-11-01. GA4 AA chỉ giữ bảng 60 ngày: kỳ này kéo lại không được sau ~04/11/2026.",
+      "consumer": "per-growth, leader-mkt",
+      "builder": [
+        "python",
+        "scripts/ga4_bq_query.py",
+        "--sql-file",
+        "scripts/sql/aa_newuser_screen_time_color_sessions.sql",
+        "--format",
+        "csv",
+        "--max-rows",
+        "3000000"
+      ],
+      "period_args": [
+        "--out",
+        "products/{product}/scratchpad/feature-retention-20261104/pull/ga4/ga4_newuser_screen_time_color_sessions_userlevel_{product}_{start}_{end}.csv"
+      ],
+      "supports_dry_run": true,
+      "supports_max_gb": true,
+      "cadence": "ad-hoc theo yêu cầu (tính năng nào giữ user lâu hơn ngày đầu, Leader MKT - LuongTD 04/11/2026) — không định kỳ",
+      "output": "products/{product}/scratchpad/feature-retention-20261104/pull/ga4/ga4_newuser_screen_time_color_sessions_userlevel_{product}_{start}_{end}.csv",
+      "max_gb": 60
+    }
+  ],
+  "_doc_nguon_ga4": "Nguồn GA4 (dự án tính tiền + dataset) KHÔNG còn ở đây: nó là ĐỊNH DANH NỀN TẢNG của từng sản phẩm nên đã chuyển sang config/projects.json (`ga4_billing_project`, `ga4_dataset`), đọc qua scripts/registry.py::bq_defaults(code). Để phẳng ở đây thì mọi sản phẩm query cùng một dataset — sản phẩm thứ hai đọc số của sản phẩm thứ nhất mà không có cảnh báo nào.",
+  "_doc_output_placeholder": "Đường dẫn output trong `entries` nên chứa {product} để tách theo sản phẩm; bộ trích thay bằng mã dự án đang chạy.",
+  "_doc_product_placeholder": "Mọi đường dẫn dữ liệu PHẢI mang `products/{product}/` — bộ chạy (scripts/bq_extract.py) thay {product} bằng mã sản phẩm đang chạy (--product / PROJECT_CODE). Ghi thẳng `Raw Data/` sẽ bị chặn lúc nạp registry: sản phẩm thứ hai ghi đè đúng file của sản phẩm thứ nhất."
+}

@@ -1,0 +1,375 @@
+{
+  "_doc": "THẺ TRUY CẬP DỮ LIỆU — công thức dùng chung (engine) để trả lời MỘT câu: 'sản phẩm X, nguồn Y: dùng chìa nào, ID nào, gọi bằng lệnh nào, bẫy gì?'. Giá trị RIÊNG từng sản phẩm (asc_account, asa_credentials, ga4_sa_key, meta_ad_account, tiktok_advertiser_id, google_ads_accounts, singular_apps, admin_db_credentials…) KHÔNG khai ở đây mà ở `config/projects.json`; file này chỉ nói mỗi nguồn đọc trường nào của sản phẩm, lấy chìa ở đâu, gọi bằng gì. `scripts/data_access.py` ráp hai bên + đo trên đĩa ra THẺ của từng sản phẩm (`--product <MÃ>`), và sinh bản chữ cố định `products/<MÃ>/product-info/data-access.md` (`--write`).",
+  "_vi_sao": "Trước đây 'sản phẩm nào dùng chìa nào' nằm rải ở bốn nơi: credentials-registry.md (xếp theo CHÌA, dài, không trả lời theo sản phẩm), các trường lẻ + ghi chú dài (có cái đã lỗi thời) trong projects.json, logic chọn chìa mặc định nằm riêng trong từng script, và trí nhớ cá nhân. Không có chỗ nào trả lời theo SẢN PHẨM, nên khi một lệnh pull lỗi, Claude dò từng chìa/tài khoản: chậm, và dò sai (chìa Apple Ads của org khác vẫn ký được token nhưng API trả RỖNG, trông y hệt 'chi 0 đồng'; chìa GA4 dùng chung đọc dataset của dự án GCP khác ra 403). Thẻ này là chỗ trả lời đó.",
+  "_cach_dung": "Cần kéo data / gọi nền tảng cho sản phẩm <MÃ>: `python scripts/data_access.py --product <MÃ>` (một nguồn: thêm `--source <khoá>`; mọi sản phẩm: `--products active`). Dùng ĐÚNG chìa + ID ghi trong thẻ; KHÔNG dò từng chìa/tài khoản, KHÔNG hỏi user đường dẫn chìa. Ô `CHƯA NỐI` = sản phẩm không có nguồn đó → báo bản đồ năng lực, không thử chìa của sản phẩm khác. Ô `THIẾU CHÌA` = chìa không có/chưa điền trên máy này → báo người cấp. Biết thêm chìa / ID / bẫy mới → khai vào `config/projects.json` (trường định danh hoặc `_note_<nguồn>`) rồi `python scripts/data_access.py --product <MÃ> --write`, cùng lượt commit.",
+  "_cach_them": "Nguồn mới = thêm một khối trong `sources`. Chìa mới không thuộc nguồn nào = thêm một dòng trong `credential_families` (cổng báo NHẮC nếu có file giống chìa trong config/ mà chưa khai ở đây). Sản phẩm mới = khai trường trong projects.json rồi `--write` — không sửa mã.",
+  "_trang_thai": "Đo trên đĩa máy này (không khai tay): NỐI = khai đủ + chìa có + đã có dữ liệu · SẴN SÀNG = khai đủ + chìa có, chưa kéo lần nào · THIẾU CHÌA = khai đủ nhưng chìa/phiên không có hoặc chưa điền (dữ liệu cũ vẫn đọc được) · CHƯA NỐI = chưa khai định danh, sản phẩm không có nguồn này · LỆCH KHAI BÁO = có dữ liệu trên đĩa nhưng thiếu khai (nghi khai thiếu) · KHÔNG ÁP DỤNG = sản phẩm khai rõ không có nguồn này. Bản chữ cố định (`data-access.md`) chỉ có ba mức khai báo: ĐÃ KHAI · CHƯA NỐI · KHÔNG ÁP DỤNG.",
+  "sources": {
+    "asc": {
+      "label": "App Store Connect — ASO, review, analytics, doanh thu iOS",
+      "capability": ["asc"],
+      "requires_all": ["asc_app_id", "asc_account"],
+      "credential": {"kind": "asc_account", "field": "asc_account", "registry": "config/asc-accounts.json"},
+      "ids": ["asc_app_id", "asc_account"],
+      "entry": [
+        "MCP app-store-connect — luôn truyền account={asc_account} và appId={asc_app_id}",
+        "python scripts/asc_pull.py --product {code}   (ASO, review, analytics)",
+        "python scripts/asc_sales_reports_pull.py --product {code}   (doanh thu / Developer Proceeds theo ngày)"
+      ],
+      "needs": [
+        {"where": "account", "key": "vendorNumber", "unlocks": "báo cáo Sales/proceeds theo ngày (asc_sales_reports_pull.py) — nhà này chưa khai vendorNumber: xin Leader lấy ở App Store Connect → Payments and Financial Reports rồi ghi vào config/asc-accounts.json"}
+      ],
+      "probes": {
+        "ASO / analytics": ["UA/ASO/App Store Connect/**/*.csv"],
+        "doanh thu": ["Business Metrics/ASC Sales/**/*.csv"]
+      },
+      "traps": [
+        "Chọn nhà Apple bằng `asc_account`; sai nhà ⇒ không thấy app hoặc 401 — đó là lỗi chìa chứ không phải lỗi app. Sản phẩm chưa khai `asc_account` = chưa có chìa App Store Connect cho app của nó: đừng thử lần lượt từng nhà, xin owner chìa của nhà bán đó.",
+        "Khoá cấp Team cần issuerId; khoá individual ký bằng sub:user và KHÔNG dùng issuerId — ký nhầm dạng ⇒ 401 NOT_AUTHORIZED.",
+        "MCP nạp danh sách nhà lúc khởi động: thêm nhà mới vào asc-accounts.json phải khởi động lại Claude Code.",
+        "Doanh thu theo ngày: dùng asc_sales_reports_pull.py (MCP asc_get_sales_report đọc nhầm file gzip).",
+        "MCP `asc_get_analytics` CỘNG CHỒNG các instance ONGOING của Apple (cùng một ngày được phát lại nhiều lần) ⇒ install thổi ≈2×, impression 2–6×: JP 01–14/07/2026, MCP trả 3.876 install so với 1.930 trong CSV giữ-bản-mới-nhất (số CSV kiểm lại 28/10/2026; số MCP và mức 2–6× theo ghi chú phiên giữa 07/2026, chưa kiểm lại). Số tuyệt đối lấy từ CSV `*_api_*.csv` do `asc_pull.py` ghi; MCP chỉ để xem nhanh cơ cấu/tỉ trọng."
+      ],
+      "see": ["config/credentials-registry.md", ".claude/skills/extractor/references/source-registry.md §2"]
+    },
+    "play": {
+      "label": "Google Play — Console (ASO, cài đặt) + kho báo cáo GCS (phễu store, doanh thu)",
+      "capability": ["play_console", "play_gcs"],
+      "requires_all": ["play_package", "gcs_bucket"],
+      "credential": {"kind": "file", "file": "config/svc-handy-platform.json", "peek": {"keys": ["client_email", "project_id"]}},
+      "ids": ["play_package", "gcs_bucket", "play_dev_id", "play_console_app_id"],
+      "entry": [
+        "MCP play-console — tool ĐỌC nhận project={code}; tool GHI còn đòi expect_package={play_package} + confirm:true",
+        "python scripts/play_gcs_pull.py --product {code} --period <YYYY-MM>   (phễu store, cài đặt; thêm --include sales,earnings cho doanh thu)",
+        "python scripts/play_earnings_pull.py --product {code} --period <YYYY-MM>   (doanh thu ròng theo nước người mua)"
+      ],
+      "probes": {
+        "phễu store + cài đặt": ["UA/ASO/Play Console/**/*.csv"],
+        "doanh thu": ["Business Metrics/Play Earnings/**/*.csv", "Business Metrics/Play Sales/**/*.csv"]
+      },
+      "traps": [
+        "Kho GCS thuộc TÀI KHOẢN nhà phát hành, không thuộc sản phẩm: luôn dùng `gcs_bucket` của sản phẩm. Chưa khai `gcs_bucket` thì lệnh lùi về kho mặc định trong .mcp.json (nhà phát hành chính) — app của nhà phát hành khác sẽ đọc RỖNG, nên thiếu `gcs_bucket` được tính là CHƯA NỐI.",
+        "Earnings (doanh thu ròng) chỉ có sau khi tháng đóng sổ; tháng đang chạy chỉ có sales report (giá chưa thuế, chưa trừ phí).",
+        "App chưa được mời vào tài khoản nhà phát hành ⇒ 403 / không có file report: đó là thiếu quyền, không phải lỗi script."
+      ],
+      "see": ["config/credentials-registry.md", ".claude/skills/extractor/references/source-registry.md §3"]
+    },
+    "asa": {
+      "label": "Apple Search Ads (Apple Ads) — chi phí, từ khoá, impression share",
+      "capability": ["asa"],
+      "requires_all": ["asa_adam_id", "asa_org_id"],
+      "credential": {
+        "kind": "field_file",
+        "field": "asa_credentials",
+        "default": "config/asa-api-credentials.json",
+        "peek": {"keys": ["orgId", "keyId", "private_key_path"]},
+        "org_field": "asa_org_id",
+        "org_key": "orgId"
+      },
+      "ids": ["asa_org_id", "asa_adam_id"],
+      "scope": {
+        "own_if": ["asa_credentials"],
+        "own": "tài khoản Apple Ads RIÊNG — chìa trỏ bằng `asa_credentials`",
+        "shared": "tài khoản Apple Ads CHUNG của danh mục (chìa mặc định); tách sản phẩm theo asa_adam_id"
+      },
+      "entry": [
+        "python scripts/asa_pull.py --product {code}   (không qua MCP)",
+        "python scripts/asa_portfolio_pull.py --product {code} --apps <MÃ1,MÃ2,…> --start YYYY-MM-DD --end YYYY-MM-DD   (cấp danh mục: nhiều app cùng org; chìa tự chọn theo `asa_credentials` của các app trong --apps — không khai = chìa chung; --apps phải cùng MỘT org và MỘT chìa, không thì script dừng và báo rõ)"
+      ],
+      "probes": {"chi phí": ["UA/Paid Ads/asa_*.csv", "UA/Paid Ads/**/asa_*.csv"]},
+      "traps": [
+        "Mỗi org Apple Ads một cặp chìa riêng: dùng chéo chìa của org khác vẫn ký được token nhưng API trả RỖNG — rỗng trông y hệt 'không chi đồng nào'. Cổng kiểm `orgId` trong file chìa phải khớp `asa_org_id` của sản phẩm.",
+        "Một org có thể chứa nhiều app ⇒ mọi lượt kéo phải lọc theo adamId (hoặc ô mã sản phẩm trong tên chiến dịch), không thì cộng chi của app khác.",
+        "Quyền Read Only: phân tích được, không đổi bid được."
+      ],
+      "notes_fields": ["_note_asa"],
+      "see": ["config/credentials-registry.md", "config/asa-api-setup-HANDOFF.md"]
+    },
+    "google_ads": {
+      "label": "Google Ads (UAC)",
+      "capability": ["google_ads"],
+      "requires_any": ["google_ads_customer_id", "google_ads_accounts"],
+      "credential": {
+        "kind": "file",
+        "file": "config/google-ads-credentials.json",
+        "local_only": true,
+        "peek": {"keys": ["login_customer_id", "api_version"]}
+      },
+      "ids": ["google_ads_customer_id", "google_ads_accounts", "google_ads_direct_access"],
+      "entry": [
+        "python scripts/google_ads_pull.py --product {code} --project {code} --preset campaign_daily --start YYYY-MM-DD --end YYYY-MM-DD   (gạn theo TÊN campaign — nhóm sản phẩm dùng chung tài khoản con dưới MCC; xem source-registry §4)",
+        "python scripts/google_ads_pull.py --product {code} --by-app --preset campaign_daily --start YYYY-MM-DD --end YYYY-MM-DD   (gán campaign → sản phẩm theo app_id, KHÔNG theo tên — bắt buộc khi tài khoản chứa app của nhiều sản phẩm; mỗi sản phẩm một file, app ngoài danh mục vào Portfolio/)"
+      ],
+      "probes": {"chi phí / campaign": ["UA/Paid Ads/Google Ads/**/*.csv"]},
+      "traps": [
+        "Chìa này gitignore (token tạo quảng cáo = tiêu tiền): chỉ máy đã được cấp mới có. Thiếu ⇒ báo người cấp, KHÔNG tự tạo hay commit chìa.",
+        "Tài khoản ĐỘC LẬP (không nằm dưới MCC ghi trong chìa) phải đăng nhập TRỰC TIẾP: khai `google_ads_direct_access: true` — script bỏ header login-customer-id đúng cho tài khoản đó. Quyết định theo TÀI KHOẢN, nên khai ở MỘT sản phẩm là đủ cho mọi sản phẩm dùng chung tài khoản; thử một tài khoản chưa khai thì thêm `--direct` cho lượt chạy đó. Gửi header MCC cho tài khoản độc lập ⇒ 403 USER_PERMISSION_DENIED.",
+        "`--list-accounts` chỉ liệt kê tài khoản con của MCC: tài khoản độc lập KHÔNG BAO GIỜ hiện ở đó — quét MCC không thấy KHÔNG có nghĩa là sản phẩm không chạy Google Ads (đã nhầm ngày 27/10/2026 với một sản phẩm có tài khoản riêng). Xem `google_ads_customer_id` của sản phẩm trước khi kết luận.",
+        "`--product <MÃ>` (hoặc `PROJECT_CODE=<MÃ>`) chọn SẢN PHẨM; `--project <MÃ>` chỉ là bộ lọc theo TÊN campaign — hai cờ khác nghĩa, đừng thay cho nhau.",
+        "`customer_id` bên trong file chìa chỉ là tài khoản mặc định của chìa, KHÔNG phải của sản phẩm: dùng `google_ads_customer_id` / `google_ads_accounts` của sản phẩm.",
+        "Một tài khoản chạy nhiều app và một app xuất hiện ở nhiều tài khoản: `google_ads_accounts` là danh sách NƠI CẦN QUÉT; gán campaign → sản phẩm bằng app_id (`--by-app`), không bằng tên campaign. Kéo KHÔNG kèm `--project`/`--by-app` thì campaign của app CHƯA khai trong repo (script không biết chủ) lọt vào thư mục của sản phẩm đang chạy — đo 27/10/2026: 4 campaign.",
+        "Mất quyền có hai dạng khác nhau: 401 = tài khoản đăng nhập chưa bật 2-Step Verification (OAuth người dùng bắt buộc từ 05/2026); 400 `invalid_grant` = phiên OAuth hết hạn/bị thu hồi → người cấp chạy lại `python scripts/google_ads_oauth.py` (cần đăng nhập tay). Chi tiết: config/google-ads-setup-HANDOFF.md.",
+        "Cột `camp_platform` của Google Ads suy từ tên campaign / bản đồ thiết bị nên nhiều khoản chi không có nhãn nền tảng — đừng đọc phần để trống là Android hay iOS. Đo 28/10/2026 trên file `google_ads_campaign_daily_*` 01–25/10/2026 của một sản phẩm: Android 53,0% chi · để trống 46,1% · iOS 1,0%; trên một sản phẩm khác (30 ngày 26/09–25/10/2026) iOS 41,4% · để trống 58,6%, nên tỉ trọng nhãn iOS khác nhau theo sản phẩm. Đừng dùng Google Ads để so sánh iOS; số iOS lấy từ ASC / BusMetrics."
+      ],
+      "notes_fields": ["_note_google_ads"],
+      "see": ["config/google-ads-setup-HANDOFF.md", ".claude/skills/extractor/references/source-registry.md §4"]
+    },
+    "meta_ads": {
+      "label": "Meta Ads (Facebook / Instagram)",
+      "capability": ["meta_ads"],
+      "credential": {
+        "kind": "file",
+        "file": "config/meta-credentials.json",
+        "peek": {"keys": ["primary_ad_account"], "lists": {"ad_accounts": ["id", "name", "account_status"]}},
+        "own_list": {"list": "ad_accounts", "field": "meta_ad_account", "match": "id"}
+      },
+      "ids": ["meta_ad_account", "campaign_name_substrings"],
+      "scope": {
+        "own_if": ["meta_ad_account"],
+        "own": "tài khoản quảng cáo RIÊNG — gọi MCP với account_id={meta_ad_account}",
+        "shared": "DÙNG CHUNG: một token thấy nhiều ad account; campaign của sản phẩm nhận bằng MÃ SẢN PHẨM ở ô thứ hai của tên campaign (+ campaign_name_substrings, play_package — scripts/campaign_project_match.py). Để meta_ads_pull.py tự quét và lọc — đừng dò tay từng tài khoản"
+      },
+      "entry": [
+        "MCP meta-ads (mặc định chỉ-đọc) — truyền account_id",
+        "python scripts/meta_ads_pull.py --product {code}"
+      ],
+      "probes": {"chi phí / engagement": ["UA/Paid Ads/Meta/**/*.csv"]},
+      "traps": [
+        "Một System User token thấy nhiều ad account, gồm cả tài khoản đã đóng. Không thử từng cái: dùng `meta_ad_account` của sản phẩm; chưa khai thì lọc theo tên campaign.",
+        "Tài khoản của chủ ngoài team phải được chia sẻ sang Business của team thì token mới đọc được — chưa chia sẻ ⇒ 403 'Ad account owner has NOT grant ads_management or ads_read permission'.",
+        "`meta_ad_account` phải DUY NHẤT giữa các sản phẩm — sản phẩm nằm trong tài khoản dùng chung thì KHÔNG khai trường này (khai là dựng ràng buộc sai)."
+      ],
+      "notes_fields": ["_note_meta"],
+      "see": ["config/credentials-registry.md", ".claude/skills/extractor/references/source-registry.md §4"]
+    },
+    "tiktok_ads": {
+      "label": "TikTok Ads (Marketing API)",
+      "capability": ["tiktok_ads"],
+      "credential": {
+        "kind": "file",
+        "file": "config/tiktok-credentials.json",
+        "peek": {"keys": ["primary_advertiser_id"], "lists": {"advertiser_ids": ["advertiser_id", "advertiser_name"]}},
+        "own_list": {"list": "advertiser_ids", "field": "tiktok_advertiser_id", "match": "advertiser_id"}
+      },
+      "ids": ["tiktok_advertiser_id", "campaign_name_substrings"],
+      "scope": {
+        "own_if": ["tiktok_advertiser_id"],
+        "own": "advertiser RIÊNG — gọi MCP với advertiser_id={tiktok_advertiser_id}",
+        "shared": "DÙNG CHUNG: một token thấy nhiều advertiser; campaign của sản phẩm nhận bằng MÃ SẢN PHẨM ở ô thứ hai của tên campaign (+ campaign_name_substrings, play_package — scripts/campaign_project_match.py). Để tiktok_ads_pull.py tự quét và lọc"
+      },
+      "entry": [
+        "MCP tiktok-ads — truyền advertiser_id",
+        "python scripts/tiktok_ads_pull.py --product {code}"
+      ],
+      "probes": {"chi phí": ["UA/Paid Ads/TikTok/**/*.csv"]},
+      "traps": [
+        "Token Marketing API có quyền GHI (tạo/sửa/xoá quảng cáo): chỉ gọi tool ghi khi user yêu cầu rõ.",
+        "`market` và `platform` trong file gộp được SUY từ TÊN campaign (nền tảng mặc định Android): cắt theo nền tảng phải dùng file `tiktok_platform_daily_*`.",
+        "`tiktok_advertiser_id` phải DUY NHẤT giữa các sản phẩm — sản phẩm chạy trong advertiser dùng chung thì không khai."
+      ],
+      "notes_fields": ["_note_tiktok"],
+      "see": ["config/credentials-registry.md", ".claude/skills/extractor/references/source-registry.md §4"]
+    },
+    "applovin": {
+      "label": "AppLovin — chi phí / creative quảng cáo",
+      "requires_any": ["asc_app_id", "play_package"],
+      "credential": {"kind": "file", "file": "config/applovin-credentials.json"},
+      "ids": ["asc_app_id", "play_package"],
+      "entry": ["python scripts/applovin_pull.py --product {code}   (app tự lấy từ asc_app_id + play_package, không khai thêm)"],
+      "probes": {"chi phí / creative": ["UA/Paid Ads/AppLovin/**/*.csv"]},
+      "traps": [
+        "Chỉ hỏi được 45 ngày gần nhất — ngày cũ hơn mất vĩnh viễn nếu không kéo kịp ⇒ phải kéo định kỳ.",
+        "Tài khoản AppLovin hiện chỉ có chiến dịch của một số app: ô `SẴN SÀNG` mà chưa có dữ liệu thường nghĩa là sản phẩm không chạy ở đó, không phải lỗi chìa."
+      ],
+      "see": ["config/credentials-registry.md"]
+    },
+    "singular": {
+      "label": "Singular — đo lường cài đặt (MMP): cài đặt theo nguồn, doanh thu cohort",
+      "requires_all": ["singular_apps"],
+      "credential": {"kind": "file", "file": "config/singular-credentials.json"},
+      "ids": ["singular_apps"],
+      "entry": ["python scripts/singular_pull.py --product {code}"],
+      "probes": {"attribution": ["UA/Attribution/Singular/**/*.csv"]},
+      "traps": [
+        "Chìa phủ một số app; sản phẩm phải khai ĐÚNG tên hiển thị của app trong `singular_apps` — thiếu ⇒ script dừng kèm danh sách tên đang có.",
+        "Singular không có chi phí AppLovin; chi phí Apple Search Ads gắn app N/A (chi tiết: source-registry §4g)."
+      ],
+      "notes_fields": ["_note_singular"],
+      "see": ["config/credentials-registry.md", ".claude/skills/extractor/references/source-registry.md §4g"]
+    },
+    "ga4": {
+      "label": "GA4 / BigQuery — hành vi trong app (funnel, retention, event)",
+      "capability": ["ga4"],
+      "requires_all": ["ga4_dataset", "ga4_billing_project"],
+      "credential": {
+        "kind": "field_file",
+        "field": "ga4_sa_key",
+        "default": "config/sa-bigquery.json",
+        "peek": {"keys": ["client_email", "project_id"]},
+        "billing_field": "ga4_billing_project",
+        "billing_key": "project_id",
+        "billing_ack_field": "ga4_billing_cross_project"
+      },
+      "ids": ["ga4_dataset", "ga4_property_id", "ga4_billing_project"],
+      "scope": {
+        "own_if": ["ga4_sa_key"],
+        "own": "chìa BigQuery RIÊNG của dự án GCP của sản phẩm (`ga4_sa_key`)",
+        "shared": "chìa BigQuery CHUNG (`config/sa-bigquery.json`) — chỉ đọc được dataset mà service account này đã được cấp quyền"
+      },
+      "entry": [
+        "python scripts/ga4_bq_query.py --product {code} --dry-run   (luôn dry-run + --max-gb trước khi chạy thật)",
+        "python scripts/bq_extract.py --product {code}   (nhu cầu định kỳ, khai ở config/bq_query_registry.json)",
+        "python scripts/fcm_send.py --product {code} --validate-only   (push notification: dùng CHÍNH chìa này, chỉ chạy khi project đã cấp quyền firebase.messaging)"
+      ],
+      "probes": {"funnel / event": ["GA4/**/*.csv"]},
+      "traps": [
+        "Tính tiền theo byte quét, hoá đơn ghi vào `ga4_billing_project`: không bỏ --dry-run; nhu cầu định kỳ phải khai trong bq_query_registry.json.",
+        "Mỗi app một dataset + một dự án tính tiền; dùng chung ⇒ sản phẩm này đọc số của sản phẩm kia mà không cảnh báo.",
+        "Chưa khai `ga4_sa_key` ⇒ script lùi về chìa chung; chìa chung không đọc được dataset của dự án GCP khác (lỗi quyền, không nói rõ là khai thiếu).",
+        "Dữ liệu GA4 BigQuery chỉ có từ ngày bật xuất — không có lịch sử trước đó, kiểm độ phủ trước khi kết luận xu hướng.",
+        "Có dataset GA4 BigQuery được đặt TỰ XOÁ bảng ngày sau 60 ngày (`default_table_expiration_days = 60`; AA đã kiểm qua INFORMATION_SCHEMA 03/10/2026 và có ghi chú sản phẩm trong thẻ; MA theo ghi chú phiên, chưa kiểm lại) — CHỦ ĐÍCH theo Leader MKT (04/10/2026: hai tháng đủ cho loại việc này, lịch sử dài nằm ở kho dữ liệu, đào sâu dùng kết nối DB trực tiếp) ⇒ không báo là sự cố. Đo 03/10/2026 qua INFORMATION_SCHEMA trên một dataset như vậy: bảng 14/05–12/07/2026 không gắn hạn nên còn nguyên; từ 13/07 mỗi bảng ngày hết hạn sau 60 ngày kể từ lúc tạo, nên cửa sổ có dữ liệu trượt dần về phía trước.",
+        "Kéo lại một cohort cũ hơn ~55 ngày thu nhỏ IM LẶNG: đo thật 03/10/2026, kéo lại một cohort onboarding ra 26.691 user / 404 người mua thay vì 27.267 / 418 (−2% user, −3% người mua) vì bảng `events_20260803` đã hết hạn (số gốc nằm trong sổ `Audited/research/segment-behavior-20261002/ledger.json` của sản phẩm đó; số kéo lại theo ghi chú phiên 03/10/2026, chưa kiểm lại). Trước khi chạy lại truy vấn GA4 cho kỳ cũ hơn ~55 ngày: kiểm ngày của bảng đầu (`__TABLES__`) và so lại số canon sau mỗi lần kéo; lịch sử xa hơn tìm ở kho dữ liệu (`docs/data-lake.md`, `manifests/data-lake.jsonl`), không phải BigQuery."
+      ],
+      "notes_fields": ["_note_ga4", "_note_push"],
+      "see": ["config/credentials-registry.md", ".claude/skills/extractor/references/source-registry.md §5"]
+    },
+    "powerbi": {
+      "label": "Power BI — Business Metrics (doanh thu, chi phí, cơ cấu gói, retention)",
+      "capability": ["powerbi"],
+      "credential": {
+        "kind": "files",
+        "files": [
+          {"file": ".secrets/pbi_session_state.json", "role": "phiên đăng nhập Power BI của người dùng máy này", "local_only": true, "required": true},
+          {"file": "config/powerbi-credentials.json", "role": "email/mật khẩu cho tự đăng nhập — chỉ có tác dụng khi đã điền giá trị thật", "placeholder_markers": ["DAN_"], "required": false}
+        ]
+      },
+      "ids": ["powerbi_name", "powerbi_report"],
+      "entry": [
+        "python scripts/powerbi_api_pull.py --product {code} --start <YYYY-MM-DD> --end <YYYY-MM-DD>   (đường chuẩn, hạt NGÀY)",
+        "python scripts/powerbi_api_pkgmix.py --product {code} --start … --end …   (cơ cấu gói bán)",
+        "python scripts/powerbi_api_productperf.py --product {code} --start … --end …   (retention, engagement)"
+      ],
+      "probes": {"Business Metrics": ["Business Metrics/**/*.csv"]},
+      "traps": [
+        "Chìa THẬT là phiên đăng nhập của người dùng máy này (`.secrets/pbi_session_state.json`, gitignore, mỗi máy một phiên). `config/powerbi-credentials.json` thường chỉ là KHUNG MẪU chưa điền — đừng đi tìm mật khẩu trong đó (thẻ báo nếu còn là khung mẫu).",
+        "Hết phiên ⇒ người dùng chạy `python scripts/powerbi_pull.py --login` một lần (cần người đăng nhập tay).",
+        "Số lọc theo tên dự án trên BI (`powerbi_name`, không khai thì lấy `name`); sản phẩm có report riêng khai `powerbi_report` — lọc nhầm report ⇒ số của dự án khác hoặc rỗng.",
+        "`401 PowerBINotLicensedException` (hoặc `PowerBINotAuthorizedException`) khi gọi `/explore/*` = tài khoản đang đăng nhập MẤT license Power BI (workspace Marketing Metrics là Premium Per User), KHÔNG phải lỗi script: xảy ra 02/10/2026 với tài khoản của Leader trong khi mã + cấu hình không đổi từ 14/09 và REST `api.powerbi.com/v1.0/myorg/...` vẫn trả 200. Trước khi debug: chạy `python scripts/powerbi_api_pull.py --product <MÃ> --start <một ngày> --end <cùng ngày> --dry-run` (vẫn hỏi endpoint, không ghi file); gặp đúng lỗi ⇒ báo Leader cấp lại license hoặc đăng nhập bằng tài khoản khác còn license (`powerbi_pull.py --login`). Chi tiết: source-registry §1a."
+      ],
+      "notes_fields": ["_note_powerbi_report"],
+      "see": ["config/credentials-registry.md", ".claude/skills/extractor/references/source-registry.md §1"]
+    },
+    "admin_db": {
+      "label": "DB admin nội bộ của sản phẩm (MySQL, chỉ đọc)",
+      "requires_all": ["admin_db_credentials"],
+      "credential": {"kind": "field_file", "field": "admin_db_credentials", "default": "", "local_only": true},
+      "ids": [],
+      "entry": ["python scripts/admin_db_query.py --product {code} --schema   (chỉ SELECT/SHOW/DESCRIBE; cần allow rule vì chìa có mật khẩu)"],
+      "probes": {"kết quả đã land": ["AdminDB/**/*.csv"]},
+      "traps": [
+        "Chìa chứa mật khẩu admin đầy quyền — gitignore, chỉ máy được cấp mới có; mọi lệnh ghi bị script chặn.",
+        "Mạng nội bộ chập chờn: script tự thử lại kết nối; lỗi kết nối kéo dài ⇒ báo, không đổi chìa."
+      ],
+      "see": ["config/credentials-registry.md"]
+    },
+    "admin_web": {
+      "label": "Web admin nội bộ của sản phẩm — danh sách đơn mua gần realtime (đăng nhập form, chỉ đọc)",
+      "requires_all": ["admin_web_credentials"],
+      "credential": {"kind": "field_file", "field": "admin_web_credentials", "default": "", "local_only": true},
+      "ids": [],
+      "entry": [
+        "python scripts/admin_purchases_pull.py --product {code} --check   (thử đăng nhập + đọc trang 1, không ghi gì)",
+        "python scripts/admin_purchases_pull.py --product {code} --latest 30   (bản ghi mới nhất; realtime: --hours N · --since today · --after-id <id đã thấy>)",
+        "python scripts/admin_purchases_pull.py --product {code} --since 2026-10-01 --until 2026-10-27 --format csv --out <file>   (email được che; --with-email mới ra email thật)"
+      ],
+      "probes": {"kết quả đã land": ["AdminDB/admin_purchases*.csv"]},
+      "traps": [
+        "KHÔNG có API JSON/CSV nào được admin công bố: /purchases trả HTML dựng sẵn (Accept: application/json vẫn ra HTML; export/format/download… bị bỏ qua; /purchases/export… trả 405), phân trang cứng 15 dòng/trang, không đổi được cỡ trang ⇒ kéo hết ~3.800 dòng ≈ 250 request ≈ 6–8 phút (đo 28/10/2026: 337–470 giây); việc nhỏ chỉ cần 1–3 trang.",
+        "Bộ lọc phía admin (đều AND): `search` (chứa chuỗi, không phân biệt hoa thường; khớp mã giao dịch + email + mã gói — email của một người trả về TOÀN BỘ dòng của người đó), `country` (đúng mã 2 chữ), `platforms` (số nhiều; ios|android|system), `product_id` (đúng mã gói), `sort_by` (id|purchase_date|created_at|updated_at|product_id|platforms|transaction_id) + `sort_order` (asc|desc). KHÔNG có lọc theo ngày/trạng thái/loại. sort_by/sort_order lạ → HTTP 500; script chỉ gửi giá trị hợp lệ.",
+        "Thứ tự mặc định = `id` giảm dần (thứ tự bản ghi được TẠO lúc đồng bộ), KHÔNG phải ngày mua: bản ghi mới tạo vẫn có thể mang `Ngày mua` cũ hàng tháng. 'Bản ghi mới xuất hiện sau lần kiểm trước' → `--after-id` (khoá chuẩn để đọc tăng dần); 'đơn phát sinh trong khoảng giờ' → `--since/--until/--hours` (sắp theo ngày mua) nhưng xem bẫy gia hạn Android và bẫy trùng giây ngay dưới. Kéo trọn bộ đi theo `sort_by=id&sort_order=asc` (id không trùng, đơn mới chỉ nối vào cuối).",
+        "Gia hạn CÓ sinh dòng mới (mã giao dịch mới). iOS: dòng gia hạn mang ngày mua của chính kỳ đó (đo: dòng kế tiếp của cùng email có ngày mua = hạn dòng trước, 233/379 cặp). Android: mã đơn Google gốc + hậu tố `..N`, và dòng gia hạn GIỮ NGÀY MUA GỐC của đăng ký (hạn tăng đúng một kỳ mỗi dòng) ⇒ lọc theo ngày mua bỏ sót gia hạn Android; dùng `--after-id`. Cũng vì thế nhiều dòng Android trùng đúng giây: sắp theo ngày mua có thể lệch ở biên trang (đo: kéo `purchase_date asc` mất 4/3.761 dòng), còn sắp theo id thì không.",
+        "Giờ trên trang là GIỜ VN (UTC+7), đã đối chiếu 28/10/2026: đơn `system` 74/74 mã dạng `<mã người dùng>_<unix time>` khớp đúng UTC+7 với cột `Ngày mua` (9 đơn system còn lại mang dạng mã khác nên không kiểm được); Android 232/240 đơn gốc khớp giờ thu tiền trong báo cáo Google Play Earnings (≤60 giây) khi đọc là UTC+7, 0/240 khi đọc là +6 hoặc +8; iOS kiểm gián tiếp — số đơn theo ngày khớp 'New' của App Store Connect (ngày Pacific) tốt nhất khi coi giờ hiển thị là UTC+7 (tương quan 0,81, coi là UTC chỉ 0,65). Ghép với báo cáo ASC (ngày Pacific) thì trừ 14 giờ; với Google Play thì đổi theo mã múi giờ PDT/PST ghi kèm trong báo cáo. DB gốc lưu UTC (KB `data-notes/admin-db.md`). `--since/--until/--hours` hiểu theo giờ VN. Dòng cũ ngày mua rỗng hiện `1970-01-01 08:00:00`.",
+        "Bảng đơn mua KHÔNG có cột giá/tiền tệ/doanh thu (đã soi cả form 'Thêm mới', dashboard, /users — không đâu có giá) ⇒ muốn ra doanh thu phải ghép giá theo (gói × nước) từ store (App Store Connect / Play Console), không suy từ admin.",
+        "Admin KHÔNG phải sổ thu tiền đầy đủ của store: số dòng ít hơn số lần thu tiền (gia hạn chỉ được ghi một phần) và không có cờ 'đơn mới'/'gia hạn' ⇒ số dòng × giá store chỉ là ƯỚC LƯỢNG realtime; hiệu chỉnh bằng báo cáo bán hàng của store khi có số ngày. Hệ số đã đo của từng sản phẩm nằm ở ghi chú sản phẩm (`_note_admin_web`).",
+        "Loại khỏi doanh thu/KPI: `platform=system` (cấp tay qua form 'Thêm mới', không qua store; mã giao dịch `<mã người dùng>_<unix time>`), dòng ngày mua 1970 (placeholder), dòng Android THỬ NGHIỆM (license tester của Google: hạn chỉ vài phút–vài giờ sau ngày mua, gia hạn tăng tốc) dòng kiểu dùng thử 3 ngày (không thấy trong sổ thu tiền của store) và dòng email nội bộ công ty. `--platform ios|android` chỉ lấy đơn qua store. Admin tự ẩn các dòng `ios-sandbox` (mua thử iOS) nên khỏi lọc.",
+        "`Trạng thái` (Active/Deactive) là cờ lưu, KHÔNG suy từ `Hết hạn`: có rất nhiều dòng Active đã quá hạn ⇒ đừng đếm 'đang có premium' bằng cờ này; muốn biết còn hiệu lực thì xét ngày hết hạn của đơn qua store.",
+        "Dòng có thể đến MUỘN (ghi nhận sau ngày mua từ vài giờ tới vài tuần) và trạng thái của dòng cũ có thể đổi ⇒ số của các ngày gần đây là CẬN DƯỚI. Muốn số đúng cho một ngày thì chờ ~2 tuần, hoặc mỗi lượt kéo lại ~20 trang mới nhất và làm mới toàn bộ định kỳ (~8 phút). `--after-id` bắt được dòng đến muộn vì dòng mới tạo luôn có id lớn hơn.",
+        "Chìa là tài khoản admin ĐẦY QUYỀN (tạo đơn cấp tay, thu hồi premium: `POST /purchases`, `PATCH /purchases/{id}/deactivate`, `DELETE /purchases/{id}`). Script chỉ GET — KHÔNG BAO GIỜ gọi các route ghi. Nên xin bên dev một tài khoản chỉ-đọc rồi đổi vào chìa.",
+        "Email người dùng bị Cloudflare che trong HTML (script tự giải mã) và là dữ liệu cá nhân: mặc định che khi in/ghi file; chỉ dùng `--with-email` khi cần tra một người cụ thể, và đừng land file có email thật vào repo. Bảng không có user id: đơn không có email thì không nối được với người dùng.",
+        "Cloudflare đứng trước admin; chưa gặp giới hạn tốc độ sau hàng trăm request (cách nhau ≥0,3 giây) nhưng đừng chạy song song nhiều tiến trình. Script nghỉ 0,3 giây/request, thử lại khi lỗi mạng, tự đăng nhập lại một lần khi hết phiên.",
+        "Đổi giao diện admin (tên cột/thứ tự cột) → script dừng và báo cột thiếu thay vì đọc sai; sửa `COLUMNS` trong script rồi chạy `--selftest`."
+      ],
+      "notes_fields": ["_note_admin_web"],
+      "see": ["config/credentials-registry.md", "scripts/admin_purchases_pull.py (docstring đầu file)"]
+    },
+    "workspace": {
+      "label": "Google Sheets / Docs / Drive / Calendar (MCP google-workspace)",
+      "credential": {"kind": "file", "file": "config/sa-workspace.json", "peek": {"keys": ["client_email"]}},
+      "ids": [],
+      "entry": [
+        "MCP google-workspace — sheets_read/write/append, docs_read/append, drive_list/search, calendar_*",
+        "python scripts/drive_pull.py   (tải file Drive; không theo sản phẩm)"
+      ],
+      "probes": {},
+      "traps": [
+        "Sheet/Doc/Drive phải được chia sẻ cho email service account (ở trên) quyền Editor trước; chưa chia sẻ ⇒ 403/404 — không phải lỗi MCP, đừng đổi chìa.",
+        "Kho tranh / nội dung riêng của một sản phẩm có đường vào ghi trong `products/<MÃ>/product-info/` (vd design-sources.md): đọc đó trước khi hỏi link."
+      ],
+      "see": ["config/credentials-registry.md"]
+    },
+    "report_dailies": {
+      "label": "Hệ thống nội bộ của công ty — task, worklog, tài liệu sản phẩm, doanh thu (MCP report-dailies)",
+      "credential": {"kind": "env", "names": ["REPORT_DAILIES_TOKEN"]},
+      "ids": [],
+      "entry": ["MCP report-dailies — docs_search / docs_get_page, get_revenue_by_product, list_tasks …"],
+      "probes": {},
+      "traps": [
+        "Không có file trong config/ nhưng BẮT BUỘC biến môi trường REPORT_DAILIES_TOKEN trên từng máy — thiếu là lỗi xác thực, không phải lỗi mã sản phẩm."
+      ],
+      "see": ["config/credentials-registry.md"]
+    }
+  },
+  "credential_families": [
+    {"glob": "config/AuthKey_*.p8", "owner": "asc", "note": "khoá App Store Connect — nhà nào dùng khoá nào: config/asc-accounts.json"},
+    {"glob": "config/ApiKey_*.p8", "owner": "asc", "note": "khoá App Store Connect (individual) — xem config/asc-accounts.json"},
+    {"glob": "config/asc-accounts.json", "owner": "asc", "note": "bảng nhà Apple → khoá, issuerId, vendorNumber"},
+    {"glob": "config/asa-api-credentials*.json", "owner": "asa", "note": "Apple Ads: mỗi org một file; sản phẩm trỏ bằng asa_credentials"},
+    {"glob": "config/asa-api-*key*.pem", "owner": "asa", "note": "khoá EC đi kèm file asa-api-credentials*"},
+    {"glob": "config/asa-write-*", "owner": "asa", "note": "chìa Apple Ads CÁ NHÂN có quyền GHI (API Campaign Manager, org 173550) — gitignored, mỗi người một bộ asa-write-<handle>-{credentials.json,private-key.pem}; chỉ dùng khi đổi camp/kw/negative/bid, kéo số liệu vẫn dùng asa-api-credentials.json. Bộ thứ hai của cùng chủ chìa thuộc org 8496940 = tài khoản DỰ PHÒNG (chi tiết ở config/credentials-registry.md): cấm tạo/bật/sửa camp khi chủ chìa chưa duyệt trong lượt đó"},
+    {"glob": "config/sa-bigquery*.json", "owner": "ga4", "note": "BigQuery/GA4: sản phẩm trỏ bằng ga4_sa_key, không khai = sa-bigquery.json"},
+    {"glob": "config/svc-handy-platform.json", "owner": "play", "note": "service account Play Console + kho GCS"},
+    {"glob": "config/google-ads-credentials.json", "owner": "google_ads", "note": "gitignore — chỉ máy được cấp"},
+    {"glob": "config/meta-credentials.json", "owner": "meta_ads", "note": "System User token, chỉ đọc"},
+    {"glob": "config/tiktok-credentials.json", "owner": "tiktok_ads", "note": "token Marketing API, có quyền ghi"},
+    {"glob": "config/applovin-credentials.json", "owner": "applovin", "note": "Report Key, chỉ đọc"},
+    {"glob": "config/singular-credentials.json", "owner": "singular", "note": "Reporting API key, chỉ đọc"},
+    {"glob": "config/powerbi-credentials.json*", "owner": "powerbi", "note": "khung mẫu / ví dụ — chìa thật là phiên trong .secrets/"},
+    {"glob": "config/admin-db-*-credentials.json", "owner": "admin_db", "note": "gitignore — mật khẩu admin"},
+    {"glob": "config/admin-web-*-credentials.json", "owner": "admin_web", "note": "gitignore — email + mật khẩu đăng nhập web admin (đầy quyền); đọc bởi scripts/admin_purchases_pull.py"},
+    {"glob": "config/sa-workspace.json", "owner": "workspace", "note": "service account Sheets/Docs/Drive/Calendar"},
+    {"glob": "config/gcal-*.json", "owner": "other", "note": "Google Calendar cá nhân (MCP gcal-personal); token cá nhân gitignore"},
+    {"glob": "config/gmail-*.json", "owner": "other", "note": "gửi mail (scripts/send_email.py); token từng hộp thư gitignore"},
+    {"glob": "config/teams-*.json", "owner": "other", "note": "Microsoft Teams cá nhân (MCP teams)"},
+    {"glob": "config/chat-bot-credentials.json", "owner": "other", "note": "token bot chat nội bộ (scripts/chat_bot/); gitignore — chỉ máy chạy bot có"},
+    {"glob": "config/svc-*-community.json", "owner": "other", "note": "bot ghi Google Sheet nội dung cộng đồng (cũ) — không phải chìa của nguồn dữ liệu nào"},
+    {"glob": "config/svc-*-mkt.json", "owner": "decoy", "note": "dự phòng Play/BigQuery, chưa nối — đừng chọn cho tác vụ mới"},
+    {"glob": "config/sa-play-console.json", "owner": "decoy", "note": "BẢN SAO của svc-handy-platform.json, không mã nào đọc — đừng sửa nhầm"},
+    {"glob": "config/AuthKey_R0PE1MN5CTT6.p8", "owner": "decoy", "note": "chìa App Store Connect cũ của nhà apple-1 — Apple trả 401 từ ~27/10/2026 (nghi bị thu hồi), đã thay bằng GU2LH86M24; ĐỪNG dùng, ĐỪNG báo là chìa đang chạy"},
+    {"glob": "config/ApiKey_S1QEQO8JZOJ2.p8", "owner": "decoy", "note": "chìa App Store Connect cũ của nhà apple-2 — Apple trả 401 từ 29/10/2026 (nghi bị thu hồi), đã thay bằng LTULVM22S0FQ; ĐỪNG dùng, ĐỪNG báo là chìa đang chạy"},
+    {"glob": "config/*apptweak*", "owner": "banned", "note": "AppTweak — CẤM endpoint (CLAUDE.md), trừ khi user đích danh yêu cầu"},
+    {"glob": "config/*sensortower*", "owner": "banned", "note": "Sensor Tower — CẤM endpoint (CLAUDE.md), trừ khi user đích danh yêu cầu"},
+    {"glob": "config/.apptweak*", "owner": "banned", "note": "phiên AppTweak — CẤM"},
+    {"glob": "config/.sensortower*", "owner": "banned", "note": "phiên Sensor Tower — CẤM"}
+  ],
+  "credential_like_regex": "(^|/)(AuthKey_|ApiKey_)[^/]*\\.p8$|-credentials[^/]*\\.json$|(^|/)(sa|svc)-[^/]*\\.json$|[^/]*private-key[^/]*\\.pem$",
+  "keyless": [
+    {"label": "Tỷ giá", "entry": "python scripts/fx_rate.py"},
+    {"label": "Xu hướng thị trường (tin, bách khoa, video, cộng đồng, Google Trends, X)", "entry": "news_pull.py · wikipedia_trends_pull.py · youtube_trends_pull.py · reddit_trends_pull.py · gdelt_pull.py · google_trends_pull.py · x_trends_pull.py · tiktok_trends_pull.py"},
+    {"label": "Tiếng nói cộng đồng (Reddit) cho research", "entry": "research_voice_extract.py"},
+    {"label": "Lịch phát hành iOS (đọc trang App Store công khai)", "entry": "appstore_version_history.py"},
+    {"label": "Đánh giá cửa hàng qua RSS công khai", "entry": "store_reviews_rss_pull.py"}
+  ],
+  "forbidden": [
+    {"label": "AppTweak · Sensor Tower", "why": "CẤM endpoint (CLAUDE.md §Dữ liệu & chất lượng đầu ra) — chỉ khi user ĐÍCH DANH yêu cầu trong lượt đó; thiếu số thì báo thiếu, không coi là 'cách chưa thử'. CSV đã có trong Raw Data/Market Metrics/** vẫn đọc."}
+  ]
+}

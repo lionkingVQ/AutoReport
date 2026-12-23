@@ -1,0 +1,112 @@
+{
+  "_doc": "Khai báo PHẠM VI của từng họ dữ liệu + trạng thái di trú sang bố cục đa sản phẩm. scripts/product.py và scripts/lib/product.mjs định tuyến đường dẫn theo file này. Thêm họ dữ liệu mới = thêm một dòng; KHÔNG sửa engine.",
+  "_related": [
+    "config/projects.json",
+    "config/taxonomy.json",
+    "scripts/product.py",
+    "scripts/lib/product.mjs"
+  ],
+  "_doc_scope": "product = dữ liệu của MỘT sản phẩm → products/<MÃ>/... · vertical = dữ liệu của DỌC NGÀNH (thị trường, đối thủ) dùng chung mọi sản phẩm cùng ngôn ngữ → giữ ở gốc · global = dùng chung tuyệt đối (tỷ giá, xu hướng tìm kiếm) → giữ ở gốc · portfolio = kết quả so ngang nhiều sản phẩm → Portfolio/...",
+  "_doc_vi_sao_khong_ep_het_vao_product": "Raw Data/Market Metrics/ có 2.296 file (63% toàn bộ Raw Data), trong đó nhánh AppTweak khoá theo app id ĐỐI THỦ (com.yomiwa.yomiwa, com.Obenkyo, com.renshuu.renshuu...). Ép vào products/MA/ thì sản phẩm thứ hai buộc phải HOẶC copy hơn 2.000 file HOẶC đọc thư mục của sản phẩm khác — vi phạm luật 'không mượn giá trị của dự án khác' mà repo đã chọn. Giữ ở gốc với scope=vertical là cách duy nhất không phá ngữ nghĩa.",
+  "_doc_account_level_pulls": "Bản pull ở mức TÀI KHOẢN quảng cáo: một tài khoản chạy cho NHIỀU app, nên một file chứa campaign của nhiều sản phẩm là ĐÚNG THIẾT KẾ, không phải lây nhiễm. Nhận ra bằng tên file KHÔNG mang mã sản phẩm (phần sau họ file là NGÀY). Bên tiêu thụ (scripts/ua_weekly/build_paid.py:load_asa) cố ý ưu tiên bản này rồi gán từng dòng về sản phẩm bằng MÃ APP (`asa_adam_id`), nên nó là nguồn phủ cả danh mục. `scripts/product_data_scope_lint.py` liệt kê riêng, KHÔNG tính là nợ. Thêm mẫu ở đây = khai một thiết kế đã có; đừng dùng nó để tha một file lẽ ra phải lọc.",
+  "account_level_pulls": [
+    "products/*/Raw Data/UA/Paid Ads/Cleaned/asa_api_keywords_[0-9]*.csv",
+    "products/*/Raw Data/UA/Paid Ads/Cleaned/asa_campaign_daily_usd_[0-9]*.csv",
+    "products/*/Raw Data/UA/Paid Ads/Cleaned/asa_adgroup_daily_usd_[0-9]*.csv"
+  ],
+  "default_scope": "product",
+  "families": {
+    "Business Metrics": {
+      "scope": "product"
+    },
+    "UA": {
+      "scope": "product",
+      "overrides": {
+        "Paid Ads/ASA Portfolio": "portfolio",
+        "Paid Ads/_archive_allorg": "portfolio"
+      }
+    },
+    "Social Data": {
+      "scope": "product",
+      "overrides": {
+        "google_trends": "global",
+        "x_trends": "global",
+        "reddit": "global",
+        "research_voice": "vertical"
+      }
+    },
+    "GA4": {
+      "scope": "product"
+    },
+    "Product Performance Metrics": {
+      "scope": "product"
+    },
+    "Campaign": {
+      "scope": "product"
+    },
+    "Brand Guideline": {
+      "scope": "product"
+    },
+    "Research": {
+      "scope": "product"
+    },
+    "Market Metrics": {
+      "scope": "vertical"
+    },
+    "Market Trends": {
+      "scope": "global"
+    },
+    "FX": {
+      "scope": "global"
+    }
+  },
+  "_doc_migrated": "Cờ theo TỪNG vùng: true = vùng đó đã nằm dưới products/<MÃ>/. Nhờ tách theo vùng, trạng thái 'đã dời 3 vùng, còn 3 vùng' là HỢP LỆ — dừng giữa đường repo vẫn chạy, không nửa vời. Bật cờ trong CÙNG commit với lệnh dời.",
+  "migrated": {
+    "Raw Data": true,
+    "Audited": true,
+    "Reports": true,
+    "Finalized": true,
+    "knowledge-base": true,
+    "product-info": true
+  },
+  "_doc_disposable_dirs": "Thư mục CACHE tự sinh lại được (gitignore). Trước khi dời vùng chứa chúng, xoá đi: `git mv` bỏ chúng lại ở đường cũ nên engine mới sẽ không thấy cache và sinh lại từ đầu — vô hại nhưng để lại rác gây nhầm khi đọc bảng độ phủ.",
+  "disposable_dirs": [
+    "Raw Data/_filtered",
+    "Raw Data/GA4/_cache",
+    "Raw Data/Social Data/_media_cache",
+    "Raw Data/_canva",
+    "Raw Data/Social Data/Audited/_rerun"
+  ],
+  "_doc_portfolio_dirs": "Thư mục thuộc TẦNG DANH MỤC (kết quả so ngang nhiều sản phẩm) → dời vào Portfolio/ chứ không vào products/<MÃ>/. Nhận biết bằng nội dung: mỗi dòng có cột mã sản phẩm.",
+  "portfolio_dirs": [
+    "Audited/asa-portfolio",
+    "Audited/campaign-history",
+    "Audited/uac-autopilot/accounts"
+  ],
+  "_doc_uac_autopilot": "UAC Autopilot tách hai tầng: sổ máy THEO SẢN PHẨM ở products/<MÃ>/Audited/uac-autopilot/ (ledger/, locks/, evidence/, decisions/) và bộ đếm CẤP TÀI KHOẢN quảng cáo dùng chung nhiều sản phẩm (một tài khoản chạy nhiều app — trần đổi/tài khoản/ngày, quota API) ở Portfolio/Audited/uac-autopilot/accounts/ (scripts/uac_autopilot/account_state.py, mỗi dòng chỉ mang mã sản phẩm + action_id). Cả hai chỉ ghi thêm, chuỗi băm HMAC, gitignore — runner không commit.",
+  "_doc_global_output_dirs": "Vùng KẾT QUẢ của họ dữ liệu scope=global — ở GỐC repo, KHÔNG thuộc sản phẩm nào và cũng KHÔNG phải so ngang sản phẩm (Portfolio/ dành cho thứ có cột mã sản phẩm). Xu hướng thị trường đo XÃ HỘI của một thị trường: không có cột sản phẩm nào để đặt, ép vào products/<MÃ>/ là sai ngữ nghĩa và sản phẩm thứ hai buộc phải đọc thư mục của sản phẩm thứ nhất. Báo cáo trong các vùng này VẪN phải khai trường Sản phẩm — ghi rõ 'Không thuộc sản phẩm nào' — để bản bị copy ra ngoài không thành báo cáo vô chủ.",
+  "global_output_dirs": [
+    "Audited/market-trends",
+    "Reports/Research"
+  ],
+  "_doc_kb_shared": "Thư mục con của knowledge-base/ ở lại GỐC (tri thức không thuộc sản phẩm nào). Phần còn lại đi theo sản phẩm.",
+  "knowledge_base_shared": [
+    "frameworks",
+    "methodology",
+    "kol-database",
+    "vertical"
+  ],
+  "_doc_multi_product_scripts": "Script được phép xử lý nhiều sản phẩm trong CÙNG một tiến trình — bắt buộc truyền code= vào mọi hàm đường dẫn, cấm gán hằng cấp module.",
+  "multi_product_scripts": [
+    "asa_portfolio_pull.py",
+    "asa_portfolio_analyze.py",
+    "asa_bid_headroom.py",
+    "asa_bid_watch.py",
+    "asa_change_history_pull.py",
+    "sensortower_pull.py",
+    "portfolio_rollup.py",
+    "gads_change_history_ingest.py",
+    "account_state.py"
+  ],
+  "_doc_vertical_partition": "scope=vertical KHÔNG có nghĩa 'một thư mục cho mọi sản phẩm': dữ liệu ở gốc repo nhưng CHIA THEO NGÀNH — nhánh ngành nằm ngay sau phần được khai là dọc ngành (Raw Data/Market Metrics/<ngành>/…, Raw Data/Social Data/research_voice/<ngành>/…). Ngành = chiều `language` của sản phẩm (config/projects.json → taxonomy). Không chia thì bật một sản phẩm ngành khác là dữ liệu đối thủ hai ngành trộn vào nhau, và bảng thị phần có app ngành khác mà không có cảnh báo nào."
+}

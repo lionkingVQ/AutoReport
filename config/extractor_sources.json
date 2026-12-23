@@ -1,0 +1,250 @@
+{
+  "_readme": "Danh mục nguồn của skill extractor — MỘT nguồn duy nhất cho scripts/extractor_dispatch.py (dựng kế hoạch fan-out: mỗi nguồn một agent source-extractor chạy ĐỒNG THỜI). Workflow .claude/workflows/extractor-fanout.js KHÔNG còn giữ bản sao danh mục này, nó nhận nguyên kế hoạch do script trên in ra. Thêm nguồn = thêm một khối ở 'sources', KHÔNG sửa code. KHÔNG đưa tên sản phẩm / mã thị trường vào file này. Tự kiểm lệch: `python scripts/extractor_dispatch.py --selftest` (đối chiếu với config/pull_tools.json và config/data_access.json).",
+  "_note_policy": "restricted=true: nguồn bị CLAUDE.md cấm endpoint (AppTweak, Sensor Tower) — không vào 'all', và chỉ được đưa vào kế hoạch khi người gọi truyền --allow-restricted <nguồn> sau khi user ĐÍCH DANH yêu cầu nguồn đó trong lượt hiện tại. Bản danh mục cũ nằm trong workflow đã xếp hai nguồn này vào 'all' — kéo 'tất cả nguồn' là chạm đúng thứ bị cấm.",
+  "_note_in_all": "in_all=false: nguồn cần target cụ thể (folder/file ID, danh sách app, hashtag/kênh, thread) hoặc chỉ chạy được cho sản phẩm đã khai riêng → KHÔNG vào 'all', chỉ gọi tường minh. needs_target=true thì bắt buộc truyền --target (dạng `nguồn=giá trị`, lặp được; một giá trị trần chỉ hợp lệ khi đúng MỘT nguồn cần target).",
+  "_note_access_key": "access_key: khoá của thẻ truy cập dữ liệu (`python scripts/data_access.py --product <MÃ> --source <khoá>`, danh sách khoá ở config/data_access.json → sources). Rỗng = nguồn KHÔNG cần chìa (keyless) hoặc bị cấm — agent bỏ qua bước thẻ truy cập. Tên nguồn của extractor KHÔNG phải khoá thẻ truy cập (aso_ios → asc, aso_android → play): gọi sai khoá là thẻ báo 'chưa khai'. Bộ dựng kế hoạch đọc trạng thái thẻ theo khoá này: CHƯA NỐI / KHÔNG ÁP DỤNG / THIẾU CHÌA / LỆCH KHAI BÁO thì nguồn bị LOẠI khỏi kế hoạch (kèm lý do, không phóng agent vô ích); NỐI / SẴN SÀNG thì chạy.",
+  "_note_registry": "registry: mục của references/source-registry.md mà agent cần đọc (file ~100 KB, agent chỉ đọc đúng mục). Mục con của §4: 4a Google Ads · 4b ASA · 4c Meta · 4d TikTok · 4e ASA danh mục · 4f AppLovin · 4g Singular · 4y cổng độ phủ · 4z quyền ghi + bước gộp.",
+  "_note_merge_group": "merge_group: các nguồn cùng nhóm KHÔNG tự gộp file; vòng điều phối chạy bước gộp ĐÚNG MỘT LẦN sau khi mọi agent của nhóm báo xong (chạy gộp ở từng agent là bốn lượt gộp đè nhau và lượt đầu gộp thiếu kênh).",
+  "_note_scope": "scope: 'product' (mặc định) = mỗi sản phẩm một agent · 'global' = dữ liệu ngoài cây sản phẩm (tỷ giá, xu hướng thị trường, đối thủ…) nên chỉ MỘT agent cho cả kế hoạch dù có bao nhiêu sản phẩm · 'catalog' = bộ kéo có đường kéo MỘT LẦN cho cả danh mục (catalog_hint) nên khi ≥2 sản phẩm chỉ MỘT agent (Meta: hỏi không lọc rồi phân bổ về sản phẩm — registry §4c).",
+  "_note_weight": "weight: xếp hạng độ nặng ước lượng (to = lâu). Dùng để PHÓNG agent nặng trước: công cụ gọi agent chỉ chạy đồng thời một số lượng hữu hạn, phần dư xếp hàng — nguồn nặng phải vào hàng trước thì đường găng không bị đẩy xuống cuối.",
+  "_note_period_default": "period_default: 'to_today' = bù PHẦN THIẾU tới hôm nay (nguồn cập nhật theo ngày; đừng cắt ở cuối tháng đã đóng — paid ads cắt ở cuối tháng là trễ ngay từ thiết kế) · 'closed_month' = tháng đã đóng gần nhất · 'snapshot' = ảnh chụp hôm nay, không có lịch sử.",
+  "_note_platforms": "platforms: nền tảng mà nguồn phục vụ (iOS = App Store / Apple Search Ads; Android = Play). Người gọi truyền --platform khác thì nguồn bị LOẠI khỏi kế hoạch (không phóng agent kéo nhầm nền tảng); bỏ trống = không lọc.",
+  "_note_placeholder": "Trong 'hint' / 'catalog_hint' dùng được {product} (mã sản phẩm của agent), {products} (danh sách mã, cách nhau dấu phẩy) và {today}. Mọi lệnh kéo PHẢI mang --product (strict_product_scope đang bật).",
+  "groups": {
+    "paid_ads": {
+      "label": "Paid ads (Google Ads + ASA + Meta + TikTok)",
+      "aliases": ["paid", "paid-ads", "paid ads", "ads", "quang-cao", "quảng cáo"],
+      "sources": ["google_ads", "asa", "meta_ads", "tiktok_ads"]
+    },
+    "aso": {
+      "label": "ASO (iOS + Android)",
+      "aliases": ["aso", "aso-all", "store-listing"],
+      "sources": ["aso_ios", "aso_android"]
+    }
+  },
+  "sources": {
+    "powerbi": {
+      "label": "Power BI BusMetrics",
+      "handoff": "leader-mkt",
+      "registry": "§1 (gồm 1a–1c) và §1d",
+      "access_key": "powerbi",
+      "aliases": ["busmetrics", "bm", "business-metrics", "pbi", "power-bi", "product_perf", "productperf"],
+      "weight": 40,
+      "period_default": "to_today",
+      "hint": "Đường chuẩn là endpoint (powerbi_api_pull.py / powerbi_api_pkgmix.py / powerbi_api_productperf.py — hạt NGÀY, không mở trình duyệt). KHÔNG dùng powerbi_pull.py --parse (cổng hạt dữ liệu sẽ từ chối). Mỗi lệnh kèm --product {product}."
+    },
+    "aso_ios": {
+      "label": "ASO iOS (App Store Connect)",
+      "handoff": "ua-leader",
+      "registry": "§2",
+      "access_key": "asc",
+      "platforms": ["iOS"],
+      "aliases": ["asc", "ios-aso", "appstore"],
+      "weight": 45,
+      "period_default": "to_today"
+    },
+    "aso_android": {
+      "label": "ASO Android (Play Console)",
+      "handoff": "ua-leader",
+      "registry": "§3 (đường chính là 3b — GCS)",
+      "access_key": "play",
+      "platforms": ["Android"],
+      "aliases": ["play", "play-console", "android-aso"],
+      "weight": 45,
+      "period_default": "to_today",
+      "hint": "Đường chính = bulk export GCS (registry §3b): `python scripts/play_gcs_pull.py --product {product} --period <p> --include store,installs` (service account đã commit, KHÔNG cần đăng nhập). KHÔNG dùng play_console_export.py: đường giao diện hỏng từ 05/08/2026 (registry §3a) và LuongTD đã chốt không dựng lại. Bucket có thể đứng ở ngày cũ — luôn đọc dòng 'Phủ tới ngày …' và nêu trong caveats. Keyword theo market / crosstab / benchmark ngành KHÔNG có ở đường này: ghi vào caveats, đừng báo 'ok' đầy đủ."
+    },
+    "google_ads": {
+      "label": "Paid Ads — Google Ads",
+      "handoff": "ua-leader",
+      "registry": "§4 (mục 4a Google Ads; 4y, 4z)",
+      "access_key": "google_ads",
+      "aliases": ["gg_ads", "googleads", "uac", "google-ads", "google"],
+      "merge_group": "paid_ads",
+      "weight": 60,
+      "period_default": "to_today"
+    },
+    "asa": {
+      "label": "Paid Ads — Apple Search Ads",
+      "handoff": "ua-leader",
+      "registry": "§4 (mục 4b ASA; 4y, 4z)",
+      "access_key": "asa",
+      "platforms": ["iOS"],
+      "aliases": ["apple-search-ads", "apple_search_ads", "search-ads", "apple-ads"],
+      "merge_group": "paid_ads",
+      "weight": 70,
+      "period_default": "to_today"
+    },
+    "meta_ads": {
+      "label": "Paid Ads — Meta (Facebook/Instagram)",
+      "handoff": "ua-leader",
+      "registry": "§4 (mục 4c Meta; 4y, 4z)",
+      "access_key": "meta_ads",
+      "aliases": ["meta", "fb_ads", "facebook-ads", "fb", "facebook", "paid_ads_meta"],
+      "merge_group": "paid_ads",
+      "scope": "catalog",
+      "catalog_hint": "Cả danh mục MỘT lượt (sản phẩm: {products}): `python scripts/meta_ads_pull.py --all-products --products {products} --start <đầu kỳ> --end <cuối kỳ> --level ad` — hỏi Meta KHÔNG lọc rồi phân bổ về từng sản phẩm theo tên campaign (registry §4c). KHÔNG kéo từng sản phẩm một. Sau lượt kéo mở sổ độ phủ của TỪNG sản phẩm trong danh sách và báo gap_pct riêng từng sản phẩm.",
+      "weight": 100,
+      "period_default": "to_today",
+      "hint": "Bước placement + engagement (`--extras placement,engagement`) mất ~24 phút/sản phẩm: CHỈ chạy khi prompt đòi tường minh breakdown placement/engagement; không thì bỏ và ghi caveats 'chưa kéo placement/engagement'."
+    },
+    "tiktok_ads": {
+      "label": "Paid Ads — TikTok",
+      "handoff": "ua-leader",
+      "registry": "§4 (mục 4d TikTok; 4y, 4z)",
+      "access_key": "tiktok_ads",
+      "aliases": ["tiktok", "tt_ads", "tiktok-ads"],
+      "merge_group": "paid_ads",
+      "weight": 60,
+      "period_default": "to_today"
+    },
+    "ga4": {
+      "label": "GA4 / BigQuery (dry-run sizing)",
+      "handoff": "performance-leader",
+      "registry": "§5",
+      "access_key": "ga4",
+      "aliases": ["bigquery", "bq", "ga4-funnel", "ga", "ga4_bigquery"],
+      "weight": 15,
+      "period_default": "closed_month",
+      "expects_dry_run": true,
+      "hint": "CHỈ chạy `python scripts/bq_extract.py --product {product} --period <p> --dry-run` (ước lượng $0; muốn một entry thì '--only <registry_id>' với id THẬT lấy từ `python scripts/bq_extract.py --product {product} --list`, KHÔNG dùng chữ 'ga4'). KHÔNG bao giờ bỏ --dry-run (bỏ = query thật, tính tiền theo byte). Đọc 'Available daily tables': period nằm trước bảng sớm nhất → caveat 'GA4 BQ giữ ~60 ngày, period ngoài range'. Trả status 'dry_run' + needs_user 'BQ cần duyệt để kéo thật'."
+    },
+    "reviews": {
+      "label": "Đánh giá Google Play (iOS: chưa có script land)",
+      "handoff": "ua-leader",
+      "registry": "§9",
+      "access_key": "play",
+      "platforms": ["Android"],
+      "aliases": ["review", "play-reviews", "danh-gia", "reviews_public_rss"],
+      "weight": 20,
+      "period_default": "to_today",
+      "hint": "Chỉ Google Play có script land (`play_reviews_export.py`). Review App Store của chính sản phẩm KHÔNG có script land — đọc live qua MCP app-store-connect nếu user cần, và ghi vào caveats rằng iOS chưa được land vào Raw Data/."
+    },
+    "fx": {
+      "label": "Tỷ giá (USD/VND…)",
+      "handoff": "leader-mkt",
+      "registry": "§7",
+      "access_key": "",
+      "aliases": ["ty-gia", "fx-rate", "usdvnd", "tygia", "exchange-rate"],
+      "scope": "global",
+      "weight": 5,
+      "period_default": "to_today"
+    },
+    "market_trends": {
+      "label": "Xu hướng thị trường (tin báo/bách khoa/video/cộng đồng/bảng nền tảng)",
+      "handoff": "researcher",
+      "registry": "§11",
+      "access_key": "",
+      "aliases": ["trends", "xu-huong", "trending", "google-trends", "market-trends"],
+      "scope": "global",
+      "weight": 55,
+      "period_default": "snapshot",
+      "hint": "Bảng ảnh chụp KHÔNG truy hồi được: kéo là lấy ảnh chụp HÔM NAY ({today}), không bù được ngày đã qua — nói rõ trong caveats nếu period yêu cầu nằm trong quá khứ. Kéo xong chạy `python scripts/market_trends_build.py` để gộp."
+    },
+    "drive": {
+      "label": "Google Drive (brand assets/file)",
+      "handoff": "em-thu-ky",
+      "registry": "§6",
+      "access_key": "workspace",
+      "aliases": ["google-drive", "gdrive"],
+      "weight": 15,
+      "period_default": "to_today",
+      "in_all": false,
+      "needs_target": true
+    },
+    "applovin": {
+      "label": "Paid Ads — AppLovin",
+      "handoff": "ua-leader",
+      "registry": "§4 (mục 4f)",
+      "access_key": "applovin",
+      "aliases": ["app-lovin", "applovin-ads", "axon"],
+      "weight": 40,
+      "period_default": "to_today",
+      "in_all": false,
+      "hint": "AppLovin chỉ giữ 45 ngày gần nhất và CHƯA vào bước gộp paid ads — kéo là kéo riêng, không chờ gộp."
+    },
+    "singular": {
+      "label": "Đo lường cài đặt — Singular (MMP)",
+      "handoff": "ua-leader",
+      "registry": "§4 (mục 4g)",
+      "access_key": "singular",
+      "aliases": ["mmp", "attribution", "singular-mmp"],
+      "weight": 40,
+      "period_default": "to_today",
+      "in_all": false
+    },
+    "meta_organic": {
+      "label": "Tiếng nói cộng đồng Meta (comment/mention/hashtag/đối thủ IG)",
+      "handoff": "social-media-leader",
+      "registry": "§8",
+      "access_key": "meta_ads",
+      "aliases": ["meta-organic", "graph-voice", "comment"],
+      "weight": 50,
+      "period_default": "to_today",
+      "in_all": false,
+      "needs_target": true
+    },
+    "research_voice": {
+      "label": "Tiếng nói cộng đồng cho research (Reddit + bình luận)",
+      "handoff": "researcher",
+      "registry": "§12",
+      "access_key": "",
+      "aliases": ["reddit", "voice", "research-voice"],
+      "scope": "global",
+      "weight": 50,
+      "period_default": "to_today",
+      "in_all": false,
+      "needs_target": true
+    },
+    "asa_portfolio": {
+      "label": "ASA cấp danh mục nhiều app",
+      "handoff": "ua-leader",
+      "registry": "§4 (mục 4e)",
+      "access_key": "asa",
+      "aliases": ["asa-portfolio", "portfolio-asa"],
+      "scope": "global",
+      "weight": 60,
+      "period_default": "to_today",
+      "in_all": false,
+      "needs_target": true
+    },
+    "sensortower": {
+      "label": "Đối thủ / thị phần (Sensor Tower)",
+      "handoff": "researcher",
+      "registry": "§10",
+      "access_key": "",
+      "aliases": ["st", "sensor-tower", "market-share", "thi-phan"],
+      "scope": "global",
+      "weight": 50,
+      "period_default": "closed_month",
+      "in_all": false,
+      "restricted": true,
+      "hint": "Dữ liệu scope=vertical nằm ở GỐC repo (Raw Data/Market Metrics/<ngành>/), KHÔNG trong products/<MÃ>/. Phiên web hết hạn → needs_user 'đăng nhập lại', KHÔNG kết luận 'phải upload tay'. Kéo xong SO SỐ DÒNG với file trước (đã có tiền lệ ghi đè 117.459 → 4.722 dòng)."
+    },
+    "apptweak": {
+      "label": "Keyword ranking / volume ngành (AppTweak)",
+      "handoff": "ua-leader",
+      "registry": "§10",
+      "access_key": "",
+      "aliases": ["at", "app-tweak", "keyword-ranking"],
+      "scope": "global",
+      "weight": 50,
+      "period_default": "to_today",
+      "in_all": false,
+      "restricted": true,
+      "hint": "Dữ liệu scope=vertical nằm ở GỐC repo (Raw Data/Market Metrics/<ngành>/), KHÔNG trong products/<MÃ>/. Phiên web hết hạn → needs_user 'đăng nhập lại', KHÔNG kết luận 'phải upload tay'. Kéo xong SO SỐ DÒNG với file trước."
+    }
+  },
+  "merge_groups": {
+    "paid_ads": {
+      "id": "paid_merge",
+      "label": "GỘP paid ads → paid_ads_<MÃ>_all_cleaned.csv",
+      "run": "python scripts/clean_paid_ads.py --product {product}",
+      "why": "Skill phân tích đọc file gộp, không đọc từng kênh: bỏ bước này là phân tích thấy số CŨ mà không có lỗi nào. Chạy ĐÚNG MỘT LẦN, sau khi MỌI agent kênh paid ads báo xong; có kênh blocked/failed vẫn chạy nhưng phải ghi caveat 'file gộp thiếu <kênh>'."
+    }
+  },
+  "pull_tools_exempt": {
+    "_note": "Họ nguồn khai trong config/pull_tools.json mà KHÔNG nằm trong danh mục fan-out này, kèm lý do. Tự kiểm sẽ báo lỗi nếu một họ nguồn mới xuất hiện ở pull_tools mà không có ở đây hay ở 'sources'.",
+    "canva": "xuất ảnh thiết kế Canva — việc của designer, không phải kéo dữ liệu thô cho phân tích"
+  }
+}

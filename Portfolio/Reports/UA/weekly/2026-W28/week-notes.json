@@ -1,0 +1,579 @@
+{
+  "_doc": "Nội dung riêng của tuần này. Cấu trúc báo cáo nằm trong scripts/ua_weekly/ — KHÔNG sửa code để đổi nội dung tuần, điền vào đây. Xem .claude/skills/_shared/ua-weekly-report-structure.md.",
+  "week": "2026-W28",
+  "report_date": "22/08/2026",
+  "requested_by": "Leader MKT - LuongTD",
+  "sources": {
+    "aso": [
+      "App Store Connect — báo cáo phân tích (đã loại quảng cáo Apple tại nguồn). Mốc độ phủ đọc ở dòng nguồn tự sinh phía trên.",
+      "Play Console — bản xuất giao diện theo nguồn (Tìm kiếm + Khám phá, đã loại “Quảng cáo và giới thiệu”); số có đến 15/07/2026",
+      "Play Console — bản xuất tự động theo thị trường (mọi nguồn, gồm quảng cáo). Mốc độ phủ đọc ở dòng nguồn tự sinh phía trên.",
+      "Thao tác gian hàng: ghi chú phát hành trong dữ liệu Play + bản ghi cài đặt App Store Connect (thử nghiệm trang sản phẩm, sự kiện in-app) + so hai lần chụp gian hàng của AppTweak (tiêu đề, mô tả, ảnh, icon)",
+      "Sự kiện ngoài: sổ hành động knowledge-base/actions + lịch thi JLPT và lịch nghỉ lễ công khai từng thị trường"
+    ],
+    "paid": [
+      "Apple Search Ads — bản pull chiến dịch theo ngày, <b>đơn vị USD giữ nguyên</b> (không quy đổi tỷ giá); khớp tuyệt đối với bản pull độc lập ASA Portfolio",
+      "Google Ads — bản pull API theo chiến dịch/ngày; cột chi phí đã ở đơn vị tài khoản (VND), lượt chuyển đổi = lượt cài (đã neo bằng sổ nội bộ: chi phí khớp tuyệt đối, lượt cài lệch 0,5%)",
+      "Meta — bản pull API ghép 2 file (thị trường × store, và lượt cài theo vị trí đặt). <b>KHÔNG</b> dùng file gộp paid_ads_all_cleaned.csv: lát Facebook của file đó phồng ×2,035 từ 01/04/2026",
+      "TikTok Ads — bản pull API theo store; chỉ dùng chi phí và hiển thị (xem ghi chú trong bảng)"
+    ]
+  },
+  "seasonal": {
+    "label": "kỳ thi JLPT tháng 7",
+    "date": "05/07/2026",
+    "prev_year_date": "06/07/2025",
+    "note": "Kỳ thi JLPT tháng 7 luôn là Chủ nhật đầu tháng (05/07/2026, 06/07/2025) — rơi vào ngày cuối của tuần liền trước, nên tuần báo cáo luôn là tuần hậu thi."
+  },
+  "fx_usd_vnd": {
+    "cur": 26284.64,
+    "pop": 26292.9,
+    "yoy": 26125.76,
+    "weeks": {
+      "2026-W21": 26327.34,
+      "2026-W22": 26325.3,
+      "2026-W23": 26333.33,
+      "2026-W24": 26335.27,
+      "2026-W25": 26331.5,
+      "2026-W26": 26319.29,
+      "2026-W27": 26292.9,
+      "2026-W28": 26284.64
+    }
+  },
+  "slice_states": {
+    "MK|iOS|*": {
+      "state": "pending",
+      "note": "Yêu cầu báo cáo phân tích cho app này vừa được mở 21/08/2026; Apple sinh số sau 1–2 ngày rồi mới có lịch sử."
+    }
+  },
+  "excluded_campaigns": [
+    {
+      "channel": "TikTok Ads",
+      "name": "JP_MA_All_LuongTD_15062026",
+      "objective": "WEB_CONVERSIONS",
+      "note": "Mục tiêu chuyển đổi web — không phải chiến dịch mua lượt cài."
+    },
+    {
+      "channel": "TikTok Ads",
+      "name": "VN_MA_All_LuongTD_15062026",
+      "objective": "WEB_CONVERSIONS",
+      "note": "Mục tiêu chuyển đổi web — không phải chiến dịch mua lượt cài."
+    },
+    {
+      "channel": "Meta",
+      "name": "VN_MA_Sale",
+      "objective": "OUTCOME_TRAFFIC",
+      "note": "Chạy 29–30/07, mục tiêu traffic — branding, không nằm trong báo cáo tối ưu lượt cài."
+    }
+  ],
+  "aso_ops": [
+    {
+      "date": "2026-06-03",
+      "product": "MA",
+      "platform": "iOS",
+      "markets": [
+        "VN",
+        "ID",
+        "US"
+      ],
+      "label": "Đổi bộ ảnh store qua thử nghiệm “SS JLPT”",
+      "detail": "Thử nghiệm trang sản phẩm (PPO) name='SS JLPT', chạy trong ngày rồi promote biến thể lên bộ mặc định.",
+      "src": "bản ghi cài đặt store (App Store Connect / Play)"
+    },
+    {
+      "date": "2026-06-20",
+      "product": "MA",
+      "platform": "iOS",
+      "markets": [
+        "VN",
+        "TW",
+        "ID",
+        "US"
+      ],
+      "label": "Bật sự kiện in-app JLPT tháng 7 trên store",
+      "detail": "In-App Event kèm ưu đãi nâng cấp, hiện trên trang sản phẩm App Store.",
+      "src": "bản ghi cài đặt store (App Store Connect / Play)"
+    },
+    {
+      "date": "2026-07-02",
+      "product": "MA",
+      "platform": "iOS",
+      "markets": [
+        "US"
+      ],
+      "label": "Đổi tên app + phụ đề (gian hàng Mỹ)",
+      "detail": "Bỏ JLPT khỏi tên app, chuyển vào phụ đề — chỉ storefront US.",
+      "src": "so hai lần chụp gian hàng (AppTweak)"
+    },
+    {
+      "date": "2026-07-07",
+      "product": "MA",
+      "platform": "iOS",
+      "markets": [
+        "VN",
+        "ID"
+      ],
+      "label": "Đổi bộ ảnh store qua thử nghiệm “SS Thường”",
+      "detail": "Thử nghiệm trang sản phẩm (PPO) name='SS Thường', chạy khoảng 13 giờ rồi promote biến thể.",
+      "src": "bản ghi cài đặt store (App Store Connect / Play)"
+    },
+    {
+      "date": "2026-05-19",
+      "product": "MA",
+      "platform": "Android",
+      "markets": [
+        "*"
+      ],
+      "label": "Hoàn icon app về bản cũ",
+      "detail": "Đổi icon trên listing mặc định ở 4 gian hàng theo dõi (JP/VN/TW/ID) — quay lại bản trước 09/04.",
+      "src": "so hai lần chụp gian hàng (AppTweak)"
+    },
+    {
+      "date": "2026-06-03",
+      "product": "MA",
+      "platform": "Android",
+      "markets": [
+        "VN"
+      ],
+      "label": "Thêm 1 ảnh mở đầu bộ ảnh store",
+      "detail": "Giữ phần lớn ảnh cũ, chỉ thêm ảnh dẫn đầu bộ.",
+      "src": "so hai lần chụp gian hàng (AppTweak)"
+    },
+    {
+      "date": "2026-06-03",
+      "product": "MA",
+      "platform": "Android",
+      "markets": [
+        "ID"
+      ],
+      "label": "Thay ảnh mở đầu + đảo thứ tự bộ ảnh",
+      "detail": "1 trong 8 ảnh đổi, phần còn lại đảo thứ tự.",
+      "src": "so hai lần chụp gian hàng (AppTweak)"
+    },
+    {
+      "date": "2026-07-06..2026-07-07",
+      "product": "MA",
+      "platform": "Android",
+      "markets": [
+        "VN"
+      ],
+      "label": "Hoàn 1 ảnh store về bộ trước 03/06",
+      "detail": "Quay lại đúng bộ ảnh dùng trước lần đổi 03/06.",
+      "src": "so hai lần chụp gian hàng (AppTweak)"
+    },
+    {
+      "date": "2026-07-06..2026-07-07",
+      "product": "MA",
+      "platform": "Android",
+      "markets": [
+        "ID"
+      ],
+      "label": "Hoàn bộ ảnh store về bộ trước 03/06",
+      "detail": "Quay lại đúng bộ ảnh dùng trước lần đổi 03/06.",
+      "src": "so hai lần chụp gian hàng (AppTweak)"
+    },
+    {
+      "date": "2026-07-12",
+      "product": "MA",
+      "platform": "Android",
+      "markets": [
+        "JP"
+      ],
+      "label": "Viết lại tiêu đề + mô tả gian hàng",
+      "detail": "Đổi title, mô tả ngắn và mô tả dài của listing tiếng Nhật.",
+      "src": "so hai lần chụp gian hàng (AppTweak)"
+    },
+    {
+      "date": "2026-07-12",
+      "product": "MA",
+      "platform": "Android",
+      "markets": [
+        "ID"
+      ],
+      "label": "Viết lại tiêu đề + mô tả gian hàng",
+      "detail": "Đổi title, mô tả ngắn và mô tả dài của listing tiếng Indonesia (cùng đợt với JP).",
+      "src": "so hai lần chụp gian hàng (AppTweak)"
+    }
+  ],
+  "aso_obs": [
+    {
+      "date": "2026-06-23..2026-07-08",
+      "product": "*",
+      "platform": "iOS",
+      "markets": [
+        "*"
+      ],
+      "label": "Trang sản phẩm nháp kỹ thuật — không lên sóng",
+      "detail": "CPP nháp trạng thái chuẩn bị nộp, 0 ảnh; chưa bao giờ hiển thị với người dùng.",
+      "src": "bản ghi cài đặt store (App Store Connect / Play)"
+    },
+    {
+      "date": "2026-07-06..2026-07-12",
+      "product": "*",
+      "platform": "Android",
+      "markets": [
+        "Other"
+      ],
+      "label": "Gian hàng bản ngữ KR/MM/NP lên sóng — ngày chưa chốt",
+      "detail": "Listing tiếng Hàn/Miến/Nepali đã live trên Play; bằng chứng chỉ chặn được “trước 22/07”, không có bản ghi ngày đẩy.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-05",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "JP",
+        "VN",
+        "TW",
+        "ID"
+      ],
+      "label": "Kỳ thi JLPT tháng 7 (05/07)",
+      "detail": "Chủ nhật 05/07/2026. Sổ nội bộ từng ghi 06/07 — sai, 06/07 là thứ Hai.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-05-18..2026-06-30",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "JP",
+        "VN",
+        "TW",
+        "ID"
+      ],
+      "label": "Cao điểm ôn thi trước kỳ JLPT",
+      "detail": "Nhịp mùa vụ: nhu cầu tăng dần tới sát ngày thi.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-06..2026-07-12",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "JP",
+        "VN",
+        "TW",
+        "ID"
+      ],
+      "label": "Vùng trũng sau kỳ thi",
+      "detail": "Hậu JLPT + nghỉ hè — nhịp giảm chung, không phải dấu hiệu xấu của gian hàng.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-05-27..2026-05-28",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "ID"
+      ],
+      "label": "Nghỉ lễ Idul Adha (27/05)",
+      "detail": "Ngày nghỉ bù 28/05 chưa xác nhận.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-05-31",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "ID"
+      ],
+      "label": "Nghỉ lễ Waisak (31/05)",
+      "detail": "Lễ quốc gia Indonesia.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-06-01",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "ID"
+      ],
+      "label": "Nghỉ lễ Pancasila (01/06)",
+      "detail": "Lễ quốc gia Indonesia.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-06-16",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "ID"
+      ],
+      "label": "Tết Islam 1448H (16/06)",
+      "detail": "Lễ quốc gia Indonesia, 1 ngày.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-06-26..2026-07-12",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "ID"
+      ],
+      "label": "Nghỉ hè; năm học mới 13/07",
+      "detail": "Nghỉ cuối năm học 29/06–10/07 ở phần lớn tỉnh.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-06-19..2026-06-21",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "TW"
+      ],
+      "label": "Nghỉ Đoan Ngọ 3 ngày (19–21/06)",
+      "detail": "Lịch nghỉ Đài Loan.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-01..2026-07-12",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "TW"
+      ],
+      "label": "Nghỉ hè Đài Loan (từ 01/07)",
+      "detail": "Học sinh nghỉ hè.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-11..2026-07-12",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "TW"
+      ],
+      "label": "Thi phân khoa vào đại học (11–12/07)",
+      "detail": "Kỳ thi lớn tại Đài Loan.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-06-10..2026-06-13",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "VN"
+      ],
+      "label": "Thi tốt nghiệp THPT (11–12/06)",
+      "detail": "Lịch thi quốc gia.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-01",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "VN"
+      ],
+      "label": "Công bố điểm thi THPT (01/07)",
+      "detail": "Mốc chuyển hướng chọn ngành.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-02..2026-07-12",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "VN"
+      ],
+      "label": "Đăng ký xét tuyển đại học (02–14/07)",
+      "detail": "Cửa sổ đăng ký nguyện vọng.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-05-25",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "US"
+      ],
+      "label": "Nghỉ Memorial Day (25/05)",
+      "detail": "Lễ liên bang Mỹ.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-06-19",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "US"
+      ],
+      "label": "Nghỉ Juneteenth (19/06)",
+      "detail": "Lễ liên bang Mỹ.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-03..2026-07-04",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "US"
+      ],
+      "label": "Quốc khánh Mỹ (04/07, nghỉ bù 03/07)",
+      "detail": "Lễ liên bang Mỹ.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-05",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "US"
+      ],
+      "label": "Mỹ KHÔNG có kỳ JLPT tháng 7",
+      "detail": "Thị trường Mỹ chỉ có kỳ tháng 12 — đừng đọc nhịp hậu kỳ thi ở đây.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-05-18..2026-05-31",
+      "product": "*",
+      "platform": "*",
+      "markets": [
+        "VN",
+        "JP",
+        "ID"
+      ],
+      "label": "Đuôi campaign “Người trong cộng đồng”",
+      "detail": "Chiến dịch social còn chạy nửa sau tháng 5.",
+      "src": "sổ hành động + lịch công khai"
+    },
+    {
+      "date": "2026-07-08",
+      "product": "*",
+      "platform": "iOS",
+      "markets": [
+        "ID"
+      ],
+      "label": "Bộ ảnh mặc định đổi trong lượt thử nghiệm ảnh",
+      "detail": "Nằm trong lượt thử nghiệm ảnh iOS đang chạy — không phải một lần đẩy riêng.",
+      "src": "bản ghi cài đặt store (App Store Connect / Play)"
+    }
+  ],
+  "paid_ops": [
+    {
+      "date": "07-08",
+      "market": "TW",
+      "platform": "Android",
+      "channel": "Google Ads",
+      "kind": "Đổi creative",
+      "label": "Đổi creative 4 nhóm QC TW",
+      "detail": "Leader MKT chốt định hướng ad copy zh-TW mới cho 4 nhóm quảng cáo TW (Từ điển / Dịch / Tình huống / JLPT tra cứu) — neo vào thế mạnh TRA CỨU & DỊCH, nhóm JLPT chỉ bán 'từ điển/sổ tay JLPT' chứ không định vị luyện thi; kèm thiết kế test mô tả NGẮN (AG1 control) vs DÀI (AG2/AG3/AG4).",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "07-02",
+      "market": "VN",
+      "platform": "*",
+      "channel": "TikTok Ads",
+      "kind": "Đổi creative",
+      "label": "Đổi creative · All_LuongTD_15062026",
+      "detail": "Nạp creative 'Nhập mã TAN198' (promo code) vào `VN_MA_All_LuongTD_15062026` — 3 ngày trước kỳ thi JLPT 05/07, chưa kịp qua giai đoạn learning nên chưa có dữ liệu.",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-30",
+      "market": "JP",
+      "platform": "iOS",
+      "channel": "Apple Search Ads",
+      "kind": "Đổi giá thầu",
+      "label": "Đổi giá thầu Trungdt_Category 6/4",
+      "detail": "Chốt bộ hành động giá thầu cho campaign ASA `JP_MA_Trungdt_Category 6/4` (id 1552026758): nâng bid +25–40% từng bước cho nhóm term hiệu quả (kanji study, japanese flashcards, translate japanese, japanese learning, từ điển nhật việt...), giảm −30% nhóm CPI cao/CR thấp, thêm negative keyword 'keyboard'/'入力' và giảm/pause '日本語入力', 'japanese keyboard', 'kana', bật 1 ad group Search Match có kiểm soát bid $0,6–0,8. LƯU Ý: API ASA đang read-only nên việc thực thi được chuyển tay cho UA (TrungDT) làm trong UI Apple Ads — KHÔNG có tài liệu nào xác nhận đã thực thi.",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-29",
+      "market": "*",
+      "platform": "*",
+      "channel": "TikTok Ads",
+      "kind": "Đổi creative",
+      "label": "Đổi creative",
+      "detail": "Nạp creative urgency 'tuần sau thi rùi mng ơiii' (dark post, chưa có tương tác organic) vào cả 2 campaign VN và JP. Ở JP creative này gây sự cố phân phối: 30/06 và 01/07 nó chiếm gần 100% impression campaign, đẩy impression lên gấp 3 (25.287 và 35.030 so với ~8–12K ngày thường), CPM sập một nửa (15–21K so 46–61K) và CTR sập từ 27% xuống 7%; các creative khác về 0 impression.",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-29",
+      "market": "VN",
+      "platform": "Android",
+      "channel": "Google Ads",
+      "kind": "Đổi giá thầu",
+      "label": "tCPA 1.296 → 1.555 · Trungdt_T4",
+      "detail": "Nâng tCPA `VN_MA_Trungdt_T4` từ 1.296 ₫ lên 1.555 ₫ (+20,0%). Báo cáo nội bộ quy bậc này giải thích ~87% mức tăng CPI Android VN của T7.",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-28",
+      "market": "VN",
+      "platform": "iOS",
+      "channel": "Google Ads",
+      "kind": "Đổi giá thầu",
+      "label": "tCPA 2.500 → 6.500 · iOS_LuongTD_Install",
+      "detail": "Nâng tCPA `VN_MA_iOS_LuongTD_Install` từ 2.500 ₫ lên 6.500 ₫ (+160%) ngay ngày đầu có chi.",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-25",
+      "market": "*",
+      "platform": "Android",
+      "channel": "Google Ads",
+      "kind": "Đổi mục tiêu",
+      "label": "Tách 7 nhóm QC theo ngôn ngữ",
+      "detail": "Tái cấu trúc campaign JP `JP_MA_And_Trungdt 3/4` thành các nhóm quảng cáo theo NGÔN NGỮ: tạo mới 7 nhóm (VN - Dictionary, VN - Video, VN - Kanji, ID - JLPT, ID - Dictionary, TW - Dictionary, TW - JLPT) và đổi tên 4 nhóm cũ sang tiền tố EN (Dịch & Tra cứu → EN - Translate & Dict; SSW Chuyên ngành - EN tại JP → EN - SSW; Học tiếng Nhật → EN - Learn Japanese; JLPT → EN - JLPT). Tức campaign đặt ở geo JP nhưng nhắm nhiều nhóm ngôn ngữ (VN/ID/TW/EN) dùng chung một ngân sách.",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-25",
+      "market": "ID",
+      "platform": "Android",
+      "channel": "Google Ads",
+      "kind": "Đổi creative",
+      "label": "Đổi creative 4 nhóm QC ID",
+      "detail": "Đổi creative đồng loạt 4 nhóm quảng cáo ID (SSW Chuyên ngành ID, Từ điển - ID, Sổ tay từ vựng - ID, JLPT - ID): thay video YouTube và ảnh tiếp thị/ảnh nâng cao hệ thống.",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-25",
+      "market": "JP",
+      "platform": "Android",
+      "channel": "Google Ads",
+      "kind": "Đổi giá thầu",
+      "label": "tCPA 9.000 → 10.800 · And_Trungdt 3/4",
+      "detail": "Nâng tCPA `JP_MA_And_Trungdt 3/4` từ 9.000 ₫ lên 10.800 ₫ (+20%). Báo cáo nội bộ xác định đây là driver chính của cả spend +41,6% và CPI +24,2% trong 30 ngày 14/06–13/07 — 'nới target để Google mua thêm volume ở giá cao hơn', bậc nhảy CPI khớp đúng mốc 25/06 (W26).",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-22",
+      "market": "VN",
+      "platform": "Android",
+      "channel": "Google Ads",
+      "kind": "Đổi creative",
+      "label": "Đổi creative · Từ điển",
+      "detail": "Đổi bộ chữ quảng cáo (tiêu đề + mô tả) của nhóm `Từ điển` trong campaign `VN_MA_Trungdt_T4`.",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-22",
+      "market": "VN",
+      "platform": "*",
+      "channel": "TikTok Ads",
+      "kind": "Đổi creative",
+      "label": "Đổi creative · UGC Traffic",
+      "detail": "Bổ sung 1 Spark Ad giữa chừng vào campaign `VN_MA_UGC Traffic` (ad id 1868695496694898). Ad bổ sung này về sau là ad tốt nhất campaign (Cost/LPV 111,7 ₫, CTR 23,96%).",
+      "src": "sổ hành động nội bộ"
+    },
+    {
+      "date": "06-18",
+      "market": "VN",
+      "platform": "*",
+      "channel": "TikTok Ads",
+      "kind": "Đổi creative",
+      "label": "Đổi creative · All_LuongTD_15062026",
+      "detail": "Nạp thêm creative 'Sắp thi jlpt... học gì chưa' (góc urgency kỳ thi) vào campaign `VN_MA_All_LuongTD_15062026`.",
+      "src": "sổ hành động nội bộ"
+    }
+  ],
+  "paid_obs": [],
+  "data_gaps": [
+    "Ba ngày trống dữ liệu ở cấp TOÀN TÀI KHOẢN Apple Search Ads, không phải quyết định của từng campaign. Bắt buộc phải chuẩn hoá trước khi so tuần, nếu không mọi so sánh liền kỳ của kênh này đều bị bóp méo — tuần cur thực chất chỉ có 6 ngày hiệu lực.",
+    "Ngày trống dữ liệu ASA — không phải sự kiện marketing. Ngày 06/07 (và 22/06, 23/06 trước đó) toàn bộ tài khoản ASA báo về gần 0 cả chi lẫn lượt cài, dù vẫn có đủ 10 campaign trả dòng dữ liệu. Cần trừ ngày này ra khi so tuần, nếu không mọi kết luận ASA đều bị âm giả ~14%."
+  ]
+}

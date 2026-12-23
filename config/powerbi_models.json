@@ -1,0 +1,150 @@
+{
+  "_doc": "KHAI BÁO MODEL POWER BI — mỗi report trên Power BI là một MODEL RIÊNG: tên bảng, tên đo và HẠT của từng đo đều khác nhau. File này là nơi khai sự khác nhau đó để `scripts/powerbi_api.py` + `scripts/powerbi_api_pull.py` kéo được nhiều nguồn mà KHÔNG có một dòng if-theo-sản-phẩm nào trong mã.",
+  "_doc_vi_sao": "Trước 11/09/2026 tên bảng `measure_bang_so` và tên cột `dim_platform.Platform` nằm cứng trong powerbi_api.build_query, nên mọi report khác model đều phải viết puller riêng. Sản phẩm thứ 16 của danh mục có report riêng với 4 bảng đo khác tên → khai ở đây thay vì rẽ nhánh trong mã.",
+  "_related": [
+    "config/projects.json",
+    "scripts/powerbi_api.py",
+    "scripts/powerbi_api_pull.py"
+  ],
+  "_doc_grain": "`grain` của một đo nói đo đó CẮT ĐƯỢC theo chiều nào. Thiếu khai là lớp lỗi tệ nhất của nguồn này: đo không cắt theo nền tảng sẽ LẶP NGUYÊN giá trị trên mọi dòng nền tảng, cộng lại là nhân số dòng — số vẫn ra, vẫn hợp lý, không cảnh báo nào. Giá trị: `full` (cắt được cả nước lẫn nền tảng — mặc định) · `country` (chỉ cắt theo nước).",
+  "_doc_exclude": "`exclude_platform` liệt kê giá trị TỔNG GIẢ mà model phát ra lẫn với dòng chi tiết. Puller loại chúng và BÁO ĐỎ nếu dòng bị loại lại mang số khác 0 — để giả định này gãy thì biết ngay, không trôi vào báo cáo.",
+  "models": {
+    "busmetrics": {
+      "_doc": "Model dùng chung của 15 sản phẩm. Khai ở đây để bảng nào cũng có một nhà; hành vi giữ NGUYÊN như trước 11/09/2026.",
+      "dims": {
+        "date": [
+          "dim_date",
+          "Date"
+        ],
+        "country": [
+          "dim_country",
+          "country_name"
+        ],
+        "platform": [
+          "dim_platform",
+          "Platform"
+        ]
+      },
+      "measure_entity": "measure_bang_so",
+      "platform_aliases": {},
+      "exclude_platform": [],
+      "measures": {}
+    },
+    "busmetrics_4e": {
+      "_doc": "Report riêng của một nhóm sản phẩm ngoài danh mục chính (mã 4E). Model chứa BỐN dự án nên mọi truy vấn BẮT BUỘC lọc `project` — giá trị lọc lấy từ trường `name` của sản phẩm trong config/projects.json. Không lọc là cộng số của bốn app vào nhau.",
+      "report": {
+        "group": null,
+        "id": "20d83cd6-fd0b-40d1-839e-f739699af566",
+        "ten": "Business Metrics — report riêng của sản phẩm 4E"
+      },
+      "dims": {
+        "date": [
+          "dim_date",
+          "Date"
+        ],
+        "country": [
+          "dim_country",
+          "country_name"
+        ],
+        "platform": [
+          "dim_platform",
+          "platform"
+        ]
+      },
+      "platform_aliases": {
+        "ANDROID": "Android",
+        "IOS": "iOS",
+        "WEB": "Web"
+      },
+      "exclude_platform": [
+        "_All"
+      ],
+      "_note_measures": "Vế trái là tên đo CHUNG mà puller dùng (tên của model busmetrics); vế phải là [bảng, cột] trong model này. `null` = model KHÔNG có đo đó, puller ghi ô trống — khai tường minh để không ai tưởng là quên.",
+      "measures": {
+        "Total rev": [
+          "measure_rev",
+          "Total rev"
+        ],
+        "IAP": [
+          "measure_rev",
+          "IAP"
+        ],
+        "Admob": [
+          "measure_rev",
+          "Admob"
+        ],
+        "Transfer": [
+          "measure_rev",
+          "Purchase"
+        ],
+        "Purchase Web": [
+          "measure_rev",
+          "Purchase"
+        ],
+        "Purchase Mobile": null,
+        "Number transaction": [
+          "measure_rev",
+          "Number transaction"
+        ],
+        "Total User": [
+          "measure_mame",
+          "Total Users"
+        ],
+        "New User Tổng": [
+          "measure_mame",
+          "New Users"
+        ],
+        "Returning User": [
+          "measure_mame",
+          "Returning Users"
+        ],
+        "User Ads": [
+          "measure_mame",
+          "Users Ads"
+        ],
+        "User Organic": [
+          "measure_mame",
+          "Users Non-Ads"
+        ],
+        "ME Ads Install": [
+          "measure_mame",
+          "ME Ads Install"
+        ],
+        "ME Ads Non-Install": [
+          "measure_mame",
+          "ME Ads Non-Install"
+        ],
+        "Thue": [
+          "measure_mame",
+          "Thue"
+        ],
+        "FO": [
+          "measure_app",
+          "FO"
+        ],
+        "ME Booking": [
+          "measure_mame",
+          "ME Booking"
+        ],
+        "ME Branding": [
+          "measure_mame",
+          "ME Branding"
+        ],
+        "ME Tool": [
+          "measure_mame",
+          "ME Tool"
+        ],
+        "Luong NS": [
+          "measure_mame",
+          "Luong MKT"
+        ]
+      },
+      "grain": {
+        "FO": "country"
+      },
+      "_note_purchase": "Model này KHÔNG tách `Purchase Mobile` / `Purchase Web` thành hai đo như model dùng chung; nó chỉ có một đo `Purchase`. Đo trên TRỌN 12 tháng đang có (2025-10 .. 2026-09): `Purchase` nằm 100% ở nền tảng WEB (4.032.475.349 VND, không đồng nào ở ANDROID/IOS), và `dim_source` xác nhận nguồn tên là `Transfer` đúng bằng số đó. Vì vậy `Purchase` gánh cả hai vai `Transfer` và `Purchase Web`, còn `Purchase Mobile` khai `null` — ô Mobile để TRỐNG, không ghi 0.",
+      "_note_grain_fo": "`FO` cắt được theo NƯỚC nhưng KHÔNG theo nền tảng — đo 08/2026: cả bốn dòng nền tảng (_All, ANDROID, IOS, WEB) đều trả đúng 86.988, trong khi cộng theo 177 nước ra đúng 86.988. Kéo nó trong truy vấn có nền tảng là nhân 4 lần mà không lỗi. KHÁC model dùng chung, nơi FO tách thật theo nền tảng (đo cùng kỳ cho sản phẩm lớn nhất danh mục: 56.611 + 29.574 + 2.119.142 = 2.205.327 = tổng).",
+      "_note_luong": "Model này tách lương thành `Luong MKT` và `Luong PE`; model dùng chung chỉ có một dòng `Luong NS`. Chiếu `Luong NS` ← `Luong MKT` vì đúng bảy khoản chi của `ME Total` trong model này là ME Ads Install + ME Ads Non-Install + ME Booking + ME Branding + ME Tool + Luong MKT + Thue (đo 08/2026: 421.274.769,20 khớp từng đồng). `Luong PE` nằm NGOÀI ME Total (nó chỉ vào `Total Expense`) nên không đưa vào chi phí marketing."
+    }
+  }
+}

@@ -1,0 +1,46 @@
+#!/bin/sh
+# Git hook — sau khi đổi nhánh / HEAD (switch, checkout nhánh, pull --rebase lúc dựng lại) trên máy đang chạy Autopilot:
+# tự làm mới lịch (Task Scheduler / launchd) nếu bản code ở HEAD mới đổi lịch (R6).
+#
+# Chỉ khi: cờ $3 = 1 (đổi nhánh, không phải checkout file), HEAD cũ ($1) khác HEAD mới ($2), và KHÔNG có rebase đang
+# dở (.git/rebase-merge, .git/rebase-apply — lúc rebase bắt đầu HEAD tách rời ở đích, cài lịch từ trạng thái dở là sai;
+# post-rewrite lo khi rebase xong; rebase không viết lại commit nào thì không hook nào chạy — engine tự phát hiện lịch
+# lệch bằng autoupdate.health ở preflight / báo cáo ngày). Máy không cài lịch (không có
+# .autopilot-runtime/installed.json) → không chạy Python. Bộ điều phối scripts/autopilot_core/autoupdate.py: in 1 dòng,
+# trần thời gian, làm sạch env git, không mạng. Không tìm thấy Python → cảnh báo + ghi autoupdate_last.json ok=false.
+# Luôn thoát 0.
+[ "$3" = "1" ] || exit 0
+[ "$1" != "$2" ] || exit 0
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
+[ -f "$REPO_ROOT/.autopilot-runtime/installed.json" ] || exit 0
+for d in rebase-merge rebase-apply; do
+  p=$(git rev-parse --git-path "$d" 2>/dev/null) || continue
+  [ -d "$p" ] && exit 0
+done
+au="$REPO_ROOT/scripts/autopilot_core/autoupdate.py"
+[ -f "$au" ] || exit 0
+pick_py() {
+  # python đã ghi lúc `install --yes` (.autopilot-runtime/python — macOS): pull bằng app git GUI thì python3 trên PATH
+  # là shim /usr/bin/python3 của Command Line Tools (bật hộp thoại cài / Python 3.9) → dùng python đã cài trước
+  rp="$REPO_ROOT/.autopilot-runtime/python"
+  if [ -f "$rp" ]; then
+    cand=$(head -n 1 "$rp" 2>/dev/null)
+    if [ -n "$cand" ] && [ -x "$cand" ] && "$cand" -c "" >/dev/null 2>&1; then printf '%s' "$cand"; return 0; fi
+  fi
+  for cand in python3 python py; do
+    found=$(command -v "$cand" 2>/dev/null) || continue
+    "$found" -c "" >/dev/null 2>&1 && { printf '%s' "$found"; return 0; }
+  done
+  return 1
+}
+APPLY="python scripts/autopilot_core/autoupdate.py --apply"
+[ "$(uname -s 2>/dev/null)" = "Darwin" ] && APPLY="python3 scripts/autopilot_core/autoupdate.py --apply"
+PY=$(pick_py || true)
+if [ -z "$PY" ]; then
+  echo "[autopilot] sau post-checkout: KHÔNG tìm thấy Python — lịch Autopilot CHƯA được làm mới; chạy: $APPLY"
+  at=$(date -u +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || true)
+  printf '{"at": "%s", "hook": "post-checkout", "ok": false, "failed": ["hook không tìm thấy Python — lịch chưa làm mới"], "line": "không tìm thấy Python"}\n' "$at" > "$REPO_ROOT/.autopilot-runtime/autoupdate_last.json" 2>/dev/null || true
+  exit 0
+fi
+PYTHONIOENCODING=utf-8 "$PY" "$au" --hook post-checkout "$1" "$2" "$3" || true
+exit 0

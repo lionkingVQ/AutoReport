@@ -1,0 +1,146 @@
+{
+  "_doc": "HỢP ĐỒNG KHOÁ CỨNG cho bộ dựng ảnh cửa hàng (scripts/aso_listing/). Mọi quyết định từng-lượt-một trước đây nằm trong đầu người chạy nay nằm ở đây. RANH GIỚI: hợp đồng khoá CẤU TRÚC (có những vai trò nào, gian hàng nào, kích thước nào, các cổng kiểm, luật đặt tên tài sản); SỔ brief.json giữ NỘI DUNG của lượt đó — câu chữ, ngôn ngữ, nhóm người xem, VÀ DÃY MÀN HÌNH (thứ tự + số khung). Khoá cấu trúc không được phép biến thành khoá nội dung: brief muốn trình tự khác thì dây chuyền phải làm đúng thế. Xem _doc_thu_tu.",
+  "_vi_sao": "23/08/2026: hai lượt chạy cùng một yêu cầu ra hai kết quả khác nhau (khác ngôn ngữ, khác bộ ảnh giao diện, một lượt chỉ ra 1 gian hàng, một lượt bỏ luôn bước trình duyệt). Nguyên nhân không phải lỗi công cụ mà là KHÔNG CÓ HỢP ĐỒNG: mỗi lượt người chạy tự chọn. File này biến từng lựa chọn đó thành một luật suy ra được.",
+  "_product_agnostic": "KHÔNG chứa tên sản phẩm / mã thị trường / định danh app. Ảnh giao diện khớp theo TIỀN TỐ THỨ TỰ (01-, 02-…) chứ không theo tên riêng, nên cùng một luật chạy được cho mọi sản phẩm và mọi ngôn ngữ.",
+  "roles": [
+    {
+      "order": 1,
+      "role": "hook",
+      "y_nghia": "Ấn tượng đầu — tính năng lõi"
+    },
+    {
+      "order": 2,
+      "role": "clarity",
+      "y_nghia": "Nói rõ nó làm được gì"
+    },
+    {
+      "order": 3,
+      "role": "differentiation",
+      "y_nghia": "Khác đối thủ ở chỗ nào"
+    },
+    {
+      "order": 4,
+      "role": "depth",
+      "y_nghia": "Chiều sâu nội dung"
+    },
+    {
+      "order": 5,
+      "role": "transformation",
+      "y_nghia": "Người dùng đổi khác ra sao"
+    },
+    {
+      "order": 6,
+      "role": "trust",
+      "y_nghia": "Bằng chứng đáng tin"
+    },
+    {
+      "order": 7,
+      "role": "clarity",
+      "y_nghia": "Giá trị bổ trợ"
+    },
+    {
+      "order": 8,
+      "role": "action",
+      "y_nghia": "Kêu gọi hành động"
+    }
+  ],
+  "_doc_roles": "VAI TRÒ THEO VỊ TRÍ. Khung 01 luôn là 'ấn tượng đầu', khung cuối luôn là chỗ kêu gọi hành động — đây là bộ khung KỂ CHUYỆN, khoá cứng. Cái KHÔNG khoá là màn hình nào nằm ở vị trí nào: đưa màn luyện thi lên khung 01 thì nó NHẬN vai trò 'ấn tượng đầu', và chữ phải viết theo vai trò đó. `order` ở đây là VỊ TRÍ trong bộ, không phải tiền tố tên file — hai thứ chỉ trùng nhau khi sổ không khai --order.",
+  "stores": {
+    "play": {
+      "platform": "Android",
+      "devices": [
+        "phone"
+      ],
+      "device_style": "phone",
+      "require_official_bezel": false
+    },
+    "apple": {
+      "platform": "iOS",
+      "devices": [
+        "iphone69"
+      ],
+      "device_style": "realistic",
+      "require_official_bezel": true,
+      "device_frame": "apple_iphone69"
+    }
+  },
+  "_doc_stores": "Gian hàng nào được dựng KHÔNG do người chạy chọn: cổng ô năng lực (scripts/product_readiness.py --cells --for store_presence) nói sản phẩm có nền tảng nào, bảng này ánh xạ nền tảng → gian hàng. Sản phẩm chỉ có Android thì không sinh ảnh Apple, và ngược lại. Kích thước lấy từ .claude/skills/designer-aso/templates/store-spec.json, không gõ ở đây.",
+  "_doc_stores_co_so": "Cổng hỏi bằng `store_presence` (cơ sở KHAI BÁO — app CÓ MẶT trên gian hàng), KHÔNG bằng `aso` (cơ sở DỮ LIỆU — đã kéo được analytics về). Dựng ảnh cửa hàng không đọc một con số nào. 03/09/2026: Panji có mặt thật trên 4 gian hàng iOS, đủ bộ nhận diện + bộ nền + ảnh giao diện, vẫn bị cổng trả 0 ô và bộ dựng DỪNG — chỉ vì chìa khoá Apple chưa được cấp quyền tạo yêu cầu báo cáo analytics. Đổi lại `aso` là khoá cứng lần nữa cùng cái bẫy đó.",
+  "asset": {
+    "name_pattern": "^(?P<order>\\d{2})-(?P<screen_id>[a-z0-9][a-z0-9-]*?)(?P<qualifier>(?:-alt\\d+)?(?:\\.[a-z0-9-]+)*)\\.(?P<ext>png|jpg|jpeg|webp)$",
+    "locale_dir": "app-ui",
+    "fallback_dir": "shared",
+    "prefer_unqualified": true,
+    "extension_priority": [
+      "png",
+      "jpg",
+      "jpeg",
+      "webp"
+    ]
+  },
+  "_doc_asset": "Sổ không ghim ảnh thì lùi về khớp TIỀN TỐ THỨ TỰ: khung số 3 lấy file bắt đầu bằng '03-' trong app-ui/<ngôn ngữ>/. Đây là MẶC ĐỊNH, không phải luật bất biến — sổ ghim `app_image` (hoặc khai --order) thì ghim thắng. Bản phụ đánh dấu bằng '-altN' (hoặc hậu tố sau dấu chấm như '.ios') LUÔN xếp sau bản chuẩn — không được để thứ tự bảng chữ cái quyết định, vì '-' đứng trước '.' nên '-alt2' từng thắng bản chuẩn. app-ui/shared/ là đường lùi trên GIẤY: hiện thư mục đó rỗng ở mọi sản phẩm, nên thiếu ảnh ở ngôn ngữ nào là DỪNG ở đó, đừng trông vào shared/.",
+  "background": {
+    "audience_priority": {
+      "mature": [
+        "mono_blue",
+        "mono_navy",
+        "paper_pro",
+        "paper_pro_noline"
+      ],
+      "young": [
+        "pastel"
+      ],
+      "unspecified": [
+        "mono_blue",
+        "mono_navy",
+        "paper_pro",
+        "paper_pro_noline",
+        "pastel"
+      ]
+    },
+    "tie_break": "sorted_name"
+  },
+  "_doc_background": "Bộ nền suy từ NHÓM NGƯỜI XEM. `audience_priority` là bảng ĐÓNG: sổ khai giá trị ngoài bảng thì DỪNG, không lặng lẽ rơi về 'unspecified' — viết hoa một chữ hay thừa một dấu cách mà đổi cả bộ nền thì người điền sổ không đời nào biết. Trong mỗi nhóm, lấy bộ đầu tiên CÓ THẬT trong brand.json; hết bảng thì lấy tên đầu bảng chữ cái (phá hoà xác định).",
+  "mode": "basic",
+  "_doc_mode": "Chế độ khoá ở 'cơ bản': đồng đều cả bộ, mọi tuỳ chỉnh riêng từng khung bị trung hoà. Muốn chế độ sáng tạo thì đó là một lượt khác, khai tường minh trong brief.",
+  "gate": {
+    "require_convention_assets": true,
+    "forbid_placeholder": true,
+    "require_all_gated_stores": true,
+    "require_uniform_within_store": true,
+    "require_caption_within_limits": true,
+    "require_plan_determinism": true,
+    "require_official_bezel_when_realistic": true,
+    "require_verified_bezel_license": true,
+    "require_uniform_caption_lines": true,
+    "require_caption_written_for_screen": true,
+    "require_unique_screens": true,
+    "require_sequence_matches_brief": true,
+    "require_build_success": true,
+    "require_uniform_caption_presence": true
+  },
+  "_doc_gate": "Bảy cổng. require_caption_written_for_screen = chữ phải được viết cho ĐÚNG màn hình đang dùng; ảnh đổi mà chữ chưa đổi thì ĐỎ. Việc CHỌN ảnh làm ở khâu dựng sổ (nhìn màn hình rồi mới viết), cổng chỉ canh trôi.  require_uniform_caption_lines = số dòng chữ ĐO THẬT phải đồng đều trong cùng gian hàng và khớp con số đã khai.  require_verified_bezel_license = bezel thật sự được dùng phải có giấy phép xác minh; 'UNVERIFIED' là ĐỎ.  require_official_bezel_when_realistic = xin khung máy thật mà thiếu ảnh bezel chính thức thì ĐỎ, KHÔNG lặng lẽ lùi về khung CSS — đường lùi im lặng đã biến một ràng buộc của Apple thành một khoảng trống vô hình.  require_plan_determinism = dựng lại kế hoạch lần hai phải ra ĐÚNG một dấu vân tay — đây là thứ bảo đảm 'chạy lần nào cũng như lần nào'. require_convention_assets = chặn đúng lỗi đã xảy ra: ngôn ngữ chưa có bộ ảnh đặt tên chuẩn thì DỪNG và nói thiếu màn nào, thay vì bốc đại ảnh cũ (đợt trước bốc phải ảnh dính quảng cáo hãng khác và tên người dùng thật). require_unique_screens = một màn hình chỉ được xuất hiện MỘT lần trong bộ (ghim màn X vào khung đầu mà quên gỡ nó ở khung cũ là cách sinh trùng tự nhiên nhất). require_sequence_matches_brief = dãy màn hình trong kế hoạch phải khớp từng vị trí với dãy sổ khai — cổng này biến 'làm đúng brief' thành thứ máy kiểm được. require_unique_screens = một màn hình chỉ được xuất hiện MỘT lần trong bộ (ghim màn X vào khung đầu mà quên gỡ nó ở khung cũ là cách sinh trùng tự nhiên nhất). require_sequence_matches_brief = dãy màn hình trong kế hoạch phải khớp từng vị trí với dãy sổ khai — cổng này biến 'làm đúng brief' thành thứ máy kiểm được.",
+  "output": {
+    "job_dir": "Reports/ASO/_jobs",
+    "gallery_name": "review.html",
+    "plan_name": "plan.json",
+    "build_name": "build.json",
+    "seal_name": "gate.json",
+    "fail_name": "GATE-FAILED.md"
+  },
+  "_doc_output": "job_dir tương đối với gốc sản phẩm (products/<MÃ>/…). Một lượt = một thư mục, trong đó có đủ brief + kế hoạch + kết quả + dấu niêm phong, nên lượt sau dựng lại được y hệt.",
+  "frames": {
+    "min": 4,
+    "derive_from": "assets"
+  },
+  "_doc_frames": "SỐ KHUNG do SỔ quyết: sổ khai bao nhiêu khung thì dựng bấy nhiêu. `min` là sàn — dưới sàn thì DỪNG, không tự thêm khung cho đủ; vượt count_max của gian hàng chặt nhất cũng DỪNG, không tự cắt bớt. Khi sổ được tạo mà KHÔNG khai --order thì nó tự lấy chuỗi thứ tự LIÊN TỤC từ 01 mà ngôn ngữ đó thật sự có (đứt ở đâu dừng ở đó) — vd bộ 'en' chỉ có 01–07 nên sổ mặc định ra 7 khung, bộ 'th' đủ 01–08 nên ra 8. Trước đây kế hoạch còn tự CẮT BỚT sổ cho vừa số ảnh sẵn có và không ai được báo; cắt im lặng chính là 'không làm đúng brief'.",
+  "_doc_device_style": "KIỂU KHUNG MÁY, khai theo gian hàng. apple = 'realistic' + bắt buộc ảnh bezel CHÍNH THỨC của Apple (tải bằng scripts/aso-screenshot/fetch_device_frames.py, nằm ngoài git theo giấy phép). Lý do: App Store không bắt phải có khung, nhưng ĐÃ vẽ phần cứng Apple thì phải dùng ảnh sản phẩm chính thức, giữ nguyên — khung CSS tự vẽ trông như iPhone là đúng thứ không được phép. play = 'phone' (khung CSS chung, không mô phỏng phần cứng của hãng nào). Không muốn khung thì đặt 'none' — ảnh tràn viền cũng hoàn toàn hợp lệ và không cần asset nào.",
+  "_doc_device_frame": "GHIM model khung máy, không để bộ chọn tự bốc. Hai lý do. (a) Giấy phép: repo có 24 thư mục khung Apple nhưng 23 cái ghi license 'UNVERIFIED — nguồn Figma community'; bộ chọn tự động chấm theo màu nền và tương phản, KHÔNG soi giấy phép, nên nó từng chọn apple_iphone17pro_silver — bezel nguồn không xác minh. (b) Đồng nhất: chọn theo màu nền nghĩa là đổi nền là đổi khung, trái với mục tiêu 'lần nào cũng như lần nào'. Đổi model = sửa dòng này, và model mới phải có meta.json ghi nguồn chính thức của Apple.",
+  "caption_lines": {
+    "headline": 1,
+    "subcaption": 1,
+    "uniform_within_store": true
+  },
+  "_doc_caption_lines": "SỐ DÒNG chữ, đo THẬT trên bản dựng (mở HTML bằng trình duyệt, đọc chiều cao ÷ chiều cao một dòng) — KHÔNG dùng bộ ước lượng bề rộng của engine, bộ đó báo 'mọi caption 1 dòng' trong khi ảnh xuất ra có khung 2 dòng. Khai 1/1 nghĩa là cả bộ tiêu đề một dòng, phụ đề một dòng. Đặt null cho trường nào không muốn ghim con số, khi đó chỉ cần ĐỒNG ĐỀU trong cùng gian hàng. Vì sao gắt: chế độ 'cơ bản' bán chính cái đồng đều — tiêu đề khung này 1 dòng khung kia 2 dòng thì cả dải chữ nhấp nhô, thấy ngay bằng mắt.",
+  "_doc_thu_tu": "THỨ TỰ MÀN HÌNH do SỔ quyết, không do tên file quyết. Tiền tố số trong tên file chỉ là thứ tự MẶC ĐỊNH khi sổ không khai gì. Khai dãy mong muốn lúc tạo sổ: `brief.py --new <lượt> --locale <mã> --order <màn-1,màn-2,...>` — tên màn lấy trong `_man_hinh_co_san`, hoặc gõ thẳng tên file. Số khung của bộ = số phần tử trong dãy đó. Vai trò (hook/clarity/…) gắn theo VỊ TRÍ chứ không theo màn hình: đưa màn JLPT lên khung 01 thì nó nhận vai trò 'ấn tượng đầu', và chữ phải viết theo vai trò đó."
+}

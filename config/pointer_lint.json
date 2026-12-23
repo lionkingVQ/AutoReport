@@ -1,0 +1,222 @@
+{
+  "_doc": "Cấu hình dò con trỏ gãy trong tài liệu tầng generic (skills, agents, rules, root docs). Dùng bởi scripts/pointer_lint.py. Xem docs/plan-product-agnostic-migration.md §P0-3.",
+  "_policy": {
+    "bare_filename": "HỢP LỆ — chuỗi trong backtick không có dấu '/' được phân giải theo basename trên toàn repo (vd `asc_pull.py`). Đây là cách viết tự nhiên trong tài liệu; tính vi phạm sẽ tạo hàng trăm báo động giả.",
+    "path_like": "Chỉ tính là con trỏ khi chuỗi CÓ dấu '/' hoặc bắt đầu bằng './'. Khi đó phân giải theo nhiều gốc.",
+    "anchor": "Chuỗi dạng `file.md §Tên mục` kiểm thêm heading có tồn tại trong file đích.",
+    "deprecated": "File tồn tại nhưng H1/blockquote đầu ghi DEPRECATED → báo riêng (đích còn đó nhưng không nên trỏ tới).",
+    "directory": "Chuỗi kết thúc bằng '/' = nhắc tên thư mục theo lối viết tắt (vd `Audited/`), KHÔNG kiểm — chúng gần như luôn là mô tả chứ không phải con trỏ.",
+    "placeholder": "Chuỗi khớp skip_patterns = mẫu điền trong template (vd `references/X.md`, `modes/mode-N.md`) — không kiểm.",
+    "space": "Đường dẫn CÓ khoảng trắng là hợp lệ (vd `Raw Data/UA/Paid Ads/...`). Chỉ bỏ qua khi chuỗi trông như văn xuôi: >6 từ, hoặc có khoảng trắng bao quanh dấu '/'."
+  },
+  "scan_globs": [
+    ".claude/skills/**/*.md",
+    ".claude/agents/**/*.md",
+    ".claude/rules/**/*.md",
+    ".agents/skills/**/*.md",
+    "README.md",
+    "CLAUDE.md",
+    "AGENTS.md",
+    "scripts/README.md",
+    "config/README.md"
+  ],
+  "exclude_globs": [
+    "**/.git/**",
+    ".claude/worktrees/**",
+    "**/evals/fixtures/**",
+    "**/evals/benchmarks/**",
+    "**/copywriter-workspace/**",
+    "**/_scratch/**",
+    "**/visualizer-workspace/**",
+    "**/*-workspace/**"
+  ],
+  "_doc_resolve_roots": "Danh sách gốc để phân giải con trỏ dạng đường dẫn. `{product}` được mở rộng theo mã dự án đang hoạt động trong config/projects.json — nhờ vậy con trỏ viết `knowledge-base/strategy/...` trong tài liệu skill vẫn phân giải sau khi tri thức dời vào products/<MÃ>/, và tài liệu KHÔNG bị khoá vào một sản phẩm cụ thể.",
+  "resolve_roots": [
+    "",
+    "knowledge-base",
+    "references",
+    ".claude",
+    "docs",
+    "Raw Data",
+    "Reports",
+    "products/{product}",
+    "products/{product}/knowledge-base",
+    "products/{product}/Raw Data",
+    "products/{product}/Reports",
+    "products/{product}/product-info",
+    "Portfolio"
+  ],
+  "skip_if_contains": [
+    "{",
+    "}",
+    "[",
+    "]",
+    "<",
+    ">",
+    "*",
+    "$",
+    "|",
+    "%",
+    " = "
+  ],
+  "skip_prefixes": [
+    "http://",
+    "https://",
+    "mailto:",
+    "git@",
+    ".git/",
+    "npm ",
+    "pip ",
+    "python ",
+    "node ",
+    "python3 ",
+    "node ",
+    "bash ",
+    "sh "
+  ],
+  "allowlist": [
+    {
+      "target_contains": "references/product-info/brand-tokens.json",
+      "reason": "File override TUỲ CHỌN — resolve_brand_pack.py xử lý bằng `if override_path.is_file()`. Không phải con trỏ gãy."
+    },
+    {
+      "target_contains": "Raw Data/_filtered/",
+      "reason": "Thư mục do filter_data.py tự tạo lúc chạy (gitignored)."
+    },
+    {
+      "target_contains": "tools/bin/",
+      "reason": "Binary do setup.py tải về lúc chạy (gitignored)."
+    },
+    {
+      "target_contains": ".git/claude-correction-capture.jsonl",
+      "reason": "Nhật ký do correction_capture_hook.py ghi vào .git lúc chạy (git không theo dõi)."
+    },
+    {
+      "target_contains": ".venv",
+      "reason": "Môi trường ảo, không commit."
+    },
+    {
+      "target_contains": "node_modules",
+      "reason": "Dependency, không commit."
+    },
+    {
+      "target_contains": "evals/evals.json",
+      "reason": "File eval sinh khi chạy skill-creator, không commit sẵn"
+    },
+    {
+      "target_contains": "evals/history.json",
+      "reason": "Như trên"
+    },
+    {
+      "target_contains": "evals/gold_set.json",
+      "reason": "Như trên"
+    },
+    {
+      "target_contains": "evals/rubric-v",
+      "reason": "Như trên"
+    },
+    {
+      "target_contains": "~/",
+      "reason": "Đường dẫn máy người dùng trong ví dụ CLI"
+    },
+    {
+      "target_contains": "/mnt/skills/",
+      "reason": "Skill hệ thống của Claude, không nằm trong repo"
+    },
+    {
+      "target_contains": ".secrets/",
+      "reason": "Thư mục bí mật cục bộ, gitignored"
+    },
+    {
+      "target_contains": "config/chat-bot-credentials.json",
+      "reason": "Token bot chat nội bộ — gitignore vĩnh viễn (.gitignore, mục Token bot chat), chỉ sống trên máy vận hành. Trên bản clone khác file không tồn tại → con trỏ gãy giả."
+    },
+    {
+      "target_contains": "config/mail-imap-credentials.json",
+      "reason": "Chìa CÁ NHÂN hộp thư công ty trên máy chủ thư riêng (email + mật khẩu) — tạo bằng scripts/mail_imap.py login, gitignored (.gitignore). Trên bản clone khác file không tồn tại → con trỏ gãy giả."
+    },
+    {
+      "target_contains": "config/report_recipients.json",
+      "reason": "Danh sách người nhận email báo cáo — file cục bộ, gitignored (.gitignore) vì chứa địa chỉ email. Trên bản clone khác file không tồn tại → con trỏ gãy giả."
+    },
+    {
+      "target_contains": "compliance-log.md",
+      "reason": "Log brand-auditor sinh lúc chạy"
+    },
+    {
+      "target_contains": "health-log.md",
+      "reason": "Log brand-auditor sinh lúc chạy"
+    },
+    {
+      "target_contains": "product-alignment-log.md",
+      "reason": "Log brand-auditor sinh lúc chạy"
+    },
+    {
+      "target_contains": "visual-discovery-draft.md",
+      "reason": "Bản nháp sinh lúc chạy Mode B"
+    },
+    {
+      "target_contains": "leader-mkt/references/report-structure.md",
+      "reason": "CỐ Ý trỏ vào bản archive — SKILL.md:322 nói rõ 'đã archive, đọc khi cần rule bổ sung'. Không phải con trỏ gãy."
+    },
+    {
+      "target_contains": "references/report-structure.md",
+      "reason": "Như trên — bản v1 archive của leader-mkt, được trỏ tới có chủ đích."
+    },
+    {
+      "target_contains": "claims_inbox",
+      "reason": "File hàng đợi do learning-loop sinh lúc chạy, không commit sẵn."
+    },
+    {
+      "target_contains": "scripts/google_ads_pull.py",
+      "reason": "Gitignore VĨNH VIỄN (token tạo-ad = tiêu tiền, chỉ sống trên 1 máy — CLAUDE.md §Credentials). Trên mọi bản clone/worktree khác file không tồn tại → 6 con trỏ gãy giả, che mất regression thật. Cùng lý do với config/agnostic_tokens.json._doc_exclude_google_ads."
+    },
+    {
+      "target_contains": "scripts/google_ads_oauth.py",
+      "reason": "Như trên — cặp script Google Ads bị gitignore vĩnh viễn."
+    },
+    {
+      "target_contains": "config/google-ads-credentials.json",
+      "reason": "Như trên — credential Google Ads không bao giờ được commit."
+    },
+    {
+      "target_contains": ".claude/settings.local.json",
+      "reason": "Quyền riêng từng máy — cố ý KHÔNG commit và cố ý chưa tồn tại trên bản clone sạch (README nói rõ 'cứ dùng rồi nó tự đầy')."
+    }
+  ],
+  "skip_patterns": [
+    "/[A-Z]\\.(md|py|js|json)$",
+    "mode-N\\.md$",
+    "^_template",
+    "_archived-",
+    "/<",
+    "\\.\\.\\."
+  ],
+  "max_words": 6,
+  "_doc_path_aliases": "Đường dẫn CŨ ↔ đường dẫn MỚI sau khi dời sang bố cục đa sản phẩm. Tài liệu viết `references/product-info/x` hay `knowledge-base/insights/y` là ĐÚNG NGHĨA — nó nghĩa là 'của sản phẩm đang xét' — nên không sửa hàng trăm chỗ trong tài liệu; cổng phân giải qua bảng này. `{product}` mở rộng theo mã dự án đang hoạt động trong config/projects.json.",
+  "path_aliases": {
+    "references/product-info/": [
+      "products/{product}/product-info/"
+    ],
+    "knowledge-base/": [
+      "products/{product}/knowledge-base/"
+    ],
+    "Reports/": [
+      "products/{product}/Reports/"
+    ],
+    "Raw Data/": [
+      "products/{product}/Raw Data/"
+    ],
+    "Finalized/": [
+      "products/{product}/Finalized/"
+    ],
+    "Audited/": [
+      "products/{product}/Audited/",
+      "Portfolio/Audited/"
+    ],
+    "knowledge-base/vertical/": [
+      "knowledge-base/vertical/{vertical}/"
+    ]
+  },
+  "_doc_vertical_alias": "Tài liệu skill viết `knowledge-base/vertical/<tên file>` KHÔNG kèm tên ngành — cố ý, vì một skill chạy cho nhiều ngành; ngành giải lúc chạy từ chiều `language` của sản phẩm (product.vertical_kb_dir). Alias này mở rộng {vertical} theo các ngành đã khai trong config/projects.json để con trỏ vẫn được kiểm thật chứ không bị bỏ qua."
+}

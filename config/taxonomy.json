@@ -1,0 +1,44 @@
+{
+  "_doc": "Khai báo CÁC CHIỀU PHÂN LOẠI của danh mục sản phẩm. Đây là trục để cắt báo cáo danh mục (Portfolio/) — ví dụ 'tất cả sản phẩm tiếng Nhật', 'tất cả sản phẩm dòng luyện thi'. Mỗi dự án trong config/projects.json khai giá trị của mình ở khối `taxonomy`.",
+  "_contract": "Chiều nào có `required: true` thì MỌI dự án `active` phải khai, thiếu → scripts/registry.py BÁO LỖI (không đoán, không mượn của dự án khác). Thêm một chiều mới = thêm một khối vào đây + điền vào từng dự án; KHÔNG sửa engine. Thêm một giá trị mới = thêm một dòng vào `values` của chiều đó.",
+  "_related": ["config/projects.json", "config/markets.json"],
+
+  "dimensions": {
+    "language": {
+      "label_vi": "Ngôn ngữ / chủ đề",
+      "required": true,
+      "order": 1,
+      "_doc": "Ngôn ngữ (hoặc chủ đề) mà sản phẩm dạy. Dùng mã ISO 639-1 khi có; `multi` cho sản phẩm đa ngôn ngữ. Sản phẩm KHÔNG dạy ngôn ngữ thì đặt một mã chủ đề riêng — bắt buộc KHÔNG đụng mã ISO 639-1, vì giá trị này thành tên thư mục dọc ngành (`Raw Data/Market Metrics/<mã>`) và một mã ISO trùng sẽ đọc lên thành một ngôn ngữ không có thật.",
+      "values": {
+        "ja": { "label_vi": "tiếng Nhật" },
+        "zh": { "label_vi": "tiếng Trung" },
+        "ko": { "label_vi": "tiếng Hàn" },
+        "de": { "label_vi": "tiếng Đức" },
+        "en": { "label_vi": "tiếng Anh" },
+        "fr": { "label_vi": "tiếng Pháp" },
+        "es": { "label_vi": "tiếng Tây Ban Nha" },
+        "multi": { "label_vi": "đa ngôn ngữ" },
+        "itcert": { "label_vi": "chứng chỉ CNTT" },
+        "art": { "label_vi": "tô màu / sáng tạo" },
+        "selfgrowth": { "label_vi": "phát triển bản thân" }
+      }
+    },
+    "line": {
+      "label_vi": "Dòng sản phẩm",
+      "required": true,
+      "order": 2,
+      "_doc": "Vai trò của sản phẩm trong hành trình người học — quyết định cách so sánh công bằng (không so app từ điển với app luyện thi bằng cùng một thước CR).",
+      "values": {
+        "dictionary": { "label_vi": "từ điển" },
+        "test-prep": { "label_vi": "luyện thi" },
+        "course": { "label_vi": "khoá học" },
+        "reading": { "label_vi": "đọc tin / nội dung" },
+        "drill": { "label_vi": "luyện tập / ghi nhớ" },
+        "bundle": { "label_vi": "gói tổng hợp" },
+        "lifestyle": { "label_vi": "lifestyle" }
+      }
+    }
+  },
+
+  "_doc_tier": "`tier` trong config/projects.json (core / incubating / maintain) KHÔNG nằm ở đây vì nó là trạng thái đầu tư, đổi theo thời gian — khác bản chất với phân loại sản phẩm. Báo cáo danh mục đọc cả hai."
+}

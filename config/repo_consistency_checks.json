@@ -1,0 +1,89 @@
+[
+  {
+    "id": "agent-mcp-vs-landed",
+    "check": "agent_mcp_vs_landed",
+    "severity": "block",
+    "landed_tools": [
+      "asc_get_analytics",
+      "play_get_store_traffic_cross",
+      "play_get_store_performance",
+      "play_get_installs_detail",
+      "play_get_keyword_installs",
+      "play_get_reviews",
+      "meta_get_insights"
+    ],
+    "puller_agents": [
+      "source-extractor",
+      "meta-ads-creative-extractor"
+    ],
+    "_doc": "Agent phân tích không được giữ grant MCP cho data đã có sẵn CSV trong Raw Data/ — đọc lại số live trong khi file đã nằm trên đĩa thì số đó không qua reconcile, không ai reproduce được. Bảng CSV thay thế: .claude/skills/_shared/data-sourcing-contract.md §8.",
+    "_khi_nao_them_bot": "Dựng được đường land cho nhóm carve-out (voided_purchases, asc_get_reviews/review_stats, crash/anr/rating) → THÊM tool đó vào landed_tools rồi gỡ grant tương ứng khỏi agent. Chỉ bỏ khỏi danh sách khi nguồn đó KHÔNG còn land ra Raw Data/."
+  },
+  {
+    "id": "mcp-servers-drift",
+    "check": "mcp_servers_vs_registry",
+    "mcp_json": ".mcp.json",
+    "doc_path": "config/credentials-registry.md",
+    "severity": "warn"
+  },
+  {
+    "id": "scripts-readme-drift",
+    "check": "scripts_dir_vs_readme",
+    "disk_glob": "scripts/*.py",
+    "doc_path": "scripts/README.md",
+    "severity": "warn"
+  },
+  {
+    "id": "config-readme-drift",
+    "check": "scripts_dir_vs_readme",
+    "disk_glob": "config/*.json",
+    "doc_path": "config/README.md",
+    "severity": "warn",
+    "_doc": "`config/` là thư mục chứa TOÀN BỘ khai báo + khoá production, và `config/README.md` tự nhận là mục lục của nó — nhưng chưa cổng nào đối chiếu hai bên. Đo 22/09/2026: README thiếu 23–32 mục, gồm cả file mà CLAUDE.md trực tiếp trỏ tới (`data_scopes.json`, `pull_tools.json`, `rule_coverage.json`). Mức NHẮC vì nợ tồn đọng còn lớn; dọn xong thì nâng lên `block`."
+  },
+  {
+    "id": "agnostic-census-ratchet",
+    "check": "agnostic_census_ratchet",
+    "baseline": "config/agnostic_baseline.json",
+    "severity": "block",
+    "_doc": "Bánh cóc: số token product-specific chỉ được GIẢM. Báo khi tăng ở bất kỳ tầng nào. Siết lên 'block' ở P9-3.",
+    "_siết": "Nâng warn → block ngày 02/08/2026 sau khi dọn xong P0-P9 và census về mức nền. Hạ lại: đổi 1 chữ ở đây, không sửa mã."
+  },
+  {
+    "id": "pointer-broken-new",
+    "check": "pointer_broken_new",
+    "baseline": "config/pointer_baseline.json",
+    "severity": "block",
+    "_doc": "Báo khi có con trỏ gãy MỚI trong tài liệu skill/agent/rule. Baseline hiện tại = 0.",
+    "_siết": "Nâng warn → block ngày 02/08/2026 sau khi dọn xong P0-P9 và census về mức nền. Hạ lại: đổi 1 chữ ở đây, không sửa mã."
+  },
+  {
+    "id": "skill-readme-drift",
+    "check": "skill_readme_drift",
+    "generator": "scripts/gen_skill_readme.py",
+    "severity": "warn",
+    "_doc": "README trong tung thu muc skill sinh tu chinh SKILL.md. Bao khi noi dung skill doi ma README chua sinh lai.",
+    "_siet": "Nang warn -> block khi team da quen chay gen_skill_readme.py truoc commit. Doi 1 chu o day, khong sua code."
+  },
+  {
+    "id": "shared-contract-coverage",
+    "check": "shared_contract_coverage",
+    "severity": "block",
+    "contract": ".claude/skills/_shared/analysis-integrity.md",
+    "needle": "analysis-integrity",
+    "scan_globs": [
+      ".claude/agents/*.md"
+    ],
+    "requires_if_matches": [
+      "Raw Data",
+      "Audited/",
+      "CSV"
+    ],
+    "exempt": [
+      "aso-screenshot-builder.md",
+      "creative-aesthetic-reviewer.md"
+    ],
+    "_doc": "`_shared/analysis-integrity.md` tự khai là 'dùng chung cho MỌI skill/agent phân tích số', nhưng KHÔNG cổng nào kiểm ai thật sự trỏ tới. Đo 22/09/2026: 14/16 agent không trỏ. Agent fan-out KHÔNG nạp CLAUDE.md, nên con trỏ này là nơi DUY NHẤT tám cổng liêm chính tới được tay nó — thiếu là agent phân tích số mà không có kỷ luật nào.",
+    "_exempt_vi_sao": "Hai agent dựng/soi ẢNH, không đọc bảng số: trỏ tới hợp đồng phân tích số chỉ làm loãng chỉ dẫn của chúng."
+  }
+]

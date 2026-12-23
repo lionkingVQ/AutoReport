@@ -1,0 +1,1293 @@
+<title>Hanzii ASA & ASO Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: masthead + KPI strip, then sticky section index beside a single reading column of report text and tables */
+:root {
+  --bg: #f6f7f5; --paper: #ffffff; --ink: #18211f; --muted: #5b6763; --line: #dde3e0;
+  --accent: #0f766e; --accent-soft: #e2f1ef; --red: #b42318; --red-soft: #fdecea;
+  --amber: #a15c07; --amber-soft: #fdf3e2; --blue: #1d5fa8; --blue-soft: #e7f0fa; --grey-soft: #eef1f0;
+  --code-bg: #f0f3f2;
+  --f-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1514; --paper: #151d1b; --ink: #e5ece9; --muted: #9aa8a3; --line: #2a3532;
+  --accent: #4fd1c0; --accent-soft: #143430; --red: #f28b82; --red-soft: #3a1d1b;
+  --amber: #f0b45b; --amber-soft: #3a2c14; --blue: #8ab8f0; --blue-soft: #16273b; --grey-soft: #1d2624;
+  --code-bg: #1b2422; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1514; --paper: #151d1b; --ink: #e5ece9; --muted: #9aa8a3; --line: #2a3532;
+  --accent: #4fd1c0; --accent-soft: #143430; --red: #f28b82; --red-soft: #3a1d1b;
+  --amber: #f0b45b; --amber-soft: #3a2c14; --blue: #8ab8f0; --blue-soft: #16273b; --grey-soft: #1d2624;
+  --code-bg: #1b2422; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.65; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.mast { padding-block: 2.2rem 1.4rem; border-bottom: 1px solid var(--line); background: var(--paper); }
+.eyebrow { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+h1 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.2; margin: .3rem 0 .5rem; font-weight: 800; text-wrap: balance; }
+.meta { color: var(--muted); font-size: .88rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 1.4rem; }
+.kpi { border: 1px solid var(--line); border-radius: 10px; padding: .85rem 1rem; background: var(--bg); }
+.kpi .v { font-family: var(--f-mono); font-size: 1.55rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .l { font-size: .8rem; color: var(--muted); line-height: 1.4; }
+.kpi.bad .v { color: var(--red); } .kpi.warn .v { color: var(--amber); } .kpi.ok .v { color: var(--accent); }
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 2.2rem; padding-block: 1.8rem 4rem; }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; max-height: calc(100vh - 32px); overflow: auto; font-size: .84rem; }
+nav.toc .t { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: .4rem; }
+nav.toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+nav.toc a { display: block; padding: .3rem .6rem; border-radius: 6px; color: var(--ink); text-decoration: none; line-height: 1.35; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+main { min-width: 0; }
+main h2 { font-size: 1.35rem; margin: 2.6rem 0 .8rem; padding-top: .9rem; border-top: 2px solid var(--ink); text-wrap: balance; scroll-margin-top: 16px; }
+main h2:first-child { margin-top: 0; }
+main h3 { font-size: 1.05rem; margin: 1.8rem 0 .5rem; color: var(--accent); }
+main p, main li { max-width: 78ch; }
+main ul, main ol { padding-left: 1.3rem; }
+main li { margin: .25rem 0; }
+main hr { display: none; }
+main a { color: var(--accent); }
+code { font-family: var(--f-mono); font-size: .84em; background: var(--code-bg); padding: .08em .35em; border-radius: 4px; }
+pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; font-size: .8rem; line-height: 1.5; }
+pre code { background: none; padding: 0; }
+aside.note { margin: 1rem 0; padding: .75rem 1rem; background: var(--blue-soft); border-left: 3px solid var(--blue); border-radius: 0 8px 8px 0; font-size: .88rem; color: var(--ink); }
+aside.note p { margin: .3rem 0; max-width: none; }
+.tw { overflow-x: auto; margin: .9rem 0 1.2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+table { border-collapse: collapse; width: 100%; font-size: .84rem; }
+th, td { padding: .5rem .7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--grey-soft); font-weight: 600; font-size: .78rem; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .8rem; }
+td del, li del { color: var(--muted); }
+.lv, .pr { display: inline-block; font-size: .72rem; font-weight: 700; padding: .15rem .5rem; border-radius: 999px; white-space: nowrap; }
+.lv-fact { background: var(--accent-soft); color: var(--accent); } .lv-inf { background: var(--blue-soft); color: var(--blue); }
+.lv-hyp { background: var(--amber-soft); color: var(--amber); } .lv-miss { background: var(--grey-soft); color: var(--muted); }
+.p0 { background: var(--red-soft); color: var(--red); } .p1 { background: var(--amber-soft); color: var(--amber); } .p2 { background: var(--grey-soft); color: var(--muted); }
+figure.chart { margin: 1rem 0; background: #ffffff; border: 1px solid var(--line); border-radius: 10px; padding: .6rem; }
+figure.chart img { display: block; width: 100%; height: auto; }
+figure.chart figcaption { color: #5b6763; font-size: .78rem; padding: .4rem .3rem 0; }
+footer { border-top: 1px solid var(--line); padding-block: 1.2rem 2rem; color: var(--muted); font-size: .8rem; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } nav.toc { position: static; max-height: none; border: 1px solid var(--line); border-radius: 10px; padding: .8rem; background: var(--paper); } }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="mast"><div class="wrap">
+  <div class="eyebrow">Hanzii · Apple Search Ads &amp; ASO · 05–11/2026</div>
+  <h1>Hiệu quả Apple Search Ads và ASO từ tháng 5 tới nay</h1>
+  <div class="meta"><span>Ngày phân tích: 30/11/2026</span><span>ASA tới 27/11 · App Store Connect tới 28/11 · Google Play tới 23/11</span><span>So cùng kỳ 2025, trung bình theo ngày</span></div>
+  <div class="kpis">
+    <div class="kpi ok"><div class="v">−11%</div><div class="l">CPA tải mới ASA VN 05–11/2026 so với cùng kỳ (0,338 $ so với 0,380 $), chi +24%</div></div>
+    <div class="kpi bad"><div class="v">0,24 → 0,46 $</div><div class="l">CPA tải mới ASA TH, T5 → T11; campaign Brand TH dừng 12/06</div></div>
+    <div class="kpi bad"><div class="v">−20%</div><div class="l">Cài tự nhiên từ tìm kiếm iOS VN, 01–28/11 so với cùng kỳ (T6 từng +26%)</div></div>
+    <div class="kpi bad"><div class="v">−55%</div><div class="l">Cài từ Google Play search T11 so với cùng kỳ (toàn cầu)</div></div>
+    <div class="kpi warn"><div class="v">161/172</div><div class="l">Thay đổi ASA chồng lấn nhau, không đo được hiệu quả</div></div>
+  </div>
+</div></header>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Mục lục"><div class="t">Mục lục</div><ol><li><a href="#0-ch-t">0. Chốt</a></li><li><a href="#1-executive-summary">1. Executive Summary</a></li><li><a href="#2-b-ng-s-t-ng-apple-search-ads">2. Bảng số tổng — Apple Search Ads</a></li><li><a href="#3-chi-ti-t">3. Chi tiết</a></li><li><a href="#4-next-steps">4. Next steps</a></li><li><a href="#5-note">5. Note</a></li></ol></nav>
+  <main><aside class="note">
+<p><strong>Ngày phân tích:</strong> 30/11/2026 · <strong>Kỳ:</strong> 01/05 – 27/11/2026 (ASA tới 27/11, App Store Connect tới 28/11, Google Play tới 23/11, Power BI tới 29/11) · <strong>So sánh:</strong> cùng kỳ 2025 (YoY) và tháng liền trước. Trung bình theo ngày để khử chênh độ dài tháng.
+<strong>Phạm vi:</strong> ASA — mọi thị trường đang chạy, trọng tâm VN và TH. ASO — iOS VN, iOS TH (App Store Connect), Android VN (Google Play). Tiền ASA giữ USD; quy VND theo tỷ giá ngày khi so với doanh thu.
+<strong>Quy ước dữ liệu:</strong> số App Store Connect lấy qua API là <strong>lượt tự nhiên, đã loại sẵn ASA</strong> (quy chuẩn <code>knowledge-base/methodology/asc-data-methodology.md</code>) → không trừ ASA thêm. Ngày 29/11/2025 VN có 23.523 lượt cài từ tìm kiếm (gấp ~15 lần ngày thường) → loại khỏi kỳ nền.</p>
+</aside>
+<hr />
+<h2 id="0-ch-t">0. Chốt</h2>
+<ul>
+<li><strong>ASA VN hiệu quả và chưa bão hoà ở mức 210–220 USD/ngày</strong> (06–09/2026: CPA tải mới 0,32–0,34 USD, rẻ hơn cùng kỳ 2025 ~11%). Từ tháng 10, ngân sách giảm còn 134–150 USD/ngày nhưng CPA tải mới lại <strong>tăng</strong> lên 0,39 USD (T11) và tỷ lệ bấm giảm 15,8% → 11,9% → hiệu quả tháng 11 xấu đi vì thị trường, không vì chi nhiều.</li>
+<li><strong>ASA TH đắt lên rõ sau khi dừng campaign thương hiệu (01/06/2026):</strong> campaign Brand TH chạy 29/09/2025 – 01/06/2026, 444 USD cho 8.424 lượt cài (CPA 0,05 USD). Sau khi dừng, CPA tải mới toàn TH từ 0,19–0,24 USD (03–05/2026) lên 0,38–0,40 (06–10) và 0,46 (T11); Sensor Tower cho thấy SureChinese đang chiếm 71% quảng cáo trên "hanzii dict" ở Thái. <strong>Bật lại Brand TH là việc rẻ nhất, nhanh nhất.</strong></li>
+<li><strong>ASO VN (iOS) tăng trong hè rồi giảm từ tháng 9:</strong> lượt cài tự nhiên từ tìm kiếm T6 +26%, T7 +10%, T8 +3% so với cùng kỳ; T11 (01–28) <strong>−20%</strong>. Tỷ lệ cài trên lượt hiển thị 10,5% (T6) → 8,2% (T11).</li>
+<li><strong>ASO Android VN giảm liên tục từ tháng 7:</strong> lượt cài từ Google Play search (toàn cầu) −21% (T7) → −44% (T10) → −55% (T11) so với cùng kỳ; tỷ lệ cài từ tìm kiếm 55% → 36%.</li>
+<li><strong>Không thấy ASA lấn lượt tự nhiên ở VN:</strong> tuần chi ASA cao cũng là tuần lượt cài tự nhiên cao (tương quan +0,81 trên 26 tuần) — hai chuỗi cùng đi theo nhu cầu chung. Không đủ dữ liệu để khẳng định có hiệu ứng lan toả.</li>
+<li><strong>Đánh giá từng đợt thay đổi (mục 3.9–3.10):</strong> ASA có 4 đợt tốt / 8 đợt xấu / 7 trung tính trên 20 đợt VN + TH. Tốt: mở rộng từ khoá + tăng bid lúc mùa lên (VN 09/05, TH 13/05), cắt phần chi biên đắt (VN 19/06), chuyển campaign TH 16/10. <strong>Xấu nặng nhất: tắt Brand TH 01/06</strong> (lượt cài ASA TH −38%, CPA +54%); kế đến là <strong>tăng ngân sách lúc mùa xuống</strong> (VN 25/10: chi +7% nhưng lượt cài −9%; TH MaxConv 11/11: mỗi lượt cài thêm tốn 0,66 $). ASO: không thay đổi metadata nào cho kết quả tốt rõ ở VN; đảo ảnh 27/08 trùng tỷ lệ cài giảm ~20% (mức tin thấp vì trùng lễ 2/9).</li>
+</ul>
+<hr />
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Thị trường × kênh</th>
+<th>Ưu tiên</th>
+<th>Vấn đề</th>
+<th>Nguyên nhân (mức bằng chứng)</th>
+<th>Giải pháp</th>
+<th>Chỉ số kỳ vọng</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASA TH</td>
+<td><span class="pr p1">P1</span></td>
+<td>CPA tải mới 0,24 → 0,46 USD (05 → 11/2026)</td>
+<td>Dừng Brand 01/06 (bản ghi thay đổi + chi theo ngày: chi cuối cùng 01/06); đối thủ chiếm quảng cáo trên tên Hanzii (Sensor Tower); campaign MaxConv mới 11/11 có CPA tải mới 0,485 — cao nhất TH</td>
+<td>Bật lại Brand TH (exact: hanzii, hanzii dict, hanzi); giảm ngân sách MaxConv về mức thử nghiệm</td>
+<td>CPA tải mới TH ≤ 0,35 USD</td>
+</tr>
+<tr>
+<td>ASA VN</td>
+<td>P2</td>
+<td>T11 CPA tải mới 0,39 USD (+16% so với T10), TTR 11,9%</td>
+<td>Nhu cầu ngách giảm (Sensor Tower −44% tải ngách); tỷ lệ cài lại 30% (người đã có app)</td>
+<td>Giữ ngân sách ~150 USD/ngày; thêm campaign Brand VN nhỏ; cắt từ khoá có tỷ lệ cài lại cao</td>
+<td>CPA tải mới ≤ 0,35 USD; TTR ≥ 13%</td>
+</tr>
+<tr>
+<td>ASO iOS VN</td>
+<td><span class="pr p1">P1</span></td>
+<td>Cài tự nhiên từ tìm kiếm −20% YoY (T11), tỷ lệ cài trên hiển thị 10,5% → 8,2%</td>
+<td>Nhu cầu chuyển sang từ khoá "học tiếng Trung / HSK" nơi Hanzii hạng 4–5; tỷ lệ người đã có app tăng</td>
+<td>Đổi subtitle + ô từ khoá ẩn, thử 3 ảnh đầu (đã đề xuất trong báo cáo ASO VN)</td>
+<td>Cài tự nhiên ≥ 1.300/ngày; tỷ lệ ≥ 10%</td>
+</tr>
+<tr>
+<td>ASO Android VN</td>
+<td><span class="pr p1">P1</span></td>
+<td>Cài từ Play search −55% YoY (T11), tỷ lệ cài 55% → 36%</td>
+<td>Gần như toàn bộ lượt tìm là thương hiệu; người tìm đã có app nhiều hơn (suy luận)</td>
+<td>Store Listing Experiments, cân lại mật độ từ khoá (đã đề xuất)</td>
+<td>Tỷ lệ cài từ tìm kiếm ≥ 45%</td>
+</tr>
+<tr>
+<td>Quy trình ASA</td>
+<td>P2</td>
+<td>161/172 thay đổi không đo được</td>
+<td>Nhiều thay đổi cùng campaign trong 14 ngày</td>
+<td>Mỗi campaign tối đa 1 thay đổi / 14 ngày; ghi nhật ký mục tiêu từng thay đổi</td>
+<td>≥ 50% thay đổi đo được</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2-b-ng-s-t-ng-apple-search-ads">2. Bảng số tổng — Apple Search Ads</h2>
+<p><strong>01/05 – 27/11, trung bình/ngày:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Thị trường</th>
+<th>Năm</th>
+<th style="text-align: right;">Chi/ngày</th>
+<th style="text-align: right;">Lượt cài/ngày</th>
+<th style="text-align: right;">Tải mới/ngày</th>
+<th style="text-align: right;">TTR</th>
+<th style="text-align: right;">CPT</th>
+<th style="text-align: right;">CPA</th>
+<th style="text-align: right;">CPA tải mới</th>
+<th style="text-align: right;">Tỷ lệ cài lại</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>VN</strong></td>
+<td class="n">2025</td>
+<td style="text-align: right;">150,0 $</td>
+<td class="n" style="text-align: right;">517</td>
+<td class="n" style="text-align: right;">395</td>
+<td class="n" style="text-align: right;">12,8%</td>
+<td style="text-align: right;">0,255 $</td>
+<td style="text-align: right;">0,290 $</td>
+<td style="text-align: right;">0,380 $</td>
+<td class="n" style="text-align: right;">23,4%</td>
+</tr>
+<tr>
+<td></td>
+<td class="n"><strong>2026</strong></td>
+<td style="text-align: right;"><strong>185,9 $</strong> (+24%)</td>
+<td style="text-align: right;"><strong>749</strong> (+45%)</td>
+<td style="text-align: right;"><strong>550</strong> (+39%)</td>
+<td class="n" style="text-align: right;">14,5%</td>
+<td style="text-align: right;">0,242 $</td>
+<td style="text-align: right;"><strong>0,248 $</strong> (−14%)</td>
+<td style="text-align: right;"><strong>0,338 $</strong> (−11%)</td>
+<td class="n" style="text-align: right;">26,2%</td>
+</tr>
+<tr>
+<td><strong>TH</strong></td>
+<td class="n">2025</td>
+<td style="text-align: right;">23,6 $</td>
+<td class="n" style="text-align: right;">82</td>
+<td class="n" style="text-align: right;">72</td>
+<td class="n" style="text-align: right;">12,1%</td>
+<td style="text-align: right;">0,214 $</td>
+<td style="text-align: right;">0,286 $</td>
+<td style="text-align: right;">0,328 $</td>
+<td class="n" style="text-align: right;">12,5%</td>
+</tr>
+<tr>
+<td></td>
+<td class="n"><strong>2026</strong></td>
+<td style="text-align: right;"><strong>45,3 $</strong> (+92%)</td>
+<td style="text-align: right;"><strong>163</strong> (+97%)</td>
+<td style="text-align: right;"><strong>125</strong> (+74%)</td>
+<td class="n" style="text-align: right;">12,3%</td>
+<td style="text-align: right;">0,231 $</td>
+<td style="text-align: right;">0,278 $ (−3%)</td>
+<td style="text-align: right;"><strong>0,362 $</strong> (+10%)</td>
+<td class="n" style="text-align: right;">23,5%</td>
+</tr>
+<tr>
+<td>JP</td>
+<td class="n">2026</td>
+<td style="text-align: right;">12,6 $</td>
+<td class="n" style="text-align: right;">21</td>
+<td class="n" style="text-align: right;">17</td>
+<td class="n" style="text-align: right;">7,9%</td>
+<td style="text-align: right;">0,429 $</td>
+<td style="text-align: right;">0,589 $</td>
+<td style="text-align: right;">0,755 $</td>
+<td class="n" style="text-align: right;">20,8%</td>
+</tr>
+<tr>
+<td>TW</td>
+<td class="n">2026</td>
+<td style="text-align: right;">5,2 $</td>
+<td class="n" style="text-align: right;">10</td>
+<td class="n" style="text-align: right;">7</td>
+<td class="n" style="text-align: right;">9,6%</td>
+<td style="text-align: right;">0,376 $</td>
+<td style="text-align: right;">0,515 $</td>
+<td style="text-align: right;">0,756 $</td>
+<td class="n" style="text-align: right;">28,2%</td>
+</tr>
+<tr>
+<td>ID (07–11/11)</td>
+<td class="n">2026</td>
+<td style="text-align: right;">13,3 $</td>
+<td class="n" style="text-align: right;">42</td>
+<td class="n" style="text-align: right;">38</td>
+<td class="n" style="text-align: right;">12,5%</td>
+<td style="text-align: right;">0,192 $</td>
+<td style="text-align: right;">0,316 $</td>
+<td style="text-align: right;">0,349 $</td>
+<td class="n" style="text-align: right;">8,2%</td>
+</tr>
+<tr>
+<td>KR (từ 22/09)</td>
+<td class="n">2026</td>
+<td style="text-align: right;">5,2 $</td>
+<td class="n" style="text-align: right;">8</td>
+<td class="n" style="text-align: right;">6</td>
+<td class="n" style="text-align: right;">5,6%</td>
+<td style="text-align: right;">0,386 $</td>
+<td style="text-align: right;">0,683 $</td>
+<td style="text-align: right;">0,809 $</td>
+<td class="n" style="text-align: right;">14,5%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tổng chi ASA 01/05–27/11/2026: VN 39.227 $, TH 9.552 $, JP 2.641 $, ID 1.798 $, US 1.480 $, TW 1.073 $, KR 350 $.</p>
+<p><strong>Theo tháng — VN và TH:</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tháng 2026</th>
+<th style="text-align: right;">VN chi/ngày</th>
+<th style="text-align: right;">VN tải mới/ngày</th>
+<th style="text-align: right;">VN CPA tải mới</th>
+<th style="text-align: right;">VN TTR</th>
+<th style="text-align: right;">TH chi/ngày</th>
+<th style="text-align: right;">TH tải mới/ngày</th>
+<th style="text-align: right;">TH CPA tải mới</th>
+<th style="text-align: right;">TH TTR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T5</td>
+<td style="text-align: right;">150 $</td>
+<td class="n" style="text-align: right;">444</td>
+<td style="text-align: right;">0,339 $</td>
+<td class="n" style="text-align: right;">15,8%</td>
+<td style="text-align: right;">47 $</td>
+<td class="n" style="text-align: right;">195</td>
+<td style="text-align: right;">0,243 $</td>
+<td class="n" style="text-align: right;">14,0%</td>
+</tr>
+<tr>
+<td>T6</td>
+<td style="text-align: right;">212 $</td>
+<td class="n" style="text-align: right;">636</td>
+<td style="text-align: right;">0,334 $</td>
+<td class="n" style="text-align: right;">16,6%</td>
+<td style="text-align: right;">55 $</td>
+<td class="n" style="text-align: right;">144</td>
+<td style="text-align: right;">0,385 $</td>
+<td class="n" style="text-align: right;">12,6%</td>
+</tr>
+<tr>
+<td>T7</td>
+<td style="text-align: right;">209 $</td>
+<td class="n" style="text-align: right;">661</td>
+<td style="text-align: right;">0,317 $</td>
+<td class="n" style="text-align: right;">15,1%</td>
+<td style="text-align: right;">43 $</td>
+<td class="n" style="text-align: right;">111</td>
+<td style="text-align: right;">0,390 $</td>
+<td class="n" style="text-align: right;">12,6%</td>
+</tr>
+<tr>
+<td>T8</td>
+<td style="text-align: right;">221 $</td>
+<td class="n" style="text-align: right;">654</td>
+<td style="text-align: right;">0,338 $</td>
+<td class="n" style="text-align: right;">14,6%</td>
+<td style="text-align: right;">40 $</td>
+<td class="n" style="text-align: right;">99</td>
+<td style="text-align: right;">0,398 $</td>
+<td class="n" style="text-align: right;">12,2%</td>
+</tr>
+<tr>
+<td>T9</td>
+<td style="text-align: right;">220 $</td>
+<td class="n" style="text-align: right;">658</td>
+<td style="text-align: right;">0,334 $</td>
+<td class="n" style="text-align: right;">13,4%</td>
+<td style="text-align: right;">41 $</td>
+<td class="n" style="text-align: right;">108</td>
+<td style="text-align: right;">0,383 $</td>
+<td class="n" style="text-align: right;">12,4%</td>
+</tr>
+<tr>
+<td>T10</td>
+<td style="text-align: right;">150 $</td>
+<td class="n" style="text-align: right;">433</td>
+<td style="text-align: right;">0,346 $</td>
+<td class="n" style="text-align: right;">14,0%</td>
+<td style="text-align: right;">47 $</td>
+<td class="n" style="text-align: right;">121</td>
+<td style="text-align: right;">0,388 $</td>
+<td class="n" style="text-align: right;">12,7%</td>
+</tr>
+<tr>
+<td>T11 (01–27)</td>
+<td style="text-align: right;">134 $</td>
+<td class="n" style="text-align: right;">340</td>
+<td style="text-align: right;"><strong>0,393 $</strong></td>
+<td class="n" style="text-align: right;"><strong>11,9%</strong></td>
+<td style="text-align: right;">43 $</td>
+<td class="n" style="text-align: right;">92</td>
+<td style="text-align: right;"><strong>0,462 $</strong></td>
+<td class="n" style="text-align: right;"><strong>9,7%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Đóng góp và giá trị (proxy, không phải LTV):</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">T6</th>
+<th style="text-align: right;">T7</th>
+<th style="text-align: right;">T8</th>
+<th style="text-align: right;">T9</th>
+<th style="text-align: right;">T10</th>
+<th style="text-align: right;">T11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN: tải mới ASA / <code>User Ads</code> iOS (Power BI)</td>
+<td class="n" style="text-align: right;">50%</td>
+<td class="n" style="text-align: right;">47%</td>
+<td class="n" style="text-align: right;">53%</td>
+<td class="n" style="text-align: right;">53%</td>
+<td class="n" style="text-align: right;">47%</td>
+<td class="n" style="text-align: right;">39%</td>
+</tr>
+<tr>
+<td>VN: CPA tải mới (VND) / doanh thu iOS trên mỗi NU</td>
+<td class="n" style="text-align: right;">0,38</td>
+<td class="n" style="text-align: right;">0,48</td>
+<td class="n" style="text-align: right;">0,46</td>
+<td class="n" style="text-align: right;">0,45</td>
+<td class="n" style="text-align: right;">0,40</td>
+<td class="n" style="text-align: right;">0,44</td>
+</tr>
+<tr>
+<td>TH: CPA tải mới (VND) / doanh thu iOS trên mỗi NU</td>
+<td class="n" style="text-align: right;">1,53</td>
+<td class="n" style="text-align: right;">2,13</td>
+<td class="n" style="text-align: right;">1,31</td>
+<td class="n" style="text-align: right;">0,92</td>
+<td class="n" style="text-align: right;">0,99</td>
+<td class="n" style="text-align: right;">0,85</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>"Doanh thu iOS trên mỗi NU" = doanh thu iOS cả tháng / NU cả tháng (gồm doanh thu từ người dùng cũ) → chỉ dùng để thấy xu hướng; TH tỷ lệ ≥ 1 ở T6–T8 nghĩa là mỗi lượt tải mới từ ASA tốn nhiều hơn doanh thu bình quân của một người dùng mới tháng đó.</li>
+</ul>
+<hr />
+<h2 id="3-chi-ti-t">3. Chi tiết</h2>
+<h3 id="3-1-asa-vi-t-nam">3.1. ASA Việt Nam</h3>
+<p><strong>Theo loại campaign (TB/ngày):</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Tháng 2026</th>
+<th>Discovery: chi / cài / CPA tải mới / TTR</th>
+<th>Competitor: chi / cài / CPA tải mới / TTR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>T5</td>
+<td>95 $ / 346 / 0,364 $ / 17,9%</td>
+<td>55 $ / 263 / 0,303 $ / 13,9%</td>
+</tr>
+<tr>
+<td>T6</td>
+<td>141 $ / 525 / 0,346 $ / 18,9%</td>
+<td>71 $ / 323 / 0,311 $ / 13,9%</td>
+</tr>
+<tr>
+<td>T7</td>
+<td>132 $ / 546 / 0,314 $ / 17,6%</td>
+<td>77 $ / 341 / 0,322 $ / 12,4%</td>
+</tr>
+<tr>
+<td>T8</td>
+<td>137 $ / 540 / 0,331 $ / 17,1%</td>
+<td>84 $ / 348 / 0,349 $ / 12,1%</td>
+</tr>
+<tr>
+<td>T9</td>
+<td>125 $ / 486 / 0,339 $ / 16,3%</td>
+<td>95 $ / 411 / 0,328 $ / 11,3%</td>
+</tr>
+<tr>
+<td>T10</td>
+<td>96 $ / 377 / 0,344 $ / 16,0%</td>
+<td>54 $ / 223 / 0,350 $ / 11,7%</td>
+</tr>
+<tr>
+<td>T11</td>
+<td>79 $ / 268 / <strong>0,412 $</strong> / 13,6%</td>
+<td>55 $ / 222 / 0,369 $ / 10,4%</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Mức chi 210–220 USD/ngày (T6–T9) không làm CPA tăng</strong> (0,317–0,338 $) → chưa thấy giảm hiệu quả biên ở mức này. Giảm chi T10–T11 không làm CPA rẻ hơn → mức CPA đang do thị trường quyết định.</li>
+<li><strong>Không có campaign thương hiệu VN</strong> (chỉ 6 USD thử trong tháng 5/2026). Từ khoá thương hiệu trong file keyword: &lt; 2 USD mỗi kỳ.</li>
+<li><strong>Từ khoá chi nhiều nhất (27/05–31/07 → 01–27/11):</strong> "app học tiếng trung" (CPA 0,33 → 0,36 $), tên đối thủ "super chinese" (0,23 → 0,24 $), "hello chinese" (0,28 → 0,32 $), "mochi chinese" (0,23 → 0,30 $), "pleco chinese dictionary" (0,19 → 0,20 $), "từ điển chữ hán" (0,29 → 0,31 $). Chi cho từ khoá 0 lượt cài hoặc CPA &gt; 2 lần trung bình: ~0% → không có lãng phí rõ rệt ở cấp từ khoá.</li>
+<li>Tỷ lệ cài lại tăng 23–25% (2025) → 30% (T11/2026): ngày càng nhiều người bấm quảng cáo đã từng có Hanzii.</li>
+</ul>
+<h3 id="3-2-asa-th-i-lan">3.2. ASA Thái Lan</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Mốc</th>
+<th>Bản ghi</th>
+<th>CPA tải mới TH (tháng)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>29/09/2025 – 01/06/2026</td>
+<td>Campaign <code>TH_HA_ios_Thaintt_Brand_29.09.25</code>: 444 $ → 8.424 lượt cài, 6.786 tải mới (0,065 $/tải mới)</td>
+<td>T3–T5/2026: 0,19–0,24 $</td>
+</tr>
+<tr>
+<td>01/06/2026</td>
+<td>Brand dừng (bản ghi thay đổi 01/06; từ 02/06 chi 0 $)</td>
+<td>T6–T10: 0,38–0,40 $</td>
+</tr>
+<tr>
+<td>11/11/2026</td>
+<td>Mở <code>TH_HA_Vanpt_MaxConv_11.11</code> (661 $ tới 27/11, CPA tải mới 0,485 $) và <code>TH_HA_Vanpt_Exact_11.11</code> (108 $, 0,479 $)</td>
+<td>T11: 0,46 $</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Evidence-supported inference:</strong> CPA tải mới TH tăng gần gấp đôi đúng lúc dừng Brand; campaign Brand từng mua lượt cài rẻ gấp ~6 lần các campaign khác. Không có nhóm đối chứng nên không tách được hoàn toàn khỏi yếu tố thị trường, nhưng chi phí để kiểm lại rất nhỏ (Brand TH chi ~5 $/ngày trong 05/2026).</li>
+<li>Báo cáo Share of Voice Sensor Tower (23/11) cho thấy SureChinese chiếm 71% quảng cáo trên "hanzii dict" và 42% trên "hanzii", Hanzii chỉ 1,5% và 2,9%.</li>
+<li>Từ khoá chi nhiều: "pleco", "hsk", "เขียนภาษาจีน", "superchinese", "แอปเรียนภาษาจีน" (CPA 0,24–0,42 $).</li>
+</ul>
+<h3 id="3-3-asa-th-tr-ng-kh-c">3.3. ASA thị trường khác</h3>
+<ul>
+<li><strong>JP:</strong> tăng chi T3–T6/2026 (lên 24 $/ngày) với CPA tải mới 0,74–0,84 $, rồi giảm về 8–10 $ từ T7 (CPA tải mới 0,65–0,78 $). TTR 7–9%, thấp hơn cùng kỳ 2025 (10–13%).</li>
+<li><strong>TW:</strong> CPA tải mới tăng 0,46 $ (T1) → 0,83 $ (T10–T11), TTR 12–14% → 7,8%.</li>
+<li><strong>KR:</strong> chạy từ 22/09; CPA tải mới 0,61 → 0,95 $, TTR 5,5%.</li>
+<li><strong>ID:</strong> CPA tải mới 0,28–0,42 $; dừng giữa T11.</li>
+</ul>
+<h3 id="3-4-thay-i-asa-tri-n-khai-b-n-ghi">3.4. Thay đổi ASA đã triển khai (bản ghi)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Nguồn bản ghi</th>
+<th>Kỳ</th>
+<th style="text-align: right;">Số thay đổi</th>
+<th style="text-align: right;">Đo được</th>
+<th>Không đo được</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>asa_change_history_173550_HA_2026-05-09_2026-10-29.csv</code> (ledger <code>insights/loops/change--asa--all</code>)</td>
+<td>09/05 – 23/10/2026</td>
+<td style="text-align: right;">172 (TH 78, VN 58, JP 22, ID 12)</td>
+<td style="text-align: right;">4 (OK)</td>
+<td>161 chồng lấn với thay đổi khác trong 14 ngày; 5 thiếu dữ liệu; 2 không có dữ liệu</td>
+</tr>
+</tbody>
+</table></div>
+<p>Chủ yếu là tăng/giảm giá thầu (VN 22, TH 41) và thêm từ khoá (VN 26, TH 26). Ở cấp từng campaign, vì chồng lấn nên không tách được tác dụng; mục 3.9 gộp thành <strong>đợt thay đổi</strong> và đo ở cấp thị trường (bản ghi mở rộng tới 25/11: 2.883 dòng, sau khi bỏ dòng hệ thống còn 191 lượt thay đổi theo campaign × ngày).</p>
+<h3 id="3-5-aso-ios-vi-t-nam-app-store-connect-l-t-t-nhi-n">3.5. ASO iOS Việt Nam (App Store Connect, lượt tự nhiên)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>TB/ngày</th>
+<th style="text-align: right;">T6</th>
+<th style="text-align: right;">T7</th>
+<th style="text-align: right;">T8</th>
+<th style="text-align: right;">T9*</th>
+<th style="text-align: right;">T10*</th>
+<th style="text-align: right;">T11 (01–28)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hiển thị tìm kiếm 2026</td>
+<td class="n" style="text-align: right;">17.969</td>
+<td class="n" style="text-align: right;">18.873</td>
+<td class="n" style="text-align: right;">17.532</td>
+<td class="n" style="text-align: right;">16.178</td>
+<td class="n" style="text-align: right;">13.032</td>
+<td class="n" style="text-align: right;">13.313</td>
+</tr>
+<tr>
+<td>— 2025</td>
+<td class="n" style="text-align: right;">15.730</td>
+<td class="n" style="text-align: right;">17.033</td>
+<td class="n" style="text-align: right;">16.425</td>
+<td class="n" style="text-align: right;">20.303</td>
+<td class="n" style="text-align: right;">15.104</td>
+<td class="n" style="text-align: right;">13.882</td>
+</tr>
+<tr>
+<td>Cài từ tìm kiếm 2026</td>
+<td class="n" style="text-align: right;">1.888</td>
+<td class="n" style="text-align: right;">1.884</td>
+<td class="n" style="text-align: right;">1.629</td>
+<td class="n" style="text-align: right;">1.238</td>
+<td class="n" style="text-align: right;">1.248</td>
+<td class="n" style="text-align: right;">1.088</td>
+</tr>
+<tr>
+<td>— 2025</td>
+<td class="n" style="text-align: right;">1.503</td>
+<td class="n" style="text-align: right;">1.707</td>
+<td class="n" style="text-align: right;">1.576</td>
+<td class="n" style="text-align: right;">2.527</td>
+<td class="n" style="text-align: right;">1.617</td>
+<td style="text-align: right;">1.367**</td>
+</tr>
+<tr>
+<td><strong>YoY cài từ tìm kiếm</strong></td>
+<td class="n" style="text-align: right;"><strong>+26%</strong></td>
+<td class="n" style="text-align: right;"><strong>+10%</strong></td>
+<td class="n" style="text-align: right;"><strong>+3%</strong></td>
+<td style="text-align: right;">—</td>
+<td class="n" style="text-align: right;"><strong>−23%</strong></td>
+<td class="n" style="text-align: right;"><strong>−20%</strong></td>
+</tr>
+<tr>
+<td>Cài / hiển thị 2026</td>
+<td class="n" style="text-align: right;">10,5%</td>
+<td class="n" style="text-align: right;">10,0%</td>
+<td class="n" style="text-align: right;">9,3%</td>
+<td class="n" style="text-align: right;">7,7%</td>
+<td class="n" style="text-align: right;">9,6%</td>
+<td class="n" style="text-align: right;">8,2%</td>
+</tr>
+<tr>
+<td>Hiển thị Browse 2026</td>
+<td class="n" style="text-align: right;">11.765</td>
+<td class="n" style="text-align: right;">14.014</td>
+<td class="n" style="text-align: right;">13.692</td>
+<td class="n" style="text-align: right;">9.075</td>
+<td class="n" style="text-align: right;">18.026</td>
+<td class="n" style="text-align: right;">13.550</td>
+</tr>
+<tr>
+<td>Cài từ liên kết (App/Web referrer)</td>
+<td class="n" style="text-align: right;">124</td>
+<td class="n" style="text-align: right;">139</td>
+<td class="n" style="text-align: right;">105</td>
+<td class="n" style="text-align: right;">85</td>
+<td class="n" style="text-align: right;">83</td>
+<td class="n" style="text-align: right;">74</td>
+</tr>
+</tbody>
+</table></div>
+<p>* T9 chỉ có 01–05/09, T10 chỉ có 16–31/10 (Apple chưa sinh xong bản lịch sử cho khoảng 06/09–15/10). ** 01–28/11/2025, đã loại ngày bất thường 29/11/2025.</p>
+<ul>
+<li><strong>In-App Events đã chạy (bản ghi App Store Connect):</strong> Halloween (VN, 23/10–05/11), Hanzii Hunter (VN, 06–30/11). Hiển thị Browse VN T10 cao nhất kỳ (18.026/ngày) trùng Halloween; App Store Connect không tách lượt cài theo event nên chưa đo được event tạo bao nhiêu lượt cài.</li>
+<li>Lượt cài từ liên kết web/app giảm 124 → 74/ngày (−40%).</li>
+</ul>
+<h3 id="3-6-aso-ios-th-i-lan">3.6. ASO iOS Thái Lan</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>TB/ngày</th>
+<th style="text-align: right;">T8</th>
+<th style="text-align: right;">T9 (01–05)</th>
+<th style="text-align: right;">T10 (16–31)</th>
+<th style="text-align: right;">T11 (01–28)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hiển thị tìm kiếm</td>
+<td class="n" style="text-align: right;">3.205</td>
+<td class="n" style="text-align: right;">3.220</td>
+<td class="n" style="text-align: right;">4.306</td>
+<td class="n" style="text-align: right;">4.285</td>
+</tr>
+<tr>
+<td>Cài từ tìm kiếm</td>
+<td class="n" style="text-align: right;">124</td>
+<td class="n" style="text-align: right;">173</td>
+<td class="n" style="text-align: right;">132</td>
+<td class="n" style="text-align: right;">102</td>
+</tr>
+<tr>
+<td>Cài / hiển thị</td>
+<td class="n" style="text-align: right;">3,9%</td>
+<td class="n" style="text-align: right;">5,4%</td>
+<td class="n" style="text-align: right;">3,1%</td>
+<td class="n" style="text-align: right;">2,4%</td>
+</tr>
+<tr>
+<td>Hiển thị Browse</td>
+<td class="n" style="text-align: right;">1.449</td>
+<td class="n" style="text-align: right;">754</td>
+<td class="n" style="text-align: right;">7.766</td>
+<td class="n" style="text-align: right;"><strong>17.301</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Không có số TH trước tháng 8/2026 trong dữ liệu API.</li>
+<li><strong>In-App Event Loy Krathong Lucky Spin (TH, 16–30/11)</strong> trùng thời điểm hiển thị Browse TH tăng lên 17.301/ngày (gấp ~12 lần T8); lượt cài từ Browse vẫn ~0,5/ngày → event tăng lượt thấy nhưng không thấy tăng lượt cài theo số App Store Connect ghi nhận.</li>
+<li>Tỷ lệ cài trên hiển thị tìm kiếm giảm 3,9% → 2,4% trong khi hiển thị tăng → khớp với việc quảng cáo của app khác chiếm ô đầu trên từ khoá của Hanzii.</li>
+</ul>
+<h3 id="3-7-aso-android-vi-t-nam-google-play">3.7. ASO Android Việt Nam (Google Play)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>TB/ngày</th>
+<th style="text-align: right;">T6</th>
+<th style="text-align: right;">T7</th>
+<th style="text-align: right;">T8</th>
+<th style="text-align: right;">T9</th>
+<th style="text-align: right;">T10</th>
+<th style="text-align: right;">T11 (01–23)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VN lượt cài từ trang (mọi nguồn) 2026</td>
+<td class="n" style="text-align: right;">2.088</td>
+<td class="n" style="text-align: right;">1.883</td>
+<td class="n" style="text-align: right;">1.535</td>
+<td class="n" style="text-align: right;">1.211</td>
+<td class="n" style="text-align: right;">1.117</td>
+<td class="n" style="text-align: right;">1.008</td>
+</tr>
+<tr>
+<td>— 2025</td>
+<td class="n" style="text-align: right;">1.727</td>
+<td class="n" style="text-align: right;">1.766</td>
+<td class="n" style="text-align: right;">1.645</td>
+<td class="n" style="text-align: right;">1.457</td>
+<td class="n" style="text-align: right;">1.232</td>
+<td class="n" style="text-align: right;">1.168</td>
+</tr>
+<tr>
+<td>Cài từ Play search (toàn cầu) 2026</td>
+<td class="n" style="text-align: right;">516</td>
+<td class="n" style="text-align: right;">390</td>
+<td class="n" style="text-align: right;">317</td>
+<td class="n" style="text-align: right;">306</td>
+<td class="n" style="text-align: right;">245</td>
+<td class="n" style="text-align: right;">175</td>
+</tr>
+<tr>
+<td>— 2025</td>
+<td class="n" style="text-align: right;">513</td>
+<td class="n" style="text-align: right;">493</td>
+<td class="n" style="text-align: right;">455</td>
+<td class="n" style="text-align: right;">491</td>
+<td class="n" style="text-align: right;">441</td>
+<td class="n" style="text-align: right;">393</td>
+</tr>
+<tr>
+<td><strong>YoY Play search</strong></td>
+<td class="n" style="text-align: right;">+1%</td>
+<td class="n" style="text-align: right;"><strong>−21%</strong></td>
+<td class="n" style="text-align: right;"><strong>−30%</strong></td>
+<td class="n" style="text-align: right;"><strong>−38%</strong></td>
+<td class="n" style="text-align: right;"><strong>−44%</strong></td>
+<td class="n" style="text-align: right;"><strong>−55%</strong></td>
+</tr>
+<tr>
+<td>Tỷ lệ cài từ Play search 2026</td>
+<td class="n" style="text-align: right;">55%</td>
+<td class="n" style="text-align: right;">48%</td>
+<td class="n" style="text-align: right;">46%</td>
+<td class="n" style="text-align: right;">43%</td>
+<td class="n" style="text-align: right;">38%</td>
+<td class="n" style="text-align: right;">36%</td>
+</tr>
+<tr>
+<td>Cài từ Play explore (toàn cầu) 2026 / 2025</td>
+<td style="text-align: right;">479 / 305</td>
+<td style="text-align: right;">396 / 346</td>
+<td style="text-align: right;">323 / 342</td>
+<td style="text-align: right;">233 / 313</td>
+<td style="text-align: right;">223 / 307</td>
+<td style="text-align: right;">148 / 293</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Lượt cài không qua quảng cáo trên Android VN (Power BI, NU − <code>User Ads</code>): 226/ngày (T6) → 79 (T10) → 13 (T11).</li>
+<li>Google Play chỉ báo từ khoá thương hiệu ("hanzii dict", "hanzii") → giảm chủ yếu nằm ở người tìm tên Hanzii: vẫn vào trang nhưng ít cài hơn.</li>
+</ul>
+<h3 id="3-8-nh-gi-rating">3.8. Đánh giá (rating)</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Rating trung bình đánh giá có chữ</th>
+<th style="text-align: right;">T5</th>
+<th style="text-align: right;">T6</th>
+<th style="text-align: right;">T7</th>
+<th style="text-align: right;">T8</th>
+<th style="text-align: right;">T9</th>
+<th style="text-align: right;">T10</th>
+<th style="text-align: right;">T11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iOS VN</td>
+<td class="n" style="text-align: right;">3,18</td>
+<td class="n" style="text-align: right;">4,44</td>
+<td class="n" style="text-align: right;">4,43</td>
+<td class="n" style="text-align: right;">3,63</td>
+<td class="n" style="text-align: right;">3,92</td>
+<td class="n" style="text-align: right;">4,26</td>
+<td class="n" style="text-align: right;">4,20</td>
+</tr>
+<tr>
+<td>iOS TH</td>
+<td class="n" style="text-align: right;">4,86</td>
+<td class="n" style="text-align: right;">5,00</td>
+<td class="n" style="text-align: right;">4,92</td>
+<td class="n" style="text-align: right;">4,90</td>
+<td class="n" style="text-align: right;">5,00</td>
+<td class="n" style="text-align: right;">4,71</td>
+<td class="n" style="text-align: right;">4,20</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rating tổng không đổi đáng kể (iOS VN 4,73★, Android 4,8★). Tháng thấp (T5, T8) không trùng với tháng lượt cài tự nhiên giảm.</p>
+<h3 id="3-9-hi-u-qu-t-ng-t-thay-i-asa-09-05-25-11-2026">3.9. Hiệu quả từng đợt thay đổi ASA (09/05 – 25/11/2026)</h3>
+<p><strong>Cách đo:</strong> gộp các thay đổi cùng mục đích trong vài ngày thành một đợt; so 14 ngày trước với 14 ngày sau, ở <strong>cấp toàn thị trường</strong> (để thấy cả lượt bị chuyển giữa các campaign). Cột "cùng kỳ 2025" là thay đổi của chính khung ngày đó năm trước, dùng làm mốc mùa vụ. "Chi phí lượt cài thêm" = chênh chi / chênh lượt cài: cho biết lượt tăng thêm (hoặc mất đi) đắt hay rẻ so với CPA trung bình. Nguồn bản ghi: <code>asa_change_history_173550_HA_*.csv</code> (Apple Ads, 09/05 – 25/11).</p>
+<p><strong>Việt Nam (CPA trung bình kỳ ~0,25 $):</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Thay đổi (bản ghi)</th>
+<th>Chi/ngày</th>
+<th>Lượt cài/ngày</th>
+<th>CPA</th>
+<th>Cùng kỳ 2025: cài / CPA</th>
+<th style="text-align: right;">Chi phí lượt cài thêm</th>
+<th>Đánh giá</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09/05</td>
+<td>Thêm 43 từ khoá + tăng bid (Competitor, Discovery Broad)</td>
+<td>140 → 159 $</td>
+<td>551 → 658 (+20%)</td>
+<td>0,255 → 0,242 $ (−5%)</td>
+<td>+50% / +12%</td>
+<td style="text-align: right;">0,18 $</td>
+<td><strong>Tốt</strong> — thêm lượt mà CPA giảm; một phần nhờ mùa lên</td>
+</tr>
+<tr>
+<td>17–21/05</td>
+<td>Nâng CPA goal Discovery Broad 0,45 → 0,50 $; chỉnh Competitor</td>
+<td>148 → 157 $</td>
+<td>626 → 621 (−1%)</td>
+<td>0,237 → 0,253 $ (+7%)</td>
+<td>+8% / +12%</td>
+<td style="text-align: right;">—</td>
+<td>Trung tính — Broad +55% lượt so với đối chứng, Competitor −30%: <strong>Broad lấy lượt của Competitor</strong>, toàn VN không tăng</td>
+</tr>
+<tr>
+<td>19/06</td>
+<td>Discovery Broad: đổi chiến lược bid + budget</td>
+<td>236 → 200 $</td>
+<td>924 → 844 (−9%)</td>
+<td>0,256 → 0,237 $ (−7%)</td>
+<td>+12% / +4%</td>
+<td style="text-align: right;">0,45 $</td>
+<td><strong>Tốt</strong> — bỏ đúng phần lượt đắt (0,45 $/lượt, gần gấp đôi trung bình)</td>
+</tr>
+<tr>
+<td>16/07</td>
+<td>Đổi chiến lược bid 2 campaign chính</td>
+<td>231 → 195 $</td>
+<td>957 → 839 (−12%)</td>
+<td>0,241 → 0,232 $ (−4%)</td>
+<td>+6% / −3%</td>
+<td style="text-align: right;">0,30 $</td>
+<td>Trung tính</td>
+</tr>
+<tr>
+<td>29–31/07</td>
+<td>Tắt 2 campaign chính 2 ngày</td>
+<td>224 → 184 $</td>
+<td>966 → 781 (−19%)</td>
+<td>0,232 → 0,236 $ (+2%)</td>
+<td>−1% / +4%</td>
+<td style="text-align: right;">0,22 $</td>
+<td><strong>Xấu</strong> — mất lượt rẻ (0,22 $), cài tự nhiên không tăng bù (1.841 → 1.684/ngày)</td>
+</tr>
+<tr>
+<td>25–26/08</td>
+<td>Dọn từ khoá (bớt 23, thêm 11) + tăng bid</td>
+<td>232 → 215 $</td>
+<td>934 → 811 (−13%)</td>
+<td>0,248 → 0,265 $ (+7%)</td>
+<td>−2% / +3%</td>
+<td style="text-align: right;">0,14 $</td>
+<td><strong>Xấu</strong> — TTR 14,9% → 12,9%; mất lượt rẻ nhất</td>
+</tr>
+<tr>
+<td>19–21/09</td>
+<td>Giảm budget Discovery Broad 148 → ~98 $/ngày + đổi ad/CPP</td>
+<td>255 → 193 $</td>
+<td>1.056 → 763 (−28%)</td>
+<td>0,241 → 0,252 $ (+5%)</td>
+<td>−10% / +3%</td>
+<td style="text-align: right;">0,21 $</td>
+<td><strong>Xấu</strong> — cắt chi nhưng CPA không giảm: phần cắt là lượt rẻ</td>
+</tr>
+<tr>
+<td>02–09/10</td>
+<td>Tạo Discovery Exact; giảm budget Broad &amp; Competitor</td>
+<td>196 → 160 $</td>
+<td>798 → 645 (−19%)</td>
+<td>0,245 → 0,248 $ (+1%)</td>
+<td>−19% / −9%</td>
+<td style="text-align: right;">0,24 $</td>
+<td>Trung tính — giảm theo mùa; năm trước CPA giảm 9% lúc này, năm nay không</td>
+</tr>
+<tr>
+<td>16–19/10</td>
+<td>Chuyển sang <code>Discovery Broad_16/10</code>, <code>Competitor_16/10</code>, <code>Discovery Exact_19/10</code>; tắt Broad cũ</td>
+<td>167 → 135 $</td>
+<td>673 → 544 (−19%)</td>
+<td>0,249 → 0,247 $ (−1%)</td>
+<td>−11% / −7%</td>
+<td style="text-align: right;">0,26 $</td>
+<td>Trung tính</td>
+</tr>
+<tr>
+<td>25–26/10</td>
+<td>Tăng budget + bid các campaign mới</td>
+<td>129 → 138 $</td>
+<td>559 → 510 (−9%)</td>
+<td>0,230 → <strong>0,270 $ (+18%)</strong></td>
+<td>+1% / −2%</td>
+<td style="text-align: right;">—</td>
+<td><strong>Xấu</strong> — chi thêm 7% nhưng lượt cài giảm; CPA tải mới 0,318 → 0,384 $</td>
+</tr>
+<tr>
+<td>10–20/11</td>
+<td>Thêm negative + tăng bid nhỏ</td>
+<td>135 → 141 $</td>
+<td>501 → 517 (+3%)</td>
+<td>0,270 → 0,273 $ (+1%)</td>
+<td>−20% / +1%</td>
+<td style="text-align: right;">0,37 $</td>
+<td>Trung tính — giữ được lượt trong khi cùng kỳ 2025 giảm 20%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Thái Lan (CPA trung bình kỳ ~0,28 $):</strong></p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Thay đổi (bản ghi)</th>
+<th>Chi/ngày</th>
+<th>Lượt cài/ngày</th>
+<th>CPA</th>
+<th style="text-align: right;">Chi phí lượt cài thêm</th>
+<th>Đánh giá</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>13–22/05</td>
+<td>Thêm ~80 từ khoá + tăng bid Competitor, Discovery</td>
+<td>31 → 55 $</td>
+<td>191 → 278 (+46%)</td>
+<td>0,161 → 0,198 $ (+23%)</td>
+<td style="text-align: right;">0,28 $</td>
+<td><strong>Tốt</strong> — lượt thêm có giá bằng CPA campaign thường</td>
+</tr>
+<tr>
+<td>29/05</td>
+<td>Giảm bid 21 từ khoá + hạ CPA goal</td>
+<td>58 → 64 $</td>
+<td>288 → 229 (−21%)</td>
+<td>0,203 → 0,278 $</td>
+<td style="text-align: right;">—</td>
+<td>Không tách được — trùng ngày tắt Brand (01/06)</td>
+</tr>
+<tr>
+<td><strong>01/06</strong></td>
+<td><strong>Tắt campaign Brand</strong> (chi cuối 01/06; Brand đang mang ~150 lượt cài/ngày với CPA 0,04 $)</td>
+<td>65 → 62 $</td>
+<td>320 → 199 <strong>(−38%)</strong></td>
+<td>0,203 → <strong>0,312 $ (+54%)</strong></td>
+<td style="text-align: right;">—</td>
+<td><strong>Xấu — rõ nhất trong kỳ.</strong> CPA tải mới 0,256 → 0,401 $</td>
+</tr>
+<tr>
+<td>18–24/06</td>
+<td>Thêm 30 từ khoá + tăng bid</td>
+<td>60 → 49 $</td>
+<td>196 → 161 (−18%)</td>
+<td>0,305 → 0,305 $</td>
+<td style="text-align: right;">0,30 $</td>
+<td>Trung tính — thêm từ khoá không thêm lượt</td>
+</tr>
+<tr>
+<td>16/07</td>
+<td>Đổi chiến lược bid</td>
+<td>49 → 39 $</td>
+<td>157 → 132 (−16%)</td>
+<td>0,313 → 0,295 $ (−6%)</td>
+<td style="text-align: right;">0,41 $</td>
+<td>Trung tính — bớt được phần đắt</td>
+</tr>
+<tr>
+<td>29–31/07</td>
+<td>Tắt 2 campaign 2 ngày</td>
+<td>45 → 33 $</td>
+<td>153 → 113 (−27%)</td>
+<td>0,293 → 0,292 $</td>
+<td style="text-align: right;">0,30 $</td>
+<td><strong>Xấu</strong> — mất lượt, CPA không đổi</td>
+</tr>
+<tr>
+<td>07–16/10</td>
+<td>Bớt từ khoá Discovery rồi chuyển sang campaign <code>_16/10</code></td>
+<td>48 → 44 $</td>
+<td>159 → 161 (+1%)</td>
+<td>0,303 → 0,276 $ (−9%)</td>
+<td style="text-align: right;">—</td>
+<td><strong>Tốt</strong> — giữ lượt, rẻ hơn 9% (cùng kỳ 2025 CPA tăng 26%)</td>
+</tr>
+<tr>
+<td>11/11</td>
+<td>Thay bằng <code>MaxConv_11.11</code> + <code>Exact_11.11</code></td>
+<td>38 → 51 $</td>
+<td>121 → 142 (+17%)</td>
+<td>0,312 → 0,361 $ (+16%)</td>
+<td style="text-align: right;"><strong>0,66 $</strong></td>
+<td><strong>Xấu</strong> — mỗi lượt cài thêm tốn 0,66 $ (gấp 2,1 lần CPA); TTR 11,4% → 9,2%</td>
+</tr>
+<tr>
+<td>17–20/11</td>
+<td>Thêm ~180 negative + tăng budget MaxConv, tăng bid Exact</td>
+<td>41 → 45 $</td>
+<td>130 → 118 (−9%)</td>
+<td>0,317 → 0,380 $ (+20%)</td>
+<td style="text-align: right;">—</td>
+<td><strong>Xấu (sơ bộ, mới 10 ngày sau)</strong> — chi thêm, lượt giảm</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Brand TH có lấn lượt tự nhiên không?</strong> App Store Connect không có số TH trước 08/2026, nên đối chiếu Power BI (<code>New User Tổng</code> − <code>User Ads</code>, iOS TH): trung vị 20–31/05 ~60/ngày → 02–25/06 ~137/ngày (đã bỏ 5 ngày tăng đột biến 05, 09, 12, 16, 18/06 với 1.300–4.300 user/ngày, không liên quan tìm kiếm). Lượt tự nhiên tăng ~77/ngày ≈ <strong>một nửa</strong> ~150 lượt Brand mất đi → Brand có lấn một phần, nhưng phần còn lại (~70 lượt/ngày) là lượt thật bị mất, mua lại với giá ~5 $/ngày (<strong>~0,07 $/lượt thật</strong>, rẻ hơn 4 lần campaign thường). Mức tin: trung bình (Power BI có nhiễu theo ngày).</p>
+<p><strong>Rút ra (kiểm được trên 20 đợt):</strong></p>
+<ul>
+<li><strong>Tốt khi:</strong> mở rộng từ khoá/bid lúc nhu cầu đang lên (VN 09/05, TH 13/05); cắt phần chi có giá lượt biên cao gấp ~2 lần trung bình (VN 19/06).</li>
+<li><strong>Xấu khi:</strong> tăng chi lúc nhu cầu đang xuống (VN 25/10, TH 11/11, 17/11); cắt chi/tắt campaign khi giá lượt biên <strong>thấp hơn</strong> trung bình (VN 29/07, 25/08, 19/09; TH 29/07) — tức là cắt nhầm phần rẻ; tắt Brand.</li>
+<li><strong>Discovery Broad và Competitor VN tranh cùng truy vấn:</strong> nâng một bên thì bên kia mất lượt (17–21/05). Cần negative chéo giữa hai campaign trước khi chỉnh bid.</li>
+<li>Bảng đầy đủ theo campaign × ngày (191 dòng): <code>hanzii-asa-aso-2026-05-11/09_asa_change_effects.csv</code>; theo đợt: <code>11_asa_change_episodes.csv</code>.</li>
+</ul>
+<h3 id="3-10-hi-u-qu-t-ng-thay-i-aso-ios-03-2026-11-2026">3.10. Hiệu quả từng thay đổi ASO iOS (03/2026 – 11/2026)</h3>
+<p><strong>Nguồn bản ghi:</strong> metadata từng phiên bản app trên App Store Connect (<code>Metadata/HA_ios_version_metadata_2026-03_2026-11.json</code>) + In-App Events (<code>HA_ios_events_cpp_2026-11-30.json</code>). Đo: lượt hiển thị và lượt cài tự nhiên từ tìm kiếm, 14 ngày trước/sau; "đã khử mùa" = chia cho thay đổi cùng khung ngày năm 2025 (chỉ có từ 06/2025).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Ngày</th>
+<th>Thị trường</th>
+<th>Thay đổi (bản ghi)</th>
+<th>Hiển thị/ngày</th>
+<th>Cài/ngày</th>
+<th>Tỷ lệ cài</th>
+<th style="text-align: right;">Đã khử mùa (cài)</th>
+<th>Đánh giá</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19/03</td>
+<td>VN</td>
+<td>4.8.8: thay cả ô từ khoá (bỏ "learn, chinese, dictionary, viết, dịch, online, từ vựng"; thêm "hoa, tra, phiên, vựng, luyện thi, nghe nói, phát âm, hội thoại") + mô tả 2.450 → 1.766 ký tự</td>
+<td>15.176 → 16.205 (+7%)</td>
+<td>1.628 → 1.679 (+3%)</td>
+<td>10,7% → 10,4%</td>
+<td style="text-align: right;">—</td>
+<td>Trung tính — không có số 2025 để khử mùa; các tuần sau Tết đang hồi phục</td>
+</tr>
+<tr>
+<td>02/04</td>
+<td>VN</td>
+<td>4.9.3: thay 6/8 ảnh chụp màn hình</td>
+<td>16.084 → 16.212 (+1%)</td>
+<td>1.684 → 1.605 (−5%)</td>
+<td>10,5% → 9,9%</td>
+<td style="text-align: right;">—</td>
+<td>Trung tính / hơi xấu — tỷ lệ cài −5,5%, không có đối chứng</td>
+</tr>
+<tr>
+<td>27/07 – 02/08</td>
+<td>VN</td>
+<td>Thêm rồi gỡ promotional text</td>
+<td>19.377 → 16.204</td>
+<td>1.856 → 1.676</td>
+<td>9,6% → 10,3%</td>
+<td class="n" style="text-align: right;">−5%</td>
+<td>Không đánh giá — promotional text không ảnh hưởng tìm kiếm; khung này trùng ASA tắt 29–31/07</td>
+</tr>
+<tr>
+<td>17/08</td>
+<td>VN</td>
+<td>5.2.3: thay ô từ khoá (thêm lại "dịch, chinese, học, luyện, nghe, nói, viết, tiếng trung, dictionary"; bỏ "hoa, tra, phiên, giao tiếp, phát âm, hội thoại, luyện thi") + mô tả 1.766 → 2.820 ký tự (HANZII AI, HSK 3.0)</td>
+<td>17.251 → 17.743 (+3%)</td>
+<td>1.701 → 1.563 (−8%)</td>
+<td>9,9% → 8,8%</td>
+<td class="n" style="text-align: right;">−3%</td>
+<td>Trung tính — hiển thị +4,5% sau khử mùa; 5 ngày đầu lượt cài ~1.900/ngày rồi giảm từ 22/08</td>
+</tr>
+<tr>
+<td>27/08</td>
+<td>VN</td>
+<td>5.2.6: đảo thứ tự ảnh từ ảnh #2</td>
+<td>18.054 → 16.180 (−10%)</td>
+<td>1.705 → 1.221 (−28%)</td>
+<td>9,4% → 7,5%</td>
+<td style="text-align: right;">—</td>
+<td><strong>Xấu (mức tin thấp)</strong> — tỷ lệ cài −20%; trùng nghỉ lễ 30/08–02/09; sau lễ (03–05/09) vẫn 8,2–8,5% so với ~9,5% trước đó. Không khử mùa được (cùng kỳ 2025 có đợt tăng đột biến đầu năm học)</td>
+</tr>
+<tr>
+<td>18/09</td>
+<td>VN</td>
+<td>5.3.0: đảo thứ tự ảnh từ ảnh #3</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td style="text-align: right;">—</td>
+<td>Không đo được (App Store Connect trống 06/09–15/10). Cuối tháng 10 tỷ lệ cài về lại 9,8–10,3%</td>
+</tr>
+<tr>
+<td>23/10</td>
+<td>VN</td>
+<td>In-App Event Halloween</td>
+<td>12.557 → 13.513 (+8%)</td>
+<td>1.322 → 1.309 (−1%)</td>
+<td>10,5% → 9,7%</td>
+<td class="n" style="text-align: right;">+11%</td>
+<td>Tốt nhẹ (mức tin thấp — 14 ngày trước chỉ có 7 ngày số liệu)</td>
+</tr>
+<tr>
+<td>06/11</td>
+<td>VN</td>
+<td>In-App Event Hanzii Hunter</td>
+<td>13.563 → 13.293 (−2%)</td>
+<td>1.330 → 1.051 (−21%)</td>
+<td>9,8% → 7,9%</td>
+<td class="n" style="text-align: right;">−14%</td>
+<td>Không thấy tác dụng — tỷ lệ cài giảm suốt thời gian event (9,8% → 7,7%), trong khi cùng kỳ 2025 giữ ~10%. Event không đổi trang app nên không phải nguyên nhân, nhưng cũng không bù được</td>
+</tr>
+<tr>
+<td>17/08</td>
+<td>TH</td>
+<td>5.2.3: thay ô từ khoá + mô tả 1.537 → 2.294 ký tự</td>
+<td>3.164 → 3.218 (+2%)</td>
+<td>118 → 133 (+13%)</td>
+<td>3,7% → 4,1%</td>
+<td style="text-align: right;">—</td>
+<td>Tốt (sơ bộ — chỉ có 5 ngày số liệu trước)</td>
+</tr>
+<tr>
+<td>27/08</td>
+<td>TH</td>
+<td>5.2.6: đảo thứ tự ảnh</td>
+<td>3.210 → 3.259 (+2%)</td>
+<td>136 → 151 (+11%)</td>
+<td>4,2% → 4,6%</td>
+<td style="text-align: right;">—</td>
+<td>Tốt (sơ bộ) — ngược chiều VN</td>
+</tr>
+<tr>
+<td>16/11</td>
+<td>TH</td>
+<td>In-App Event Loy Krathong</td>
+<td>3.841 → 4.859 (+27%)</td>
+<td>89 → 116 (+30%)</td>
+<td>2,3% → 2,4%</td>
+<td style="text-align: right;">—</td>
+<td>Tốt (nhiễu) — trùng ASA TH đổi campaign 11/11 và 14 ngày trước là đáy</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Rút ra:</strong></p>
+<ul>
+<li><strong>VN: chưa có thay đổi metadata nào đẩy được lượt cài tự nhiên lên rõ.</strong> Hai lần thay ô từ khoá (19/03, 17/08) chỉ làm hiển thị nhích 3–7%, lượt cài không đổi. Lần 17/08 thực chất <strong>đảo ngược</strong> lần 19/03 (thêm lại "dịch, chinese, dictionary, viết") → 5 tháng giữa hai lần thiếu các từ đó.</li>
+<li><strong>Thay đổi đáng ngờ nhất là đảo ảnh 27/08</strong> (tỷ lệ cài 9,4% → 7,5%). Bằng chứng còn yếu vì trùng lễ; muốn chắc phải thử bằng Product Page Optimization (A/B) thay vì đổi thẳng trên trang chính.</li>
+<li>Ở TH, cùng bộ thay đổi 17/08 và 27/08 cho kết quả tốt (sơ bộ) → ảnh/từ khoá không chép từ thị trường này sang thị trường kia rồi kỳ vọng cùng kết quả.</li>
+<li>Tên app và subtitle không có lịch sử theo phiên bản qua API → chưa đánh giá được; Google Play không có lịch sử listing.</li>
+<li>Bảng số: <code>hanzii-asa-aso-2026-05-11/10_aso_change_effects.csv</code>.</li>
+</ul>
+<hr />
+<h2 id="4-next-steps">4. Next steps</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Thị trường</th>
+<th>Hành động</th>
+<th>Mục tiêu</th>
+<th>Thời hạn</th>
+<th>Bộ phận</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="n">1</td>
+<td>TH</td>
+<td>Bật lại campaign Brand TH (exact: hanzii, hanzii dict, hanzi), giá thầu đủ vượt SureChinese</td>
+<td>Share of Voice Hanzii trên tên mình ≥ 70%; CPA tải mới TH ≤ 0,35 $</td>
+<td>1 tuần</td>
+<td>UA</td>
+</tr>
+<tr>
+<td class="n">2</td>
+<td>TH</td>
+<td>Giảm <code>MaxConv_11.11</code> về ≤ 10 $/ngày cho tới khi CPA tải mới ≤ 0,40 $</td>
+<td>CPA tải mới campaign ≤ 0,40 $</td>
+<td>1 tuần</td>
+<td>UA</td>
+</tr>
+<tr>
+<td class="n">3</td>
+<td>VN</td>
+<td>Mở campaign Brand VN nhỏ (~5 $/ngày) để đo Impression Share thương hiệu</td>
+<td>Có số Impression Share</td>
+<td>2 tuần</td>
+<td>UA</td>
+</tr>
+<tr>
+<td class="n">4</td>
+<td>VN</td>
+<td>Giữ ASA VN 130–150 $/ngày tới hết mùa thấp điểm (T12–T2); tăng lại từ T3 khi CPA tải mới ≤ 0,34 $</td>
+<td>CPA tải mới ≤ 0,35 $</td>
+<td>T12–T2</td>
+<td>UA</td>
+</tr>
+<tr>
+<td class="n">5</td>
+<td>VN, TH</td>
+<td>Lọc từ khoá có tỷ lệ cài lại &gt; 35% hoặc đẩy sang campaign riêng</td>
+<td>Tỷ lệ cài lại ≤ 25%</td>
+<td>2 tuần</td>
+<td>UA</td>
+</tr>
+<tr>
+<td class="n">6</td>
+<td>iOS VN</td>
+<td>Áp đề xuất ASO đã có: subtitle "Học tiếng Trung, Luyện thi HSK", ô từ khoá mới, thử 3 ảnh đầu</td>
+<td>Cài tự nhiên ≥ 1.300/ngày</td>
+<td>2–4 tuần</td>
+<td>ASO</td>
+</tr>
+<tr>
+<td class="n">7</td>
+<td>Android VN</td>
+<td>Store Listing Experiments mô tả ngắn + 3 ảnh đầu; cân mật độ từ khoá</td>
+<td>Tỷ lệ cài từ Play search ≥ 45%</td>
+<td>2–4 tuần</td>
+<td>ASO</td>
+</tr>
+<tr>
+<td class="n">8</td>
+<td>Mọi</td>
+<td>Quy tắc 1 thay đổi / campaign / 14 ngày; ghi mục tiêu từng thay đổi</td>
+<td>≥ 50% thay đổi đo được</td>
+<td>Ngay</td>
+<td>UA</td>
+</tr>
+<tr>
+<td class="n">9</td>
+<td>Mọi</td>
+<td>Đo In-App Event bằng Custom Product Page hoặc link riêng để biết event tạo bao nhiêu lượt cài</td>
+<td>Có số cài theo event</td>
+<td>Event kế tiếp</td>
+<td>ASO</td>
+</tr>
+<tr>
+<td class="n">10</td>
+<td>VN</td>
+<td>Thêm negative chéo giữa Discovery Broad và Competitor trước khi chỉnh bid</td>
+<td>Không còn từ khoá chạy ở cả hai campaign</td>
+<td>1 tuần</td>
+<td>UA</td>
+</tr>
+<tr>
+<td class="n">11</td>
+<td>Mọi</td>
+<td>Trước khi cắt/tăng chi: tính giá lượt cài biên 14 ngày gần nhất; chỉ cắt khi giá biên &gt; 1,5 × CPA, chỉ tăng khi hiển thị tìm kiếm đang lên</td>
+<td>Không còn đợt cắt nhầm lượt rẻ</td>
+<td>Ngay</td>
+<td>UA</td>
+</tr>
+<tr>
+<td class="n">12</td>
+<td>iOS VN</td>
+<td>Thử lại thứ tự ảnh trước 27/08 bằng Product Page Optimization (A/B 50/50, ≥ 14 ngày) thay vì đổi thẳng</td>
+<td>Tỷ lệ cài từ tìm kiếm ≥ 9,5%</td>
+<td>2–4 tuần</td>
+<td>ASO</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5-note">5. Note</h2>
+<p><strong>Đã kiểm:</strong> tương quan ASA × lượt tự nhiên VN theo tuần (26 tuần, r = +0,81; theo % thay đổi tuần r = +0,59; tuần chi cao: 1.737 cài tự nhiên/ngày, tuần chi thấp: 1.275) → <strong>không có dấu hiệu ASA lấn lượt tự nhiên</strong>; cũng <strong>không chứng minh được hiệu ứng lan toả</strong> vì hai chuỗi cùng chịu mùa vụ. TH: r = +0,49 (11 tuần, ít điểm).</p>
+<p><strong>Giới hạn:</strong>
+- App Store Connect thiếu 06/09 – 15/10/2026 (Apple chưa sinh xong bản lịch sử; đã thử lại 30/11). TH, KR chỉ có từ 08/2026.
+- File từ khoá ASA chỉ có 27/05–31/07, 16/08–15/09, 01–27/11.
+- Báo cáo nguồn Google Play là toàn cầu (VN ~67% lượt cài từ store listing).
+- Proxy "CPA / doanh thu trên mỗi NU" không phải LTV; chưa có doanh thu theo nguồn cài.
+- Nhật ký metadata ASO lấy theo <strong>phiên bản app</strong> trên App Store Connect (ngày tạo phiên bản, không phải giờ lên store); tên app và subtitle không trả về theo phiên bản; Google Play không có lịch sử listing qua API.</p>
+<p><strong>Đính chính các báo cáo trước (23/11):</strong> ở các báo cáo trước, tôi đã trừ lượt ASA khỏi số App Store Connect, trong khi số API đã loại sẵn ASA. Số đúng cho VN 01–20/11: hiển thị tìm kiếm tự nhiên <strong>13.384/ngày (−4% YoY)</strong>, lượt cài tự nhiên <strong>1.121/ngày (−20% YoY)</strong>, tỷ lệ cài trên hiển thị <strong>10,0% → 8,4%</strong>. Kết luận chính (lượt tìm giữ, lượt cài giảm) không đổi; con số "hiển thị tự nhiên −13%" và "cài tự nhiên −28%" là sai. Ngoài ra, VN có In-App Event đang chạy (Hanzii Hunter, 06–30/11), không phải "0 event" như báo cáo ASO trước ghi. Các báo cáo đó đã được sửa.</p>
+<p><strong>Nguồn dữ liệu:</strong> <code>docs/analysis/hanzii-asa-aso-2026-05-11/</code> (CSV từng bảng + <code>_script_asa_aso.py</code>); ASA <code>Raw Data/UA/Paid Ads/Cleaned/asa_campaign_daily_usd_HA_*</code>, keyword <code>asa_api_keywords_HA_*</code>; ASC <code>Raw Data/UA/ASO/App Store Connect/</code> (API organic); In-App Events <code>.../Metadata/HA_ios_events_cpp_2026-11-30.json</code>; Google Play <code>Raw Data/UA/ASO/Play Console/GCS/</code>; Power BI BusMetrics; Sensor Tower TH (Share of Voice).</p></main>
+</div>
+<footer><div class="wrap">Nguồn: Apple Search Ads API, App Store Connect Analytics (API, lượt tự nhiên), Google Play Console (GCS), Power BI BusMetrics, Sensor Tower. Bảng CSV và script trong <code>docs/analysis/hanzii-asa-aso-2026-05-11/</code>.</div></footer>

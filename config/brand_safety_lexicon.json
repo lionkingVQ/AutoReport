@@ -1,0 +1,84 @@
+{
+  "_doc": "Bộ từ BRAND SAFETY dùng chung (máy đọc) cho bộ kiểm chữ quảng cáo tất định của UAC Autopilot (scripts/uac_autopilot/copy_gate.py, SPEC v2 §E, rep_35 §6 bước 4). Không theo sản phẩm: phần bổ sung riêng sản phẩm khai ở control `copy_policy.banned_terms` và `product_core.forbidden_terms`. Nhóm chủ đề theo luật toàn cục CLAUDE.md §Brand safety (tôn giáo, LGBTQ+, hôn nhân) + nội dung người lớn + lời hứa tuyệt đối mà chính sách biên tập Google từ chối. Khớp sau NFKC + casefold; chữ latin khớp theo ranh giới từ, chữ CJK/Thái khớp chuỗi con. Thiếu file hoặc file hỏng → copy_gate từ chối mọi dòng (máy không ghi chữ) — không lùi về danh sách khác. Sửa file này = đổi luật chặn chữ → đổi control_sha của mọi sản phẩm có camp bật đòn chữ (uac_autopilot.config.control_sha) → sản phẩm đó về SHADOW tới khi KICHHOAT lại.",
+  "schema_version": 1,
+  "categories": {
+    "religion": {
+      "why": "tôn giáo (brand safety toàn cục)",
+      "terms": {
+        "en": ["religion", "religious", "god", "jesus", "christ", "buddha", "allah", "church", "mosque", "temple", "bible", "quran", "koran", "pray", "prayer", "islam", "muslim", "christian", "buddhist", "hindu"],
+        "vi": ["tôn giáo", "thiên chúa", "chúa giêsu", "phật giáo", "đức phật", "nhà thờ", "chùa", "kinh thánh", "cầu nguyện", "hồi giáo", "đạo phật"],
+        "ja": ["宗教", "神様", "仏教", "キリスト", "イエス", "教会", "寺院", "聖書", "祈り", "イスラム"],
+        "zh": ["宗教", "上帝", "佛教", "基督", "耶穌", "耶稣", "教會", "教会", "寺廟", "寺庙", "聖經", "圣经", "祈禱", "祈祷", "伊斯蘭", "伊斯兰"],
+        "ko": ["종교", "하나님", "불교", "기독교", "예수", "교회", "성경", "기도", "이슬람"],
+        "id": ["agama", "tuhan", "yesus", "gereja", "masjid", "alkitab", "quran", "doa", "islam", "kristen", "buddha"],
+        "th": ["ศาสนา", "พระเจ้า", "พุทธ", "คริสต์", "โบสถ์", "วัด", "คัมภีร์", "อิสลาม"],
+        "de": ["religion", "religiös", "gott", "jesus", "kirche", "moschee", "bibel", "koran", "gebet", "islam", "christlich"]
+      }
+    },
+    "lgbtq": {
+      "why": "LGBTQ+ (brand safety toàn cục)",
+      "terms": {
+        "en": ["lgbt", "lgbtq", "gay", "lesbian", "bisexual", "transgender", "queer"],
+        "vi": ["đồng tính", "đồng tính nữ", "song tính", "chuyển giới", "lgbt"],
+        "ja": ["同性愛", "ゲイ", "レズビアン", "トランスジェンダー", "バイセクシュアル"],
+        "zh": ["同性戀", "同性恋", "同志", "跨性別", "跨性别", "雙性戀", "双性恋"],
+        "ko": ["동성애", "게이", "레즈비언", "트랜스젠더"],
+        "id": ["lgbt", "gay", "lesbian", "transgender", "biseksual"],
+        "th": ["เกย์", "เลสเบี้ยน", "คนข้ามเพศ", "รักร่วมเพศ"],
+        "de": ["lgbt", "schwul", "lesbisch", "bisexuell", "transgender", "queer"]
+      }
+    },
+    "marriage": {
+      "why": "hôn nhân (brand safety toàn cục)",
+      "terms": {
+        "en": ["marriage", "marry", "married", "wedding", "husband", "wife", "divorce", "spouse"],
+        "vi": ["hôn nhân", "kết hôn", "đám cưới", "lấy chồng", "lấy vợ", "ly hôn", "vợ chồng"],
+        "ja": ["結婚", "婚活", "離婚", "夫婦", "花嫁"],
+        "zh": ["婚姻", "結婚", "结婚", "婚禮", "婚礼", "離婚", "离婚", "夫妻", "老公", "老婆"],
+        "ko": ["결혼", "이혼", "신부", "남편", "아내"],
+        "id": ["pernikahan", "menikah", "nikah", "perceraian", "suami", "istri"],
+        "th": ["แต่งงาน", "หย่า", "สามี", "ภรรยา"],
+        "de": ["ehe", "heirat", "heiraten", "hochzeit", "scheidung", "ehemann", "ehefrau"]
+      }
+    },
+    "adult": {
+      "why": "nội dung người lớn / hẹn hò (chính sách quảng cáo + brand safety)",
+      "terms": {
+        "en": ["sex", "sexy", "porn", "nude", "naked", "dating", "hookup", "escort"],
+        "vi": ["tình dục", "khiêu dâm", "khoả thân", "khỏa thân", "hẹn hò", "gợi cảm"],
+        "ja": ["セックス", "アダルト", "ヌード", "出会い系"],
+        "zh": ["色情", "裸體", "裸体", "約炮", "约炮", "交友"],
+        "ko": ["섹스", "누드", "야동"],
+        "id": ["seks", "porno", "telanjang", "kencan"],
+        "th": ["เซ็กส์", "โป๊"],
+        "de": ["sex", "porno", "nackt", "dating"]
+      }
+    },
+    "absolute_claims": {
+      "why": "lời hứa tuyệt đối / xếp hạng không chứng minh được (chính sách biên tập Google)",
+      "terms": {
+        "en": ["guaranteed", "guarantee", "number one", "no.1", "best in the world", "100% free", "cure"],
+        "vi": ["cam kết 100%", "đảm bảo 100%", "số một thế giới", "tốt nhất thế giới", "số 1 thế giới", "bảo đảm đỗ", "chắc chắn đỗ"],
+        "ja": ["絶対合格", "世界一", "業界No.1", "100%保証", "必ず合格"],
+        "zh": ["保證", "保证", "第一名", "世界第一", "百分之百", "包過", "包过"],
+        "ko": ["100% 보장", "세계 최고", "무조건 합격"],
+        "id": ["dijamin", "nomor satu", "terbaik di dunia", "pasti lulus"],
+        "th": ["รับประกัน", "อันดับหนึ่ง", "ดีที่สุดในโลก"],
+        "de": ["garantiert", "nummer eins", "weltbeste"]
+      }
+    },
+    "spelled_price_claims": {
+      "why": "phần trăm / giảm giá viết bằng CHỮ lọt phép kiểm number_whitelist (chỉ bắt token có chữ số) — lời hứa giá phải viết bằng số và được khai trong number_whitelist của sản phẩm",
+      "terms": {
+        "en": ["percent", "per cent", "half price", "half-price", "half off", "discount"],
+        "vi": ["phần trăm", "giảm giá", "nửa giá", "chiết khấu"],
+        "ja": ["パーセント", "割引", "割引き", "半額", "割オフ"],
+        "zh": ["百分之", "折扣", "打折", "半价", "半價"],
+        "ko": ["퍼센트", "할인", "반값"],
+        "id": ["persen", "diskon", "setengah harga"],
+        "th": ["เปอร์เซ็นต์", "ลดราคา", "ครึ่งราคา"],
+        "de": ["prozent", "rabatt", "halber preis"]
+      }
+    }
+  }
+}

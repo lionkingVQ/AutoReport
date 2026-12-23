@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "run_id": "ai-collab-2026-06-20",
+  "base_commit": "7121fc652f96681adfbf03a172a2eda1657c4530",
+  "branch": "luongtd",
+  "current_batch": "P1-bulk-migration (P0 pilot COMPLETE; P2 design reviewed PASS)",
+  "model_policy": "gpt-5.5 always (no silent fallback). ADAPTIVE (D24): STANDARD=high/high, CRITICAL=xhigh/xhigh, REVIEW-CRITICAL=exec high/review xhigh. Each packet records risk_tier + efforts.",
+  "autonomy": "FINAL OVERRIDE (D23): no MCP-restart gate, no human gate between phases, no stop after Reviewer PASS. Run to full approved scope. ONLY intentional stop = Codex quota/rate-limit/service unavailable. Runtime discovery via fresh `codex exec --ephemeral`.",
+  "division_of_labor": "Option A (D21): Claude does reviewed mechanical ops in .agents/.codex; Codex Executor for ordinary paths + read-only Reviewer for skill migrations.",
+  "acceptance_strategy": "Two-layer (D22): filesystem/static per-batch (done for all P0.4); runtime discovery at P0.5 after user MCP restart.",
+  "preexisting_changes": [
+    ".claude/settings.local.json (modified +128/-1; DO NOT touch/commit)",
+    "scripts/control_room.py (untracked EXTERNAL; DO NOT commit)",
+    "scripts/control_room.html (untracked EXTERNAL; DO NOT commit)"
+  ],
+  "completed_batches": [
+    "phaseA-proposal-correction", "architecture-review-gate", "P0.1-scaffolding", "P0.2-ghost-paths", "P0.3-discovery-verify", "P0.4a-prep", "P0.4a-control-write", "P0.4b-tiktok-migrate (fs PASS; runtime deferred)", "P0.4c-social-media-leader (fs PASS; runtime deferred)", "P0.5-discovery-final (PASS via fresh ephemeral; P0 PILOT COMPLETE)", "P2-permission-enforcement-design (reviewed PASS; OUT_OF_AUTOMATED_SCOPE items registered)", "P1-batch1-byte-identical (researcher, visualizer; reviewed PASS)", "P1-batch2-semantic (brand-auditor, leader-mkt; reviewed PASS)", "P1-batch3 (per-funnel-specialist, per-iam-specialist, ua-aso-producer; byte-identical D26-affected; reviewed PASS)", "P1-batch4 (the-dreamer, social-media-specialist, per-monet-specialist; semantic D26-affected; reviewed PASS)", "P1-batch5 (copywriter, strategic-consultant, brand-strategist; semantic D26-affected + binary .skill preserved byte-for-byte; reviewed PASS 019ee61c)", "P1-batch6 (social-booking-specialist, ua-paid-ads-specialist; semantic D26-affected; reviewed PASS 019ee623)", "P1-batch7 (social-campaign-holder solo 20f; semantic D26-affected; attribution-note artifact surfaced; reviewed PASS 019ee629)", "P1-batch8 (growth-strategist, in-app-marketing-specialist, monetization-specialist; legacy byte-identical, Codex-loadable; D6 compat-matrix shipped [recommends decommission, defers]; reviewed PASS 019ee631)", "P1-batch9 (performance-leader; semantic D26-affected; recovered from enumeration miss; reviewed PASS 019ee637)", "P1-batch10 (the-evil; PLATFORM-SPECIFIC major-functional drift — rich .claude vs lean Codex encoded via claude:only/codex:only overlays; builder-verified byte-exact both directions; CRITICAL xhigh reviewed PASS 019ee645)", "P1-batch11 (ua-aso-specialist; PLATFORM-SPECIFIC token divergence — 2-file overlays multimodal+paths + 1 stray-anchor repair; CRITICAL xhigh reviewed FAIL 019ee64f -> PASS 019ee657)", "P1-batch12 (canonical anchor remediation: social-campaign-holder 7 + social-media-leader 2 stray CLAUDE.md->AGENTS.md; generated .claude unchanged; reviewed PASS 019ee65e)", "P1-batch13 (skill-creator; PLATFORM-SPECIFIC prose token divergence Codex/Claude, no .codex, 22 overlay pairs in SKILL.md, adopted unmanaged; Codex-loadable; CRITICAL xhigh reviewed PASS 019ee664)", "P1-batch14 (skill-creator-enhanced; CODEX-ONLY relocation .codex->.agents + .codex-only marker per D11; 23 R100 renames, generator excludes from .claude+manifest; reviewed PASS 019ee66b)", "P1-batch16 (ua-leader; MAJOR functional drift — monolithic Codex vs modes-refactored Claude; SKILL.md overlay 21claude/16codex + 5 Claude-only files placed; frontmatter description IDENTICAL so YAML-valid (unlike em-thu-ky); CRITICAL xhigh reviewed PASS 019ee680)", "P1-batch17 (_shared/report-structure-v2.md adopt+dedup; final cleanup; reviewed PASS 019ee688; .codex/skills now = {em-thu-ky} only)", "P1-batch18 (em-thu-ky UNIFY to Claude Recorder per owner decision 2; Observer discarded+deduped; desc 723<=1024 so Codex-loadable, NOT D26; reviewed PASS 019ee6ad; .codex/skills now EMPTY — all 29 skills deduped)", "P1-batch19 (D26 Option A: shortened 16 over-cap descriptions to 926-998 chars preserving all triggers; workflow propose+adversarial-verify 16/16; body+metadata byte-unchanged; CRITICAL xhigh reviewed PASS 019ee6bc)"
+  ],
+  "p1_progress": {
+    "done": ["researcher", "visualizer", "brand-auditor", "leader-mkt", "per-funnel-specialist", "per-iam-specialist", "ua-aso-producer", "the-dreamer", "social-media-specialist", "per-monet-specialist", "copywriter", "strategic-consultant", "brand-strategist", "social-booking-specialist", "ua-paid-ads-specialist", "social-campaign-holder", "growth-strategist", "in-app-marketing-specialist", "monetization-specialist", "performance-leader", "the-evil", "ua-aso-specialist", "skill-creator", "skill-creator-enhanced", "ua-leader"],
+    "done_total_incl_pilot": 28,
+    "systemic_stray_anchor_defect": "RESOLVED. AUDIT (batch-11): canonical files can carry stray literal 'CLAUDE.md' doc-anchors (should be 'AGENTS.md'). Invisible to round-trip check but Codex-incorrect. ua-aso fixed in batch-11; social-campaign-holder (7) + social-media-leader (2) remediated in batch-12 (PASS 019ee65e). As of batch-12, grep of ALL canonical .agents = 0 stray CLAUDE.md doc-anchors. Final-gate: re-grep to confirm still 0 after remaining batches.",
+    "overlay_method": "Platform-specific skills (rich .claude vs lean Codex, or token divergence) migrated via scratchpad/build_overlay.py: difflib L=lean(.agents/.codex) R=rich(.claude) -> rich-only spans wrapped claude:only, lean replace-variants wrapped codex:only, markers glued to content (no standalone lines) for byte-exact unwrap. Builder VERIFIES generator_transform(canonical)==rich AND codex_view(canonical)==lean BEFORE write. Then real sync_skills regenerates -> git diff .claude must be EMPTY. CRITICAL tier (D24) -> xhigh review.",
+    "decommission_recommended_pending_owner": ["growth-strategist", "in-app-marketing-specialist", "monetization-specialist (superseded by per-funnel/per-iam/per-monet + performance-leader; D6 matrix shipped; deletion = owner-gated CRITICAL batch, NOT done)"],
+    "D26_affected_migrated_codexload_pending": ["per-funnel-specialist", "per-iam-specialist", "ua-aso-producer", "the-dreamer", "social-media-specialist", "per-monet-specialist", "copywriter", "strategic-consultant", "brand-strategist", "social-booking-specialist", "ua-paid-ads-specialist", "social-campaign-holder", "performance-leader", "the-evil", "ua-aso-specialist", "ua-leader"],
+    "remaining": [],
+    "p1_status": "COMPLETE — 28/28 migratable skills + _shared migrated & deduped. .codex/skills = {em-thu-ky} only (deferred, owner decision).",
+    "final_discovery_gate": "PASSED structurally (fresh codex exec --ephemeral, codex-cli 0.140.0; review-packets/final-discovery-gate.json). Canonical set complete (30 entries); .codex=em-thu-ky only; codex-only markers {skill-creator-enhanced, tiktok-post-analysis}; frontmatter_invalid=[] (no YAML breakage). RUNTIME CAVEAT: 16 migrated skills have desc>1024 -> Codex rejects load until D26 resolved (12 skills Codex-loadable now). D26 = sole remaining blocker to full Codex runtime. See D26-description-cap-resolution.md §6.",
+    "deferred_owner_decision_RESOLVED": ["em-thu-ky: RESOLVED via owner decision 2 (keep Claude Recorder, delete Codex Observer). Unified in P1-batch18 (019ee6ad). Recorder desc=723<=1024 -> Codex-loadable. .codex/em-thu-ky deduped. Now fully migrated."],
+    "remaining_note_skill-creator": "skill-creator already in .agents+.claude with NO .codex copy -> verify manifest ownership only (likely already canonical-managed; confirm drift in sync, no dedup needed).",
+    "remaining_note_shared": "_shared exists in all 3 trees (.agents/.claude/.codex/_shared) -> dedup .codex/skills/_shared as part of final cleanup once all skills referencing it are migrated.",
+    "D26_decision_needed": "17/28 skills desc>1024 (see D26-description-cap-resolution.md, USER_DECISION_NEEDED). Migration not blocked; final discovery gate needs it.",
+    "remaining_byte_identical_<=1024_no_legacy": "none (researcher+visualizer were the only fully-clean ones)",
+    "next_batches": "byte-identical-but-D26 (per-funnel, per-iam, ua-aso-producer); byte-identical-but-legacy (growth-strategist, in-app-marketing-specialist, monetization-specialist -> D6 compat-matrix first); semantic-equivalent (12); platform-specific (the-evil, ua-aso-specialist, skill-creator); major (em-thu-ky, ua-leader). brand-auditor + leader-mkt + skill-creator are <=1024 (Codex-loadable) but semantic/platform class.",
+    "review_prompt_lesson": "scope-by-staged-diff + name preserved externals (settings.local.json, control_room.*) + eol-phantom clarification -> avoids recurring scope-misread FAIL."
+  },
+  "active_batch": "P1-bulk-migration",
+  "P2_status": "DESIGN reviewed PASS (review #2 thread 019ee5f8, after 1 repair). Local-design scope DONE. OUT_OF_AUTOMATED_SCOPE: G1/G2 deploy+restart, G3 sandbox-profile activation, G4 credential(P3), G5 untrack settings.local.json. Ready local sub-batches (impl deferred — deployment-gated): G1/G2 source capability-split+confirm-gate+rebuild+isolated-tests, G3 per-task write-scope spec, G6 CI guard. See p2-permission-enforcement.md + review-packets/P2-permission-enforcement.json.",
+  "p1_considerations": {
+    "codex_description_1024_cap": "Codex rejects SKILL.md description > 1024 chars (pre-existing for ~11 .agents skills: per-monet, performance-leader, social-booking, social-campaign-holder, social-media-specialist, strategic-consultant, the-dreamer, ua-aso-producer, ua-aso-specialist, ua-leader, ua-paid-ads). MUST resolve in P1 for Codex discoverability: shorten canonical desc (affects Claude triggering) / per-platform desc overlay / accept Claude-only. Decide per-skill + surface to user. See review-packets/P0.5-discovery.json."
+  },
+  "failed_batches": [],
+  "blocked": false,
+  "blocker": null,
+  "D22_superseded_by_D23": "User FINAL AUTONOMY OVERRIDE removed the MCP-restart human gate. Runtime discovery now via fresh `codex exec --ephemeral` (D23). Only intentional stop = Codex quota.",
+  "pending_human_gates": [],
+  "p05_status": {
+    "P0.4a_social-media-auditer": "RUNTIME PASS (verified prior restart, thread 019ee578: .agents, count 1)",
+    "P0.4b_tiktok-post-analysis": "RUNTIME PASS (verified prior restart: .agents migrated locator, count 1)",
+    "P0.4c_social-media-leader": "RUNTIME PENDING — needs this restart (was count 2 .agents+.codex pre-P0.4c; .codex now removed; verify -> count 1 .agents only)",
+    "skills_to_verify_post_restart": ["social-media-leader (count 1 from .agents, no .codex)", "re-confirm social-media-auditer + tiktok-post-analysis still 1 from .agents", "no .claude/skills duplicate discovery"]
+  },
+  "reviewer_threads": {
+    "architecture-review-gate": ["019ee4c5 FAIL", "019ee4ca FAIL", "019ee4ce PASS"],
+    "P0.1-scaffolding": ["019ee4df FAIL", "019ee4ee FAIL", "019ee4fc PASS"],
+    "P0.2-ghost-paths": ["019ee50f PASS"],
+    "P0.4a-prep": ["019ee52b FAIL", "019ee535 PASS"],
+    "P0.4a-control-write": ["019ee541 PASS"],
+    "P0.4b-tiktok-migrate": ["019ee558 FAIL(runtime->deferred)", "019ee570 STATIC PASS"],
+    "P0.5-partial-discovery": ["019ee578 (PASS for P0.4a+P0.4b)"],
+    "P0.4c-social-media-leader": ["019ee583 FAIL(CRLF/scope)", "019ee58b STATIC PASS"],
+    "P1-batch5": ["019ee61c STATIC PASS first-pass"],
+    "P1-batch6": ["019ee623 STATIC PASS first-pass"],
+    "P1-batch7": ["019ee629 STATIC PASS first-pass"],
+    "P1-batch8": ["019ee631 STATIC PASS first-pass"],
+    "P1-batch9": ["019ee637 STATIC PASS first-pass"],
+    "P1-batch10": ["019ee645 STATIC PASS first-pass (CRITICAL xhigh)"],
+    "P1-batch11": ["019ee64f FAIL(stray canonical CLAUDE.md anchor)", "019ee657 PASS (CRITICAL xhigh, after repair)"],
+    "P1-batch12": ["019ee65e STATIC PASS first-pass (canonical anchor remediation)"],
+    "P1-batch13": ["019ee664 STATIC PASS first-pass (CRITICAL xhigh)"],
+    "P1-batch14": ["019ee66b STATIC PASS first-pass (codex-only relocation)"],
+    "P1-batch15-em-thu-ky": ["019ee673 FAIL (frontmatter description divergence unencodable by overlay) -> DEFERRED to owner decision, reverted to HEAD"],
+    "P1-batch16": ["019ee680 STATIC PASS first-pass (CRITICAL xhigh, major drift; frontmatter valid)"],
+    "P1-batch17": ["019ee688 STATIC PASS first-pass (_shared dedup; .codex=em-thu-ky only)"],
+    "P1-batch18-em-thu-ky-unify": ["019ee6ad STATIC PASS first-pass (.codex/skills now EMPTY)"],
+    "P1-batch19-D26-shorten": ["019ee6bc STATIC PASS first-pass (CRITICAL xhigh; 16 descs shortened, triggers preserved)"]
+  },
+  "P5_codex_skill_scope": "DONE (e394e0a). Owner directive: Codex = engineering only. Audit (workflow wf_5edb4944, 30 agents) -> removed 25 marketing skills (24 + social-media-auditer) from .agents (now Claude-only in .claude). Codex's .agents view = skill-creator, visualizer (shared engineering) + skill-creator-enhanced, tiktok-post-analysis (codex-only) + _shared. Discovery gate confirmed. Claude unaffected (27 .claude skills byte-identical). 3-way split: shared-engineering(2 .agents->.claude) + Claude-only(25 .claude) + codex-only(2 .agents+marker). tiktok-post-analysis content-refinement TODO (boundary-note.md). Review 019ee900 FAIL->019ee907 PASS.",
+  "owner_decisions_applied": {
+    "D26": "Option A DONE (P1-batch19, 019ee6bc) — 16 over-cap descriptions shortened to 926-998 chars preserving all triggers (workflow propose+adversarial-verify 16/16; body+metadata unchanged). All migrated skills now <=1024 -> Codex-loadable. em-thu-ky not in set (Recorder desc=723).",
+    "em-thu-ky": "Decision 2 — unify to Claude Recorder, Observer deleted. DONE (P1-batch18).",
+    "legacy_decommission": "Decision 3 — keep per-* AND legacy trio (do NOT delete). No action; trio stays migrated. D6 decommission recommendation CANCELLED by owner.",
+    "security": "Decision 4 — keep zero-setup (NO env-injection/rotation/history-cleanup). No action."
+  },
+  "review_results": {
+    "P0.4a-control-write": "PASS first-pass",
+    "P0.4b-tiktok-migrate": "STATIC PASS (019ee570); runtime PASS at prior restart",
+    "P0.4c-social-media-leader": "STATIC PASS (019ee58b) after 1 repair (CRLF->LF canonical for durable manifest); runtime pending this restart"
+  },
+  "batch_commits": {
+    "phaseA-proposal-correction": "a30a973c6862f17be68a1d203aef25376dbfcb43",
+    "P0.1-scaffolding": "b99833017273e6fb9040f8cbb7bb54977e7392f0",
+    "P0.2-ghost-paths": "96e5d2b4c0f2e820df9bd42d10e87b907d2267db",
+    "P0.3-discovery-verify": "a516312897d7f5737ef9a1e14a6f78690b03ea20",
+    "P0.4a-prep": "47202356675c3c802cbf5bbeb7ee7d0c899fd0fc",
+    "P0.4a-control-write": "cf93017655ebe6678a4f1348ec4ff46307e9c0d1",
+    "P0.4b-tiktok-migrate": "8334ba4e15e101c7be3bdfb6b7ceb90bf5e2c89c",
+    "P0.5-partial": "dc59f6ac1c9c674d3fdb958c698250c3b068c50f",
+    "P0.4c-social-media-leader": "618f0c715835a6778e4f3db8f812e5d316cbc4cf"
+  },
+  "requested_codex_model": "gpt-5.5",
+  "requested_reasoning_effort": "xhigh",
+  "model_verified": true,
+  "byte_identical_count_verified": 9,
+  "resume_point": "P1 bulk migration of remaining ~24 skills into canonical .agents (P0 pilot + P2 design DONE). Sequential writes, ONE writer; Workflow fan-out ONLY for read-only inventory/analysis. PRE-WORK: resolve D26 (Codex 1024-char description cap) for the ~11 affected skills (per-skill: shorten canonical desc / per-platform desc / accept Claude-only — surface to user). Batch by drift class (drift matrix = architecture-proposal.md §4): (A) byte-identical 8 remaining [growth-strategist, in-app-marketing-specialist, monetization-specialist, per-funnel-specialist, per-iam-specialist, researcher, ua-aso-producer, visualizer] (social-media-auditer already done); (B) semantic-equivalent ~12 [brand-auditor, brand-strategist, copywriter, leader-mkt, per-monet-specialist, performance-leader, social-booking-specialist, social-campaign-holder, social-media-specialist, strategic-consultant, the-dreamer, ua-paid-ads-specialist]; (C) platform-specific [the-evil, ua-aso-specialist, skill-creator(/-enhanced)]; (D) major [em-thu-ky, ua-leader]. PER SKILL: determine authoritative source -> consolidate into .agents (LF-normalize for durable manifest; preserve scripts/refs/binary bytes) -> generate .claude (sync_skills --write --only <s> --adopt [--replace-unmanaged]) -> validate manifest -> dedup .codex -> scoped drift check -> semantic gate -> fresh Codex STATIC review (actual paths/Git diff, NOT stale registry) -> PASS -> commit -> next. Update expected-skill-discovery.json per tranche. Legacy COMPAT-MATRIX (D6) BEFORE migrating growth-strategist/in-app-marketing-specialist/monetization-specialist + 4 root .skill (they overlap per-funnel/per-iam/per-monet). Batch sizes: byte-identical 3-5/batch (<=25 files & <=1500 diff), semantic 2-3, platform-specific 1, major 1. After ALL P1: ONE fresh `codex exec --ephemeral` (low effort, tight prompt) discovery validation vs full expected-skill-discovery.json. THEN P3 (plan-only: credential inventory/env-injection/rotation/rollback/history-cleanup/gpt-bridge-decommission/script-hygiene + activation checklist) + final Codex review (xhigh). Model per D24. ONLY stop = Codex quota.",
+  "run_status": "FULLY COMPLETE — autonomous migration + ALL 4 owner decisions applied. Final clean discovery gate (re-validated post-D26): agents_skills=30, codex_skills_remaining=[], desc_over_1024=[], frontmatter_invalid=[], codex_only_markers correct. ALL 29 skills migrated to canonical .agents + deduped + Codex-loadable (0 over-cap). Decisions: D26=shortened 16 (batch-19); em-thu-ky=unified to Recorder (batch-18); legacy=kept (no action); security=zero-setup kept (no action). NO remaining blockers. Optional ops only (gpt-bridge deprecate, Codex MCP restart). Intentional stops: NONE.",
+  "final_acceptance_review": "PASS thread 019ee69c (gpt-5.5/xhigh). Review #1 (019ee691) FAIL on 3 doc-accuracy items (ledger uncommitted, D6 stale 'currently', gate double-count) -> fixed cc25354 -> #2 PASS. End-state invariants all PASS: canonical complete, .codex={em-thu-ky}, 0 stray anchors, 29/29 frontmatter valid, overlays balanced (5 skills), codex-only markers correct, manifest consistent (27 managed), P3 no secret leak, scope clean (only 3 preserved externals dirty).",
+  "P3_status": "PLAN-ONLY COMPLETE — docs/ai-collaboration/P3-security-decommission-plan.md. Covers credential inventory (7 committed secret files, intentional per zero-setup), env-injection option, rotation, rollback (git-revertible per batch), history-cleanup, gpt-bridge decommission (D5; appears inert, not in .mcp.json), script-hygiene, + ACTIVATION CHECKLIST (D26 / em-thu-ky / legacy-decommission decisions + optional security hardening + Codex MCP restart). NO execution; no secret contents read.",
+  "final_discovery_gate_revalidation": "CLEAN (post-D26, fresh codex exec --ephemeral, 14598 tokens): agents_skills_count=30, codex_skills_remaining=[], desc_over_1024=[] (was 16+em-thu-ky), frontmatter_invalid=[], codex_only_markers=[skill-creator-enhanced, tiktok-post-analysis]. All skills Codex-loadable.",
+  "last_updated": "2026-06-21T20:00:00Z"
+}

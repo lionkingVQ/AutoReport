@@ -1,0 +1,61 @@
+{
+  "_doc": "BỐ CỤC REPO — gốc repo và cấp đầu của mỗi sản phẩm được chứa gì. Đọc bởi scripts/repo_layout_guard.py (cổng commit/merge + cổng Write của Claude Code). Thêm thư mục mới ở gốc = thêm MỘT dòng ở đây kèm lý do, KHÔNG sửa mã. Phần dữ liệu ở gốc (Raw Data / Audited / Reports / knowledge-base) KHÔNG khai ở đây mà định tuyến theo config/data_scopes.json — một nguồn sự thật cho cả bộ ghi (scripts/product.py) lẫn cổng này.",
+  "_vi_sao": "Sự cố 13/11/2026 (chi tiết: knowledge-base/methodology/process-incidents.md, Incident #19): gốc repo có 7 nhóm file sai chỗ mà không cổng nào báo. (1) Lần gộp 7 nhánh 03/11/2026 (PR #2) mang vào file tạo trên nhánh cá nhân TRƯỚC đợt chuyển sang bố cục đa sản phẩm 21–22/08/2026 — git chỉ tự dời file đã có lúc tách nhánh, file mới tạo trên nhánh giữ đường dẫn cũ (Raw Data/Campaign, Raw Data/Market Metrics/2026, proposals/, hai ảnh PNG…). (2) 09/11/2026 một lệnh xử lý đường dẫn không bọc ngoặc kép cắt 'Raw Data' / 'Paid Ads' tại dấu cách, sinh 24 file RỖNG ở Data/, Ads/ và products/<MÃ>/Raw. (3) Thư mục không phải dữ liệu (trang web của một sản phẩm) đặt thẳng ở gốc vì chưa có chỗ khai. Cổng lây nhiễm cũ (product_data_scope_lint.py) chỉ soi BÊN TRONG products/<MÃ>/.",
+  "root_allowed": {
+    "_doc": "Mục được phép ở GỐC repo. Mục ngoài danh sách = sai chỗ.",
+    "dirs": {
+      ".agents": "skill dùng chung cho Codex (mirror sang .claude bằng scripts/sync_skills.py)",
+      ".claude": "skill, agent, rule, hook của Claude Code",
+      ".githooks": "hook git (setup.py tự trỏ core.hooksPath)",
+      ".vscode": "cấu hình IDE dùng chung",
+      "config": "khai báo + chìa (README.md là mục lục)",
+      "docs": "tài liệu vận hành / kiến trúc",
+      "knowledge-base": "chỉ phần tri thức dùng chung — nhánh con khai ở data_scopes.json → knowledge_base_shared",
+      "manifests": "sổ tay kho dữ liệu ngoài git (docs/data-lake.md)",
+      "Portfolio": "tầng danh mục: kết quả so ngang nhiều sản phẩm",
+      "products": "mọi thứ riêng của MỘT sản phẩm — products/<MÃ>/",
+      "references": "tài liệu tham chiếu dùng chung (đào tạo, discovery, metrics-guide, mẫu)",
+      "scripts": "engine dùng chung",
+      "templates": "khuôn khởi tạo sản phẩm / ngành (scripts/product_init.py đọc)",
+      "tools": "MCP + binary dùng chung",
+      "Raw Data": "chỉ dữ liệu dọc ngành / toàn cầu — định tuyến theo data_scopes.json → families",
+      "Audited": "chỉ vùng kết quả scope=global — data_scopes.json → global_output_dirs",
+      "Reports": "chỉ vùng báo cáo scope=global — data_scopes.json → global_output_dirs"
+    },
+    "files": {
+      ".gitattributes": "",
+      ".gitignore": "",
+      ".mcp.json": "khai MCP server",
+      "AGENTS.md": "luật phía Codex",
+      "CLAUDE.md": "luật phía Claude",
+      "README.md": "bản đồ hệ thống",
+      "build.py": "dựng lại bundle MCP (dev-only)",
+      "requirements.txt": "phụ thuộc Python",
+      "setup.py": "doctor đầu phiên"
+    }
+  },
+  "area_root_files_allowed": {
+    "_doc": "File được phép nằm NGAY dưới Raw Data/ · Audited/ · Reports/ · knowledge-base/ ở gốc (không thuộc nhánh con nào).",
+    "names": ["README.md", ".gitkeep"]
+  },
+  "product_top_allowed": {
+    "_doc": "Mục được phép ở cấp đầu products/<MÃ>/. Sáu vùng dữ liệu theo data_scopes.json + hai chỗ riêng của sản phẩm.",
+    "dirs": {
+      "Raw Data": "dữ liệu thô",
+      "Audited": "dữ liệu đã xử lý",
+      "Reports": "báo cáo",
+      "Finalized": "sản phẩm bàn giao đã chốt (ASO, creative, pricing…)",
+      "knowledge-base": "tri thức riêng sản phẩm",
+      "product-info": "thông tin sản phẩm, brand, tài liệu giới thiệu, onboarding",
+      "scripts": "công cụ RIÊNG của sản phẩm (khoá cứng tên/ID sản phẩm nên không được nằm ở scripts/ gốc — cổng agnostic chặn)",
+      "web": "mã nguồn trang web riêng của sản phẩm (trang giới thiệu tĩnh, công cụ dựng trang nằm trong web/tools/)"
+    },
+    "files": ["README.md", ".gitkeep"]
+  },
+  "auto_fix": {
+    "_doc": "Cổng commit/merge TỰ SỬA hai lớp chắc chắn đúng: (a) file RỖNG có tên là mảnh của một đường dẫn có dấu cách → xoá; (b) dữ liệu riêng sản phẩm nằm ở gốc mà TÊN FILE mang đúng MỘT mã sản phẩm đã khai → dời vào products/<MÃ>/<cùng đường dẫn>; dữ liệu khai scope=portfolio → dời vào Portfolio/. Còn lại (không suy ra được chủ) → CHẶN, in gợi ý chỗ đúng.",
+    "fragment_empty_files": true,
+    "product_by_filename_code": true,
+    "portfolio_dirs": true
+  }
+}

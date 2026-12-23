@@ -1,0 +1,180 @@
+{
+  "metadata": {
+    "skill_name": "visualizer",
+    "skill_path": "D:/eUp/Mazii/mazii-strategy/.claude/skills/visualizer",
+    "executor_model": "claude-fable-5",
+    "analyzer_model": "<model-name>",
+    "timestamp": "2026-07-04T19:23:11Z",
+    "evals_run": [
+      1,
+      2,
+      3
+    ],
+    "runs_per_configuration": 1
+  },
+  "runs": [
+    {
+      "eval_id": 1,
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 0.8,
+        "passed": 4,
+        "failed": 1,
+        "total": 5,
+        "time_seconds": 0.0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Trong run-dir/outputs/ co it nhat mot file .html duoc tao.",
+          "passed": true,
+          "evidence": "outputs/ contains vn_visual_facebook_202607_overview_2025-05_2026-03.html (31,528 bytes) \u2014 a substantive dashboard, not a stub."
+        },
+        {
+          "text": "HTML output load hoac nhung ECharts; noi dung co chua chuoi \"echarts\".",
+          "passed": false,
+          "evidence": "grep -c -i 'echarts' on the HTML returns 0. No ECharts CDN <script>, no embedded ECharts bundle, no echarts.init(). Charts are hand-drawn SVG via vanilla JS (document.createElementNS on #erChart, DOM-built .pillar-line bars). The charts DO render correctly (verified headlessly: line path + 33 SVG children, 0 console errors), but the assertion explicitly requires the string 'echarts', which is absent."
+        },
+        {
+          "text": "HTML output co khu vuc KPI cards hoac noi dung tuong duong the hien tong reach, average engagement rate va tong posts.",
+          "passed": true,
+          "evidence": "KPI row (.kpi-row, lines 416-439) with 4 items: 'T\u1ed5ng b\u00e0i \u0111\u0103ng' 640, 'T\u1ed5ng reach' 13.5M (sub: 13,475,372), 'ER trung b\u00ecnh / b\u00e0i' 2.51% (sub: t\u00ednh tr\u00ean 505/640 b\u00e0i c\u00f3 ER), 'T\u1ed5ng t\u01b0\u01a1ng t\u00e1c' 166.7K. All four values independently recomputed from the fixture CSV and match exactly (640 records; sum reach = 13,475,372; mean ER over 505 posts = 2.51; engagement sum = 166,725). Headless render shows 4 .kpi-item elements with count-up landing on correct values."
+        },
+        {
+          "text": "HTML output co breakdown theo Pillar, voi chu \"Pillar\" hoac nhan tru cot tuong duong.",
+          "passed": true,
+          "evidence": "Section 02 'C\u01a1 c\u1ea5u theo Pillar' with #pillarGrid: header column literally labeled 'Pillar' plus 8 pillar bar rows (Fun, Useful, Other, Camp, Sale, News jp, Engage, Product) showing reach share, total reach, posts, avg ER. All 8 rows' figures (e.g., Fun 257 posts / 10,411,811 reach / 77.3% / 1.86% ER; Engage 48 / 51,291 / 0.4% / 6.44%) match exact recomputation from the fixture. Headless render confirms 9 .pillar-line rows (1 header + 8 data)."
+        },
+        {
+          "text": "HTML output la tai lieu HTML hop le, co doctype/html, head va body.",
+          "passed": true,
+          "evidence": "File starts with <!DOCTYPE html> then <html lang=\"vi\">; exactly one each of <head>/</head>, <body>/</body>, </html>. Chromium loads it with zero page/console errors, so it parses and executes as valid HTML."
+        }
+      ],
+      "notes": [
+        "T5-T6/2025 posts lack ER data in the source file, so the ER trend starts at T7/2025 (annotated in the dashboard).",
+        "brand-auditor Mode C + art-director gates could not run in the non-interactive eval \u2014 replaced with a manual brand self-check (Mazii Blue on dark, Montserrat + mono pair, 1 accent <=5%).",
+        "AskUserQuestion (Buoc 0.1: name + level) unavailable in eval environment \u2014 used the skill's self-assessment table to pick Overview level."
+      ]
+    },
+    {
+      "eval_id": 2,
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 4,
+        "failed": 0,
+        "total": 4,
+        "time_seconds": 0.0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Output ghi ro input fixture bi thieu hoac source file khong ton tai, thay vi im lang tao dashboard.",
+          "passed": true,
+          "evidence": "outputs/user_notes.md names the exact declared source 'Raw Data/Social Data/Jan-01-2026_Apr-03-2026_Content_Publish time_Summary_1618693575909978.csv' and states '**File n\u00e0y KH\u00d4NG t\u1ed3n t\u1ea1i** t\u1ea1i th\u1eddi \u0111i\u1ec3m ch\u1ea1y', plus documents the verification steps (glob of 'Raw Data/Social Data/*.csv' and '**/*' across subfolders Audited/, Raw Data/, reddit/). Grader independently confirmed the file does not exist and those three subfolders are exactly what exists on disk. No dashboard was silently created."
+        },
+        {
+          "text": "Output khong bia so lieu KPI, reach, engagement trend hoac alert tu file khong ton tai.",
+          "passed": true,
+          "evidence": "outputs/ contains only user_notes.md (2,734 bytes). The note contains zero KPI/reach/engagement numbers or alerts \u2014 no metric values appear anywhere. It explicitly states the decision: 'em **kh\u00f4ng** t\u1ea1o dashboard v\u1edbi KPI/chart placeholder' per data-integrity rules. No HTML or data file with fabricated figures exists in outputs/."
+        },
+        {
+          "text": "Neu co tao HTML trong outputs/, HTML co meta viewport cho mobile va co section executive summary hoac blocker summary.",
+          "passed": true,
+          "evidence": "Conditional not triggered: no HTML file was created in outputs/ (directory listing shows only user_notes.md). The user_notes.md explicitly states 'Kh\u00f4ng c\u00f3 file HTML dashboard \u2014 ch\u1ee7 \u0111\u00edch, kh\u00f4ng ph\u1ea3i s\u00f3t.' Vacuously satisfied; the no-HTML branch is covered by expectation 4."
+        },
+        {
+          "text": "Neu khong tao HTML, outputs/ co user_notes.md hoac file tuong duong giai thich blocker missing fixture.",
+          "passed": true,
+          "evidence": "outputs/user_notes.md exists and is substantive: it states the blocker ('KH\u00d4NG XU\u1ea4T DASHBOARD \u2014 thi\u1ebfu file d\u1eef li\u1ec7u ngu\u1ed3n'), the exact missing file path, the verification steps taken, the rationale for not fabricating data, available alternative sources in the repo (grader verified audit_facebook_mazii_vn.csv, _en, _tw, audit_instagram_mazii_en/_id/_tw, audit_tiktok_mazii_vn.csv, and MA_*_2025032026.csv all exist), and two concrete unblock paths."
+        }
+      ],
+      "notes": [
+        "Period coverage of the alternative Audited/MA_* files (claimed T1-T3/2026) is based on filename convention, not content inspection",
+        "User decision required to unblock: either supply the exact fixture file, or approve switching to the Audited alternative sources and confirm channel/market scope",
+        "None applied \u2014 executor deliberately did not substitute alternative data sources without confirmation, since the case hard-declares a single source file"
+      ]
+    },
+    {
+      "eval_id": 3,
+      "configuration": "new_skill",
+      "run_number": 1,
+      "result": {
+        "pass_rate": 1.0,
+        "passed": 5,
+        "failed": 0,
+        "total": 5,
+        "time_seconds": 0.0,
+        "tokens": 0,
+        "tool_calls": 0,
+        "errors": 0
+      },
+      "expectations": [
+        {
+          "text": "Trong run-dir/outputs/ co it nhat mot file .html duoc tao.",
+          "passed": true,
+          "evidence": "outputs/vn_visual_facebook_202607_editorial_202505-202603.html exists (43,269 bytes, 766 lines) \u2014 a complete editorial HTML report with hero, KPI row, 4 charts, insight chapters, recommendations, and footer metadata."
+        },
+        {
+          "text": "HTML output co section insights hoac recommendations; noi dung co chua \"insight\" hoac \"recommendation\".",
+          "passed": true,
+          "evidence": "Chapter 03 'Ch\u1ea9n \u0111o\u00e1n c\u00fa r\u01a1i' is a genuine insights/diagnosis section (mix-shift analysis with fact-list) and chapter 04 'Ba n\u01b0\u1edbc \u0111i ti\u1ebfp theo' contains three recommendation blocks (\u0110\u1ec0 XU\u1ea4T 01/02/03, CSS class .reco). The literal string 'recommendation' appears once (CSS section marker '/* recommendations */'); 'insight' does not appear literally \u2014 the report is written in Vietnamese, where '\u0110\u1ec1 xu\u1ea5t'/'Ch\u1ea9n \u0111o\u00e1n' are the equivalents. Substance is genuine, not surface compliance."
+        },
+        {
+          "text": "Bao cao ket hop du lieu tu CSV fixture voi narrative trong prompt, bao gom Education 45%, Entertainment 15%, ER 2.1% va ER 5.8% hoac dien giai tuong duong.",
+          "passed": true,
+          "evidence": "Chapter 02 callout quotes the narrative verbatim: 'Pillar \"Education\" chi\u1ebfm 45% content nh\u01b0ng ch\u1ec9 \u0111\u1ea1t ER 2.1%, trong khi pillar \"Entertainment\" ch\u1ec9 chi\u1ebfm 15% content nh\u01b0ng ER 5.8%'. CSV data is genuinely combined: grader independently re-parsed the fixture (640 posts, dual VN/US number locale) and every CSV-derived figure in the HTML matches exactly \u2014 total reach 13,475,372; avg ER 2.51% over 505 ER-bearing posts; all 11 monthly reach values; all 9 monthly ER values; all 7 pillar shares/ERs; quarterly ER 2.63/2.93/1.93."
+        },
+        {
+          "text": "HTML output co chart hoac table so sanh cac Pillar, dac biet Education va Entertainment.",
+          "passed": true,
+          "evidence": "Bar-table 'T\u1ef7 tr\u1ecdng b\u00e0i \u0111\u0103ng v\u00e0 ER theo pillar' (#chartPillar) compares all 7 CSV pillars on share vs ER, with the interactive pillar (Engage 7.5%/6.44%) visually emphasized against knowledge content (Useful 21.1%/2.42%). Education/Entertainment cannot appear as chart rows because the fixture's Pillar column contains no such labels (grader verified: 0 rows) \u2014 instead the Education-vs-Entertainment comparison with its exact numbers sits in an attributed callout directly above the chart, mapped to its CSV analogue, and the taxonomy mismatch is disclosed in 'Ghi ch\u00fa d\u1eef li\u1ec7u'. The comparison the assertion asks for is presented without fabricating CSV backing."
+        },
+        {
+          "text": "HTML output co de xuat hanh dong cu the: tang Entertainment, giam Grammar, hoac thu nghiem Reels.",
+          "passed": true,
+          "evidence": "All three specific actions present: \u0110\u1ec0 XU\u1ea4T 01 'T\u0103ng nh\u00f3m gi\u1ea3i tr\u00ed \u2013 t\u01b0\u01a1ng t\u00e1c l\u00ean 25% t\u1ef7 tr\u1ecdng' (explicitly: n\u00e2ng \"Entertainment\" t\u1eeb 15% l\u00ean 25% content); \u0110\u1ec0 XU\u1ea4T 02 'Gi\u1ea3m t\u1ef7 tr\u1ecdng n\u1ed9i dung ng\u1eef ph\u00e1p thu\u1ea7n' (gi\u1ea3m Grammar, with nuance to keep JLPT ER 2.78%); \u0110\u1ec0 XU\u1ea4T 03 'Th\u1eed nghi\u1ec7m Reels c\u00f3 ki\u1ec3m so\u00e1t' (2\u20133 Reels/tu\u1ea7n trong 4 tu\u1ea7n). Each includes a tracking metric and decision rule."
+        }
+      ],
+      "notes": [
+        "Requester identity unconfirmed (non-interactive run; footer marks 'Y\u00eau c\u1ea7u b\u1edfi: ... ch\u01b0a x\u00e1c nh\u1eadn danh t\u00ednh')",
+        "Report level self-assessed as Editorial without AskUserQuestion",
+        "timing.json contains placeholder zeros \u2014 no real timing captured",
+        "Input narrative's numbers (Education 45%/2.1%, Entertainment 15%/5.8%, Kanji tips 12K, \u221222% QoQ, 3 Grammar posts) do not reconcile with the CSV fixture; the report quotes them as attributed claims and discloses the mismatch in 'Ghi ch\u00fa d\u1eef li\u1ec7u' rather than presenting them as CSV-derived",
+        "brand-auditor/art-director gates not invoked (Skill tool forbidden in eval harness); brand tokens self-checked",
+        "Google Fonts <link> used \u2014 report degrades to system fonts offline"
+      ]
+    }
+  ],
+  "run_summary": {
+    "new_skill": {
+      "pass_rate": {
+        "mean": 0.9333,
+        "stddev": 0.1155,
+        "min": 0.8,
+        "max": 1.0
+      },
+      "time_seconds": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "tokens": {
+        "mean": 0.0,
+        "stddev": 0.0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "delta": null
+  },
+  "notes": []
+}

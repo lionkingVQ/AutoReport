@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banner Campaign Editor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0a;--surface:#161616;--surface2:#1e1e1e;--surface3:#2a2a2a;--border:#333;--text:#f0f0f0;--text2:#999;--accent:#3b82f6;--accent2:#2563eb;--event:#f59e0b;--event-bg:rgba(245,158,11,.12);--feature:#3b82f6;--feature-bg:rgba(59,130,246,.12);--crossapp:#ef4444;--crossapp-bg:rgba(239,68,68,.12);--promo:#22c55e;--promo-bg:rgba(34,197,94,.12);--webf:#a855f7;--webf-bg:rgba(168,85,247,.12);--skip:#555;--radius:10px;--danger:#ef4444;--success:#22c55e}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+.topbar-left{display:flex;align-items:center;gap:24px}
+.topbar h1{font-size:18px;font-weight:800;letter-spacing:-.3px;padding:14px 0}
+.tabs{display:flex}.tab{padding:14px 18px;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.tab:hover{color:var(--text)}.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.btn{padding:8px 18px;border-radius:8px;border:none;font-size:13px;font-weight:700;cursor:pointer;transition:all .12s;letter-spacing:-.2px}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-success{background:var(--success);color:#000;font-weight:800}.btn-success:hover{transform:translateY(-1px)}
+.btn-ghost{background:var(--surface3);color:var(--text2)}.btn-ghost:hover{background:var(--border);color:var(--text)}
+.btn-danger{background:var(--crossapp-bg);color:var(--danger)}.btn-danger:hover{background:rgba(239,68,68,.2)}
+.btn-sm{padding:5px 12px;font-size:11px}
+.container{max-width:1200px;margin:0 auto;padding:24px 28px}
+.tab-content{display:none}.tab-content.active{display:block}
+.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:20px}
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.info-card label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:6px}
+.info-card input,.info-card select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:14px;font-weight:600;color:var(--text);font-family:inherit}
+.info-card input:focus,.info-card select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(59,130,246,.2)}
+.event-section{background:var(--event-bg);border:1px solid rgba(245,158,11,.25);border-radius:var(--radius);padding:16px 20px;margin-bottom:20px}
+.event-section h3{font-size:15px;font-weight:800;color:var(--event);margin-bottom:10px}
+.event-row{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.event-row>div>label{font-size:11px;font-weight:700;color:var(--event);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px}
+.event-row input[type=text]{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:14px;font-weight:600;color:var(--text);font-family:inherit}
+.check-group{display:flex;gap:14px;align-items:center;margin-top:4px}
+.check-group label{display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer;font-weight:600;color:var(--text)}
+.check-group input[type=checkbox]{width:18px;height:18px;cursor:pointer}
+.check-group input[type=checkbox]{accent-color:var(--event)}
+.stats{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px;text-align:center;min-width:110px}
+.stat .num{font-size:28px;font-weight:900;letter-spacing:-.5px}.stat .label{font-size:10px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.legend-title{font-size:10px;color:var(--text2);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.markets{display:flex;flex-direction:column;gap:8px}
+.market{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color .15s}
+.market:hover{border-color:#444}.market.has-event{border-left:3px solid var(--event)}.market.inactive{border-color:var(--surface3)}
+.market-head{display:flex;align-items:center;gap:10px;padding:12px 18px;cursor:pointer;user-select:none;transition:background .1s}
+.market-head:hover{background:var(--surface2)}
+.market-key{font-size:14px;font-weight:800;font-family:'SF Mono','Fira Code','JetBrains Mono',monospace;letter-spacing:.5px}
+.tag{font-size:9px;font-weight:800;padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.8px}
+.tag-event{background:var(--event-bg);color:var(--event)}.tag-inactive{background:var(--surface3);color:var(--text2)}
+.toggle-event{margin-left:auto}.toggle-event label{font-size:11px;display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:600;color:var(--text2)}
+.toggle-event input{width:16px;height:16px;accent-color:var(--event)}
+.arrow{transition:transform .2s;color:var(--text2);font-size:10px}.market.open .arrow{transform:rotate(90deg)}
+.slots{display:none;padding:0 18px 14px;border-top:1px solid var(--border)}.market.open .slots{display:flex;flex-direction:column;gap:10px;padding-top:12px}
+.slot-label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.slot-row{display:flex;align-items:center;gap:8px;margin-bottom:3px;min-height:32px;flex-wrap:wrap}
+.plat-tag{font-size:9px;font-weight:800;padding:3px 8px;border-radius:4px;min-width:58px;text-align:center;flex-shrink:0;letter-spacing:.5px}
+.plat-ios{background:rgba(59,130,246,.12);color:var(--feature)}.plat-android{background:rgba(34,197,94,.12);color:var(--promo)}
+.badge-list{display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-height:30px;padding:4px 6px;border-radius:8px;border:2px dashed transparent;transition:all .15s;flex:1}
+.badge-list.drag-over{border-color:var(--accent);background:rgba(59,130,246,.06)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:4px 12px;border-radius:6px;font-weight:700;cursor:grab;user-select:none;white-space:nowrap;transition:all .1s}
+.badge:hover{transform:translateY(-1px)}.badge:active{cursor:grabbing;transform:scale(1.06);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.badge .remove{font-size:11px;cursor:pointer;opacity:.4;margin-left:2px}.badge .remove:hover{opacity:1}
+.badge.event{background:var(--event-bg);color:var(--event)}.badge.feature{background:var(--feature-bg);color:var(--feature)}
+.badge.crossapp{background:var(--crossapp-bg);color:var(--crossapp)}.badge.promo{background:var(--promo-bg);color:var(--promo)}
+.badge.webf{background:var(--webf-bg);color:var(--webf)}.badge.skip{background:var(--surface3);color:var(--skip);text-decoration:line-through}
+.arrow-sep{color:var(--border);font-size:10px;flex-shrink:0}
+.add-banner{position:relative;display:inline-block}
+.add-btn{background:none;border:2px dashed var(--border);border-radius:6px;padding:3px 12px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .15s;font-weight:700}
+.add-btn:hover{border-color:var(--accent);color:var(--accent)}
+.dropdown{display:none;position:absolute;top:100%;left:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:50;min-width:180px;max-height:260px;overflow-y:auto;margin-top:4px}
+.dropdown.show{display:block}
+.dropdown-item{padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s}
+.dropdown-item:hover{background:var(--surface2)}
+.dropdown-item .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-feature{background:var(--feature)}.dot-crossapp{background:var(--crossapp)}.dot-promo{background:var(--promo)}.dot-event{background:var(--event)}.dot-webf{background:var(--webf)}
+
+/* ── Catalog ── */
+.catalog-section{margin-bottom:28px}
+.catalog-section h2{font-size:16px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.catalog-section h2 .cdot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.catalog-section h2 .count{font-size:12px;font-weight:600;color:var(--text2);background:var(--surface3);padding:2px 8px;border-radius:4px}
+.catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:10px}
+.catalog-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;transition:border-color .15s}
+.catalog-card:hover{border-color:#444}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.card-id{font-size:13px;font-weight:800;font-family:'SF Mono','Fira Code',monospace}
+.card-type{font-size:9px;font-weight:800;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
+.ct-feature{background:var(--feature-bg);color:var(--feature)}.ct-crossapp{background:var(--crossapp-bg);color:var(--crossapp)}
+.ct-promo{background:var(--promo-bg);color:var(--promo)}.ct-webf{background:var(--webf-bg);color:var(--webf)}
+.fr{display:flex;gap:8px;margin-bottom:6px;align-items:center}
+.fr label{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;min-width:80px;flex-shrink:0}
+.fr input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:5px 8px;font-size:12px;font-weight:600;color:var(--text);font-family:inherit}
+.fr input:focus{outline:none;border-color:var(--accent)}
+
+/* Localization editor */
+.loc-toggle{font-size:11px;font-weight:700;color:var(--accent);cursor:pointer;margin-top:6px;user-select:none;display:inline-block}
+.loc-toggle:hover{text-decoration:underline}
+.loc-editor{display:none;margin-top:8px;background:var(--surface2);border-radius:8px;padding:10px;max-height:300px;overflow-y:auto}
+.loc-editor.show{display:block}
+.loc-lang{display:flex;gap:6px;margin-bottom:5px;align-items:center}
+.loc-lang .ll{font-size:11px;font-weight:800;color:var(--accent);min-width:42px;font-family:monospace}
+.loc-lang input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-size:11px;font-weight:500;color:var(--text);font-family:inherit}
+.loc-lang input:focus{outline:none;border-color:var(--accent)}
+.loc-lang input::placeholder{color:#555}
+.loc-add{font-size:11px;color:var(--accent);cursor:pointer;font-weight:700;margin-top:4px;display:inline-block}
+
+.add-card{background:var(--surface);border:2px dashed var(--border);border-radius:var(--radius);padding:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;min-height:100px}
+.add-card:hover{border-color:var(--accent);background:rgba(59,130,246,.04)}
+.add-card span{font-size:14px;font-weight:700;color:var(--text2)}
+.footer{text-align:center;padding:28px;font-size:11px;color:var(--text2);font-weight:600;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-left">
+    <h1 id="pageTitle">Banner Editor</h1>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('campaign')">Campaign</div>
+      <div class="tab" onclick="switchTab('catalog')">Banner Catalog</div>
+    </div>
+  </div>
+  <div class="actions" id="topActions"></div>
+</div>
+<div class="container">
+  <div class="tab-content active" id="tab-campaign">
+    <div class="info-grid" id="infoBar"></div>
+    <div class="event-section" id="eventSection"></div>
+    <div class="stats" id="statsBar"></div>
+    <div class="legend"><span class="legend-title">Legend:</span>
+      <span class="badge event" style="cursor:default">Event</span><span class="badge feature" style="cursor:default">Feature</span>
+      <span class="badge crossapp" style="cursor:default">Cross-app</span><span class="badge promo" style="cursor:default">Cross-promo</span>
+      <span class="badge webf" style="cursor:default">Web</span><span class="badge skip" style="cursor:default">Bỏ (platform)</span>
+    </div>
+    <div class="markets" id="marketsContainer"></div>
+  </div>
+  <div class="tab-content" id="tab-catalog"><div id="catalogContainer"></div></div>
+</div>
+<div class="footer">BANNER EDITOR &mdash; Kéo thả &bull; Click &times; bỏ &bull; Click + thêm</div>
+
+<script>
+const B={"locale_map": {"vi": "vi-VN", "en": "en-US", "id": "id-ID", "zh-TW": "zh-TW", "zh-CN": "zh-CN", "fr": "fr-FR", "es": "es-ES", "de": "de-DE", "th": "th-TH", "ko": "ko-KR", "tl": "tl-PH", "my": "my-MM", "ms": "ms-MY", "mn": "mn-MN", "ne": "ne-NP", "hi": "hi-IN", "ru": "ru-RU", "pt": "pt-BR"}, "kanji_target_map": {"vi": "vi", "en": "en", "id": "id", "zh-TW": "tw", "zh-CN": "cn", "fr": "fr", "es": "es", "de": "de", "th": "th", "ko": "ko", "tl": "ph", "my": "my", "ms": "ms", "mn": "mn", "ne": "ne", "hi": "hi", "ru": "ru", "pt": "pt"}, "features": {"imagetrans": {"display_name": "imagetrans", "action": "camera", "image_template": "{lang}_imagetrans", "web_feature": "imagetrans"}, "jlpt": {"display_name": "JLPT", "action": "test", "image_template": "{lang}_JLPT", "web_feature": "jlpt"}, "ai": {"display_name": "AI", "action": "conversation", "image_template": "{lang}_AI", "web_feature": "ai"}, "handwrite": {"display_name": "handwrite", "action": "handwrite", "image_template": "{lang}_handwrite", "web_feature": "handwrite"}}, "cross_apps_top1": {"ezami": {"display_name": "Ezami", "action": "link", "ios_link": "https://apps.apple.com/us/app/istqb-psm-iiba-prep-ezami/id1671931331?ppid=8592ddda-785b-4240-bfcf-60576f86af96", "android_link": "https://play.google.com/store/apps/details?id=com.hth.udecareer&listing=mazii", "image_template": "{lang}_Ezami"}, "todaii_super": {"display_name": "TodaiiSuper", "action": "package", "ios_id": "id6756005710", "android_id": "com.eup.todaiisuper", "image_template": "{lang}_todaii_super"}}, "cross_promos": {"mazii_kanji": {"name_suffix": "MzKanji", "ios_id": "id6748006251", "android_id": "com.mazii.kanji", "link": "https://hub.mazii.net/dynamic-link/mazii-kanji-app-download", "image_file": "MaziiKanji.png", "localization": {"vi": {"button": "Tải ngay!", "description": "Học Kanji cơ bản", "title": "Mazii Kanji"}, "en": {"button": "Download now!", "description": "Basic Kanji Learning", "title": "Mazii Kanji"}, "id": {"button": "Unduh sekarang!", "description": "Belajar Kanji Dasar", "title": "Mazii Kanji"}, "zh-TW": {"button": "立即下載！", "description": "學習基礎漢字", "title": "Mazii Kanji"}, "zh-CN": {"button": "立即下载！", "description": "學習基本漢字", "title": "Mazii Kanji"}, "fr": {"button": "Téléchargez maintenant !", "description": "Apprendre les Kanji de base", "title": "Mazii Kanji"}, "es": {"button": "Download now!", "description": "Aprender Kanji básico", "title": "Mazii Kanji"}, "de": {"button": "Jetzt herunterladen!", "description": "Kanji-Grundlagen lernen", "title": "Mazii Kanji"}, "th": {"button": "Download now!", "description": "เรียนรู้คันจิพื้นฐาน", "title": "Mazii Kanji"}, "ko": {"button": "지금 다운로드하세요!", "description": "기초 한자 학습", "title": "Mazii Kanji"}, "tl": {"button": "Download now!", "description": "Matuto ng basic na Kanji", "title": "Mazii Kanji"}, "my": {"button": "Download now!", "description": "အခြေခံ ကန်ဂျီ သင်ယူပါ", "title": "Mazii Kanji"}, "ms": {"button": "Download now!", "description": "Belajar Kanji Asas", "title": "Mazii Kanji"}, "mn": {"button": "Download now!", "description": "Энтэн тарны Ханз сурах", "title": "Mazii Kanji"}, "ne": {"button": "अहिले डाउनलोड गर्नुहोस्!", "description": "आधारभूत कान्जी सिक्नुहोस्", "title": "Mazii Kanji"}, "hi": {"button": "Download now!", "description": "बुनियादी कांजी सीखें", "title": "Mazii Kanji"}, "ru": {"button": "Download now!", "description": "Изучение основ кандзи", "title": "Mazii Kanji"}, "pt": {"button": "Download now!", "description": "Aprender Kanji básico", "title": "Mazii Kanji"}}}, "ezami": {"name_suffix": "Ezami", "action": "link", "ios_id": "", "android_id": "", "ios_link": "https://apps.apple.com/us/app/istqb-psm-iiba-prep-ezami/id1671931331?ppid=8592ddda-785b-4240-bfcf-60576f86af96", "android_link": "https://play.google.com/store/apps/details?id=com.hth.udecareer&listing=mazii", "link": "", "image_file": "Ezami.png", "localization": {"vi": {"button": "Tải ngay!", "description": "Luyện thi chứng chỉ", "title": "Ezami"}, "en": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "id": {"button": "Unduh sekarang!", "description": "Persiapan ujian sertifikasi", "title": "Ezami"}, "zh-TW": {"button": "立即下載！", "description": "認證考試準備", "title": "Ezami"}, "zh-CN": {"button": "立即下载！", "description": "认证考试准备", "title": "Ezami"}, "fr": {"button": "Téléchargez maintenant !", "description": "Préparation aux examens de certification", "title": "Ezami"}, "es": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "de": {"button": "Jetzt herunterladen!", "description": "Zertifizierungsprüfungsvorbereitung", "title": "Ezami"}, "th": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "ko": {"button": "지금 다운로드하세요!", "description": "자격증 시험 준비", "title": "Ezami"}, "tl": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "my": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "ms": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "mn": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "ne": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "hi": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "ru": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}, "pt": {"button": "Download now!", "description": "Certification Exam Prep", "title": "Ezami"}}}, "heyjapan": {"name_suffix": "HJ", "ios_id": "id1576311051", "android_id": "com.eup.heyjapan", "link": "", "image_file": "HeyJapan.png", "localization": {"vi": {"button": "Tải ngay!", "description": "Học tiếng Nhật cơ bản", "title": "HeyJapan"}, "en": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "id": {"button": "Unduh sekarang!", "description": "Pelajari kosakata dasar bahasa Jepang", "title": "HeyJapan"}, "zh-TW": {"button": "立即下載！", "description": "學習基礎日語詞彙", "title": "HeyJapan"}, "zh-CN": {"button": "立即下载！", "description": "学习基础日语词汇", "title": "HeyJapan"}, "fr": {"button": "Téléchargez maintenant !", "description": "Apprenez le vocabulaire japonais de base", "title": "HeyJapan"}, "es": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "de": {"button": "Jetzt herunterladen!", "description": "Lernen Sie grundlegenden japanischen Wortschatz", "title": "HeyJapan"}, "th": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "ko": {"button": "지금 다운로드하세요!", "description": "기본 일본어 어휘를 배우세요", "title": "HeyJapan"}, "tl": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "my": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "ms": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "mn": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "ne": {"button": "अहिले डाउनलोड गर्नुहोस्!", "description": "आधारभूत जापानी शब्दावली सिक्नुहोस्", "title": "HeyJapan"}, "hi": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "ru": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}, "pt": {"button": "Download now!", "description": "Learn basic Japanese vocabulary", "title": "HeyJapan"}}}, "migii_jlpt": {"name_suffix": "MJ", "ios_id": "id1463267540", "android_id": "com.eup.mytest", "link": "", "image_file": "MigiiJLPT.png", "localization": {"vi": {"button": "Luyện Đề ngay!", "description": "Luyện thi JLPT N5-N1", "title": "Migii JLPT"}, "en": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "id": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "zh-TW": {"button": "立即練題！", "description": "JLPT N5–N1 考試準備", "title": "Migii JLPT"}, "zh-CN": {"button": "立即下载！", "description": "JLPT N5–N1 考试备考", "title": "Migii JLPT"}, "fr": {"button": "Téléchargez maintenant !", "description": "Test Migii réussi, certif JLPT en juillet", "title": "Migii JLPT"}, "es": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "de": {"button": "Jetzt herunterladen!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "th": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "ko": {"button": "지금 다운로드하세요!", "description": "JLPT N5–N1 시험 대비", "title": "Migii JLPT"}, "tl": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "my": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "ms": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "mn": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "ne": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "hi": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "ru": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}, "pt": {"button": "Practice tests now!", "description": "JLPT Exam Preparation N5–N1", "title": "Migii JLPT"}}}, "todaii_japanese": {"name_suffix": "Todaii", "ios_id": "id1107177166", "android_id": "mobi.eup.jpnews", "link": "", "image_file": "Todaii.png", "localization": {"vi": {"button": "Tải ngay!", "description": "Học tiếng Nhật qua Đọc", "title": "Todaii Japanese"}, "en": {"button": "Download now!", "description": "Master Japanese through reading news", "title": "Todaii Japanese"}, "id": {"button": "Unduh sekarang!", "description": "Belajar bahasa Jepang & persiapkan untuk JLPT", "title": "Todaii Japanese"}, "zh-TW": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "zh-CN": {"button": "立即下载！", "description": "学习日语并为JLPT做准备", "title": "Todaii Japanese"}, "fr": {"button": "Téléchargez maintenant !", "description": "Apprenez le japonais & préparez-vous pour le JLPT", "title": "Todaii Japanese"}, "es": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "de": {"button": "Jetzt herunterladen!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "th": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "ko": {"button": "지금 다운로드하세요!", "description": "일본어를 배우고 JLPT를 준비하세요", "title": "Todaii Japanese"}, "tl": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "my": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "ms": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "mn": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "ne": {"button": "अहिले डाउनलोड गर्नुहोस्!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "hi": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "ru": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}, "pt": {"button": "Download now!", "description": "Practice reading Japanese news", "title": "Todaii Japanese"}}}, "hanzii": {"name_suffix": "Hanzii", "ios_id": "id1468400944", "android_id": "com.eup.hanzii", "link": "", "image_file": "Hanzii.png", "localization": {"vi": {"button": "Tải ngay!", "description": "Từ điển Trung-Việt, Trung-Nhật", "title": "Hanzii"}, "en": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "id": {"button": "Unduh sekarang!", "description": "Kamus Tionghoa-Vietnam", "title": "Hanzii"}, "zh-TW": {"button": "立即下載！", "description": "漢越詞典", "title": "Hanzii"}, "zh-CN": {"button": "立即下载！", "description": "汉越词典", "title": "Hanzii"}, "fr": {"button": "Téléchargez maintenant !", "description": "Dictionnaire Chinois-Vietnamien", "title": "Hanzii"}, "es": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "de": {"button": "Jetzt herunterladen!", "description": "Chinesisch-Vietnamesisches Wörterbuch", "title": "Hanzii"}, "th": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "ko": {"button": "지금 다운로드하세요!", "description": "중국어-베트남어 사전", "title": "Hanzii"}, "tl": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "my": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "ms": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "mn": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "ne": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "hi": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "ru": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}, "pt": {"button": "Download now!", "description": "Chinese-Vietnamese Dictionary", "title": "Hanzii"}}}}, "web_features": {"news": {"display_name": "news", "path": "/news", "image_template": "{lang}_news.webp"}, "jlpt": {"display_name": "JLPT", "path": "/test", "image_template": "{lang}_JLPT.webp"}, "ai": {"display_name": "AI", "path": "/mazii-ai/chat-qa", "image_template": "{lang}_AI.webp"}, "handwrite": {"display_name": "handwrite", "path_template": "/search/kanji/ja{kanji_target}", "image_template": "{lang}_handwrite.webp"}, "imagetrans": {"display_name": "imagetrans", "path_template": "/translate?from=ja-JP&to={locale}", "image_template": "{lang}_imagetrans.webp", "image_overrides": {"id": "id_manten.webp"}}}};
+const C={"campaign_name": "Mazii_Daily_GoldenWeek_2104", "project": "Mazii 1", "status": "active", "type": "daily", "dates": {"start_ios": "26/06/2025 00:00:00", "end_ios": "30/06/2025 23:59:59", "start_android": "26/06/2025 00:00:00", "end_android": "30/06/2025 23:59:59", "start_web": "26/06/2025 00:00:00", "end_web": "30/06/2025 23:59:59"}, "dates_inactive": {"_comment": "Dùng cho các market chưa active (legacy/fallback)", "start_ios": "26/07/2021 08:20:00", "end_ios": "28/07/2021 00:59:00", "start_android": "26/07/2021 08:20:00", "end_android": "28/07/2021 00:59:00", "start_web": "26/07/2021 08:20:00", "end_web": "28/07/2021 00:59:00"}, "event_banner": {"id": "goldenweek", "display_name": "GoldenWeek", "action": "premium", "web_action": "link", "images": {"vi": "vi_goldenweek", "id": "id_goldenweek", "zh-TW": "zh_tw_goldenweek"}, "web_links": {"vi": "https://mazii.net/vi-VN/upgrade", "id": "https://mazii.net/id-ID/upgrade", "zh-TW": "https://mazii.net/zh-TW/upgrade"}}, "image_overrides": {}, "markets": [{"country": "vn", "language": "vi", "active_dates": true, "has_event": true, "top1_app": ["event", "jlpt", "imagetrans", "ai", "todaii_super"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["event", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": ["event_static"]}, {"country": "jp", "language": "vi", "active_dates": true, "has_event": true, "top1_app": ["event", "jlpt", "imagetrans", "ai", "todaii_super"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "ezami", "hanzii"], "top1_web": ["event", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": ["event_static"]}, {"country": "jp", "language": "id", "active_dates": true, "has_event": true, "top1_app": ["event", "jlpt", "imagetrans", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "todaii_japanese"], "top1_web": ["event", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": ["event_static"]}, {"country": "jp", "language": "zh-TW", "active_dates": true, "has_event": true, "top1_app": ["event", "imagetrans", "jlpt", "ai", "handwrite", "todaii_super"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt"], "top1_web": ["event", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": ["event_static"]}, {"country": "all", "language": "en", "active_dates": true, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite", "todaii_super"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "zh-CN", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite", "todaii_super"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "zh-TW", "active_dates": true, "has_event": true, "top1_app": ["event", "jlpt", "imagetrans", "ai", "handwrite", "todaii_super"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt"], "top1_web": ["event", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": ["event_static"]}, {"country": "all", "language": "fr", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite", "todaii_super"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "id", "active_dates": true, "has_event": true, "top1_app": ["event", "jlpt", "imagetrans", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "todaii_japanese"], "top1_web": ["event", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": ["event_static"]}, {"country": "all", "language": "es", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "de", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "th", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "ko", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "tl", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "my", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "ms", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "mn", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "ne", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "hi", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "ru", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "pt", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}, {"country": "all", "language": "vi", "active_dates": false, "has_event": false, "top1_app": ["imagetrans", "jlpt", "ai", "handwrite"], "top2_app": ["handwrite", "jlpt", "imagetrans", "ai"], "top3_app": ["mazii_kanji", "heyjapan", "migii_jlpt", "todaii_japanese"], "top1_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top2_web": ["jlpt", "news", "ai", "handwrite", "imagetrans"], "top4_web": []}], "event_platforms": ["ios", "web"]};
+let currentTab='campaign';
+const PLAT={ios:'IOS',android:'Android',web:'web'};
+const LANGS=['vi','en','id','zh-TW','zh-CN','fr','es','de','th','ko','tl','my','ms','mn','ne','hi','ru','pt'];
+const CSV_COLS=["ten_chien_dich","ten_du_an","quoc_gia","ngon_ngu","start_ios","end_ios","start_android","end_android","start_web","end_web","status","daily","sales_ios","sales_android","sales_web","sub_ios","sub_android","sub_web","top1_ios","top1_android","top1_web","top1_ios_list","top1_android_list","top1_web_list","top2_ios","top2_android","top2_web","top3_ios","top3_android","top3_web","top4_ios","top4_android","top4_web","popup_ios","popup_android","popup_web","version_ios","version_android","version_web"];
+
+const ALL_BANNERS={};
+function rebuildIndex(){
+  for(const k in ALL_BANNERS)delete ALL_BANNERS[k];
+  for(const[id,v]of Object.entries(B.features||{}))ALL_BANNERS[id]={type:'feature',name:v.display_name||id};
+  for(const[id,v]of Object.entries(B.cross_apps_top1||{}))ALL_BANNERS[id]={type:'crossapp',name:v.display_name||id};
+  for(const[id,v]of Object.entries(B.cross_promos||{}))ALL_BANNERS[id]={type:'promo',name:v.display_name||id};
+  for(const[id,v]of Object.entries(B.web_features||{}))ALL_BANNERS[id]={type:'webf',name:v.display_name||id};
+  ALL_BANNERS.event={type:'event',name:C.event_banner?.display_name||'Event'};
+  ALL_BANNERS.event_static={type:'event',name:(C.event_banner?.display_name||'Event')+' (static)'};
+}
+rebuildIndex();
+function getType(b){return ALL_BANNERS[b]?.type||'feature'}
+function getName(b){return ALL_BANNERS[b]?.name||b}
+function isEvPlat(p){return(C.event_platforms||['ios','android','web']).includes(p)}
+
+// ── Tab ──
+function switchTab(t){currentTab=t;document.querySelectorAll('.tab').forEach((e,i)=>{e.classList.toggle('active',i===(t==='campaign'?0:1))});
+  document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');
+  renderActions();if(t==='catalog')renderCatalog();}
+function renderActions(){
+  const el=document.getElementById('topActions');
+  if(currentTab==='campaign')el.innerHTML=`<button class="btn btn-ghost" onclick="expandAll()">Mở tất cả</button><button class="btn btn-ghost" onclick="collapseAll()">Thu gọn</button><button class="btn btn-ghost" onclick="downloadCampaign()">JSON</button><button class="btn btn-success" onclick="downloadCSV()">Download CSV</button>`;
+  else el.innerHTML=`<button class="btn btn-primary" onclick="downloadBanners()">Download Banners JSON</button>`;
+}
+
+// ══ TAB 1: CAMPAIGN ══
+function render(){document.getElementById('pageTitle').textContent=C.campaign_name;document.title=C.campaign_name;renderInfo();renderEvent();renderStats();renderMarkets();renderActions()}
+function renderInfo(){const d=C.dates;document.getElementById('infoBar').innerHTML=`
+  <div class="info-card"><label>Campaign</label><input value="${C.campaign_name}" onchange="C.campaign_name=this.value;renderStats();document.getElementById('pageTitle').textContent=this.value"></div>
+  <div class="info-card"><label>Start</label><input value="${d.start_ios}" onchange="C.dates.start_ios=C.dates.start_android=C.dates.start_web=this.value"></div>
+  <div class="info-card"><label>End</label><input value="${d.end_ios}" onchange="C.dates.end_ios=C.dates.end_android=C.dates.end_web=this.value"></div>
+  <div class="info-card"><label>Status</label><select onchange="C.status=this.value"><option ${C.status==='active'?'selected':''}>active</option><option ${C.status==='inactive'?'selected':''}>inactive</option></select></div>`}
+function renderEvent(){const ev=C.event_banner||{},pl=C.event_platforms||['ios','android','web'];
+  document.getElementById('eventSection').innerHTML=`<h3>EVENT BANNER</h3><div class="event-row">
+    <div><label>Display Name</label><input type="text" value="${ev.display_name||''}" style="width:150px" onchange="C.event_banner.display_name=this.value;rebuildIndex();renderMarkets()"></div>
+    <div><label>Action</label><input type="text" value="${ev.action||''}" style="width:110px" onchange="C.event_banner.action=this.value"></div>
+    <div><label>Platforms</label><div class="check-group">
+      <label><input type="checkbox" ${pl.includes('ios')?'checked':''} onchange="toggleEvPlat('ios',this.checked)">iOS</label>
+      <label><input type="checkbox" ${pl.includes('android')?'checked':''} onchange="toggleEvPlat('android',this.checked)">Android</label>
+      <label><input type="checkbox" ${pl.includes('web')?'checked':''} onchange="toggleEvPlat('web',this.checked)">Web</label>
+    </div></div></div>`}
+function toggleEvPlat(p,on){if(!C.event_platforms)C.event_platforms=['ios','android','web'];if(on&&!C.event_platforms.includes(p))C.event_platforms.push(p);if(!on)C.event_platforms=C.event_platforms.filter(x=>x!==p);renderMarkets()}
+function renderStats(){const t=C.markets.length,ev=C.markets.filter(m=>m.has_event).length,ac=C.markets.filter(m=>m.active_dates!==false).length;
+  document.getElementById('statsBar').innerHTML=`<div class="stat"><div class="num">${t}</div><div class="label">Markets</div></div><div class="stat"><div class="num">${ev}</div><div class="label">Event</div></div><div class="stat"><div class="num">${ac}</div><div class="label">Active</div></div>`}
+
+function renderMarkets(){const el=document.getElementById('marketsContainer');const op={};el.querySelectorAll('.market').forEach(m=>{op[m.dataset.key]=m.classList.contains('open')});
+  el.innerHTML=C.markets.map((m,mi)=>{const key=`${m.country}_${m.language}`,cls=['market',m.has_event?'has-event':'',m.active_dates===false?'inactive':'',op[key]?'open':''].filter(Boolean).join(' ');
+    return`<div class="${cls}" data-key="${key}"><div class="market-head" onclick="this.parentElement.classList.toggle('open')"><span class="arrow">&#9654;</span><span class="market-key">${key}</span>${m.has_event?'<span class="tag tag-event">EVENT</span>':''}${m.active_dates===false?'<span class="tag tag-inactive">INACTIVE</span>':''}<span class="toggle-event"><label onclick="event.stopPropagation()"><input type="checkbox" ${m.has_event?'checked':''} onchange="toggleME(${mi},this.checked)"> Event</label></span></div>
+      <div class="slots">${rSlot(mi,'top1_app','Top 1 App',true)}${rSlot(mi,'top2_app','Top 2 App')}${rSlot(mi,'top3_app','Top 3 App')}${rSlot(mi,'top1_web','Top 1 Web',false,'web')}${rSlot(mi,'top2_web','Top 2 Web',false,'web')}</div></div>`}).join('');initDD()}
+
+function rSlot(mi,sk,label,sp,fp){const list=C.markets[mi][sk]||[];
+  if(sp)return`<div><div class="slot-label">${label}</div><div class="slot-row"><span class="plat-tag plat-ios">iOS</span>${rBL(mi,sk,list,'ios')}</div><div class="slot-row"><span class="plat-tag plat-android">Android</span>${rBL(mi,sk,list,'android')}</div></div>`;
+  return`<div><div class="slot-label">${label}</div><div class="slot-row">${rBL(mi,sk,list,fp||'app')}</div></div>`}
+
+function rBL(mi,sk,list,pl){const badges=list.map((bid,bi)=>{const isEv=bid==='event'||bid==='event_static',skip=isEv&&!isEvPlat(pl);
+    return`<span class="badge ${skip?'skip':getType(bid)}" draggable="true" data-mi="${mi}" data-slot="${sk}" data-bi="${bi}" data-bid="${bid}">${getName(bid)}<span class="remove" onclick="remB(${mi},'${sk}',${bi})">&times;</span></span>`}).join('<span class="arrow-sep">&#8250;</span>');
+  return`<div class="badge-list" data-mi="${mi}" data-slot="${sk}">${badges}<div class="add-banner"><button class="add-btn" onclick="showDD(this,${mi},'${sk}')">+</button><div class="dropdown" id="dd_${mi}_${sk}">${rDDI(mi,sk,list)}</div></div></div>`}
+
+function rDDI(mi,sk,cur){const iw=sk.includes('web'),i3=sk.includes('top3');let it=[];
+  if(!cur.includes('event'))it.push({id:'event',type:'event',name:getName('event')});
+  for(const[id]of Object.entries(B.features||{}))if(!cur.includes(id))it.push({id,type:'feature',name:getName(id)});
+  for(const[id]of Object.entries(B.cross_promos||{}))if(!cur.includes(id))it.push({id,type:'promo',name:getName(id)});
+  if(!i3)for(const[id]of Object.entries(B.cross_apps_top1||{}))if(!cur.includes(id))it.push({id,type:'crossapp',name:getName(id)});
+  if(iw){for(const[id]of Object.entries(B.web_features||{}))if(!cur.includes(id))it.push({id,type:'webf',name:getName(id)});if(!cur.includes('event_static'))it.push({id:'event_static',type:'event',name:getName('event_static')})}
+  return it.map(i=>`<div class="dropdown-item" onclick="addB(${mi},'${sk}','${i.id}')"><span class="dot dot-${i.type}"></span>${i.name}</div>`).join('')}
+
+function toggleME(mi,on){const m=C.markets[mi];m.has_event=on;
+  if(on){if(!m.top1_app.includes('event'))m.top1_app.unshift('event');if(m.top1_web&&!m.top1_web.includes('event'))m.top1_web.unshift('event');m.top4_web=m.top4_web||[];if(!m.top4_web.includes('event_static'))m.top4_web.push('event_static')}
+  else{m.top1_app=m.top1_app.filter(b=>b!=='event');if(m.top1_web)m.top1_web=m.top1_web.filter(b=>b!=='event');if(m.top4_web)m.top4_web=m.top4_web.filter(b=>b!=='event_static')}
+  renderStats();renderMarkets()}
+function remB(mi,sk,bi){C.markets[mi][sk].splice(bi,1);renderMarkets()}
+function addB(mi,sk,bid){C.markets[mi][sk].push(bid);document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('show'));renderMarkets()}
+function showDD(btn,mi,sk){const dd=document.getElementById(`dd_${mi}_${sk}`);document.querySelectorAll('.dropdown').forEach(d=>{if(d!==dd)d.classList.remove('show')});dd.classList.toggle('show');event.stopPropagation()}
+document.addEventListener('click',()=>document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('show')));
+function expandAll(){document.querySelectorAll('.market').forEach(m=>m.classList.add('open'))}
+function collapseAll(){document.querySelectorAll('.market').forEach(m=>m.classList.remove('open'))}
+
+let dragData=null;
+function initDD(){document.querySelectorAll('.badge[draggable=true]').forEach(el=>{
+    el.addEventListener('dragstart',e=>{dragData={mi:+el.dataset.mi,slot:el.dataset.slot,bi:+el.dataset.bi,bid:el.dataset.bid};e.dataTransfer.effectAllowed='move';el.style.opacity='.3'});
+    el.addEventListener('dragend',()=>{el.style.opacity='1';dragData=null})});
+  document.querySelectorAll('.badge-list').forEach(list=>{
+    list.addEventListener('dragover',e=>{e.preventDefault();list.classList.add('drag-over')});
+    list.addEventListener('dragleave',()=>list.classList.remove('drag-over'));
+    list.addEventListener('drop',e=>{e.preventDefault();list.classList.remove('drag-over');if(!dragData)return;
+      const tmi=+list.dataset.mi,ts=list.dataset.slot;C.markets[dragData.mi][dragData.slot].splice(dragData.bi,1);
+      const bgs=[...list.querySelectorAll('.badge')];let idx=bgs.length;
+      for(let i=0;i<bgs.length;i++){if(e.clientX<bgs[i].getBoundingClientRect().left+bgs[i].getBoundingClientRect().width/2){idx=i;break}}
+      if(tmi===dragData.mi&&ts===dragData.slot&&dragData.bi<idx)idx--;
+      C.markets[tmi][ts].splice(idx,0,dragData.bid);dragData=null;renderMarkets()})})}
+
+// ══ TAB 2: CATALOG ══
+function renderCatalog(){document.getElementById('catalogContainer').innerHTML=
+  rCatSec('Features','feature',B.features||{},'features')+rCatSec('Cross-App (Top 1)','crossapp',B.cross_apps_top1||{},'cross_apps_top1')+
+  rCatSec('Cross-Promo (Top 3)','promo',B.cross_promos||{},'cross_promos')+rCatSec('Web Features','webf',B.web_features||{},'web_features')}
+
+function rCatSec(title,type,data,sec){const entries=Object.entries(data);
+  let cards=entries.map(([id,v])=>rCatCard(id,v,type,sec)).join('');
+  cards+=`<div class="add-card" onclick="addCatEntry('${sec}','${type}')"><span>+ Thêm ${title}</span></div>`;
+  return`<div class="catalog-section"><h2><span class="cdot" style="background:var(--${type})"></span>${title}<span class="count">${entries.length}</span></h2><div class="catalog-grid">${cards}</div></div>`}
+
+function rCatCard(id,v,type,sec){
+  let f='';
+  if(sec==='features')f=`${fld(id,sec,'display_name','Display',v.display_name||'')}${fld(id,sec,'action','Action',v.action||'')}${fld(id,sec,'image_template','Image Tpl',v.image_template||'')}`;
+  else if(sec==='cross_apps_top1')f=`${fld(id,sec,'display_name','Display',v.display_name||'')}${fld(id,sec,'action','Action',v.action||'')}${fld(id,sec,'ios_id','iOS ID',v.ios_id||'')}${fld(id,sec,'android_id','Android ID',v.android_id||'')}${fld(id,sec,'image_template','Image Tpl',v.image_template||'')}`;
+  else if(sec==='cross_promos'){f=`${fld(id,sec,'name_suffix','Suffix',v.name_suffix||'')}${fld(id,sec,'action','Action',v.action||'package')}${fld(id,sec,'ios_id','iOS ID',v.ios_id||'')}${fld(id,sec,'android_id','Android ID',v.android_id||'')}${fld(id,sec,'image_file','Image File',v.image_file||'')}${fld(id,sec,'link','Link',v.link||'')}`;
+    f+=rLocEditor(id,sec,v.localization||{});}
+  else if(sec==='web_features')f=`${fld(id,sec,'display_name','Display',v.display_name||'')}${fld(id,sec,'path','Path',v.path||v.path_template||'')}${fld(id,sec,'image_template','Image Tpl',v.image_template||'')}`;
+  return`<div class="catalog-card"><div class="card-head"><span class="card-id">${id}</span><span class="card-type ct-${type}">${type}</span></div>${f}<div style="margin-top:8px;text-align:right"><button class="btn btn-danger btn-sm" onclick="delCatEntry('${sec}','${id}')">Xóa</button></div></div>`}
+
+function fld(id,sec,key,label,val){return`<div class="fr"><label>${label}</label><input value="${val}" onchange="B['${sec}']['${id}']['${key}']=this.value;rebuildIndex()"></div>`}
+
+// ── Localization Editor ──
+function rLocEditor(id,sec,loc){
+  const uid=`loc_${sec}_${id}`.replace(/[^a-zA-Z0-9]/g,'_');
+  const langs=Object.keys(loc);
+  const missing=LANGS.filter(l=>!langs.includes(l));
+  let rows=langs.map(l=>{const d=loc[l]||{};return`<div class="loc-lang"><span class="ll">${l}</span><input placeholder="title" value="${(d.title||'').replace(/"/g,'&quot;')}" onchange="B['${sec}']['${id}'].localization['${l}'].title=this.value"><input placeholder="description" value="${(d.description||'').replace(/"/g,'&quot;')}" onchange="B['${sec}']['${id}'].localization['${l}'].description=this.value"><input placeholder="button" value="${(d.button||'').replace(/"/g,'&quot;')}" onchange="B['${sec}']['${id}'].localization['${l}'].button=this.value" style="max-width:100px"></div>`}).join('');
+  if(missing.length)rows+=`<span class="loc-add" onclick="addLoc('${sec}','${id}','${uid}')">+ Thêm ngôn ngữ (${missing.length} còn lại)</span>`;
+  return`<span class="loc-toggle" onclick="document.getElementById('${uid}').classList.toggle('show')">Localization (${langs.length} ngôn ngữ) ▾</span><div class="loc-editor" id="${uid}">${rows}</div>`}
+
+function addLoc(sec,id,uid){
+  const loc=B[sec][id].localization;
+  const missing=LANGS.filter(l=>!Object.keys(loc).includes(l));
+  if(!missing.length)return;
+  const lang=prompt('Chọn ngôn ngữ: '+missing.join(', '));
+  if(!lang||!missing.includes(lang))return;
+  loc[lang]={button:'',description:'',title:''};
+  renderCatalog();
+  setTimeout(()=>{const el=document.getElementById(uid);if(el)el.classList.add('show')},50);
+}
+
+function addCatEntry(sec,type){const id=prompt('Nhập ID:');if(!id||!id.trim())return;const c=id.trim().toLowerCase().replace(/\s+/g,'_');
+  if(B[sec][c]){alert('Đã tồn tại!');return}
+  if(sec==='features')B[sec][c]={display_name:c,action:'',image_template:`{lang}_${c}`,web_feature:c};
+  else if(sec==='cross_apps_top1')B[sec][c]={display_name:c,action:'package',ios_id:'',android_id:'',image_template:`{lang}_${c}`};
+  else if(sec==='cross_promos')B[sec][c]={name_suffix:c.charAt(0).toUpperCase()+c.slice(1),action:'package',ios_id:'',android_id:'',link:'',image_file:c+'.png',localization:{vi:{button:'',description:'',title:''}}};
+  else if(sec==='web_features')B[sec][c]={display_name:c,path:'/'+c,image_template:`{lang}_${c}.webp`};
+  rebuildIndex();renderCatalog()}
+function delCatEntry(sec,id){if(!confirm(`Xóa "${id}"?`))return;delete B[sec][id];rebuildIndex();renderCatalog()}
+
+// ══ CSV GENERATOR ══
+function ensureExt(f,ext){if(!f||f.startsWith('http'))return f;if(f.includes('.'))return f;return f+'.'+ext}
+function bName(pos,plat,country,lang,dn){const p=PLAT[plat];return country!=='vn'&&country!=='all'?`daily_${pos}_${p}_${country}_${lang}_${dn}`:`daily_${pos}_${p}_${lang}_${dn}`}
+
+function featureImg(bid,lang,pos,market){
+  if(pos==='top1'&&market.has_event){const ov=C.image_overrides||{};if(ov[bid]&&ov[bid][lang])return ov[bid][lang]}
+  const f=B.features?.[bid];if(!f)return'';
+  if(f.images&&f.images[lang])return f.images[lang];
+  if(f.image_template)return f.image_template.replace('{lang}',lang)+'.png';return''}
+
+function mkEntry(n,pkg,lnk,btn,img,act,desc,ttl){return`name: ${n||''}\npackage: ${pkg||''}\nlink: ${lnk||''}\nbutton: ${btn||''}\nimage: ${img||''}\naction: ${act||''}\ndescription: ${desc||''}\ntitle: ${ttl||''}`}
+
+function buildAppCell(list,lang,pos,country,market,plat){
+  const entries=[];
+  for(const bid of list){
+    if(bid==='event'){if(!isEvPlat(plat))continue;const ev=C.event_banner;entries.push(mkEntry(bName(pos,plat,country,lang,ev.display_name),'','','',ensureExt(ev.images?.[lang]||'','png'),ev.action,'',''));continue}
+    if(B.features?.[bid]){entries.push(mkEntry(bName(pos,plat,country,lang,B.features[bid].display_name),'','','',featureImg(bid,lang,pos,market),B.features[bid].action,'',''));continue}
+    if(B.cross_promos?.[bid]){const pr=B.cross_promos[bid];const loc=pr.localization?.[lang]||pr.localization?.en||{};
+      const act=pr.action||'package';let pkg='',lnk='';if(act==='package'){pkg=pr[plat+'_id']||'';lnk=pr.link||''}else{lnk=pr[plat+'_link']||pr.link||''}
+      entries.push(mkEntry(`daily_top3_${PLAT[plat]}_${lang}_appcheo${pr.name_suffix}`,pkg,lnk,loc.button||'',pr.image_file||'',act,loc.description||'',loc.title||''));continue}
+    if(B.cross_apps_top1?.[bid]){const ca=B.cross_apps_top1[bid];let pkg='',lnk='';
+      if(ca.action==='package')pkg=ca[plat+'_id']||'';else lnk=ca[plat+'_link']||'';
+      let img='';if(ca.images){const ik=lang in ca.images?lang:'all';img=ca.images[ik]||''}else if(ca.image_template)img=ca.image_template.replace('{lang}',lang)+'.png';
+      entries.push(mkEntry(`daily_top1_${PLAT[plat]}_${lang}_${ca.display_name}`,pkg,lnk,'',img,ca.action,'',''));continue}}
+  return entries.join('\n#\n')}
+
+function buildWebCell(list,lang,pos,country,market){
+  const locale=B.locale_map?.[lang]||lang;const kt=B.kanji_target_map?.[lang]||lang;const entries=[];
+  for(const bid of list){
+    if(bid==='event'){if(!isEvPlat('web'))continue;const ev=C.event_banner;entries.push(mkEntry(bName(pos,'web',country,lang,ev.display_name),'',ev.web_links?.[lang]||'','',ensureExt(ev.images?.[lang]||'','webp'),ev.web_links?.[lang]?ev.web_action||'link':'','',''));continue}
+    if(bid==='event_static'){if(!isEvPlat('web'))continue;const ev=C.event_banner;entries.push(mkEntry(bName('top4','web',country,lang,ev.display_name),'','','',ensureExt(ev.images?.[lang]||'','webp'),'','',''));continue}
+    if(B.web_features?.[bid]){const wf=B.web_features[bid];let path=wf.path||'';if(wf.path_template)path=wf.path_template.replace('{locale}',locale).replace('{kanji_target}',kt);
+      const link=`https://mazii.net/${locale}${path}`;const oi=wf.image_overrides?.[lang];const img=oi||(wf.image_template?wf.image_template.replace('{lang}',lang):'');
+      entries.push(mkEntry(bName(pos,'web',country,lang,wf.display_name),'',link,'',img,'link','',''));continue}}
+  return entries.join('\n#\n')}
+
+function generateCSVContent(){
+  const rows=[CSV_COLS.join(',')];
+  C.markets.forEach((m,mi)=>{
+    const d=m.active_dates!==false?C.dates:(C.dates_inactive||C.dates);const vals={};CSV_COLS.forEach(c=>vals[c]='');
+    if(mi===0){vals.ten_chien_dich=C.campaign_name;vals.ten_du_an=C.project||''}
+    vals.quoc_gia=m.country;vals.ngon_ngu=m.language;vals.start_ios=d.start_ios;vals.end_ios=d.end_ios;vals.start_android=d.start_android;vals.end_android=d.end_android;vals.start_web=d.start_web;vals.end_web=d.end_web;vals.status=C.status||'active';vals.daily=C.type||'daily';
+    vals.top1_ios_list=buildAppCell(m.top1_app||[],m.language,'top1',m.country,m,'ios');
+    vals.top1_android_list=buildAppCell(m.top1_app||[],m.language,'top1',m.country,m,'android');
+    vals.top1_web_list=buildWebCell(m.top1_web||[],m.language,'top1',m.country,m);
+    vals.top2_ios=buildAppCell(m.top2_app||[],m.language,'top2',m.country,m,'ios');
+    vals.top2_android=buildAppCell(m.top2_app||[],m.language,'top2',m.country,m,'android');
+    vals.top2_web=buildWebCell(m.top2_web||[],m.language,'top2',m.country,m);
+    vals.top3_ios=buildAppCell(m.top3_app||[],m.language,'top3',m.country,m,'ios');
+    vals.top3_android=buildAppCell(m.top3_app||[],m.language,'top3',m.country,m,'android');
+    vals.top4_web=buildWebCell(m.top4_web||[],m.language,'top4',m.country,m);
+    const popup=m.popup_app||[];if(popup.length){vals.popup_ios=buildAppCell(popup,m.language,'popup',m.country,m,'ios');vals.popup_android=buildAppCell(popup,m.language,'popup',m.country,m,'android')}
+    rows.push(CSV_COLS.map(c=>{const v=vals[c]||'';return v.includes(',')||v.includes('\n')||v.includes('"')?'"'+v.replace(/"/g,'""')+'"':v}).join(','))});
+  return rows.join('\n')}
+
+function downloadCSV(){const blob=new Blob([generateCSVContent()],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=C.campaign_name.replace(/\s/g,'_')+'.csv';a.click()}
+function downloadCampaign(){const blob=new Blob([JSON.stringify(C,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=C.campaign_name.replace(/\s/g,'_')+'.json';a.click()}
+function downloadBanners(){const blob=new Blob([JSON.stringify(B,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='banners.json';a.click()}
+
+render();
+</script>
+</body>
+</html>

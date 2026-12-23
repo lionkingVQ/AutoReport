@@ -1,0 +1,16 @@
+{
+  "_doc": "Luật nhánh cho commit/push: mọi công việc đi về NHÁNH CÁ NHÂN của người đang làm việc (suy từ session identity, xem scripts/session_identity.py). Cổng đọc file này lúc chạy — thêm/sửa luật = sửa JSON, KHÔNG sửa mã. Dùng bởi scripts/personal_branch_guard.py (hook Claude Code + .githooks/pre-commit + .githooks/pre-push).",
+  "remote": "origin",
+  "protected_branches": ["main", "master"],
+  "_protected": "Chỉ người trong protected_branch_maintainers được đẩy/gộp vào các nhánh này. Người khác đưa việc vào main bằng pull request từ nhánh cá nhân rồi nhờ người duy trì gộp. Không có biến môi trường hay cờ lách.",
+  "protected_branch_maintainers": ["LuongTD"],
+  "_maintainers": "Handle (đúng như trong config/team-roster.md) được đẩy/gộp vào nhánh bảo vệ. Hook chỉ là cổng phía máy — ép thật sự ở GitHub cần luật bảo vệ nhánh main chỉ cho người duy trì đẩy.",
+  "free_branches": [],
+  "_free": "Nhánh KHÁC nhánh cá nhân mà vẫn được commit thẳng (không bị tự chuyển về nhánh cá nhân). Để trống = mọi commit đều về nhánh cá nhân.",
+  "block_foreign_personal_branches": true,
+  "_foreign": "Chặn đẩy vào nhánh cá nhân của NGƯỜI KHÁC trong config/team-roster.md.",
+  "machine_state_branches": ["autopilot-claims"],
+  "_machine_state": "Nhánh TRẠNG THÁI MÁY dùng chung (không phải nhánh cá nhân, không chung lịch sử với nhánh làm việc, KHÔNG gộp vào đâu): `autopilot-claims` = sổ khoá Autopilot nhiều máy, chỉ scripts/autopilot_core/claims.py ghi (plumbing, push không ép — không đổi nhánh/cây làm việc). pre-push (scripts/personal_branch_guard.py) chỉ cho push TIẾN THẲNG, không xoá nhánh, không commit gộp, mọi file thêm/sửa nằm trong claims/**, mirror/** hoặc stops/** với tên an toàn (không dấu gạch ngược, .., :, ký tự điều khiển, tên thiết bị Windows, .git — cùng luật claims.safe_rel), xoá tên rác luôn được (claims.py tự dọn); README.md chỉ lúc tạo nhánh; không đòi identity. Hook Claude không tự chuyển/gộp nhánh khi push nhắm nhánh này. KHÔNG thêm vào free_branches (commit tay trên nhánh này vẫn bị pre-commit chặn).",
+  "branch_overrides": {},
+  "_overrides": "Handle → tên nhánh, chỉ khi tên nhánh không phải handle viết thường và remote chưa có nhánh trùng handle. Ví dụ: {\"LuongTD\": \"luong-td\"}."
+}

@@ -1,0 +1,69 @@
+# Knowledge Base files: union merge (keep both sides on conflict)
+knowledge-base/**/*.md merge=union
+knowledge-base/**/*.csv merge=union
+
+
+# Memory index: union merge
+.claude/**/MEMORY.md merge=union
+.claude/**/memory/**/*.md merge=union
+
+# Deterministic line endings for intended text files
+/.gitattributes text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.json text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.csv text eol=lf
+# Bổ sung 21/09/2026, THU HẸP 22/09 — chỉ áp cho CÂY SKILL, không áp toàn repo.
+# Vì sao cần: file trong cây skill được SINH RA và đối chiếu bằng băm SHA-256 của byte trên đĩa
+# (`scripts/check_skill_drift.py`). Thiếu khai báo + `core.autocrlf=true` ⇒ bản checkout trên
+# Windows là CRLF, băm lệch, cổng bản gương đỏ ngay trên mọi bản clone mới dù nội dung không
+# khác một ký tự nào.
+# Vì sao KHÔNG khai `*.html` cho cả repo: 191/215 file .txt/.html/.css/.svg đang tracked hiện là
+# CRLF trên đĩa (phần lớn là trang báo cáo đã xuất, mỗi file hàng trăm KB). Khai rộng thì lần git
+# chạm tới tiếp theo sẽ chuẩn hoá hàng loạt — một biển diff không liên quan gì tới việc đang sửa,
+# và dễ đụng phiên khác đang mở đúng mấy file đó. Cái giá đó lớn hơn cái được.
+.claude/skills/**/*.txt text eol=lf
+.claude/skills/**/*.html text eol=lf
+.claude/skills/**/*.css text eol=lf
+.claude/skills/**/*.svg text eol=lf
+.agents/skills/**/*.txt text eol=lf
+.agents/skills/**/*.html text eol=lf
+.agents/skills/**/*.css text eol=lf
+.agents/skills/**/*.svg text eol=lf
+
+# Known binary formats
+*.7z binary
+*.avi binary
+*.bmp binary
+*.docx binary
+*.eot binary
+*.gif binary
+*.gz binary
+*.ico binary
+*.jpeg binary
+*.jpg binary
+*.mov binary
+*.mp3 binary
+*.mp4 binary
+*.otf binary
+*.p8 binary
+*.pdf binary
+*.png binary
+*.pptx binary
+*.tar binary
+*.ttf binary
+*.webm binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.xlsx binary
+*.zip binary
+
+# Git hook portable: BẮT BUỘC LF, kể cả trên Windows (CRLF làm hỏng shebang trên macOS/Linux)
+.githooks/* text eol=lf

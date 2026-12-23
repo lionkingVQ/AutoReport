@@ -1,0 +1,294 @@
+{
+  "_doc": "Config app-specific cho skill growth-strategist (bo nao In-App Performance). MOI ten event/funnel/goi/nguon DAT O DAY → SKILL.md + growth-analyzer.md giu PRODUCT-AGNOSTIC (doc config runtime, khong hardcode). Doi app = doi file nay, khong sua skill. Quy uoc giong config/ga4_funnels.json.",
+  "_doc_product_scoped": "Hình thái theo-sản-phẩm: `_default` (dùng chung) + một khối cho từng MÃ DỰ ÁN. Đọc qua scripts/product.py::product_config('growth_config.json', code). Thiếu khối của sản phẩm đang xét → BÁO LỖI RÕ, không mượn khối của sản phẩm khác (mượn thì phân tích tra event không tồn tại và trả 0 chứ không báo lỗi).",
+  "_doc_pham_vi": "Bắc Đẩu, nguồn, phễu, ngưỡng aha, paywall mix, IAM — tên event và ngưỡng RIÊNG của từng app.",
+  "_default": {},
+  "AA": {
+    "version": 1,
+    "updated": "2026-09-10",
+    "north_star_metrics": [
+      "cr",
+      "arppu",
+      "retention",
+      "churn_app"
+    ],
+    "sources": {
+      "cr_business": {
+        "primary": "BM",
+        "tool": "scripts/extract_bm_period.py",
+        "formula": "Số đơn / User — toàn bộ doanh thu là IAP nên không có phần chuyển khoản nằm ngoài",
+        "yoy": "có một phần (Business Metrics có số từ 05/2025)",
+        "note": "OUTCOME thật. Dùng làm CR headline."
+      },
+      "cr_behavioral": {
+        "primary": "GA4 funnel monetization_feature (paywall_scr_view → paywall_upgrade_click → paywall_payment_complete)",
+        "tool": "scripts/ga4_extract_funnels.py",
+        "yoy": "KHÔNG có tới ~2027 — bộ dữ liệu GA4 chỉ bắt đầu 14/05/2026",
+        "note": "Artasy KHÔNG có kênh chuyển khoản nên `paywall_payment_complete` dùng được, khác Mazii. Vẫn phải đối chiếu với `Số đơn` của Business Metrics trước khi trích."
+      },
+      "arppu": {
+        "primary": "BM",
+        "tool": "scripts/extract_bm_period.py",
+        "formula": "(Re − Admob) / Số đơn",
+        "yoy": "có một phần",
+        "note": "Chỉ lấy từ Business Metrics. Là per-ĐƠN, không phải per unique paying user."
+      },
+      "retention": {
+        "primary": "GA4 BigQuery — `artasy-68fd4.analytics_479360879`",
+        "granularity": "tính từ events_* theo cohort ngày × nền tảng × thị trường",
+        "yoy": "KHÔNG có tới ~2027",
+        "note": "Sửa 25/09/2026: ĐÃ có số retention trên đĩa — (1) Product Performance từ Power BI (R1/R7/R30 theo ngày + tháng, products/AA/Raw Data/Product Performance Metrics/, GB/CA/AU nằm trong rổ Other); (2) các file GA4 adhoc *retention* trong products/AA/Raw Data/GA4/adhoc/ (cohort D1/D7 theo thị trường × thiết bị, từ 14/05/2026). Truy vấn định kỳ vẫn phải khai trong config/bq_query_registry.json — đừng khai Data Gap trước khi đọc hai nguồn này."
+      },
+      "churn_app": {
+        "definition": "User rời bỏ / xoá app (app-level abandonment) — KHÔNG phải huỷ gói",
+        "android": "GA4 event `app_remove` (bảng event của đội sản phẩm khai rõ: chỉ có trên Android)",
+        "ios": "KHÔNG đo được qua GA4. Sửa 25/09/2026: chìa ASC của nhà Apple riêng (apple-4, khoá team) ĐÃ đọc được app này (asc_pull.py, asc_reviews_export.py) — số xoá app iOS vẫn chưa có đường lấy tự động; Apple chỉ công bố lượt gỡ ở App Analytics (chưa nối).",
+        "note": "Chênh nền tảng là chênh THIẾT BỊ ĐO, không phải chênh hành vi — không đặt hai con số cạnh nhau."
+      }
+    },
+    "_note": "Khai 10/09/2026 cùng lượt nối GA4. Ngưỡng đánh giá (CR bao nhiêu là đạt, retention bao nhiêu là đạt) CHƯA có — chưa ai chốt cho Artasy; in số đo, không phán."
+  },
+  "MA": {
+    "version": 1,
+    "updated": "2026-06-29",
+    "north_star_metrics": [
+      "cr",
+      "arppu",
+      "retention",
+      "churn_app"
+    ],
+    "sources": {
+      "cr_business": {
+        "primary": "BM",
+        "tool": "scripts/extract_bm_period.py",
+        "formula": "Transfer CR business-level (So don / User) — day du ca transfer",
+        "yoy": "co (BM co data 2025)",
+        "note": "OUTCOME that. Dung lam headline CR."
+      },
+      "cr_behavioral": {
+        "primary": "GA4 funnel monetization_feature (Show -> Buy_Click)",
+        "tool": "scripts/ga4_extract_funnels.py",
+        "yoy": "N/A toi ~2027 (data tu 2026)",
+        "note": "Y DINH mua (buy-click). KHONG dung `purchased` (transfer khong track). Dung cho WHY/Mix-vs-Rate theo paywall type."
+      },
+      "arppu": {
+        "primary": "BM",
+        "tool": "scripts/extract_bm_period.py",
+        "formula": "(Re - Admob) / So don",
+        "yoy": "co (BM co data 2025)",
+        "note": "Chi BM (noi bo day du). KHONG lay tu ASC/Play (thieu transfer). CAVEAT: = per-ORDER (So don = tong don), KHONG phai per unique paying user → khi phan ra theo goi phai xac minh gia dinh 1 user ~ 1 don."
+      },
+      "retention": {
+        "primary": "Raw Data/Product Performance Metrics/Retention_By_Country_Platform_D1_D7_D30__date.csv",
+        "columns": [
+          "Date",
+          "platform",
+          "country_name",
+          "R1 Rate",
+          "R7 Rate",
+          "R30 Rate"
+        ],
+        "granularity": "daily theo country x platform (GA4 query dinh ky, da gop daily — KHONG per-user)",
+        "try": "ASC retention/cohort (asc_get_analytics) — kiem tra luc build; co thi dung, khong thi giu CSV/GA4",
+        "yoy": "N/A toi ~2027 (data tu 02/2026) — PoP + daily trend",
+        "note": "KHONG dung BM `Returning User` (= re-install, khong phai retention). Market nho >1.0 = re-install noise → chi tin market chinh. CSV la EXPORT TINH (phu ~2026-02 → 2026-03) — period ngoai range phai ghi N/A (khong null im lang), can refresh tu GA4 query dinh ky cho period moi."
+      },
+      "churn_app": {
+        "definition": "User ROI BO / XOA app (app-level abandonment) — KHONG phai huy goi subscription",
+        "android": "GA4 event `app_remove` (events_slim, qua ga4_event_counts.py). LUU Y: app_remove phai nam trong allowlist single-pass (xem event_counts_tool.cache_gap); neu count=0 cho market lon → caveat cache-scope, KHONG ket luan churn=0.",
+        "ios": "PENDING-TOOL: chua co script cohort-inactivity per-user (ga4_event_counts.py chi aggregate, khong recency). Y tuong: bu retention (1-R) + inactivity >= inactivity_days doc events_slim user_pseudo_id+event_date. KHONG tu che proxy khong kiem chung.",
+        "inactivity_days": 7,
+        "denominator": "first_open / new user cohort",
+        "note": "Ghi ro nguon (Adr=app_remove / iOS=PENDING-tool). KHONG gop iOS+Adr."
+      },
+      "package_mix": {
+        "status": "PENDING",
+        "expected": [
+          "3M",
+          "1Y",
+          "Lifetime"
+        ],
+        "note": "CHUA co nguon: doanh thu chuyen khoan chi ghi noi bo, khong tach goi tren ASC/Play. Anh Luong bo sung nguon noi bo sau. Khi co → bat phan ra ARPPU theo goi (Mix-vs-Rate)."
+      },
+      "app_health": {
+        "trigger": "CHI pull khi retention giam HOAC churn_app tang (cost-aware)",
+        "crash": "mcp__play-console__play_get_crash_rate",
+        "anr": "mcp__play-console__play_get_anr_rate",
+        "rating": "mcp__play-console__play_get_ratings_detail",
+        "reviews_android": "mcp__play-console__play_get_reviews",
+        "reviews_ios": "mcp__app-store-connect__asc_get_reviews",
+        "refund": "mcp__play-console__play_get_voided_purchases",
+        "note": "Crash/ANR (Android Vitals) tung tra 404 → VERIFY truoc khi dua so. ASC iOS analytics dang khoa quyen → app-health iOS mong hon Android, ghi 'iOS han che' thay vi bia."
+      }
+    },
+    "funnels": {
+      "registry": "config/ga4_funnels.json",
+      "onboarding": "activation_onboarding",
+      "payment": "monetization_feature",
+      "path_to_paywall": "path_to_paywall",
+      "_note": "Chi 2 funnel chinh enabled (onboarding + payment-to-buyclick) + path_to_paywall cho paywall-mix. Funnel feature disabled — dung paywall-mix + event-counts thay."
+    },
+    "aha": {
+      "event": "DictScr_Query_Submit",
+      "threshold": 3,
+      "source": "knowledge-base/strategy/lifecycle-stages.md",
+      "note": "Aha = Submit >= 3 (tra >= 3 tu, North Star). Validate qua cohort khi du data."
+    },
+    "paywall_mix": {
+      "show_event": "PaywallScr_Show",
+      "type_param": "type",
+      "intent_event": "PaywallScr_Buy_Click",
+      "note": "Share theo type = ti trong dung feature gated. intent_cr = Buy_Click/Show theo type. Mix-vs-Rate: CR tong doi vi mix (dich type) hay rate (CR/type tu giam)."
+    },
+    "iam": {
+      "_doc": "IAM in-app quan sat duoc tu GA4 (banner/popup/noti co ghi ten campaign + sale_type + type). Email = Phase 2 chua co nguon.",
+      "banner_events": [
+        "HomeScr_Banner_Show",
+        "SearchScr_InhouseBanner_Show",
+        "DictScr_Banner_Show"
+      ],
+      "banner_click_events": [
+        "HomeScr_Popup_Clicked"
+      ],
+      "popup_events": [
+        "HomeScr_Popup_Show",
+        "HomeScr_Popup_Clicked"
+      ],
+      "noti_events": [
+        "notification_shown",
+        "notification_open",
+        "notification_dismiss",
+        "Notification_Remote_Received",
+        "Notification_Remote_Clicked",
+        "Notification_Local_Shown",
+        "Notification_Dismissed"
+      ],
+      "id_params": [
+        "name",
+        "sale_type",
+        "type",
+        "id",
+        "ad_id",
+        "ad_group_id"
+      ],
+      "email": {
+        "status": "PENDING_PHASE2",
+        "note": "Chua co nguon data email in-app. Owner-tren-giay; bat khi co nguon."
+      },
+      "reference_kb": "knowledge-base/product/noti-system.md",
+      "note": "IAM la NGUON QUAN SAT cho buoc 2 cua WHY-engine (tim nguyen nhan dich ti trong feature truoc khi hoi user)."
+    },
+    "feature_usage": {
+      "source": "events_slim qua scripts/ga4_event_counts.py",
+      "dictionary": "knowledge-base/product/ga4-event-dictionary.csv",
+      "dedup_note": "Khu event legacy trung ten khi cong tong: `Home_*` vs `HomeScr_*`; bien the `...Src_` vs `...Scr_`; `Upgrade_Dialog_*`. KHONG cong ca hai.",
+      "note": "Dung cho correlation feature-usage x retention/CR (data-driven, quet het, KHONG neo truoc gia thuyet)."
+    },
+    "event_counts_tool": {
+      "path": "scripts/ga4_event_counts.py",
+      "status": "BUILT (29/06) — doc events_slim cache, 0 BQ. Da test: PaywallScr_Show --param type tra so that.",
+      "cli_contract": "python scripts/ga4_event_counts.py --events <comma|@iam.banner_events> --start YYYYMMDD --end YYYYMMDD [--market JP] [--platform ios|android] [--param type|name|sale_type] [--out path] [--dry-run]",
+      "powershell_note": "Quote config key trong PowerShell: '@iam.banner_events' (co dau nhay).",
+      "reads": "Raw Data/GA4/events_slim/ (built boi ga4_single_pass_extract.py)",
+      "emits": "CSV: event_name, market, platform, [param_value], count, unique_users",
+      "bq_cost": "0 (doc local cache)",
+      "registry": "ga4_events_slim (config/bq_query_registry.json) phai chay truoc de co cache",
+      "cache_gap": "FIXED script (29/06): ga4_single_pass_extract.py GIO doc growth_config.json va union app_remove + iam.* + aha + paywall events vao allowlist (dry-run size=42, additive-only, UQS giu nguyen). CON LAI: phai RE-EXTRACT (BQ, ask-first) de populate cache cho period+market can verify. Truoc khi re-extract, event-counts cho app_remove/IAM tra __event_absent_from_cache__ (KHONG phai count=0 that).",
+      "schema_caveat_done": "ga4_event_counts.py DA phan biet event-vang (__event_absent_from_cache__) vs count=0 that (29/06)."
+    },
+    "comparison": {
+      "pop": "BAT BUOC — lien ky cung do dai ngay truoc",
+      "yoy": "Chi cho CR_business + ARPPU (BM co 2025). Funnel/paywall/retention/churn-app/aha = N/A toi ~2027 → PoP + daily trend",
+      "normalize": "daily-avg khi period khac do dai"
+    },
+    "no_bias_note": "Phan so lieu: cam tu cam xuc (manh, dang ke, nghiem trong, bat chap, red flag, bright spot, healthy, rat...). Xem CLAUDE.md §Ngon ngu bao cao."
+  },
+  "ART": {
+    "version": 1,
+    "updated": "2026-09-15",
+    "north_star_metrics": [
+      "cr",
+      "arppu",
+      "retention",
+      "churn_app"
+    ],
+    "sources": {
+      "cr_business": {
+        "not_connected": false,
+        "primary": "Business Metrics (Power BI) — cột %CR_Tổng theo ngày/thị trường/nền tảng",
+        "source": "products/ART/Raw Data/Business Metrics/2026/ (2026-08 complete, kéo 15/09/2026)",
+        "why": "CẬP NHẬT 15/09/2026: BM đã nối, có CR outcome đã đối soát. Câu cũ 'Artasy KHÔNG có Business Metrics' (11/09) nay sai."
+      },
+      "cr_behavioral": {
+        "primary": "GA4 funnel monetization_feature (home_scr_view -> paywall_scr_view -> paywall_upgrade_click -> in_app_purchase)",
+        "tool": "scripts/ga4_bq_query.py --sa config/sa-artasy-bigquery.json",
+        "yoy": "N/A tới ~2027 (dữ liệu GA4 bắt đầu 14/05/2026)",
+        "note": "Đây là CR hành vi trong app. Artasy bán qua store nên bước in_app_purchase đáng tin hơn trường hợp MA."
+      },
+      "arppu": {
+        "not_connected": false,
+        "primary": "Business Metrics — cột ARPPU + Số đơn theo ngày/thị trường/nền tảng",
+        "source": "products/ART/Raw Data/Business Metrics/2026/ (2026-08 complete, kéo 15/09/2026)",
+        "why": "CẬP NHẬT 15/09/2026: BM đã nối → có ARPPU/Số đơn đã đối soát. Dùng thẳng cột BM, KHÔNG suy từ in_app_purchase (GA4)."
+      },
+      "retention": {
+        "primary": "GA4 BigQuery (artasy-68fd4.analytics_479360879.events_*)",
+        "tool": "scripts/ga4_bq_query.py --sa config/sa-artasy-bigquery.json",
+        "yoy": "N/A tới ~2027 (dữ liệu từ 14/05/2026) — dùng PoP + xu hướng ngày",
+        "note": "Tính từ event thô, KHÔNG có sẵn bảng retention dựng trước như MA."
+      },
+      "churn_app": {
+        "primary": "GA4 event `app_remove` — CHỈ CÓ TRÊN ANDROID",
+        "tool": "scripts/ga4_bq_query.py --sa config/sa-artasy-bigquery.json",
+        "canh_bao": "`app_remove` do Firebase lấy từ Google Play, iOS KHÔNG BAO GIỜ bắn event này. Đo 11/09/2026 trên nhóm 10.728 user mới: iOS có ĐÚNG 0 event trên cả 7.360 user iOS. Vì vậy MỌI tỉ lệ gỡ app BẮT BUỘC lọc `platform='ANDROID'` ở cả tử số lẫn mẫu số. Tính gộp hai nền tảng sẽ hạ thấp tỉ lệ 2-4 lần VÀ đảo thứ hạng giữa các nhóm (đo thật: gộp thì nhóm 'chưa vào tô màu' trông tệ nhất 29,3%; lọc Android thì nhóm 'tô 1 ngày rồi thôi' mới tệ nhất 81,1% so với 70,7%). Sai số này đã xảy ra một lần.",
+        "ios": "Không đo được churn iOS bằng GA4. Muốn có phải nối App Store Connect của nhà ARTASY COMPANY LIMITED (hiện chưa nối)."
+      }
+    },
+    "_note": "Khai 11/09/2026 cùng lượt nối BigQuery cho Artasy. CẬP NHẬT 15/09/2026: Business Metrics ĐÃ nối (2026-08 complete) → chỉ số tiền (CR outcome, ARPPU, Số đơn) dùng thẳng cột BM đã đối soát; GA4 dùng cho CR hành vi + funnel + retention + churn. Câu cũ 'Artasy KHÔNG có tầng Business Metrics' nay sai."
+  },
+  "ME": {
+    "version": 1,
+    "updated": "2026-10-29",
+    "north_star_metrics": [
+      "cr",
+      "arppu",
+      "retention",
+      "churn_app"
+    ],
+    "sources": {
+      "cr_business": {
+        "primary": "BM",
+        "tool": "scripts/extract_bm_period.py",
+        "formula": "Số đơn / User",
+        "yoy": "KHÔNG — sản phẩm mới, Business Metrics của ME chưa kéo về đĩa (Power BI có dự án 'MeUp', chưa pull)",
+        "note": "OUTCOME thật. Chưa có file nên hiện chưa tính được CR headline."
+      },
+      "cr_behavioral": {
+        "primary": "GA4 funnel monetization_feature (paywall_scr_view → paywall_plan_click → paywall_upgrade_click → subscription_completed)",
+        "tool": "scripts/ga4_extract_funnels.py",
+        "yoy": "KHÔNG có — GA4 chỉ có 60 ngày (từ 30/08/2026)",
+        "note": "`subscription_completed` không mang giá trị tiền; phải đối chiếu với Số đơn của Business Metrics trước khi trích."
+      },
+      "arppu": {
+        "primary": "BM",
+        "tool": "scripts/extract_bm_period.py",
+        "formula": "(Re − Admob) / Số đơn",
+        "yoy": "KHÔNG",
+        "note": "Chỉ lấy từ Business Metrics, hiện chưa có file. Là per-ĐƠN, không phải per unique paying user."
+      },
+      "retention": {
+        "primary": "GA4 BigQuery — `meup-bf64f.analytics_506099324`",
+        "granularity": "tính từ events_* theo cohort ngày × nền tảng × thị trường",
+        "yoy": "KHÔNG — chỉ 60 ngày",
+        "note": "Tài liệu giới thiệu (20–24/05/2026) ghi D1 9,4% / D7 2,1% (All) — nguồn cũ, KHÔNG so với số GA4 mới khi chưa cùng định nghĩa."
+      },
+      "churn_app": {
+        "definition": "User rời bỏ / xoá app (app-level abandonment) — KHÔNG phải huỷ gói",
+        "android": "GA4 event `app_remove` (60 ngày: 435 user)",
+        "ios": "KHÔNG đo được qua GA4.",
+        "note": "Chênh nền tảng là chênh THIẾT BỊ ĐO, không phải chênh hành vi — không đặt hai con số cạnh nhau."
+      }
+    },
+    "_note": "Khai 29/10/2026 cùng lượt nối GA4. Ngưỡng đánh giá (CR/retention bao nhiêu là đạt) CHƯA có — chưa ai chốt cho MeUp; in số đo, không phán."
+  }
+}

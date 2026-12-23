@@ -1,0 +1,47 @@
+{
+  "_doc": "Luật cho message của commit/push. Cổng đọc file này lúc chạy — thêm/sửa luật = sửa JSON, KHÔNG sửa mã. Dùng bởi scripts/commit_message_lint.py (validator dùng chung) + scripts/commit_message_guard.py (hook Claude Code) + .githooks/{commit-msg,pre-push} (commit tay ngoài phiên).",
+  "types": [
+    "feat", "fix", "data", "docs", "refactor", "chore", "perf",
+    "test", "build", "ops", "report", "revert", "style"
+  ],
+  "subject": {
+    "require_type_scope": true,
+    "scope_required": false,
+    "min_len": 20,
+    "max_len": 110,
+    "min_words_in_summary": 3,
+    "forbid_trailing_period": true
+  },
+  "body": {
+    "required": true,
+    "min_nonempty_lines": 2,
+    "min_chars": 120,
+    "max_line_len": 100,
+    "require_blank_line_after_subject": true
+  },
+  "vague_summaries": [
+    "update", "updates", "updated", "fix", "fixes", "fixed", "fix bug", "bug fix",
+    "wip", "tmp", "temp", "test", "testing", "minor", "misc", "cleanup", "clean up",
+    "changes", "change", "edit", "edits", "new", "new file", "new files", "add file",
+    "add files", "stuff", "things", "final", "final version", "asdf", "abc",
+    "cap nhat", "cập nhật", "sua", "sửa", "sua loi", "sửa lỗi", "thay doi", "thay đổi",
+    "chinh sua", "chỉnh sửa", "linh tinh", "xong", "da xong", "đã xong", "done", "ok",
+    "them file", "thêm file", "up data", "up file", "commit", "save", "backup"
+  ],
+  "trailer_prefixes": [
+    "Co-Authored-By:", "Co-authored-by:", "Signed-off-by:", "Refs:", "Ref:",
+    "Reviewed-by:", "Closes:", "Fixes:", "See-also:"
+  ],
+  "block_no_verify": true,
+  "severity": {
+    "structure": "block",
+    "vietnamese_diacritics": "warn",
+    "max_line_len": "warn"
+  },
+  "skip_if_subject_matches": [
+    "^Merge (branch|remote-tracking branch|pull request) ",
+    "^Revert \"",
+    "^fixup! ",
+    "^squash! "
+  ]
+}

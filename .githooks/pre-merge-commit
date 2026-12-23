@@ -1,0 +1,33 @@
+#!/bin/sh
+# Git hook — merge tự động (không xung đột): chỉ người duy trì được gộp vào nhánh được bảo vệ, và file nhánh kia
+# mang vào phải nằm đúng chỗ theo kiến trúc (scripts/repo_layout_guard.py — tự dời/xoá phần chắc chắn, còn lại CHẶN;
+# git đọc lại index sau hook này nên phần đã dời vào đúng commit gộp). Sự cố 03/11/2026: gộp 7 nhánh mang file bố cục cũ ra gốc.
+#
+# scripts/personal_branch_guard.py --git-pre-merge-commit: merge vào `main` chỉ dành cho người trong
+# protected_branch_maintainers (config/branch_policy.json); cập nhật main từ origin/main (merge/pull) thì ai cũng được.
+#
+# Merge có xung đột / --no-commit thì người dùng phải `git commit` để kết thúc — hook pre-commit lúc đó chạy bình thường.
+# Merge tiến thẳng (fast-forward) không tạo commit nên không chạy hook này — quyền đẩy lên main do pre-push canh.
+# Mã thoát của cổng: 0 = qua · 3 = CHẶN · mã khác = cổng hỏng → bỏ qua (fail-open, như pre-commit).
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
+pick_py() {
+  for cand in python3 python py; do
+    found=$(command -v "$cand" 2>/dev/null) || continue
+    "$found" -c "" >/dev/null 2>&1 && { printf '%s' "$found"; return 0; }
+  done
+  return 1
+}
+PY=$(pick_py || true)
+[ -z "$PY" ] && exit 0
+for gate in personal_branch_guard repo_layout_guard; do
+  script="$REPO_ROOT/scripts/$gate.py"
+  [ -f "$script" ] || continue
+  PYTHONIOENCODING=utf-8 "$PY" "$script" --git-pre-merge-commit
+  rc=$?
+  case $rc in
+    0) ;;
+    3) exit 1 ;;
+    *) echo "[pre-merge-commit] cổng $gate lỗi hạ tầng (mã $rc) — bỏ qua cổng này, merge vẫn đi tiếp." >&2 ;;
+  esac
+done
+exit 0

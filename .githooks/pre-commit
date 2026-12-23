@@ -1,0 +1,73 @@
+#!/bin/sh
+# Git hook — chặn commit khi sai nhánh cá nhân hoặc dòng thêm có khoá/token thật, và chặn khi tài liệu/khai báo đã lệch filesystem.
+#
+# Vì sao cần cả hook git (ngoài hook của Claude Code): hook PreToolUse chỉ soi lệnh do Claude
+# chạy qua tool Bash — và chỉ trong phiên có nạp hook của repo. Commit gõ tay trong terminal,
+# bấm nút trong IDE, Codex, hay phiên Claude Code mở từ thư mục cha của repo đi thẳng qua git
+# mà không qua cổng nào → toàn bộ nhóm kiểm biến mất. Cùng một chuẩn phải có mặt ở tầng git,
+# giống hệt lý do đã dựng `.githooks/commit-msg`.
+#
+# Các cổng chạy theo thứ tự, cổng rẻ trước, phép quét nặng (~17 giây) CUỐI CÙNG:
+#   · scripts/personal_branch_guard.py --git-pre-commit  — commit phải nằm trên nhánh cá nhân
+#   · scripts/repo_layout_guard.py --git-pre-commit      — file MỚI phải nằm đúng chỗ theo kiến trúc: tự dời/xoá phần chắc
+#                                                          chắn (đặt TRƯỚC các cổng sau để chúng soi index đã sửa), còn lại CHẶN
+#   · scripts/memory_redirect_guard.py --git-pre-commit  — nhắc memory local chưa chuyển vào repo (kể cả memory của phiên mở từ thư mục cha/con)
+#   · scripts/commit_hook_stamp.py --git-pre-commit      — nhắc khi phiên Claude Code này CHƯA đi qua hook của repo (thường do mở từ thư mục cha)
+#   · scripts/secret_scan.py --git-pre-commit            — CHẶN khi dòng THÊM có khoá/token thật hoặc file khoá riêng chưa khai ở sổ khoá
+#   · scripts/repo_consistency_guard.py --scan           — quét nhất quán tài liệu/khai báo
+# Bốn cổng đầu đo thứ chỉ git mới chốt được (nhánh hiện tại, index thật lúc commit — kể cả `commit -a`), nên cổng của
+# Claude Code (chạy trước khi `git add` kịp chạy) không thay thế được. Phép quét nhất quán chạy ĐÚNG MỘT LẦN, ở đây:
+# hook Claude Code thấy tầng git đã nối thì nhường (trước 28/10/2026 hai bên quét trùng nhau, mỗi lần ~17 giây).
+# KHÔNG có trần kích cỡ commit, cũng không có cổng nhắc/ép commit + push: đó là bước người dùng tự làm.
+#
+# Kích hoạt: `core.hooksPath=.githooks` (setup.py tự trỏ, không ai phải làm tay).
+# Fail-open: không tìm được Python thì cho commit đi qua, chỉ nhắc — hook không được phép
+# biến một máy thiếu Python thành một repo không commit được.
+set -e
+REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
+
+# Chọn Python CHẠY ĐƯỢC: trên Windows, `command -v python3` hay trúng shortcut Microsoft
+# Store (chỉ in lời nhắc rồi thoát lỗi) → hook tưởng có Python và chặn oan.
+pick_py() {
+  for cand in python3 python py; do
+    found=$(command -v "$cand" 2>/dev/null) || continue
+    "$found" -c "" >/dev/null 2>&1 && { printf '%s' "$found"; return 0; }
+  done
+  return 1
+}
+
+PY=$(pick_py || true)
+if [ -z "$PY" ]; then
+  echo "[pre-commit] Bỏ qua kiểm nhánh/memory/hook/bí mật/nhất quán: không tìm thấy Python trên máy." >&2
+  exit 0
+fi
+
+# Mã thoát của cổng: 0 = qua · 3 = CHẶN · mã khác = cổng hỏng (lỗi cú pháp, thiếu file phụ…) → BỎ QUA cổng đó.
+# Chỉ mã 3 mới khoá commit: một lỗi hạ tầng không được biến cả repo thành không commit được.
+run_gate() {
+  script="$REPO_ROOT/scripts/$1.py"
+  if [ ! -f "$script" ]; then
+    echo "[pre-commit] thiếu scripts/$1.py — cổng $1 KHÔNG chạy (kiểm lại bản pull/checkout)." >&2
+    return 0
+  fi
+  PYTHONIOENCODING=utf-8 "$PY" "$script" "$2"
+  rc=$?
+  case $rc in
+    0) return 0 ;;
+    3) return 3 ;;
+    *) echo "[pre-commit] cổng $1 lỗi hạ tầng (mã $rc) — bỏ qua cổng này, commit vẫn đi tiếp." >&2; return 0 ;;
+  esac
+}
+
+for gate in personal_branch_guard repo_layout_guard memory_redirect_guard commit_hook_stamp secret_scan; do
+  run_gate "$gate" --git-pre-commit || exit 1
+done
+
+# Phép quét nhất quán KHÔNG còn bị bỏ qua theo biến CLAUDE_PROJECT_DIR (biến đó không có trong môi trường của tool
+# Bash nên phép khử trùng lặp cũ chưa từng chạy, và phiên mở từ thư mục cha thì không có hook nào để mà khử).
+GUARD="$REPO_ROOT/scripts/repo_consistency_guard.py"
+if [ ! -f "$GUARD" ]; then
+  echo "[pre-commit] thiếu scripts/repo_consistency_guard.py — phép quét nhất quán KHÔNG chạy (kiểm lại bản pull/checkout)." >&2
+  exit 0
+fi
+PYTHONIOENCODING=utf-8 "$PY" "$GUARD" --scan

@@ -1,0 +1,77 @@
+{
+  "_doc": "KHO DỮ LIỆU NGOÀI GIT — khai chỗ chứa byte của những nhánh dữ liệu nặng, và nhánh nào được phép sống ngoài repo. Dùng qua scripts/data_manifest.py (sổ tay) + scripts/data_sync.py (đẩy/kéo).",
+  "_doc_vi_sao": "Dữ liệu thô đang nằm TRONG git: mỗi sản phẩm thêm vào là repo phồng thêm, và git không bao giờ quên — người mới clone tải cả lịch sử. Cách xử lý đã chọn: git giữ SỔ TAY (đường dẫn + kích thước + mã băm + cách kéo lại), byte để ở kho ngoài. Nhờ vậy repo vẫn BIẾT dữ liệu tồn tại (không sinh 'thiếu data' giả) mà không phải chứa nó.",
+  "_doc_khong_lam_gi": "File này KHÔNG tự xoá gì khỏi git. Thu gọn lịch sử git đã có là việc RIÊNG, phải có người quyết (mọi người phải clone lại) — xem docs/data-lake.md §5.",
+  "enabled": true,
+  "backend": "local_dir",
+  "_doc_backend": "Đổi kho = đổi một trường `backend`. Kho nào chưa khai đủ tham số thì BÁO LỖI RÕ lúc chạy, không lặng lẽ bỏ qua.",
+  "backends": {
+    "local_dir": {
+      "label": "Thư mục trên máy / ổ mạng",
+      "path": null,
+      "note": "Dùng để kiểm chứng vòng đẩy-kéo và cho ổ mạng nội bộ. `path` = đường dẫn tuyệt đối hoặc tương đối GỐC REPO; bỏ trống thì phải truyền --store khi chạy."
+    },
+    "gdrive_shared": {
+      "label": "Google Drive (Shared Drive)",
+      "credentials": "config/sa-workspace.json",
+      "root_folder_id": null,
+      "note": "Tài khoản dịch vụ chỉ ghi được Shared Drive, KHÔNG ghi My Drive (lỗi 403 quota). Khai `root_folder_id` = id thư mục trong Shared Drive."
+    },
+    "gcs": {
+      "label": "Google Cloud Storage",
+      "credentials": "config/sa-bigquery.json",
+      "bucket": null,
+      "prefix": "data-lake/",
+      "note": "Khai `bucket`. Tài khoản dịch vụ phải có quyền ghi object trên bucket đó."
+    }
+  },
+  "_doc_managed": "Nhánh dữ liệu ĐƯỢC PHÉP sống ngoài git. Mỗi mục: `glob` (tính từ gốc repo), `why` (vì sao nặng / vì sao ít khi cần đọc trực tiếp). Chỉ những nhánh khai ở đây mới được đẩy ra kho ngoài; ngoài danh sách này thì công cụ từ chối.",
+  "managed": [
+    {
+      "glob": "Raw Data/Market Metrics/*/*/*/_raw/**",
+      "why": "JSON thô của các bộ kéo dữ liệu ngành (AppTweak, SensorTower…): ~2.000 file, ~40 MB, chỉ mở khi cần tra lại số gốc — phân tích hằng ngày đọc bản CSV đã chuẩn hoá cạnh đó."
+    },
+    {
+      "glob": "products/*/Raw Data/Social Data/_media_cache/**",
+      "why": "Ảnh/video tải về để đọc bằng mắt — tái tạo được bằng cách kéo lại, không cần lịch sử."
+    },
+    {
+      "glob": "products/*/Raw Data/post_from_*.csv",
+      "why": "Bản xuất thô toàn bộ bài đăng (2 file, ~190 MB): đọc vài lần mỗi quý, nhưng nằm trong git thì mọi người clone đều tải."
+    },
+    {
+      "glob": "products/*/Raw Data/Brand Guideline/**",
+      "why": "PDF/AI brand guideline (~15 MB/file): tài liệu đọc bằng mắt, không phải nguồn số."
+    },
+    {
+      "glob": "products/*/Finalized/aso/**/*.png",
+      "why": "Ảnh store ĐÃ ĐẨY lên App Store/Play (~105 MB): bản ghi, chỉ cần khi đẩy lại hoặc đối chiếu; log đẩy vẫn ở trong git."
+    },
+    {
+      "glob": "products/*/Raw Data/UA/Paid Ads/ASA/asa_settings_*.csv",
+      "why": "ASA Autopilot — Ảnh chụp cấu hình THEO NGÀY của Autopilot (gitignore, chỉ có trên runner): API chỉ trả cấu hình HIỆN TẠI nên lịch sử ảnh chụp KHÔNG kéo lại được — phát lại (run.py replay) dựng ngày cũ từ chính các file này. Ít đọc trực tiếp; giữ ngoài git, kho ngoài là chỗ duy nhất giữ lịch sử khi runner đổi máy."
+    },
+    {
+      "glob": "products/*/Raw Data/UA/Paid Ads/Google Ads/google_ads_campaign_settings_*.csv",
+      "why": "UAC Autopilot (cài đặt camp mỗi ngày) — Ảnh chụp cấu hình THEO NGÀY của Autopilot (gitignore, chỉ có trên runner): API chỉ trả cấu hình HIỆN TẠI nên lịch sử ảnh chụp KHÔNG kéo lại được — phát lại (run.py replay) dựng ngày cũ từ chính các file này. Ít đọc trực tiếp; giữ ngoài git, kho ngoài là chỗ duy nhất giữ lịch sử khi runner đổi máy."
+    },
+    {
+      "glob": "products/*/Raw Data/UA/Paid Ads/Google Ads/google_ads_conversion_action_*_20??-??-??.csv",
+      "why": "UAC Autopilot — cấu hình conversion action theo ngày (băm CONV_ACTION_HASH, cổng toàn vẹn): như ảnh chụp cài đặt, chỉ có cấu hình hiện tại qua API."
+    },
+    {
+      "glob": "products/*/Raw Data/UA/Paid Ads/Google Ads/google_ads_change_events_*.csv",
+      "why": "UAC Autopilot — sự kiện thay đổi của Google Ads (API chỉ lùi ~30 ngày): sau cửa sổ đó chỉ còn bản trên đĩa runner."
+    }
+  ],
+  "_doc_autopilot": "Dữ liệu Autopilot gitignore (UAC + ASA, chỉ trên runner): (a) ảnh chụp cấu hình theo ngày khai ở `managed` phía trên — lịch sử không kéo lại được; (b) preset kéo lại được bằng API (campaign_conv_action_daily, asset_content/ad_strength/recommendation tuần) — KHÔNG quản: kéo lại rẻ hơn lưu; (c) KHÔNG PHẢI DỮ LIỆU, CẤM đưa ra kho ngoài: sổ máy chuỗi băm HMAC + sổ writer + bằng chứng thư + khoá + quyết định (`products/*/Audited/{uac,asa}-autopilot/{ledger,writer_log,evidence,locks,decisions,quality}/`, `Portfolio/Audited/*-autopilot/`, file `KILL`, `.autopilot-runtime/`) — trạng thái máy của runner, chép đi nơi khác là mở đường sửa/giả mạo; bản đã làm sạch cho người + learning loop là bản xuất knowledge-base/actions/<area>/ (scripts/autopilot_core/export.py).",
+  "_doc_manifest": "Sổ tay commit vào git, một dòng JSON cho mỗi file (sắp theo đường dẫn để diff đọc được).",
+  "manifest": "manifests/data-lake.jsonl",
+  "_doc_policy": "`verify_hash` = kiểm mã băm khi kéo về (chậm hơn nhưng bắt được file hỏng). `keep_local_after_push` = giữ bản local sau khi đẩy (mặc định GIỮ — xoá là việc phải nói rõ bằng cờ --prune).",
+  "policy": {
+    "verify_hash": true,
+    "keep_local_after_push": true,
+    "hash": "sha256"
+  },
+  "_doc_khong_quan_ly": "CỐ Ý GIỮ TRONG GIT (đừng thêm vào `managed`): (1) font + khung máy trong product-info — engine ảnh cần lúc render, đưa ra kho ngoài là phá zero-setup; (2) spine paid ads đã gộp + CSV ASO + Business Metrics — nằm trên đường đọc HẰNG NGÀY, phải chờ tải mới phân tích được là đổi một vấn đề dung lượng thành một vấn đề vận hành; (3) mọi file .md/.json khai báo — nhẹ và cần đọc offline."
+}

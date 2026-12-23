@@ -1,0 +1,231 @@
+{
+  "_doc": "HẠT GIỐNG dựng nháp product_core (đặc tính cốt lõi theo sản phẩm) — đọc bởi scripts/product_core_draft.py. Khai theo `taxonomy.line` × ngôn ngữ chữ, KHÔNG có mã sản phẩm nào: sản phẩm cụ thể chỉ được quyết bởi config/projects.json (line, language, domain_anchors, markets) + dữ liệu thật của chính nó (keyword Apple Search Ads, chữ asset Google Ads). Bản nháp ra luôn mang status DRAFT; người chốt đổi sang FINAL.",
+  "_contract": "lines.<line>.terms: thuật ngữ chủ đề cốt lõi theo mã ngôn ngữ chữ (en, ja, zh-Hant, zh-Hans, vi, id, ko, th, de, fr, es); '*' = áp mọi ngôn ngữ, '{anchors}' = thay bằng domain_anchors của sản phẩm. lines.<line>.protect.mode: 'name_term' (tên ngôn ngữ đích × thuật ngữ chủ đề, vd '<ngôn ngữ> dictionary'), 'anchor' (chính các neo lĩnh vực, vd tên kỳ thi), 'none'. language_names: tên ngôn ngữ ĐÍCH (taxonomy.language của sản phẩm) viết bằng từng ngôn ngữ chữ. text_languages: cách ghép (order name_first|term_first|both; spaced = có dấu cách giữa từ). candidate_rule: ngưỡng để một mẫu bảo vệ được đưa vào nháp ở một thị trường. forbidden_global: chữ cấm áp MỌI sản phẩm (brand safety toàn cục trong CLAUDE.md) — bổ sung thêm từ bảng 3 nhóm của knowledge-base/brand/brand-safety.md của sản phẩm nếu có.",
+  "_doc_agnostic": "Bảng `language_names` là TỪ VỰNG NGÔN NGỮ (tên của từng ngôn ngữ đích ja/zh/ko/en/de viết bằng từng ngôn ngữ chữ), khai đủ cho mọi giá trị `taxonomy.language` — không phải định danh hay neo của một sản phẩm. Sản phẩm nào dùng dòng nào chỉ do config/projects.json quyết lúc chạy.",
+  "_related": [
+    "scripts/product_core_draft.py",
+    "scripts/autopilot_core/product_core.py",
+    "config/projects.json",
+    "config/asa_portfolio.json"
+  ],
+  "schema_version": 1,
+  "lines": {
+    "dictionary": {
+      "theme": "dictionary",
+      "label": "Từ điển / tra cứu",
+      "terms": {
+        "en": ["dictionary", "dictionaries"],
+        "ja": ["辞書", "辞典"],
+        "zh-Hant": ["字典", "辭典", "辞典", "詞典"],
+        "zh-Hans": ["词典", "字典", "辞典"],
+        "vi": ["từ điển", "tu dien", "tra từ", "tra cứu"],
+        "id": ["kamus"],
+        "ko": ["사전"],
+        "th": ["พจนานุกรม"],
+        "de": ["wörterbuch"],
+        "fr": ["dictionnaire"],
+        "es": ["diccionario"]
+      },
+      "protect": {"mode": "name_term"}
+    },
+    "test-prep": {
+      "theme": "exam",
+      "label": "Luyện thi",
+      "terms": {
+        "*": ["{anchors}"],
+        "en": ["exam", "practice test", "mock test"],
+        "ja": ["試験", "検定", "模試"],
+        "zh-Hant": ["考試", "檢定", "模擬考"],
+        "zh-Hans": ["考试", "模拟考"],
+        "vi": ["luyện thi", "đề thi", "thi thử"],
+        "id": ["ujian", "latihan soal"],
+        "ko": ["시험", "모의고사"]
+      },
+      "protect": {"mode": "anchor"}
+    },
+    "course": {
+      "theme": "learn",
+      "label": "Khoá học",
+      "terms": {
+        "en": ["learn", "lesson", "lessons", "course"],
+        "ja": ["勉強", "学習", "会話"],
+        "zh-Hant": ["學習", "會話", "課程"],
+        "zh-Hans": ["学习", "会话", "课程"],
+        "vi": ["học", "khoá học", "khóa học", "bài học"],
+        "id": ["belajar", "kursus"],
+        "ko": ["공부", "학습", "회화"]
+      },
+      "protect": {"mode": "name_term"}
+    },
+    "reading": {
+      "theme": "reading",
+      "label": "Đọc báo / luyện đọc",
+      "terms": {
+        "en": ["news", "reading", "read"],
+        "ja": ["ニュース", "読解"],
+        "zh-Hant": ["新聞", "閱讀"],
+        "zh-Hans": ["新闻", "阅读"],
+        "vi": ["đọc", "tin tức", "đọc báo"],
+        "id": ["berita", "membaca"],
+        "de": ["nachrichten", "lesen"]
+      },
+      "protect": {"mode": "none"}
+    },
+    "drill": {
+      "theme": "practice",
+      "label": "Luyện tập",
+      "terms": {
+        "*": ["{anchors}"],
+        "en": ["practice", "flashcard", "flashcards", "quiz"],
+        "ja": ["練習", "ドリル"],
+        "zh-Hant": ["練習"],
+        "vi": ["luyện", "ôn tập"],
+        "id": ["latihan"]
+      },
+      "protect": {"mode": "anchor"}
+    },
+    "bundle": {
+      "theme": "all_in_one",
+      "label": "Trọn gói",
+      "terms": {
+        "en": ["all in one", "all-in-one"],
+        "vi": ["tất cả trong một", "trọn bộ"]
+      },
+      "protect": {"mode": "none"}
+    },
+    "lifestyle": {
+      "theme": "coloring",
+      "label": "Tô màu",
+      "terms": {
+        "*": ["{anchors}"],
+        "en": ["color", "colour", "coloring", "colouring"],
+        "de": ["malen", "ausmalen", "malbuch"],
+        "fr": ["coloriage"],
+        "es": ["colorear"],
+        "vi": ["tô màu"]
+      },
+      "protect": {"mode": "anchor"}
+    }
+  },
+  "language_names": {
+    "ja": {
+      "en": ["japanese", "japan", "nihongo"],
+      "vi": ["tiếng nhật", "tieng nhat", "nhật", "nhat"],
+      "id": ["bahasa jepang", "jepang"],
+      "ja": ["日本語"],
+      "zh-Hant": ["日文", "日語", "日语"],
+      "zh-Hans": ["日语", "日文"],
+      "ko": ["일본어"],
+      "th": ["ภาษาญี่ปุ่น", "ญี่ปุ่น"]
+    },
+    "zh": {
+      "en": ["chinese", "mandarin"],
+      "vi": ["tiếng trung", "tieng trung", "trung", "hán"],
+      "id": ["bahasa mandarin", "mandarin"],
+      "ja": ["中国語"],
+      "zh-Hant": ["中文", "華語", "漢語"],
+      "zh-Hans": ["中文", "汉语", "华语"],
+      "ko": ["중국어"],
+      "th": ["ภาษาจีน", "จีน"]
+    },
+    "ko": {
+      "en": ["korean"],
+      "vi": ["tiếng hàn", "tieng han", "hàn"],
+      "id": ["bahasa korea", "korea"],
+      "ja": ["韓国語"],
+      "zh-Hant": ["韓文", "韓語"],
+      "zh-Hans": ["韩语", "韩文"],
+      "th": ["ภาษาเกาหลี", "เกาหลี"]
+    },
+    "en": {
+      "en": ["english"],
+      "vi": ["tiếng anh", "tieng anh", "anh"],
+      "id": ["bahasa inggris", "inggris"],
+      "ja": ["英語"],
+      "zh-Hant": ["英文", "英語"],
+      "zh-Hans": ["英语", "英文"],
+      "ko": ["영어"],
+      "th": ["ภาษาอังกฤษ", "อังกฤษ"]
+    },
+    "de": {
+      "en": ["german"],
+      "vi": ["tiếng đức", "tieng duc", "đức"],
+      "id": ["bahasa jerman", "jerman"],
+      "ja": ["ドイツ語"],
+      "zh-Hant": ["德文", "德語"],
+      "zh-Hans": ["德语", "德文"],
+      "de": ["deutsch"]
+    }
+  },
+  "text_languages": {
+    "en": {"order": "both", "spaced": true},
+    "vi": {"order": "term_first", "spaced": true},
+    "id": {"order": "term_first", "spaced": true},
+    "ko": {"order": "name_first", "spaced": true},
+    "de": {"order": "both", "spaced": true},
+    "fr": {"order": "term_first", "spaced": true},
+    "es": {"order": "term_first", "spaced": true},
+    "ja": {"order": "name_first", "spaced": false},
+    "zh-Hant": {"order": "name_first", "spaced": false},
+    "zh-Hans": {"order": "name_first", "spaced": false},
+    "th": {"order": "term_first", "spaced": false}
+  },
+  "candidate_rule": {
+    "_doc": "Một mẫu bảo vệ vào nháp ở thị trường X khi tổng install 90 ngày của các keyword khớp mẫu (đã trừ brand chủ, đối thủ, app anh em) ≥ min_installs_per_market. Thị trường ngoài config/projects.json → bỏ, ghi lý do.",
+    "window_days": 90,
+    "min_installs_per_market": 20,
+    "max_examples": 6
+  },
+  "defaults": {
+    "protected": {
+      "never": ["pause", "negative", "campaign_pause", "adgroup_pause"],
+      "min_enabled_per_market": 1,
+      "bid_floor": {"x_cpt28": 1.0, "min_usd": null},
+      "max_spend_share_cell": 0.35,
+      "escalate_cpi_x_kpi": 2.0
+    },
+    "theme": {
+      "uac": {"min_text_assets": {"HEADLINE": 1, "DESCRIPTION": 1}, "per": "campaign"},
+      "asa": {"min_enabled_keywords_per_market": 1}
+    }
+  },
+  "feature_files": [
+    "product-info/product-features.md",
+    "knowledge-base/strategy/positioning-global.md"
+  ],
+  "brand_safety_file": "knowledge-base/brand/brand-safety.md",
+  "forbidden_global": [
+    {
+      "group": "religion",
+      "heading_aliases": ["tôn giáo", "religion"],
+      "pattern": "\\bhijab\\b|\\bsholat\\b|\\bshalat\\b|\\bhalal\\b|\\bharam\\b|ramadh?an|idul\\s*fitri|\\blebaran\\b|\\bmasjid\\b|\\bmosque\\b|\\bchurch\\b|\\breligio|\\bislam|\\bchristian|\\bbuddhis|tôn giáo|đạo phật|công giáo|thiên chúa|\\bagama\\b|宗教|礼拝|禮拜",
+      "scope": ["uac_text", "asa_harvest"],
+      "why": "Brand safety toàn cục: không đưa tôn giáo vào nội dung/keyword ở mọi thị trường",
+      "source": "CLAUDE.md §Dữ liệu & chất lượng đầu ra (brand safety toàn cục)"
+    },
+    {
+      "group": "lgbtq",
+      "heading_aliases": ["lgbtq", "lgbt"],
+      "pattern": "lgbt|\\bqueer\\b|\\bgay\\b|lesbian|transgender|sexual\\s+orientation|gender\\s+identity|đồng tính|chuyển giới|\\bwaria\\b|同性|性的指向|性別認同",
+      "scope": ["uac_text", "asa_harvest"],
+      "why": "Brand safety toàn cục: không đưa LGBTQ+ vào nội dung/keyword ở mọi thị trường",
+      "source": "CLAUDE.md §Dữ liệu & chất lượng đầu ra (brand safety toàn cục)"
+    },
+    {
+      "group": "marriage",
+      "heading_aliases": ["hôn nhân", "marriage"],
+      "pattern": "kapan\\s*nikah|\\bnikah\\b|\\bmenikah\\b|pernikahan|\\bjodoh\\b|lấy chồng|lấy vợ|ép cưới|kết hôn|hôn nhân|\\bmarriage\\b|\\bmarry\\b|\\bmarried\\b|\\bwedding\\b|結婚|婚活|婚姻",
+      "scope": ["uac_text", "asa_harvest"],
+      "why": "Brand safety toàn cục: không đưa hôn nhân vào nội dung/keyword ở mọi thị trường",
+      "source": "CLAUDE.md §Dữ liệu & chất lượng đầu ra (brand safety toàn cục)"
+    },
+    {
+      "group": "adult",
+      "heading_aliases": [],
+      "pattern": "\\bporn|\\bsex\\b|\\bxxx\\b|hentai|\\bjav\\b|\\bbokep\\b|\\bnsfw\\b|色情|エロ",
+      "scope": ["uac_text", "asa_harvest"],
+      "why": "Nội dung người lớn — không bao giờ gắn thương hiệu, không thu hoạch thành keyword",
+      "source": "Chuẩn an toàn thương hiệu chung (nội dung người lớn)"
+    }
+  ]
+}

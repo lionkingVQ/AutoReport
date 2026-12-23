@@ -1,0 +1,40 @@
+{
+ "_doc": "HẠT GIỐNG key content (content_themes của product_core v2) và quy ước suy khai báo cấu trúc camp — đọc bởi scripts/autopilot_structure_draft.py. KHÔNG có mã sản phẩm nào: sản phẩm cụ thể chỉ được quyết bởi config/projects.json (taxonomy.line, taxonomy.language, markets) + dữ liệu thật của chính nó (tên ad group, chữ asset Google Ads, keyword Apple Search Ads). Một thuật ngữ chỉ vào `terms` của bản nháp khi có bằng chứng trong dữ liệu của sản phẩm; còn lại nằm ở `_unverified_terms`. Bản nháp ra luôn là DRAFT, không bao giờ sửa control.",
+ "_contract": "themes[]: {name ^[a-z][a-z_]{1,15}$, label, lines (taxonomy.line, '*' = mọi line), target_languages (taxonomy.language, '*' = mọi ngôn ngữ đích), terms {mã ngôn ngữ chữ | '*': [thuật ngữ]}, case_sensitive?, compatible_with [tên chủ đề], number_whitelist?, name_hints? {ngôn ngữ | '*': [cụm chỉ dùng để nhận tên ad group, không vào terms]}}. '{lang}' trong thuật ngữ = phần tử ĐẦU của config/product_core_seeds.json language_names[taxonomy.language][ngôn ngữ chữ]. Chủ đề trùng tên chủ đề cốt lõi của sản phẩm bị bỏ (chủ đề cốt lõi đã phủ). core_name_hints: cụm nhận tên ad group cho CHỦ ĐỀ CỐT LÕI (tên chủ đề theo product_core_seeds). mixed_name_patterns: regex trên tên ad group (đã chuẩn hoá) → ad group trộn nhiều chủ đề (`mixed: true`). name_prefix_languages: tiền tố tên ad group ('<TIỀN TỐ> - …') → mã ngôn ngữ chữ. lang_detect: nhận ngôn ngữ chữ theo chữ viết. asa_type / seeds / uac: ngưỡng của thuật toán (SPEC v3 §C.6).",
+ "_doc_agnostic": "Thuật ngữ trong `themes` là TỪ VỰNG NGÔN NGỮ / LĨNH VỰC theo ngôn ngữ đích (tên hệ chữ, tên kỳ thi, chương trình, cụm 'học <ngôn ngữ>') — cùng loại với bảng language_names của config/product_core_seeds.json, không phải định danh hay neo của một sản phẩm. Sản phẩm nào dùng chủ đề nào chỉ do taxonomy trong config/projects.json + dữ liệu thật của chính nó quyết lúc chạy. Dòng chứa neo lĩnh vực mang dấu miễn trừ của cổng agnostic ngay trên dòng.",
+ "_related": [
+  "scripts/autopilot_structure_draft.py",
+  "scripts/autopilot_core/product_core.py",
+  "config/product_core_seeds.json",
+  "config/projects.json",
+  "config/asa_portfolio.json"
+ ],
+ "schema_version": 1,
+ "themes": [
+  {"name": "kanji", "label": "Kanji / Hán tự", "lines": ["*"], "target_languages": ["ja"], "terms": {"en": ["kanji"], "vi": ["kanji", "hán tự", "chữ hán"], "ja": ["漢字"], "zh-Hant": ["漢字"], "id": ["kanji"]}, "compatible_with": ["dictionary", "jlpt", "notebook"], "_agnostic": "agnostic-ok: tên hệ chữ của ngôn ngữ đích ja"},
+  {"name": "jlpt", "label": "Luyện thi JLPT", "lines": ["*"], "target_languages": ["ja"], "terms": {"*": ["jlpt"], "vi": ["luyện thi"], "ja": ["日本語能力試験"], "zh-Hant": ["日檢"]}, "compatible_with": ["kanji", "dictionary", "notebook"], "number_whitelist": ["N1", "N2", "N3", "N4", "N5"], "_agnostic": "agnostic-ok: tên kỳ thi năng lực của ngôn ngữ đích ja"},
+  {"name": "ssw", "label": "SSW / Kỹ năng đặc định (từ vựng chuyên ngành)", "lines": ["*"], "target_languages": ["ja"], "terms": {"*": ["ssw"], "en": ["specified skilled worker", "tokutei ginou"], "vi": ["kỹ năng đặc định", "tokutei"], "ja": ["特定技能"], "zh-Hant": ["特定技能"], "id": ["tokutei ginou"]}, "compatible_with": ["dictionary"]},
+  {"name": "ai", "label": "AI (giải thích / hội thoại / luyện nói)", "lines": ["*"], "target_languages": ["*"], "terms": {"*": ["AI"]}, "case_sensitive": true, "compatible_with": ["learn", "translate"], "_why_case_sensitive": "'ai' là từ thường trong tiếng Việt ('ai cũng…') — so khớp không phân biệt hoa thường sẽ trúng nhầm"},
+  {"name": "learn", "label": "Học {lang}", "lines": ["*"], "target_languages": ["*"], "terms": {"en": ["learn {lang}", "learning {lang}", "{lang} lessons"], "vi": ["học {lang}"], "zh-Hant": ["學{lang}"], "zh-Hans": ["学{lang}"], "id": ["belajar {lang}"], "ja": ["{lang}学習"], "ko": ["{lang} 공부"]}, "name_hints": {"vi": ["học từ vựng"]}, "compatible_with": ["ai", "kanji", "jlpt", "hiragana", "pinyin", "hangul"], "_agnostic": "agnostic-ok: tham chiếu tên chủ đề theo ngôn ngữ đích"},
+  {"name": "translate", "label": "Dịch", "lines": ["*"], "target_languages": ["*"], "terms": {"en": ["translate", "translator", "translation"], "vi": ["dịch"], "ja": ["翻訳"], "zh-Hant": ["翻譯"], "zh-Hans": ["翻译"], "id": ["terjemah", "penerjemah"], "ko": ["번역"]}, "compatible_with": ["dictionary", "ai"]},
+  {"name": "notebook", "label": "Sổ tay từ vựng", "lines": ["*"], "target_languages": ["*"], "terms": {"en": ["notebook", "flashcard", "flashcards"], "vi": ["sổ tay"], "id": ["kosakata"], "zh-Hant": ["筆記", "單字本"]}, "compatible_with": ["dictionary", "kanji", "jlpt"], "_agnostic": "agnostic-ok: tham chiếu tên chủ đề theo ngôn ngữ đích"},
+  {"name": "hiragana", "label": "Bảng chữ cái Hiragana / Katakana", "lines": ["*"], "target_languages": ["ja"], "terms": {"en": ["hiragana", "katakana"], "vi": ["hiragana", "katakana", "bảng chữ cái"], "ja": ["ひらがな", "カタカナ"], "zh-Hant": ["平假名", "片假名", "五十音"], "id": ["hiragana", "katakana"]}, "compatible_with": ["learn", "dictionary"]},
+  {"name": "jft", "label": "JFT-Basic", "lines": ["*"], "target_languages": ["ja"], "terms": {"*": ["jft"]}, "compatible_with": ["ssw", "kanji"], "_agnostic": "agnostic-ok: tham chiếu tên chủ đề theo ngôn ngữ đích"},
+  {"name": "hsk", "label": "Luyện thi HSK", "lines": ["*"], "target_languages": ["zh"], "terms": {"*": ["hsk"], "zh-Hans": ["汉语水平考试"], "zh-Hant": ["漢語水平考試"]}, "compatible_with": ["pinyin"], "number_whitelist": ["HSK1", "HSK2", "HSK3", "HSK4", "HSK5", "HSK6"], "_agnostic": "agnostic-ok: tên kỳ thi năng lực của ngôn ngữ đích zh"},
+  {"name": "pinyin", "label": "Pinyin / phiên âm", "lines": ["*"], "target_languages": ["zh"], "terms": {"*": ["pinyin"], "zh-Hans": ["拼音"], "zh-Hant": ["拼音"]}, "compatible_with": ["learn", "hsk"], "_agnostic": "agnostic-ok: tham chiếu tên chủ đề theo ngôn ngữ đích"},
+  {"name": "topik", "label": "Luyện thi TOPIK", "lines": ["*"], "target_languages": ["ko"], "terms": {"*": ["topik"], "ko": ["한국어능력시험"]}, "compatible_with": ["hangul"], "_agnostic": "agnostic-ok: tên kỳ thi năng lực của ngôn ngữ đích ko"},
+  {"name": "hangul", "label": "Bảng chữ cái Hangul", "lines": ["*"], "target_languages": ["ko"], "terms": {"*": ["hangul"], "ko": ["한글"]}, "compatible_with": ["learn", "topik"], "_agnostic": "agnostic-ok: tham chiếu tên chủ đề theo ngôn ngữ đích"}
+ ],
+ "core_name_hints": {"dictionary": {"*": ["dict"]}},
+ "mixed_name_patterns": ["(?<![a-z])best"],
+ "name_prefix_languages": {"EN": "en", "VN": "vi", "ID": "id", "TW": "zh-Hant", "HK": "zh-Hant", "CN": "zh-Hans", "JP": "ja", "KR": "ko", "TH": "th", "DE": "de"},
+ "lang_detect": {
+  "_doc": "Nhận ngôn ngữ một dòng chữ: có chữ Hiragana / Katakana → ja; có Hangul → ko; có chữ Thái → th; có chữ Hán → zh-Hant ở thị trường thuộc zh_hant_markets, ngược lại zh-Hans; có dấu tiếng Việt → vi; có ≥ 1 từ trong id_words → id; còn lại chữ Latin → en. Camp có một ngôn ngữ chiếm ≥ single_language_min_share số dòng chữ đang bật → mọi ad group của camp nhận ngôn ngữ đó; ngược lại ngôn ngữ theo tiền tố tên ad group.",
+  "id_words": ["dan", "untuk", "bahasa", "belajar", "kamus", "yang", "dengan", "kosakata", "jepang", "mudah", "gratis", "kata"],
+  "zh_hant_markets": ["TW", "HK", "MO"],
+  "single_language_min_share": 0.8
+ },
+ "uac": {"window_days": 60, "recent_days": 30, "assign_recent_spend_days": 28},
+ "asa_type": {"window_days": 90, "recent_days": 30, "single_min_share": 0.6, "mixed_min_share": 0.25, "key_content_min_share": 0.6},
+ "seeds": {"window_days": 90, "min_installs": 1, "max_per_market": 10}
+}

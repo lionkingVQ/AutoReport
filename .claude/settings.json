@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Artifact|Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/hook_dispatch.py\" write",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/hook_dispatch.py\" bash",
+            "timeout": 120,
+            "statusMessage": "Soát cổng trước khi chạy lệnh..."
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__codex__codex|mcp__codex__codex-reply",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/hook_dispatch.py\" codex",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/policy_guard.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/policy_guard.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__app-store-connect__asc_get_analytics|mcp__play-console__play_get_installs_detail|mcp__play-console__play_get_store_traffic_cross|mcp__play-console__play_get_store_performance|mcp__play-console__play_get_keyword_installs|mcp__play-console__play_get_reviews|mcp__meta-ads__meta_get_insights|mcp__tiktok-ads__tiktok_get_report",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/policy_guard.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "AskUserQuestion",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/session_identity.py\" hook",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/report_lint.py\"",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/visualizer_gate_guard.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/setup.py\" --check",
+            "timeout": 120,
+            "statusMessage": "Kiểm tra môi trường (pull về là chạy)..."
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/act_first_reminder.py\" 2>/dev/null || python \"$CLAUDE_PROJECT_DIR/scripts/act_first_reminder.py\"",
+            "timeout": 15,
+            "suppressOutput": true
+          },
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/correction_capture_hook.py\" 2>/dev/null || python \"$CLAUDE_PROJECT_DIR/scripts/correction_capture_hook.py\"",
+            "timeout": 15,
+            "suppressOutput": true
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "shell": "bash",
+            "command": "PY=$(command -v python3 || command -v python); \"$PY\" \"$CLAUDE_PROJECT_DIR/scripts/artifact_read_audit.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(PYTHONIOENCODING=utf-8 python -)",
+      "Bash(codex --version)",
+      "Bash(gcloud --version)",
+      "Bash(gcloud auth *)",
+      "Bash(gcloud config *)",
+      "Bash(gcloud iam *)",
+      "Bash(gcloud projects *)",
+      "Bash(gcloud services *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git config *)",
+      "Bash(git push *)",
+      "Bash(git rm *)",
+      "Bash(node -e ' *)",
+      "Bash(npm list *)",
+      "Bash(npx codex *)",
+      "Bash(pip install:*)",
+      "Bash(py -c ':*)",
+      "Bash(python -)",
+      "Bash(python -X utf8 -c \":*)",
+      "Bash(python -X utf8 -c ':*)",
+      "Bash(python -c \":*)",
+      "Bash(python -c ' *)",
+      "Bash(python -c ':*)",
+      "Bash(python -u:*)",
+      "Bash(python)",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 -c ':*)",
+      "Bash(python3)",
+      "Bash(where py:*)",
+      "Bash(where python3:*)",
+      "Bash(where python:*)",
+      "Bash(xargs grep:*)",
+      "PowerShell(Test-Path \"$env:USERPROFILE\\\\.ssh\\\\id_rsa\" ; Test-Path \"$env:USERPROFILE\\\\.ssh\\\\id_ed25519\" ; ls \"$env:USERPROFILE\\\\.ssh\\\\\" 2>$null)",
+      "Read(//c/Users/Admin/AppData/Local/npm-cache/_npx/**)",
+      "Read(//c/Users/Admin/AppData/Roaming/**)",
+      "WebFetch(domain:alternativeto.net)",
+      "WebFetch(domain:apkgk.com)",
+      "WebFetch(domain:appadvice.com)",
+      "WebFetch(domain:appedus.com)",
+      "WebFetch(domain:applealmond.com)",
+      "WebFetch(domain:apps.appfollow.io)",
+      "WebFetch(domain:apps.apple.com)",
+      "WebFetch(domain:appshunter.io)",
+      "WebFetch(domain:apptail.io)",
+      "WebFetch(domain:asbjapanhub.org)",
+      "WebFetch(domain:atjlrc.com)",
+      "WebFetch(domain:bigbenthings.com)",
+      "WebFetch(domain:blog.104.com.tw)",
+      "WebFetch(domain:blog.boxofmanga.com)",
+      "WebFetch(domain:blog.clozemaster.com)",
+      "WebFetch(domain:blog.duolingo.com)",
+      "WebFetch(domain:blog.gaijinpot.com)",
+      "WebFetch(domain:briian.com)",
+      "WebFetch(domain:bunpo.app)",
+      "WebFetch(domain:ca.trustpilot.com)",
+      "WebFetch(domain:cherishstudy.com)",
+      "WebFetch(domain:community.wanikani.com)",
+      "WebFetch(domain:cotoacademy.com)",
+      "WebFetch(domain:dentsu-ho.com)",
+      "WebFetch(domain:duolingoguides.com)",
+      "WebFetch(domain:duoplanet.com)",
+      "WebFetch(domain:en.namu.wiki)",
+      "WebFetch(domain:enreina.com)",
+      "WebFetch(domain:eupgroup.net)",
+      "WebFetch(domain:foxdata.com)",
+      "WebFetch(domain:gummysearch.com)",
+      "WebFetch(domain:heyjapan.net)",
+      "WebFetch(domain:imkaren.medium.com)",
+      "WebFetch(domain:japanese.pu.edu.tw)",
+      "WebFetch(domain:japanese123.tw)",
+      "WebFetch(domain:japaneselevelup.com)",
+      "WebFetch(domain:japantoday.com)",
+      "WebFetch(domain:jlptsamurai.com)",
+      "WebFetch(domain:jpf.go.jp)",
+      "WebFetch(domain:kikinote.net)",
+      "WebFetch(domain:language.contenta.tw)",
+      "WebFetch(domain:magazine.acd.com.tw)",
+      "WebFetch(domain:mazii.net)",
+      "WebFetch(domain:migaku.com)",
+      "WebFetch(domain:moptt.tw)",
+      "WebFetch(domain:my-senpai.com)",
+      "WebFetch(domain:news.ycombinator.com)",
+      "WebFetch(domain:nihongoknow.com)",
+      "WebFetch(domain:old.reddit.com)",
+      "WebFetch(domain:play.google.com)",
+      "WebFetch(domain:qonversion.io)",
+      "WebFetch(domain:red.applefritter.com)",
+      "WebFetch(domain:reddit.owo.si)",
+      "WebFetch(domain:redditfavorites.com)",
+      "WebFetch(domain:redplus.ai)",
+      "WebFetch(domain:ricoapps.com)",
+      "WebFetch(domain:selftaughtjapanese.com)",
+      "WebFetch(domain:shirabe-jisho-japanese-dictionary-ios.soft112.com)",
+      "WebFetch(domain:skerritt.blog)",
+      "WebFetch(domain:space.bilibili.com)",
+      "WebFetch(domain:sspai.com)",
+      "WebFetch(domain:stats.moe.gov.tw)",
+      "WebFetch(domain:storespy.net)",
+      "WebFetch(domain:subredditstats.com)",
+      "WebFetch(domain:thaonco.com)",
+      "WebFetch(domain:thegigabrain.com)",
+      "WebFetch(domain:thelanguagebrain.com)",
+      "WebFetch(domain:tw.amazingtalker.com)",
+      "WebFetch(domain:udn.com)",
+      "WebFetch(domain:unseen-japan.com)",
+      "WebFetch(domain:vivienseguy.github.io)",
+      "WebFetch(domain:wakokujp.com)",
+      "WebFetch(domain:warau-okami.tumblr.com)",
+      "WebFetch(domain:www.apk4fun.com)",
+      "WebFetch(domain:www.appbrain.com)",
+      "WebFetch(domain:www.britvsjapan.com)",
+      "WebFetch(domain:www.bunpo.app)",
+      "WebFetch(domain:www.cheers.com.tw)",
+      "WebFetch(domain:www.clrn.org)",
+      "WebFetch(domain:www.dcard.tw)",
+      "WebFetch(domain:www.dorydaily.com)",
+      "WebFetch(domain:www.esuj.gr.jp)",
+      "WebFetch(domain:www.google.com)",
+      "WebFetch(domain:www.haru-jplife.com)",
+      "WebFetch(domain:www.hayailearn.com)",
+      "WebFetch(domain:www.holakevinfang.com)",
+      "WebFetch(domain:www.hsinfei.com)",
+      "WebFetch(domain:www.instagram.com)",
+      "WebFetch(domain:www.japanlanguagefactory.com)",
+      "WebFetch(domain:www.jflalc.org)",
+      "WebFetch(domain:www.jlpt.jp)",
+      "WebFetch(domain:www.jpf.go.jp)",
+      "WebFetch(domain:www.kaiwabloom.com)",
+      "WebFetch(domain:www.koc.com.tw)",
+      "WebFetch(domain:www.koryu.or.jp)",
+      "WebFetch(domain:www.krioda.com)",
+      "WebFetch(domain:www.krosea.com)",
+      "WebFetch(domain:www.lucalampariello.com)",
+      "WebFetch(domain:www.mojidict.com)",
+      "WebFetch(domain:www.mostwandered.com)",
+      "WebFetch(domain:www.nomadai.org)",
+      "WebFetch(domain:www.perapera.org)",
+      "WebFetch(domain:www.ptt.cc)",
+      "WebFetch(domain:www.quora.com)",
+      "WebFetch(domain:www.reddit.com)",
+      "WebFetch(domain:www.researchgate.net)",
+      "WebFetch(domain:www.sciencedirect.com)",
+      "WebFetch(domain:www.similarweb.com)",
+      "WebFetch(domain:www.slant.co)",
+      "WebFetch(domain:www.stochastication.com)",
+      "WebFetch(domain:www.studocu.com)",
+      "WebFetch(domain:www.taiwanjapanese.url.tw)",
+      "WebFetch(domain:www.theworldinjapanese.com)",
+      "WebFetch(domain:www.threads.com)",
+      "WebFetch(domain:www.tkbgo.com.tw)",
+      "WebFetch(domain:www.tofugu.com)",
+      "WebFetch(domain:www.wochikochi.jp)",
+      "WebFetch(domain:www.yomiwa.net)",
+      "WebFetch(domain:www.yookoso.com)",
+      "WebFetch(domain:www2.merxwire.com)",
+      "WebFetch(domain:xielife.com)",
+      "WebFetch(domain:yomiwa-japanese-dictionary-and-translator-ios.soft112.com)",
+      "WebFetch(domain:yomiwa-offline-ocr-dictionary-translator-translate-japanese.appstor.io)",
+      "WebFetch(domain:zhuanlan.zhihu.com)",
+      "WebFetch(domain:zoomingjapan.com)",
+      "WebSearch",
+      "mcp__Claude_Preview__preview_start",
+      "mcp__google-workspace__calendar_create_event",
+      "mcp__google-workspace__calendar_delete_event",
+      "mcp__google-workspace__calendar_list_events",
+      "mcp__google-workspace__calendar_update_event",
+      "mcp__google-workspace__sheets_list",
+      "mcp__google-workspace__sheets_read",
+      "mcp__google-workspace__sheets_write",
+      "Bash(python scripts/biz_weekly/routine.py:*)",
+      "Bash(python3 scripts/biz_weekly/routine.py:*)",
+      "Edit(/Portfolio/Reports/Business/**)",
+      "Artifact",
+      "Skill(visualizer)",
+      "Skill(business-weekly)"
+    ],
+    "ask": [
+      "mcp__tiktok-dm__tiktok_dm_send_message",
+      "mcp__tiktok-dm__tiktok_dm_sender_action",
+      "mcp__tiktok-dm__tiktok_dm_comment_to_message"
+    ],
+    "deny": [
+      "Read(./config/*personal-credentials*)",
+      "Read(./.secrets/**)",
+      "Write(./.secrets/**)",
+      "Edit(./.secrets/**)"
+    ]
+  }
+}

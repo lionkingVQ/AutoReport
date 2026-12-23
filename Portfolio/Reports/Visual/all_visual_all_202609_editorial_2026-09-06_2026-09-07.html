@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5F3EE">
+<title>Chín thị trường đang nói gì — bản xem sớm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap&subset=vietnamese,latin,latin-ext">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap&subset=vietnamese,latin,latin-ext">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#F5F3EE; --paper-2:#FAFAF7; --ink:#0A0A0A; --ink-2:#2E2C29; --ink-3:#6B6862;
+  --hair:#E3DFD6; --hair-2:#D3CEC2;
+  --accent:#1F4E79; --accent-soft:#1F4E7914; --neg:#9B2C1F;
+  --serif:'Lora','Noto Serif',Georgia,serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+  --xs:6px; --sm:12px; --md:24px; --lg:48px; --xl:72px; --xxl:96px;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --paper:#131211; --paper-2:#1B1A18; --ink:#EDEBE6; --ink-2:#C9C5BC; --ink-3:#8A867D;
+  --hair:#2C2A27; --hair-2:#3A3733; --accent:#6FA8DC; --accent-soft:#6FA8DC1A;
+  --neg:#E0705F;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
+  font-size:17px;line-height:1.55;font-synthesis-weight:none}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
+p{margin:0 0 var(--md)}
+a{color:inherit}
+.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+
+.page{display:grid;grid-template-columns:minmax(0,1fr);max-width:1440px;margin:0 auto;padding:0 24px}
+main{min-width:0}
+.toc-col{display:none}
+/* Luật ẩn phải đứng TRƯỚC luật hiện: cùng độ ưu tiên thì rule sau thắng, và nếu
+   `display:none` đứng sau media query thì cột mục lục không bao giờ hiện ra — tệ hơn,
+   phần nội dung rơi vào cột 190px của lưới mà không có lỗi nào báo. */
+@media(min-width:1200px){
+  .page{grid-template-columns:190px minmax(0,1fr);gap:var(--lg);padding:0 40px}
+  .toc-col{display:block}
+  .toc{position:sticky;top:96px}
+}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc li{margin-bottom:var(--sm)}
+.toc a{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.02em;
+  color:var(--ink-3);text-decoration:none;padding:3px 0;min-height:24px}
+.toc a{transition:color .18s ease}
+.toc a:hover,.toc a.on{color:var(--accent)}
+.prose{max-width:640px}
+.wide{max-width:1120px;min-width:0}
+figure{min-width:0}
+
+.eyebrow{font-family:var(--serif);font-size:13px;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:var(--md)}
+.hero{padding:var(--xl) 0 var(--xxl)}
+.hero h1{font-size:clamp(32px,4.4vw,62px);line-height:1.08;letter-spacing:-.025em;max-width:20ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lead{font-size:19px;line-height:1.6;color:var(--ink-2);max-width:600px;margin-top:var(--md)}
+.figrow{display:flex;flex-wrap:wrap;gap:var(--lg);margin-top:var(--xl);
+  padding-top:var(--md);border-top:1px solid var(--hair)}
+.fig .v{font-family:var(--mono);font-size:clamp(30px,3.6vw,46px);font-weight:700;
+  letter-spacing:-.02em;display:block;line-height:1.1}
+.fig .l{font-family:var(--mono);font-size:12px;letter-spacing:.02em;color:var(--ink-3);
+  display:block;margin-top:var(--xs);max-width:22ch}
+.fig .v.ac{color:var(--accent)}
+
+.chapter{padding:var(--xl) 0;border-top:1px solid var(--hair);scroll-margin-top:80px}
+.canchor{display:flex;align-items:baseline;gap:var(--sm);margin-bottom:var(--md)}
+.cnum{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent)}
+.cdash{color:var(--hair-2)}
+.ctitle{font-size:clamp(26px,3.1vw,40px);line-height:1.12}
+.clead{font-size:19px;line-height:1.6;color:var(--ink-2);max-width:640px;margin-bottom:var(--lg)}
+
+.mk{border-top:1px solid var(--hair);padding:var(--lg) 0;display:grid;gap:var(--md)}
+@media(min-width:900px){.mk{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:var(--lg)}}
+.mk-head .code{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--ink-3)}
+.mk-head .kw{font-size:clamp(26px,3vw,42px);font-weight:700;line-height:1.05;
+  letter-spacing:-.02em;color:var(--accent);word-break:break-word;margin:var(--xs) 0}
+.mk-head .nm{font-size:17px;color:var(--ink-2)}
+.mk-head .ex{font-size:14px;line-height:1.5;color:var(--ink-3);margin-top:var(--sm);
+  padding-top:var(--sm);border-top:1px solid var(--hair)}
+.kwlist{list-style:none;margin:0 0 var(--md);padding:0;display:grid;gap:2px}
+.kwlist li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:var(--sm);
+  align-items:baseline;padding:5px 0;border-bottom:1px solid var(--hair)}
+.kwlist .r{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+.kwlist .w{font-size:16px}
+.kwlist .meta{font-family:var(--mono);font-size:11px;color:var(--ink-3);white-space:nowrap}
+.kwlist .w b{font-weight:600}
+.tchips{display:flex;flex-wrap:wrap;gap:var(--xs)}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.01em;color:var(--ink-2);
+  border:1px solid var(--hair-2);border-radius:4px;padding:3px 8px;background:var(--paper-2)}
+.chip b{color:var(--accent);font-weight:700}
+
+.chart-title{font-size:clamp(20px,2vw,25px);font-weight:700;line-height:1.25;
+  letter-spacing:-.015em;margin-bottom:var(--xs);max-width:34ch}
+.chart-sub{font-family:var(--mono);font-size:12px;line-height:1.5;color:var(--ink-3);
+  margin-bottom:var(--md);max-width:62ch}
+figure{margin:0 0 var(--lg)}
+figcaption{font-size:14px;line-height:1.55;color:var(--ink-2);margin-top:var(--sm);max-width:640px}
+svg{display:block;max-width:100%;height:auto}
+/* Màn hẹp: KHÔNG cho biểu đồ co theo bề ngang. Nhãn trục vẽ ở cỡ 11 trong hệ toạ độ
+   rộng 1060, co xuống 350px thì chữ còn ~4px — nhìn thấy hình mà không đọc được số.
+   Cho tràn ra rồi cuộn ngang trong khung riêng, đúng cách xử lý của lớp soi mắt. */
+.svgwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;min-width:0;max-width:100%}
+.svgwrap svg{min-width:760px}
+.svghint{display:none;font-family:var(--mono);font-size:11px;color:var(--ink-3);margin-top:var(--xs)}
+@media(max-width:860px){.svghint{display:block}}
+
+.note{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+  padding:var(--md) 0;margin:var(--lg) 0;max-width:640px}
+.note .nlab{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--neg);display:block;margin-bottom:var(--xs)}
+.note p{margin:0;font-size:16px;line-height:1.55;color:var(--ink-2)}
+
+footer{border-top:1px solid var(--hair);padding:var(--xl) 0 var(--xxl);margin-top:var(--xl)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:var(--xs) var(--md);margin:0;max-width:760px}
+dt{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+dd{margin:0;font-size:14px;color:var(--ink-2)}
+dd a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--hair-2);transition:border-color .18s ease}
+dd a:hover{border-bottom-color:var(--accent)}
+
+#tt{position:fixed;top:16px;right:16px;z-index:9;font-family:var(--mono);font-size:11px;
+  letter-spacing:.04em;background:var(--paper-2);color:var(--ink-2);border:1px solid var(--hair-2);
+  border-radius:4px;padding:8px 12px;min-height:32px;cursor:pointer;touch-action:manipulation;
+  transition:color .18s ease,border-color .18s ease}
+#tt:hover{border-color:var(--accent);color:var(--accent)}
+
+.reveal{opacity:1}
+html.js .reveal{opacity:0;transform:translateY(12px)}
+html.js .reveal.in{opacity:1;transform:none;transition:opacity .42s ease,transform .42s cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;
+  transition-duration:.01ms!important;scroll-behavior:auto!important}
+  html.js .reveal{opacity:1;transform:none}}
+@media print{
+  :root{--paper:#fff;--paper-2:#fff;--ink:#000;--ink-2:#222;--ink-3:#555;--hair:#ccc;--hair-2:#aaa}
+  #tt,.toc-col{display:none}
+  html.js .reveal{opacity:1;transform:none}
+  figure,.mk,.note{break-inside:avoid}
+  .page{max-width:none;padding:0}
+}
+</style>
+</head>
+<body>
+<button id="tt" type="button" aria-label="Đổi nền sáng tối">Dark mode</button>
+
+<div class="page">
+<nav class="toc-col" aria-label="Mục lục">
+  <div class="toc"><ol>
+    <li><a href="#ch-01">01 — Chín câu chuyện</a></li>
+    <li><a href="#ch-02">02 — Hai tháng trống</a></li>
+    <li><a href="#ch-03">03 — Chưa đọc được bao nhiêu</a></li>
+    <li><a href="#ch-04">04 — Còn thiếu gì</a></li>
+  </ol></div>
+</nav>
+
+<main>
+<header class="hero prose reveal">
+  <div class="eyebrow">Nghiên cứu thị trường IMC · 9 quốc gia · bản xem sớm</div>
+  <h1>Chín thị trường, hai ngày, <em>7.564</em> mục nội dung đang thịnh hành</h1>
+  <p class="lead">Đây là bản đọc thử của lớp dữ liệu thị trường — rút keyword ra từ chính khối nội
+  dung đang được xem và được nhắc nhiều nhất ở mỗi nước, thay vì đi hỏi người ta gõ gì vào ô tìm
+  kiếm. Kèm theo là lịch 37 campaign mà 10 team đã triển khai, đặt cạnh nhau lần đầu tiên.</p>
+  <div class="figrow">
+    <div class="fig"><span class="v ac num" data-count="42">42</span>
+      <span class="l">bảng keyword đã dựng, 9 nước × 5 nhóm nền tảng</span></div>
+    <div class="fig"><span class="v num" data-count="37">37</span>
+      <span class="l">campaign của 10 team, từ T12/2025 đến T9/2026</span></div>
+    <div class="fig"><span class="v num" data-count="0">0</span>
+      <span class="l">campaign rơi vào tháng 10 và tháng 11</span></div>
+  </div>
+</header>
+
+<section class="chapter" id="ch-01">
+  <div class="prose">
+    <div class="canchor"><span class="cnum">01</span><span class="cdash">—</span>
+      <h2 class="ctitle">Chín thị trường, chín câu chuyện khác nhau</h2></div>
+    <p class="clead">Mỗi nước mở đầu bằng keyword đứng số một của chính nó, in nguyên hệ chữ gốc.
+    Cột <span class="mono">riêng</span> cho biết từ đó xuất hiện tập trung ở một chủ đề hay rải đều
+    khắp nơi — gần 1,0 là từ mang nội dung thật, dưới 0,4 thường là từ chức năng lọt lưới.</p>
+    <p class="clead">Dải chủ đề cuối mỗi thẻ tính <strong>riêng trên lát báo chí</strong>, kèm mẫu số
+    thật. Không gộp bảng nhạc của YouTube vào đó: bảng ấy vốn là bảng nhạc nên nhóm giải trí sẽ
+    chiếm 18–32% ở mọi nước — đó là tính chất của cái bảng, không phải điều thị trường đang quan tâm.</p>
+  </div>
+  <div class="wide" id="mkts"></div>
+</section>
+
+<section class="chapter" id="ch-02">
+  <div class="prose">
+    <div class="canchor"><span class="cnum">02</span><span class="cdash">—</span>
+      <h2 class="ctitle">Cả danh mục bỏ trống tháng 10 và tháng 11</h2></div>
+    <p class="clead">Đặt 37 campaign của 10 team lên cùng một trục tháng thì lộ ra một khoảng trống
+    mà không bảng riêng lẻ nào cho thấy: hai tháng liền không team nào chạy campaign, và đó là hai
+    tháng ngay trước kỳ thi JLPT và TOPIK tháng 12.</p>
+  </div>
+  <div class="wide">
+    <figure>
+      <h3 class="chart-title">Không campaign nào rơi vào tháng 10 và tháng 11</h3>
+      <p class="chart-sub">Số campaign đã triển khai, đếm theo tháng bắt đầu · 37 campaign ·
+        10 team · T12/2025 → T9/2026 · số đến ngày 13/09/2026 · nguồn: tài liệu kế hoạch do chính các team viết</p>
+      <div class="svgwrap" id="c-month"></div><p class="svghint">← cuộn ngang để xem đủ biểu đồ</p>
+      <figcaption>Vùng tô là hai tháng không có campaign nào. Đây là số đếm trên tập tài liệu đọc
+      được, không phải suy đoán về ý định — có thể các team chủ ý nghỉ, có thể tài liệu của hai
+      tháng đó chưa được chia sẻ. Điều chắc chắn: trong những gì đang nhìn thấy được, hai tháng này
+      trống.</figcaption>
+    </figure>
+    <figure>
+      <h3 class="chart-title">Mùa thi và lễ Tết chiếm gần một nửa số dịp được neo</h3>
+      <p class="chart-sub">Số campaign theo loại dịp neo · 37 campaign · nhóm "Mùa thi" gộp bốn
+        giai đoạn: đăng ký, ôn, cận thi, biết điểm</p>
+      <div class="svgwrap" id="c-type"></div><p class="svghint">← cuộn ngang để xem đủ biểu đồ</p>
+      <figcaption>Mười campaign neo vào mùa thi và sáu neo vào lễ Tết. Migii JLPT là team duy nhất
+      chạy trọn một vòng quanh kỳ thi: mở đăng ký tháng 3 → giữ nhịp tháng 4–5 → bán đề dự đoán
+      tháng 6 → biết điểm tháng 7 → mở vòng mới cho kỳ tháng 12 từ tháng 9.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="chapter" id="ch-03">
+  <div class="prose">
+    <div class="canchor"><span class="cnum">03</span><span class="cdash">—</span>
+      <h2 class="ctitle">Phần chưa gọi tên được đã tụt từ 70–84% xuống 26–53%</h2></div>
+    <p class="clead">Bản đọc thử đầu tiên của trang này để lại một con số không dùng được: ở cả chín
+    nước, 70–84% nội dung rơi vào nhóm chưa phân loại. Soi kỹ thì đó không phải "thị trường không
+    quan tâm gì" — mà là hai lỗi của chính công cụ, và cả hai đã sửa.</p>
+  </div>
+  <div class="wide">
+    <div class="note prose">
+      <span class="nlab">Lỗi 1 — dùng sai công cụ cho bảng nhạc</span>
+      <p>1.474 trong 1.477 mục YouTube là bản nhạc, do chính nguồn tự khai tên nghệ sĩ. Tên bài hát
+      không chứa từ nào của bất kỳ từ điển chủ đề nào (<span class="mono">blue</span>,
+      <span class="mono">AH HA</span>, <span class="mono">FDO</span>) nên bắt bằng từ khoá là vô
+      vọng. Nay nhãn lấy thẳng từ khai báo của nguồn.</p>
+    </div>
+    <div class="note prose">
+      <span class="nlab">Lỗi 2 — từ điển quá mỏng so với chữ của báo chí</span>
+      <p>Bộ luật chỉ có 1.855 nhánh cho 18 nhóm × 9 thứ tiếng, tức khoảng 10 từ cho mỗi nhóm mỗi
+      tiếng, trong khi tin thật chạy bằng tên riêng và động từ đời thường. Đã viết thêm 2.188 nhánh,
+      đọc ra từ chính những tiêu đề đang bị bỏ sót.</p>
+    </div>
+  </div>
+  <div class="wide">
+    <figure>
+      <h3 class="chart-title">Cả chín thị trường đều xuống dưới ngưỡng dùng được</h3>
+      <p class="chart-sub">Tỉ lệ mục rơi vào nhóm chưa phân loại, theo nước · cùng một khối
+        7.564 mục ngày 06–07/09/2026, đo hai lần bằng hai phiên bản bộ luật ·
+        vạch 60% là ngưỡng mà bảng tỷ trọng chủ đề được coi là chưa dùng để kết luận</p>
+      <div class="svgwrap" id="c-other"></div><p class="svghint">← cuộn ngang để xem đủ biểu đồ</p>
+      <figcaption>Chấm rỗng là bộ luật cũ, chấm đặc là bộ luật mới; cùng một khối dữ liệu, chỉ đổi
+      bộ luật. Mỹ còn cao nhất (52,6%) vì tin tiếng Anh trong khối này nhiều mảng đời sống và thể
+      thao Mỹ mà từ điển chưa phủ. Riêng lát báo chí — lát duy nhất dùng để đọc tỷ trọng chủ đề —
+      nay nằm trong khoảng 31–47%.</figcaption>
+    </figure>
+    <div class="note prose">
+      <span class="nlab">Còn một trần không phá được bằng từ điển</span>
+      <p>Bảng trending của X vẫn còn 88,6% chưa gọi tên được, và đó là trần của chính nền tảng:
+      mỗi mục chỉ là một cái tên trơ dài trung bình 9 ký tự, <strong>không kèm câu ngữ cảnh nào</strong>
+      — <span class="mono">sachsenanhalt</span>, <span class="mono">Good Monday</span>,
+      <span class="mono">Chủ Nhật</span>. Phần lớn là tên riêng và lời chào hằng ngày, tức không mang
+      chủ đề nào để gọi tên. Vì vậy X chỉ dùng để đọc <em>cái tên nào đang nổi</em>, không dùng để
+      đọc tỷ trọng chủ đề.</p>
+    </div>
+    <div class="note prose">
+      <span class="nlab">Cửa sổ chỉ có hai ngày</span>
+      <p>Mọi con số trên trang này đo trên 06–07/09/2026. Bảng trending của Google, YouTube, TikTok
+      và X không truy hồi được ngày đã qua, nên cửa sổ dài hơn phải tích luỹ bằng cách chạy hằng
+      ngày. Hai ngày đủ để đọc ra <em>hôm nay mỗi nước đang nói gì</em>, nhưng chưa đủ để nói về
+      <em>thị trường</em> — phần sức ép xã hội cần cửa sổ ít nhất 90 ngày.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="ch-04">
+  <div class="prose">
+    <div class="canchor"><span class="cnum">04</span><span class="cdash">—</span>
+      <h2 class="ctitle">Còn thiếu gì trước khi thành bản chính thức</h2></div>
+    <p class="clead">Đây là bản xem sớm. Bốn lớp dữ liệu nữa đã có kế hoạch nhưng chưa chạy, và
+    thiếu chúng thì chưa trả lời được câu hỏi trung tâm: tháng nào nên neo dịp gì cho từng
+    category ở từng nước.</p>
+    <ul class="kwlist" style="max-width:640px">
+      <li><span class="r">A</span><span class="w"><b>Lịch sự kiện 15 tháng × 9 nước</b> — lịch thi
+        bốn hệ, cửa đăng ký, học kỳ, lễ, mùa mua sắm; mỗi ngày verify bằng hai agent đối
+        kháng</span><span class="meta">chưa chạy</span></li>
+      <li><span class="r">B</span><span class="w"><b>Campaign của thương hiệu mass</b> — Coca-Cola,
+        Grab, Unilever… ở từng nước; dịp họ neo và tension họ chạm</span><span class="meta">chưa chạy</span></li>
+      <li><span class="r">C</span><span class="w"><b>Chân dung người học</b> — review 12 tháng tách
+        theo nước, gộp mọi app trong cùng category</span><span class="meta">chưa chạy</span></li>
+      <li><span class="r">D</span><span class="w"><b>Bảng chụp hành vi nội bộ</b> — mỗi ô category ×
+        nước đang hụt ở đâu: chưa đến, đến rồi rơi, hay ở lại mà chưa dùng sâu</span><span class="meta">chưa chạy</span></li>
+    </ul>
+    <p>Ba lớp dữ liệu đã xong nằm trong trang này: 42 bảng keyword, tỷ trọng chủ đề của 9 nước, và
+    lịch 37 campaign. Kho insight nguyên văn trích từ tài liệu các team nằm ở file riêng cạnh bảng
+    lịch.</p>
+  </div>
+</section>
+
+<footer class="prose">
+  <dl>
+    <dt>Kỳ dữ liệu</dt><dd>06–07/09/2026 (cửa sổ 2 ngày)</dd>
+    <dt>Ngày dựng</dt><dd>13/09/2026</dd>
+    <dt>Phạm vi</dt><dd>So sánh danh mục — 9 quốc gia, 4 category ngôn ngữ, 10 team</dd>
+    <dt>Nguồn</dt><dd>
+      <a href="../../../Audited/market-trends/keywords_manifest_2026-09-06_2026-09-07.md">keywords_manifest_2026-09-06_2026-09-07.md</a> ·
+      <a href="../../../Audited/campaign-history/campaign_timeline_2026.csv">campaign_timeline_2026.csv</a> ·
+      <a href="../../../Audited/campaign-history/insight-nguyen-van-tu-campaign.md">insight-nguyen-van-tu-campaign.md</a>
+    </dd>
+    <dt>Cách đọc bảng keyword</dt><dd>docstring đầu <span class="mono">scripts/trend_keywords.py</span></dd>
+    <dt>Phân tích bởi</dt><dd>visualizer</dd>
+    <dt>Yêu cầu bởi</dt><dd>Leader MKT - LuongTD</dd>
+  </dl>
+</footer>
+</main>
+</div>
+
+<script id="D" type="application/json">{"markets": [{"code": "VN", "name": "Việt Nam", "hero_kw": "công an", "hero_topic": "Tội phạm · pháp lý", "hero_ex": "Công an TP HCM xác nhận vụ học sinh mang hung khí tấn công bạn học", "kws": [{"k": "công an", "df": 58, "conc": 0.879, "topic": "Tội phạm · pháp lý"}, {"k": "tịch", "df": 63, "conc": 0.667, "topic": "Chính trị"}, {"k": "chủ tịch", "df": 61, "conc": 0.689, "topic": "Chính trị"}, {"k": "việt", "df": 127, "conc": 0.252, "topic": "Thể thao"}, {"k": "việt nam", "df": 106, "conc": 0.292, "topic": "Thể thao"}, {"k": "quốc", "df": 135, "conc": 0.222, "topic": "Chính trị"}, {"k": "chính", "df": 68, "conc": 0.441, "topic": "Chính trị"}, {"k": "điều", "df": 75, "conc": 0.4, "topic": "Tội phạm · pháp lý"}, {"k": "khởi", "df": 44, "conc": 0.659, "topic": "Tội phạm · pháp lý"}, {"k": "khởi tố", "df": 29, "conc": 0.966, "topic": "Tội phạm · pháp lý"}], "topics": [["Tội phạm · pháp lý", 71, 9.7], ["Chính trị", 55, 7.5], ["Thể thao", 48, 6.5], ["Thiên tai · thời tiết", 39, 5.3], ["Công nghệ · AI", 38, 5.2]], "other": 37.1, "other_news": 33.4, "other_u7": 70.4, "n_news": 734, "n_scanned": 1768, "groups": {"news": {"n": 100, "items": 1197, "capped": false}, "search": {"n": 6, "items": 20, "capped": true}, "social": {"n": 16, "items": 344, "capped": true}, "video": {"n": 100, "items": 207, "capped": false}}}, {"code": "JP", "name": "Nhật Bản", "hero_kw": "半導体", "hero_topic": "Công nghệ · AI", "hero_ex": "明日の株式相場に向けて＝「ＡＩ・半導体」反転攻勢のロードマップ", "kws": [{"k": "半導体", "df": 11, "conc": 1.0, "topic": "Công nghệ · AI"}, {"k": "スマホ", "df": 12, "conc": 0.667, "topic": "Công nghệ · AI"}, {"k": "など", "df": 33, "conc": 0.242, "topic": "Thiên tai · thời tiết"}, {"k": "ある", "df": 16, "conc": 0.438, "topic": "Công nghệ · AI"}, {"k": "逮捕", "df": 8, "conc": 0.875, "topic": "Tội phạm · pháp lý"}, {"k": "ない", "df": 45, "conc": 0.156, "topic": "Công nghệ · AI"}, {"k": "itmedia", "df": 10, "conc": 0.7, "topic": "Công nghệ · AI"}, {"k": "いる", "df": 28, "conc": 0.25, "topic": "Công nghệ · AI"}, {"k": "疑い", "df": 9, "conc": 0.667, "topic": "Tội phạm · pháp lý"}, {"k": "ジュニア", "df": 8, "conc": 0.75, "topic": "Giải trí"}], "topics": [["Công nghệ · AI", 50, 12.7], ["Thể thao", 33, 8.4], ["Thiên tai · thời tiết", 24, 6.1], ["Giải trí", 24, 6.1], ["Kinh tế · tài chính", 21, 5.3]], "other": 48.0, "other_news": 34.4, "other_u7": 80.3, "n_news": 393, "n_scanned": 1434, "groups": {"news": {"n": 100, "items": 543, "capped": false}, "search": {"n": 8, "items": 20, "capped": true}, "social": {"n": 100, "items": 670, "capped": false}, "video": {"n": 100, "items": 201, "capped": false}}}, {"code": "TW", "name": "Đài Loan", "hero_kw": "選舉", "hero_topic": "Chính trị", "hero_ex": "極右翼將突破防火牆？德國另類選擇黨AfD在地方選舉大勝，如何撼動德國政治", "kws": [{"k": "選舉", "df": 15, "conc": 1.0, "topic": "Chính trị"}, {"k": "中央社", "df": 40, "conc": 0.3, "topic": "Chiến tranh · xung đột"}, {"k": "報導", "df": 38, "conc": 0.289, "topic": "Chiến tranh · xung đột"}, {"k": "失分", "df": 17, "conc": 0.706, "topic": "Thể thao"}, {"k": "錦標賽", "df": 12, "conc": 0.917, "topic": "Thể thao"}, {"k": "國民黨", "df": 13, "conc": 0.769, "topic": "Chính trị"}, {"k": "美國", "df": 23, "conc": 0.435, "topic": "Chiến tranh · xung đột"}, {"k": "參選", "df": 12, "conc": 0.833, "topic": "Chính trị"}, {"k": "外電", "df": 26, "conc": 0.346, "topic": "Chiến tranh · xung đột"}, {"k": "綜合", "df": 32, "conc": 0.281, "topic": "Chiến tranh · xung đột"}], "topics": [["Chính trị", 43, 10.4], ["Kinh tế · tài chính", 36, 8.7], ["Công nghệ · AI", 34, 8.2], ["Thể thao", 31, 7.5], ["Chiến tranh · xung đột", 22, 5.3]], "other": 29.7, "other_news": 38.4, "other_u7": 73.9, "n_news": 414, "n_scanned": 825, "groups": {"news": {"n": 100, "items": 624, "capped": false}, "social": {"n": 18, "items": 24, "capped": true}, "video": {"n": 100, "items": 159, "capped": false}}}, {"code": "ID", "name": "Indonesia", "hero_kw": "krakatau", "hero_topic": "Thiên tai · thời tiết", "hero_ex": "BMKG Tak Lagi Cantumkan Jakarta Terdampak Abu Vulkanik Anak Krakatau", "kws": [{"k": "krakatau", "df": 125, "conc": 0.808, "topic": "Thiên tai · thời tiết"}, {"k": "anak", "df": 134, "conc": 0.716, "topic": "Thiên tai · thời tiết"}, {"k": "anak krakatau", "df": 118, "conc": 0.814, "topic": "Thiên tai · thời tiết"}, {"k": "gunung", "df": 107, "conc": 0.822, "topic": "Thiên tai · thời tiết"}, {"k": "erupsi", "df": 84, "conc": 1.0, "topic": "Thiên tai · thời tiết"}, {"k": "gunung anak", "df": 89, "conc": 0.854, "topic": "Thiên tai · thời tiết"}, {"k": "vulkanik", "df": 94, "conc": 0.681, "topic": "Thiên tai · thời tiết"}, {"k": "abu vulkanik", "df": 84, "conc": 0.69, "topic": "Thiên tai · thời tiết"}, {"k": "erupsi gunung", "df": 55, "conc": 1.0, "topic": "Thiên tai · thời tiết"}, {"k": "untuk", "df": 140, "conc": 0.279, "topic": "Thiên tai · thời tiết"}], "topics": [["Thiên tai · thời tiết", 126, 22.7], ["Chính trị", 59, 10.6], ["Sức khoẻ", 42, 7.6], ["Tội phạm · pháp lý", 27, 4.9], ["Chiến tranh · xung đột", 20, 3.6]], "other": 35.6, "other_news": 31.2, "other_u7": 74.7, "n_news": 554, "n_scanned": 1480, "groups": {"news": {"n": 100, "items": 905, "capped": false}, "search": {"n": 7, "items": 20, "capped": true}, "social": {"n": 68, "items": 370, "capped": true}, "video": {"n": 100, "items": 185, "capped": false}}}, {"code": "KR", "name": "Hàn Quốc", "hero_kw": "기자", "hero_topic": "Chính trị", "hero_ex": "李대통령, 니스서 '韓佛 영화협력' 약속…파리로 출발", "kws": [{"k": "기자", "df": 132, "conc": 0.28, "topic": "Chính trị"}, {"k": "대통령", "df": 20, "conc": 1.0, "topic": "Chính trị"}, {"k": "특파원", "df": 58, "conc": 0.362, "topic": "Chính trị"}, {"k": "장관", "df": 20, "conc": 0.9, "topic": "Chính trị"}, {"k": "서울", "df": 85, "conc": 0.212, "topic": "Chính trị"}, {"k": "김승원", "df": 23, "conc": 0.652, "topic": "Chính trị"}, {"k": "현지시간", "df": 18, "conc": 0.778, "topic": "Chính trị"}, {"k": "법무부", "df": 14, "conc": 1.0, "topic": "Chính trị"}, {"k": "종합", "df": 37, "conc": 0.324, "topic": "Chính trị"}, {"k": "네팔", "df": 11, "conc": 0.909, "topic": "Thiên tai · thời tiết"}], "topics": [["Chính trị", 63, 12.1], ["Kinh tế · tài chính", 39, 7.5], ["Thể thao", 39, 7.5], ["Chiến tranh · xung đột", 30, 5.8], ["Thiên tai · thời tiết", 28, 5.4]], "other": 41.4, "other_news": 35.5, "other_u7": 78.5, "n_news": 519, "n_scanned": 1481, "groups": {"news": {"n": 100, "items": 811, "capped": false}, "search": {"n": 7, "items": 20, "capped": true}, "social": {"n": 34, "items": 452, "capped": true}, "video": {"n": 96, "items": 198, "capped": true}}}, {"code": "TH", "name": "Thái Lan", "hero_kw": "ไม่", "hero_topic": "Giải trí", "hero_ex": "น้ำท่วมไม่อาจขวาง บ่าว-สาวลุยน้ำเข้าพิธีแต่งงาน บรรยากาศสุดหวาน แม้ม้านั่งไร้แขก", "kws": [{"k": "ไม่", "df": 80, "conc": 0.188, "topic": "Giải trí"}, {"k": "รัฐบาล", "df": 15, "conc": 0.867, "topic": "Chính trị"}, {"k": "grammy", "df": 15, "conc": 0.933, "topic": "Giải trí"}, {"k": "หุ้น", "df": 14, "conc": 1.0, "topic": "Kinh tế · tài chính"}, {"k": "เกม", "df": 24, "conc": 0.625, "topic": "Công nghệ · AI"}, {"k": "สงคราม", "df": 11, "conc": 1.0, "topic": "Chiến tranh · xung đột"}, {"k": "genierock", "df": 14, "conc": 0.786, "topic": "Giải trí"}, {"k": "ครม", "df": 14, "conc": 0.714, "topic": "Chính trị"}, {"k": "และ", "df": 58, "conc": 0.19, "topic": "Công nghệ · AI"}, {"k": "เปิดตัว", "df": 24, "conc": 0.458, "topic": "Doanh nghiệp · thương hiệu"}], "topics": [["Kinh tế · tài chính", 29, 9.0], ["Công nghệ · AI", 27, 8.4], ["Giải trí", 19, 5.9], ["Chiến tranh · xung đột", 18, 5.6], ["Thể thao", 17, 5.3]], "other": 42.7, "other_news": 35.6, "other_u7": 83.9, "n_news": 323, "n_scanned": 1219, "groups": {"news": {"n": 100, "items": 535, "capped": false}, "search": {"n": 6, "items": 20, "capped": true}, "social": {"n": 100, "items": 458, "capped": false}, "video": {"n": 100, "items": 206, "capped": false}}}, {"code": "DE", "name": "Đức", "hero_kw": "sachsen", "hero_topic": "Chính trị", "hero_ex": "Wahl in Sachsen-Anhalt 2026: Merz spricht von „schwerster Niederlage seit Jahrzehnten“ - Politik - SZ.de", "kws": [{"k": "sachsen", "df": 107, "conc": 0.916, "topic": "Chính trị"}, {"k": "sachsen anhalt", "df": 107, "conc": 0.916, "topic": "Chính trị"}, {"k": "anhalt", "df": 107, "conc": 0.916, "topic": "Chính trị"}, {"k": "in sachsen", "df": 75, "conc": 0.907, "topic": "Chính trị"}, {"k": "wahl", "df": 56, "conc": 0.911, "topic": "Chính trị"}, {"k": "nach", "df": 108, "conc": 0.315, "topic": "Chính trị"}, {"k": "landtagswahl", "df": 32, "conc": 0.969, "topic": "Chính trị"}, {"k": "sich", "df": 91, "conc": 0.341, "topic": "Chính trị"}, {"k": "wahl in", "df": 31, "conc": 0.871, "topic": "Chính trị"}, {"k": "merz", "df": 31, "conc": 0.903, "topic": "Chính trị"}], "topics": [["Chính trị", 86, 15.5], ["Chiến tranh · xung đột", 39, 7.0], ["Thể thao", 36, 6.5], ["Sức khoẻ", 27, 4.9], ["Công nghệ · AI", 27, 4.9]], "other": 38.8, "other_news": 38.7, "other_u7": 69.8, "n_news": 556, "n_scanned": 1524, "groups": {"news": {"n": 100, "items": 904, "capped": false}, "search": {"n": 4, "items": 20, "capped": true}, "social": {"n": 51, "items": 390, "capped": true}, "video": {"n": 100, "items": 210, "capped": false}}}, {"code": "US", "name": "Mỹ", "hero_kw": "germany", "hero_topic": "Chính trị", "hero_ex": "Germany's AfD calls for parties to work with it after Saxony-Anhalt win", "kws": [{"k": "germany", "df": 19, "conc": 0.632, "topic": "Chính trị"}, {"k": "after", "df": 101, "conc": 0.149, "topic": "Chính trị"}, {"k": "far right", "df": 11, "conc": 0.727, "topic": "Chính trị"}, {"k": "right", "df": 17, "conc": 0.471, "topic": "Chính trị"}, {"k": "election", "df": 9, "conc": 0.778, "topic": "Chính trị"}, {"k": "state election", "df": 7, "conc": 1.0, "topic": "Chính trị"}, {"k": "over", "df": 54, "conc": 0.148, "topic": "Tội phạm · pháp lý"}, {"k": "rodwave", "df": 14, "conc": 0.5, "topic": "Giải trí"}, {"k": "rod wave", "df": 14, "conc": 0.5, "topic": "Giải trí"}, {"k": "state", "df": 19, "conc": 0.421, "topic": "Chính trị"}], "topics": [["Công nghệ · AI", 40, 8.1], ["Chính trị", 27, 5.5], ["Chiến tranh · xung đột", 26, 5.3], ["Giải trí", 25, 5.1], ["Tội phạm · pháp lý", 22, 4.5]], "other": 52.6, "other_news": 47.2, "other_u7": 82.3, "n_news": 494, "n_scanned": 1505, "groups": {"news": {"n": 100, "items": 735, "capped": false}, "search": {"n": 4, "items": 20, "capped": true}, "social": {"n": 100, "items": 548, "capped": false}, "video": {"n": 100, "items": 202, "capped": false}}}, {"code": "CN", "name": "Trung Quốc", "hero_kw": "手机", "hero_topic": "Công nghệ · AI", "hero_ex": "小米 18 Fold 中折叠手机发布：首发玄戒 O3 芯片，10999 元起", "kws": [{"k": "手机", "df": 40, "conc": 0.65, "topic": "Công nghệ · AI"}, {"k": "支持", "df": 52, "conc": 0.442, "topic": "Công nghệ · AI"}, {"k": "发布", "df": 66, "conc": 0.273, "topic": "Công nghệ · AI"}, {"k": "实现", "df": 30, "conc": 0.567, "topic": "Công nghệ · AI"}, {"k": "发布会", "df": 43, "conc": 0.395, "topic": "Doanh nghiệp · thương hiệu"}, {"k": "智能", "df": 45, "conc": 0.356, "topic": "Công nghệ · AI"}, {"k": "新品", "df": 42, "conc": 0.452, "topic": "Doanh nghiệp · thương hiệu"}, {"k": "song", "df": 21, "conc": 0.952, "topic": "Giải trí"}, {"k": "小米", "df": 67, "conc": 0.224, "topic": "Công nghệ · AI"}, {"k": "芯片", "df": 31, "conc": 0.452, "topic": "Công nghệ · AI"}], "topics": [["Công nghệ · AI", 62, 15.9], ["Kinh tế · tài chính", 29, 7.4], ["Giải trí", 29, 7.4], ["Thể thao", 23, 5.9], ["Sức khoẻ", 22, 5.6]], "other": 25.6, "other_news": 35.3, "other_u7": 83.1, "n_news": 391, "n_scanned": 816, "groups": {"news": {"n": 100, "items": 667, "capped": false}, "video": {"n": 95, "items": 149, "capped": true}}}], "campaign_by_month": [{"m": "01", "n": 4}, {"m": "02", "n": 3}, {"m": "03", "n": 4}, {"m": "04", "n": 5}, {"m": "05", "n": 3}, {"m": "06", "n": 4}, {"m": "07", "n": 3}, {"m": "08", "n": 5}, {"m": "09", "n": 5}, {"m": "10", "n": 0}, {"m": "11", "n": 0}, {"m": "12", "n": 1}], "campaign_by_type": [{"t": "Lễ · Tết", "n": 6}, {"t": "Mùa thi — ôn", "n": 4}, {"t": "Đẩy sản phẩm", "n": 4}, {"t": "Ra mắt tính năng", "n": 3}, {"t": "Mùa thi — biết điểm", "n": 3}, {"t": "Mùa thi — cận thi", "n": 2}, {"t": "Cộng đồng", "n": 2}, {"t": "Giữ nhịp", "n": 2}, {"t": "UGC trả tiền", "n": 2}, {"t": "Năm mới", "n": 1}, {"t": "Mốc nội bộ", "n": 1}, {"t": "Cross-sell", "n": 1}, {"t": "Sau Tết", "n": 1}, {"t": "Sinh nhật", "n": 1}, {"t": "Mùa thi — đăng ký", "n": 1}, {"t": "Nghỉ hè", "n": 1}, {"t": "Tái định vị", "n": 1}, {"t": "Sự kiện văn hoá", "n": 1}]}</script>
+<script>
+document.documentElement.classList.add('js');
+var D = JSON.parse(document.getElementById('D').textContent);
+var NF = new Intl.NumberFormat('vi-VN');
+
+/* ---------- chương 01: chín thẻ thị trường ---------- */
+(function(){
+  var host = document.getElementById('mkts');
+  D.markets.forEach(function(m){
+    var el = document.createElement('div');
+    el.className = 'mk reveal';
+    var kws = m.kws.map(function(k,i){
+      return '<li><span class="r">'+(i+1)+'</span>'
+        +'<span class="w">'+esc(k.k)+'</span>'
+        +'<span class="meta">'+k.df+' mục · riêng '+k.conc.toFixed(2)+'</span></li>';
+    }).join('');
+    var chips = m.topics.map(function(t){
+      return '<span class="chip">'+esc(t[0])+' <b>'+t[2].toFixed(1)+'%</b></span>';
+    }).join('');
+    el.innerHTML =
+      '<div class="mk-head"><div class="code">'+m.code+'</div>'
+      +'<div class="kw" lang="'+langOf(m.code)+'">'+esc(m.hero_kw)+'</div>'
+      +'<div class="nm">'+esc(m.name)+' · '+NF.format(m.n_scanned)+' mục đã quét</div>'
+      +(m.hero_ex ? '<div class="ex">'+esc(m.hero_ex)+'</div>' : '')+'</div>'
+      +'<div><ul class="kwlist">'+kws+'</ul><div class="tchips">'+chips
+      +'<span class="chip">chưa gọi tên được <b>'+m.other_news.toFixed(1)+'%</b></span>'
+      +'<span class="chip">trên <b>'+NF.format(m.n_news)+'</b> bài báo</span></div></div>';
+    host.appendChild(el);
+  });
+  function langOf(c){return {JP:'ja',CN:'zh-Hans',TW:'zh-Hant',KR:'ko',TH:'th',VN:'vi',DE:'de'}[c]||'en';}
+})();
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* ---------- SVG helpers ---------- */
+function svg(w,h){return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img">';}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+
+/* chương 02a: campaign theo tháng, tô vùng hai tháng trống */
+function drawMonth(){
+  var d=D.campaign_by_month, W=1060,H=300,L=44,R=20,T=28,B=46;
+  var iw=W-L-R, ih=H-T-B, bw=iw/12, mx=Math.max.apply(null,d.map(function(x){return x.n;}));
+  var s='';
+  s+='<rect x="'+(L+bw*9)+'" y="'+T+'" width="'+(bw*2)+'" height="'+ih+'" fill="'+css('--accent-soft')+'"/>';
+  s+='<text x="'+(L+bw*10)+'" y="'+(T+18)+'" text-anchor="middle" font-family="'+css('--mono')
+    +'" font-size="12" font-weight="700" fill="'+css('--neg')+'">không campaign nào</text>';
+  [0,1,2,3,4,5].forEach(function(v){
+    var y=T+ih-(v/mx)*ih;
+    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="'+css('--hair')+'" stroke-width="1"/>';
+    s+='<text x="'+(L-8)+'" y="'+(y+4)+'" text-anchor="end" font-family="'+css('--mono')
+      +'" font-size="11" fill="'+css('--ink-3')+'">'+v+'</text>';
+  });
+  d.forEach(function(x,i){
+    var bh=(x.n/mx)*ih, bx=L+bw*i+6, by=T+ih-bh;
+    var empty = x.n===0;
+    if(!empty){
+      s+='<rect x="'+bx+'" y="'+by+'" width="'+(bw-12)+'" height="'+bh+'" fill="'
+        +(i>=9&&i<=10?css('--neg'):css('--accent'))+'" opacity="'+(i>=9&&i<=10?1:.85)+'"/>';
+      s+='<text x="'+(bx+(bw-12)/2)+'" y="'+(by-7)+'" text-anchor="middle" font-family="'+css('--mono')
+        +'" font-size="12" font-weight="700" fill="'+css('--ink')+'">'+x.n+'</text>';
+    }
+    s+='<text x="'+(bx+(bw-12)/2)+'" y="'+(T+ih+20)+'" text-anchor="middle" font-family="'+css('--mono')
+      +'" font-size="11" fill="'+(empty?css('--neg'):css('--ink-3'))+'">T'+x.m+'</text>';
+  });
+  s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ih)+'" y2="'+(T+ih)+'" stroke="'+css('--hair-2')+'" stroke-width="1"/>';
+  s+='<text x="'+L+'" y="'+(H-10)+'" font-family="'+css('--mono')+'" font-size="11" fill="'
+    +css('--ink-3')+'">số campaign · trục bắt đầu từ 0</text>';
+  document.getElementById('c-month').innerHTML=svg(W,H)+s+'</svg>';
+}
+
+/* chương 02b: theo loại dịp */
+function drawType(){
+  var d=D.campaign_by_type.slice(0,10), W=1060,rh=30,T=16,L=210,R=54;
+  var H=T+d.length*rh+30, iw=W-L-R, mx=Math.max.apply(null,d.map(function(x){return x.n;}));
+  var s='';
+  d.forEach(function(x,i){
+    var y=T+i*rh, bw=(x.n/mx)*iw, exam=x.t.indexOf('Mùa thi')===0, tet=x.t.indexOf('Lễ')===0;
+    s+='<text x="'+(L-10)+'" y="'+(y+16)+'" text-anchor="end" font-family="'+css('--serif')
+      +'" font-size="14" fill="'+css('--ink-2')+'">'+esc(x.t)+'</text>';
+    s+='<rect x="'+L+'" y="'+(y+5)+'" width="'+bw+'" height="15" fill="'
+      +((exam||tet)?css('--accent'):css('--hair-2'))+'" opacity="'+((exam||tet)?.9:1)+'"/>';
+    s+='<text x="'+(L+bw+8)+'" y="'+(y+17)+'" font-family="'+css('--mono')+'" font-size="12" fill="'
+      +css('--ink-3')+'">'+x.n+'</text>';
+  });
+  s+='<text x="'+L+'" y="'+(H-8)+'" font-family="'+css('--mono')+'" font-size="11" fill="'
+    +css('--ink-3')+'">tô đậm = dịp lặp theo lịch (mùa thi · lễ Tết)</text>';
+  document.getElementById('c-type').innerHTML=svg(W,H)+s+'</svg>';
+}
+
+/* chương 03: phần chưa gọi tên được, có vạch ngưỡng */
+function drawOther(){
+  /* Dumbbell: cùng một khối dữ liệu, hai phiên bản bộ luật — câu hỏi là "ai xuống được bao nhiêu",
+     nên vẽ hai đầu và đoạn nối, không vẽ hai cột cạnh nhau bắt mắt tự trừ. */
+  var d=D.markets.map(function(m){return {n:m.name,a:m.other_u7,b:m.other};})
+        .sort(function(p,q){return p.b-q.b;});
+  var W=1060,rh=34,T=26,L=150,R=110, H=T+d.length*rh+40, iw=W-L-R, mx=100;
+  var s='', gx=L+(60/mx)*iw, X=function(v){return L+(v/mx)*iw;};
+  s+='<line x1="'+gx+'" x2="'+gx+'" y1="'+(T-10)+'" y2="'+(T+d.length*rh)+'" stroke="'+css('--neg')
+    +'" stroke-width="1.5" stroke-dasharray="4 3"/>';
+  s+='<text x="'+(gx+6)+'" y="'+(T-14)+'" font-family="'+css('--mono')+'" font-size="11" fill="'
+    +css('--neg')+'">ngưỡng 60%</text>';
+  d.forEach(function(x,i){
+    var y=T+i*rh+14;
+    s+='<text x="'+(L-10)+'" y="'+(y+5)+'" text-anchor="end" font-family="'+css('--serif')
+      +'" font-size="14" fill="'+css('--ink-2')+'">'+esc(x.n)+'</text>';
+    s+='<line x1="'+X(x.b)+'" x2="'+X(x.a)+'" y1="'+y+'" y2="'+y+'" stroke="'+css('--accent')
+      +'" stroke-width="3" opacity=".35"/>';
+    s+='<circle cx="'+X(x.a)+'" cy="'+y+'" r="6" fill="'+css('--paper')+'" stroke="'+css('--ink-3')
+      +'" stroke-width="1.5"/>';
+    s+='<circle cx="'+X(x.b)+'" cy="'+y+'" r="6" fill="'+css('--accent')+'"/>';
+    s+='<text x="'+(X(x.b)-12)+'" y="'+(y+4)+'" text-anchor="end" font-family="'+css('--mono')
+      +'" font-size="12" fill="'+css('--accent')+'">'+x.b.toFixed(1)+'%</text>';
+    s+='<text x="'+(X(x.a)+12)+'" y="'+(y+4)+'" font-family="'+css('--mono')+'" font-size="12" fill="'
+      +css('--ink-3')+'">'+x.a.toFixed(1)+'%</text>';
+  });
+  s+='<text x="'+L+'" y="'+(H-8)+'" font-family="'+css('--mono')+'" font-size="11" fill="'
+    +css('--ink-3')+'">chấm rỗng = bộ luật u7 · chấm đặc = bộ luật u8 · trục 0–100%</text>';
+  document.getElementById('c-other').innerHTML=svg(W,H)+s+'</svg>';
+}
+
+function drawAll(){drawMonth();drawType();drawOther();}
+drawAll();
+
+/* reveal + count-up */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.08});
+document.querySelectorAll('.reveal').forEach(function(n){io.observe(n);});
+
+document.querySelectorAll('[data-count]').forEach(function(n){
+  var to=+n.dataset.count; if(!to){return;} var t0=null;
+  function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/1100,1);
+    n.textContent=NF.format(Math.round(to*(1-Math.pow(1-p,3)))); if(p<1)requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+});
+
+/* TOC active */
+var links=[].slice.call(document.querySelectorAll('.toc a'));
+var io2=new IntersectionObserver(function(es){es.forEach(function(e){
+  if(e.isIntersecting){links.forEach(function(a){
+    a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id);});}});},
+  {rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('.chapter').forEach(function(s){io2.observe(s);});
+
+/* @themebtn:start */
+var btn=document.getElementById('tt');
+if(btn){
+  var saved=null; try{saved=localStorage.getItem('vz-theme');}catch(e){}
+  if(saved){document.documentElement.setAttribute('data-theme',saved);}
+  function lab(){var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    btn.textContent=dark?'Light mode':'Dark mode';
+    document.querySelector('meta[name=theme-color]').setAttribute('content',dark?'#131211':'#F5F3EE');}
+  lab();
+  btn.addEventListener('click',function(){
+    var dark=document.documentElement.getAttribute('data-theme')==='dark';
+    document.documentElement.setAttribute('data-theme',dark?'light':'dark');
+    try{localStorage.setItem('vz-theme',dark?'light':'dark');}catch(e){}
+    lab(); drawAll();});
+}
+/* @themebtn:end */
+</script>
+</body>
+</html>

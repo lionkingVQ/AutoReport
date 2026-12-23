@@ -1,0 +1,457 @@
+{
+  "_doc": "Khai báo token riêng-sản-phẩm + định nghĩa tầng generic. Đây là file DATA nằm trong config/ (vùng miễn trừ theo docs/product-agnostic-audit.md §0) — engine đọc file này, KHÔNG hardcode tên sản phẩm. Dùng bởi: scripts/agnostic_census.py (đo), scripts/agnostic_guard.py (chặn token mới lúc ghi), qua bộ nạp chung scripts/lib/agnostic_tokens.py.",
+  "_doc_da_san_pham": "Từ bản đa sản phẩm: token của TỪNG sản phẩm KHÔNG còn gõ cứng ở đây nữa mà SINH TỪ config/projects.json (khối `derive_from_registry`). Nhờ vậy thêm/bớt sản phẩm không phải sửa file này, và cân không bỏ lọt tên/app id của sản phẩm thứ hai. Chỉ những token KHÔNG thuộc sản phẩm nào (tên công ty, đối thủ thật, mã màu, đường dẫn tuyệt đối, enum thị trường) mới còn gõ cứng.",
+  "_related": [
+    "config/projects.json — nguồn sinh token theo sản phẩm",
+    "scripts/lib/agnostic_tokens.py — bộ nạp + bộ sinh",
+    "docs/product-agnostic-audit.md — hiện trạng",
+    "docs/plan-product-agnostic-migration.md — kế hoạch (P0-0)"
+  ],
+  "tokens_version": 2,
+  "_doc_tokens_version": "Số phiên bản của THƯỚC ĐO. Tăng khi đổi định nghĩa token (thêm/bớt lớp, đổi pattern, đổi nguồn sinh). Mốc census ghi lại version nó được sinh với — nhờ vậy cổng phân biệt được \"repo bẩn thêm\" và \"thước vừa đổi\". v1 = bản gõ cứng 1 sản phẩm; v2 (21/08/2026) = sinh từ registry, vá điểm mù mã-dự-án-trong-tên-file, gỡ app cùng nhà khỏi lớp đối thủ.",
+  "derive_from_registry": {
+    "_doc": "Sinh pattern token từ config/projects.json lúc chạy. `scope: all` = mọi mã đã khai (kể cả active=false): token của bất kỳ sản phẩm nào cũng không được nằm ở tầng dùng chung. `{escaped}` trong template = giá trị đã escape regex.",
+    "_va_cham": "Mã dự án trùng mã thị trường (config/markets.json) bị BỎ QUA ở lớp project_code kèm cảnh báo — `_HK_` trùng khuôn tên file theo thị trường nên sẽ báo động giả hàng loạt.",
+    "enabled": true,
+    "scope": "all",
+    "rules": [
+      {
+        "class": "product_name",
+        "from_fields": [
+          "brand_tokens"
+        ],
+        "template": "(?i)\\b{escaped}\\b",
+        "min_length": 3
+      },
+      {
+        "class": "app_identity",
+        "from_fields": [
+          "asc_app_id",
+          "asc_provider_token",
+          "play_package",
+          "play_dev_id",
+          "play_console_app_id",
+          "asa_adam_id",
+          "google_ads_customer_id"
+        ],
+        "template": "{escaped}",
+        "min_length": 6
+      },
+      {
+        "class": "product_url",
+        "from_fields": [
+          "web_domain",
+          "deeplink_host"
+        ],
+        "template": "(?i){escaped}",
+        "min_length": 5
+      },
+      {
+        "class": "project_code",
+        "from_code": true,
+        "templates": [
+          "_{raw}_",
+          "\"{raw}\"",
+          "'{raw}'",
+          "\\b{raw}_[A-Za-z]"
+        ]
+      },
+      {
+        "class": "domain_anchor",
+        "from_fields": [
+          "domain_anchors"
+        ],
+        "template": "(?i)\\b{escaped}\\b",
+        "min_length": 3
+      }
+    ]
+  },
+  "token_classes": {
+    "product_name": {
+      "label": "tên sản phẩm / công ty",
+      "_doc": "Tên từng sản phẩm sinh từ registry (brand_tokens). Ở đây chỉ giữ tên CÔNG TY — không thuộc sản phẩm nào.",
+      "patterns": [
+        "(?i)\\beup\\b"
+      ],
+      "severity": "high"
+    },
+    "app_identity": {
+      "label": "app id / package / adam id / account id",
+      "_doc": "App id / package / dev id / adam id / customer id sinh từ registry. Ở đây chỉ giữ định danh KHÔNG khai được theo sản phẩm (id tài khoản quảng cáo dùng chung).",
+      "patterns": [
+        "580010367[0-9]"
+      ],
+      "severity": "high"
+    },
+    "competitor": {
+      "label": "tên đối thủ",
+      "_doc": "CHỈ đối thủ thật. `migii` đã được gỡ khỏi đây 21/08/2026: config/projects.json khai MJ/MH/MTK là DỰ ÁN CÙNG NHÀ — xếp nó vào 'đối thủ' làm sai cả phân loại lẫn phép đo cannibalization nội bộ. Tên sản phẩm cùng nhà giờ thuộc lớp product_name (sinh từ registry).",
+      "patterns": [
+        "(?i)\\b(takoboto|jisho|duolingo|anki)\\b",
+        "(?i)\\bmoji\\b(?!\\s*(?:rounded|-))"
+      ],
+      "severity": "medium"
+    },
+    "domain_anchor": {
+      "label": "neo lĩnh vực của sản phẩm",
+      "_doc": "Sinh từ registry (`domain_anchors` của từng sản phẩm). KHÔNG thêm từ hạ tầng chung (tên font, tên locale) vào registry — sẽ gây báo động giả.",
+      "patterns": [],
+      "severity": "medium"
+    },
+    "product_url": {
+      "label": "domain / handle của sản phẩm",
+      "_doc": "Sinh từ registry (`web_domain`, `deeplink_host`).",
+      "patterns": [],
+      "severity": "high"
+    },
+    "project_code": {
+      "label": "mã dự án trong tên file / logic",
+      "_doc": "Sinh từ registry. Khuôn `\\b{mã}_[A-Za-z]` vá đúng điểm mù cũ: `f\"MA_busMetrics_...\"` trước đây KHÔNG bị bắt vì chỉ có mẫu `_MA_` / \"MA\" / 'MA' (55 literal trên 23 script lọt lưới).",
+      "patterns": [],
+      "severity": "high"
+    },
+    "market_enum": {
+      "label": "danh sách thị trường cứng (>=3 mã liền nhau)",
+      "patterns": [
+        "['\"]?(JP|VN|TW|ID|US)['\"]?\\s*[,|]\\s*['\"]?(VN|TW|ID|US|JP)['\"]?\\s*[,|]\\s*['\"]?(TW|ID|US|JP|VN)"
+      ],
+      "severity": "medium"
+    },
+    "brand_hex": {
+      "label": "mã màu thương hiệu hardcode",
+      "patterns": [
+        "(?i)#1371E2",
+        "(?i)#0b54c0",
+        "(?i)#0c458a",
+        "(?i)#FFB700",
+        "(?i)#FF9BCB",
+        "(?i)#4D9BFF"
+      ],
+      "severity": "medium"
+    },
+    "absolute_path": {
+      "label": "đường dẫn tuyệt đối (vi phạm zero-setup)",
+      "patterns": [
+        "(?<![-?])[A-Za-z]:\\\\\\\\",
+        "(?i)(?<![-?])[A-Za-z]:/(?:eUp|Users|Mazii)"
+      ],
+      "severity": "high",
+      "_note_lookbehind": "`(?<![-?])` loại cờ nội tuyến của regex khỏi phép đếm: trong `(?i:` và `(?-i:`, chữ cái đứng trước dấu hai chấm trông y hệt tên ổ đĩa Windows. Vá 14/09/2026 sau khi 7 mẫu regex trong config/topic_taxonomy_universal.json bị đếm nhầm và chặn cứng cổng commit. Đường dẫn tuyệt đối THẬT không bao giờ có `?` hay `-` liền ngay trước chữ cái ổ đĩa."
+    }
+  },
+  "generic_layers": [
+    {
+      "id": "skill-md",
+      "label": "skill — SKILL.md",
+      "include": [
+        ".claude/skills/**/SKILL.md",
+        ".agents/skills/**/SKILL.md"
+      ]
+    },
+    {
+      "id": "skill-refs",
+      "label": "skill — references/templates",
+      "include": [
+        ".claude/skills/**/*.md",
+        ".claude/skills/**/*.json",
+        ".claude/skills/**/*.css",
+        ".claude/skills/**/*.tmpl",
+        ".claude/skills/**/*.html",
+        ".agents/skills/**/*.md",
+        ".agents/skills/**/*.json"
+      ],
+      "exclude_ids": [
+        "skill-md"
+      ]
+    },
+    {
+      "id": "skill-scripts",
+      "label": "skill — script kèm",
+      "include": [
+        ".claude/skills/**/*.py",
+        ".claude/skills/**/*.js",
+        ".claude/skills/**/*.mjs",
+        ".agents/skills/**/*.py"
+      ]
+    },
+    {
+      "id": "agents",
+      "label": "agents",
+      "include": [
+        ".claude/agents/**/*.md"
+      ]
+    },
+    {
+      "id": "workflows",
+      "label": "workflows",
+      "include": [
+        ".claude/workflows/**/*.js",
+        ".claude/workflows/**/*.mjs"
+      ]
+    },
+    {
+      "id": "rules",
+      "label": "rules",
+      "include": [
+        ".claude/rules/**/*.md"
+      ]
+    },
+    {
+      "id": "scripts-root",
+      "label": "scripts — script gốc",
+      "include": [
+        "scripts/*.py",
+        "scripts/*.js",
+        "scripts/*.mjs",
+        "scripts/*.md"
+      ]
+    },
+    {
+      "id": "scripts-apps",
+      "label": "scripts — app con",
+      "include": [
+        "scripts/*/**/*.py",
+        "scripts/*/**/*.js",
+        "scripts/*/**/*.mjs",
+        "scripts/*/**/*.ts",
+        "scripts/*/**/*.md",
+        "scripts/*/**/*.html",
+        "scripts/*/**/*.css"
+      ]
+    },
+    {
+      "id": "tools",
+      "label": "tools/MCP",
+      "include": [
+        "tools/**/*.ts",
+        "tools/**/*.js",
+        "tools/**/*.mjs",
+        "tools/**/*.py",
+        "tools/**/*.gs",
+        "tools/**/*.md",
+        "tools/**/*.json"
+      ]
+    },
+    {
+      "id": "config",
+      "label": "config",
+      "include": [
+        "config/*.json",
+        "config/*.md"
+      ]
+    },
+    {
+      "id": "root",
+      "label": "root",
+      "include": [
+        "CLAUDE.md",
+        "AGENTS.md",
+        "setup.py",
+        "build.py",
+        ".mcp.json"
+      ]
+    }
+  ],
+  "exclude_globs": [
+    "**/.git/**",
+    "**/__pycache__/**",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/*-lock.json",
+    "**/package-lock.json",
+    "**/*.map",
+    ".claude/worktrees/**",
+    ".claude/projects/**",
+    "tools/*/server.mjs",
+    "tools/bin/**",
+    "tools/whisper-models/**",
+    "tools/tesseract-langs/**",
+    "tools/*/build/**",
+    "scripts/archive/**",
+    "scripts/*/drafts/**",
+    "scripts/*/output/**",
+    "scripts/*/workspace/**",
+    "scripts/*/data/**",
+    "scripts/aso_copy_content.json",
+    "**/evals/fixtures/**",
+    "**/evals/benchmarks/**",
+    "**/copywriter-workspace/**",
+    "**/_scratch/**",
+    "**/projects/**",
+    "references/product-info/**",
+    "config/sensortower-apps.json",
+    "config/social-competitor-registry.json",
+    "config/asa_portfolio.json",
+    "config/social-read-registry.json",
+    "config/keyword_taxonomy.json",
+    "config/paid_ads_engines.json",
+    "config/social-channels.json",
+    "config/campaign-workbook-registry.json",
+    "config/team-roster.md",
+    "config/team-calendars.json",
+    "config/powerbi_projects.json",
+    "config/projects.json",
+    "config/markets.json",
+    "config/taxonomy.json",
+    "config/ga4_funnels.json",
+    "config/ga4_event_classes.json",
+    "config/growth_config.json",
+    "config/bq_query_registry.json",
+    "config/reddit_voice_plans/**",
+    "config/campaign_kpi_map.json",
+    "config/user_quality_scorecard.json",
+    "config/agnostic_tokens.json",
+    "config/agnostic_baseline.json",
+    "config/*credentials*",
+    "config/sa-*.json",
+    "config/svc-*.json",
+    "**/extractor/references/source-registry.md",
+    "config/pointer_goldset.json",
+    "config/pointer_baseline.json",
+    "config/product_data_scope_baseline.json",
+    "config/.product_data_scope_cache.json",
+    "config/pointer_lint.json",
+    "config/portfolio_metrics.json",
+    "config/data_scopes.json",
+    "config/dynamic-link-registry.json",
+    "config/marketing-report-registry.json",
+    "config/product_capabilities.json",
+    "config/seasonal_calendar.json",
+    "config/market_sources.json",
+    "config/topic_taxonomy_universal.json",
+    "config/asc-accounts.json",
+    "config/aso_listing.json",
+    "config/aso_keyword_grid_art.json",
+    "config/aso_keyword_grid_art_head49.json",
+    "scripts/sql/**"
+  ],
+  "allowlist": [
+    {
+      "path_glob": ".claude/skills/copywriter/**",
+      "token_classes": [
+        "product_name",
+        "domain_anchor"
+      ],
+      "reason": "Ví dụ copy minh hoạ — audit xếp low, quyết định §4 của plan: không sửa tay, chỉ cấm chỗ mới"
+    },
+    {
+      "path_glob": ".claude/skills/social-media-auditer/**",
+      "token_classes": [
+        "product_name",
+        "domain_anchor"
+      ],
+      "reason": "Ví dụ phân loại minh hoạ — như trên"
+    },
+    {
+      "path_glob": "**/peer-voice-*",
+      "token_classes": [
+        "product_name"
+      ],
+      "reason": "Tên file thật, xử lý ở P7-6 (rename)"
+    },
+    {
+      "path_glob": "config/README.md",
+      "token_classes": [
+        "product_name",
+        "app_identity"
+      ],
+      "reason": "Tài liệu credentials của dự án hiện tại — thuộc vùng registry"
+    },
+    {
+      "path_glob": "config/*-setup-*.md",
+      "token_classes": [
+        "product_name",
+        "app_identity",
+        "product_url",
+        "domain_anchor",
+        "competitor"
+      ],
+      "reason": "Hướng dẫn lấy token cho tài khoản cụ thể — thuộc vùng registry; ví dụ vận hành trong đó có keyword + tên nhóm campaign của dọc ngành hiện tại."
+    },
+    {
+      "path_glob": "config/credentials-registry.md",
+      "token_classes": [
+        "product_name",
+        "app_identity",
+        "product_url"
+      ],
+      "reason": "Registry credentials của dự án hiện tại"
+    },
+    {
+      "path_glob": ".claude/skills/campaign-holder/references/**",
+      "token_classes": [
+        "product_name",
+        "competitor",
+        "domain_anchor"
+      ],
+      "reason": "Tài liệu dạy-bằng-case của campaign-holder: một case xuyên suốt + bảng ví dụ SAI/ĐÚNG + quote phỏng vấn có mã lookup. Bỏ tên thật là mất giá trị dạy học. Cùng tiền lệ copywriter/** và social-media-auditer/**: không sửa tay, chỉ cấm chỗ mới. Hai rò rỉ CẤU TRÚC trong cụm này đã dọn trước khi miễn (ổ chứa dữ liệu thật trong .claude/ và template điền sẵn số) — miễn trừ này KHÔNG áp cho việc mở lại hai thứ đó."
+    },
+    {
+      "path_glob": ".claude/skills/campaign-holder/evals/**",
+      "token_classes": [
+        "product_name",
+        "domain_anchor"
+      ],
+      "reason": "Prompt mô phỏng người dùng trong bộ eval — cần câu nói như thật để đo trigger + routing."
+    },
+    {
+      "path_glob": ".claude/skills/campaign-holder/SKILL.md",
+      "token_classes": [
+        "domain_anchor"
+      ],
+      "reason": "Còn lại là tên case trong bảng reference sau khi đã trung tính hoá câu luật (20/08/2026)."
+    },
+    {
+      "path_glob": ".claude/skills/campaign-kpi-tree/SKILL.md",
+      "token_classes": [
+        "domain_anchor"
+      ],
+      "reason": "Dương tính giả: token nằm trong danh sách nhiều dọc ngành (kỳ thi chứng chỉ của nhiều ngôn ngữ) — bản thân danh sách đã agnostic."
+    },
+    {
+      "path_glob": ".claude/skills/message-architecture/SKILL.md",
+      "token_classes": [
+        "domain_anchor"
+      ],
+      "reason": "Dương tính giả: token nằm trong danh sách nhiều dọc ngành + ví dụ trích review — bản thân danh sách đã agnostic."
+    },
+    {
+      "path_glob": "config/report_recipients.json",
+      "token_classes": [
+        "project_code",
+        "product_name"
+      ],
+      "reason": "Khai báo người nhận/người gửi email báo cáo THEO SẢN PHẨM — khoá khối là mã sản phẩm theo thiết kế (như config/projects.json); script đọc lúc chạy, thiếu khối thì báo lỗi."
+    },
+    {
+      "path_glob": "config/paywall_touchpoints.json",
+      "token_classes": [
+        "project_code",
+        "product_name"
+      ],
+      "reason": "Khai báo điểm chạm paywall + PIC THEO SẢN PHẨM — khoá khối là mã sản phẩm theo thiết kế; script đọc lúc chạy, thiếu khối thì báo lỗi."
+    },
+    {
+      "path_glob": "config/event_tracking_sources.json",
+      "token_classes": [
+        "project_code",
+        "product_name"
+      ],
+      "reason": "Khai báo sheet event tracking THEO SẢN PHẨM — khoá khối là mã sản phẩm theo thiết kế (như config/projects.json); script đọc lúc chạy, thiếu khối thì báo lỗi."
+    },
+    {
+      "path_glob": "config/product_core_seeds.json",
+      "token_classes": [
+        "domain_anchor"
+      ],
+      "reason": "Hạt giống product_core theo taxonomy.line × ngôn ngữ (SPEC v2 §A): bảng `language_names` liệt kê TÊN của mọi ngôn ngữ đích (tiếng Nhật, tiếng Trung, tiếng Hàn, tiếng Đức…) để product_core_draft nhận ra từ khoá gọi tên ngôn ngữ — dữ liệu dùng chung cho mọi sản phẩm, không mã sản phẩm; token khớp lớp domain_anchor chỉ vì là tên ngôn ngữ."
+    }
+  ],
+  "inline_skip_marker": "agnostic-ok:",
+  "_doc_exclude_registry_khaibao": "7 file config them ngay 20/08/2026: day la VUNG KHAI BAO thuan du lieu rieng-san-pham (registry doi thu/hashtag IG, alias brand ASA, kenh social doc, bo luat phan loai keyword, tham so tai khoan quang cao, allowlist kenh dang bai, workbook Google Sheet cua campaign). Engine doc luc chay (meta_organic_voice.py, meta_organic_harvest.py, asa_portfolio_analyze.py, keyword_demand_classify.py, cac *_funnel_decomp.py, ig-scheduler/connectors/instagram.py) va BAO LOI ro khi thieu khai bao — khong fallback ve san pham hien tai. Cung ban chat voi config/projects.json + config/sensortower-apps.json da mien tu truoc. Dem chung = tru diem dung thao tac da lam dung (keo token ra khoi engine).",
+  "_doc_exclude_portfolio": "config/portfolio_metrics.json + config/data_scopes.json la VUNG KHAI BAO thuan du lieu (hop dong so ngang theo tung ma du an, pham vi tung ho du lieu). Engine doc luc chay va BAO LOI ro khi thieu khai bao — khong fallback. Dem chung = tru diem dung viec keo token ra khoi engine.",
+  "_doc_exclude_khaibao_21_08": "config/dynamic-link-registry.json + config/product_capabilities.json (21/08/2026): VUNG KHAI BAO thuan du lieu, khoa theo MA DU AN. So link do luong la cua rieng tung app; ban do nang luc noi cai gi da noi va noi roi thi phai khai them tham so nao. Engine doc luc chay va BAO LOI ro khi thieu khoi cua san pham dang xet — khong fallback ve san pham khac. Dem khoi \"<MA>\": {...} trong file khai bao la tru diem dung viec tach tham so theo san pham, tuc canh chong lai chinh kien truc da san pham.",
+  "_doc_exclude_scope_cache": "config/.product_data_scope_cache.json la BO NHO DEM do scripts/product_data_scope_lint.py sinh ra moi luot chay (da gitignore). Noi dung la ban chup cay du lieu cua MAY dang chay nen so token khac nhau giua cac may va giua cac luot — dem no lam banh coc bao 'tang' gia. Do 15/09/2026: file nay mot minh mang 4.565 luot token.",
+  "_doc_exclude_khaibao_21_09": "Bay file config them 21/09/2026, cung ly do voi cac vung khai bao da mien tru truoc do: seasonal_calendar.json la lich ky thi cong khai cua 9 thi truong (443/449 luot domain_anchor cua ca tang config den tu MOT file nay — ten ky thi JLPT/HSK/TOPIK la DU KIEN cua thi truong, khong phai ma gõ cung); market_sources.json khai toa soan/RSS theo thi truong; topic_taxonomy_universal.json la bo luat phan loai chu de dung chung; asc-accounts.json la bang 3 nha Apple cho MCP; aso_listing.json + aso_keyword_grid_art*.json la vung khai bao ASO theo san pham. De chung trong canh bao lam bánh cóc do vinh vien vi mot thu KHONG phai no, va canh bao keu soi thi khong ai con doc — dung cai gia phai tra de giu 7 o tang con lai co nghia.",
+  "_doc_exclude_sql_study": "scripts/sql/** (28/10/2026): SQL va script dung lai tung con so cua KB MOT san pham (thu muc dat ten theo ma san pham, vd aa_*): rieng san pham theo thiet ke, khong phai engine dung chung. Co dinh danh san pham, ten bang va bo du lieu cua dung san pham do trong cau lenh va ma xu ly. Khong co mot dong nao trong do duoc skill hay engine khac goi; dem chung = tru diem dung viec luu ma tai lap so cua KB vao repo."
+}

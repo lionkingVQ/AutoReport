@@ -1,0 +1,851 @@
+<title>Prototype Lò Luyện 30 Ngày</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#EDEFF3; --surface:#FFFFFF; --sunk:#E3E7ED;
+  --ink:#131A23; --ink-soft:#5A6675; --ink-faint:#8D98A6;
+  --rule:#D6DCE4; --rule-hard:#B9C2CE;
+  --accent:#2B4C8C; --accent-wash:#E4EAF6;
+  --hot:#C03A15; --hot-wash:#F8E7E1;
+  --shadow:0 1px 2px rgba(19,26,35,.06), 0 14px 34px -18px rgba(19,26,35,.32);
+
+  /* Màn hình thiết bị — luôn sáng, đây là screen trong screen */
+  --app-bg:#F5F6F9; --app-card:#FFFFFF; --app-sunk:#EFF1F5;
+  --app-ink:#101720; --app-soft:#6A7684; --app-faint:#98A2AE;
+  --app-rule:#E4E8EE; --app-indigo:#23408E; --app-indigo-wash:#E8EDF8;
+  --app-hot:#C8391A; --app-hot-wash:#FCEBE5;
+  --app-jade:#0E6E52; --app-jade-wash:#E4F1EC;
+  --app-amber:#92661A; --app-amber-wash:#F8EFDD;
+
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Public Sans","Hiragino Sans","Noto Sans JP",-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --jp:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#0C1016; --surface:#141B24; --sunk:#1B242E;
+    --ink:#E5EAF1; --ink-soft:#9AA6B4; --ink-faint:#6D7A88;
+    --rule:#232D39; --rule-hard:#36434F;
+    --accent:#87A6E4; --accent-wash:#18243A;
+    --hot:#E8805E; --hot-wash:#2E1A13;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 38px -20px rgba(0,0,0,.85);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0C1016; --surface:#141B24; --sunk:#1B242E;
+  --ink:#E5EAF1; --ink-soft:#9AA6B4; --ink-faint:#6D7A88;
+  --rule:#232D39; --rule-hard:#36434F;
+  --accent:#87A6E4; --accent-wash:#18243A;
+  --hot:#E8805E; --hot-wash:#2E1A13;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 16px 38px -20px rgba(0,0,0,.85);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.masthead{max-width:1200px;margin:0 auto;padding:40px 24px 22px;display:flex;flex-direction:column;gap:14px}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.04;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.standfirst{color:var(--ink-soft);font-size:17px;max-width:66ch;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);padding-top:4px}
+.meta b{color:var(--ink-soft);font-weight:500}
+
+.shell{max-width:1200px;margin:0 auto;padding:8px 24px 64px;display:grid;grid-template-columns:236px minmax(0,1fr) 318px;gap:26px;align-items:start}
+@media (max-width:1080px){.shell{grid-template-columns:1fr;gap:22px}}
+
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:12px}
+.panel-h{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint);padding:12px 14px 8px}
+
+/* ── cột trái: persona + rail ── */
+.side{position:sticky;top:18px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:1080px){.side{position:static}}
+.seg{display:flex;flex-direction:column;gap:6px;padding:0 10px 12px}
+.seg button{text-align:left;font-family:var(--body);font-size:13.5px;font-weight:600;color:var(--ink-soft);background:var(--sunk);border:1px solid transparent;border-radius:9px;padding:9px 11px;cursor:pointer;line-height:1.3}
+.seg button .sub{display:block;font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.04em;color:var(--ink-faint);margin-top:3px}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg button[aria-pressed="true"] .sub{color:rgba(255,255,255,.78)}
+.persona{padding:0 14px 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12.5px}
+.persona dt{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);letter-spacing:.03em;padding-top:2px}
+.persona dd{margin:0;color:var(--ink);font-weight:500}
+
+.rail{padding:0 8px 10px;display:flex;flex-direction:column;gap:1px;max-height:none}
+.rail .grp{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);padding:12px 8px 5px}
+.rail button{display:flex;gap:9px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 8px;cursor:pointer;color:var(--ink-soft);font-family:var(--body);font-size:13px;line-height:1.35}
+.rail button:hover{background:var(--sunk);color:var(--ink)}
+.rail button[aria-current="true"]{background:var(--accent-wash);color:var(--ink);font-weight:600}
+.rail .n{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);min-width:15px}
+.rail button[aria-current="true"] .n{color:var(--accent)}
+@media (max-width:1080px){.rail{flex-direction:row;overflow-x:auto;gap:4px}.rail .grp{display:none}.rail button{white-space:nowrap}}
+
+/* ── giữa: thiết bị ── */
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px}
+.stage-bar{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:412px;gap:12px}
+.stage-title{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint)}
+.stage-title b{color:var(--ink);font-weight:500;text-transform:none;letter-spacing:0;font-family:var(--body);font-size:13px;display:block}
+.navbtns{display:flex;gap:6px}
+.navbtns button{font-family:var(--mono);font-size:11.5px;background:var(--surface);color:var(--ink);border:1px solid var(--rule-hard);border-radius:8px;padding:6px 12px;cursor:pointer}
+.navbtns button:hover{background:var(--sunk)}
+.navbtns button:disabled{opacity:.38;cursor:not-allowed}
+
+.device{width:412px;max-width:100%;background:#1A1F27;border-radius:42px;padding:11px;box-shadow:var(--shadow)}
+.screen{position:relative;background:var(--app-bg);border-radius:32px;overflow:hidden;height:768px;display:flex;flex-direction:column;color:var(--app-ink)}
+.statusbar{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:11px 22px 5px;font-family:var(--mono);font-size:10.5px;color:var(--app-soft)}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:104px;height:22px;background:#1A1F27;border-radius:12px;z-index:3}
+.appbody{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain}
+.tabbar{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--app-rule);background:var(--app-card);padding:7px 4px 12px}
+.tabbar span{text-align:center;font-size:10px;color:var(--app-faint);line-height:1.25}
+.tabbar span i{display:block;font-style:normal;font-size:15px;margin-bottom:1px;opacity:.5}
+.tabbar span.on{color:var(--app-indigo);font-weight:600}
+.tabbar span.on i{opacity:1}
+
+/* ── nội dung màn app ── */
+.sc{padding:14px 15px 26px;display:flex;flex-direction:column;gap:12px}
+.sc-top{display:flex;align-items:center;gap:9px;padding:2px 0 2px}
+.sc-top h2{font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:-.01em;margin:0;color:var(--app-ink)}
+.sc-top .back{font-size:17px;color:var(--app-soft)}
+.eyebrow{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--app-faint)}
+.card{background:var(--app-card);border:1px solid var(--app-rule);border-radius:14px;padding:14px}
+.card.flat{background:var(--app-sunk);border-color:transparent}
+.card.hot{border-color:#EFC3B4;background:var(--app-hot-wash)}
+.card.brand{background:var(--app-indigo);border-color:var(--app-indigo);color:#fff}
+.card.brand .k,.card.brand .sub{color:rgba(255,255,255,.74)}
+.k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--app-faint)}
+.sub{font-size:12.5px;color:var(--app-soft);line-height:1.45}
+.num{font-family:var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rowline{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px}
+.rowline .num{font-size:15px;font-weight:600}
+.hr{height:1px;background:var(--app-rule);margin:2px 0}
+.big{font-family:var(--display);font-size:40px;font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.jp{font-family:var(--jp)}
+.btn{display:block;width:100%;text-align:center;background:var(--app-indigo);color:#fff;border:0;border-radius:12px;padding:14px 12px;font-family:var(--body);font-size:15px;font-weight:650;cursor:pointer;line-height:1.2}
+.btn:hover{filter:brightness(1.08)}
+.btn.hot{background:var(--app-hot)}
+.btn.ghost{background:transparent;color:var(--app-soft);font-weight:500;font-size:13px;padding:8px}
+.opt{display:block;width:100%;text-align:left;background:var(--app-card);border:1px solid var(--app-rule);border-radius:11px;padding:12px 13px;font-family:var(--body);font-size:14.5px;color:var(--app-ink);cursor:pointer;margin:0}
+.opt:hover{border-color:var(--app-indigo);background:var(--app-indigo-wash)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.bar{height:7px;border-radius:4px;background:var(--app-sunk);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--app-indigo);border-radius:4px}
+.bar.jade i{background:var(--app-jade)}
+.bar.hot i{background:var(--app-hot)}
+.skillrow{display:grid;grid-template-columns:92px 1fr 58px;gap:9px;align-items:center;font-size:12.5px}
+.skillrow .nm{font-family:var(--jp)}
+.skillrow .v{text-align:right;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--app-sunk);color:var(--app-soft)}
+.pill.jade{background:var(--app-jade-wash);color:var(--app-jade)}
+.pill.hot{background:var(--app-hot-wash);color:var(--app-hot)}
+.pill.amber{background:var(--app-amber-wash);color:var(--app-amber)}
+.up{color:var(--app-jade);font-weight:600}
+.rank{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start;padding:11px 0}
+.rank+.rank{border-top:1px solid var(--app-rule)}
+.rank .r{font-family:var(--display);font-size:17px;font-weight:700;color:var(--app-indigo);line-height:1.1}
+.rank .roi{font-family:var(--mono);font-size:11.5px;color:var(--app-soft);text-align:right;font-variant-numeric:tabular-nums}
+.why{border-left:2px solid var(--app-indigo);padding-left:11px;display:flex;flex-direction:column;gap:7px}
+.why.no{border-left-color:var(--app-hot)}
+.why p{margin:0;font-size:13px;line-height:1.5}
+.disc{font-size:11px;color:var(--app-faint);line-height:1.45}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{flex:1;min-width:66px;text-align:center;background:var(--app-card);border:1px solid var(--app-rule);border-radius:10px;padding:9px 6px;cursor:pointer;font-family:var(--body);font-size:13px;font-weight:600;color:var(--app-ink)}
+.chip[aria-pressed="true"]{background:var(--app-indigo);border-color:var(--app-indigo);color:#fff}
+.chip small{display:block;font-family:var(--mono);font-size:9.5px;font-weight:400;opacity:.66;margin-top:2px}
+.blocks{display:flex;gap:5px}
+.blocks div{height:5px;border-radius:3px;background:var(--app-sunk);flex:1}
+.blocks div.on{background:var(--app-indigo)}
+.blocks div.done{background:var(--app-jade)}
+.notice{border:1px dashed var(--app-rule);border-radius:10px;padding:11px;font-family:var(--jp);font-size:12.5px;line-height:1.7;background:var(--app-sunk)}
+.push{display:flex;gap:10px;background:rgba(255,255,255,.96);border:1px solid var(--app-rule);border-radius:14px;padding:11px 12px;box-shadow:0 6px 18px -10px rgba(16,23,32,.4)}
+.push .ic{width:28px;height:28px;border-radius:7px;background:var(--app-indigo);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+.push b{display:block;font-size:12.5px}
+.push p{margin:1px 0 0;font-size:12.5px;color:var(--app-soft);line-height:1.4}
+.empty{text-align:center;padding:18px 10px;display:flex;flex-direction:column;gap:8px;align-items:center}
+.empty .ic{width:42px;height:42px;border-radius:12px;background:var(--app-sunk);display:flex;align-items:center;justify-content:center;font-size:19px;color:var(--app-faint)}
+.locked{position:relative}
+.locked .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(245,246,249,.15),rgba(245,246,249,.96) 62%);border-radius:14px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+.locked .veil span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--app-soft)}
+.blur{filter:blur(4.5px);user-select:none}
+
+/* ── cột phải: spec ── */
+.spec{position:sticky;top:18px;display:flex;flex-direction:column;gap:14px}
+@media (max-width:1080px){.spec{position:static}}
+.spec-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:13px}
+.spec-sec{display:flex;flex-direction:column;gap:5px}
+.spec-sec h4{margin:0;font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint);font-weight:500}
+.spec-sec p{margin:0;font-size:13px;color:var(--ink-soft);line-height:1.5}
+.code{font-family:var(--mono);font-size:11.5px;color:var(--ink);background:var(--sunk);border-radius:6px;padding:6px 8px;overflow-x:auto;white-space:nowrap}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:5px;background:var(--sunk);color:var(--ink-soft)}
+.tag.ac{background:var(--accent-wash);color:var(--accent)}
+.diff{border-left:2px solid var(--hot);padding-left:10px;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.diff b{color:var(--ink)}
+
+/* ── phần dưới ── */
+.below{max-width:1200px;margin:0 auto;padding:0 24px 80px;display:flex;flex-direction:column;gap:18px}
+.below h3{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:-.01em;margin:0}
+.tblwrap{overflow-x:auto;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13.5px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);font-weight:500;background:var(--sunk)}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;width:170px}
+.foot{font-size:12.5px;color:var(--ink-faint);max-width:74ch;line-height:1.6}
+.foot code{font-family:var(--mono);font-size:11.5px}
+</style>
+
+<header class="masthead">
+  <div class="kicker">Prototype tương tác · PRD v2.0 — 4 mắt · Migii JLPT N2</div>
+  <h1>Lò Luyện 30 Ngày</h1>
+  <p class="standfirst">Bấm qua trọn vòng 4 mắt — Gap Reveal → Prescription → Daily Brief → Readiness Update — theo hai usecase khác nhau: người đã có điểm dự đoán và người chưa có. Mỗi màn kèm endpoint, acceptance criteria và event tương ứng trong PRD.</p>
+  <div class="meta"><span><b>Nguồn</b> reports/product/2026-09-prd-lo-luyen-ai-tutor.md</span><span><b>Level</b> N2 only (v1)</span><span><b>Cửa sổ Sprint</b> 45 → 0 ngày trước thi</span><span><b>Kỳ thi</b> JLPT 06/12/2026</span></div>
+</header>
+
+<div class="shell">
+  <aside class="side">
+    <div class="panel">
+      <div class="panel-h">Usecase</div>
+      <div class="seg" id="seg"></div>
+      <dl class="persona" id="persona"></dl>
+    </div>
+    <div class="panel">
+      <div class="panel-h">Luồng màn hình</div>
+      <nav class="rail" id="rail"></nav>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-bar">
+      <div class="stage-title"><span id="stepEyebrow">—</span><b id="stepName">—</b></div>
+      <div class="navbtns"><button id="prev" type="button">← Trước</button><button id="next" type="button">Sau →</button></div>
+    </div>
+    <div class="device">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="statusbar"><span>9:41</span><span>◗◗◗ ▮</span></div>
+        <div class="appbody" id="appbody"></div>
+        <div class="tabbar" id="tabbar"></div>
+      </div>
+    </div>
+  </main>
+
+  <aside class="spec">
+    <div class="panel">
+      <div class="panel-h">Spec màn hình này</div>
+      <div class="spec-body" id="specBody"></div>
+    </div>
+  </aside>
+</div>
+
+<section class="below">
+  <h3>Hai usecase khác nhau ở đâu</h3>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>Điểm khác</th><th>A — Đã có điểm dự đoán</th><th>B — Chưa có điểm dự đoán</th><th>Căn cứ PRD</th></tr></thead>
+      <tbody>
+        <tr><td>Entry point</td><td>E2 — card dưới "Điểm dự đoán" ở Hồ sơ HT</td><td>E1 — banner hero Home (Hồ sơ HT chưa có số để hiển thị)</td><td>§3.2</td></tr>
+        <tr><td>Điều kiện vào</td><td>Đã có <code>target_exam_date</code> + ≥1 test</td><td>Thiếu <code>target_exam_date</code> → prompt set ngay trong flow Mắt 1</td><td>§2.4</td></tr>
+        <tr><td>Chế độ Diagnostic</td><td><code>deep_dive</code> — bỏ sàng lọc, 12 câu ~7 phút (Placement &lt;30 ngày)</td><td><code>full</code> — 36 câu ~15 phút, sàng lọc rồi mới deep-dive</td><td>§4.1 branching</td></tr>
+        <tr><td>Gap framing</td><td>Thiếu 8 điểm — margin mỏng, 3 chỗ thiếu</td><td>Thiếu 22 điểm — lần đầu thấy con số của mình</td><td>§4.2, M1-4</td></tr>
+        <tr><td>Confidence Level</td><td>Trung bình (5 tests sau diagnostic)</td><td>Đang cải thiện (1 test) → hiện disclaimer độ tin cậy</td><td>Glossary, §3.4</td></tr>
+        <tr><td>Số skill trong plan</td><td>3 skill — 60 phút/ngày, 30 ngày còn lại</td><td>2 skill — 15 phút/ngày (rule ≤15′ → 2 skill)</td><td>§5.4</td></tr>
+        <tr><td>Warm-up SRS</td><td>5 câu từ <code>PracticeWrongDB</code></td><td>Skip warm-up (&lt;3 câu khả dụng) → dồn thời gian vào Main Drill</td><td>M3-4</td></tr>
+        <tr><td>Daily Brief</td><td>Day 12 — có streak, có delta hôm qua</td><td>Day 1 — không streak, không delta, copy khởi động</td><td>§6.1</td></tr>
+        <tr><td>Mốc so sánh Readiness</td><td>Tuần trước (52% → 66%)</td><td>Day 1 baseline (38% → 41%)</td><td>M4-2</td></tr>
+        <tr><td>Kết thúc vòng</td><td>Hồ sơ HT: prediction 112/180 sống, +7 điểm sau 12 ngày</td><td>Hồ sơ HT: prediction xuất hiện lần đầu + widget Sprint mới</td><td>§7.4, KR-G</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="foot">Prototype chỉ dựng đúng scope v1.0 — 4 mắt. Những thứ đã chốt OUT ở §2.3 (Error Autopsy, Exam Tactics, SRS 5-touch, 3 giai đoạn sư phạm, Target Tier, Pass Guarantee, AI Chat, Virtual Exam Mode) không xuất hiện ở bất kỳ màn nào, kể cả dưới dạng gợi ý. Số liệu trong prototype lấy từ ví dụ §4.2 và §5.2 của PRD; con số thật sẽ đến từ question bank sau khi tag <code>sub_skill</code> + <code>exam_frequency</code> (§8.4 — blocker của Mắt 2).</p>
+</section>
+
+<script>
+(function(){
+"use strict";
+var S = { flow:"A", step:0, qi:0, sb:0, minsA:60, minsB:15, paid:false };
+
+var TABS = [["practice","Luyện tập","✎"],["route","Lộ trình","◎"],["exam","Thi","▤"],["upgrade","Nâng cấp","✦"],["profile","Hồ sơ HT","◔"]];
+
+function tabbar(active){
+  document.getElementById("tabbar").style.display = active ? "grid" : "none";
+  document.getElementById("tabbar").innerHTML = TABS.map(function(t){
+    return '<span class="'+(t[0]===active?"on":"")+'"><i>'+t[2]+'</i>'+t[1]+'</span>';
+  }).join("");
+}
+
+function bar(pct, cls){ return '<div class="bar '+(cls||"")+'"><i style="width:'+pct+'%"></i></div>'; }
+function skill(nm, pct, val, cls){
+  return '<div class="skillrow"><span class="nm">'+nm+'</span>'+bar(pct,cls)+'<span class="v">'+val+'</span></div>';
+}
+
+/* ───────────── các mảnh dùng chung ───────────── */
+function diagQuestion(cfg){
+  return '<div class="sc">'
+   + '<div class="sc-top"><span class="back">✕</span><h2>Kiểm tra nhanh AI</h2></div>'
+   + '<div class="rowline"><span class="eyebrow">'+cfg.phase+'</span><span class="eyebrow">'+cfg.timer+'</span></div>'
+   + bar(cfg.pct)
+   + '<div class="card"><div class="k">'+cfg.tag+'</div>'+cfg.stem+'</div>'
+   + '<div class="opts">'+cfg.opts.map(function(o){return '<button class="opt jp" type="button" data-action="answer">'+o+'</button>';}).join("")+'</div>'
+   + '<p class="disc">Item chọn theo Fisher Information · θ ước lượng EAP · dừng khi SE(θ) &lt; 0.3 mỗi kỹ năng.</p>'
+   + '</div>';
+}
+
+function paywall(cfg){
+  return '<div class="sc">'
+   + '<div class="sc-top"><span class="back">✕</span><h2>Sprint Pass</h2></div>'
+   + '<div class="card hot"><div class="k">Khoảng cách của bạn</div>'
+     + '<div style="display:flex;align-items:baseline;gap:8px"><span class="big" style="color:var(--app-hot)">'+cfg.gap+'</span><span class="sub">điểm thiếu · còn '+cfg.days+' ngày</span></div></div>'
+   + '<div class="card locked"><div class="blur">'
+     + '<div class="rank"><span class="r">#1</span><div><b class="jp">聴解 即時応答</b><div class="sub">Ước tính +15 điểm trong 2 tuần</div></div><span class="roi">ROI 19.1</span></div>'
+     + '<div class="rank"><span class="r">#2</span><div><b class="jp">文法 条件表現</b><div class="sub">Ước tính +10 điểm trong 10 ngày</div></div><span class="roi">ROI 10.7</span></div>'
+   + '</div><div class="veil"><span>Phác đồ đang khoá</span></div></div>'
+   + '<div class="card"><div class="k">Mở khoá gồm</div><div class="sub" style="margin-top:6px;display:flex;flex-direction:column;gap:5px">'
+     + '<span>· Xếp hạng ROI + lý do vì sao thứ tự đó</span><span>· Phác đồ 30 ngày, mỗi ngày một việc</span>'
+     + '<span>· Readiness cập nhật sau mỗi buổi</span><span>· 2 checkpoint + 2 mock, prediction sống</span></div></div>'
+   + '<div class="card flat"><div class="rowline"><span><b>Sprint Pass</b><div class="sub">Một lần, dùng hết kỳ T12/2026</div></span><span class="num" style="font-size:26px;font-weight:700">$19</span></div></div>'
+   + '<p class="sub">Phí thi JLPT là $50–65. Đỗ ngay lần đầu = tiết kiệm $50 và 6 tháng chờ kỳ sau.</p>'
+   + '<button class="btn" type="button" data-action="next">Mở phác đồ — $19</button>'
+   + '<p class="disc">Hoàn tiền nếu yêu cầu trong 7 ngày đầu và bạn mới học dưới 3 ngày.</p>'
+   + '</div>';
+}
+
+function prescription(cfg){
+  var open = S.why;
+  return '<div class="sc">'
+   + '<div class="sc-top"><h2>Phác đồ của bạn</h2></div>'
+   + '<div class="card"><div class="k">3 việc cần làm, theo thứ tự này</div>'
+     + cfg.ranks.map(function(r,i){
+        return '<div class="rank"><span class="r">#'+(i+1)+'</span><div><b class="jp">'+r[0]+'</b>'
+          + '<div class="sub">Ước tính '+r[1]+'</div><div class="sub">'+r[2]+'</div></div>'
+          + '<span class="roi">ROI '+r[3]+'</span></div>';
+       }).join("")
+     + '<p class="disc" style="margin-top:8px">Ước tính, không phải cam kết.</p></div>'
+   + '<div class="card"><button class="rowline" type="button" data-action="why" style="width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left">'
+     + '<span><b>Tại sao thứ tự này</b></span><span class="sub">'+(open?"Thu gọn ▲":"Xem ▼")+'</span></button>'
+     + (open ? '<div class="hr" style="margin:10px 0"></div>'
+        + '<div class="why"><p><b>1. Hiệu quả cao</b> — '+cfg.why[0]+'</p><p><b>2. Cải thiện nhanh</b> — '+cfg.why[1]+'</p><p><b>3. Đòn bẩy</b> — '+cfg.why[2]+'</p></div>'
+        + '<div class="hr" style="margin:12px 0"></div>'
+        + '<div class="why no"><p><b>Tại sao KHÔNG ôn <span class="jp">'+cfg.whyNot[0]+'</span>?</b></p><p>'+cfg.whyNot[1]+'</p></div>' : "")
+   + '</div>'
+   + '<div class="card"><div class="k">Thời gian chia thế nào</div>'
+     + '<div style="display:flex;flex-direction:column;gap:9px;margin-top:9px">'
+     + '<div><div class="rowline"><span><b>70%</b> Strike Zone</span><span class="sub">'+cfg.zone70+'</span></div>'+bar(70)+'</div>'
+     + '<div><div class="rowline"><span><b>20%</b> Buffer Zone</span><span class="sub">giữ skill sát ngưỡng</span></div>'+bar(20)+'</div>'
+     + '<div><div class="rowline"><span><b>10%</b> Checkpoint</span><span class="sub">mini test cập nhật Readiness</span></div>'+bar(10)+'</div>'
+     + '</div></div>'
+   + '<button class="btn" type="button" data-action="next">Tiếp — chọn nhịp học</button>'
+   + '</div>';
+}
+
+function planScreen(cfg){
+  var mins = cfg.mins;
+  var focus = mins <= 15 ? 2 : (mins >= 30 ? 3 : 2);
+  return '<div class="sc">'
+   + '<div class="sc-top"><h2>Nhịp học mỗi ngày</h2></div>'
+   + '<p class="sub">Mỗi ngày bạn thực sự có bao nhiêu phút? AI dựng phác đồ theo con số này — khai thật quan trọng hơn khai đẹp.</p>'
+   + '<div class="chips">'+[15,30,60,120].map(function(m){
+       return '<button class="chip" type="button" data-action="mins" data-val="'+m+'" aria-pressed="'+(m===mins)+'">'+m+'′<small>'+(m<=15?"2 skill":"3 skill")+'</small></button>';
+     }).join("")+'</div>'
+   + '<div class="card"><div class="k">Phác đồ 30 ngày</div>'
+     + '<div class="rowline" style="margin-top:8px"><span>Mục tiêu</span><span class="num">105 / 180</span></div>'
+     + '<p class="disc">Đỗ là 90. Phác đồ nhắm 105 để có biên an toàn — không ai muốn đỗ hụt 1 điểm.</p>'
+     + '<div class="hr"></div>'
+     + '<div class="rowline"><span>Tập trung</span><span><b>'+focus+' kỹ năng</b></span></div>'
+     + '<div class="rowline"><span>Mỗi ngày</span><span><b>'+mins+' phút</b></span></div>'
+     + '<div class="rowline"><span>Checkpoint</span><span>Ngày 8 · 15</span></div>'
+     + '<div class="rowline"><span>Mock test</span><span>Ngày 23 · 26</span></div>'
+     + '<div class="rowline"><span>Dự phòng</span><span>Ngày 29–30</span></div></div>'
+   + '<div class="card flat"><div class="sub">'+cfg.note(focus, mins)+'</div></div>'
+   + '<button class="btn" type="button" data-action="next">Tạo phác đồ 30 ngày</button>'
+   + '</div>';
+}
+
+function readiness(cfg){
+  return '<div class="sc">'
+   + '<div class="sc-top"><h2>Buổi học xong</h2></div>'
+   + '<div class="card"><div class="k">Readiness</div>'
+     + '<div style="display:flex;align-items:baseline;gap:9px;margin:4px 0 8px"><span class="big">'+cfg.now+'%</span><span class="up">↑ +'+cfg.delta+'</span></div>'
+     + bar(cfg.now, cfg.now>=60?"jade":"hot")
+     + '<p class="sub" style="margin-top:8px">'+cfg.compare+'</p></div>'
+   + '<div class="card"><div class="k">Từng kỹ năng</div><div style="display:flex;flex-direction:column;gap:9px;margin-top:9px">'
+     + cfg.skills.map(function(s){ return skill('<span class="jp">'+s[0]+'</span>', s[1], s[2], s[1]>=60?"jade":""); }).join("")
+     + '</div></div>'
+   + '<div class="card '+(cfg.now>=60?"":"hot")+'"><span class="pill '+(cfg.now>=80?"jade":cfg.now>=60?"amber":"hot")+'">'+cfg.verdictTag+'</span>'
+     + '<p style="margin:8px 0 0;font-size:14px;line-height:1.5">'+cfg.verdict+'</p></div>'
+   + '<button class="btn" type="button" data-action="next">Xem điểm dự đoán cập nhật →</button>'
+   + '<p class="disc">Readiness (% sẵn sàng) cập nhật sau mỗi buổi. Điểm dự đoán (0–180) chỉ đổi khi bạn làm bài test thật — buổi luyện hôm nay không đụng vào nó.</p>'
+   + '</div>';
+}
+
+/* ───────────── LUỒNG A — đã có điểm dự đoán ───────────── */
+var QA = [
+ {phase:"Deep-dive · 聴解 即時応答", timer:"Câu 3 / 12", pct:25, tag:"Nghe và chọn câu đáp lại phù hợp",
+  stem:'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="width:34px;height:34px;border-radius:50%;background:var(--app-indigo);color:#fff;display:flex;align-items:center;justify-content:center">▶</span><span class="sub">0:04 · nghe lại tối đa 1 lần</span></div><p class="jp" style="margin:10px 0 0;font-size:15px">「この資料、明日までにお願いできますか。」</p>',
+  opts:["はい、承知しました。","いいえ、結構です。","そちらこそ。","では、お先に。"]},
+ {phase:"Deep-dive · 文法 条件表現", timer:"Câu 6 / 12", pct:50, tag:"Chọn phương án đúng",
+  stem:'<p class="jp" style="margin:8px 0 0;font-size:15px">明日雨が降った___、試合は中止になります。</p>',
+  opts:["場合","ながら","ついでに","どころか"]},
+ {phase:"Deep-dive · 読解 情報検索", timer:"Câu 11 / 12", pct:88, tag:"Đọc thông báo, trả lời câu hỏi",
+  stem:'<div class="notice">市民図書館 利用案内<br>開館 9:00–19:00（月曜休館）<br>受付カウンター 9:30–17:30<br>資料コピー 1枚 10円</div><p class="sub" style="margin:8px 0 0">受付は何時までですか。</p>',
+  opts:["16:00","17:30","19:00","9:30"]}
+];
+
+var FLOW_A = [
+{id:"a-entry", eye:"Entry E2", name:"Hồ sơ HT — thấy con số của mình", tab:"profile",
+ render:function(){ return '<div class="sc">'
+  + '<div class="sc-top"><h2>Hồ sơ học tập</h2></div>'
+  + '<div class="card flat"><div class="rowline"><span><b>JLPT N2</b><div class="sub">06/12/2026</div></span><span class="pill hot">Còn 30 ngày</span></div></div>'
+  + '<div class="card"><div class="k">Điểm dự đoán</div>'
+    + '<div style="display:flex;align-items:baseline;gap:8px;margin:4px 0"><span class="big">82</span><span class="sub">/ 180</span></div>'
+    + '<div class="rowline"><span class="sub">Mức đỗ</span><span class="num">90 / 180</span></div>'
+    + '<div class="rowline"><span class="sub">Xác suất đỗ</span><span class="num" style="color:var(--app-hot)">41%</span></div>'
+    + '<div class="rowline"><span class="sub">Độ tin cậy</span><span class="sub">Trung bình · 4 bài test</span></div></div>'
+  + '<div class="card brand"><div class="k">AI Tutor</div>'
+    + '<p style="margin:6px 0 12px;font-size:14.5px;line-height:1.5">Bạn đang ở 82/180. Cần 90 để đỗ — thiếu 8 điểm. 8 điểm này nằm ở đâu, và bù được không?</p>'
+    + '<button class="btn" style="background:#fff;color:var(--app-indigo)" type="button" data-action="next">Xem khoảng cách →</button></div>'
+  + '<div class="card"><div class="k">4 kỹ năng</div><div style="display:flex;flex-direction:column;gap:9px;margin-top:9px">'
+    + skill("Từ vựng",58,"35/60")+skill("Ngữ pháp",37,"22/60")+skill("Đọc hiểu",47,"28/60")+skill("Nghe hiểu",33,"20/60","hot")
+    + '</div></div></div>'; },
+ spec:{api:"GET /sprint/eligibility", data:"target_exam_date đã có · level N2 · prediction từ Ensemble (4 tests)",
+   ac:["E2"], ev:["sprint_entry_viewed","sprint_entry_clicked"],
+   diff:"Usecase B không có màn này — chưa có prediction thì Hồ sơ HT không có gì để tạo FOMO, phải vào bằng banner Home (E1)."}},
+
+{id:"a-diag-intro", eye:"Mắt 1", name:"Diagnostic — chế độ deep_dive", tab:null,
+ render:function(){ return '<div class="sc">'
+  + '<div class="sc-top"><span class="back">←</span><h2>Kiểm tra nhanh AI</h2></div>'
+  + '<div class="card"><span class="pill jade">Rút gọn cho bạn</span>'
+    + '<p style="margin:9px 0 0;font-size:14.5px;line-height:1.5">Bạn đã làm Placement Test 12 ngày trước, nên AI bỏ qua phần sàng lọc.</p>'
+    + '<div class="hr" style="margin:11px 0"></div>'
+    + '<div class="rowline"><span>Số câu</span><span><b>12 câu</b></span></div>'
+    + '<div class="rowline"><span>Thời gian</span><span><b>~7 phút</b></span></div>'
+    + '<div class="rowline"><span>Đo gì</span><span>3 kỹ năng nghi yếu</span></div></div>'
+  + '<div class="card flat"><div class="sub">Miễn phí, không giới hạn. Làm lại được sau 7 ngày.</div></div>'
+  + '<button class="btn" type="button" data-action="next">Bắt đầu — 7 phút</button>'
+  + '<button class="btn ghost" type="button" data-action="next">Để sau</button></div>'; },
+ spec:{api:"POST /sprint/diagnostic/start → {mode:\"deep_dive\"}", data:"has_prior_placement = true (12 ngày < 30) → bỏ sàng lọc, 12 câu per-skill",
+   ac:["M1-1"], ev:["diagnostic_started"],
+   diff:"B chạy mode full: 36 câu ~15 phút vì chưa có θ nền nào để bám."}},
+
+{id:"a-diag-q", eye:"Mắt 1", name:"Diagnostic — 12 câu adaptive", tab:null,
+ render:function(){ return diagQuestion(QA[S.qi]); },
+ spec:{api:"POST /sprint/diagnostic/submit", data:"item_id · answer · response_time_ms → cập nhật θ, chọn câu kế",
+   ac:["M1-1"], ev:["diagnostic_completed","diagnostic_abandoned"],
+   diff:"Cùng engine IRT 3PL, khác số câu và khác điểm khởi đầu θ. Bấm một đáp án bất kỳ để đi tiếp."}},
+
+{id:"a-gap", eye:"Mắt 1 · FREE", name:"Gap Reveal — thiếu 8 điểm", tab:null,
+ render:function(){ return '<div class="sc">'
+  + '<div class="sc-top"><h2>Khoảng cách của bạn</h2></div>'
+  + '<div class="card"><div class="rowline"><span class="sub">Điểm dự đoán</span><span class="num" style="font-size:18px">82 / 180</span></div>'
+    + '<div class="rowline"><span class="sub">Điểm cần đỗ</span><span class="num" style="font-size:18px">90 / 180</span></div>'
+    + '<div class="hr" style="margin:9px 0"></div>'
+    + '<div class="rowline"><span><b>Thiếu</b></span><span class="big" style="font-size:30px;color:var(--app-hot)">8 điểm</span></div></div>'
+  + '<div class="card"><div class="k">8 điểm này nằm ở đâu</div>'
+    + [["聴解 即時応答","~4 điểm"],["文法 条件表現","~3 điểm"],["読解 情報検索","~2 điểm"]].map(function(g,i){
+        return '<div class="rank"><span class="r">'+(i+1)+'</span><div><b class="jp">'+g[0]+'</b><div class="sub">thiếu '+g[1]+'</div></div><span class="pill jade">bù được</span></div>';
+      }).join("")
+    + '<p class="disc" style="margin-top:8px">6 kỹ năng khác đang ổn — không cần đụng tới.</p></div>'
+  + '<div class="card flat"><p style="margin:0;font-size:15px;line-height:1.5"><b>8 điểm này có thể bù trong 30 ngày.</b><br>AI Tutor có phác đồ.</p></div>'
+  + '<button class="btn" type="button" data-action="next">Xem phác đồ →</button>'
+  + '<p class="disc">Điểm dự đoán vừa được cập nhật trong Hồ sơ học tập.</p></div>'; },
+ spec:{api:"GET /sprint/gap", data:"predicted 82 · threshold 90 · top_gaps[3] lọc improvability ≥ 0.5",
+   ac:["M1-2","M1-3","M1-5","M1-6"], ev:["gap_reveal_viewed"],
+   diff:"B thấy thiếu 22 điểm và kèm cảnh báo độ tin cậy (mới 1 bài test). Cả hai màn đều chỉ có đúng một lối ra — không link sang Luyện tập hay Lộ trình."}},
+
+{id:"a-paywall", eye:"Mắt 2", name:"Paywall — Sprint Pass $19", tab:null,
+ render:function(){ return paywall({gap:"8", days:"30"}); },
+ spec:{api:"GET /sprint/prescription → preview", data:"Free thấy tên 3 kỹ năng (đã lộ ở Mắt 1), khoá ROI · thứ tự · lý do · lịch ngày",
+   ac:["§5.5"], ev:["paywall_viewed","sprint_purchased"],
+   diff:"Cùng một paywall, chỉ khác con số gap trong hero. Giá $15–25 còn chờ quyết định D2 (A/B theo thị trường)."}},
+
+{id:"a-presc", eye:"Mắt 2 · PAID", name:"Prescription — 3 việc, có lý do", tab:null,
+ render:function(){ return prescription({
+   ranks:[["聴解 即時応答","+15 điểm trong 2 tuần","8 giờ · 25 phút/ngày","19.1"],
+          ["文法 条件表現","+10 điểm trong 10 ngày","6 giờ · 20 phút/ngày","10.7"],
+          ["読解 情報検索","+8 điểm trong 2 tuần","10 giờ · 30 phút/ngày","8.4"]],
+   why:["dạng này chiếm 12% đề N2 và bạn đang sai 30%. Kéo xuống 10% là +15 điểm.",
+        "đây là phản xạ và mẫu câu hữu hạn. Người cùng trình độ tiến 50–60% sau 2 tuần.",
+        "nghe tốt lên thì phần đọc cũng dễ hơn — nhiều bài N2 dùng chung mẫu."],
+   whyNot:["語彙 類義語","Chỗ này bạn hổng nhiều nhất (−20), nhưng cần 12 giờ mà 30 ngày không đủ để lên đáng kể. Dồn vào 3 việc trên có lợi hơn."],
+   zone70:"3 kỹ năng ROI cao nhất"}); },
+ spec:{api:"GET /sprint/prescription → full", data:"ROI = (Impact × Improvability × Exam Weight) ÷ Time Cost · improvability rule-based (§5.1)",
+   ac:["M2-1","M2-2","M2-3","M2-4","M2-5"], ev:["prescription_viewed","reasoning_expanded"],
+   diff:"Xếp hạng giống nhau về cách tính, khác dữ liệu đầu vào. Lưu ý: 語彙 hổng nhiều nhất nhưng xếp bét — đó chính là luận điểm sản phẩm."}},
+
+{id:"a-plan", eye:"Mắt 2", name:"Sprint Plan — 60 phút/ngày", tab:null,
+ render:function(){ return planScreen({mins:S.minsA, note:function(f,m){
+   return f===3 ? "Với "+m+" phút/ngày, phác đồ ôm cả 3 kỹ năng. Cần thêm ~23 điểm để chạm 105 — ba việc trên cộng lại ước tính +33."
+                : "Với "+m+" phút/ngày, phác đồ rút còn 2 kỹ năng ROI cao nhất. Việc thứ ba để ngoài, quay lại nếu bạn đạt mục tiêu sớm."; }}); },
+ spec:{api:"POST /sprint/create {available_minutes_per_day}", data:"Sinh sprint_plan + 30 bản ghi sprint_session (planned) · plan immutable trừ khi re-plan",
+   ac:["M2-6","M2-8"], ev:["sprint_purchased"],
+   diff:"Đây là nơi hai usecase tách hẳn: 60 phút → 3 kỹ năng, 15 phút → 2 kỹ năng (§5.4). Bấm thử các mốc phút để thấy phác đồ đổi. Mục tiêu 105 = quyết định D6 đang chờ chốt."}},
+
+{id:"a-brief", eye:"Mắt 3", name:"Daily Brief — Ngày 12/30", tab:"practice",
+ render:function(){ return '<div class="sc">'
+  + '<div class="push"><span class="ic">🔥</span><div><b>Migii · 07:00</b><p>Ngày 12/30. Hôm nay: nghe 25 phút. Mấy giờ bạn bắt đầu?</p></div></div>'
+  + '<div class="card brand"><div class="rowline"><span class="k">Lò Luyện N2 · Ngày 12/30</span><span class="k">🔥 8 ngày</span></div>'
+    + '<p style="margin:10px 0 2px;font-size:17px;font-weight:600" class="jp">聴解 即時応答 — Drill #9</p>'
+    + '<div class="rowline" style="color:rgba(255,255,255,.8)"><span>25 phút</span><span>Mục tiêu 75% đúng</span></div>'
+    + '<div class="hr" style="margin:11px 0;background:rgba(255,255,255,.25)"></div>'
+    + '<div class="rowline"><span class="sub">Hôm qua</span><span>+3% độ chính xác</span></div>'
+    + '<div class="rowline"><span class="sub">Readiness</span><span>64% → 66% ↑</span></div>'
+    + '<button class="btn" style="background:#fff;color:var(--app-indigo);margin-top:12px" type="button" data-action="next">Bắt đầu ngay</button>'
+    + '<p class="sub" style="margin:9px 0 0">Giữ nhịp 5 ngày nữa là chạm mốc 75% ở phần nghe.</p></div>'
+  + '<div class="card"><div class="k">Tuần này</div><div style="display:flex;gap:5px;margin-top:9px">'
+    + ["T2","T3","T4","T5","T6","T7","CN"].map(function(d,i){
+        var done = i<4; return '<div style="flex:1;text-align:center"><div style="height:30px;border-radius:7px;background:'+(done?"var(--app-jade)":"var(--app-sunk)")+';margin-bottom:4px"></div><span class="disc">'+d+'</span></div>';
+      }).join("")+'</div></div>'
+  + '<div class="card flat"><div class="sub">Phần còn lại của app vẫn ở đây — nhưng trong 30 ngày này bạn không cần chọn gì. AI đã chọn rồi.</div></div></div>'; },
+ spec:{api:"GET /sprint/today", data:"Trả day_number · activity · target_accuracy · yesterday_delta · readiness — đọc từ cache, không chờ mạng",
+   ac:["M3-1","M3-2","M3-8","M3-7"], ev:["daily_brief_viewed","session_started"],
+   diff:"A vào giữa chặng: có streak 8 ngày và delta hôm qua. B ở Ngày 1: không có gì để so, copy phải khác hẳn."}},
+
+{id:"a-session", eye:"Mắt 3", name:"Session Player — 3 block", tab:null,
+ render:function(){ return sessionScreen(A_BLOCKS); },
+ spec:{api:"POST /sprint/session/complete", data:"items[] · duration · accuracy → trả readiness_before/after + replan nếu có",
+   ac:["M3-3","M3-4","M3-5"], ev:["session_completed","session_abandoned"],
+   diff:"A có warm-up 5 câu lấy từ những câu từng sai. B chưa sai đủ 3 câu nên bỏ warm-up, dồn hết thời gian vào phần chính."}},
+
+{id:"a-readiness", eye:"Mắt 4", name:"Readiness 66% ↑", tab:null,
+ render:function(){ return readiness({now:66, delta:2, compare:"Tuần trước: 52%. Khoảng cách đang đóng lại.",
+   skills:[["聴解 即時応答",72,"+15%"],["文法 条件表現",58,"+8%"],["読解 情報検索",52,"+4%"]],
+   verdictTag:"Có thể đỗ", verdict:"Bạn đang trên đà. Giữ phần nghe thêm 5 ngày để chạm 75%, rồi chuyển sang ngữ pháp."}); },
+ spec:{api:"GET /sprint/readiness", data:"0.50 biên điểm + 0.25 xu hướng 7 ngày + 0.15 tỉ lệ hoàn thành + 0.10 độ tin cậy",
+   ac:["M4-1","M4-2","M4-3","M4-5"], ev:["readiness_updated","readiness_deeplink_clicked"],
+   diff:"A so với tuần trước. B chưa đủ 7 ngày nên so với mốc Ngày 1, và rơi vào ngưỡng dưới 60% — AI phải nói thẳng."}},
+
+{id:"a-profile", eye:"Mắt 4 → KR-G", name:"Hồ sơ HT — prediction sống lại", tab:"profile",
+ render:function(){ return '<div class="sc">'
+  + '<div class="sc-top"><h2>Hồ sơ học tập</h2></div>'
+  + '<div class="card flat"><div class="rowline"><span><b>JLPT N2</b><div class="sub">06/12/2026</div></span><span class="pill hot">Còn 18 ngày</span></div></div>'
+  + '<div class="card brand"><div class="rowline"><span class="k">🔥 Lò Luyện 30 ngày</span><span class="k">Ngày 12 · 🔥 8</span></div>'
+    + '<div style="display:flex;align-items:baseline;gap:8px;margin:8px 0 6px"><span class="big" style="font-size:32px">66%</span><span class="sub">sẵn sàng</span></div>'
+    + '<div class="bar" style="background:rgba(255,255,255,.22)"><i style="width:66%;background:#fff"></i></div>'
+    + '<p class="sub" style="margin:8px 0 0">Tuần trước 52% → +14 điểm phần trăm</p>'
+    + '<p class="sub" style="margin:2px 0 0">Đang tập trung: <span class="jp">聴解 即時応答</span></p></div>'
+  + '<div class="card"><div class="k">Điểm dự đoán</div>'
+    + '<div style="display:flex;align-items:baseline;gap:8px;margin:4px 0"><span class="big">112</span><span class="sub">/ 180</span><span class="up">↑ +7</span></div>'
+    + '<div class="rowline"><span class="sub">Trước Sprint</span><span class="num">105 / 180</span></div>'
+    + '<div class="rowline"><span class="sub">Xác suất đỗ</span><span class="num" style="color:var(--app-jade)">74%</span></div>'
+    + '<div class="rowline"><span class="sub">Độ tin cậy</span><span class="sub">Trung bình · 7 bài test</span></div></div>'
+  + '<div class="card"><div class="k">Tiến độ phác đồ</div><div style="display:flex;flex-direction:column;gap:9px;margin-top:9px">'
+    + skill('<span class="jp">聴解 即時応答</span>',82,"82%","jade")+skill('<span class="jp">文法 条件表現</span>',34,"34%")+skill('<span class="jp">読解 情報検索</span>',0,"chưa")
+    + '</div></div></div>'; },
+ spec:{api:"GET /sprint/readiness + module Score Prediction", data:"Widget Sprint nằm ngay trên card Điểm dự đoán, chỉ hiện khi Sprint đang chạy",
+   ac:["M4-4","M4-6","M4-7"], ev:["readiness_deeplink_clicked"],
+   diff:"Đây là chỗ Sprint trả nợ cho KR-G: từ 1,7% người thực sự nhận được điểm dự đoán lên ≥15%. Mỗi tuần user có lý do quay lại xem."}}
+];
+
+/* ───────────── Session Player ───────────── */
+function sessionScreen(blocks){
+  var i = Math.min(S.sb, blocks.length-1), b = blocks[i], last = i === blocks.length-1;
+  return '<div class="sc">'
+   + '<div class="sc-top"><span class="back">✕</span><h2>'+b.title+'</h2></div>'
+   + '<div class="blocks">'+blocks.map(function(x,j){return '<div class="'+(j<i?"done":j===i?"on":"")+'"></div>';}).join("")+'</div>'
+   + '<div class="rowline"><span class="eyebrow">'+b.label+'</span><span class="eyebrow">'+b.mins+'</span></div>'
+   + b.body
+   + '<button class="btn" type="button" data-action="'+(last?"next":"block")+'">'+(last?"Kết thúc buổi học":"Tiếp tục")+'</button>'
+   + (b.foot ? '<p class="disc">'+b.foot+'</p>' : "")
+   + '</div>';
+}
+var A_BLOCKS = [
+ {title:"Khởi động", label:"Ôn lại lỗi cũ · 5 câu", mins:"5 phút",
+  body:'<div class="card"><span class="pill">Bạn từng sai câu này · 3 ngày trước</span>'
+   +'<p class="jp" style="margin:10px 0 0;font-size:15px">彼は約束を守る___、いつも遅刻する。</p>'
+   +'<div class="opts" style="margin-top:10px"><button class="opt jp" type="button" data-action="block">どころか</button><button class="opt jp" type="button" data-action="block">ばかりに</button><button class="opt jp" type="button" data-action="block">とともに</button></div></div>',
+  foot:"5 câu lấy từ kho câu bạn từng làm sai, giãn theo nhịp 1 · 3 · 7 ngày."},
+ {title:"Phần chính", label:"聴解 即時応答 · Drill #9", mins:"50 phút",
+  body:'<div class="card"><div class="rowline"><span class="eyebrow">Câu 14 / 24</span><span class="eyebrow">Đúng 71%</span></div>'
+   +'<div style="margin:8px 0">'+bar(58)+'</div>'
+   +'<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="width:34px;height:34px;border-radius:50%;background:var(--app-indigo);color:#fff;display:flex;align-items:center;justify-content:center">▶</span><span class="sub">0:05</span></div>'
+   +'<p class="jp" style="margin:10px 0 0;font-size:15px">「田中さん、会議室の鍵、持ってませんか。」</p>'
+   +'<div class="opts" style="margin-top:10px"><button class="opt jp" type="button" data-action="block">あ、さっき戻しました。</button><button class="opt jp" type="button" data-action="block">いいえ、持ってきます。</button><button class="opt jp" type="button" data-action="block">では、失礼します。</button></div></div>',
+  foot:"Độ khó chọn theo θ hiện tại của bạn, không phải theo thứ tự đề."},
+ {title:"Nhìn lại", label:"Tổng kết buổi học", mins:"5 phút",
+  body:'<div class="card"><div class="rowline"><span>Độ chính xác hôm nay</span><span class="num" style="font-size:17px">74%</span></div>'
+   +'<div class="rowline"><span>So với hôm qua</span><span class="up">+2%</span></div>'
+   +'<div class="rowline"><span>Chuỗi ngày học</span><span><b>9 ngày</b></span></div>'
+   +'<div class="hr" style="margin:10px 0"></div>'
+   +'<p class="sub" style="margin:0">Phần nghe của bạn đã lên 74% — còn 1 điểm nữa là chạm mục tiêu 75%. Chỗ hay sai còn lại: câu đáp lại mang sắc thái từ chối gián tiếp.</p></div>'}
+];
+var B_BLOCKS = [
+ {title:"Phần chính", label:"聴解 課題理解 · Drill #1", mins:"11 phút",
+  body:'<div class="card flat"><div class="sub">Hôm nay bỏ qua phần khởi động — bạn chưa có câu sai nào để ôn lại. 3 phút đó dồn vào bài chính.</div></div>'
+   +'<div class="card"><div class="rowline"><span class="eyebrow">Câu 3 / 8</span><span class="eyebrow">Đúng 60%</span></div>'
+   +'<div style="margin:8px 0">'+bar(38)+'</div>'
+   +'<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><span style="width:34px;height:34px;border-radius:50%;background:var(--app-indigo);color:#fff;display:flex;align-items:center;justify-content:center">▶</span><span class="sub">0:38 · hội thoại ngắn</span></div>'
+   +'<p class="sub" style="margin:10px 0 0">Người phụ nữ phải làm gì trước tiên?</p>'
+   +'<div class="opts" style="margin-top:10px"><button class="opt jp" type="button" data-action="block">資料をコピーする</button><button class="opt jp" type="button" data-action="block">部長に電話する</button><button class="opt jp" type="button" data-action="block">会議室を予約する</button></div></div>',
+  foot:"15 phút/ngày thì cấu trúc buổi học rút còn 2 phần: bài chính và nhìn lại."},
+ {title:"Nhìn lại", label:"Tổng kết buổi học", mins:"2 phút",
+  body:'<div class="card"><div class="rowline"><span>Độ chính xác hôm nay</span><span class="num" style="font-size:17px">62%</span></div>'
+   +'<div class="rowline"><span>Mốc đầu</span><span class="sub">chưa có — đây là buổi đầu tiên</span></div>'
+   +'<div class="rowline"><span>Chuỗi ngày học</span><span><b>1 ngày</b></span></div>'
+   +'<div class="hr" style="margin:10px 0"></div>'
+   +'<p class="sub" style="margin:0">Buổi đầu đã xong. Từ mai AI sẽ so được tiến bộ của bạn theo ngày. 3 câu sai hôm nay sẽ quay lại trong phần khởi động ngày mai.</p></div>'}
+];
+
+/* ───────────── LUỒNG B — chưa có điểm dự đoán ───────────── */
+var QB = [
+ {phase:"Sàng lọc · 語彙", timer:"Câu 4 / 36", pct:11, tag:"Chọn từ phù hợp",
+  stem:'<p class="jp" style="margin:8px 0 0;font-size:15px">この問題は複雑なので、___に考える必要がある。</p>',
+  opts:["慎重","順調","正直","単純"]},
+ {phase:"Sàng lọc · 漢字", timer:"Câu 15 / 36", pct:42, tag:"Chọn cách đọc đúng",
+  stem:'<p class="jp" style="margin:8px 0 0;font-size:15px">彼の説明は非常に<u>明快</u>だった。</p>',
+  opts:["めいかい","めいがい","みょうかい","あきかい"]},
+ {phase:"Deep-dive · 聴解 課題理解", timer:"Câu 31 / 36", pct:86, tag:"Nghe hội thoại, chọn việc phải làm",
+  stem:'<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="width:34px;height:34px;border-radius:50%;background:var(--app-indigo);color:#fff;display:flex;align-items:center;justify-content:center">▶</span><span class="sub">0:42 · nghe một lần</span></div><p class="sub" style="margin:10px 0 0">男の人はこのあとまず何をしますか。</p>',
+  opts:["申込書を出す","写真を撮る","窓口で確認する","家に帰る"]}
+];
+
+var FLOW_B = [
+{id:"b-entry", eye:"Entry E1", name:"Home — banner đếm ngược", tab:"practice",
+ render:function(){ return '<div class="sc">'
+  + '<div class="card brand"><div class="k">JLPT N2 · còn 30 ngày</div>'
+    + '<p style="margin:8px 0 12px;font-size:17px;font-weight:600;line-height:1.35">Bạn đang thiếu bao nhiêu điểm?</p>'
+    + '<p class="sub" style="margin:0 0 12px">Kiểm tra 15 phút để biết con số của mình — miễn phí.</p>'
+    + '<button class="btn" style="background:#fff;color:var(--app-indigo)" type="button" data-action="next">Kiểm tra 15 phút →</button></div>'
+  + '<div class="card"><div class="k">Điểm dự đoán</div>'
+    + '<div class="empty"><span class="ic">?</span><p class="sub" style="margin:0">Chưa có điểm dự đoán.<br>Cần hoàn thành ít nhất một bài test.</p></div></div>'
+  + '<div class="card"><div class="k">Học tiếp</div>'
+    + '<div class="rowline" style="margin-top:8px"><span>Ngữ pháp N2 — Bài 14</span><span class="sub">45%</span></div>'
+    + '<div style="margin:6px 0 12px">'+bar(45)+'</div>'
+    + '<div class="rowline"><span>Từ vựng N2 — Chủ đề 7</span><span class="sub">20%</span></div>'
+    + '<div style="margin-top:6px">'+bar(20)+'</div></div>'
+  + '<div class="card flat"><div class="sub">User này đã dùng app 6 tuần, học lẻ tẻ, chưa từng làm bài test nào — nên module dự đoán điểm chưa có gì để chạy.</div></div></div>'; },
+ spec:{api:"GET /sprint/eligibility", data:"prediction = null · level N2 suy từ nội dung đang học · banner thay slot promo",
+   ac:["E1"], ev:["sprint_entry_viewed","sprint_entry_clicked"],
+   diff:"Đây là 82% người dùng thật: có mặt trong app nhưng chưa từng làm test. Banner không dám hứa điểm — chỉ đặt câu hỏi, vì chưa có số nào để nói."}},
+
+{id:"b-setup", eye:"Mắt 1", name:"Thiếu ngày thi — hỏi ngay", tab:null,
+ render:function(){ return '<div class="sc">'
+  + '<div class="sc-top"><span class="back">←</span><h2>Hai câu trước khi bắt đầu</h2></div>'
+  + '<div class="card"><div class="k">Bạn thi kỳ nào</div>'
+    + '<div class="opts" style="margin-top:9px"><button class="opt" type="button" aria-pressed="true" style="border-color:var(--app-indigo);background:var(--app-indigo-wash)">06/12/2026 — kỳ tháng 12 <span class="sub">còn 30 ngày</span></button>'
+    + '<button class="opt" type="button">05/07/2027 — kỳ tháng 7</button><button class="opt" type="button">Chưa quyết định</button></div></div>'
+  + '<div class="card"><div class="k">Trình độ dự thi</div>'
+    + '<div class="chips" style="margin-top:9px">'
+    + '<button class="chip" type="button" aria-pressed="true">N2</button>'
+    + '<button class="chip" type="button" disabled style="opacity:.42;cursor:not-allowed">N1</button>'
+    + '<button class="chip" type="button" disabled style="opacity:.42;cursor:not-allowed">N3</button></div>'
+    + '<p class="disc" style="margin-top:9px">Lò Luyện đang chạy cho N2. Các trình độ khác mở sau khi ngân hàng câu hỏi được gắn nhãn xong.</p></div>'
+  + '<button class="btn" type="button" data-action="next">Tiếp tục</button></div>'; },
+ spec:{api:"PATCH user profile → target_exam_date", data:"Không có target_exam_date thì không tính được đếm ngược, không dựng được lịch 30 ngày",
+   ac:["§2.4","M2-7"], ev:["sprint_entry_clicked"],
+   diff:"A đã có sẵn ngày thi trong Hồ sơ HT nên bỏ qua màn này. N1/N3 khoá cứng — chưa gắn nhãn ngân hàng câu hỏi thì thà không cho vào còn hơn đoán."}},
+
+{id:"b-diag-intro", eye:"Mắt 1", name:"Diagnostic — chế độ full", tab:null,
+ render:function(){ return '<div class="sc">'
+  + '<div class="sc-top"><span class="back">←</span><h2>Kiểm tra nhanh AI</h2></div>'
+  + '<div class="card"><p style="margin:0;font-size:14.5px;line-height:1.5">Bạn chưa làm bài test nào, nên AI cần đo từ đầu.</p>'
+    + '<div class="hr" style="margin:11px 0"></div>'
+    + '<div class="rowline"><span>Số câu</span><span><b>36 câu</b></span></div>'
+    + '<div class="rowline"><span>Thời gian</span><span><b>~15 phút</b></span></div>'
+    + '<div class="rowline"><span>Phần 1</span><span>Sàng lọc — 20 câu, 4 kỹ năng</span></div>'
+    + '<div class="rowline"><span>Phần 2</span><span>Đào sâu — 16 câu chỗ yếu</span></div></div>'
+  + '<div class="card flat"><div class="sub">Câu hỏi tự điều chỉnh theo bạn: trả lời đúng thì khó lên, sai thì dễ xuống. Làm nghiêm túc thì con số mới đúng.</div></div>'
+  + '<button class="btn" type="button" data-action="next">Bắt đầu — 15 phút</button>'
+  + '<button class="btn ghost" type="button" data-action="next">Để sau</button></div>'; },
+ spec:{api:"POST /sprint/diagnostic/start → {mode:\"full\"}", data:"has_prior_placement = false → chạy đủ sàng lọc rồi mới đào sâu",
+   ac:["M1-1"], ev:["diagnostic_started"],
+   diff:"15 phút với người chưa từng test là rào cản thật. Đây là chỗ dễ rơi nhất của luồng B — theo dõi bằng diagnostic_abandoned kèm items_answered."}},
+
+{id:"b-diag-q", eye:"Mắt 1", name:"Diagnostic — 36 câu adaptive", tab:null,
+ render:function(){ return diagQuestion(QB[S.qi]); },
+ spec:{api:"POST /sprint/diagnostic/submit", data:"Sàng lọc 4 kỹ năng → chọn 3 kỹ năng SE(θ) còn cao để đào sâu",
+   ac:["M1-1"], ev:["diagnostic_completed","diagnostic_abandoned"],
+   diff:"Nhãn giai đoạn hiện ngay trên đầu màn để người học biết mình đang ở đâu trong 15 phút đó — A không cần vì chỉ có một giai đoạn."}},
+
+{id:"b-gap", eye:"Mắt 1 · FREE", name:"Gap Reveal — điểm đầu tiên", tab:null,
+ render:function(){ return '<div class="sc">'
+  + '<div class="sc-top"><h2>Khoảng cách của bạn</h2></div>'
+  + '<div class="card"><span class="pill">Điểm dự đoán đầu tiên của bạn</span>'
+    + '<div class="rowline" style="margin-top:10px"><span class="sub">Điểm dự đoán</span><span class="num" style="font-size:18px">68 / 180</span></div>'
+    + '<div class="rowline"><span class="sub">Điểm cần đỗ</span><span class="num" style="font-size:18px">90 / 180</span></div>'
+    + '<div class="hr" style="margin:9px 0"></div>'
+    + '<div class="rowline"><span><b>Thiếu</b></span><span class="big" style="font-size:30px;color:var(--app-hot)">22 điểm</span></div></div>'
+  + '<div class="card"><div class="k">22 điểm này nằm ở đâu</div>'
+    + [["聴解 課題理解","~9 điểm"],["文法 条件表現","~7 điểm"],["読解 情報検索","~6 điểm"]].map(function(g,i){
+        return '<div class="rank"><span class="r">'+(i+1)+'</span><div><b class="jp">'+g[0]+'</b><div class="sub">thiếu '+g[1]+'</div></div><span class="pill jade">bù được</span></div>';
+      }).join("")
+    + '<p class="disc" style="margin-top:8px">Còn 4 chỗ hổng nữa nhưng khó bù trong 30 ngày — để sau.</p></div>'
+  + '<div class="card flat"><p style="margin:0;font-size:15px;line-height:1.5"><b>22 điểm là nhiều, nhưng 30 ngày vẫn kịp</b> nếu học đúng ba chỗ này.<br>AI Tutor có phác đồ.</p></div>'
+  + '<button class="btn" type="button" data-action="next">Xem phác đồ →</button>'
+  + '<p class="disc">Con số này dựa trên một bài test — độ tin cậy còn thấp. Làm thêm 2–3 bài nữa, AI sẽ đoán sát hơn.</p></div>'; },
+ spec:{api:"GET /sprint/gap", data:"predicted 68 · threshold 90 · confidence = Đang cải thiện (1 test)",
+   ac:["M1-2","M1-3","M1-5","M1-7"], ev:["gap_reveal_viewed"],
+   diff:"Gap 22 điểm dễ gây nản hơn gap 8 điểm, nên câu chốt phải gánh cả hai việc: thừa nhận con số lớn và khẳng định vẫn kịp. Kèm cảnh báo độ tin cậy — nói thật là điều kiện để sau này mở gói cam kết đỗ."}},
+
+{id:"b-paywall", eye:"Mắt 2", name:"Paywall — Sprint Pass $19", tab:null,
+ render:function(){ return paywall({gap:"22", days:"30"}); },
+ spec:{api:"GET /sprint/prescription → preview", data:"Entitlement kiểm ở server, không tin cờ phía client",
+   ac:["§5.5"], ev:["paywall_viewed","sprint_purchased"],
+   diff:"Cùng màn, nhưng người thiếu 22 điểm có động cơ trả tiền mạnh hơn — và cũng dễ hoàn tiền hơn nếu học không nổi. Theo dõi tỉ lệ hoàn theo nhóm gap."}},
+
+{id:"b-presc", eye:"Mắt 2 · PAID", name:"Prescription — 3 việc, có lý do", tab:null,
+ render:function(){ return prescription({
+   ranks:[["文法 条件表現","+7 điểm trong 10 ngày","6 giờ · 12 phút/ngày","12.4"],
+          ["聴解 課題理解","+9 điểm trong 3 tuần","12 giờ · 20 phút/ngày","9.8"],
+          ["読解 情報検索","+6 điểm trong 2 tuần","10 giờ · 20 phút/ngày","7.1"]],
+   why:["mẫu câu điều kiện chiếm 8% đề N2 và bạn đang sai 70%. Đây là phần lên nhanh nhất mỗi giờ bỏ ra.",
+        "số mẫu câu là hữu hạn, học thuộc là dùng được — khác với phần nghe cần nền từ vựng.",
+        "chắc ngữ pháp thì phần đọc và phần nghe đều đỡ hơn, vì cùng dựa trên mẫu câu đó."],
+   whyNot:["漢字 読み","Chỗ này bạn hổng nặng nhất (−26), nhưng cần khoảng 30 giờ để nhớ đủ mặt chữ. 30 ngày không đủ. Bỏ qua bây giờ, quay lại sau kỳ thi."],
+   zone70:"2 kỹ năng ROI cao nhất"}); },
+ spec:{api:"GET /sprint/prescription → full", data:"Cùng công thức ROI, khác đầu vào: gap lớn hơn, improvability thấp hơn ở hầu hết kỹ năng",
+   ac:["M2-1","M2-3","M2-4","M2-5"], ev:["prescription_viewed","reasoning_expanded"],
+   diff:"Với người yếu, phần \"tại sao KHÔNG\" quan trọng hơn: họ hổng ở khắp nơi và bản năng là học chữ Hán trước — đúng cảm giác, sai chiến thuật."}},
+
+{id:"b-plan", eye:"Mắt 2", name:"Sprint Plan — 15 phút/ngày", tab:null,
+ render:function(){ return planScreen({mins:S.minsB, note:function(f,m){
+   return f===2 ? "Với "+m+" phút/ngày, phác đồ chỉ ôm 2 kỹ năng. Ước tính đóng được ~16 trong 37 điểm còn thiếu — chưa chắc đỗ, nhưng là mức thật với quỹ thời gian của bạn. AI sẽ nói thẳng con số này ở mỗi lần cập nhật."
+                : "Với "+m+" phút/ngày, phác đồ ôm cả 3 kỹ năng và ước tính đóng được ~22 điểm. Nếu bạn thật sự có "+m+" phút mỗi ngày thì chọn mốc này."; }}); },
+ spec:{api:"POST /sprint/create {available_minutes_per_day: 15}", data:"≤15 phút → 2 kỹ năng · vẫn giữ nguyên lịch checkpoint và mock",
+   ac:["M2-6","M2-8"], ev:["sprint_purchased"],
+   diff:"Khác biệt lớn nhất giữa hai usecase nằm ở màn này. Quan trọng hơn: prototype không hứa đỗ khi số không cho phép hứa."}},
+
+{id:"b-brief", eye:"Mắt 3", name:"Daily Brief — Ngày 1/30", tab:"practice",
+ render:function(){ return '<div class="sc">'
+  + '<div class="push"><span class="ic">🔥</span><div><b>Migii · 07:00</b><p>Ngày đầu tiên. 15 phút thôi. Mấy giờ bạn bắt đầu?</p></div></div>'
+  + '<div class="card brand"><div class="rowline"><span class="k">Lò Luyện N2 · Ngày 1/30</span><span class="k">bắt đầu</span></div>'
+    + '<p style="margin:10px 0 2px;font-size:17px;font-weight:600" class="jp">文法 条件表現 — Drill #1</p>'
+    + '<div class="rowline" style="color:rgba(255,255,255,.8)"><span>15 phút</span><span>Mục tiêu 60% đúng</span></div>'
+    + '<div class="hr" style="margin:11px 0;background:rgba(255,255,255,.25)"></div>'
+    + '<div class="rowline"><span class="sub">Mốc xuất phát</span><span>Readiness 38%</span></div>'
+    + '<button class="btn" style="background:#fff;color:var(--app-indigo);margin-top:12px" type="button" data-action="next">Bắt đầu ngay</button>'
+    + '<p class="sub" style="margin:9px 0 0">Không phải chọn học gì. Mỗi ngày mở app, bấm một lần, xong.</p></div>'
+  + '<div class="card"><div class="k">30 ngày tới</div><div style="display:flex;gap:3px;margin-top:9px;flex-wrap:wrap">'
+    + Array.apply(null,{length:30}).map(function(_,i){
+        var cp = (i===7||i===14), mk = (i===22||i===25);
+        return '<div title="Ngày '+(i+1)+'" style="width:9px;height:20px;border-radius:3px;background:'+(i===0?"var(--app-indigo)":cp?"var(--app-amber)":mk?"var(--app-hot)":"var(--app-sunk)")+'"></div>';
+      }).join("")+'</div>'
+    + '<div class="rowline" style="margin-top:10px"><span class="disc">■ hôm nay</span><span class="disc">■ checkpoint</span><span class="disc">■ mock</span></div></div></div>'; },
+ spec:{api:"GET /sprint/today", data:"day_number = 1 · không có yesterday_delta · không có streak",
+   ac:["M3-1","M3-2","M3-8"], ev:["daily_brief_viewed","session_started"],
+   diff:"Ngày 1 không có gì để khoe, nên card phải bán bằng thứ khác: không phải chọn gì, và chỉ 15 phút. A thì ngược lại — bán bằng chuỗi ngày và đà tiến bộ."}},
+
+{id:"b-session", eye:"Mắt 3", name:"Session Player — 2 block", tab:null,
+ render:function(){ return sessionScreen(B_BLOCKS); },
+ spec:{api:"POST /sprint/session/complete", data:"warmup_items_count = 0 · PracticeWrongDB chưa đủ 3 câu khả dụng",
+   ac:["M3-4","M3-5"], ev:["session_completed","session_abandoned"],
+   diff:"Không có gì để ôn lại thì bỏ hẳn phần khởi động chứ không độn câu lạ vào cho đủ cấu trúc. Từ ngày 2 phần khởi động mới xuất hiện."}},
+
+{id:"b-readiness", eye:"Mắt 4", name:"Readiness 41% — nói thật", tab:null,
+ render:function(){ return readiness({now:41, delta:3, compare:"Mốc xuất phát hôm nay: 38%. Đây là buổi đầu tiên.",
+   skills:[["文法 条件表現",44,"+6%"],["聴解 課題理解",31,"+2%"],["読解 情報検索",29,"—"]],
+   verdictTag:"Chưa chắc", verdict:"Với nhịp 15 phút/ngày, khả năng đỗ kỳ 6/12 chưa cao. Hai lựa chọn: tăng lên 30 phút/ngày để phác đồ ôm được 3 kỹ năng, hoặc giữ nhịp này và tính sang kỳ tháng 7. AI sẽ báo lại sau checkpoint ngày 8."}); },
+ spec:{api:"GET /sprint/readiness", data:"Dưới 60% → verdict phải kèm phương án cụ thể, không được chỉ cảnh báo",
+   ac:["M4-2","M4-3","M4-5"], ev:["readiness_updated"],
+   diff:"Đây là màn khó nhất về mặt sản phẩm: vừa thu tiền vừa phải nói \"chưa chắc đỗ\". Không nói thật thì không bao giờ mở được gói cam kết đỗ ở v2."}},
+
+{id:"b-profile", eye:"Mắt 4 → KR-G", name:"Hồ sơ HT — có số lần đầu", tab:"profile",
+ render:function(){ return '<div class="sc">'
+  + '<div class="sc-top"><h2>Hồ sơ học tập</h2></div>'
+  + '<div class="card flat"><div class="rowline"><span><b>JLPT N2</b><div class="sub">06/12/2026</div></span><span class="pill hot">Còn 29 ngày</span></div></div>'
+  + '<div class="card brand"><div class="rowline"><span class="k">🔥 Lò Luyện 30 ngày</span><span class="k">Ngày 1 · 🔥 1</span></div>'
+    + '<div style="display:flex;align-items:baseline;gap:8px;margin:8px 0 6px"><span class="big" style="font-size:32px">41%</span><span class="sub">sẵn sàng</span></div>'
+    + '<div class="bar" style="background:rgba(255,255,255,.22)"><i style="width:41%;background:#fff"></i></div>'
+    + '<p class="sub" style="margin:8px 0 0">Mốc xuất phát 38% → +3 điểm phần trăm</p>'
+    + '<p class="sub" style="margin:2px 0 0">Đang tập trung: <span class="jp">文法 条件表現</span></p></div>'
+  + '<div class="card"><span class="pill jade">Mới</span><div class="k" style="margin-top:8px">Điểm dự đoán</div>'
+    + '<div style="display:flex;align-items:baseline;gap:8px;margin:4px 0"><span class="big">68</span><span class="sub">/ 180</span></div>'
+    + '<div class="rowline"><span class="sub">Xác suất đỗ</span><span class="num" style="color:var(--app-hot)">12%</span></div>'
+    + '<div class="rowline"><span class="sub">Độ tin cậy</span><span class="sub">Đang cải thiện · 1 bài test</span></div>'
+    + '<p class="disc" style="margin-top:8px">Buổi luyện hôm nay không làm đổi con số này — điểm dự đoán chỉ cập nhật sau bài test. Checkpoint ngày 8 là lần cập nhật kế tiếp.</p></div>'
+  + '<div class="card"><div class="k">Tiến độ phác đồ</div><div style="display:flex;flex-direction:column;gap:9px;margin-top:9px">'
+    + skill('<span class="jp">文法 条件表現</span>',4,"4%")+skill('<span class="jp">聴解 課題理解</span>',0,"chưa")
+    + '</div><p class="disc" style="margin-top:9px">読解 情報検索 để ngoài phác đồ — sẽ thêm vào nếu bạn đạt mục tiêu sớm.</p></div></div>'; },
+ spec:{api:"GET /sprint/readiness + Score Prediction", data:"Từ 0 lên 1 lượt dùng module dự đoán điểm · widget Sprint xuất hiện lần đầu",
+   ac:["M4-4","M4-6"], ev:["readiness_updated","sprint_completed"],
+   diff:"Luồng B chính là nhóm kéo tỉ lệ dùng Hồ sơ HT từ 1,7% lên: mỗi người đi hết Mắt 1 là thêm một người có điểm dự đoán, dù có mua Sprint hay không."}}
+];
+
+/* ───────────── engine ───────────── */
+var PERSONAS = {
+ A:{label:"Đã có điểm dự đoán", sub:"Jiwon · 4 bài test · 60′/ngày", steps:FLOW_A,
+    rows:[["Người học","Jiwon, 24 — Hàn Quốc"],["Trạng thái","Điểm dự đoán 82/180"],["Ngày thi","06/12/2026 — đã khai"],["Quỹ thời gian","60 phút/ngày"],["Vào bằng","E2 — Hồ sơ HT"]]},
+ B:{label:"Chưa có điểm dự đoán", sub:"Hải · 0 bài test · 15′/ngày", steps:FLOW_B,
+    rows:[["Người học","Hải, 30 — đang làm việc ở Nhật"],["Trạng thái","Chưa có điểm dự đoán"],["Ngày thi","chưa khai báo"],["Quỹ thời gian","15 phút/ngày"],["Vào bằng","E1 — banner Home"]]}
+};
+function steps(){ return PERSONAS[S.flow].steps; }
+
+function renderSeg(){
+  document.getElementById("seg").innerHTML = ["A","B"].map(function(f){
+    return '<button type="button" data-flow="'+f+'" aria-pressed="'+(S.flow===f)+'">'+PERSONAS[f].label+'<span class="sub">'+PERSONAS[f].sub+'</span></button>';
+  }).join("");
+  document.getElementById("persona").innerHTML = PERSONAS[S.flow].rows.map(function(r){
+    return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>';
+  }).join("");
+}
+function renderRail(){
+  var last = "", out = "";
+  steps().forEach(function(st,i){
+    if(st.eye !== last){ out += '<div class="grp">'+st.eye+'</div>'; last = st.eye; }
+    out += '<button type="button" data-goto="'+i+'" aria-current="'+(i===S.step)+'"><span class="n">'+(i+1)+'</span><span>'+st.name+'</span></button>';
+  });
+  document.getElementById("rail").innerHTML = out;
+}
+function renderSpec(st){
+  var s = st.spec;
+  document.getElementById("specBody").innerHTML =
+     '<div class="spec-sec"><h4>Endpoint</h4><div class="code">'+s.api+'</div></div>'
+   + '<div class="spec-sec"><h4>Dữ liệu</h4><p>'+s.data+'</p></div>'
+   + '<div class="spec-sec"><h4>Acceptance criteria</h4><div class="tags">'+s.ac.map(function(a){return '<span class="tag ac">'+a+'</span>';}).join("")+'</div></div>'
+   + '<div class="spec-sec"><h4>Event</h4><div class="tags">'+s.ev.map(function(e){return '<span class="tag">'+e+'</span>';}).join("")+'</div></div>'
+   + '<div class="spec-sec"><h4>Khác ở usecase kia</h4><p class="diff">'+s.diff+'</p></div>';
+}
+function render(){
+  var st = steps()[S.step];
+  document.getElementById("stepEyebrow").textContent = st.eye;
+  document.getElementById("stepName").textContent = st.name;
+  document.getElementById("appbody").innerHTML = st.render();
+  document.getElementById("appbody").scrollTop = 0;
+  tabbar(st.tab);
+  renderRail(); renderSpec(st);
+  document.getElementById("prev").disabled = S.step === 0;
+  document.getElementById("next").disabled = S.step === steps().length - 1;
+}
+function goto(i){
+  var n = steps().length;
+  S.step = Math.max(0, Math.min(n-1, i));
+  S.qi = 0; S.sb = 0;
+  render();
+}
+
+document.getElementById("seg").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-flow]"); if(!b) return;
+  S.flow = b.getAttribute("data-flow"); S.step = 0; S.qi = 0; S.sb = 0; S.why = false;
+  renderSeg(); render();
+});
+document.getElementById("rail").addEventListener("click", function(e){
+  var b = e.target.closest("button[data-goto]"); if(!b) return;
+  goto(parseInt(b.getAttribute("data-goto"),10));
+});
+document.getElementById("prev").addEventListener("click", function(){ goto(S.step-1); });
+document.getElementById("next").addEventListener("click", function(){ goto(S.step+1); });
+document.getElementById("appbody").addEventListener("click", function(e){
+  var b = e.target.closest("[data-action]"); if(!b) return;
+  var a = b.getAttribute("data-action");
+  if(a === "next"){ goto(S.step+1); }
+  else if(a === "answer"){
+    var qs = S.flow === "A" ? QA : QB;
+    if(S.qi >= qs.length-1){ goto(S.step+1); } else { S.qi++; render(); }
+  }
+  else if(a === "block"){
+    var bl = S.flow === "A" ? A_BLOCKS : B_BLOCKS;
+    if(S.sb >= bl.length-1){ goto(S.step+1); } else { S.sb++; render(); }
+  }
+  else if(a === "why"){ S.why = !S.why; render(); }
+  else if(a === "mins"){
+    var v = parseInt(b.getAttribute("data-val"),10);
+    if(S.flow === "A") S.minsA = v; else S.minsB = v;
+    render();
+  }
+});
+document.addEventListener("keydown", function(e){
+  if(e.target.closest("input,textarea")) return;
+  if(e.key === "ArrowRight"){ goto(S.step+1); }
+  if(e.key === "ArrowLeft"){ goto(S.step-1); }
+});
+
+renderSeg(); render();
+})();
+</script>
